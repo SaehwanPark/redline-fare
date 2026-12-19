@@ -1,6 +1,6 @@
 # AGENTS.md — Philly Fare (`redline-fare`)
 
-웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). 현재 저장소는 **Phase 3 완료 (`v0.4.0`, Feature Freeze)** 단계로 2×2km 필라델피아 4대 구역·6종 랜드마크·200m 청크·8종 차량/성장·4단계 시간대 순환·헤드리스 소크 스위프 및 MCP 9종 서버가 구현되어 있다. **v1.0까지 신규 기능 추가 금지.**
+웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). 현재 저장소는 **Phase 3 구현 완료 (`v0.4.0`, Feature Freeze)** 단계로 2×2km 필라델피아 4대 구역·6종 랜드마크·200m 청크·8종 차량/성장·4단계 시간대 순환·헤드리스 소크 스위프 및 MCP 9종 서버가 구현되어 있다. **v1.0까지 신규 기능 추가 금지.** Phase 4 진입 판정은 보류 중이다. [로드맵](docs/roadmap.md)에서 기존 실행 결과와 검증 보완안을 구분한다.
 
 ## SSOT 문서
 
@@ -9,6 +9,7 @@
 - 기획·주행 감각·승객 루프·월드 설계: [`docs/project-proposal.md`](docs/project-proposal.md)
 - 마일스톤·Pass Gate·Feature Freeze: [`docs/roadmap.md`](docs/roadmap.md)
 - 기술 스택·최적화 예산·에셋 파이프라인: [`docs/technological-considerations.md`](docs/technological-considerations.md)
+- 차량·튜닝은 제안서 §7의 순정값과 체감 가설을 구분한다. 시각 품질은 §5.3의 필라델피아 실경과 §8.1의 게임 화면을 참고하고, 속도감은 §3.4의 주행 영상과 사람 주행으로 확인한다.
 
 ## 핵심 불변식
 
@@ -33,7 +34,7 @@
 - `npm run licenses:generate` — `assets-manifest.json` → `ASSETS_LICENSE.md` 생성
 - `npm run headless:smoke` — Phase 0 헤드리스 120Hz 스모크 러너 (`dev/headless/smoke.ts`)
 - `npm run playtest` — Phase 1 화이트박스 + Phase 2 미니 시티 AI 테스트 플레이어 스위프 (`dev/headless/playtest.ts`, `--phase=1|2|all`)
-- `npm run soak` — Phase 3 필라델피아 2×2km 전 구역·시간대·8차종·청크(3×3)·경제·트레이드오프 소크 스위프 (`dev/headless/soak.ts`)
+- `npm run soak` — Phase 3 필라델피아 2×2km 구역·시간대 16개 표본(8차종 분산)·청크(3×3)·모의 경제·트레이드오프 검사 (`dev/headless/soak.ts`)
 - `npm run mcp:server` — 개발 전용 `stdio` MCP 서버 기동 (`dev/mcp/server.ts`)
 - `npm run verify` — `format:check` + `lint` + `typecheck` + `test` + `build` 일괄 검증
 - `cd tools/osm-pipeline && uv run --no-sync python generate_source_geojson.py && uv run --no-sync python convert_osm.py` — 오프라인 OSM GeoJSON → `src/data/generated/philly-pack.json` 재생성 (`uv` 관리)
@@ -52,6 +53,6 @@
 | [`traffic-nav-system`](.agents/skills/traffic-nav-system/SKILL.md) | 공유 도로/차선 그래프, 동적 A* 내비게이션, IDM 교통 AI, 랜덤 트러블, 승객 호출·정산 루프 |
 | [`city-data-pack`](.agents/skills/city-data-pack/SKILL.md) | City Data Pack 스키마, 200m 청크 분할, OSM GeoJSON → 도로 그래프 오프라인 변환 |
 | [`asset-pipeline`](.agents/skills/asset-pipeline/SKILL.md) | 3D/텍스처/오디오 정규화, `gltfpack`/KTX2/Opus 압축, `assets-manifest.json`, `ASSETS_LICENSE.md`, 용량 예산 |
-| [`render-perf-budget`](.agents/skills/render-perf-budget/SKILL.md) | WebGPU/TSL 최적화, 그림자/라이트 풀/인테리어 매핑, DRS, 오디오 가상화, 제로 할당, itch.io 호환성 |
+| [`render-perf-budget`](.agents/skills/render-perf-budget/SKILL.md) | 실경·게임 화면 비교, 속도감·카메라, WebGPU/TSL 최적화, 그림자/라이트 풀/인테리어 매핑, DRS, 오디오 가상화, 제로 할당, itch.io 호환성 |
 | [`ai-playtest`](.agents/skills/ai-playtest/SKILL.md) | 헤드리스 시뮬레이션/MCP·개발용 브라우저 브리지 기반 AI 자동 주행, 회귀·교착·밸런스·도달성 플레이테스트 |
 | [`phase-gate-audit`](.agents/skills/phase-gate-audit/SKILL.md) | 모듈 경계 위반, 코드·테스트 부채/리팩토링, Phase Pass Gate·Feature Freeze 감사 |

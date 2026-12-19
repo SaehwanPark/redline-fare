@@ -29,7 +29,7 @@ description: >-
 1. Python 기반 변환 스크립트(OSM GeoJSON/Overpass → 도로 그래프·청크 JSON)는 반드시 **`uv`**로 관리·실행한다(`uv run`, `pyproject.toml`/`uv.lock` 고정, `pip`/`venv` 수동 관리 지양).
 2. 변환 출력은 결정론적(정렬된 ID·고정 소수점 반올림)으로 만들어 불필요한 diff를 방지한다.
 3. 입력 GeoJSON은 타입을 맹신하지 말고 스키마 검증 후 변환한다([`docs/guides/engineering.md`](../../../docs/guides/engineering.md)).
-4. **현재 상태 참고:** Phase 0~2 전에는 변환 스크립트가 아직 없을 수 있다. 스크립트를 새로 도입할 때 `AGENTS.md`의 명령어 섹션에 실행법을 기록한다.
+4. 현재 [원본 생성기](../../../tools/osm-pipeline/generate_source_geojson.py)는 직접 설계한 도로에 OSM 태그를 붙인다. 외부 추출 데이터와 출처를 구분한다. [제안서 §5.3](../../../docs/project-proposal.md#53-실제-필라델피아-거리에서-살릴-단서)의 실경에서 도로 폭·근경 간격·랜드마크 시선을 비교하고 변경 전후의 주행 시야를 확인한다.
 
 ## 무결성 검증 체크리스트
 
