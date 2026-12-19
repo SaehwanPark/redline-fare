@@ -1,0 +1,1008 @@
+import type { SimEventBus } from '../shared/events';
+import { clamp, type SeededRng } from '../shared/math';
+import {
+  NPC_ARCHETYPE_CODES,
+  NPC_BLINKER_CODES,
+  type ActiveTrouble,
+  type NpcArchetype,
+  type NpcBlinker,
+  type NpcPhysicsMode,
+  type NpcProxyTransform,
+  type NpcRenderBuffer,
+  type TimeOfDay,
+  type TrafficSummarySnapshot,
+  type TroubleKind,
+} from '../shared/phase2-types';
+import { evaluateSignalAspect, projectPointOntoLane, type RoadGraph } from '../shared/road-graph';
+import { NPC_ARCHETYPES, pickNpcArchetype, TIME_OF_DAY_PROFILES } from './archetypes';
+import { computeIdmAcceleration } from './idm';
+
+export const HYBRID_PHYSICS_RADIUS_M = 15.0;
+export const TELEGRAPH_DURATION_SEC = 1.75; // 1.5 - 2.0s mandatory 사전 예고
+export const DEADLOCK_TIMEOUT_SEC = 8.5; // 8 - 10s 교착 방지 타이머
+const AI_TIME_SLICE_GROUPS = 6; // ~10Hz decision rate at 60fps
+const MAX_NPC_SLOTS = 48;
+const SPAWN_BUBBLE_MIN_M = 45;
+const SPAWN_BUBBLE_MAX_M = 340;
+const DESPAWN_RADIUS_M = 395;
+const NEAR_MISS_CLEARANCE_M = 1.55;
+const NEAR_MISS_MIN_SPEED_MS = 9.5;
+const NEAR_MISS_COOLDOWN_SEC = 1.25;
+
+interface MutableTrouble extends ActiveTrouble {
+  remainingSec: number;
+}
+
+interface NpcEntity {
+  id: number;
+  active: boolean;
+  archetype: NpcArchetype;
+  group: number;
+  edgeIndex: number;
+  laneIndex: number;
+  targetLaneIndex: number;
+  s: number;
+  lateralOffsetFromLane: number; // animated smoothly during lane change / telegraph
+  speedMs: number;
+  desiredSpeedFactor: number;
+  lengthM: number;
+  widthM: number;
+  heightM: number;
+  colorHex: number;
+  blinker: NpcBlinker;
+  brakeOn: boolean;
+  rollOffsetRad: number;
+  telegraphTimerSec: number;
+  laneChangeProgress: number; // 0 = idle, (0..1) = moving laterally
+  busStopTimerSec: number;
+  busStopCooldownSec: number;
+  hesitantPauseTimerSec: number;
+  stuckTimerSec: number;
+  yieldOverrideSec: number;
+  stoppedForRed: boolean;
+  forcedStallForTest: boolean;
+  physicsMode: NpcPhysicsMode;
+  dynamicTimerSec: number;
+  worldX: number;
+  worldY: number;
+  worldZ: number;
+  yawRad: number;
+  nearMissCooldownSec: number;
+}
+
+function createEmptyNpc(id: number): NpcEntity {
+  return {
+    id,
+    active: false,
+    archetype: 'commuter',
+    group: id % AI_TIME_SLICE_GROUPS,
+    edgeIndex: 0,
+    laneIndex: 0,
+    targetLaneIndex: 0,
+    s: 0,
+    lateralOffsetFromLane: 0,
+    speedMs: 0,
+    desiredSpeedFactor: 1,
+    lengthM: 4.3,
+    widthM: 1.85,
+    heightM: 1.48,
+    colorHex: 0x94a3b8,
+    blinker: 'none',
+    brakeOn: false,
+    rollOffsetRad: 0,
+    telegraphTimerSec: 0,
+    laneChangeProgress: 0,
+    busStopTimerSec: 0,
+    busStopCooldownSec: 8,
+    hesitantPauseTimerSec: 0,
+    stuckTimerSec: 0,
+    yieldOverrideSec: 0,
+    stoppedForRed: false,
+    forcedStallForTest: false,
+    physicsMode: 'math',
+    dynamicTimerSec: 0,
+    worldX: 0,
+    worldY: 0,
+    worldZ: 0,
+    yawRad: 0,
+    nearMissCooldownSec: 0,
+  };
+}
+
+/**
+ * Lightweight 1D-lane IDM traffic simulator sharing the single RoadGraph with Navigation.
+ * Features:
+ * - 5 NPC archetypes with mandatory 1.5-2.0s telegraph before lane changes/stops
+ * - 6-group time-sliced AI decisions (~10Hz per NPC)
+ * - Hybrid physics state tracking (math -> kinematic <=15m -> dynamic on collision)
+ * - 8.5s deadlock breaker (yield override or out-of-view despawn)
+ * - Random trouble injection updating shared edge congestion weights
+ */
+export class TrafficManager {
+  private readonly graph: RoadGraph;
+  private readonly eventBus: SimEventBus;
+  private readonly npcs: NpcEntity[] = [];
+  private readonly laneBuckets: number[][][]; // [edgeIdx][laneIdx] -> npc indices sorted ascending by s
+  readonly edgeWeights: Float32Array;
+  private readonly troubles: MutableTrouble[] = [];
+  private readonly proxyScratch: NpcProxyTransform[] = [];
+  private readonly nearbyEdgeScratch: number[] = [];
+  private timeOfDay: TimeOfDay = 'midday';
+  private nextTroubleNum = 1;
+  private aiSliceCounter = 0;
+  private deadlockResolvedCount = 0;
+  private laneChangesStarted = 0;
+  private aiDecisionAccumSec = 0;
+  private spawnCheckAccumSec = 0;
+  private activeNpcCount = 0;
+  private mathCount = 0;
+  private kinematicCount = 0;
+  private dynamicCount = 0;
+
+  constructor(graph: RoadGraph, eventBus: SimEventBus) {
+    this.graph = graph;
+    this.eventBus = eventBus;
+    this.edgeWeights = new Float32Array(graph.edges.length);
+    this.edgeWeights.fill(1.0);
+    this.laneBuckets = graph.edges.map((e) => e.lanes.map(() => []));
+    for (let i = 0; i < MAX_NPC_SLOTS; i += 1) {
+      this.npcs.push(createEmptyNpc(i));
+    }
+    for (let i = 0; i < 16; i += 1) {
+      this.proxyScratch.push({
+        id: -1,
+        active: false,
+        mode: 'math',
+        x: 0,
+        y: 0,
+        z: 0,
+        yawRad: 0,
+        halfWidthM: 0.9,
+        halfHeightM: 0.75,
+        halfLengthM: 2.1,
+      });
+    }
+  }
+
+  reset(rng: SeededRng, timeOfDay: TimeOfDay = 'midday', playerX = 0, playerZ = 0): void {
+    this.timeOfDay = timeOfDay;
+    this.troubles.length = 0;
+    this.edgeWeights.fill(1.0);
+    this.nextTroubleNum = 1;
+    this.aiSliceCounter = 0;
+    this.deadlockResolvedCount = 0;
+    this.laneChangesStarted = 0;
+    this.aiDecisionAccumSec = 0;
+    this.spawnCheckAccumSec = 0;
+
+    for (const npc of this.npcs) {
+      npc.active = false;
+      npc.physicsMode = 'math';
+      npc.stuckTimerSec = 0;
+      npc.yieldOverrideSec = 0;
+      npc.forcedStallForTest = false;
+      npc.telegraphTimerSec = 0;
+      npc.laneChangeProgress = 0;
+      npc.blinker = 'none';
+      npc.brakeOn = false;
+      npc.rollOffsetRad = 0;
+      npc.dynamicTimerSec = 0;
+    }
+
+    const profile = TIME_OF_DAY_PROFILES[this.timeOfDay];
+    const desired = Math.min(profile.targetNpcCount, MAX_NPC_SLOTS - 2);
+    for (let i = 0; i < desired; i += 1) {
+      this.trySpawnNpc(rng, playerX, playerZ, 26, SPAWN_BUBBLE_MAX_M);
+    }
+    this.rebuildLaneBucketsAndWeights();
+    this.refreshCounts();
+  }
+
+  setTimeOfDay(timeOfDay: TimeOfDay): void {
+    this.timeOfDay = timeOfDay;
+  }
+
+  getTimeOfDay(): TimeOfDay {
+    return this.timeOfDay;
+  }
+
+  getActiveTroubles(): readonly ActiveTrouble[] {
+    return this.troubles;
+  }
+
+  /**
+   * Forces a specific NPC into a stalled state for automated deadlock-breaker verification.
+   * Only exposed to core/dev test harnesses via controlled method.
+   */
+  forceNpcStallForTest(edgeIndex: number, minStuckSec = 0): number | null {
+    for (const npc of this.npcs) {
+      if (npc.active && npc.archetype !== 'double_parked' && npc.edgeIndex === edgeIndex) {
+        npc.speedMs = 0;
+        npc.stoppedForRed = false;
+        npc.busStopTimerSec = 0;
+        npc.stuckTimerSec = minStuckSec;
+        npc.forcedStallForTest = true;
+        return npc.id;
+      }
+    }
+    return null;
+  }
+
+  /** Spawns a deterministic trouble obstacle 2-3 blocks ahead of player or on explicit edge. */
+  triggerTrouble(
+    kind: TroubleKind,
+    activeRouteEdges: readonly number[],
+    explicitEdgeId: string | undefined,
+    tick: number,
+    simTimeSec: number,
+  ): ActiveTrouble | null {
+    let targetEdge =
+      explicitEdgeId !== undefined ? this.graph.edgeById.get(explicitEdgeId) : undefined;
+    if (!targetEdge) {
+      // Pick 2-3 blocks ahead along the active route (never spawn directly on routeEdges[0] under player)
+      const routePick =
+        activeRouteEdges.length >= 4
+          ? activeRouteEdges[2]
+          : activeRouteEdges.length >= 3
+            ? activeRouteEdges[2]
+            : activeRouteEdges.length >= 2
+              ? activeRouteEdges[1]
+              : undefined;
+      if (routePick !== undefined) {
+        targetEdge = this.graph.edges[routePick];
+      }
+    }
+    if (!targetEdge) {
+      targetEdge = this.graph.edges[(this.nextTroubleNum * 3) % this.graph.edges.length];
+    }
+    if (!targetEdge) return null;
+
+    // Avoid duplicating trouble on the same edge
+    const existing = this.troubles.find((t) => t.edgeIndex === targetEdge.index);
+    if (existing) return existing;
+
+    const sAlongEdge = targetEdge.lengthM * 0.5;
+    const lane = targetEdge.lanes[0]!;
+    const congestionMult = kind === 'accident' ? 5.5 : kind === 'construction' ? 4.2 : 3.2;
+    const trouble: MutableTrouble = {
+      id: `trouble_${this.nextTroubleNum++}`,
+      kind,
+      edgeIndex: targetEdge.index,
+      edgeId: targetEdge.id,
+      blockedLaneIndex: 0,
+      sAlongEdge,
+      worldPos: {
+        x: lane.startX + lane.dirX * sAlongEdge,
+        y: 0,
+        z: lane.startZ + lane.dirZ * sAlongEdge,
+      },
+      yawRad: lane.yawRad,
+      congestionMultiplier: congestionMult,
+      remainingSec: kind === 'congestion' ? 50 : 75,
+      maxDurationSec: kind === 'congestion' ? 50 : 75,
+    };
+    this.troubles.push(trouble);
+    this.edgeWeights[targetEdge.index] = Math.max(
+      this.edgeWeights[targetEdge.index] ?? 1.0,
+      congestionMult,
+    );
+    this.eventBus.emitTroubleSpawned(tick, simTimeSec, trouble.id, kind, targetEdge.id);
+    return trouble;
+  }
+
+  /** Marks an NPC as collided and promoted to Dynamic physics mode (controlled from core). */
+  promoteNpcToDynamic(npcId: number): void {
+    const npc = this.npcs[npcId];
+    if (!npc || !npc.active) return;
+    npc.physicsMode = 'dynamic';
+    npc.dynamicTimerSec = 3.2;
+    npc.speedMs = 0;
+    npc.brakeOn = true;
+    npc.blinker = 'hazard';
+  }
+
+  /** Syncs dynamic body pose back from Physics without importing Physics. */
+  applyDynamicPose(npcId: number, x: number, y: number, z: number, yawRad: number): void {
+    const npc = this.npcs[npcId];
+    if (!npc || !npc.active || npc.physicsMode !== 'dynamic') return;
+    npc.worldX = x;
+    npc.worldY = y;
+    npc.worldZ = z;
+    npc.yawRad = yawRad;
+  }
+
+  /** Packs up to 16 nearest NPCs within 15m radius for hybrid Rapier Kinematic/Dynamic proxies. */
+  collectHybridProxies(playerX: number, playerZ: number): readonly NpcProxyTransform[] {
+    let slotIdx = 0;
+    const radiusSq = (HYBRID_PHYSICS_RADIUS_M + 2.5) * (HYBRID_PHYSICS_RADIUS_M + 2.5);
+    for (let i = 0; i < this.npcs.length && slotIdx < this.proxyScratch.length; i += 1) {
+      const npc = this.npcs[i]!;
+      if (!npc.active) continue;
+      const dx = npc.worldX - playerX;
+      const dz = npc.worldZ - playerZ;
+      const d2 = dx * dx + dz * dz;
+      if (npc.physicsMode === 'dynamic' || d2 <= radiusSq) {
+        if (npc.physicsMode === 'math' && d2 <= HYBRID_PHYSICS_RADIUS_M * HYBRID_PHYSICS_RADIUS_M) {
+          npc.physicsMode = 'kinematic';
+        }
+        const slot = this.proxyScratch[slotIdx]!;
+        slot.id = npc.id;
+        slot.active = true;
+        slot.mode = npc.physicsMode;
+        slot.x = npc.worldX;
+        slot.y = npc.worldY;
+        slot.z = npc.worldZ;
+        slot.yawRad = npc.yawRad;
+        slot.halfWidthM = npc.widthM * 0.5;
+        slot.halfHeightM = npc.heightM * 0.5;
+        slot.halfLengthM = npc.lengthM * 0.5;
+        slotIdx += 1;
+      } else if (npc.physicsMode === 'kinematic') {
+        npc.physicsMode = 'math';
+      }
+    }
+    for (let i = slotIdx; i < this.proxyScratch.length; i += 1) {
+      const slot = this.proxyScratch[i]!;
+      slot.active = false;
+      slot.id = -1;
+    }
+    return this.proxyScratch;
+  }
+
+  /** Advances traffic motion every tick; executes AI decisions in 6 time-sliced groups (~10Hz). */
+  step(
+    dt: number,
+    tick: number,
+    simTimeSec: number,
+    rng: SeededRng,
+    playerX: number,
+    playerZ: number,
+    playerFwdX: number,
+    playerFwdZ: number,
+    playerSpeedMs: number,
+    playerAutoStop: boolean,
+  ): void {
+    // 1. Update trouble lifetimes
+    for (let i = this.troubles.length - 1; i >= 0; i -= 1) {
+      const t = this.troubles[i]!;
+      const nextRemaining = t.remainingSec - dt;
+      if (nextRemaining <= 0) {
+        this.troubles.splice(i, 1);
+      } else {
+        t.remainingSec = nextRemaining;
+      }
+    }
+
+    // 2. Time-sliced AI decisions (every ~16.6ms advance 1 of 6 groups -> ~10Hz per NPC)
+    this.aiDecisionAccumSec += dt;
+    let sliceGroup = -1;
+    if (this.aiDecisionAccumSec >= 1 / 60) {
+      this.aiDecisionAccumSec -= 1 / 60;
+      sliceGroup = this.aiSliceCounter;
+      this.aiSliceCounter = (this.aiSliceCounter + 1) % AI_TIME_SLICE_GROUPS;
+    }
+
+    this.rebuildLaneBucketsAndWeights();
+
+    // Locate player projection so NPCs behind an auto-stopping player yield politely
+    const profile = TIME_OF_DAY_PROFILES[this.timeOfDay];
+
+    // 3. Advance each active NPC
+    for (let i = 0; i < this.npcs.length; i += 1) {
+      const npc = this.npcs[i]!;
+      if (!npc.active) continue;
+
+      if (npc.nearMissCooldownSec > 0) {
+        npc.nearMissCooldownSec = Math.max(0, npc.nearMissCooldownSec - dt);
+      }
+
+      // Dynamic post-collision recovery/despawn (always clears after grace window so wrecks never pin players)
+      if (npc.physicsMode === 'dynamic') {
+        npc.dynamicTimerSec -= dt;
+        const dPlayer = Math.hypot(npc.worldX - playerX, npc.worldZ - playerZ);
+        if ((npc.dynamicTimerSec <= 0 && dPlayer > 18) || npc.dynamicTimerSec <= -2.5) {
+          npc.active = false;
+          npc.physicsMode = 'math';
+        }
+        continue;
+      }
+
+      // Hybrid radius transition (math <-> kinematic) & 300-350m bubble despawn on large cities
+      const distPlayer = Math.hypot(npc.worldX - playerX, npc.worldZ - playerZ);
+      if (this.graph.halfExtentM > 320 && distPlayer > DESPAWN_RADIUS_M) {
+        npc.active = false;
+        npc.physicsMode = 'math';
+        continue;
+      }
+      if (npc.physicsMode === 'math' && distPlayer <= HYBRID_PHYSICS_RADIUS_M) {
+        npc.physicsMode = 'kinematic';
+      } else if (npc.physicsMode === 'kinematic' && distPlayer > HYBRID_PHYSICS_RADIUS_M + 3.0) {
+        npc.physicsMode = 'math';
+      }
+
+      const edge = this.graph.edges[npc.edgeIndex];
+      const lane = edge?.lanes[npc.laneIndex];
+      if (!edge || !lane) {
+        npc.active = false;
+        continue;
+      }
+
+      // Double-parked urban bottleneck stays stationary with hazard blinkers
+      if (npc.archetype === 'double_parked') {
+        npc.speedMs = 0;
+        npc.blinker = 'hazard';
+        npc.brakeOn = true;
+        npc.worldX = lane.startX + lane.dirX * npc.s + lane.rightX * 0.45;
+        npc.worldZ = lane.startZ + lane.dirZ * npc.s + lane.rightZ * 0.45;
+        npc.worldY = npc.heightM * 0.5;
+        npc.yawRad = lane.yawRad;
+        this.checkNearMiss(
+          npc,
+          playerX,
+          playerZ,
+          playerFwdX,
+          playerFwdZ,
+          playerSpeedMs,
+          tick,
+          simTimeSec,
+        );
+        continue;
+      }
+
+      if (npc.yieldOverrideSec > 0) {
+        npc.yieldOverrideSec = Math.max(0, npc.yieldOverrideSec - dt);
+      }
+
+      // Update telegraph & lane-change interpolation smoothly
+      if (npc.telegraphTimerSec > 0) {
+        npc.telegraphTimerSec = Math.max(0, npc.telegraphTimerSec - dt);
+        const dirSign = npc.targetLaneIndex > npc.laneIndex ? -1 : 1; // laneIndex+ is left (-right)
+        npc.rollOffsetRad =
+          dirSign * 0.045 * Math.min(1, (TELEGRAPH_DURATION_SEC - npc.telegraphTimerSec) / 0.5);
+        if (npc.telegraphTimerSec === 0 && npc.targetLaneIndex !== npc.laneIndex) {
+          npc.laneChangeProgress = 0.001;
+          this.laneChangesStarted += 1;
+        }
+      } else if (npc.laneChangeProgress > 0) {
+        npc.laneChangeProgress += dt * 0.95;
+        const targetLane = edge.lanes[npc.targetLaneIndex];
+        if (targetLane) {
+          const totalShift = targetLane.lateralOffsetM - lane.lateralOffsetM;
+          npc.lateralOffsetFromLane = totalShift * Math.min(1, npc.laneChangeProgress);
+          npc.rollOffsetRad =
+            Math.sign(totalShift) * 0.035 * Math.sin(npc.laneChangeProgress * Math.PI);
+        }
+        if (npc.laneChangeProgress >= 1) {
+          npc.laneIndex = npc.targetLaneIndex;
+          npc.lateralOffsetFromLane = 0;
+          npc.laneChangeProgress = 0;
+          npc.blinker = 'none';
+          npc.rollOffsetRad = 0;
+        }
+      } else {
+        npc.rollOffsetRad *= Math.exp(-8 * dt);
+      }
+
+      // Time-sliced AI decisions (10Hz per NPC)
+      if (npc.group === sliceGroup) {
+        this.runNpcDecisionSlice(npc, edge.index, simTimeSec, rng);
+      }
+
+      // O(1) leader lookup inside 1D lane bucket
+      let leaderGapM = Infinity;
+      let leaderSpeedMs = 0;
+      const bucket = this.laneBuckets[npc.edgeIndex]?.[npc.laneIndex];
+      if (bucket) {
+        const myPos = bucket.indexOf(npc.id);
+        if (myPos >= 0 && myPos + 1 < bucket.length) {
+          const leader = this.npcs[bucket[myPos + 1]!];
+          if (leader && leader.active && leader.physicsMode !== 'dynamic') {
+            leaderGapM = leader.s - leader.lengthM * 0.5 - (npc.s + npc.lengthM * 0.5);
+            leaderSpeedMs = leader.speedMs;
+          }
+        }
+      }
+
+      // Check virtual obstacle: trouble zone blocking lane 0
+      for (const tr of this.troubles) {
+        if (
+          tr.edgeIndex === npc.edgeIndex &&
+          tr.blockedLaneIndex === npc.laneIndex &&
+          tr.sAlongEdge > npc.s &&
+          tr.kind !== 'congestion'
+        ) {
+          const gap = tr.sAlongEdge - 4.5 - (npc.s + npc.lengthM * 0.5);
+          if (gap < leaderGapM) {
+            leaderGapM = gap;
+            leaderSpeedMs = 0;
+          }
+        }
+      }
+
+      // Respect player (especially when player is in automated curb-stop sequence!)
+      const pProj = projectPointOntoLane(lane, playerX, playerZ);
+      const latClear = Math.abs(pProj.lateral);
+      if (pProj.s > npc.s && latClear < (playerAutoStop ? 3.1 : 2.35) && pProj.s - npc.s < 40) {
+        const pGap = pProj.s - 2.3 - (npc.s + npc.lengthM * 0.5);
+        if (pGap < leaderGapM) {
+          leaderGapM = Math.max(0.2, pGap);
+          leaderSpeedMs = playerAutoStop ? 0 : Math.max(0, playerSpeedMs * 0.85);
+        }
+      }
+
+      // Virtual obstacle: red/yellow traffic light stop bar
+      const toNode = this.graph.nodes[edge.toNodeIndex];
+      npc.stoppedForRed = false;
+      if (toNode && toNode.hasSignal && npc.yieldOverrideSec <= 0) {
+        const aspect = evaluateSignalAspect(toNode, edge, simTimeSec);
+        const distToStop = lane.lengthM - (npc.s + npc.lengthM * 0.5);
+        if ((aspect === 'red' || (aspect === 'yellow' && distToStop > 8)) && distToStop >= -0.5) {
+          if (distToStop < leaderGapM) {
+            leaderGapM = distToStop;
+            leaderSpeedMs = 0;
+            if (distToStop < 7) {
+              npc.stoppedForRed = true;
+            }
+          }
+        }
+      }
+
+      // Compute IDM longitudinal acceleration
+      const spec = NPC_ARCHETYPES[npc.archetype];
+      let targetSpeed =
+        edge.speedLimitMs * spec.speedScale * profile.speedScale * npc.desiredSpeedFactor;
+      if (npc.busStopTimerSec > 0) {
+        npc.busStopTimerSec = Math.max(0, npc.busStopTimerSec - dt);
+        targetSpeed = 0;
+        npc.blinker = 'hazard';
+        if (npc.busStopTimerSec === 0) {
+          npc.blinker = 'none';
+          npc.busStopCooldownSec = 18;
+        }
+      } else if (npc.hesitantPauseTimerSec > 0) {
+        npc.hesitantPauseTimerSec = Math.max(0, npc.hesitantPauseTimerSec - dt);
+        targetSpeed *= 0.25;
+        npc.brakeOn = true;
+      }
+
+      if (npc.busStopCooldownSec > 0) {
+        npc.busStopCooldownSec = Math.max(0, npc.busStopCooldownSec - dt);
+      }
+
+      // Yield-override gently bypasses prolonged deadlocks
+      if (npc.yieldOverrideSec > 0 && leaderGapM < 6) {
+        leaderGapM = 12;
+        leaderSpeedMs = 6;
+      }
+
+      if (npc.forcedStallForTest) {
+        npc.speedMs = 0;
+        npc.brakeOn = true;
+      } else {
+        const accel = computeIdmAcceleration(npc.speedMs, leaderGapM, leaderSpeedMs, {
+          desiredSpeedMs: Math.max(0.5, targetSpeed),
+          maxAccelMs2: spec.maxAccelMs2,
+          comfortDecelMs2: spec.comfortDecelMs2,
+          minGapM: spec.minHeadwayM,
+          timeHeadwaySec: spec.desiredTimeHeadwaySec,
+        });
+
+        npc.speedMs = clamp(npc.speedMs + accel * dt, 0, Math.max(2, edge.speedLimitMs * 1.15));
+        npc.brakeOn = accel < -0.65 || npc.speedMs < 0.3 || npc.hesitantPauseTimerSec > 0;
+        npc.s += npc.speedMs * dt;
+      }
+
+      // Advance across intersection onto outgoing edge
+      if (npc.s >= lane.lengthM) {
+        this.transitionNpcToNextEdge(npc, edge.toNodeIndex, rng);
+      }
+
+      const curEdge = this.graph.edges[npc.edgeIndex] ?? edge;
+      const curLane =
+        curEdge.lanes[Math.min(npc.laneIndex, curEdge.lanes.length - 1)] ?? curEdge.lanes[0]!;
+      const clampedS = Math.min(curLane.lengthM, Math.max(0, npc.s));
+      npc.worldX =
+        curLane.startX + curLane.dirX * clampedS + curLane.rightX * npc.lateralOffsetFromLane;
+      npc.worldZ =
+        curLane.startZ + curLane.dirZ * clampedS + curLane.rightZ * npc.lateralOffsetFromLane;
+      npc.worldY = npc.heightM * 0.5;
+      npc.yawRad = curLane.yawRad;
+
+      // Deadlock breaker (8.5s continuous non-signal/non-bus-stop stall)
+      const intentionallyStopped = npc.stoppedForRed || npc.busStopTimerSec > 0;
+      if (npc.speedMs < 0.4 && !intentionallyStopped) {
+        npc.stuckTimerSec += dt;
+        if (npc.stuckTimerSec >= DEADLOCK_TIMEOUT_SEC) {
+          const waited = npc.stuckTimerSec;
+          npc.stuckTimerSec = 0;
+          npc.forcedStallForTest = false;
+          this.deadlockResolvedCount += 1;
+          if (distPlayer > 65) {
+            npc.active = false;
+            npc.physicsMode = 'math';
+            this.eventBus.emitDeadlockResolved(tick, simTimeSec, npc.id, 'despawn', waited);
+            continue;
+          } else {
+            npc.yieldOverrideSec = 3.5;
+            npc.speedMs = Math.max(npc.speedMs, 2.2);
+            this.eventBus.emitDeadlockResolved(tick, simTimeSec, npc.id, 'yield_override', waited);
+          }
+        }
+      } else {
+        npc.stuckTimerSec = 0;
+      }
+
+      this.checkNearMiss(
+        npc,
+        playerX,
+        playerZ,
+        playerFwdX,
+        playerFwdZ,
+        playerSpeedMs,
+        tick,
+        simTimeSec,
+      );
+    }
+
+    // 4. Maintain target spawn bubble density every ~0.85s (300-350m radius)
+    this.spawnCheckAccumSec += dt;
+    if (this.spawnCheckAccumSec >= 0.85) {
+      this.spawnCheckAccumSec = 0;
+      this.refreshCounts();
+      const missing = profile.targetNpcCount - this.activeNpcCount;
+      const toSpawn = Math.min(3, Math.max(0, missing));
+      for (let s = 0; s < toSpawn; s += 1) {
+        this.trySpawnNpc(rng, playerX, playerZ, SPAWN_BUBBLE_MIN_M, SPAWN_BUBBLE_MAX_M);
+      }
+    } else {
+      this.refreshCounts();
+    }
+  }
+
+  /** Copies active NPC transforms directly into a pre-allocated typed render buffer (zero-alloc). */
+  writeRenderBuffer(out: NpcRenderBuffer): number {
+    let idx = 0;
+    for (let i = 0; i < this.npcs.length && idx < out.capacity; i += 1) {
+      const npc = this.npcs[i]!;
+      if (!npc.active) continue;
+      out.posX[idx] = npc.worldX;
+      out.posY[idx] = npc.worldY;
+      out.posZ[idx] = npc.worldZ;
+      out.yawRad[idx] = npc.yawRad;
+      out.rollOffsetRad[idx] = npc.rollOffsetRad;
+      out.lengthM[idx] = npc.lengthM;
+      out.widthM[idx] = npc.widthM;
+      out.heightM[idx] = npc.heightM;
+      out.archetypeCode[idx] = NPC_ARCHETYPE_CODES[npc.archetype];
+      out.blinkerCode[idx] = NPC_BLINKER_CODES[npc.blinker];
+      out.brakeOn[idx] = npc.brakeOn ? 1 : 0;
+      out.colorHex[idx] = npc.colorHex;
+      idx += 1;
+    }
+    out.count = idx;
+    return idx;
+  }
+
+  getSummary(): TrafficSummarySnapshot {
+    return {
+      activeNpcCount: this.activeNpcCount,
+      mathModeCount: this.mathCount,
+      kinematicModeCount: this.kinematicCount,
+      dynamicModeCount: this.dynamicCount,
+      deadlockResolvedCount: this.deadlockResolvedCount,
+      laneChangesStarted: this.laneChangesStarted,
+      activeTroubles: this.troubles,
+      timeOfDay: this.timeOfDay,
+    };
+  }
+
+  private runNpcDecisionSlice(
+    npc: NpcEntity,
+    edgeIndex: number,
+    simTimeSec: number,
+    rng: SeededRng,
+  ): void {
+    const edge = this.graph.edges[edgeIndex];
+    if (!edge) return;
+
+    // Periodic bus/truck stop on curb lane with telegraph
+    if (
+      npc.archetype === 'heavy' &&
+      npc.laneIndex === 0 &&
+      npc.busStopCooldownSec <= 0 &&
+      npc.busStopTimerSec <= 0 &&
+      npc.s > edge.lengthM * 0.3 &&
+      npc.s < edge.lengthM * 0.65 &&
+      rng.next() < 0.08
+    ) {
+      npc.busStopTimerSec = 3.2;
+      npc.blinker = 'hazard';
+      return;
+    }
+
+    // Hesitant driver occasional speed wobble & brake flicker
+    if (npc.archetype === 'hesitant') {
+      npc.desiredSpeedFactor = 0.8 + 0.3 * Math.sin(simTimeSec * 1.1 + npc.id);
+      if (npc.hesitantPauseTimerSec <= 0 && rng.next() < 0.04) {
+        npc.hesitantPauseTimerSec = 1.4;
+      }
+    }
+
+    // Lane changer / obstacle avoidance (ALWAYS telegraphed 1.5-2.0s before moving laterally!)
+    if (
+      edge.laneCount >= 2 &&
+      npc.telegraphTimerSec <= 0 &&
+      npc.laneChangeProgress === 0 &&
+      npc.s > 8 &&
+      npc.s < edge.lengthM - 16
+    ) {
+      const wantBypass = this.isLaneBlockedAhead(npc, edge.index);
+      const eager = npc.archetype === 'lane_changer' && rng.next() < 0.06;
+      if (wantBypass || eager) {
+        const candidateLane = npc.laneIndex === 0 ? 1 : 0;
+        if (this.isTargetLaneClear(edge.index, candidateLane, npc.s, npc.lengthM)) {
+          npc.targetLaneIndex = candidateLane;
+          npc.telegraphTimerSec = TELEGRAPH_DURATION_SEC;
+          // laneIndex+ moves left (-right)
+          npc.blinker = candidateLane > npc.laneIndex ? 'left' : 'right';
+        }
+      }
+    }
+  }
+
+  private isLaneBlockedAhead(npc: NpcEntity, edgeIndex: number): boolean {
+    const bucket = this.laneBuckets[edgeIndex]?.[npc.laneIndex];
+    if (bucket) {
+      const myPos = bucket.indexOf(npc.id);
+      if (myPos >= 0 && myPos + 1 < bucket.length) {
+        const leader = this.npcs[bucket[myPos + 1]!];
+        if (
+          leader &&
+          leader.active &&
+          (leader.archetype === 'double_parked' || leader.speedMs < 0.5) &&
+          leader.s - npc.s < 22
+        ) {
+          return true;
+        }
+      }
+    }
+    return this.troubles.some(
+      (t) =>
+        t.edgeIndex === edgeIndex &&
+        t.blockedLaneIndex === npc.laneIndex &&
+        t.sAlongEdge > npc.s &&
+        t.sAlongEdge - npc.s < 28,
+    );
+  }
+
+  private isTargetLaneClear(
+    edgeIndex: number,
+    targetLane: number,
+    myS: number,
+    myLen: number,
+  ): boolean {
+    const bucket = this.laneBuckets[edgeIndex]?.[targetLane];
+    if (!bucket) return true;
+    for (const otherId of bucket) {
+      const other = this.npcs[otherId];
+      if (!other || !other.active) continue;
+      if (Math.abs(other.s - myS) < (other.lengthM + myLen) * 0.5 + 4.5) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private transitionNpcToNextEdge(npc: NpcEntity, nodeIndex: number, rng: SeededRng): void {
+    const node = this.graph.nodes[nodeIndex];
+    const currentEdge = this.graph.edges[npc.edgeIndex];
+    if (!node || !currentEdge || node.outgoingEdgeIndices.length === 0) {
+      npc.active = false;
+      return;
+    }
+
+    // Prefer non-U-turn outgoing edges
+    const candidates: number[] = [];
+    for (const outIdx of node.outgoingEdgeIndices) {
+      if (outIdx !== currentEdge.oppositeEdgeIndex) candidates.push(outIdx);
+    }
+    const pool = candidates.length > 0 ? candidates : node.outgoingEdgeIndices;
+    const nextEdgeIdx = pool[Math.floor(rng.next() * pool.length)] ?? pool[0]!;
+    const nextEdge = this.graph.edges[nextEdgeIdx];
+    if (!nextEdge) {
+      npc.active = false;
+      return;
+    }
+    npc.edgeIndex = nextEdge.index;
+    npc.laneIndex = Math.min(npc.laneIndex, nextEdge.laneCount - 1);
+    npc.targetLaneIndex = npc.laneIndex;
+    npc.s = Math.max(0.5, npc.s - currentEdge.lengthM);
+    npc.lateralOffsetFromLane = 0;
+    npc.laneChangeProgress = 0;
+    npc.telegraphTimerSec = 0;
+    if (npc.archetype !== 'double_parked') npc.blinker = 'none';
+  }
+
+  private trySpawnNpc(
+    rng: SeededRng,
+    playerX: number,
+    playerZ: number,
+    minDistM: number,
+    maxDistM: number,
+  ): boolean {
+    const slot = this.npcs.find((n) => !n.active);
+    if (!slot) return false;
+    const profile = TIME_OF_DAY_PROFILES[this.timeOfDay];
+
+    // Pre-filter edges within the spawn bubble on large 2x2km maps so spawns stay O(local)
+    const maxR2 = (maxDistM + 60) * (maxDistM + 60);
+    const minR2 = Math.max(0, minDistM - 30) * Math.max(0, minDistM - 30);
+    const useFiltered = this.graph.edges.length > 80;
+    if (useFiltered) {
+      this.nearbyEdgeScratch.length = 0;
+      for (let i = 0; i < this.graph.edges.length; i += 1) {
+        const e = this.graph.edges[i]!;
+        const mx = (e.startX + e.endX) * 0.5 - playerX;
+        const mz = (e.startZ + e.endZ) * 0.5 - playerZ;
+        const d2 = mx * mx + mz * mz;
+        if (d2 >= minR2 && d2 <= maxR2) {
+          this.nearbyEdgeScratch.push(i);
+        }
+      }
+    }
+
+    const poolLen = useFiltered ? this.nearbyEdgeScratch.length : this.graph.edges.length;
+    if (poolLen === 0) return false;
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const pick = Math.floor(rng.next() * poolLen);
+      const edgeIdx = useFiltered ? (this.nearbyEdgeScratch[pick] ?? 0) : pick;
+      const edge = this.graph.edges[edgeIdx];
+      if (!edge) continue;
+      // Weight spawns subtly by district x time-of-day density profile
+      const densityWeight = profile.districtDensity[edge.district] ?? 1.0;
+      if (densityWeight < 1.0 && rng.next() > densityWeight) continue;
+
+      const archetype = pickNpcArchetype(rng.next(), profile.doubleParkedScale);
+      // Prefer multi-lane streets for double-parked hazard cars so 1-lane alleys stay navigable
+      if (archetype === 'double_parked' && edge.laneCount < 2) continue;
+      const laneIdx = archetype === 'double_parked' ? 0 : Math.floor(rng.next() * edge.laneCount);
+      const lane = edge.lanes[laneIdx]!;
+      const s = lane.lengthM * (0.18 + rng.next() * 0.64);
+      const wx = lane.startX + lane.dirX * s;
+      const wz = lane.startZ + lane.dirZ * s;
+      // Keep pickup/dropoff curb zones clear of permanently double-parked vehicles
+      if (
+        archetype === 'double_parked' &&
+        this.graph.curbAnchors.some(
+          (a) => a.edgeIndex === edgeIdx && Math.hypot(a.pos.x - wx, a.pos.z - wz) < 22,
+        )
+      ) {
+        continue;
+      }
+      const d = Math.hypot(wx - playerX, wz - playerZ);
+      if (d < minDistM || d > maxDistM) continue;
+      if (!this.isTargetLaneClear(edgeIdx, laneIdx, s, 6.0)) continue;
+
+      const spec = NPC_ARCHETYPES[archetype];
+      slot.active = true;
+      slot.archetype = archetype;
+      slot.edgeIndex = edgeIdx;
+      slot.laneIndex = laneIdx;
+      slot.targetLaneIndex = laneIdx;
+      slot.s = s;
+      slot.lateralOffsetFromLane = 0;
+      slot.speedMs = archetype === 'double_parked' ? 0 : edge.speedLimitMs * spec.speedScale * 0.7;
+      slot.desiredSpeedFactor = 0.92 + rng.next() * 0.16;
+      slot.lengthM = spec.lengthM;
+      slot.widthM = spec.widthM;
+      slot.heightM = spec.heightM;
+      slot.colorHex = spec.paletteHex[Math.floor(rng.next() * spec.paletteHex.length)] ?? 0x94a3b8;
+      slot.blinker = archetype === 'double_parked' ? 'hazard' : 'none';
+      slot.brakeOn = archetype === 'double_parked';
+      slot.rollOffsetRad = 0;
+      slot.telegraphTimerSec = 0;
+      slot.laneChangeProgress = 0;
+      slot.busStopTimerSec = 0;
+      slot.busStopCooldownSec = 6 + rng.next() * 14;
+      slot.hesitantPauseTimerSec = 0;
+      slot.stuckTimerSec = 0;
+      slot.yieldOverrideSec = 0;
+      slot.stoppedForRed = false;
+      slot.physicsMode = d <= HYBRID_PHYSICS_RADIUS_M ? 'kinematic' : 'math';
+      slot.dynamicTimerSec = 0;
+      slot.worldX = wx;
+      slot.worldY = spec.heightM * 0.5;
+      slot.worldZ = wz;
+      slot.yawRad = lane.yawRad;
+      slot.nearMissCooldownSec = 0;
+      return true;
+    }
+    return false;
+  }
+
+  private rebuildLaneBucketsAndWeights(): void {
+    for (let e = 0; e < this.laneBuckets.length; e += 1) {
+      const lanes = this.laneBuckets[e]!;
+      for (let l = 0; l < lanes.length; l += 1) {
+        lanes[l]!.length = 0;
+      }
+      this.edgeWeights[e] = 1.0;
+    }
+
+    for (let i = 0; i < this.npcs.length; i += 1) {
+      const npc = this.npcs[i]!;
+      if (!npc.active || npc.physicsMode === 'dynamic') continue;
+      this.laneBuckets[npc.edgeIndex]?.[npc.laneIndex]?.push(npc.id);
+      // Congestion bump for slow/double-parked cars
+      const add = npc.archetype === 'double_parked' ? 0.35 : npc.speedMs < 2 ? 0.25 : 0.08;
+      this.edgeWeights[npc.edgeIndex] = (this.edgeWeights[npc.edgeIndex] ?? 1.0) + add;
+    }
+
+    // Apply active trouble congestion weights on top
+    for (const t of this.troubles) {
+      this.edgeWeights[t.edgeIndex] = Math.max(
+        this.edgeWeights[t.edgeIndex] ?? 1.0,
+        t.congestionMultiplier,
+      );
+    }
+
+    for (let e = 0; e < this.laneBuckets.length; e += 1) {
+      const lanes = this.laneBuckets[e]!;
+      for (let l = 0; l < lanes.length; l += 1) {
+        const bucket = lanes[l]!;
+        if (bucket.length > 1) {
+          bucket.sort((a, b) => (this.npcs[a]?.s ?? 0) - (this.npcs[b]?.s ?? 0));
+        }
+      }
+    }
+  }
+
+  private checkNearMiss(
+    npc: NpcEntity,
+    playerX: number,
+    playerZ: number,
+    playerFwdX: number,
+    playerFwdZ: number,
+    playerSpeedMs: number,
+    tick: number,
+    simTimeSec: number,
+  ): void {
+    if (playerSpeedMs < NEAR_MISS_MIN_SPEED_MS || npc.nearMissCooldownSec > 0) return;
+    const dx = npc.worldX - playerX;
+    const dz = npc.worldZ - playerZ;
+    const distSq = dx * dx + dz * dz;
+    if (distSq > 36) return;
+
+    const along = Math.abs(dx * playerFwdX + dz * playerFwdZ);
+    const rightX = -playerFwdZ;
+    const rightZ = playerFwdX;
+    const lat = Math.abs(dx * rightX + dz * rightZ);
+    const minAlong = npc.lengthM * 0.5 + 2.1;
+    const edgeGap = lat - (npc.widthM * 0.5 + 0.92);
+
+    if (along < minAlong && edgeGap > 0.05 && edgeGap < NEAR_MISS_CLEARANCE_M) {
+      npc.nearMissCooldownSec = NEAR_MISS_COOLDOWN_SEC;
+      this.eventBus.emitNearMiss(tick, simTimeSec, edgeGap, playerSpeedMs, npc.id);
+    }
+  }
+
+  private refreshCounts(): void {
+    let active = 0;
+    let math = 0;
+    let kin = 0;
+    let dyn = 0;
+    for (let i = 0; i < this.npcs.length; i += 1) {
+      const npc = this.npcs[i]!;
+      if (!npc.active) continue;
+      active += 1;
+      if (npc.physicsMode === 'math') math += 1;
+      else if (npc.physicsMode === 'kinematic') kin += 1;
+      else dyn += 1;
+    }
+    this.activeNpcCount = active;
+    this.mathCount = math;
+    this.kinematicCount = kin;
+    this.dynamicCount = dyn;
+  }
+}

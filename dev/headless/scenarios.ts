@@ -14,7 +14,8 @@ import {
 
 export interface AnomalyRecord {
   readonly tick: number;
-  readonly kind: 'nan_or_inf' | 'rollover' | 'speed_runaway' | 'spinout' | 'ground_fall';
+  readonly kind:
+    'nan_or_inf' | 'rollover' | 'speed_runaway' | 'spinout' | 'ground_fall' | 'out_of_bounds';
   readonly detail: string;
 }
 

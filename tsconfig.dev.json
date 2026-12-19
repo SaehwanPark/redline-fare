@@ -27,6 +27,9 @@
     "src/shared/**/*.ts",
     "src/data/**/*.ts",
     "src/physics/**/*.ts",
+    "src/navigation/**/*.ts",
+    "src/traffic/**/*.ts",
+    "src/dispatch/**/*.ts",
     "src/core/**/*.ts"
   ]
 }

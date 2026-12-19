@@ -30,6 +30,7 @@ export class ProceduralAudioEngine {
   private readonly maxVoices = 16;
   private readonly persistentVoices = 7; // 4 engine + scrub + skid + rumble
   private initialized = false;
+  private lastHazardTickOn = false;
 
   unlock(): void {
     if (typeof window === 'undefined') return;
@@ -141,6 +142,19 @@ export class ProceduralAudioEngine {
       0.04,
     );
     this.rumbleGain?.gain.setTargetAtTime(rumbleLevel, now, 0.03);
+
+    // Authentic hazard relay tick-tock click during automated curb stops
+    if (snapshot.hazardLightsOn) {
+      const blinkOn = Math.floor(snapshot.simTimeSec * 4.8) % 2 === 0;
+      if (blinkOn !== this.lastHazardTickOn) {
+        this.lastHazardTickOn = blinkOn;
+        if (!this.muted && this.persistentVoices + this.activeOneShots < this.maxVoices) {
+          this.playHazardTick(blinkOn);
+        }
+      }
+    } else {
+      this.lastHazardTickOn = false;
+    }
     void dt;
   }
 
@@ -156,6 +170,26 @@ export class ProceduralAudioEngine {
     } else if (event.type === 'shift') {
       if (this.persistentVoices + this.activeOneShots >= this.maxVoices) return;
       this.playShiftPop(event.currentGear > event.previousGear);
+    } else if (event.type === 'nav_turn_cue') {
+      if (this.persistentVoices + this.activeOneShots >= this.maxVoices) return;
+      this.playNavCue(
+        event.maneuver === 'arrive' ? 'arrive' : event.maneuver === 'left' ? 'left' : 'right',
+      );
+    } else if (event.type === 'nav_reroute') {
+      if (this.persistentVoices + this.activeOneShots >= this.maxVoices) return;
+      this.playRerouteChime();
+    } else if (event.type === 'curb_stop') {
+      if (this.persistentVoices + this.activeOneShots >= this.maxVoices) return;
+      if (event.phase === 'waiting') this.playDoorThump();
+    } else if (event.type === 'settlement') {
+      if (this.persistentVoices + this.activeOneShots >= this.maxVoices) return;
+      this.playSettlementChime(event.report.stars);
+    } else if (event.type === 'near_miss') {
+      if (this.persistentVoices + this.activeOneShots >= this.maxVoices) return;
+      this.playNearMissChime();
+    } else if (event.type === 'pothole_hit') {
+      if (this.persistentVoices + this.activeOneShots >= this.maxVoices) return;
+      this.playImpactThud(clamp01(0.35 + event.severity * 0.4), false);
     }
   }
 
@@ -319,5 +353,77 @@ export class ProceduralAudioEngine {
       osc.disconnect();
       g.disconnect();
     };
+  }
+
+  private playTone(
+    freqHz: number,
+    endFreqHz: number,
+    durSec: number,
+    gainPeak: number,
+    type: OscillatorType,
+    delaySec = 0,
+  ): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.masterGain) return;
+    if (this.persistentVoices + this.activeOneShots >= this.maxVoices) return;
+    const t0 = ctx.currentTime + delaySec;
+    this.activeOneShots += 1;
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqHz, t0);
+    if (endFreqHz !== freqHz) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreqHz), t0 + durSec);
+    }
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gainPeak, t0 + Math.min(0.01, durSec * 0.25));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + durSec);
+    osc.connect(g);
+    g.connect(this.masterGain);
+    osc.start(t0);
+    osc.stop(t0 + durSec + 0.02);
+    osc.onended = () => {
+      this.activeOneShots = Math.max(0, this.activeOneShots - 1);
+      osc.disconnect();
+      g.disconnect();
+    };
+  }
+
+  private playHazardTick(high: boolean): void {
+    this.playTone(high ? 1180 : 880, high ? 620 : 480, 0.025, 0.045, 'square');
+  }
+
+  private playNavCue(kind: 'left' | 'right' | 'arrive'): void {
+    if (kind === 'arrive') {
+      this.playTone(523, 523, 0.09, 0.08, 'sine', 0);
+      this.playTone(659, 659, 0.1, 0.085, 'sine', 0.09);
+      this.playTone(784, 784, 0.14, 0.09, 'sine', 0.19);
+    } else if (kind === 'left') {
+      this.playTone(580, 520, 0.08, 0.075, 'triangle', 0);
+      this.playTone(460, 440, 0.09, 0.07, 'triangle', 0.1);
+    } else {
+      this.playTone(460, 520, 0.08, 0.075, 'triangle', 0);
+      this.playTone(620, 650, 0.09, 0.07, 'triangle', 0.1);
+    }
+  }
+
+  private playRerouteChime(): void {
+    this.playTone(420, 310, 0.09, 0.06, 'sine', 0);
+    this.playTone(520, 620, 0.1, 0.06, 'sine', 0.1);
+  }
+
+  private playDoorThump(): void {
+    this.playTone(130, 48, 0.11, 0.16, 'sine', 0);
+    this.playTone(180, 90, 0.07, 0.09, 'triangle', 0.18);
+  }
+
+  private playSettlementChime(stars: number): void {
+    const base = stars >= 4 ? 587 : 440;
+    this.playTone(base, base, 0.1, 0.09, 'triangle', 0);
+    this.playTone(base * 1.25, base * 1.25, 0.16, 0.095, 'triangle', 0.1);
+  }
+
+  private playNearMissChime(): void {
+    this.playTone(760, 320, 0.12, 0.06, 'sine', 0);
   }
 }

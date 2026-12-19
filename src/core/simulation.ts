@@ -7,6 +7,7 @@ import {
   type VehiclePreset,
 } from '../shared/presets';
 import { FIXED_DT, type RawInputFrame, type SimEvent, type VehicleSnapshot } from '../shared/types';
+import type { NpcProxyTransform } from '../shared/phase2-types';
 import type { WorldLayout } from '../shared/world-layout';
 import { ensureRapierReady, VehiclePhysicsRig } from '../physics/index';
 import { FixedTimestepLoop } from './fixed-loop';
@@ -113,6 +114,44 @@ export class HeadlessSimulation {
 
   getConeCount(): number {
     return this.rig.getConeCount();
+  }
+
+  beginKinematicPose(x: number, y: number, z: number, yawRad: number): void {
+    this.rig.beginKinematicPose(x, y, z, yawRad);
+  }
+
+  setKinematicPose(x: number, y: number, z: number, yawRad: number): void {
+    this.rig.setKinematicPose(x, y, z, yawRad);
+  }
+
+  endKinematicPose(): void {
+    this.rig.endKinematicPose();
+  }
+
+  teleportToPose(x: number, z: number, yawRad: number): void {
+    this.rig.teleportToPose(x, z, yawRad);
+  }
+
+  setHazardLights(on: boolean): void {
+    this.rig.setHazardLights(on);
+  }
+
+  setAutoStopActive(active: boolean): void {
+    this.rig.setAutoStopActive(active);
+  }
+
+  setWetRailGripMult(mult: number): void {
+    this.rig.setWetRailGripMult(mult);
+  }
+
+  syncNpcProxies(proxies: readonly NpcProxyTransform[]): void {
+    this.rig.syncNpcProxies(proxies);
+  }
+
+  setNpcCollisionHandler(
+    cb: ((npcId: number, impulseNs: number, exempt: boolean) => void) | null,
+  ): void {
+    this.rig.setNpcCollisionHandler(cb);
   }
 
   dispose(): void {

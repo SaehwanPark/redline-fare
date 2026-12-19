@@ -1,12 +1,31 @@
 import * as THREE from 'three';
+import type {
+  ActiveTrouble,
+  CurbZoneVisual,
+  NavGuideWaypoint,
+  NpcRenderBuffer,
+  TimeOfDay,
+} from '../shared/phase2-types';
 import type { VehiclePreset } from '../shared/presets';
+import type { RoadGraph } from '../shared/road-graph';
+import { TIME_STAGE_META } from '../shared/time-cycle';
 import type { RenderPerfStats, VehicleSnapshot } from '../shared/types';
 import type { WorldLayout } from '../shared/world-layout';
 import { ChaseCameraRig } from './camera-rig';
+import { CityOverlays } from './city-overlays';
 import { createActiveRenderer, DrsController, type ActiveRenderer } from './create-renderer';
 import { PerfStatsTracker } from './perf-stats';
 import { buildWhiteboxScene, type BuiltWhiteboxScene } from './scene-builder';
 import { SkidMarkPool } from './skid-marks';
+
+export interface CityRenderInput {
+  readonly npcs: Readonly<NpcRenderBuffer>;
+  readonly guidePoints: readonly NavGuideWaypoint[];
+  readonly nav3dEnabled: boolean;
+  readonly curbZone: Readonly<CurbZoneVisual>;
+  readonly troubles: readonly ActiveTrouble[];
+  readonly timeOfDay?: TimeOfDay;
+}
 
 /**
  * Facade managing Three.js rendering, interpolated vehicle pose with isolated visual pitch/roll
@@ -17,6 +36,7 @@ export class RendererController {
   private readonly container: HTMLElement;
   private readonly renderer: ActiveRenderer;
   private readonly built: BuiltWhiteboxScene;
+  private readonly cityOverlays: CityOverlays | null;
   private readonly cameraRig: ChaseCameraRig;
   private readonly skidMarks: SkidMarkPool;
   private readonly drs: DrsController;
@@ -35,11 +55,26 @@ export class RendererController {
   private readonly wheelSteerQuat = new THREE.Quaternion();
   private readonly wheelSpinQuat = new THREE.Quaternion();
   private readonly xAxis = new THREE.Vector3(1, 0, 0);
+  private readonly targetSkyColor = new THREE.Color(0xdbeafe);
+  private readonly targetFogColor = new THREE.Color(0xdbeafe);
+  private readonly targetSunColor = new THREE.Color(0xfffbeb);
+  private readonly targetHemiSkyColor = new THREE.Color(0xf8fafc);
+  private readonly targetHemiGroundColor = new THREE.Color(0x64748b);
+  private readonly currentSkyColor = new THREE.Color(0xdbeafe);
+  private sunOffsetX = 35;
+  private sunOffsetY = 68;
+  private sunOffsetZ = 32;
 
-  private constructor(container: HTMLElement, renderer: ActiveRenderer, built: BuiltWhiteboxScene) {
+  private constructor(
+    container: HTMLElement,
+    renderer: ActiveRenderer,
+    built: BuiltWhiteboxScene,
+    cityOverlays: CityOverlays | null,
+  ) {
     this.container = container;
     this.renderer = renderer;
     this.built = built;
+    this.cityOverlays = cityOverlays;
     this.cameraRig = new ChaseCameraRig(
       Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
     );
@@ -53,6 +88,9 @@ export class RendererController {
       this.built.scene.add(pivot);
     }
     this.built.scene.add(this.skidMarks.mesh);
+    if (this.cityOverlays) {
+      this.built.scene.add(this.cityOverlays.group);
+    }
 
     window.addEventListener('resize', this.handleResize);
   }
@@ -61,10 +99,12 @@ export class RendererController {
     container: HTMLElement,
     layout: WorldLayout,
     initialPreset: VehiclePreset,
+    roadGraph?: RoadGraph,
   ): Promise<RendererController> {
     const renderer = await createActiveRenderer(container);
     const built = buildWhiteboxScene(layout, initialPreset);
-    return new RendererController(container, renderer, built);
+    const cityOverlays = roadGraph ? new CityOverlays(roadGraph, layout) : null;
+    return new RendererController(container, renderer, built, cityOverlays);
   }
 
   getDomElement(): HTMLCanvasElement {
@@ -90,6 +130,7 @@ export class RendererController {
     conePositions: Float32Array,
     coneRotations: Float32Array,
     coneCount: number,
+    city?: CityRenderInput,
   ): Readonly<RenderPerfStats> {
     // Interpolate chassis pose between previous and current 120Hz physics ticks
     this.interpPos.set(
@@ -123,9 +164,11 @@ export class RendererController {
     );
     veh.bodyTiltGroup.rotation.copy(this.tiltEuler);
 
-    // Brake & reverse lights
+    // Brake, reverse, & blinking hazard lights
     veh.brakeMat.emissiveIntensity = snapshot.brakingLightsOn ? 2.6 : 0.15;
     veh.reverseMat.emissiveIntensity = snapshot.reverseLightsOn ? 2.2 : 0.0;
+    const hazardBlink = snapshot.hazardLightsOn && Math.floor(snapshot.simTimeSec * 4.8) % 2 === 0;
+    veh.hazardMat.emissiveIntensity = hazardBlink ? 2.8 : 0.0;
 
     // Grounded blob shadow tracks car XZ
     veh.blobShadow.position.set(this.interpPos.x, 0.028, this.interpPos.z);
@@ -185,8 +228,57 @@ export class RendererController {
     // Skid marks pool
     this.skidMarks.update(snapshot);
 
+    // Optional Phase 2/3 city overlays & 4-stage time-of-day lighting cycle
+    const timeOfDay: TimeOfDay = city?.timeOfDay ?? 'midday';
+    const stageLighting = TIME_STAGE_META[timeOfDay].lighting;
+    const blend = Math.min(1, frameDtSec * 1.4);
+
+    this.targetSkyColor.setHex(stageLighting.skyHex);
+    this.targetFogColor.setHex(stageLighting.fogHex);
+    this.targetSunColor.setHex(stageLighting.sunHex);
+    this.targetHemiSkyColor.setHex(stageLighting.hemiSkyHex);
+    this.targetHemiGroundColor.setHex(stageLighting.hemiGroundHex);
+
+    this.currentSkyColor.lerp(this.targetSkyColor, blend);
+    this.built.scene.background = this.currentSkyColor;
+    this.built.fog.color.lerp(this.targetFogColor, blend);
+    this.built.fog.near += (stageLighting.fogNear - this.built.fog.near) * blend;
+    this.built.fog.far += (stageLighting.fogFar - this.built.fog.far) * blend;
+    this.built.sunLight.color.lerp(this.targetSunColor, blend);
+    this.built.sunLight.intensity +=
+      (stageLighting.sunIntensity - this.built.sunLight.intensity) * blend;
+    this.built.hemiLight.color.lerp(this.targetHemiSkyColor, blend);
+    this.built.hemiLight.groundColor.lerp(this.targetHemiGroundColor, blend);
+    this.built.hemiLight.intensity +=
+      (stageLighting.hemiIntensity - this.built.hemiLight.intensity) * blend;
+    veh.headMat.emissiveIntensity +=
+      (stageLighting.headlightIntensity - veh.headMat.emissiveIntensity) * blend;
+
+    const elevRad = (stageLighting.sunElevationDeg * Math.PI) / 180;
+    const azRad = (stageLighting.sunAzimuthDeg * Math.PI) / 180;
+    const sunDist = 85;
+    this.sunOffsetX += (Math.cos(elevRad) * Math.sin(azRad) * sunDist - this.sunOffsetX) * blend;
+    this.sunOffsetY += (Math.sin(elevRad) * sunDist - this.sunOffsetY) * blend;
+    this.sunOffsetZ += (Math.cos(elevRad) * Math.cos(azRad) * sunDist - this.sunOffsetZ) * blend;
+
+    if (this.cityOverlays && city) {
+      this.cityOverlays.update(
+        snapshot.simTimeSec,
+        city.npcs,
+        city.guidePoints,
+        city.nav3dEnabled,
+        city.curbZone,
+        city.troubles,
+        stageLighting.nightGlowFactor,
+      );
+    }
+
     // Track directional sun shadow frustum around vehicle for crisp shadows everywhere
-    this.built.sunLight.position.set(this.interpPos.x + 35, 68, this.interpPos.z + 32);
+    this.built.sunLight.position.set(
+      this.interpPos.x + this.sunOffsetX,
+      Math.max(18, this.sunOffsetY),
+      this.interpPos.z + this.sunOffsetZ,
+    );
     this.built.sunLight.target.position.set(this.interpPos.x, 0, this.interpPos.z);
 
     // Camera follow
@@ -209,6 +301,7 @@ export class RendererController {
   dispose(): void {
     window.removeEventListener('resize', this.handleResize);
     this.skidMarks.dispose();
+    this.cityOverlays?.dispose();
     this.built.dispose();
     this.renderer.dispose();
   }

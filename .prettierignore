@@ -9,3 +9,6 @@ docs
 README.md
 AGENTS.md
 CHANGELOG.md
+src/data/generated
+tools/osm-pipeline/.venv
+tools/osm-pipeline/philly_source.geojson

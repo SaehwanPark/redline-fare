@@ -76,6 +76,13 @@ body {
   gap: 8px;
 }
 
+.hud-top-right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
 .hud-top-right {
   display: flex;
   flex-wrap: wrap;
@@ -113,9 +120,10 @@ body {
 .hud-hint {
   padding: 5px 10px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 11px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 8px;
+  font-size: 10.5px;
   color: #cbd5e1;
 }
 
@@ -388,4 +396,476 @@ body {
 .hud-btn-secondary {
   background: rgba(51, 65, 85, 0.9);
   color: #f8fafc;
+}
+
+.hud-center-stack {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.hud-nav-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  min-width: 210px;
+}
+
+.hud-nav-banner.is-braking {
+  border-color: #f97316;
+  box-shadow: 0 0 18px rgba(249, 115, 22, 0.35);
+}
+
+.hud-turn-arrow {
+  font-size: 26px;
+  line-height: 1;
+  color: #38bdf8;
+  width: 28px;
+  text-align: center;
+}
+
+.hud-nav-banner.is-braking .hud-turn-arrow {
+  color: #fb923c;
+}
+
+.hud-nav-dist {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-nav-dist span {
+  font-size: 12px;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.hud-nav-sub {
+  font-size: 11px;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-inline-alert {
+  font-style: normal;
+  font-weight: 700;
+  color: #fb923c;
+}
+
+.hud-inline-info {
+  font-style: normal;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.hud-stop-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  font-size: 12px;
+  border-color: rgba(245, 158, 11, 0.65);
+}
+
+.hud-hazard-icon {
+  color: #f59e0b;
+  font-size: 12px;
+  opacity: 0.35;
+}
+
+.hud-hazard-icon.is-blink {
+  opacity: 1;
+  text-shadow: 0 0 8px rgba(245, 158, 11, 0.9);
+}
+
+.hud-dispatch-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 256px;
+}
+
+.hud-wallet-bar {
+  display: flex;
+  gap: 12px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #e2e8f0;
+}
+
+.hud-wallet-bar strong {
+  color: #34d399;
+}
+
+.hud-call-card,
+.hud-ride-card,
+.hud-settlement-card {
+  width: 248px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hud-call-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-call-header strong {
+  margin-left: auto;
+  color: #34d399;
+}
+
+.hud-call-exp {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.hud-tier-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: #0f172a;
+}
+
+.hud-tier-badge.is-vip {
+  background: #38bdf8;
+}
+
+.hud-tier-badge.is-rush {
+  background: #f59e0b;
+}
+
+.hud-tier-badge.is-thrill {
+  background: #f43f5e;
+  color: #f8fafc;
+}
+
+.hud-call-route {
+  font-size: 11px;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-call-route span {
+  display: inline-block;
+  width: 14px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.hud-call-meta,
+.hud-ride-metrics {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-combo-tag {
+  color: #fb7185;
+}
+
+.hud-call-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.hud-call-actions button {
+  flex: 1;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.hud-dialogue {
+  font-size: 11px;
+  font-style: italic;
+  color: #e2e8f0;
+  border-left: 2px solid rgba(56, 189, 248, 0.7);
+  padding-left: 7px;
+}
+
+.hud-settlement-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 11px;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-deduct {
+  color: #fb7185;
+}
+
+.hud-minimap {
+  position: relative;
+  padding: 3px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.hud-minimap canvas {
+  display: block;
+  border-radius: 9px;
+}
+
+.hud-minimap-compass {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 800;
+  color: rgba(248, 250, 252, 0.75);
+  pointer-events: none;
+}
+
+.hud-garage-modal {
+  width: min(880px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 14px;
+  padding: 18px 20px;
+  color: #f8fafc;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.hud-garage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.hud-garage-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.hud-garage-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.hud-garage-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-garage-wallet {
+  font-size: 18px;
+  font-weight: 800;
+  color: #34d399;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-garage-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 760px) {
+  .hud-garage-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hud-garage-section h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.hud-vehicle-list,
+.hud-upgrade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hud-vehicle-card {
+  appearance: none;
+  text-align: left;
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(30, 41, 59, 0.72);
+  color: #f8fafc;
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hud-vehicle-card:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.hud-vehicle-card.is-active {
+  border-color: #38bdf8;
+  background: rgba(14, 116, 144, 0.28);
+}
+
+.hud-vehicle-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+
+.hud-vehicle-class {
+  margin-left: auto;
+  font-size: 10px;
+  color: #cbd5e1;
+  background: rgba(51, 65, 85, 0.8);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.hud-vehicle-tagline {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.hud-vehicle-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-owned-tag {
+  color: #38bdf8;
+}
+
+.hud-buy-tag {
+  color: #34d399;
+}
+
+.hud-meter-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.hud-meter-bar {
+  margin-top: 3px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.95);
+  overflow: hidden;
+}
+
+.hud-meter-fill {
+  height: 100%;
+}
+
+.hud-meter-fill.is-perf {
+  background: linear-gradient(90deg, #38bdf8, #f43f5e);
+}
+
+.hud-meter-fill.is-comfort {
+  background: linear-gradient(90deg, #f59e0b, #22c55e);
+}
+
+.hud-upgrade-card {
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(30, 41, 59, 0.72);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hud-upgrade-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.hud-upgrade-pips {
+  font-size: 11px;
+  color: #38bdf8;
+}
+
+.hud-upgrade-cur {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.hud-upgrade-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.hud-upgrade-delta {
+  display: flex;
+  flex-direction: column;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.hud-perf-txt {
+  color: #38bdf8;
+}
+
+.hud-comf-txt {
+  color: #fbbf24;
+}
+
+.hud-upgrade-btn {
+  padding: 5px 10px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.hud-upgrade-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hud-upgrade-max {
+  font-size: 11px;
+  color: #34d399;
+  font-weight: 700;
 }

@@ -1,4 +1,13 @@
 import type {
+  CurbStopStyle,
+  DispatchPhase,
+  PassengerTier,
+  SettlementReport,
+  TimeOfDay,
+  TroubleKind,
+  TurnManeuver,
+} from './phase2-types';
+import type {
   CollisionEvent,
   ResetEvent,
   ShiftEvent,
@@ -11,7 +20,9 @@ export type SimEventListener = (event: Readonly<SimEvent>) => void;
 
 /**
  * Fixed-capacity pre-allocated event queue and listener broadcaster.
- * Emitting during the 120Hz physics loop reuses pooled event slots with zero heap allocations.
+ * Core 120Hz physics events reuse pooled slots with zero heap allocations.
+ * Lower-frequency Phase 2 gameplay events (curb stop, reroute, settlement, trouble)
+ * are stored directly in the ring without touching hot-loop allocations.
  */
 export class SimEventBus {
   private readonly capacity: number;
@@ -21,7 +32,7 @@ export class SimEventBus {
   private count = 0;
   private totalEmitted = 0;
 
-  constructor(capacity = 128) {
+  constructor(capacity = 256) {
     this.capacity = capacity;
     this.ring = new Array<SimEvent>(capacity);
     for (let i = 0; i < capacity; i += 1) {
@@ -104,6 +115,201 @@ export class SimEventBus {
     this.notify(event);
   }
 
+  emitNavReroute(
+    tick: number,
+    simTimeSec: number,
+    reason: 'off_route' | 'trouble' | 'target_changed',
+    avoidedUturn: boolean,
+    newRouteLengthM: number,
+  ): void {
+    this.pushEvent({
+      type: 'nav_reroute',
+      tick,
+      simTimeSec,
+      reason,
+      avoidedUturn,
+      newRouteLengthM,
+    });
+  }
+
+  emitNavTurnCue(
+    tick: number,
+    simTimeSec: number,
+    maneuver: TurnManeuver,
+    distanceM: number,
+    streetName: string,
+  ): void {
+    this.pushEvent({
+      type: 'nav_turn_cue',
+      tick,
+      simTimeSec,
+      maneuver,
+      distanceM,
+      streetName,
+    });
+  }
+
+  emitCurbStop(
+    tick: number,
+    simTimeSec: number,
+    phase: 'start' | 'waiting' | 'complete' | 'cancelled',
+    purpose: 'pickup' | 'dropoff',
+    style: CurbStopStyle,
+    anchorId: string,
+    hazardLightsOn: boolean,
+  ): void {
+    this.pushEvent({
+      type: 'curb_stop',
+      tick,
+      simTimeSec,
+      phase,
+      purpose,
+      style,
+      anchorId,
+      hazardLightsOn,
+    });
+  }
+
+  emitCallUpdate(
+    tick: number,
+    simTimeSec: number,
+    phase: DispatchPhase,
+    callId: number,
+    tier: PassengerTier,
+  ): void {
+    this.pushEvent({
+      type: 'call_update',
+      tick,
+      simTimeSec,
+      phase,
+      callId,
+      tier,
+    });
+  }
+
+  emitSettlement(tick: number, simTimeSec: number, report: SettlementReport): void {
+    this.pushEvent({
+      type: 'settlement',
+      tick,
+      simTimeSec,
+      report,
+    });
+  }
+
+  emitTroubleSpawned(
+    tick: number,
+    simTimeSec: number,
+    troubleId: string,
+    kind: TroubleKind,
+    edgeId: string,
+  ): void {
+    this.pushEvent({
+      type: 'trouble_spawned',
+      tick,
+      simTimeSec,
+      troubleId,
+      kind,
+      edgeId,
+    });
+  }
+
+  emitDeadlockResolved(
+    tick: number,
+    simTimeSec: number,
+    npcId: number,
+    method: 'yield_override' | 'despawn',
+    waitSec: number,
+  ): void {
+    this.pushEvent({
+      type: 'traffic_deadlock_resolved',
+      tick,
+      simTimeSec,
+      npcId,
+      method,
+      waitSec,
+    });
+  }
+
+  emitNearMiss(
+    tick: number,
+    simTimeSec: number,
+    clearanceM: number,
+    speedMs: number,
+    npcId: number,
+  ): void {
+    this.pushEvent({
+      type: 'near_miss',
+      tick,
+      simTimeSec,
+      clearanceM,
+      speedMs,
+      npcId,
+    });
+  }
+
+  emitCollisionExempt(tick: number, simTimeSec: number, impulseNs: number): void {
+    this.pushEvent({
+      type: 'collision_exempt',
+      tick,
+      simTimeSec,
+      impulseNs,
+      reason: 'auto_stop',
+    });
+  }
+
+  emitPotholeHit(
+    tick: number,
+    simTimeSec: number,
+    potholeId: string,
+    severity: number,
+    x: number,
+    y: number,
+    z: number,
+  ): void {
+    this.pushEvent({
+      type: 'pothole_hit',
+      tick,
+      simTimeSec,
+      potholeId,
+      severity,
+      worldPos: { x, y, z },
+    });
+  }
+
+  emitChunkTransition(
+    tick: number,
+    simTimeSec: number,
+    cx: number,
+    cz: number,
+    activeChunkCount: number,
+    activeStaticColliders: number,
+  ): void {
+    this.pushEvent({
+      type: 'chunk_transition',
+      tick,
+      simTimeSec,
+      cx,
+      cz,
+      activeChunkCount,
+      activeStaticColliders,
+    });
+  }
+
+  emitTimeOfDayChange(
+    tick: number,
+    simTimeSec: number,
+    previous: TimeOfDay,
+    current: TimeOfDay,
+  ): void {
+    this.pushEvent({
+      type: 'time_of_day_change',
+      tick,
+      simTimeSec,
+      previous,
+      current,
+    });
+  }
+
   /** Copies events with tick >= sinceTick into out (non-hot-path inspection for MCP/HUD). */
   collectSince(sinceTick: number, out: SimEvent[]): SimEvent[] {
     out.length = 0;
@@ -119,6 +325,12 @@ export class SimEventBus {
 
   getTotalEmitted(): number {
     return this.totalEmitted;
+  }
+
+  private pushEvent(event: SimEvent): void {
+    const slot = this.nextSlot();
+    this.ring[slot] = event;
+    this.notify(event);
   }
 
   private nextSlot(): number {
@@ -228,5 +440,17 @@ function cloneSimEvent(ev: Readonly<SimEvent>): SimEvent {
         simTimeSec: ev.simTimeSec,
         reason: ev.reason,
       };
+    case 'settlement':
+      return {
+        ...ev,
+        report: { ...ev.report },
+      };
+    case 'pothole_hit':
+      return {
+        ...ev,
+        worldPos: { x: ev.worldPos.x, y: ev.worldPos.y, z: ev.worldPos.z },
+      };
+    default:
+      return { ...ev };
   }
 }

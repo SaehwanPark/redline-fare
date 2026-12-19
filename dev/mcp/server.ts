@@ -3,23 +3,38 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { McpHeadlessSession } from './tools';
 
-const vehicleIdSchema = z.enum(['ff_compact', 'fr_coupe', 'awd_hatch', 'rr_classic']);
+const vehicleIdSchema = z.enum([
+  'ff_compact',
+  'ff_exec',
+  'fr_coupe',
+  'fr_grand',
+  'awd_hatch',
+  'awd_rally',
+  'rr_targa',
+  'rr_classic',
+]);
 const drivingModeSchema = z.enum(['Comfort', 'Sport', 'Drift']);
+const sceneSchema = z.enum(['whitebox', 'mini_city', 'philly']);
+const timeOfDaySchema = z.enum(['morning_rush', 'midday', 'evening_rush', 'late_night']);
+const tierSchema = z.enum(['standard_vip', 'late', 'thrill']);
+const troubleSchema = z.enum(['accident', 'construction', 'congestion']);
 
 async function main(): Promise<void> {
   const session = new McpHeadlessSession();
   const server = new McpServer({
     name: 'philly-fare-headless',
-    version: '0.2.0',
+    version: '0.4.0',
   });
 
   server.tool(
     'reset',
-    'Reset the headless 120Hz Philly Fare simulation with optional seed, vehicle preset, and driving mode.',
+    'Reset the headless 120Hz Philly Fare simulation (scene: philly | mini_city | whitebox) with optional seed, vehicle preset, driving mode, and timeOfDay.',
     {
+      scene: sceneSchema.optional(),
       seed: z.number().int().optional(),
       presetId: vehicleIdSchema.optional(),
       drivingMode: drivingModeSchema.optional(),
+      timeOfDay: timeOfDaySchema.optional(),
     },
     async (args) => {
       const summary = await session.reset(args);
@@ -31,7 +46,7 @@ async function main(): Promise<void> {
 
   server.tool(
     'step',
-    'Advance the headless simulation by N fixed 120Hz ticks using constant input controls and return summary telemetry plus anomalies.',
+    'Advance the headless simulation by N fixed 120Hz ticks using constant input controls and return summary telemetry, nav/dispatch/traffic status, and anomalies.',
     {
       ticks: z.number().int().min(1).max(3600),
       throttle: z.number().min(0).max(1).optional(),
@@ -51,7 +66,7 @@ async function main(): Promise<void> {
 
   server.tool(
     'get_snapshot',
-    'Return the full vehicle, wheel, weight-transfer, and Phase 0 test-box snapshot.',
+    'Return the full snapshot (vehicle + nav + dispatch + traffic in mini_city, or vehicle snapshot in whitebox).',
     {},
     async () => {
       const snapshot = await session.getSnapshot();
@@ -63,7 +78,7 @@ async function main(): Promise<void> {
 
   server.tool(
     'get_events',
-    'Return simulation events (collisions, surface transitions, shifts, resets) since the given tick.',
+    'Return simulation events (collisions, surface transitions, shifts, resets, reroutes, curb stops, settlements, troubles, deadlocks, near misses, exemptions) since the given tick.',
     {
       sinceTick: z.number().int().min(0).optional(),
     },
@@ -101,6 +116,51 @@ async function main(): Promise<void> {
       const replay = await session.captureReplay();
       return {
         content: [{ type: 'text', text: JSON.stringify(replay) }],
+      };
+    },
+  );
+
+  server.tool(
+    'list_scenarios',
+    'List all built-in Phase 1 and Phase 2 automated AI playtest scenarios.',
+    {},
+    async () => {
+      return {
+        content: [{ type: 'text', text: JSON.stringify(session.listScenarios()) }],
+      };
+    },
+  );
+
+  server.tool(
+    'spawn_call',
+    'Spawn a passenger call on the mini_city road graph (tier: standard_vip | late | thrill).',
+    {
+      tier: tierSchema.optional(),
+      pickupAnchorId: z.string().optional(),
+      dropoffAnchorId: z.string().optional(),
+      autoAccept: z.boolean().optional(),
+    },
+    async (args) => {
+      const result = await session.spawnCall(args);
+      return {
+        isError: !result.ok,
+        content: [{ type: 'text', text: JSON.stringify(result) }],
+      };
+    },
+  );
+
+  server.tool(
+    'trigger_trouble',
+    'Spawn a road trouble (accident | construction | congestion) on an explicit edge or 2-3 blocks ahead on the active route.',
+    {
+      kind: troubleSchema,
+      edgeId: z.string().optional(),
+    },
+    async (args) => {
+      const result = await session.triggerTrouble(args);
+      return {
+        isError: !result.ok,
+        content: [{ type: 'text', text: JSON.stringify(result) }],
       };
     },
   );
