@@ -1,0 +1,140 @@
+import * as THREE from 'three';
+import { WebGPURenderer } from 'three/webgpu';
+import { clamp } from '../shared/math';
+
+export interface ActiveRenderer {
+  readonly domElement: HTMLCanvasElement;
+  readonly backendName: string;
+  render(scene: THREE.Scene, camera: THREE.PerspectiveCamera): void;
+  setSize(width: number, height: number): void;
+  setPixelRatio(ratio: number): void;
+  getDrawCalls(): number;
+  getTriangles(): number;
+  dispose(): void;
+}
+
+/**
+ * Initializes Three.js WebGPURenderer (auto-falling back to WebGL2 backend when WebGPU is absent).
+ * If WebGPURenderer initialization itself throws on older browsers, falls back to WebGLRenderer.
+ */
+export async function createActiveRenderer(container: HTMLElement): Promise<ActiveRenderer> {
+  const width = Math.max(container.clientWidth, 1);
+  const height = Math.max(container.clientHeight, 1);
+  const baseRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+  try {
+    const gpuRenderer = new WebGPURenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    gpuRenderer.setPixelRatio(baseRatio);
+    gpuRenderer.setSize(width, height, true);
+    gpuRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    gpuRenderer.toneMappingExposure = 1.05;
+    gpuRenderer.shadowMap.enabled = true;
+    await gpuRenderer.init();
+
+    const backendObj = gpuRenderer.backend as { isWebGPUBackend?: boolean } | undefined;
+    const backendName = backendObj?.isWebGPUBackend ? 'WebGPU' : 'WebGPU→WebGL2';
+    container.appendChild(gpuRenderer.domElement);
+
+    return {
+      domElement: gpuRenderer.domElement,
+      backendName,
+      render(scene, camera) {
+        gpuRenderer.render(scene, camera);
+      },
+      setSize(w, h) {
+        gpuRenderer.setSize(w, h, true);
+      },
+      setPixelRatio(ratio) {
+        gpuRenderer.setPixelRatio(ratio);
+      },
+      getDrawCalls() {
+        return gpuRenderer.info.render.drawCalls;
+      },
+      getTriangles() {
+        return gpuRenderer.info.render.triangles;
+      },
+      dispose() {
+        gpuRenderer.dispose();
+        gpuRenderer.domElement.remove();
+      },
+    };
+  } catch {
+    const glRenderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    glRenderer.setPixelRatio(baseRatio);
+    glRenderer.setSize(width, height, true);
+    glRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    glRenderer.toneMappingExposure = 1.05;
+    glRenderer.shadowMap.enabled = true;
+    glRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(glRenderer.domElement);
+
+    return {
+      domElement: glRenderer.domElement,
+      backendName: 'WebGL2',
+      render(scene, camera) {
+        glRenderer.render(scene, camera);
+      },
+      setSize(w, h) {
+        glRenderer.setSize(w, h, true);
+      },
+      setPixelRatio(ratio) {
+        glRenderer.setPixelRatio(ratio);
+      },
+      getDrawCalls() {
+        return glRenderer.info.render.calls;
+      },
+      getTriangles() {
+        return glRenderer.info.render.triangles;
+      },
+      dispose() {
+        glRenderer.dispose();
+        glRenderer.domElement.remove();
+      },
+    };
+  }
+}
+
+/**
+ * Dynamic Resolution Scaling (DRS) controller lowering 3D canvas pixelRatio to 0.8-0.85x
+ * when sustained frame time rises past 16.6ms. DOM HUD always renders at native resolution.
+ */
+export class DrsController {
+  private scale = 1.0;
+  private overBudgetTimer = 0;
+  private underBudgetTimer = 0;
+
+  getScale(): number {
+    return this.scale;
+  }
+
+  update(frameMs: number, dt: number, renderer: ActiveRenderer): number {
+    const nativeDpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (frameMs > 18.2) {
+      this.overBudgetTimer += dt;
+      this.underBudgetTimer = 0;
+      if (this.overBudgetTimer > 0.6 && this.scale > 0.8) {
+        this.scale = clamp(this.scale - 0.05, 0.8, 1.0);
+        renderer.setPixelRatio(nativeDpr * this.scale);
+        this.overBudgetTimer = 0;
+      }
+    } else if (frameMs < 13.5) {
+      this.underBudgetTimer += dt;
+      this.overBudgetTimer = 0;
+      if (this.underBudgetTimer > 1.8 && this.scale < 1.0) {
+        this.scale = clamp(this.scale + 0.05, 0.8, 1.0);
+        renderer.setPixelRatio(nativeDpr * this.scale);
+        this.underBudgetTimer = 0;
+      }
+    } else {
+      this.overBudgetTimer = Math.max(0, this.overBudgetTimer - dt * 0.5);
+      this.underBudgetTimer = Math.max(0, this.underBudgetTimer - dt * 0.5);
+    }
+    return this.scale;
+  }
+}

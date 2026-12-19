@@ -1,0 +1,295 @@
+import { clamp, clamp01, expDamp } from '../shared/math';
+import { applyMouseSteerCurve } from '../shared/mouse-curve';
+import type { InputScheme, RawInputFrame } from '../shared/types';
+
+export interface InputAdapterCallbacks {
+  onReset?: () => void;
+  onPauseToggle?: () => void;
+  onPointerLockLost?: () => void;
+  onDrivingModeKey?: (modeIndex: 0 | 1 | 2) => void;
+  onCycleInputScheme?: () => void;
+  onToggleTuningPanel?: () => void;
+  onToggleAudioMute?: () => void;
+  onUserGesture?: () => void;
+}
+
+/**
+ * Browser input adapter unifying keyboard, ETS2-style nonlinear mouse steering,
+ * mouse freelook (auto-return), Pointer Lock recovery, and Gamepad API.
+ * Reads directly into a caller-supplied RawInputFrame to avoid per-tick allocations.
+ */
+export class InputAdapter {
+  private readonly element: HTMLElement;
+  private readonly callbacks: InputAdapterCallbacks;
+  private readonly keysDown = new Set<string>();
+
+  private scheme: InputScheme = 'keyboard';
+  private mouseSteerAccum = 0;
+  private mouseSteerSensitivity = 1.1;
+  private mouseSteerExponent = 1.65;
+  private freelookYaw = 0;
+  private freelookPitch = 0;
+  private freelookActive = false;
+  private pendingShift: -1 | 0 | 1 = 0;
+  private pointerLocked = false;
+  private lastGamepadConnected = false;
+
+  constructor(element: HTMLElement, callbacks: InputAdapterCallbacks = {}) {
+    this.element = element;
+    this.callbacks = callbacks;
+    this.attach();
+  }
+
+  getScheme(): InputScheme {
+    return this.scheme;
+  }
+
+  setScheme(scheme: InputScheme): void {
+    this.scheme = scheme;
+    this.mouseSteerAccum = 0;
+    this.freelookYaw = 0;
+    this.freelookPitch = 0;
+    this.freelookActive = false;
+    if (scheme !== 'mouse_steer' && document.pointerLockElement === this.element) {
+      document.exitPointerLock();
+    }
+  }
+
+  setMouseParams(sensitivity: number, exponent: number): void {
+    this.mouseSteerSensitivity = clamp(sensitivity, 0.2, 4.0);
+    this.mouseSteerExponent = clamp(exponent, 1.0, 4.0);
+  }
+
+  isPointerLocked(): boolean {
+    return this.pointerLocked;
+  }
+
+  requestPointerLockIfNeeded(): void {
+    if (this.scheme !== 'mouse_steer') return;
+    if (document.pointerLockElement === this.element) return;
+    try {
+      const result = this.element.requestPointerLock() as unknown as Promise<void> | undefined;
+      if (result && typeof result.catch === 'function') {
+        result.catch(() => {
+          // Browsers may reject pointer lock outside user gesture or in restricted iframes.
+        });
+      }
+    } catch {
+      // Ignore safely in headless/restricted contexts.
+    }
+  }
+
+  clearKeys(): void {
+    this.keysDown.clear();
+    this.pendingShift = 0;
+    this.freelookActive = false;
+  }
+
+  /** Zero-allocation read of current inputs into `out`. */
+  readInto(out: RawInputFrame, dt: number): void {
+    let throttle = this.keysDown.has('KeyW') || this.keysDown.has('ArrowUp') ? 1 : 0;
+    let brake = this.keysDown.has('KeyS') || this.keysDown.has('ArrowDown') ? 1 : 0;
+    const steerLeft = this.keysDown.has('KeyA') || this.keysDown.has('ArrowLeft') ? 1 : 0;
+    const steerRight = this.keysDown.has('KeyD') || this.keysDown.has('ArrowRight') ? 1 : 0;
+    let handbrake = this.keysDown.has('Space') ? 1 : 0;
+
+    let steer = steerLeft - steerRight;
+    let isDigitalSteer = true;
+
+    // Optional Gamepad API polling (Xbox / PlayStation standard mapping)
+    const pad = this.readActiveGamepad();
+    if (pad !== null) {
+      const padSteer = applyDeadzone(-(pad.axes[0] ?? 0), 0.12);
+      const padThrottle = pad.buttons[7]?.value ?? 0;
+      const padBrake = pad.buttons[6]?.value ?? 0;
+      const padHandbrake = pad.buttons[0]?.pressed || pad.buttons[1]?.pressed ? 1 : 0;
+      if (Math.abs(padSteer) > 0 || padThrottle > 0.05 || padBrake > 0.05 || padHandbrake > 0) {
+        if (Math.abs(padSteer) > 0) {
+          steer = padSteer;
+          isDigitalSteer = false;
+        }
+        throttle = Math.max(throttle, clamp01(padThrottle));
+        brake = Math.max(brake, clamp01(padBrake));
+        handbrake = Math.max(handbrake, padHandbrake);
+        this.lastGamepadConnected = true;
+      }
+    }
+
+    if (this.scheme === 'mouse_steer') {
+      // Allow keyboard arrows/WASD to override momentarily if pressed
+      if (steer === 0) {
+        steer = applyMouseSteerCurve(
+          -this.mouseSteerAccum,
+          this.mouseSteerSensitivity,
+          this.mouseSteerExponent,
+        );
+        isDigitalSteer = false;
+      }
+    }
+
+    // Smoothly return freelook to center when mouse button isn't actively held
+    if (!this.freelookActive) {
+      this.freelookYaw = expDamp(this.freelookYaw, 0, 7.5, dt);
+      this.freelookPitch = expDamp(this.freelookPitch, 0, 7.5, dt);
+    }
+
+    out.throttle = throttle;
+    out.brake = brake;
+    out.steer = clamp(steer, -1, 1);
+    out.handbrake = handbrake;
+    out.mouseSteerNorm = this.mouseSteerAccum;
+    out.freelookYaw = this.freelookYaw;
+    out.freelookPitch = this.freelookPitch;
+    out.isDigitalSteer = isDigitalSteer;
+    out.gearShiftRequest = this.pendingShift;
+    this.pendingShift = 0;
+  }
+
+  hasGamepadActive(): boolean {
+    return this.lastGamepadConnected;
+  }
+
+  dispose(): void {
+    window.removeEventListener('keydown', this.handleKeyDown);
+    window.removeEventListener('keyup', this.handleKeyUp);
+    window.removeEventListener('mousemove', this.handleMouseMove);
+    window.removeEventListener('mousedown', this.handleMouseDown);
+    window.removeEventListener('mouseup', this.handleMouseUp);
+    window.removeEventListener('blur', this.handleWindowBlur);
+    document.removeEventListener('pointerlockchange', this.handlePointerLockChange);
+  }
+
+  private attach(): void {
+    window.addEventListener('keydown', this.handleKeyDown);
+    window.addEventListener('keyup', this.handleKeyUp);
+    window.addEventListener('mousemove', this.handleMouseMove);
+    window.addEventListener('mousedown', this.handleMouseDown);
+    window.addEventListener('mouseup', this.handleMouseUp);
+    window.addEventListener('blur', this.handleWindowBlur);
+    document.addEventListener('pointerlockchange', this.handlePointerLockChange);
+  }
+
+  private readActiveGamepad(): Gamepad | null {
+    if (typeof navigator.getGamepads !== 'function') return null;
+    const pads = navigator.getGamepads();
+    for (let i = 0; i < pads.length; i += 1) {
+      const pad = pads[i];
+      if (pad && pad.connected) return pad;
+    }
+    return null;
+  }
+
+  private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    // Do not steal typing keys from HUD inputs or tuning sliders
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')
+    ) {
+      return;
+    }
+
+    this.callbacks.onUserGesture?.();
+    if (
+      event.code === 'ArrowUp' ||
+      event.code === 'ArrowDown' ||
+      event.code === 'ArrowLeft' ||
+      event.code === 'ArrowRight' ||
+      event.code === 'Space'
+    ) {
+      event.preventDefault();
+    }
+
+    this.keysDown.add(event.code);
+    if (event.repeat) return;
+
+    switch (event.code) {
+      case 'KeyR':
+        this.callbacks.onReset?.();
+        break;
+      case 'KeyP':
+      case 'Escape':
+        this.callbacks.onPauseToggle?.();
+        break;
+      case 'Digit1':
+        this.callbacks.onDrivingModeKey?.(0);
+        break;
+      case 'Digit2':
+        this.callbacks.onDrivingModeKey?.(1);
+        break;
+      case 'Digit3':
+        this.callbacks.onDrivingModeKey?.(2);
+        break;
+      case 'KeyE':
+        this.pendingShift = 1;
+        break;
+      case 'KeyQ':
+        this.pendingShift = -1;
+        break;
+      case 'KeyC':
+        this.callbacks.onCycleInputScheme?.();
+        break;
+      case 'KeyT':
+        this.callbacks.onToggleTuningPanel?.();
+        break;
+      case 'KeyM':
+        this.callbacks.onToggleAudioMute?.();
+        break;
+      default:
+        break;
+    }
+  };
+
+  private readonly handleKeyUp = (event: KeyboardEvent): void => {
+    this.keysDown.delete(event.code);
+  };
+
+  private readonly handleMouseDown = (event: MouseEvent): void => {
+    this.callbacks.onUserGesture?.();
+    const target = event.target as HTMLElement | null;
+    if (target && target.closest('.hud-interactive, .lil-gui')) {
+      return;
+    }
+    if (this.scheme === 'mouse_steer' && event.button === 0) {
+      this.requestPointerLockIfNeeded();
+    }
+    if (this.scheme === 'mouse_freelook' || event.button === 2) {
+      this.freelookActive = true;
+    }
+  };
+
+  private readonly handleMouseUp = (): void => {
+    this.freelookActive = false;
+  };
+
+  private readonly handleMouseMove = (event: MouseEvent): void => {
+    if (this.scheme === 'mouse_steer' && (this.pointerLocked || event.buttons === 1)) {
+      this.mouseSteerAccum = clamp(this.mouseSteerAccum + event.movementX * 0.0024, -1, 1);
+      return;
+    }
+    if (this.scheme === 'mouse_freelook' && (this.freelookActive || event.buttons !== 0)) {
+      this.freelookYaw = clamp(this.freelookYaw - event.movementX * 0.0045, -1.65, 1.65);
+      this.freelookPitch = clamp(this.freelookPitch - event.movementY * 0.003, -0.35, 0.55);
+    }
+  };
+
+  private readonly handlePointerLockChange = (): void => {
+    const lockedNow = document.pointerLockElement === this.element;
+    const wasLocked = this.pointerLocked;
+    this.pointerLocked = lockedNow;
+    if (wasLocked && !lockedNow && this.scheme === 'mouse_steer') {
+      this.clearKeys();
+      this.callbacks.onPointerLockLost?.();
+    }
+  };
+
+  private readonly handleWindowBlur = (): void => {
+    this.clearKeys();
+  };
+}
+
+function applyDeadzone(value: number, deadzone: number): number {
+  const abs = Math.abs(value);
+  if (abs <= deadzone) return 0;
+  return Math.sign(value) * ((abs - deadzone) / (1 - deadzone));
+}

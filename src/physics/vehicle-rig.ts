@@ -1,0 +1,1372 @@
+import RAPIER from '@dimforge/rapier3d-compat';
+import { clamp, isFiniteNumber, radToDeg, sign } from '../shared/math';
+import {
+  DRIVING_MODES,
+  cloneVehiclePreset,
+  type DrivingMode,
+  type VehiclePreset,
+} from '../shared/presets';
+import { SURFACES } from '../shared/surfaces';
+import {
+  FIXED_DT,
+  WHEEL_COUNT,
+  type ProcessedInputFrame,
+  type RawInputFrame,
+  type SurfaceTag,
+  type Vec3,
+  type VehicleSnapshot,
+  type WheelIndex,
+  type WheelSnapshot,
+} from '../shared/types';
+import type { WorldLayout } from '../shared/world-layout';
+import type { SimEventBus } from '../shared/events';
+import {
+  createDrivetrainState,
+  stepDrivetrain,
+  type DrivetrainOutput,
+  type DrivetrainState,
+} from './drivetrain';
+import { createInputAssistState, stepInputAssist, type InputAssistState } from './input-assist';
+import {
+  computeAntiRollForce,
+  computeSuspensionForce,
+  stepWeightTransfer,
+  type SuspensionForceResult,
+  type WeightTransferState,
+} from './suspension';
+import { computeTireForces, type TireForceOutput } from './tire-model';
+
+const AIR_DENSITY = 1.225;
+const GRAVITY = 9.81;
+
+interface ConeBodyEntry {
+  body: RAPIER.RigidBody;
+  colliderHandle: number;
+  spawnX: number;
+  spawnZ: number;
+  hitCounted: boolean;
+}
+
+interface ColliderMeta {
+  kind: 'ground' | 'wall' | 'curb' | 'cone' | 'chassis' | 'test_box';
+  surface: SurfaceTag;
+}
+
+function createZeroWheelSnapshot(index: WheelIndex): WheelSnapshot {
+  return {
+    index,
+    grounded: false,
+    surface: 'asphalt',
+    compression: 0,
+    suspensionLength: 0.4,
+    worldPos: { x: 0, y: 0, z: 0 },
+    steerAngleRad: 0,
+    spinAngleRad: 0,
+    angularVelocity: 0,
+    slipAngleRad: 0,
+    slipRatio: 0,
+    gripUtilization: 0,
+    normalLoadN: 0,
+    lateralForceN: 0,
+    longitudinalForceN: 0,
+    contactNormal: { x: 0, y: 1, z: 0 },
+  };
+}
+
+/**
+ * Single-threaded Rapier WASM 4-wheel raycast vehicle physics rig.
+ * Owns its Rapier world, colliders, destructible cones, and Phase 0 test box.
+ * All per-tick vectors and outputs are pre-allocated to keep the 120Hz loop allocation-free.
+ */
+export class VehiclePhysicsRig {
+  private readonly world: RAPIER.World;
+  private readonly eventQueue: RAPIER.EventQueue;
+  private readonly layout: WorldLayout;
+  private readonly eventBus: SimEventBus;
+  private readonly colliderMeta = new Map<number, ColliderMeta>();
+  private readonly cones: ConeBodyEntry[] = [];
+  private readonly coneByCollider = new Map<number, ConeBodyEntry>();
+
+  private chassisBody: RAPIER.RigidBody;
+  private chassisCollider: RAPIER.Collider;
+  private testBoxBody: RAPIER.RigidBody;
+  private preset: VehiclePreset;
+  private drivingMode: DrivingMode = 'Comfort';
+
+  private drivetrainState: DrivetrainState;
+  private inputAssistState: InputAssistState;
+  private readonly weightState: WeightTransferState = {
+    pitchRad: 0,
+    rollRad: 0,
+    visualPitchRad: 0,
+    visualRollRad: 0,
+    longG: 0,
+    latG: 0,
+  };
+
+  // Pre-allocated wheel states & scratch structs (zero alloc in step)
+  private readonly wheelPrevLengths = new Float64Array(WHEEL_COUNT);
+  private readonly wheelCurrLengths = new Float64Array(WHEEL_COUNT);
+  private readonly wheelCompressions = new Float64Array(WHEEL_COUNT);
+  private readonly wheelGrounded = new Uint8Array(WHEEL_COUNT);
+  private readonly wheelSpringForces = new Float64Array(WHEEL_COUNT);
+  private readonly wheelNormalLoads = new Float64Array(WHEEL_COUNT);
+  private readonly wheelSlipRatios = new Float64Array(WHEEL_COUNT);
+  private readonly wheelSpinAngles = new Float64Array(WHEEL_COUNT);
+  private readonly wheelAngularVels = new Float64Array(WHEEL_COUNT);
+  private readonly wheelLocalX = new Float64Array(WHEEL_COUNT);
+  private readonly wheelLocalZ = new Float64Array(WHEEL_COUNT);
+  private readonly wheelAttachWorld: [Vec3, Vec3, Vec3, Vec3] = [
+    { x: 0, y: 0, z: 0 },
+    { x: 0, y: 0, z: 0 },
+    { x: 0, y: 0, z: 0 },
+    { x: 0, y: 0, z: 0 },
+  ];
+  private readonly wheelContactPos: [Vec3, Vec3, Vec3, Vec3] = [
+    { x: 0, y: 0, z: 0 },
+    { x: 0, y: 0, z: 0 },
+    { x: 0, y: 0, z: 0 },
+    { x: 0, y: 0, z: 0 },
+  ];
+  private readonly wheelContactNormal: [Vec3, Vec3, Vec3, Vec3] = [
+    { x: 0, y: 1, z: 0 },
+    { x: 0, y: 1, z: 0 },
+    { x: 0, y: 1, z: 0 },
+    { x: 0, y: 1, z: 0 },
+  ];
+  private readonly wheelSurfaces: [SurfaceTag, SurfaceTag, SurfaceTag, SurfaceTag] = [
+    'asphalt',
+    'asphalt',
+    'asphalt',
+    'asphalt',
+  ];
+
+  private readonly scratchRay: RAPIER.Ray;
+  private readonly scratchProcessedInput: ProcessedInputFrame = {
+    throttle: 0,
+    brake: 0,
+    steerAngleRad: 0,
+    steerNorm: 0,
+    handbrake: 0,
+    absActive: false,
+    tcsActive: false,
+    countersteerRad: 0,
+    freelookYaw: 0,
+    freelookPitch: 0,
+  };
+  private readonly scratchDriveOut: DrivetrainOutput = {
+    frontLeftTorqueNm: 0,
+    frontRightTorqueNm: 0,
+    rearLeftTorqueNm: 0,
+    rearRightTorqueNm: 0,
+    engineBrakeRearExtraN: 0,
+    tcsActive: false,
+    shiftedFrom: 1,
+    shiftedTo: 1,
+  };
+  private readonly scratchSuspOut: SuspensionForceResult = {
+    springForceN: 0,
+    compression: 0,
+  };
+  private readonly scratchTireOut: TireForceOutput = {
+    lateralForceN: 0,
+    longitudinalForceN: 0,
+    gripUtilization: 0,
+    effectiveMu: 1,
+  };
+  private readonly scratchVecA = { x: 0, y: 0, z: 0 };
+  private readonly scratchVecB = { x: 0, y: 0, z: 0 };
+  private readonly scratchRight = { x: 1, y: 0, z: 0 };
+  private readonly scratchUp = { x: 0, y: 1, z: 0 };
+  private readonly scratchForward = { x: 0, y: 0, z: -1 };
+  private readonly scratchPrevLinVel = { x: 0, y: 0, z: 0 };
+  private readonly scratchPointVel = { x: 0, y: 0, z: 0 };
+  private readonly scratchImpulse = { x: 0, y: 0, z: 0 };
+  private readonly scratchTorqueImpulse = { x: 0, y: 0, z: 0 };
+  private readonly scratchWheelFwd = { x: 0, y: 0, z: -1 };
+  private readonly scratchWheelRight = { x: 1, y: 0, z: 0 };
+  private readonly scratchComWorld = { x: 0, y: 0, z: 0 };
+  private readonly scratchRotQuat = { x: 0, y: 0, z: 0, w: 1 };
+  private readonly scratchIdentityQuat = { x: 0, y: 0, z: 0, w: 1 };
+
+  private lastDominantSurface: SurfaceTag = 'asphalt';
+  private lastImpulseNs = 0;
+  private totalCollisions = 0;
+  private destructiblesHit = 0;
+  private avgDrivenSlipRatio = 0;
+  private maxLockSlipRatio = 0;
+  private antiFlipActive = false;
+  private distanceTraveledM = 0;
+  private collisionCooldownSec = 0;
+  private tick = 0;
+  private simTimeSec = 0;
+
+  readonly snapshot: VehicleSnapshot;
+
+  constructor(layout: WorldLayout, preset: VehiclePreset, eventBus: SimEventBus) {
+    this.layout = layout;
+    this.preset = cloneVehiclePreset(preset);
+    this.eventBus = eventBus;
+    this.world = new RAPIER.World({ x: 0, y: -GRAVITY, z: 0 });
+    this.world.timestep = FIXED_DT;
+    this.eventQueue = new RAPIER.EventQueue(true);
+    this.scratchRay = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
+
+    this.drivetrainState = createDrivetrainState(this.preset.drivetrain);
+    this.inputAssistState = createInputAssistState();
+
+    this.buildStaticWorld();
+    this.syncRapierQueries();
+    this.testBoxBody = this.createTestBox();
+    const { body, collider } = this.createChassisBody();
+    this.chassisBody = body;
+    this.chassisCollider = collider;
+    this.updateWheelAnchorCoords();
+    this.resetWheelBuffers();
+    this.world.propagateModifiedBodyPositionsToColliders();
+    this.syncRapierQueries();
+
+    this.snapshot = this.createInitialSnapshot();
+    this.syncSnapshot(FIXED_DT);
+    this.snapshot.prevPosition.x = this.snapshot.position.x;
+    this.snapshot.prevPosition.y = this.snapshot.position.y;
+    this.snapshot.prevPosition.z = this.snapshot.position.z;
+    this.snapshot.prevRotation.x = this.snapshot.rotation.x;
+    this.snapshot.prevRotation.y = this.snapshot.rotation.y;
+    this.snapshot.prevRotation.z = this.snapshot.rotation.z;
+    this.snapshot.prevRotation.w = this.snapshot.rotation.w;
+  }
+
+  getPreset(): Readonly<VehiclePreset> {
+    return this.preset;
+  }
+
+  getDrivingMode(): DrivingMode {
+    return this.drivingMode;
+  }
+
+  setDrivingMode(mode: DrivingMode): void {
+    this.drivingMode = mode;
+  }
+
+  applyPreset(preset: VehiclePreset, resetPose: boolean): void {
+    this.preset = cloneVehiclePreset(preset);
+    this.drivetrainState = createDrivetrainState(this.preset.drivetrain);
+    this.updateWheelAnchorCoords();
+    this.applyChassisMassAndCollider();
+    if (resetPose) {
+      this.reset('preset_change');
+    } else {
+      this.syncSnapshot(FIXED_DT);
+    }
+  }
+
+  reset(reason: 'manual' | 'preset_change' | 'api_reset' = 'manual'): void {
+    const { spawnPos, spawnYawRad, testBoxSpawnPos } = this.layout;
+    const halfYaw = spawnYawRad * 0.5;
+    this.scratchRotQuat.x = 0;
+    this.scratchRotQuat.y = Math.sin(halfYaw);
+    this.scratchRotQuat.z = 0;
+    this.scratchRotQuat.w = Math.cos(halfYaw);
+
+    const eqY = this.computeEquilibriumChassisY();
+    this.chassisBody.setTranslation({ x: spawnPos.x, y: eqY, z: spawnPos.z }, true);
+    this.chassisBody.setRotation(this.scratchRotQuat, true);
+    this.chassisBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    this.chassisBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    this.chassisBody.resetForces(true);
+    this.chassisBody.resetTorques(true);
+
+    this.testBoxBody.setTranslation(testBoxSpawnPos, true);
+    this.testBoxBody.setRotation(this.scratchIdentityQuat, true);
+    this.testBoxBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    this.testBoxBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+
+    for (let i = 0; i < this.cones.length; i += 1) {
+      const cone = this.cones[i];
+      if (!cone) continue;
+      cone.body.setTranslation({ x: cone.spawnX, y: 0.36, z: cone.spawnZ }, true);
+      cone.body.setRotation(this.scratchIdentityQuat, true);
+      cone.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      cone.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      cone.hitCounted = false;
+    }
+
+    this.drivetrainState = createDrivetrainState(this.preset.drivetrain);
+    this.inputAssistState = createInputAssistState();
+    this.weightState.pitchRad = 0;
+    this.weightState.rollRad = 0;
+    this.weightState.visualPitchRad = 0;
+    this.weightState.visualRollRad = 0;
+    this.weightState.longG = 0;
+    this.weightState.latG = 0;
+
+    this.resetWheelBuffers();
+
+    this.scratchPrevLinVel.x = 0;
+    this.scratchPrevLinVel.y = 0;
+    this.scratchPrevLinVel.z = 0;
+    this.lastDominantSurface = this.layout.baseSurface;
+    this.lastImpulseNs = 0;
+    this.totalCollisions = 0;
+    this.destructiblesHit = 0;
+    this.avgDrivenSlipRatio = 0;
+    this.maxLockSlipRatio = 0;
+    this.antiFlipActive = false;
+    this.distanceTraveledM = 0;
+    this.collisionCooldownSec = 0;
+    if (reason === 'api_reset') {
+      this.tick = 0;
+      this.simTimeSec = 0;
+    }
+    this.world.propagateModifiedBodyPositionsToColliders();
+    this.syncSnapshot(FIXED_DT);
+    this.snapshot.prevPosition.x = this.snapshot.position.x;
+    this.snapshot.prevPosition.y = this.snapshot.position.y;
+    this.snapshot.prevPosition.z = this.snapshot.position.z;
+    this.snapshot.prevRotation.x = this.snapshot.rotation.x;
+    this.snapshot.prevRotation.y = this.snapshot.rotation.y;
+    this.snapshot.prevRotation.z = this.snapshot.rotation.z;
+    this.snapshot.prevRotation.w = this.snapshot.rotation.w;
+    this.eventBus.emitReset(this.tick, this.simTimeSec, reason);
+  }
+
+  /** Executes exactly one 120Hz physics tick with zero heap allocation. */
+  step(rawInput: Readonly<RawInputFrame>, dt = FIXED_DT): void {
+    // Store previous pose for smooth render interpolation
+    const prevPos = this.snapshot.prevPosition;
+    const currPos = this.snapshot.position;
+    prevPos.x = currPos.x;
+    prevPos.y = currPos.y;
+    prevPos.z = currPos.z;
+    const prevRot = this.snapshot.prevRotation;
+    const currRot = this.snapshot.rotation;
+    prevRot.x = currRot.x;
+    prevRot.y = currRot.y;
+    prevRot.z = currRot.z;
+    prevRot.w = currRot.w;
+
+    if (this.collisionCooldownSec > 0) {
+      this.collisionCooldownSec = Math.max(0, this.collisionCooldownSec - dt);
+    }
+
+    const pos = this.chassisBody.translation();
+    const rot = this.chassisBody.rotation();
+    const linvel = this.chassisBody.linvel();
+    const angvel = this.chassisBody.angvel();
+
+    this.computeChassisBasis(rot);
+    const forwardSpeed = dot3(linvel, this.scratchForward);
+    const lateralSpeed = dot3(linvel, this.scratchRight);
+    const horizSpeed = Math.hypot(forwardSpeed, lateralSpeed);
+    const chassisSlipRad = Math.atan2(lateralSpeed, Math.max(Math.abs(forwardSpeed), 1.5));
+
+    this.distanceTraveledM += horizSpeed * dt;
+
+    const modeParams = DRIVING_MODES[this.drivingMode];
+    const processed = stepInputAssist(
+      this.inputAssistState,
+      rawInput,
+      this.preset.assist,
+      modeParams,
+      forwardSpeed,
+      lateralSpeed,
+      chassisSlipRad,
+      this.maxLockSlipRatio,
+      dt,
+      this.scratchProcessedInput,
+    );
+
+    const driveOut = stepDrivetrain(
+      this.drivetrainState,
+      this.preset.drivetrain,
+      modeParams,
+      processed.throttle,
+      processed.brake,
+      forwardSpeed,
+      this.preset.wheelRadiusM,
+      this.avgDrivenSlipRatio,
+      rawInput.gearShiftRequest,
+      dt,
+      this.scratchDriveOut,
+    );
+    processed.tcsActive = driveOut.tcsActive;
+
+    if (driveOut.shiftedFrom !== driveOut.shiftedTo) {
+      this.eventBus.emitShift(this.tick, this.simTimeSec, driveOut.shiftedFrom, driveOut.shiftedTo);
+    }
+
+    // Center of mass in world space for lever-arm velocity evaluation
+    const com = this.preset.comOffsetZM;
+    const comY = this.preset.comOffsetYM;
+    this.scratchComWorld.x = pos.x + this.scratchUp.x * comY + this.scratchForward.x * -com;
+    this.scratchComWorld.y = pos.y + this.scratchUp.y * comY + this.scratchForward.y * -com;
+    this.scratchComWorld.z = pos.z + this.scratchUp.z * comY + this.scratchForward.z * -com;
+
+    // Step 1: Raycast all 4 wheels and compute suspension spring/damper forces
+    this.castSuspensionRays(pos, dt);
+
+    // Step 2: Apply anti-roll bars and accumulate final wheel normal loads
+    const frontArb = computeAntiRollForce(
+      this.preset.suspension.antiRollFrontNm,
+      this.wheelCompressions[0] ?? 0,
+      this.wheelCompressions[1] ?? 0,
+      this.preset.suspension.maxTravelM,
+    );
+    const rearArb = computeAntiRollForce(
+      this.preset.suspension.antiRollRearNm,
+      this.wheelCompressions[2] ?? 0,
+      this.wheelCompressions[3] ?? 0,
+      this.preset.suspension.maxTravelM,
+    );
+
+    let groundedCount = 0;
+    let drivenSlipAccum = 0;
+    let drivenCount = 0;
+    let maxLockSlip = 0;
+
+    for (let i = 0; i < WHEEL_COUNT; i += 1) {
+      const idx = i as WheelIndex;
+      const wheelSnap = this.snapshot.wheels[idx];
+      if ((this.wheelGrounded[idx] ?? 0) === 0) {
+        wheelSnap.grounded = false;
+        wheelSnap.compression = 0;
+        wheelSnap.suspensionLength = this.preset.suspension.restLengthM;
+        wheelSnap.normalLoadN = 0;
+        wheelSnap.lateralForceN = 0;
+        wheelSnap.longitudinalForceN = 0;
+        wheelSnap.gripUtilization = 0;
+        wheelSnap.slipAngleRad = 0;
+        wheelSnap.slipRatio = 0;
+        wheelSnap.steerAngleRad = i < 2 ? processed.steerAngleRad : 0;
+        continue;
+      }
+
+      groundedCount += 1;
+      const isFront = i < 2;
+      const arbDelta = i === 0 ? frontArb : i === 1 ? -frontArb : i === 2 ? rearArb : -rearArb;
+      // Analytical dynamic weight transfer keeps suspension springs calm while feeding authentic
+      // dive/squat/body-roll grip balance directly into the Wide Slip Plateau tire model.
+      const wheelbase = Math.max(this.preset.frontAxleZM + this.preset.rearAxleZM, 1.8);
+      const trackWidth = Math.max(this.preset.halfTrackM * 2, 1.2);
+      const cgHeightM = 0.56;
+      const longTransferN =
+        ((this.preset.massKg * (this.weightState.longG * GRAVITY) * cgHeightM) / wheelbase) * 0.5;
+      const latTransferN =
+        ((this.preset.massKg * (this.weightState.latG * GRAVITY) * cgHeightM) / trackWidth) * 0.5;
+      const isLeft = i === 0 || i === 2;
+      // Left turn gives negative centripetal latG -> weight transfers to RIGHT wheels (+latTransferN sign).
+      const wheelLongDelta = isFront ? -longTransferN : longTransferN;
+      const wheelLatDelta = isLeft ? latTransferN : -latTransferN;
+      const staticSuspN = Math.max(0, (this.wheelSpringForces[idx] ?? 0) + arbDelta);
+      const tireNormalLoadN = clamp(
+        staticSuspN + wheelLongDelta + wheelLatDelta,
+        staticSuspN * 0.35,
+        staticSuspN * 1.75,
+      );
+      this.wheelNormalLoads[idx] = tireNormalLoadN;
+
+      const attach = this.wheelAttachWorld[idx];
+      const contactNormal = this.wheelContactNormal[idx];
+      // Push chassis upward along world/contact normal blend to stay crisp over curbs
+      this.scratchImpulse.x = (contactNormal.x * 0.4 + this.scratchUp.x * 0.6) * staticSuspN * dt;
+      this.scratchImpulse.y = (contactNormal.y * 0.4 + this.scratchUp.y * 0.6) * staticSuspN * dt;
+      this.scratchImpulse.z = (contactNormal.z * 0.4 + this.scratchUp.z * 0.6) * staticSuspN * dt;
+      this.chassisBody.applyImpulseAtPoint(this.scratchImpulse, attach, true);
+
+      // Step 3: Compute wheel contact velocity & tire slip forces
+      const contact = this.wheelContactPos[idx];
+      this.computePointVelocity(
+        linvel,
+        angvel,
+        this.scratchComWorld,
+        contact,
+        this.scratchPointVel,
+      );
+
+      const wheelSteer = isFront ? processed.steerAngleRad : 0;
+      const cosD = Math.cos(wheelSteer);
+      const sinD = Math.sin(wheelSteer);
+      // Wheel forward rotates chassis forward (-Z) CCW toward left (-X) when wheelSteer > 0
+      this.scratchWheelFwd.x = this.scratchForward.x * cosD - this.scratchRight.x * sinD;
+      this.scratchWheelFwd.y = this.scratchForward.y * cosD - this.scratchRight.y * sinD;
+      this.scratchWheelFwd.z = this.scratchForward.z * cosD - this.scratchRight.z * sinD;
+      normalize3(this.scratchWheelFwd);
+
+      this.scratchWheelRight.x = this.scratchRight.x * cosD + this.scratchForward.x * sinD;
+      this.scratchWheelRight.y = this.scratchRight.y * cosD + this.scratchForward.y * sinD;
+      this.scratchWheelRight.z = this.scratchRight.z * cosD + this.scratchForward.z * sinD;
+      normalize3(this.scratchWheelRight);
+
+      const vLong = dot3(this.scratchPointVel, this.scratchWheelFwd);
+      const vLat = dot3(this.scratchPointVel, this.scratchWheelRight);
+      const slipAngleRad = Math.atan2(vLat, Math.max(Math.abs(vLong), 1.35));
+
+      const wheelTorqueNm =
+        i === 0
+          ? driveOut.frontLeftTorqueNm
+          : i === 1
+            ? driveOut.frontRightTorqueNm
+            : i === 2
+              ? driveOut.rearLeftTorqueNm
+              : driveOut.rearRightTorqueNm;
+
+      const surfaceDef = SURFACES[this.wheelSurfaces[idx]];
+      const driveForceN = wheelTorqueNm / Math.max(this.preset.wheelRadiusM, 0.1);
+      const brakeBias = isFront ? this.preset.frontBrakeBias : 1.0 - this.preset.frontBrakeBias;
+      const serviceBrakeN =
+        this.drivetrainState.gear === -1
+          ? processed.throttle * this.preset.brakeForceMaxN * brakeBias * 0.5
+          : processed.brake * this.preset.brakeForceMaxN * brakeBias * 0.5;
+      const handbrakeN = !isFront ? processed.handbrake * this.preset.handbrakeForceN * 0.5 : 0;
+      const engineBrakeN = !isFront ? driveOut.engineBrakeRearExtraN * 0.5 : 0;
+      const totalBrakeMag = serviceBrakeN + handbrakeN + engineBrakeN;
+
+      // Low-speed smooth brake clamp prevents reverse overshoot when stopping
+      const maxStopForce = (Math.abs(vLong) * (this.preset.massKg * 0.25)) / Math.max(dt, 1e-4);
+      const appliedBrakeSign = Math.abs(vLong) > 0.08 ? -sign(vLong) : 0;
+      const effectiveBrakeForce = appliedBrakeSign * Math.min(totalBrakeMag, maxStopForce * 1.15);
+      const rollingRes =
+        Math.abs(vLong) > 0.1
+          ? -sign(vLong) * this.preset.rollingResistanceN * 0.25 * surfaceDef.rollingResistance
+          : 0;
+      const demandLongN = driveForceN + effectiveBrakeForce + rollingRes;
+
+      const peakAvailableN = Math.max(
+        tireNormalLoadN * this.preset.tire.peakMu * surfaceDef.gripMultiplier,
+        250,
+      );
+      const demandRatio = demandLongN / peakAvailableN;
+      const absDemand = Math.abs(demandRatio);
+      const plateauStart = this.preset.tire.slipRatioPlateauStart;
+      // Below ~95% of peak available friction, slip stays in elastic grip range without false wheelspin.
+      const slipRatio =
+        absDemand <= 0.95
+          ? demandRatio * (plateauStart / 0.95)
+          : sign(demandRatio) * clamp(plateauStart + (absDemand - 0.95) * 0.72, 0, 1.2);
+      this.wheelSlipRatios[idx] = slipRatio;
+
+      // Handbrake cuts rear lateral grip slightly to initiate controlled slides
+      const handbrakeMuMult = !isFront && processed.handbrake > 0.25 ? 0.52 : 1.0;
+      const tireOut = computeTireForces(
+        this.preset.tire,
+        surfaceDef.gripMultiplier * handbrakeMuMult,
+        tireNormalLoadN,
+        slipAngleRad,
+        slipRatio,
+        isFront,
+        this.scratchTireOut,
+      );
+
+      // Blend final longitudinal force with physical zero-velocity damping when stopped on brakes
+      const stopClamp = Math.min(
+        Math.abs(tireOut.longitudinalForceN),
+        Math.abs(demandLongN) * 1.05,
+      );
+      let finalLongN =
+        Math.abs(demandLongN) < Math.abs(tireOut.longitudinalForceN)
+          ? demandLongN
+          : sign(demandLongN) * stopClamp;
+
+      // Prevent jittery braking crawl at very low speed
+      if (
+        this.drivetrainState.gear !== -1 &&
+        processed.throttle < 0.02 &&
+        (processed.brake > 0.1 || processed.handbrake > 0.1) &&
+        Math.abs(vLong) < 0.25
+      ) {
+        finalLongN = ((-vLong * (this.preset.massKg * 0.25)) / Math.max(dt, 1e-4)) * 0.5;
+      }
+
+      // Scale lateral force cleanly near standstill so parked cars don't buzz laterally
+      const lowSpeedLatScale = clamp(Math.hypot(vLong, vLat) / 1.1, 0, 1);
+      const finalLatN = tireOut.lateralForceN * lowSpeedLatScale;
+
+      this.scratchImpulse.x =
+        (this.scratchWheelRight.x * finalLatN + this.scratchWheelFwd.x * finalLongN) * dt;
+      this.scratchImpulse.y =
+        (this.scratchWheelRight.y * finalLatN + this.scratchWheelFwd.y * finalLongN) * dt;
+      this.scratchImpulse.z =
+        (this.scratchWheelRight.z * finalLatN + this.scratchWheelFwd.z * finalLongN) * dt;
+
+      // Apply lateral/longitudinal grip slightly above contact point (roll-center tuned for stable feel)
+      this.scratchVecA.x = contact.x;
+      this.scratchVecA.y = this.scratchComWorld.y + 0.04;
+      this.scratchVecA.z = contact.z;
+      this.chassisBody.applyImpulseAtPoint(this.scratchImpulse, this.scratchVecA, true);
+
+      // Update wheel visual spin
+      const spinOmega = vLong / Math.max(this.preset.wheelRadiusM, 0.1);
+      const extraSpin =
+        Math.abs(driveForceN) > peakAvailableN * 0.85
+          ? sign(driveForceN) * 8 * Math.abs(slipRatio)
+          : 0;
+      const wheelOmega = !isFront && processed.handbrake > 0.5 ? 0 : spinOmega + extraSpin;
+      this.wheelAngularVels[idx] = wheelOmega;
+      this.wheelSpinAngles[idx] = (this.wheelSpinAngles[idx] ?? 0) + wheelOmega * dt;
+
+      // Track TCS & ABS feedback ratios
+      const isDriven =
+        (this.preset.drivetrain.frontTorqueSplit > 0.05 && isFront) ||
+        (this.preset.drivetrain.frontTorqueSplit < 0.95 && !isFront);
+      if (isDriven && slipRatio > 0) {
+        drivenSlipAccum += slipRatio;
+        drivenCount += 1;
+      }
+      if (slipRatio < 0 && -slipRatio > maxLockSlip) {
+        maxLockSlip = -slipRatio;
+      }
+
+      // Write wheel telemetry directly into pre-allocated snapshot slot
+      wheelSnap.grounded = true;
+      wheelSnap.surface = this.wheelSurfaces[idx];
+      wheelSnap.compression = this.wheelCompressions[idx] ?? 0;
+      wheelSnap.suspensionLength = this.wheelCurrLengths[idx] ?? this.preset.suspension.restLengthM;
+      wheelSnap.worldPos.x = contact.x;
+      wheelSnap.worldPos.y = contact.y + this.preset.wheelRadiusM;
+      wheelSnap.worldPos.z = contact.z;
+      wheelSnap.steerAngleRad = wheelSteer;
+      wheelSnap.spinAngleRad = this.wheelSpinAngles[idx] ?? 0;
+      wheelSnap.angularVelocity = wheelOmega;
+      wheelSnap.slipAngleRad = slipAngleRad;
+      wheelSnap.slipRatio = slipRatio;
+      wheelSnap.gripUtilization = tireOut.gripUtilization;
+      wheelSnap.normalLoadN = tireNormalLoadN;
+      wheelSnap.lateralForceN = finalLatN;
+      wheelSnap.longitudinalForceN = finalLongN;
+      wheelSnap.contactNormal.x = contactNormal.x;
+      wheelSnap.contactNormal.y = contactNormal.y;
+      wheelSnap.contactNormal.z = contactNormal.z;
+    }
+
+    this.avgDrivenSlipRatio = drivenCount > 0 ? drivenSlipAccum / drivenCount : 0;
+    this.maxLockSlipRatio = maxLockSlip;
+
+    // Step 4: Aerodynamic drag + subtle downforce
+    const speedSq = linvel.x * linvel.x + linvel.y * linvel.y + linvel.z * linvel.z;
+    const speedMag = Math.sqrt(speedSq);
+    if (speedMag > 0.1) {
+      const dragN = 0.5 * AIR_DENSITY * this.preset.dragAreaCdA * speedSq;
+      const dragScale = (-dragN * dt) / speedMag;
+      this.scratchImpulse.x = linvel.x * dragScale;
+      this.scratchImpulse.y = linvel.y * dragScale;
+      this.scratchImpulse.z = linvel.z * dragScale;
+      this.chassisBody.applyImpulse(this.scratchImpulse, true);
+    }
+    if (groundedCount >= 2 && horizSpeed > 5) {
+      const downforceN = 0.18 * speedSq;
+      this.scratchImpulse.x = 0;
+      this.scratchImpulse.y = -downforceN * dt;
+      this.scratchImpulse.z = 0;
+      this.chassisBody.applyImpulse(this.scratchImpulse, true);
+    }
+
+    // Step 5: Driving mode yaw stability damping + lift-off oversteer cue
+    const yawRate = dot3(angvel, this.scratchUp);
+    if (groundedCount >= 2 && forwardSpeed > 3.5) {
+      const stabil = modeParams.stabilityStrength;
+      if (stabil > 0.01 && (Math.abs(chassisSlipRad) > 0.04 || Math.abs(yawRate) > 0.8)) {
+        // When velocity points right of nose (+lateralSpeed), rear is sliding right (oversteer left),
+        // so apply a restoring negative yaw torque (right) to realign the nose with travel.
+        const yawCorrection =
+          -sign(lateralSpeed) * Math.min(Math.abs(chassisSlipRad), 0.9) * stabil * 5200;
+        const rateDamp = -yawRate * stabil * 1350;
+        const totalYawTorque = clamp(yawCorrection + rateDamp, -6200, 6200);
+        this.scratchTorqueImpulse.x = this.scratchUp.x * totalYawTorque * dt;
+        this.scratchTorqueImpulse.y = this.scratchUp.y * totalYawTorque * dt;
+        this.scratchTorqueImpulse.z = this.scratchUp.z * totalYawTorque * dt;
+        this.chassisBody.applyTorqueImpulse(this.scratchTorqueImpulse, true);
+      }
+      // Subtle lift-off rotation for RR classic personality when turning off-throttle
+      if (
+        this.preset.drivetrain.liftOffOversteerFactor > 0.35 &&
+        processed.throttle < 0.08 &&
+        Math.abs(processed.steerAngleRad) > 0.03 &&
+        forwardSpeed > 10
+      ) {
+        const liftTorque =
+          sign(processed.steerAngleRad) *
+          this.preset.drivetrain.liftOffOversteerFactor *
+          Math.min((forwardSpeed - 10) / 18, 1) *
+          1150;
+        this.scratchTorqueImpulse.x = this.scratchUp.x * liftTorque * dt;
+        this.scratchTorqueImpulse.y = this.scratchUp.y * liftTorque * dt;
+        this.scratchTorqueImpulse.z = this.scratchUp.z * liftTorque * dt;
+        this.chassisBody.applyTorqueImpulse(this.scratchTorqueImpulse, true);
+      }
+    }
+
+    // Step 6: Anti-flip pitch/roll damping & restoring torque (prevents unfair curb flips)
+    this.applyAntiFlipDamping(angvel, dt);
+
+    // Step 7: Advance single-threaded Rapier WASM world
+    this.world.step(this.eventQueue);
+    this.drainCollisionEvents();
+
+    // Update accelerations & smoothed weight-transfer state
+    const postLinvel = this.chassisBody.linvel();
+    const accelX = (postLinvel.x - this.scratchPrevLinVel.x) / Math.max(dt, 1e-4);
+    const accelY = (postLinvel.y - this.scratchPrevLinVel.y) / Math.max(dt, 1e-4);
+    const accelZ = (postLinvel.z - this.scratchPrevLinVel.z) / Math.max(dt, 1e-4);
+    this.scratchPrevLinVel.x = postLinvel.x;
+    this.scratchPrevLinVel.y = postLinvel.y;
+    this.scratchPrevLinVel.z = postLinvel.z;
+
+    const longAccel =
+      accelX * this.scratchForward.x +
+      accelY * this.scratchForward.y +
+      accelZ * this.scratchForward.z;
+    const latAccel =
+      accelX * this.scratchRight.x + accelY * this.scratchRight.y + accelZ * this.scratchRight.z;
+    stepWeightTransfer(this.weightState, this.preset.suspension, longAccel, latAccel, dt);
+
+    this.tick += 1;
+    this.simTimeSec += dt;
+    this.syncSnapshot(dt);
+  }
+
+  dispose(): void {
+    this.eventQueue.free();
+    this.world.free();
+  }
+
+  private castSuspensionRays(pos: { x: number; y: number; z: number }, dt: number): void {
+    const susp = this.preset.suspension;
+    const maxRayLen = susp.restLengthM + this.preset.wheelRadiusM;
+    const rayDirX = -this.scratchUp.x;
+    const rayDirY = -this.scratchUp.y;
+    const rayDirZ = -this.scratchUp.z;
+
+    this.scratchRay.dir.x = rayDirX;
+    this.scratchRay.dir.y = rayDirY;
+    this.scratchRay.dir.z = rayDirZ;
+
+    for (let i = 0; i < WHEEL_COUNT; i += 1) {
+      const idx = i as WheelIndex;
+      const lx = this.wheelLocalX[idx] ?? 0;
+      const lz = this.wheelLocalZ[idx] ?? 0;
+      const ly = -this.preset.halfHeightM + 0.08;
+
+      const ax =
+        pos.x + this.scratchRight.x * lx + this.scratchUp.x * ly + this.scratchForward.x * -lz;
+      const ay =
+        pos.y + this.scratchRight.y * lx + this.scratchUp.y * ly + this.scratchForward.y * -lz;
+      const az =
+        pos.z + this.scratchRight.z * lx + this.scratchUp.z * ly + this.scratchForward.z * -lz;
+
+      const attach = this.wheelAttachWorld[idx];
+      attach.x = ax;
+      attach.y = ay;
+      attach.z = az;
+
+      this.scratchRay.origin.x = ax;
+      this.scratchRay.origin.y = ay;
+      this.scratchRay.origin.z = az;
+
+      const hit = this.world.castRayAndGetNormal(
+        this.scratchRay,
+        maxRayLen,
+        true,
+        RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC,
+        undefined,
+        this.chassisCollider,
+        this.chassisBody,
+      );
+
+      if (!hit) {
+        this.wheelGrounded[idx] = 0;
+        this.wheelPrevLengths[idx] = susp.restLengthM;
+        this.wheelCurrLengths[idx] = susp.restLengthM;
+        this.wheelCompressions[idx] = 0;
+        this.wheelSpringForces[idx] = 0;
+        continue;
+      }
+
+      const suspLen = Math.max(0.02, hit.timeOfImpact - this.preset.wheelRadiusM);
+      const prevLen = this.wheelPrevLengths[idx] ?? susp.restLengthM;
+      this.wheelCurrLengths[idx] = suspLen;
+
+      const cx = ax + rayDirX * hit.timeOfImpact;
+      const cy = ay + rayDirY * hit.timeOfImpact;
+      const cz = az + rayDirZ * hit.timeOfImpact;
+
+      const contact = this.wheelContactPos[idx];
+      contact.x = cx;
+      contact.y = cy;
+      contact.z = cz;
+
+      const normal = this.wheelContactNormal[idx];
+      normal.x = hit.normal.x;
+      normal.y = hit.normal.y;
+      normal.z = hit.normal.z;
+
+      const surface = this.querySurfaceAt(cx, cz);
+      this.wheelSurfaces[idx] = surface;
+      const surfDef = SURFACES[surface];
+      // Deterministic procedural micro-bump excitation for cobblestone/rail feel
+      const bump =
+        Math.sin((cx + cz) * surfDef.bumpSpatialFreq * Math.PI * 2) *
+        Math.cos(cx * surfDef.bumpSpatialFreq * 1.7 + this.distanceTraveledM * 0.5) *
+        surfDef.bumpAmplitudeM;
+
+      const suspOut = computeSuspensionForce(susp, suspLen, prevLen, dt, bump, this.scratchSuspOut);
+
+      this.wheelGrounded[idx] = 1;
+      this.wheelPrevLengths[idx] = suspLen;
+      this.wheelCompressions[idx] = suspOut.compression;
+      this.wheelSpringForces[idx] = suspOut.springForceN;
+    }
+  }
+
+  private applyAntiFlipDamping(angvel: { x: number; y: number; z: number }, dt: number): void {
+    const uprightDot = this.scratchUp.y;
+    const rollRate = dot3(angvel, this.scratchForward);
+    const pitchRate = dot3(angvel, this.scratchRight);
+    const maxAng = this.preset.maxAngularSpeedRadS;
+
+    // Cross(chassisUp, worldUp) = (-up.z, 0, +up.x) torques chassis back toward +Y upright.
+    const axisX = -this.scratchUp.z;
+    const axisZ = this.scratchUp.x;
+    const tiltMag = Math.hypot(axisX, axisZ);
+
+    this.antiFlipActive = false;
+    let torqueX = 0;
+    let torqueY = 0;
+    let torqueZ = 0;
+
+    if (uprightDot < 0.9 || Math.abs(rollRate) > 1.8 || Math.abs(pitchRate) > 1.8) {
+      this.antiFlipActive = uprightDot < 0.85;
+      const restore =
+        this.preset.antiFlipStrength * this.preset.massKg * (uprightDot < 0.5 ? 2.4 : 1.0);
+      torqueX += axisX * restore;
+      torqueZ += axisZ * restore;
+    }
+
+    // Damp extreme roll/pitch angular velocity from curbs or wall glances
+    const dampCoeff = this.preset.massKg * 1.65;
+    if (Math.abs(rollRate) > 0.35 || tiltMag > 0.14) {
+      torqueX += -this.scratchForward.x * rollRate * dampCoeff;
+      torqueY += -this.scratchForward.y * rollRate * dampCoeff;
+      torqueZ += -this.scratchForward.z * rollRate * dampCoeff;
+    }
+    if (Math.abs(pitchRate) > 0.35 || tiltMag > 0.18) {
+      torqueX += -this.scratchRight.x * pitchRate * dampCoeff;
+      torqueY += -this.scratchRight.y * pitchRate * dampCoeff;
+      torqueZ += -this.scratchRight.z * pitchRate * dampCoeff;
+    }
+
+    if (torqueX !== 0 || torqueY !== 0 || torqueZ !== 0) {
+      this.scratchTorqueImpulse.x = torqueX * dt;
+      this.scratchTorqueImpulse.y = torqueY * dt;
+      this.scratchTorqueImpulse.z = torqueZ * dt;
+      this.chassisBody.applyTorqueImpulse(this.scratchTorqueImpulse, true);
+    }
+
+    // Hard safety cap prevents numerical angular blow-up after violent wall contacts
+    const angSpeed = Math.hypot(angvel.x, angvel.y, angvel.z);
+    if (angSpeed > maxAng) {
+      const s = maxAng / angSpeed;
+      this.scratchVecB.x = angvel.x * s;
+      this.scratchVecB.y = angvel.y * s;
+      this.scratchVecB.z = angvel.z * s;
+      this.chassisBody.setAngvel(this.scratchVecB, true);
+    }
+  }
+
+  private drainCollisionEvents(): void {
+    this.lastImpulseNs = 0;
+    const chassisHandle = this.chassisCollider.handle;
+    const pos = this.chassisBody.translation();
+
+    this.eventQueue.drainContactForceEvents((ev) => {
+      const h1 = ev.collider1();
+      const h2 = ev.collider2();
+      if (h1 !== chassisHandle && h2 !== chassisHandle) return;
+      const otherHandle = h1 === chassisHandle ? h2 : h1;
+      const meta = this.colliderMeta.get(otherHandle);
+      if (!meta || meta.kind === 'ground') return;
+
+      const impulse = ev.totalForceMagnitude() * FIXED_DT;
+      if (meta.kind === 'cone') {
+        const cone = this.coneByCollider.get(otherHandle);
+        if (cone && !cone.hitCounted && impulse > 15) {
+          cone.hitCounted = true;
+          this.destructiblesHit += 1;
+        }
+      }
+      if (impulse > 220 && this.collisionCooldownSec <= 0) {
+        this.collisionCooldownSec = 0.08;
+        this.totalCollisions += 1;
+        this.lastImpulseNs = Math.max(this.lastImpulseNs, impulse);
+        this.eventBus.emitCollision(
+          this.tick,
+          this.simTimeSec,
+          impulse,
+          pos.x,
+          pos.y,
+          pos.z,
+          meta.kind === 'wall' ? 'wall' : meta.kind === 'curb' ? 'curb' : 'cone',
+          this.lastDominantSurface,
+        );
+      }
+    });
+  }
+
+  private syncSnapshot(dt: number): void {
+    const pos = this.chassisBody.translation();
+    const rot = this.chassisBody.rotation();
+    const linvel = this.chassisBody.linvel();
+    const angvel = this.chassisBody.angvel();
+
+    this.computeChassisBasis(rot);
+    const forwardSpeed = dot3(linvel, this.scratchForward);
+    const lateralSpeed = dot3(linvel, this.scratchRight);
+    const speedMs = Math.hypot(linvel.x, linvel.y, linvel.z);
+
+    let groundedCount = 0;
+    let maxGripUtil = 0;
+    let cobbleCount = 0;
+    let railCount = 0;
+    for (let i = 0; i < WHEEL_COUNT; i += 1) {
+      const w = this.snapshot.wheels[i as WheelIndex];
+      if (!w.grounded) continue;
+      groundedCount += 1;
+      if (w.gripUtilization > maxGripUtil) maxGripUtil = w.gripUtilization;
+      if (w.surface === 'cobblestone') cobbleCount += 1;
+      if (w.surface === 'trolley_rail') railCount += 1;
+    }
+
+    const dominantSurface: SurfaceTag =
+      railCount >= 2
+        ? 'trolley_rail'
+        : cobbleCount >= 2
+          ? 'cobblestone'
+          : railCount === 1 && groundedCount === 1
+            ? 'trolley_rail'
+            : cobbleCount === 1 && groundedCount === 1
+              ? 'cobblestone'
+              : this.layout.baseSurface;
+
+    if (dominantSurface !== this.lastDominantSurface) {
+      this.eventBus.emitSurfaceChange(
+        this.tick,
+        this.simTimeSec,
+        this.lastDominantSurface,
+        dominantSurface,
+      );
+      this.lastDominantSurface = dominantSurface;
+    }
+
+    const snap = this.snapshot;
+    snap.tick = this.tick;
+    snap.simTimeSec = this.simTimeSec;
+    snap.position.x = isFiniteNumber(pos.x) ? pos.x : 0;
+    snap.position.y = isFiniteNumber(pos.y) ? pos.y : 0;
+    snap.position.z = isFiniteNumber(pos.z) ? pos.z : 0;
+    snap.rotation.x = rot.x;
+    snap.rotation.y = rot.y;
+    snap.rotation.z = rot.z;
+    snap.rotation.w = rot.w;
+    snap.linearVelocity.x = linvel.x;
+    snap.linearVelocity.y = linvel.y;
+    snap.linearVelocity.z = linvel.z;
+    snap.angularVelocity.x = angvel.x;
+    snap.angularVelocity.y = angvel.y;
+    snap.angularVelocity.z = angvel.z;
+    snap.speedMs = speedMs;
+    snap.speedKmh = speedMs * 3.6;
+    snap.forwardSpeedMs = forwardSpeed;
+    snap.lateralSpeedMs = lateralSpeed;
+    snap.slipAngleDeg =
+      Math.abs(forwardSpeed) > 1.2 ? radToDeg(Math.atan2(lateralSpeed, Math.abs(forwardSpeed))) : 0;
+    snap.yawRateRadS = dot3(angvel, this.scratchUp);
+    snap.gear = this.drivetrainState.gear;
+    snap.engineRpm = this.drivetrainState.engineRpm;
+    snap.engineLoad =
+      this.drivetrainState.gear === -1
+        ? this.scratchProcessedInput.brake
+        : this.scratchProcessedInput.throttle;
+    snap.maxRpm = this.preset.drivetrain.maxRpm;
+    snap.drivetrain = this.preset.drivetrain.type;
+    snap.drivingMode = this.drivingMode;
+    snap.presetId = this.preset.id;
+    snap.dominantSurface = dominantSurface;
+    snap.maxGripUtilization = maxGripUtil;
+    snap.absActive = this.scratchProcessedInput.absActive;
+    snap.tcsActive = this.scratchProcessedInput.tcsActive;
+    snap.handbrakeActive = this.scratchProcessedInput.handbrake > 0.25;
+    snap.brakingLightsOn = this.scratchProcessedInput.brake > 0.1 || snap.handbrakeActive;
+    snap.reverseLightsOn = this.drivetrainState.gear === -1;
+    snap.groundedWheels = groundedCount;
+    snap.uprightDot = this.scratchUp.y;
+    snap.antiFlipTorqueActive = this.antiFlipActive;
+    snap.lastImpulseNs = this.lastImpulseNs;
+    snap.totalCollisions = this.totalCollisions;
+    snap.destructiblesHit = this.destructiblesHit;
+    snap.weightTransfer.pitchRad = this.weightState.pitchRad;
+    snap.weightTransfer.rollRad = this.weightState.rollRad;
+    snap.weightTransfer.visualPitchRad = this.weightState.visualPitchRad;
+    snap.weightTransfer.visualRollRad = this.weightState.visualRollRad;
+    snap.weightTransfer.longG = this.weightState.longG;
+    snap.weightTransfer.latG = this.weightState.latG;
+    snap.steeringAngleRad = this.scratchProcessedInput.steerAngleRad;
+    snap.countersteerRad = this.scratchProcessedInput.countersteerRad;
+    snap.freelookYaw = this.scratchProcessedInput.freelookYaw;
+    snap.freelookPitch = this.scratchProcessedInput.freelookPitch;
+
+    const boxPos = this.testBoxBody.translation();
+    const boxRot = this.testBoxBody.rotation();
+    snap.testBoxPosition.x = boxPos.x;
+    snap.testBoxPosition.y = boxPos.y;
+    snap.testBoxPosition.z = boxPos.z;
+    snap.testBoxRotation.x = boxRot.x;
+    snap.testBoxRotation.y = boxRot.y;
+    snap.testBoxRotation.z = boxRot.z;
+    snap.testBoxRotation.w = boxRot.w;
+
+    void dt;
+  }
+
+  private querySurfaceAt(x: number, z: number): SurfaceTag {
+    for (let i = 0; i < this.layout.surfacePads.length; i += 1) {
+      const pad = this.layout.surfacePads[i];
+      if (!pad) continue;
+      if (
+        Math.abs(x - pad.centerX) <= pad.halfWidthX &&
+        Math.abs(z - pad.centerZ) <= pad.halfLengthZ
+      ) {
+        return pad.surface;
+      }
+    }
+    return this.layout.baseSurface;
+  }
+
+  private computeChassisBasis(q: { x: number; y: number; z: number; w: number }): void {
+    const x = q.x;
+    const y = q.y;
+    const z = q.z;
+    const w = q.w;
+    // Local +X (right)
+    this.scratchRight.x = 1 - 2 * (y * y + z * z);
+    this.scratchRight.y = 2 * (x * y + z * w);
+    this.scratchRight.z = 2 * (x * z - y * w);
+    // Local +Y (up)
+    this.scratchUp.x = 2 * (x * y - z * w);
+    this.scratchUp.y = 1 - 2 * (x * x + z * z);
+    this.scratchUp.z = 2 * (y * z + x * w);
+    // Local -Z (forward)
+    this.scratchForward.x = -(2 * (x * z + y * w));
+    this.scratchForward.y = -(2 * (y * z - x * w));
+    this.scratchForward.z = -(1 - 2 * (x * x + y * y));
+  }
+
+  private computePointVelocity(
+    linvel: { x: number; y: number; z: number },
+    angvel: { x: number; y: number; z: number },
+    com: Vec3,
+    point: Vec3,
+    out: Vec3,
+  ): void {
+    const rx = point.x - com.x;
+    const ry = point.y - com.y;
+    const rz = point.z - com.z;
+    out.x = linvel.x + (angvel.y * rz - angvel.z * ry);
+    out.y = linvel.y + (angvel.z * rx - angvel.x * rz);
+    out.z = linvel.z + (angvel.x * ry - angvel.y * rx);
+  }
+
+  private updateWheelAnchorCoords(): void {
+    const p = this.preset;
+    // 0: FL, 1: FR, 2: RL, 3: RR (negative Z is forward)
+    this.wheelLocalX[0] = -p.halfTrackM;
+    this.wheelLocalZ[0] = -p.frontAxleZM;
+    this.wheelLocalX[1] = p.halfTrackM;
+    this.wheelLocalZ[1] = -p.frontAxleZM;
+    this.wheelLocalX[2] = -p.halfTrackM;
+    this.wheelLocalZ[2] = p.rearAxleZM;
+    this.wheelLocalX[3] = p.halfTrackM;
+    this.wheelLocalZ[3] = p.rearAxleZM;
+  }
+
+  private syncRapierQueries(): void {
+    // Stepping once with dt=0 indexes colliders and initializes mass properties without advancing time.
+    const savedDt = this.world.timestep;
+    this.world.timestep = 0;
+    this.world.step();
+    this.world.timestep = savedDt;
+    this.eventQueue.clear();
+  }
+
+  private computeEquilibriumChassisY(): number {
+    const p = this.preset;
+    const eqComp = Math.min(
+      p.suspension.maxTravelM * 0.85,
+      (p.massKg * GRAVITY * 0.25) / Math.max(p.suspension.springRateNm, 1),
+    );
+    const wheelAttachLocalY = -p.halfHeightM + 0.08;
+    return p.wheelRadiusM + (p.suspension.restLengthM - eqComp) - wheelAttachLocalY;
+  }
+
+  private resetWheelBuffers(): void {
+    const eqComp = Math.min(
+      this.preset.suspension.maxTravelM * 0.85,
+      (this.preset.massKg * GRAVITY * 0.25) / Math.max(this.preset.suspension.springRateNm, 1),
+    );
+    const eqLen = Math.max(0.05, this.preset.suspension.restLengthM - eqComp);
+    for (let i = 0; i < WHEEL_COUNT; i += 1) {
+      this.wheelPrevLengths[i] = eqLen;
+      this.wheelCurrLengths[i] = eqLen;
+      this.wheelCompressions[i] = eqComp / Math.max(this.preset.suspension.maxTravelM, 1e-4);
+      this.wheelGrounded[i] = 0;
+      this.wheelSpringForces[i] = 0;
+      this.wheelNormalLoads[i] = 0;
+      this.wheelSlipRatios[i] = 0;
+      this.wheelSpinAngles[i] = 0;
+      this.wheelAngularVels[i] = 0;
+      this.wheelSurfaces[i] = this.layout.baseSurface;
+    }
+  }
+
+  private buildStaticWorld(): void {
+    const groundBody = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+    const groundCol = this.world.createCollider(
+      RAPIER.ColliderDesc.cuboid(this.layout.halfExtentM, 0.5, this.layout.halfExtentM)
+        .setTranslation(0, -0.5, 0)
+        .setFriction(0.9)
+        .setRestitution(0.05),
+      groundBody,
+    );
+    this.colliderMeta.set(groundCol.handle, {
+      kind: 'ground',
+      surface: this.layout.baseSurface,
+    });
+
+    for (const curb of this.layout.curbs) {
+      const halfYaw = curb.yawRad * 0.5;
+      const body = this.world.createRigidBody(
+        RAPIER.RigidBodyDesc.fixed()
+          .setTranslation(curb.centerX, curb.heightM * 0.5, curb.centerZ)
+          .setRotation({ x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) }),
+      );
+      const col = this.world.createCollider(
+        RAPIER.ColliderDesc.cuboid(curb.halfWidthX, curb.heightM * 0.5, curb.halfLengthZ)
+          .setFriction(0.8)
+          .setRestitution(0.05),
+        body,
+      );
+      this.colliderMeta.set(col.handle, { kind: 'curb', surface: this.layout.baseSurface });
+    }
+
+    for (const wall of this.layout.walls) {
+      const halfYaw = wall.yawRad * 0.5;
+      const body = this.world.createRigidBody(
+        RAPIER.RigidBodyDesc.fixed()
+          .setTranslation(wall.centerX, wall.heightM * 0.5, wall.centerZ)
+          .setRotation({ x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) }),
+      );
+      const col = this.world.createCollider(
+        RAPIER.ColliderDesc.cuboid(wall.halfWidthX, wall.heightM * 0.5, wall.halfLengthZ)
+          .setFriction(0.35)
+          .setRestitution(0.15),
+        body,
+      );
+      this.colliderMeta.set(col.handle, { kind: 'wall', surface: this.layout.baseSurface });
+    }
+
+    for (const cone of this.layout.cones) {
+      const body = this.world.createRigidBody(
+        RAPIER.RigidBodyDesc.dynamic()
+          .setTranslation(cone.x, 0.36, cone.z)
+          .setLinearDamping(0.45)
+          .setAngularDamping(0.65),
+      );
+      const col = this.world.createCollider(
+        RAPIER.ColliderDesc.cylinder(0.36, 0.2).setMass(2.2).setFriction(0.65).setRestitution(0.25),
+        body,
+      );
+      this.colliderMeta.set(col.handle, { kind: 'cone', surface: this.layout.baseSurface });
+      const entry: ConeBodyEntry = {
+        body,
+        colliderHandle: col.handle,
+        spawnX: cone.x,
+        spawnZ: cone.z,
+        hitCounted: false,
+      };
+      this.cones.push(entry);
+      this.coneByCollider.set(col.handle, entry);
+    }
+  }
+
+  private createTestBox(): RAPIER.RigidBody {
+    const body = this.world.createRigidBody(
+      RAPIER.RigidBodyDesc.dynamic()
+        .setTranslation(
+          this.layout.testBoxSpawnPos.x,
+          this.layout.testBoxSpawnPos.y,
+          this.layout.testBoxSpawnPos.z,
+        )
+        .setLinearDamping(0.1)
+        .setAngularDamping(0.15),
+    );
+    const col = this.world.createCollider(
+      RAPIER.ColliderDesc.cuboid(0.5, 0.5, 0.5).setMass(35).setFriction(0.7).setRestitution(0.25),
+      body,
+    );
+    this.colliderMeta.set(col.handle, { kind: 'test_box', surface: this.layout.baseSurface });
+    return body;
+  }
+
+  private createChassisBody(): { body: RAPIER.RigidBody; collider: RAPIER.Collider } {
+    const p = this.preset;
+    const halfYaw = this.layout.spawnYawRad * 0.5;
+    const body = this.world.createRigidBody(
+      RAPIER.RigidBodyDesc.dynamic()
+        .setTranslation(
+          this.layout.spawnPos.x,
+          this.computeEquilibriumChassisY(),
+          this.layout.spawnPos.z,
+        )
+        .setRotation({ x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) })
+        .setCcdEnabled(true)
+        .setLinearDamping(0.04)
+        .setAngularDamping(0.12),
+    );
+    const collider = this.world.createCollider(
+      RAPIER.ColliderDesc.cuboid(p.halfWidthM, p.halfHeightM, p.halfLengthM)
+        .setDensity(0)
+        .setFriction(0.2)
+        .setRestitution(0.12)
+        .setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS),
+      body,
+    );
+    this.colliderMeta.set(collider.handle, { kind: 'chassis', surface: this.layout.baseSurface });
+    this.chassisBody = body;
+    this.chassisCollider = collider;
+    this.applyChassisMassAndCollider();
+    return { body, collider };
+  }
+
+  private applyChassisMassAndCollider(): void {
+    const p = this.preset;
+    const m = p.massKg;
+    const w = p.halfWidthM * 2;
+    const h = p.halfHeightM * 2;
+    const l = p.halfLengthM * 2;
+    // Slightly elevated pitch/roll inertia resists jitter while preserving crisp yaw response
+    const ixx = (m / 12) * (h * h + l * l) * 1.12;
+    const iyy = (m / 12) * (w * w + l * l) * 0.95;
+    const izz = (m / 12) * (w * w + h * h) * 1.2;
+    this.chassisBody.setAdditionalMassProperties(
+      m,
+      { x: 0, y: p.comOffsetYM, z: p.comOffsetZM },
+      { x: ixx, y: iyy, z: izz },
+      this.scratchIdentityQuat,
+      true,
+    );
+    this.chassisCollider.setHalfExtents({
+      x: p.halfWidthM,
+      y: p.halfHeightM,
+      z: p.halfLengthM,
+    });
+  }
+
+  private createInitialSnapshot(): VehicleSnapshot {
+    return {
+      tick: 0,
+      simTimeSec: 0,
+      position: { ...this.layout.spawnPos },
+      prevPosition: { ...this.layout.spawnPos },
+      rotation: { x: 0, y: 0, z: 0, w: 1 },
+      prevRotation: { x: 0, y: 0, z: 0, w: 1 },
+      linearVelocity: { x: 0, y: 0, z: 0 },
+      angularVelocity: { x: 0, y: 0, z: 0 },
+      speedMs: 0,
+      speedKmh: 0,
+      forwardSpeedMs: 0,
+      lateralSpeedMs: 0,
+      slipAngleDeg: 0,
+      yawRateRadS: 0,
+      gear: 1,
+      engineRpm: this.preset.drivetrain.idleRpm,
+      engineLoad: 0,
+      maxRpm: this.preset.drivetrain.maxRpm,
+      drivetrain: this.preset.drivetrain.type,
+      drivingMode: this.drivingMode,
+      presetId: this.preset.id,
+      dominantSurface: this.layout.baseSurface,
+      maxGripUtilization: 0,
+      absActive: false,
+      tcsActive: false,
+      handbrakeActive: false,
+      brakingLightsOn: false,
+      reverseLightsOn: false,
+      groundedWheels: 0,
+      uprightDot: 1,
+      antiFlipTorqueActive: false,
+      lastImpulseNs: 0,
+      totalCollisions: 0,
+      destructiblesHit: 0,
+      weightTransfer: {
+        pitchRad: 0,
+        rollRad: 0,
+        visualPitchRad: 0,
+        visualRollRad: 0,
+        longG: 0,
+        latG: 0,
+      },
+      steeringAngleRad: 0,
+      countersteerRad: 0,
+      freelookYaw: 0,
+      freelookPitch: 0,
+      testBoxPosition: { ...this.layout.testBoxSpawnPos },
+      testBoxRotation: { x: 0, y: 0, z: 0, w: 1 },
+      wheels: [
+        createZeroWheelSnapshot(0),
+        createZeroWheelSnapshot(1),
+        createZeroWheelSnapshot(2),
+        createZeroWheelSnapshot(3),
+      ],
+    };
+  }
+
+  /** Reads cone dynamic poses for the renderer without heap allocations in steady state. */
+  syncConePoses(outPositions: Float32Array, outRotations: Float32Array): number {
+    const count = this.cones.length;
+    for (let i = 0; i < count; i += 1) {
+      const cone = this.cones[i];
+      if (!cone) continue;
+      const p = cone.body.translation();
+      const r = cone.body.rotation();
+      const pBase = i * 3;
+      const rBase = i * 4;
+      outPositions[pBase] = p.x;
+      outPositions[pBase + 1] = p.y;
+      outPositions[pBase + 2] = p.z;
+      outRotations[rBase] = r.x;
+      outRotations[rBase + 1] = r.y;
+      outRotations[rBase + 2] = r.z;
+      outRotations[rBase + 3] = r.w;
+    }
+    return count;
+  }
+
+  getConeCount(): number {
+    return this.cones.length;
+  }
+}
+
+function dot3(
+  a: { x: number; y: number; z: number },
+  b: { x: number; y: number; z: number },
+): number {
+  return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+function normalize3(v: { x: number; y: number; z: number }): void {
+  const len = Math.hypot(v.x, v.y, v.z);
+  if (len > 1e-6) {
+    v.x /= len;
+    v.y /= len;
+    v.z /= len;
+  }
+}
