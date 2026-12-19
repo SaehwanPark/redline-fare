@@ -19,6 +19,15 @@
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": false
+    },
+    {
+      "path": "src/data/generated/philly-pack.json",
+      "purpose": "Phase 3 compressed 2×2km Philadelphia 4-district road graph, landmarks, parks, river, potholes, and curb anchors (bbox 39.941,-75.188 to 39.969,-75.143; generated 2026-12-19 via tools/osm-pipeline/convert_osm.py)",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "author": "OpenStreetMap contributors (compressed & curated for Philly Fare)",
+      "license": "ODbL-1.0",
+      "modified": true,
+      "lazy": false
     }
   ]
 }
