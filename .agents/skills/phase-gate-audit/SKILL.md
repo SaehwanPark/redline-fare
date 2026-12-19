@@ -23,6 +23,7 @@ description: >-
 1. **모듈 경계 및 데이터 분리**
    - `Physics`, `Traffic`, `Navigation`, `Audio`, `Renderer`, `HUD` 간 직접 import가 없는가? (이벤트 버스·읽기 전용 스냅샷만 허용)
    - 도시 고유 좌표·랜드마크·노면 태그가 코어 엔진에 하드코딩되지 않고 City Data Pack으로 분리되어 있는가?
+   - 개발 전용 헤드리스/MCP·브라우저 테스트 브리지 코드가 코어 모듈에 역참조되거나 프로덕션 번들/최종 ZIP에 유입되지 않았는가?
 
 2. **Phase 게이트 & 스코프 크립**
    - 현재 작업이 목표 Phase의 산출물/Pass Gate에 기여하는가?
