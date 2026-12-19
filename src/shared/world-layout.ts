@@ -1,3 +1,5 @@
+import type { CityChunkDef, LandmarkDef, ParkZoneDef, PotholeDef, WaterZoneDef } from './city-pack';
+import type { BuildingBlockDef } from './road-graph';
 import type { SurfaceTag, Vec3 } from './types';
 
 export interface SurfacePadDef {
@@ -7,6 +9,7 @@ export interface SurfacePadDef {
   readonly centerZ: number;
   readonly halfWidthX: number;
   readonly halfLengthZ: number;
+  readonly yawRad?: number;
   readonly label: string;
 }
 
@@ -57,4 +60,12 @@ export interface WorldLayout {
   readonly walls: readonly WallDef[];
   readonly cones: readonly ConeDef[];
   readonly laneMarkers: readonly LaneMarkerDef[];
+  readonly buildings?: readonly BuildingBlockDef[];
+  readonly landmarks?: readonly LandmarkDef[];
+  readonly potholes?: readonly PotholeDef[];
+  readonly waterZones?: readonly WaterZoneDef[];
+  readonly parkZones?: readonly ParkZoneDef[];
+  readonly chunkSizeM?: number;
+  readonly gridCount?: number;
+  readonly chunks?: readonly CityChunkDef[];
 }

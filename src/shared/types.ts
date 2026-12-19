@@ -7,6 +7,7 @@
  * - Braking nose-dive: negative pitch (around local +X)
  * - Left-turn body lean right: negative roll (around local +Z)
  */
+import type { Phase2HudSnapshot, Phase2SimEvent } from './phase2-types';
 
 export const FIXED_DT = 1 / 120;
 export const WHEEL_COUNT = 4;
@@ -21,7 +22,15 @@ export type DrivingMode = 'Comfort' | 'Sport' | 'Drift';
 
 export type InputScheme = 'keyboard' | 'mouse_steer' | 'mouse_freelook' | 'gamepad';
 
-export type VehicleId = 'ff_compact' | 'fr_coupe' | 'awd_hatch' | 'rr_classic';
+export type VehicleId =
+  | 'ff_compact'
+  | 'ff_exec'
+  | 'fr_coupe'
+  | 'fr_grand'
+  | 'awd_hatch'
+  | 'awd_rally'
+  | 'rr_targa'
+  | 'rr_classic';
 
 export interface Vec3 {
   x: number;
@@ -135,12 +144,21 @@ export interface VehicleSnapshot {
   handbrakeActive: boolean;
   brakingLightsOn: boolean;
   reverseLightsOn: boolean;
+  hazardLightsOn: boolean;
+  autoStopActive: boolean;
   groundedWheels: number;
   uprightDot: number; // dot(chassisUp, worldUp): 1 = upright, <= 0 = inverted
   antiFlipTorqueActive: boolean;
   lastImpulseNs: number;
   totalCollisions: number;
   destructiblesHit: number;
+  potholesHit: number;
+  currentChunkCx: number;
+  currentChunkCz: number;
+  activeChunkCount: number;
+  totalChunkCount: number;
+  activeStaticColliders: number;
+  totalStaticColliders: number;
   weightTransfer: WeightTransferSnapshot;
   steeringAngleRad: number;
   countersteerRad: number;
@@ -158,7 +176,7 @@ export interface CollisionEvent {
   simTimeSec: number;
   impulseNs: number;
   worldPos: Vec3;
-  targetKind: 'wall' | 'curb' | 'cone' | 'ground';
+  targetKind: 'wall' | 'curb' | 'cone' | 'ground' | 'npc';
   surface: SurfaceTag;
 }
 
@@ -185,7 +203,8 @@ export interface ResetEvent {
   reason: 'manual' | 'preset_change' | 'api_reset';
 }
 
-export type SimEvent = CollisionEvent | SurfaceChangeEvent | ShiftEvent | ResetEvent;
+export type SimEvent =
+  CollisionEvent | SurfaceChangeEvent | ShiftEvent | ResetEvent | Phase2SimEvent;
 
 export interface RenderPerfStats {
   fps: number;
@@ -224,4 +243,5 @@ export interface HudSnapshot {
   collisions: number;
   destructiblesHit: number;
   perf: RenderPerfStats;
+  phase2?: Phase2HudSnapshot;
 }

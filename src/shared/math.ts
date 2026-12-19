@@ -51,6 +51,13 @@ export function isFiniteNumber(value: number): boolean {
   return Number.isFinite(value);
 }
 
+/** Extracts Y-up heading yaw (rad) where 0 faces -Z (North) and +yaw rotates CCW (left). */
+export function yawFromQuat(q: { x: number; y: number; z: number; w: number }): number {
+  const siny = 2 * (q.w * q.y + q.z * q.x);
+  const cosy = 1 - 2 * (q.y * q.y + q.x * q.x);
+  return Math.atan2(siny, cosy);
+}
+
 /** Deterministic 32-bit PRNG (Mulberry32) with zero allocations. */
 export class SeededRng {
   private state: number;
