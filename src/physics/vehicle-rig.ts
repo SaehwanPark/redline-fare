@@ -20,6 +20,7 @@ import {
 } from '../shared/types';
 import type { WorldLayout } from '../shared/world-layout';
 import type { SimEventBus } from '../shared/events';
+import type { NpcProxyTransform } from '../shared/phase2-types';
 import {
   createDrivetrainState,
   stepDrivetrain,
@@ -35,6 +36,7 @@ import {
   type WeightTransferState,
 } from './suspension';
 import { computeTireForces, type TireForceOutput } from './tire-model';
+import { ChunkColliderManager } from './chunk-collider-manager';
 
 const AIR_DENSITY = 1.225;
 const GRAVITY = 9.81;
@@ -48,9 +50,19 @@ interface ConeBodyEntry {
 }
 
 interface ColliderMeta {
-  kind: 'ground' | 'wall' | 'curb' | 'cone' | 'chassis' | 'test_box';
+  kind: 'ground' | 'wall' | 'curb' | 'cone' | 'chassis' | 'test_box' | 'npc';
   surface: SurfaceTag;
+  npcSlot?: number;
 }
+
+interface NpcProxyBody {
+  body: RAPIER.RigidBody;
+  collider: RAPIER.Collider;
+  npcId: number;
+  mode: 'inactive' | 'kinematic' | 'dynamic';
+}
+
+const MAX_NPC_PROXIES = 16;
 
 function createZeroWheelSnapshot(index: WheelIndex): WheelSnapshot {
   return {
@@ -86,6 +98,16 @@ export class VehiclePhysicsRig {
   private readonly colliderMeta = new Map<number, ColliderMeta>();
   private readonly cones: ConeBodyEntry[] = [];
   private readonly coneByCollider = new Map<number, ConeBodyEntry>();
+  private readonly npcProxies: NpcProxyBody[] = [];
+  private readonly chunkManager: ChunkColliderManager;
+  private readonly potholeCooldowns: Float64Array;
+  private potholesHit = 0;
+  private wetRailGripMult = 1.0;
+  private onNpcCollisionCb: ((npcId: number, impulseNs: number, exempt: boolean) => void) | null =
+    null;
+  private kinematicOverride = false;
+  private hazardLightsOn = false;
+  private autoStopActive = false;
 
   private chassisBody: RAPIER.RigidBody;
   private chassisCollider: RAPIER.Collider;
@@ -215,7 +237,17 @@ export class VehiclePhysicsRig {
     this.drivetrainState = createDrivetrainState(this.preset.drivetrain);
     this.inputAssistState = createInputAssistState();
 
-    this.buildStaticWorld();
+    const staticBodies = this.buildStaticWorld();
+    this.chunkManager = new ChunkColliderManager(
+      layout.halfExtentM,
+      layout.chunkSizeM,
+      layout.gridCount,
+      layout.chunks,
+      staticBodies,
+    );
+    this.chunkManager.update(layout.spawnPos.x, layout.spawnPos.z, true);
+    this.potholeCooldowns = new Float64Array(layout.potholes?.length ?? 0);
+    this.createNpcProxyPool();
     this.syncRapierQueries();
     this.testBoxBody = this.createTestBox();
     const { body, collider } = this.createChassisBody();
@@ -261,7 +293,228 @@ export class VehiclePhysicsRig {
     }
   }
 
+  setHazardLights(on: boolean): void {
+    this.hazardLightsOn = on;
+  }
+
+  setAutoStopActive(active: boolean): void {
+    this.autoStopActive = active;
+    this.snapshot.autoStopActive = active;
+  }
+
+  /** Applies tire compound wet/trolley-rail grip penalty multiplier (1.0 = all-season baseline). */
+  setWetRailGripMult(mult: number): void {
+    this.wetRailGripMult = clamp(mult, 0.5, 1.25);
+  }
+
+  setNpcCollisionHandler(
+    cb: ((npcId: number, impulseNs: number, exempt: boolean) => void) | null,
+  ): void {
+    this.onNpcCollisionCb = cb;
+  }
+
+  /** Transitions chassis to Kinematic pose control for automated curb-stop alignment. */
+  beginKinematicPose(x: number, y: number, z: number, yawRad: number): void {
+    this.kinematicOverride = true;
+    this.autoStopActive = true;
+    this.hazardLightsOn = true;
+    this.chassisBody.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
+    this.chassisBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    this.chassisBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    this.setKinematicPose(x, y, z, yawRad);
+  }
+
+  setKinematicPose(x: number, y: number, z: number, yawRad: number): void {
+    if (!this.kinematicOverride) return;
+    const halfYaw = yawRad * 0.5;
+    this.scratchRotQuat.x = 0;
+    this.scratchRotQuat.y = Math.sin(halfYaw);
+    this.scratchRotQuat.z = 0;
+    this.scratchRotQuat.w = Math.cos(halfYaw);
+    this.chassisBody.setNextKinematicTranslation({ x, y, z });
+    this.chassisBody.setNextKinematicRotation(this.scratchRotQuat);
+  }
+
+  endKinematicPose(): void {
+    if (!this.kinematicOverride) return;
+    this.kinematicOverride = false;
+    this.autoStopActive = false;
+    const eqY = this.computeEquilibriumChassisY();
+    const pos = this.chassisBody.translation();
+    this.chassisBody.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
+    this.chassisBody.setTranslation({ x: pos.x, y: eqY, z: pos.z }, true);
+    this.chassisBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    this.chassisBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    this.chassisBody.resetForces(true);
+    this.chassisBody.resetTorques(true);
+    this.scratchPrevLinVel.x = 0;
+    this.scratchPrevLinVel.y = 0;
+    this.scratchPrevLinVel.z = 0;
+    this.resetWheelBuffers();
+    this.chassisBody.wakeUp();
+  }
+
+  /** Cleanly repositions the vehicle upright at equilibrium height with zero residual velocity. */
+  teleportToPose(x: number, z: number, yawRad: number): void {
+    this.kinematicOverride = false;
+    this.autoStopActive = false;
+    this.hazardLightsOn = false;
+    const eqY = this.computeEquilibriumChassisY();
+    const halfYaw = yawRad * 0.5;
+    this.scratchRotQuat.x = 0;
+    this.scratchRotQuat.y = Math.sin(halfYaw);
+    this.scratchRotQuat.z = 0;
+    this.scratchRotQuat.w = Math.cos(halfYaw);
+    this.chassisBody.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
+    this.chassisBody.setTranslation({ x, y: eqY, z }, true);
+    this.chassisBody.setRotation(this.scratchRotQuat, true);
+    this.chassisBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    this.chassisBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    this.chassisBody.resetForces(true);
+    this.chassisBody.resetTorques(true);
+    this.drivetrainState = createDrivetrainState(this.preset.drivetrain);
+    this.inputAssistState = createInputAssistState();
+    this.weightState.pitchRad = 0;
+    this.weightState.rollRad = 0;
+    this.weightState.visualPitchRad = 0;
+    this.weightState.visualRollRad = 0;
+    this.weightState.longG = 0;
+    this.weightState.latG = 0;
+    this.scratchPrevLinVel.x = 0;
+    this.scratchPrevLinVel.y = 0;
+    this.scratchPrevLinVel.z = 0;
+    this.resetWheelBuffers();
+    this.chunkManager.update(x, z, true);
+    this.world.propagateModifiedBodyPositionsToColliders();
+    this.syncRapierQueries();
+    this.syncSnapshot(FIXED_DT);
+    this.snapshot.prevPosition.x = this.snapshot.position.x;
+    this.snapshot.prevPosition.y = this.snapshot.position.y;
+    this.snapshot.prevPosition.z = this.snapshot.position.z;
+    this.snapshot.prevRotation.x = this.snapshot.rotation.x;
+    this.snapshot.prevRotation.y = this.snapshot.rotation.y;
+    this.snapshot.prevRotation.z = this.snapshot.rotation.z;
+    this.snapshot.prevRotation.w = this.snapshot.rotation.w;
+  }
+
+  /**
+   * Synchronizes the pre-allocated pool of hybrid NPC colliders (<=15m Kinematic, collided Dynamic).
+   * Writes back dynamic poses directly into the proxy transforms so Traffic can stay decoupled from Rapier.
+   */
+  syncNpcProxies(proxies: readonly NpcProxyTransform[]): void {
+    const count = Math.min(proxies.length, this.npcProxies.length);
+    for (let i = 0; i < count; i += 1) {
+      const p = proxies[i]!;
+      const slot = this.npcProxies[i]!;
+      if (!p.active) {
+        if (slot.mode !== 'inactive') {
+          slot.mode = 'inactive';
+          slot.npcId = -1;
+          slot.body.setEnabled(false);
+        }
+        continue;
+      }
+
+      if (slot.npcId !== p.id || slot.mode === 'inactive') {
+        // Avoid spawning a kinematic collider directly inside the player chassis (prevents depenetration spikes)
+        const playerPos = this.chassisBody.translation();
+        const minSep = Math.max(p.halfLengthM, p.halfWidthM) + this.preset.halfLengthM * 0.65;
+        const dx = p.x - playerPos.x;
+        const dz = p.z - playerPos.z;
+        if (p.mode === 'kinematic' && dx * dx + dz * dz < minSep * minSep) {
+          continue;
+        }
+        slot.npcId = p.id;
+        slot.body.setEnabled(true);
+        slot.collider.setHalfExtents({ x: p.halfWidthM, y: p.halfHeightM, z: p.halfLengthM });
+        const halfYaw = p.yawRad * 0.5;
+        this.scratchRotQuat.x = 0;
+        this.scratchRotQuat.y = Math.sin(halfYaw);
+        this.scratchRotQuat.z = 0;
+        this.scratchRotQuat.w = Math.cos(halfYaw);
+        slot.body.setBodyType(
+          p.mode === 'dynamic'
+            ? RAPIER.RigidBodyType.Dynamic
+            : RAPIER.RigidBodyType.KinematicPositionBased,
+          true,
+        );
+        slot.body.setTranslation({ x: p.x, y: p.y, z: p.z }, true);
+        slot.body.setRotation(this.scratchRotQuat, true);
+        slot.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+        slot.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+        slot.mode = p.mode === 'dynamic' ? 'dynamic' : 'kinematic';
+        continue;
+      }
+
+      if (slot.mode === 'kinematic' && p.mode === 'kinematic') {
+        const halfYaw = p.yawRad * 0.5;
+        this.scratchRotQuat.x = 0;
+        this.scratchRotQuat.y = Math.sin(halfYaw);
+        this.scratchRotQuat.z = 0;
+        this.scratchRotQuat.w = Math.cos(halfYaw);
+        slot.body.setNextKinematicTranslation({ x: p.x, y: p.y, z: p.z });
+        slot.body.setNextKinematicRotation(this.scratchRotQuat);
+      } else if (slot.mode === 'dynamic') {
+        const pos = slot.body.translation();
+        const rot = slot.body.rotation();
+        const siny = 2 * (rot.w * rot.y + rot.z * rot.x);
+        const cosy = 1 - 2 * (rot.y * rot.y + rot.x * rot.x);
+        p.x = pos.x;
+        p.y = pos.y;
+        p.z = pos.z;
+        p.yawRad = Math.atan2(siny, cosy);
+      }
+    }
+    for (let i = count; i < this.npcProxies.length; i += 1) {
+      const slot = this.npcProxies[i]!;
+      if (slot.mode !== 'inactive') {
+        slot.mode = 'inactive';
+        slot.npcId = -1;
+        slot.body.setEnabled(false);
+      }
+    }
+  }
+
+  /** Promotes a hybrid NPC proxy from Kinematic to Dynamic on collision and nudges it clear. */
+  promoteNpcProxyToDynamic(npcId: number, pushX: number, pushZ: number): void {
+    const playerPos = this.chassisBody.translation();
+    for (let i = 0; i < this.npcProxies.length; i += 1) {
+      const slot = this.npcProxies[i]!;
+      if (slot.npcId === npcId && slot.mode === 'kinematic') {
+        slot.mode = 'dynamic';
+        const np = slot.body.translation();
+        const dx = np.x - playerPos.x;
+        const dz = np.z - playerPos.z;
+        const len = Math.max(0.1, Math.hypot(dx, dz));
+        slot.body.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
+        slot.body.setTranslation(
+          { x: np.x + (dx / len) * 0.25, y: np.y, z: np.z + (dz / len) * 0.25 },
+          true,
+        );
+        slot.body.setLinvel(
+          {
+            x: clamp(pushX + (dx / len) * 1.8, -14, 14),
+            y: 0.25,
+            z: clamp(pushZ + (dz / len) * 1.8, -14, 14),
+          },
+          true,
+        );
+        slot.body.wakeUp();
+        break;
+      }
+    }
+  }
+
   reset(reason: 'manual' | 'preset_change' | 'api_reset' = 'manual'): void {
+    this.kinematicOverride = false;
+    this.autoStopActive = false;
+    this.hazardLightsOn = false;
+    this.chassisBody.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
+    for (const slot of this.npcProxies) {
+      slot.mode = 'inactive';
+      slot.npcId = -1;
+      slot.body.setEnabled(false);
+    }
     const { spawnPos, spawnYawRad, testBoxSpawnPos } = this.layout;
     const halfYaw = spawnYawRad * 0.5;
     this.scratchRotQuat.x = 0;
@@ -310,11 +563,14 @@ export class VehiclePhysicsRig {
     this.lastImpulseNs = 0;
     this.totalCollisions = 0;
     this.destructiblesHit = 0;
+    this.potholesHit = 0;
+    this.potholeCooldowns.fill(0);
     this.avgDrivenSlipRatio = 0;
     this.maxLockSlipRatio = 0;
     this.antiFlipActive = false;
     this.distanceTraveledM = 0;
     this.collisionCooldownSec = 0;
+    this.chunkManager.update(spawnPos.x, spawnPos.z, true);
     if (reason === 'api_reset') {
       this.tick = 0;
       this.simTimeSec = 0;
@@ -349,11 +605,44 @@ export class VehiclePhysicsRig {
     if (this.collisionCooldownSec > 0) {
       this.collisionCooldownSec = Math.max(0, this.collisionCooldownSec - dt);
     }
+    for (let i = 0; i < this.potholeCooldowns.length; i += 1) {
+      const rem = this.potholeCooldowns[i] ?? 0;
+      if (rem > 0) this.potholeCooldowns[i] = Math.max(0, rem - dt);
+    }
+
+    if (this.kinematicOverride) {
+      this.world.step(this.eventQueue);
+      this.drainCollisionEvents();
+      this.syncKinematicWheelPositions();
+      this.weightState.longG *= 0.85;
+      this.weightState.latG *= 0.85;
+      this.weightState.pitchRad *= 0.85;
+      this.weightState.rollRad *= 0.85;
+      this.weightState.visualPitchRad *= 0.85;
+      this.weightState.visualRollRad *= 0.85;
+      this.tick += 1;
+      this.simTimeSec += dt;
+      this.syncSnapshot(dt);
+      return;
+    }
 
     const pos = this.chassisBody.translation();
     const rot = this.chassisBody.rotation();
     const linvel = this.chassisBody.linvel();
     const angvel = this.chassisBody.angvel();
+
+    // Zero-alloc 200m x 200m spatial chunk toggle (only switches bodies on boundary crossings)
+    const chStats = this.chunkManager.update(pos.x, pos.z);
+    if (chStats.changed) {
+      this.eventBus.emitChunkTransition(
+        this.tick,
+        this.simTimeSec,
+        chStats.cx,
+        chStats.cz,
+        chStats.activeChunkCount,
+        chStats.activeStaticColliders,
+      );
+    }
 
     this.computeChassisBasis(rot);
     const forwardSpeed = dot3(linvel, this.scratchForward);
@@ -512,6 +801,10 @@ export class VehiclePhysicsRig {
               : driveOut.rearRightTorqueNm;
 
       const surfaceDef = SURFACES[this.wheelSurfaces[idx]];
+      const effSurfaceGrip =
+        this.wheelSurfaces[idx] === 'trolley_rail'
+          ? surfaceDef.gripMultiplier * this.wetRailGripMult
+          : surfaceDef.gripMultiplier;
       const driveForceN = wheelTorqueNm / Math.max(this.preset.wheelRadiusM, 0.1);
       const brakeBias = isFront ? this.preset.frontBrakeBias : 1.0 - this.preset.frontBrakeBias;
       const serviceBrakeN =
@@ -533,7 +826,7 @@ export class VehiclePhysicsRig {
       const demandLongN = driveForceN + effectiveBrakeForce + rollingRes;
 
       const peakAvailableN = Math.max(
-        tireNormalLoadN * this.preset.tire.peakMu * surfaceDef.gripMultiplier,
+        tireNormalLoadN * this.preset.tire.peakMu * effSurfaceGrip,
         250,
       );
       const demandRatio = demandLongN / peakAvailableN;
@@ -550,7 +843,7 @@ export class VehiclePhysicsRig {
       const handbrakeMuMult = !isFront && processed.handbrake > 0.25 ? 0.52 : 1.0;
       const tireOut = computeTireForces(
         this.preset.tire,
-        surfaceDef.gripMultiplier * handbrakeMuMult,
+        effSurfaceGrip * handbrakeMuMult,
         tireNormalLoadN,
         slipAngleRad,
         slipRatio,
@@ -703,6 +996,27 @@ export class VehiclePhysicsRig {
     this.world.step(this.eventQueue);
     this.drainCollisionEvents();
 
+    // Post-step hard safety clamps guard against Rapier depenetration spikes from dynamic collisions
+    const rawPostLin = this.chassisBody.linvel();
+    const maxPhysSpeedMs = 68; // ~245 km/h hard safety cap
+    const postSpeedMag = Math.hypot(rawPostLin.x, rawPostLin.y, rawPostLin.z);
+    if (postSpeedMag > maxPhysSpeedMs) {
+      const s = maxPhysSpeedMs / postSpeedMag;
+      this.scratchVecB.x = rawPostLin.x * s;
+      this.scratchVecB.y = clamp(rawPostLin.y * s, -12, 8);
+      this.scratchVecB.z = rawPostLin.z * s;
+      this.chassisBody.setLinvel(this.scratchVecB, true);
+    }
+    const rawPostAng = this.chassisBody.angvel();
+    const postAngMag = Math.hypot(rawPostAng.x, rawPostAng.y, rawPostAng.z);
+    if (postAngMag > this.preset.maxAngularSpeedRadS) {
+      const s = this.preset.maxAngularSpeedRadS / postAngMag;
+      this.scratchVecB.x = rawPostAng.x * s;
+      this.scratchVecB.y = rawPostAng.y * s;
+      this.scratchVecB.z = rawPostAng.z * s;
+      this.chassisBody.setAngvel(this.scratchVecB, true);
+    }
+
     // Update accelerations & smoothed weight-transfer state
     const postLinvel = this.chassisBody.linvel();
     const accelX = (postLinvel.x - this.scratchPrevLinVel.x) / Math.max(dt, 1e-4);
@@ -728,6 +1042,24 @@ export class VehiclePhysicsRig {
   dispose(): void {
     this.eventQueue.free();
     this.world.free();
+  }
+
+  private syncKinematicWheelPositions(): void {
+    const pos = this.chassisBody.translation();
+    const rot = this.chassisBody.rotation();
+    this.computeChassisBasis(rot);
+    for (let i = 0; i < WHEEL_COUNT; i += 1) {
+      const idx = i as WheelIndex;
+      const wSnap = this.snapshot.wheels[idx];
+      const lx = this.wheelLocalX[idx] ?? 0;
+      const lz = this.wheelLocalZ[idx] ?? 0;
+      wSnap.grounded = true;
+      wSnap.worldPos.x = pos.x + this.scratchRight.x * lx + this.scratchForward.x * -lz;
+      wSnap.worldPos.y = this.preset.wheelRadiusM;
+      wSnap.worldPos.z = pos.z + this.scratchRight.z * lx + this.scratchForward.z * -lz;
+      wSnap.steerAngleRad = 0;
+      wSnap.gripUtilization = 0;
+    }
   }
 
   private castSuspensionRays(pos: { x: number; y: number; z: number }, dt: number): void {
@@ -803,11 +1135,12 @@ export class VehiclePhysicsRig {
       const surface = this.querySurfaceAt(cx, cz);
       this.wheelSurfaces[idx] = surface;
       const surfDef = SURFACES[surface];
-      // Deterministic procedural micro-bump excitation for cobblestone/rail feel
-      const bump =
+      // Deterministic procedural micro-bump excitation for cobblestone/rail feel + chunked potholes
+      let bump =
         Math.sin((cx + cz) * surfDef.bumpSpatialFreq * Math.PI * 2) *
         Math.cos(cx * surfDef.bumpSpatialFreq * 1.7 + this.distanceTraveledM * 0.5) *
         surfDef.bumpAmplitudeM;
+      bump += this.evaluatePotholeBump(cx, cy, cz);
 
       const suspOut = computeSuspensionForce(susp, suspLen, prevLen, dt, bump, this.scratchSuspOut);
 
@@ -894,6 +1227,31 @@ export class VehiclePhysicsRig {
           this.destructiblesHit += 1;
         }
       }
+      if (meta.kind === 'npc' && meta.npcSlot !== undefined) {
+        const slot = this.npcProxies[meta.npcSlot];
+        if (slot && slot.npcId >= 0 && impulse > 140 && this.collisionCooldownSec <= 0) {
+          this.collisionCooldownSec = 0.14;
+          const lin = this.chassisBody.linvel();
+          const exempt = this.autoStopActive;
+          if (!exempt) {
+            this.totalCollisions += 1;
+            this.lastImpulseNs = Math.max(this.lastImpulseNs, impulse);
+            this.promoteNpcProxyToDynamic(slot.npcId, lin.x * 0.45, lin.z * 0.45);
+            this.eventBus.emitCollision(
+              this.tick,
+              this.simTimeSec,
+              impulse,
+              pos.x,
+              pos.y,
+              pos.z,
+              'npc',
+              this.lastDominantSurface,
+            );
+          }
+          this.onNpcCollisionCb?.(slot.npcId, impulse, exempt);
+        }
+        return;
+      }
       if (impulse > 220 && this.collisionCooldownSec <= 0) {
         this.collisionCooldownSec = 0.08;
         this.totalCollisions += 1;
@@ -917,6 +1275,19 @@ export class VehiclePhysicsRig {
     const rot = this.chassisBody.rotation();
     const linvel = this.chassisBody.linvel();
     const angvel = this.chassisBody.angvel();
+
+    // Zero-alloc 200m x 200m spatial chunk toggle (only switches bodies on boundary crossings)
+    const chStats = this.chunkManager.update(pos.x, pos.z);
+    if (chStats.changed) {
+      this.eventBus.emitChunkTransition(
+        this.tick,
+        this.simTimeSec,
+        chStats.cx,
+        chStats.cz,
+        chStats.activeChunkCount,
+        chStats.activeStaticColliders,
+      );
+    }
 
     this.computeChassisBasis(rot);
     const forwardSpeed = dot3(linvel, this.scratchForward);
@@ -997,12 +1368,21 @@ export class VehiclePhysicsRig {
     snap.handbrakeActive = this.scratchProcessedInput.handbrake > 0.25;
     snap.brakingLightsOn = this.scratchProcessedInput.brake > 0.1 || snap.handbrakeActive;
     snap.reverseLightsOn = this.drivetrainState.gear === -1;
+    snap.hazardLightsOn = this.hazardLightsOn;
+    snap.autoStopActive = this.autoStopActive;
     snap.groundedWheels = groundedCount;
     snap.uprightDot = this.scratchUp.y;
     snap.antiFlipTorqueActive = this.antiFlipActive;
     snap.lastImpulseNs = this.lastImpulseNs;
     snap.totalCollisions = this.totalCollisions;
     snap.destructiblesHit = this.destructiblesHit;
+    snap.potholesHit = this.potholesHit;
+    snap.currentChunkCx = this.chunkManager.stats.cx;
+    snap.currentChunkCz = this.chunkManager.stats.cz;
+    snap.activeChunkCount = this.chunkManager.stats.activeChunkCount;
+    snap.totalChunkCount = this.chunkManager.stats.totalChunkCount;
+    snap.activeStaticColliders = this.chunkManager.stats.activeStaticColliders;
+    snap.totalStaticColliders = this.chunkManager.stats.totalStaticColliders;
     snap.weightTransfer.pitchRad = this.weightState.pitchRad;
     snap.weightTransfer.rollRad = this.weightState.rollRad;
     snap.weightTransfer.visualPitchRad = this.weightState.visualPitchRad;
@@ -1027,14 +1407,80 @@ export class VehiclePhysicsRig {
     void dt;
   }
 
+  private evaluatePotholeBump(cx: number, cy: number, cz: number): number {
+    const potholes = this.layout.potholes;
+    if (!potholes || potholes.length === 0) return 0;
+    const chunks = this.layout.chunks;
+    if (chunks && chunks.length > 0) {
+      const active = this.chunkManager.getActiveChunkIndices();
+      for (let i = 0; i < active.length; i += 1) {
+        const ch = chunks[active[i]!];
+        if (!ch || ch.potholeIndices.length === 0) continue;
+        for (let j = 0; j < ch.potholeIndices.length; j += 1) {
+          const idx = ch.potholeIndices[j]!;
+          const ph = potholes[idx];
+          if (!ph) continue;
+          const dx = cx - ph.x;
+          const dz = cz - ph.z;
+          if (dx * dx + dz * dz <= ph.radiusM * ph.radiusM) {
+            if ((this.potholeCooldowns[idx] ?? 0) <= 0) {
+              this.potholeCooldowns[idx] = 0.75;
+              this.potholesHit += 1;
+              this.eventBus.emitPotholeHit(
+                this.tick,
+                this.simTimeSec,
+                ph.id,
+                clamp(ph.depthM / 0.06, 0.4, 1.5),
+                cx,
+                cy,
+                cz,
+              );
+            }
+            return -ph.depthM;
+          }
+        }
+      }
+      return 0;
+    }
+    for (let idx = 0; idx < potholes.length; idx += 1) {
+      const ph = potholes[idx]!;
+      const dx = cx - ph.x;
+      const dz = cz - ph.z;
+      if (dx * dx + dz * dz <= ph.radiusM * ph.radiusM) {
+        if ((this.potholeCooldowns[idx] ?? 0) <= 0) {
+          this.potholeCooldowns[idx] = 0.75;
+          this.potholesHit += 1;
+          this.eventBus.emitPotholeHit(
+            this.tick,
+            this.simTimeSec,
+            ph.id,
+            clamp(ph.depthM / 0.06, 0.4, 1.5),
+            cx,
+            cy,
+            cz,
+          );
+        }
+        return -ph.depthM;
+      }
+    }
+    return 0;
+  }
+
   private querySurfaceAt(x: number, z: number): SurfaceTag {
     for (let i = 0; i < this.layout.surfacePads.length; i += 1) {
       const pad = this.layout.surfacePads[i];
       if (!pad) continue;
-      if (
-        Math.abs(x - pad.centerX) <= pad.halfWidthX &&
-        Math.abs(z - pad.centerZ) <= pad.halfLengthZ
-      ) {
+      let dx = x - pad.centerX;
+      let dz = z - pad.centerZ;
+      if (pad.yawRad !== undefined && Math.abs(pad.yawRad) > 1e-4) {
+        const c = Math.cos(-pad.yawRad);
+        const s = Math.sin(-pad.yawRad);
+        const rx = dx * c - dz * s;
+        const rz = dx * s + dz * c;
+        dx = rx;
+        dz = rz;
+      }
+      if (Math.abs(dx) <= pad.halfWidthX && Math.abs(dz) <= pad.halfLengthZ) {
         return pad.surface;
       }
     }
@@ -1127,7 +1573,17 @@ export class VehiclePhysicsRig {
     }
   }
 
-  private buildStaticWorld(): void {
+  private buildStaticWorld(): {
+    buildings: RAPIER.RigidBody[];
+    walls: RAPIER.RigidBody[];
+    curbs: RAPIER.RigidBody[];
+    landmarks: (RAPIER.RigidBody | null)[];
+  } {
+    const buildingBodies: RAPIER.RigidBody[] = [];
+    const wallBodies: RAPIER.RigidBody[] = [];
+    const curbBodies: RAPIER.RigidBody[] = [];
+    const landmarkBodies: (RAPIER.RigidBody | null)[] = [];
+
     const groundBody = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
     const groundCol = this.world.createCollider(
       RAPIER.ColliderDesc.cuboid(this.layout.halfExtentM, 0.5, this.layout.halfExtentM)
@@ -1155,6 +1611,7 @@ export class VehiclePhysicsRig {
         body,
       );
       this.colliderMeta.set(col.handle, { kind: 'curb', surface: this.layout.baseSurface });
+      curbBodies.push(body);
     }
 
     for (const wall of this.layout.walls) {
@@ -1171,6 +1628,49 @@ export class VehiclePhysicsRig {
         body,
       );
       this.colliderMeta.set(col.handle, { kind: 'wall', surface: this.layout.baseSurface });
+      wallBodies.push(body);
+    }
+
+    if (this.layout.buildings) {
+      for (const b of this.layout.buildings) {
+        const halfYaw = (b.yawRad ?? 0) * 0.5;
+        const body = this.world.createRigidBody(
+          RAPIER.RigidBodyDesc.fixed()
+            .setTranslation(b.centerX, b.heightM * 0.5, b.centerZ)
+            .setRotation({ x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) }),
+        );
+        const col = this.world.createCollider(
+          RAPIER.ColliderDesc.cuboid(b.halfWidthX, b.heightM * 0.5, b.halfLengthZ)
+            .setFriction(0.32)
+            .setRestitution(0.1),
+          body,
+        );
+        this.colliderMeta.set(col.handle, { kind: 'wall', surface: this.layout.baseSurface });
+        buildingBodies.push(body);
+      }
+    }
+
+    if (this.layout.landmarks) {
+      for (const lm of this.layout.landmarks) {
+        if (!lm.hasCollider) {
+          landmarkBodies.push(null);
+          continue;
+        }
+        const halfYaw = lm.yawRad * 0.5;
+        const body = this.world.createRigidBody(
+          RAPIER.RigidBodyDesc.fixed()
+            .setTranslation(lm.x, lm.heightM * 0.5, lm.z)
+            .setRotation({ x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) }),
+        );
+        const col = this.world.createCollider(
+          RAPIER.ColliderDesc.cuboid(lm.halfWidthX, lm.heightM * 0.5, lm.halfLengthZ)
+            .setFriction(0.32)
+            .setRestitution(0.1),
+          body,
+        );
+        this.colliderMeta.set(col.handle, { kind: 'wall', surface: this.layout.baseSurface });
+        landmarkBodies.push(body);
+      }
     }
 
     for (const cone of this.layout.cones) {
@@ -1194,6 +1694,43 @@ export class VehiclePhysicsRig {
       };
       this.cones.push(entry);
       this.coneByCollider.set(col.handle, entry);
+    }
+
+    return {
+      buildings: buildingBodies,
+      walls: wallBodies,
+      curbs: curbBodies,
+      landmarks: landmarkBodies,
+    };
+  }
+
+  private createNpcProxyPool(): void {
+    for (let i = 0; i < MAX_NPC_PROXIES; i += 1) {
+      const body = this.world.createRigidBody(
+        RAPIER.RigidBodyDesc.kinematicPositionBased()
+          .setTranslation(0, -100, 0)
+          .setLinearDamping(1.1)
+          .setAngularDamping(1.4)
+          .setEnabled(false),
+      );
+      const collider = this.world.createCollider(
+        RAPIER.ColliderDesc.cuboid(0.92, 0.74, 2.15)
+          .setMass(1150)
+          .setFriction(0.6)
+          .setRestitution(0.18),
+        body,
+      );
+      this.colliderMeta.set(collider.handle, {
+        kind: 'npc',
+        surface: this.layout.baseSurface,
+        npcSlot: i,
+      });
+      this.npcProxies.push({
+        body,
+        collider,
+        npcId: -1,
+        mode: 'inactive',
+      });
     }
   }
 
@@ -1300,12 +1837,21 @@ export class VehiclePhysicsRig {
       handbrakeActive: false,
       brakingLightsOn: false,
       reverseLightsOn: false,
+      hazardLightsOn: false,
+      autoStopActive: false,
       groundedWheels: 0,
       uprightDot: 1,
       antiFlipTorqueActive: false,
       lastImpulseNs: 0,
       totalCollisions: 0,
       destructiblesHit: 0,
+      potholesHit: 0,
+      currentChunkCx: 0,
+      currentChunkCz: 0,
+      activeChunkCount: 1,
+      totalChunkCount: 1,
+      activeStaticColliders: 0,
+      totalStaticColliders: 0,
       weightTransfer: {
         pitchRad: 0,
         rollRad: 0,
