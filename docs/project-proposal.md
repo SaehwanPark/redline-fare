@@ -138,3 +138,13 @@
 * **라이드셰어 루프:** *Motor Town: Behind The Wheel* (승객 성향·승차감 등급·키보드 어시스트), *Crazy Taxi* (즉각적 위험 주행 피드백), *Taxi Life* (AI 예측 가능성의 중요성 반면교사).
 * **압축 대도시:** *Driver: San Francisco* (상징적 도로 압축), *Midnight Club: LA* (시간대별 교통·분위기 대비), *Burnout Paradise* (랜드마크 시선 유도).
 * **조작감:** *Forza Horizon 5* (키보드/패드 어시스트), *Euro Truck Simulator 2* (마우스 스티어링 곡선), *Art of Rally* (단순 비주얼 + 깊은 하중 이동).
+
+---
+
+## 9. 플레이테스트 및 재미 검증 원칙 (AI + 사람 협업)
+
+1인 개발 환경에서 반복 검증 속도를 높이면서도 심케이드의 핵심인 '손맛'과 '재미'를 놓치지 않기 위해 **AI 테스트 플레이와 사람 플레이테스트의 역할을 분리**한다.
+
+* **AI 테스트 플레이가 담당하는 범위:** 헤드리스 시뮬레이션/MCP(및 필요 시 개발용 브라우저)를 통해 승객 티어 3종(일반/VIP·지각 임박·스릴)의 보상·ETA 공정성, 자동 정차 판정(*Smooth*/*Skid*/*Stylish*)과 가속 캔슬 흐름, 노면(`asphalt`/`cobblestone`/`trolley_rail`)별 주행 안정성, 교통 교착·내비 이탈 재탐색, 4대 구역 전 범위 도달성 및 성장 경제 밸런스를 반복 검증한다.
+* **사람 플레이테스트가 최종 확정하는 범위:** 코너 진입·하중 이동의 주관적 손맛, 어시스트 개입의 쾌적함, 도시 색감과 야간 시인성, 첫 인트로 콜의 직관성과 "계속 달리고 싶은 재미"는 사람의 직접 주행 및 커뮤니티 피드백으로 최종 통과를 판정한다.
+* 구체적인 헤드리스/MCP 인터페이스 계약과 단계별 게이트는 [`docs/technological-considerations.md`](technological-considerations.md) §1.2 및 [`docs/roadmap.md`](roadmap.md)를 따른다.
