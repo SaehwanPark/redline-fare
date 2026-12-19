@@ -1,0 +1,227 @@
+/**
+ * Coordinate convention (right-handed Y-up, matching Three.js and Rapier 3D):
+ * - +Y: up
+ * - -Z: vehicle local forward
+ * - +X: vehicle local right
+ * - +steer / +yaw: left turn (CCW from above)
+ * - Braking nose-dive: negative pitch (around local +X)
+ * - Left-turn body lean right: negative roll (around local +Z)
+ */
+
+export const FIXED_DT = 1 / 120;
+export const WHEEL_COUNT = 4;
+
+export type WheelIndex = 0 | 1 | 2 | 3; // 0: FL, 1: FR, 2: RL, 3: RR
+
+export type SurfaceTag = 'asphalt' | 'cobblestone' | 'trolley_rail';
+
+export type DrivetrainType = 'FF' | 'FR' | 'AWD' | 'RR';
+
+export type DrivingMode = 'Comfort' | 'Sport' | 'Drift';
+
+export type InputScheme = 'keyboard' | 'mouse_steer' | 'mouse_freelook' | 'gamepad';
+
+export type VehicleId = 'ff_compact' | 'fr_coupe' | 'awd_hatch' | 'rr_classic';
+
+export interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface Quat {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+}
+
+export interface RawInputFrame {
+  /** 0..1 forward throttle command. */
+  throttle: number;
+  /** 0..1 service brake command. */
+  brake: number;
+  /** -1 (right) .. +1 (left) raw steer command before speed curve. */
+  steer: number;
+  /** 0..1 handbrake command. */
+  handbrake: number;
+  /** -1..+1 relative or absolute mouse steering delta/position when scheme is mouse_steer. */
+  mouseSteerNorm: number;
+  /** Yaw/pitch offsets in radians when scheme is mouse_freelook. */
+  freelookYaw: number;
+  freelookPitch: number;
+  /** True when the active input came from keyboard (enables speed-sensitive steering). */
+  isDigitalSteer: boolean;
+  /** Shift override: 0 = auto, -1 = down, +1 = up. */
+  gearShiftRequest: -1 | 0 | 1;
+}
+
+export interface ProcessedInputFrame {
+  throttle: number;
+  brake: number;
+  /** Wheel steering angle target in radians (+left, -right). */
+  steerAngleRad: number;
+  /** Normalized steering command (-1..+1) after curve + countersteer. */
+  steerNorm: number;
+  handbrake: number;
+  absActive: boolean;
+  tcsActive: boolean;
+  countersteerRad: number;
+  freelookYaw: number;
+  freelookPitch: number;
+}
+
+export interface WheelSnapshot {
+  index: WheelIndex;
+  grounded: boolean;
+  surface: SurfaceTag;
+  compression: number; // 0 (droop) .. 1 (full bump)
+  suspensionLength: number; // meters
+  worldPos: Vec3;
+  steerAngleRad: number;
+  spinAngleRad: number;
+  angularVelocity: number;
+  slipAngleRad: number;
+  slipRatio: number;
+  /** Normalized combined tire utilization (0..1.5+). 0.75-0.95 = scrubbing, >0.95 = skid. */
+  gripUtilization: number;
+  normalLoadN: number;
+  lateralForceN: number;
+  longitudinalForceN: number;
+  contactNormal: Vec3;
+}
+
+export interface WeightTransferSnapshot {
+  /** Physical pitch angle from weight transfer model (rad). */
+  pitchRad: number;
+  /** Physical roll angle from weight transfer model (rad). */
+  rollRad: number;
+  /** Visually exaggerated pitch for render mesh only (rad). */
+  visualPitchRad: number;
+  /** Visually exaggerated roll for render mesh only (rad). */
+  visualRollRad: number;
+  /** Longitudinal G-force (+accel forward, -braking). */
+  longG: number;
+  /** Lateral G-force (+left turn acceleration, -right). */
+  latG: number;
+}
+
+export interface VehicleSnapshot {
+  tick: number;
+  simTimeSec: number;
+  position: Vec3;
+  prevPosition: Vec3;
+  rotation: Quat;
+  prevRotation: Quat;
+  linearVelocity: Vec3;
+  angularVelocity: Vec3;
+  speedMs: number;
+  speedKmh: number;
+  forwardSpeedMs: number;
+  lateralSpeedMs: number;
+  slipAngleDeg: number;
+  yawRateRadS: number;
+  gear: number; // -1 = R, 0 = N, 1..6 = forward
+  engineRpm: number;
+  engineLoad: number; // 0..1
+  maxRpm: number;
+  drivetrain: DrivetrainType;
+  drivingMode: DrivingMode;
+  presetId: VehicleId;
+  dominantSurface: SurfaceTag;
+  maxGripUtilization: number; // 0..1.5+
+  absActive: boolean;
+  tcsActive: boolean;
+  handbrakeActive: boolean;
+  brakingLightsOn: boolean;
+  reverseLightsOn: boolean;
+  groundedWheels: number;
+  uprightDot: number; // dot(chassisUp, worldUp): 1 = upright, <= 0 = inverted
+  antiFlipTorqueActive: boolean;
+  lastImpulseNs: number;
+  totalCollisions: number;
+  destructiblesHit: number;
+  weightTransfer: WeightTransferSnapshot;
+  steeringAngleRad: number;
+  countersteerRad: number;
+  freelookYaw: number;
+  freelookPitch: number;
+  /** Physical box position for Phase 0 stability verification. */
+  testBoxPosition: Vec3;
+  testBoxRotation: Quat;
+  wheels: [WheelSnapshot, WheelSnapshot, WheelSnapshot, WheelSnapshot];
+}
+
+export interface CollisionEvent {
+  readonly type: 'collision';
+  tick: number;
+  simTimeSec: number;
+  impulseNs: number;
+  worldPos: Vec3;
+  targetKind: 'wall' | 'curb' | 'cone' | 'ground';
+  surface: SurfaceTag;
+}
+
+export interface SurfaceChangeEvent {
+  readonly type: 'surface_change';
+  tick: number;
+  simTimeSec: number;
+  previous: SurfaceTag;
+  current: SurfaceTag;
+}
+
+export interface ShiftEvent {
+  readonly type: 'shift';
+  tick: number;
+  simTimeSec: number;
+  previousGear: number;
+  currentGear: number;
+}
+
+export interface ResetEvent {
+  readonly type: 'reset';
+  tick: number;
+  simTimeSec: number;
+  reason: 'manual' | 'preset_change' | 'api_reset';
+}
+
+export type SimEvent = CollisionEvent | SurfaceChangeEvent | ShiftEvent | ResetEvent;
+
+export interface RenderPerfStats {
+  fps: number;
+  frameMs: number;
+  physicsMs: number;
+  drawCalls: number;
+  triangles: number;
+  drsScale: number;
+  backendName: string;
+  jsHeapMb: number | null;
+}
+
+export interface HudSnapshot {
+  speedKmh: number;
+  gear: number;
+  engineRpm: number;
+  maxRpm: number;
+  drivetrain: DrivetrainType;
+  drivingMode: DrivingMode;
+  presetId: VehicleId;
+  presetName: string;
+  surface: SurfaceTag;
+  surfaceLabel: string;
+  surfaceGrip: number;
+  longG: number;
+  latG: number;
+  slipAngleDeg: number;
+  maxGripUtilization: number;
+  absActive: boolean;
+  tcsActive: boolean;
+  handbrakeActive: boolean;
+  inputScheme: InputScheme;
+  paused: boolean;
+  pointerLockLost: boolean;
+  audioMuted: boolean;
+  collisions: number;
+  destructiblesHit: number;
+  perf: RenderPerfStats;
+}

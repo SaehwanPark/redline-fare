@@ -1,0 +1,11 @@
+dist
+node_modules
+coverage
+artifacts
+package-lock.json
+ASSETS_LICENSE.md
+.agents
+docs
+README.md
+AGENTS.md
+CHANGELOG.md
