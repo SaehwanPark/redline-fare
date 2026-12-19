@@ -1,0 +1,138 @@
+import * as THREE from 'three';
+import { clamp, clamp01, expDamp, lerp } from '../shared/math';
+import { SURFACES } from '../shared/surfaces';
+import type { VehicleSnapshot } from '../shared/types';
+
+/**
+ * Velocity-aligned chase camera with speed-linked FOV (55° -> 68°),
+ * surface micro-shake, and return-to-center mouse freelook. Zero allocations per frame.
+ */
+export class ChaseCameraRig {
+  readonly camera: THREE.PerspectiveCamera;
+  private smoothedYaw = 0;
+  private currentPos = new THREE.Vector3(0, 4.2, 90);
+  private currentLook = new THREE.Vector3(0, 1.0, 80);
+  private targetPos = new THREE.Vector3();
+  private targetLook = new THREE.Vector3();
+  private carForward = new THREE.Vector3(0, 0, -1);
+  private tempQuat = new THREE.Quaternion();
+  private shakePhase = 0;
+  private initialized = false;
+
+  constructor(aspect: number) {
+    this.camera = new THREE.PerspectiveCamera(55, aspect, 0.2, 700);
+  }
+
+  setAspect(aspect: number): void {
+    this.camera.aspect = aspect;
+    this.camera.updateProjectionMatrix();
+  }
+
+  resetToSnapshot(snapshot: Readonly<VehicleSnapshot>): void {
+    this.tempQuat.set(
+      snapshot.rotation.x,
+      snapshot.rotation.y,
+      snapshot.rotation.z,
+      snapshot.rotation.w,
+    );
+    this.carForward.set(0, 0, -1).applyQuaternion(this.tempQuat);
+    this.smoothedYaw = Math.atan2(-this.carForward.x, -this.carForward.z);
+    this.currentPos.set(
+      snapshot.position.x + Math.sin(this.smoothedYaw) * 7.2,
+      snapshot.position.y + 2.85,
+      snapshot.position.z + Math.cos(this.smoothedYaw) * 7.2,
+    );
+    this.currentLook.set(
+      snapshot.position.x - Math.sin(this.smoothedYaw) * 6,
+      snapshot.position.y + 0.9,
+      snapshot.position.z - Math.cos(this.smoothedYaw) * 6,
+    );
+    this.camera.position.copy(this.currentPos);
+    this.camera.lookAt(this.currentLook);
+    this.initialized = true;
+  }
+
+  update(
+    snapshot: Readonly<VehicleSnapshot>,
+    interpPos: THREE.Vector3,
+    interpQuat: THREE.Quaternion,
+    dt: number,
+  ): void {
+    if (!this.initialized) {
+      this.resetToSnapshot(snapshot);
+    }
+
+    this.carForward.set(0, 0, -1).applyQuaternion(interpQuat);
+    const bodyYaw = Math.atan2(-this.carForward.x, -this.carForward.z);
+
+    // Blend gently toward velocity vector at speed so corner exits are clearly framed
+    let desiredYaw = bodyYaw;
+    const horizSpeed = Math.hypot(snapshot.linearVelocity.x, snapshot.linearVelocity.z);
+    if (horizSpeed > 4.5 && snapshot.forwardSpeedMs > 1.0) {
+      const velYaw = Math.atan2(-snapshot.linearVelocity.x, -snapshot.linearVelocity.z);
+      const blend = clamp01((horizSpeed - 4.5) / 14) * 0.55;
+      desiredYaw = bodyYaw + shortestAngleDelta(bodyYaw, velYaw) * blend;
+    }
+
+    const yawDelta = shortestAngleDelta(this.smoothedYaw, desiredYaw);
+    this.smoothedYaw += yawDelta * (1 - Math.exp(-7.5 * dt));
+
+    const viewYaw = this.smoothedYaw + snapshot.freelookYaw;
+    const speedT = clamp01(snapshot.speedKmh / 150);
+    const dist = lerp(7.3, 8.3, speedT);
+    const height = lerp(2.5, 2.95, speedT) + snapshot.freelookPitch * 2.2;
+
+    this.targetPos.set(
+      interpPos.x + Math.sin(viewYaw) * dist,
+      Math.max(0.85, interpPos.y + height),
+      interpPos.z + Math.cos(viewYaw) * dist,
+    );
+    this.targetLook.set(
+      interpPos.x - Math.sin(viewYaw) * lerp(5.5, 9.5, speedT),
+      interpPos.y + 0.85 + snapshot.freelookPitch * 1.4,
+      interpPos.z - Math.cos(viewYaw) * lerp(5.5, 9.5, speedT),
+    );
+
+    this.currentPos.set(
+      expDamp(this.currentPos.x, this.targetPos.x, 11.5, dt),
+      expDamp(this.currentPos.y, this.targetPos.y, 10.0, dt),
+      expDamp(this.currentPos.z, this.targetPos.z, 11.5, dt),
+    );
+    this.currentLook.set(
+      expDamp(this.currentLook.x, this.targetLook.x, 15, dt),
+      expDamp(this.currentLook.y, this.targetLook.y, 15, dt),
+      expDamp(this.currentLook.z, this.targetLook.z, 15, dt),
+    );
+
+    // Subtle surface micro-shake (cobblestone / rail / high-speed road texture)
+    const surf = SURFACES[snapshot.dominantSurface];
+    const shakeAmp =
+      snapshot.groundedWheels > 0
+        ? (surf.bumpAmplitudeM * 1.2 + (snapshot.dominantSurface === 'asphalt' ? 0.004 : 0)) *
+          clamp01(snapshot.speedMs / 22)
+        : 0;
+    this.shakePhase += dt * (24 + snapshot.speedMs * 1.6);
+    const shakeX = Math.sin(this.shakePhase * 1.3) * shakeAmp;
+    const shakeY = Math.cos(this.shakePhase * 2.1) * shakeAmp * 0.85;
+
+    this.camera.position.set(
+      this.currentPos.x + shakeX,
+      this.currentPos.y + shakeY,
+      this.currentPos.z,
+    );
+    this.camera.lookAt(this.currentLook);
+
+    // Speed-linked FOV (55° -> 68° per render-perf-budget SSOT)
+    const targetFov = clamp(lerp(55, 68, speedT), 55, 68);
+    if (Math.abs(this.camera.fov - targetFov) > 0.05) {
+      this.camera.fov = expDamp(this.camera.fov, targetFov, 6.5, dt);
+      this.camera.updateProjectionMatrix();
+    }
+  }
+}
+
+function shortestAngleDelta(from: number, to: number): number {
+  let diff = (to - from + Math.PI) % (Math.PI * 2);
+  if (diff < 0) diff += Math.PI * 2;
+  return diff - Math.PI;
+}

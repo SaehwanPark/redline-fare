@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "project": "Philly Fare",
+  "assets": [
+    {
+      "path": "src/data/whitebox-track.ts",
+      "purpose": "Phase 0/1 procedural whitebox test track geometry and surface pads",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/audio/audio-engine.ts",
+      "purpose": "Phase 1 procedural Web Audio synthesizer (multi-layer RPM engine, 2-stage tire friction, surface rumble, impulse SFX)",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": false
+    }
+  ]
+}

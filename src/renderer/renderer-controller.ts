@@ -1,0 +1,230 @@
+import * as THREE from 'three';
+import type { VehiclePreset } from '../shared/presets';
+import type { RenderPerfStats, VehicleSnapshot } from '../shared/types';
+import type { WorldLayout } from '../shared/world-layout';
+import { ChaseCameraRig } from './camera-rig';
+import { createActiveRenderer, DrsController, type ActiveRenderer } from './create-renderer';
+import { PerfStatsTracker } from './perf-stats';
+import { buildWhiteboxScene, type BuiltWhiteboxScene } from './scene-builder';
+import { SkidMarkPool } from './skid-marks';
+
+/**
+ * Facade managing Three.js rendering, interpolated vehicle pose with isolated visual pitch/roll
+ * exaggeration, velocity-aligned camera, skid marks, DRS, and perf stats.
+ * Never imports physics, audio, hud, or core.
+ */
+export class RendererController {
+  private readonly container: HTMLElement;
+  private readonly renderer: ActiveRenderer;
+  private readonly built: BuiltWhiteboxScene;
+  private readonly cameraRig: ChaseCameraRig;
+  private readonly skidMarks: SkidMarkPool;
+  private readonly drs: DrsController;
+  private readonly perf: PerfStatsTracker;
+
+  private readonly interpPos = new THREE.Vector3();
+  private readonly interpQuat = new THREE.Quaternion();
+  private readonly prevQuat = new THREE.Quaternion();
+  private readonly currQuat = new THREE.Quaternion();
+  private readonly tiltEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+  private readonly coneDummyPos = new THREE.Vector3();
+  private readonly coneDummyQuat = new THREE.Quaternion();
+  private readonly coneDummyScale = new THREE.Vector3(1, 1, 1);
+  private readonly coneDummyMat = new THREE.Matrix4();
+  private readonly yAxis = new THREE.Vector3(0, 1, 0);
+  private readonly wheelSteerQuat = new THREE.Quaternion();
+  private readonly wheelSpinQuat = new THREE.Quaternion();
+  private readonly xAxis = new THREE.Vector3(1, 0, 0);
+
+  private constructor(container: HTMLElement, renderer: ActiveRenderer, built: BuiltWhiteboxScene) {
+    this.container = container;
+    this.renderer = renderer;
+    this.built = built;
+    this.cameraRig = new ChaseCameraRig(
+      Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
+    );
+    this.skidMarks = new SkidMarkPool();
+    this.drs = new DrsController();
+    this.perf = new PerfStatsTracker();
+
+    // Attach world-space wheels, blob shadow, and skid mark pool once
+    this.built.scene.add(this.built.vehicle.blobShadow);
+    for (const pivot of this.built.vehicle.wheelPivots) {
+      this.built.scene.add(pivot);
+    }
+    this.built.scene.add(this.skidMarks.mesh);
+
+    window.addEventListener('resize', this.handleResize);
+  }
+
+  static async create(
+    container: HTMLElement,
+    layout: WorldLayout,
+    initialPreset: VehiclePreset,
+  ): Promise<RendererController> {
+    const renderer = await createActiveRenderer(container);
+    const built = buildWhiteboxScene(layout, initialPreset);
+    return new RendererController(container, renderer, built);
+  }
+
+  getDomElement(): HTMLCanvasElement {
+    return this.renderer.domElement;
+  }
+
+  applyPresetVisuals(preset: Readonly<VehiclePreset>): void {
+    this.built.vehicle.bodyMat.color.setHex(preset.bodyColorHex);
+    this.skidMarks.clear();
+  }
+
+  resetVisuals(snapshot: Readonly<VehicleSnapshot>): void {
+    this.skidMarks.clear();
+    this.cameraRig.resetToSnapshot(snapshot);
+  }
+
+  renderFrame(
+    snapshot: Readonly<VehicleSnapshot>,
+    alpha: number,
+    frameDtSec: number,
+    frameMs: number,
+    physicsMs: number,
+    conePositions: Float32Array,
+    coneRotations: Float32Array,
+    coneCount: number,
+  ): Readonly<RenderPerfStats> {
+    // Interpolate chassis pose between previous and current 120Hz physics ticks
+    this.interpPos.set(
+      snapshot.prevPosition.x + (snapshot.position.x - snapshot.prevPosition.x) * alpha,
+      snapshot.prevPosition.y + (snapshot.position.y - snapshot.prevPosition.y) * alpha,
+      snapshot.prevPosition.z + (snapshot.position.z - snapshot.prevPosition.z) * alpha,
+    );
+    this.prevQuat.set(
+      snapshot.prevRotation.x,
+      snapshot.prevRotation.y,
+      snapshot.prevRotation.z,
+      snapshot.prevRotation.w,
+    );
+    this.currQuat.set(
+      snapshot.rotation.x,
+      snapshot.rotation.y,
+      snapshot.rotation.z,
+      snapshot.rotation.w,
+    );
+    this.interpQuat.slerpQuaternions(this.prevQuat, this.currQuat, alpha);
+
+    const veh = this.built.vehicle;
+    veh.root.position.copy(this.interpPos);
+    veh.root.quaternion.copy(this.interpQuat);
+
+    // Visual-only weight-transfer exaggeration (1.3-1.5x) isolated from Rapier physics collider
+    this.tiltEuler.set(
+      snapshot.weightTransfer.visualPitchRad,
+      0,
+      snapshot.weightTransfer.visualRollRad,
+    );
+    veh.bodyTiltGroup.rotation.copy(this.tiltEuler);
+
+    // Brake & reverse lights
+    veh.brakeMat.emissiveIntensity = snapshot.brakingLightsOn ? 2.6 : 0.15;
+    veh.reverseMat.emissiveIntensity = snapshot.reverseLightsOn ? 2.2 : 0.0;
+
+    // Grounded blob shadow tracks car XZ
+    veh.blobShadow.position.set(this.interpPos.x, 0.028, this.interpPos.z);
+    veh.blobShadow.quaternion.setFromEuler(this.tiltEuler.set(0, yawOfQuat(this.interpQuat), 0));
+
+    // Articulated 4 wheels
+    for (let i = 0; i < 4; i += 1) {
+      const wSnap = snapshot.wheels[i];
+      const pivot = veh.wheelPivots[i];
+      const spinner = veh.wheelSpinners[i];
+      if (!wSnap || !pivot || !spinner) continue;
+      if (wSnap.grounded) {
+        pivot.position.set(wSnap.worldPos.x, wSnap.worldPos.y, wSnap.worldPos.z);
+      } else {
+        pivot.position.set(this.interpPos.x, this.interpPos.y - 0.35, this.interpPos.z);
+      }
+      this.wheelSteerQuat.setFromAxisAngle(this.yAxis, wSnap.steerAngleRad);
+      pivot.quaternion.multiplyQuaternions(this.interpQuat, this.wheelSteerQuat);
+      this.wheelSpinQuat.setFromAxisAngle(this.xAxis, -wSnap.spinAngleRad);
+      spinner.quaternion.copy(this.wheelSpinQuat);
+    }
+
+    // Phase 0 test box sync
+    this.built.testBoxMesh.position.set(
+      snapshot.testBoxPosition.x,
+      snapshot.testBoxPosition.y,
+      snapshot.testBoxPosition.z,
+    );
+    this.built.testBoxMesh.quaternion.set(
+      snapshot.testBoxRotation.x,
+      snapshot.testBoxRotation.y,
+      snapshot.testBoxRotation.z,
+      snapshot.testBoxRotation.w,
+    );
+
+    // Instanced destructible cones sync
+    const count = Math.min(coneCount, this.built.coneInstances.count);
+    for (let i = 0; i < count; i += 1) {
+      const pBase = i * 3;
+      const rBase = i * 4;
+      this.coneDummyPos.set(
+        conePositions[pBase] ?? 0,
+        conePositions[pBase + 1] ?? 0,
+        conePositions[pBase + 2] ?? 0,
+      );
+      this.coneDummyQuat.set(
+        coneRotations[rBase] ?? 0,
+        coneRotations[rBase + 1] ?? 0,
+        coneRotations[rBase + 2] ?? 0,
+        coneRotations[rBase + 3] ?? 1,
+      );
+      this.coneDummyMat.compose(this.coneDummyPos, this.coneDummyQuat, this.coneDummyScale);
+      this.built.coneInstances.setMatrixAt(i, this.coneDummyMat);
+    }
+    if (count > 0) this.built.coneInstances.instanceMatrix.needsUpdate = true;
+
+    // Skid marks pool
+    this.skidMarks.update(snapshot);
+
+    // Track directional sun shadow frustum around vehicle for crisp shadows everywhere
+    this.built.sunLight.position.set(this.interpPos.x + 35, 68, this.interpPos.z + 32);
+    this.built.sunLight.target.position.set(this.interpPos.x, 0, this.interpPos.z);
+
+    // Camera follow
+    this.cameraRig.update(snapshot, this.interpPos, this.interpQuat, frameDtSec);
+
+    // DRS update & render
+    const drsScale = this.drs.update(frameMs, frameDtSec, this.renderer);
+    this.renderer.render(this.built.scene, this.cameraRig.camera);
+
+    return this.perf.record(
+      frameMs,
+      physicsMs,
+      this.renderer.getDrawCalls(),
+      this.renderer.getTriangles(),
+      drsScale,
+      this.renderer.backendName,
+    );
+  }
+
+  dispose(): void {
+    window.removeEventListener('resize', this.handleResize);
+    this.skidMarks.dispose();
+    this.built.dispose();
+    this.renderer.dispose();
+  }
+
+  private readonly handleResize = (): void => {
+    const w = Math.max(this.container.clientWidth, 1);
+    const h = Math.max(this.container.clientHeight, 1);
+    const nativeDpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.cameraRig.setAspect(w / h);
+    this.renderer.setPixelRatio(nativeDpr * this.drs.getScale());
+    this.renderer.setSize(w, h);
+  };
+}
+
+function yawOfQuat(q: THREE.Quaternion): number {
+  const siny = 2 * (q.w * q.y + q.z * q.x);
+  const cosy = 1 - 2 * (q.y * q.y + q.x * q.x);
+  return Math.atan2(siny, cosy);
+}

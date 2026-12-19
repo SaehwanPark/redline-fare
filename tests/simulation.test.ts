@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { HeadlessSimulation } from '../src/core';
+import { WHITEBOX_TEST_TRACK } from '../src/data/whitebox-track';
+import { FIXED_DT } from '../src/shared';
+import { McpHeadlessSession } from '../dev/mcp/tools';
+import { makeInput } from '../dev/headless/scenarios';
+
+describe('headless simulation & MCP session contracts', () => {
+  it('settles Phase 0 test box and keeps vehicle upright on 4 wheels without DOM', async () => {
+    const sim = await HeadlessSimulation.create({
+      layout: WHITEBOX_TEST_TRACK,
+      seed: 99,
+      presetId: 'ff_compact',
+      drivingMode: 'Comfort',
+    });
+    for (let i = 0; i < 360; i += 1) {
+      sim.step(makeInput(0, 0, 0), FIXED_DT);
+    }
+    const snap = sim.getSnapshot();
+    expect(snap.testBoxPosition.y).toBeGreaterThan(0.35);
+    expect(snap.testBoxPosition.y).toBeLessThan(0.7);
+    expect(snap.groundedWheels).toBe(4);
+    expect(snap.uprightDot).toBeGreaterThan(0.99);
+    sim.dispose();
+  });
+
+  it('reproduces identical state deterministically from captured replay', async () => {
+    const sim = await HeadlessSimulation.create({
+      layout: WHITEBOX_TEST_TRACK,
+      seed: 4242,
+      presetId: 'awd_hatch',
+      drivingMode: 'Sport',
+    });
+    for (let i = 0; i < 240; i += 1) {
+      const steer = i > 100 && i < 190 ? 0.5 : 0;
+      sim.step(makeInput(0.85, 0, steer), FIXED_DT);
+    }
+    const refPos = { ...sim.getSnapshot().position };
+    const replay = sim.captureReplay();
+
+    sim.reset(replay.seed, replay.presetId, replay.drivingMode);
+    let idx = 0;
+    let active = makeInput(0, 0, 0);
+    for (let t = 0; t < replay.totalTicks; t += 1) {
+      const s = replay.samples[idx];
+      if (s && s.tick === t) {
+        active = makeInput(s.throttle, s.brake, s.steer, s.handbrake, s.isDigitalSteer);
+        idx += 1;
+      }
+      sim.step(active, replay.dtSec);
+    }
+    const repPos = sim.getSnapshot().position;
+    expect(repPos.x).toBeCloseTo(refPos.x, 4);
+    expect(repPos.y).toBeCloseTo(refPos.y, 4);
+    expect(repPos.z).toBeCloseTo(refPos.z, 4);
+    sim.dispose();
+  });
+
+  it('exposes validated MCP session tools (reset, step, snapshot, events, load_preset, capture_replay)', async () => {
+    const session = new McpHeadlessSession();
+    const resetRes = await session.reset({ seed: 7, presetId: 'fr_coupe', drivingMode: 'Comfort' });
+    expect(resetRes.tick).toBe(0);
+
+    const stepRes = await session.step({ ticks: 180, throttle: 1 });
+    expect(stepRes.tick).toBe(180);
+    expect(stepRes.speedKmh).toBeGreaterThan(20);
+    expect(stepRes.anomalies).toHaveLength(0);
+
+    const badPreset = await session.loadPreset({ presetJson: { bad: true } });
+    expect(badPreset.ok).toBe(false);
+
+    const goodPreset = await session.loadPreset({ presetId: 'rr_classic', drivingMode: 'Drift' });
+    expect(goodPreset.ok).toBe(true);
+
+    const snap = await session.getSnapshot();
+    expect(snap.presetId).toBe('rr_classic');
+
+    const events = await session.getEvents(0);
+    expect(Array.isArray(events)).toBe(true);
+
+    const replay = await session.captureReplay();
+    expect(replay.schemaVersion).toBe(1);
+    expect(replay.samples.length).toBeGreaterThan(0);
+
+    session.dispose();
+  });
+});

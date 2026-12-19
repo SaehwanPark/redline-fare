@@ -1,0 +1,126 @@
+import { clamp, clamp01, degToRad, expDamp, sign, smoothstep } from '../shared/math';
+export { applyMouseSteerCurve } from '../shared/mouse-curve';
+import type { AssistConfig, DrivingModeParams } from '../shared/presets';
+import type { ProcessedInputFrame, RawInputFrame } from '../shared/types';
+
+export interface InputAssistState {
+  smoothedSteerNorm: number;
+  smoothedFreelookYaw: number;
+  smoothedFreelookPitch: number;
+  absFactor: number;
+}
+
+export function createInputAssistState(): InputAssistState {
+  return {
+    smoothedSteerNorm: 0,
+    smoothedFreelookYaw: 0,
+    smoothedFreelookPitch: 0,
+    absFactor: 1.0,
+  };
+}
+
+/**
+ * Speed-sensitive maximum wheel steering angle (rad):
+ * ~35 deg at low speed transitioning smoothly to ~5-8 deg at highway speed.
+ */
+export function computeMaxSteerAngleRad(speedMs: number, config: Readonly<AssistConfig>): number {
+  const t = smoothstep(2.0, Math.max(config.steerSpeedRefMs, 5.0), Math.abs(speedMs));
+  const deg =
+    config.lowSpeedMaxSteerDeg + (config.highSpeedMaxSteerDeg - config.lowSpeedMaxSteerDeg) * t;
+  return degToRad(deg);
+}
+
+/**
+ * Pure input-assist pipeline converting raw keyboard/mouse/gamepad controls
+ * into smoothed wheel steering, auto countersteer, drift-angle cap, and ABS modulation.
+ * Writes directly into `out` (zero allocation).
+ */
+export function stepInputAssist(
+  state: InputAssistState,
+  raw: Readonly<RawInputFrame>,
+  config: Readonly<AssistConfig>,
+  mode: Readonly<DrivingModeParams>,
+  forwardSpeedMs: number,
+  lateralSpeedMs: number,
+  chassisSlipAngleRad: number,
+  wheelLockSlipRatio: number,
+  dt: number,
+  out: ProcessedInputFrame,
+): ProcessedInputFrame {
+  const absSpeed = Math.abs(forwardSpeedMs);
+  const rawSteer = clamp(raw.steer, -1, 1);
+
+  if (raw.isDigitalSteer) {
+    const rate =
+      Math.abs(rawSteer) < Math.abs(state.smoothedSteerNorm) ||
+      sign(rawSteer) !== sign(state.smoothedSteerNorm)
+        ? config.steerReturnRate
+        : config.steerRiseRate;
+    const maxDelta = rate * dt;
+    const delta = rawSteer - state.smoothedSteerNorm;
+    state.smoothedSteerNorm += clamp(delta, -maxDelta, maxDelta);
+  } else {
+    state.smoothedSteerNorm = expDamp(state.smoothedSteerNorm, rawSteer, 24, dt);
+  }
+
+  const maxSteerRad = computeMaxSteerAngleRad(absSpeed, config);
+  const baseSteerRad = state.smoothedSteerNorm * maxSteerRad;
+
+  // Automatic countersteer: nudges wheels toward the velocity vector when rear steps out.
+  // Sign check: +X is right and -Z is forward, so turning left shifts velocity right of the nose
+  // (lateralSpeedMs > 0). Steering right (-steer) aligns the nose back into the slide.
+  let countersteerRad = 0;
+  if (forwardSpeedMs > 4.0) {
+    const absSlip = Math.abs(chassisSlipAngleRad);
+    const slipThreshold = degToRad(4.0);
+    if (absSlip > slipThreshold) {
+      const effectiveGain = config.autoCountersteerGain * mode.countersteerScale;
+      const desiredCounter =
+        -sign(lateralSpeedMs) * (absSlip - slipThreshold) * effectiveGain * 0.9;
+      countersteerRad = clamp(desiredCounter, -maxSteerRad * 0.85, maxSteerRad * 0.85);
+    }
+
+    // Soft drift angle ceiling prevents uncontrollable spinouts in keyboard play
+    const driftCapRad = degToRad(config.maxDriftAngleDeg + mode.driftCapScaleDeg);
+    if (absSlip > driftCapRad) {
+      const excess = absSlip - driftCapRad;
+      const rescue = -sign(lateralSpeedMs) * clamp(excess * 1.8, 0, degToRad(18));
+      countersteerRad = clamp(countersteerRad + rescue, -maxSteerRad, maxSteerRad);
+    }
+  }
+
+  const totalSteerRad = clamp(baseSteerRad + countersteerRad, -degToRad(40), degToRad(40));
+
+  // Smoothed ABS modulates service brake when wheels approach lockup without chatter
+  let targetAbsFactor = 1.0;
+  const rawBrake = clamp01(raw.brake);
+  if (
+    forwardSpeedMs > 3.5 &&
+    rawBrake > 0.2 &&
+    wheelLockSlipRatio > 0.16 &&
+    mode.absStrength > 0.01
+  ) {
+    const lockExcess = clamp01((wheelLockSlipRatio - 0.16) / 0.42);
+    targetAbsFactor = 1.0 - lockExcess * mode.absStrength * 0.48;
+  }
+  const absRate = targetAbsFactor < state.absFactor ? 24 : 9;
+  state.absFactor = clamp(expDamp(state.absFactor, targetAbsFactor, absRate, dt), 0.45, 1.0);
+  const brake = rawBrake * state.absFactor;
+  const absActive = state.absFactor < 0.94 && rawBrake > 0.2;
+
+  // Smooth freelook return-to-center when offset fades
+  state.smoothedFreelookYaw = expDamp(state.smoothedFreelookYaw, raw.freelookYaw, 14, dt);
+  state.smoothedFreelookPitch = expDamp(state.smoothedFreelookPitch, raw.freelookPitch, 14, dt);
+
+  out.throttle = clamp01(raw.throttle);
+  out.brake = brake;
+  out.steerAngleRad = totalSteerRad;
+  out.steerNorm = maxSteerRad > 1e-4 ? clamp(totalSteerRad / maxSteerRad, -1, 1) : 0;
+  out.handbrake = clamp01(raw.handbrake);
+  out.absActive = absActive;
+  out.tcsActive = false;
+  out.countersteerRad = countersteerRad;
+  out.freelookYaw = state.smoothedFreelookYaw;
+  out.freelookPitch = state.smoothedFreelookPitch;
+  return out;
+}

@@ -1,0 +1,153 @@
+import * as THREE from 'three';
+
+function createCanvas(size = 256): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Could not acquire 2D canvas context for procedural texture generation');
+  }
+  return { canvas, ctx };
+}
+
+function finalizeRepeatTexture(
+  canvas: HTMLCanvasElement,
+  repeatX: number,
+  repeatY: number,
+): THREE.CanvasTexture {
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createAsphaltTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const { canvas, ctx } = createCanvas(size);
+  ctx.fillStyle = '#383d45';
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle deterministic speckle for speed perception
+  let seed = 1337;
+  for (let i = 0; i < 1600; i += 1) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const x = seed % size;
+    const y = (seed >>> 8) % size;
+    const shade = 48 + ((seed >>> 16) % 24);
+    ctx.fillStyle = `rgb(${shade},${shade + 2},${shade + 6})`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  // Reference grid lines (subtle whitebox metric feel)
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, size - 2, size - 2);
+  ctx.beginPath();
+  ctx.moveTo(size / 2, 0);
+  ctx.lineTo(size / 2, size);
+  ctx.moveTo(0, size / 2);
+  ctx.lineTo(size, size / 2);
+  ctx.stroke();
+
+  return finalizeRepeatTexture(canvas, 40, 40);
+}
+
+export function createCobblestoneTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const { canvas, ctx } = createCanvas(size);
+  ctx.fillStyle = '#4a433d';
+  ctx.fillRect(0, 0, size, size);
+
+  const rows = 8;
+  const cols = 6;
+  const cellH = size / rows;
+  const cellW = size / cols;
+  let seed = 777;
+  for (let r = 0; r < rows; r += 1) {
+    const offset = (r % 2) * (cellW * 0.5);
+    for (let c = -1; c <= cols; c += 1) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const tone = 112 + (seed % 32);
+      ctx.fillStyle = `rgb(${tone + 14},${tone},${tone - 14})`;
+      const x = c * cellW + offset + 3;
+      const y = r * cellH + 3;
+      ctx.fillRect(x, y, cellW - 6, cellH - 6);
+    }
+  }
+
+  return finalizeRepeatTexture(canvas, 6, 24);
+}
+
+export function createTrolleyRailTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const { canvas, ctx } = createCanvas(size);
+  // Damp sheen slate base
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle wet puddle streaks
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+  ctx.fillRect(20, 0, 56, size);
+  ctx.fillRect(175, 0, 44, size);
+
+  // Dual steel trolley rails
+  const railXs = [58, 188];
+  for (const rx of railXs) {
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(rx - 8, 0, 26, size);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(rx, 0, 10, size);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(rx + 2, 0, 3, size);
+  }
+
+  // Timber/concrete tie hints
+  ctx.fillStyle = 'rgba(226,232,240,0.08)';
+  for (let y = 0; y < size; y += 32) {
+    ctx.fillRect(0, y, size, 4);
+  }
+
+  return finalizeRepeatTexture(canvas, 3, 16);
+}
+
+export function createBlobShadowTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const { canvas, ctx } = createCanvas(size);
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 8, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, 'rgba(0,0,0,0.58)');
+  grad.addColorStop(0.55, 'rgba(0,0,0,0.28)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createSurfaceLabelTexture(text: string, accentHex: string): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Could not acquire 2D canvas context for surface label');
+
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+  ctx.fillRect(0, 0, 512, 128);
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(0, 0, 512, 12);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 42px system-ui, -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 256, 72);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}

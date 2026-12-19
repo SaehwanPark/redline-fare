@@ -1,0 +1,173 @@
+import { clamp, clamp01, expDamp } from '../shared/math';
+import type { DrivetrainConfig, DrivingModeParams } from '../shared/presets';
+
+export interface DrivetrainState {
+  gear: number; // -1 = R, 0 = N, 1..6
+  engineRpm: number;
+  shiftCooldownSec: number;
+  tcsFactor: number; // smoothed 0.35..1.0 torque modulation to prevent tick-to-tick chatter
+}
+
+export interface DrivetrainOutput {
+  frontLeftTorqueNm: number;
+  frontRightTorqueNm: number;
+  rearLeftTorqueNm: number;
+  rearRightTorqueNm: number;
+  engineBrakeRearExtraN: number;
+  tcsActive: boolean;
+  shiftedFrom: number;
+  shiftedTo: number;
+}
+
+/**
+ * Broad simcade torque curve normalized to [0, 1] across [idleRpm, maxRpm].
+ * Gives strong mid-range pull and clean taper near redline.
+ */
+export function evaluateTorqueCurve(rpm: number, config: Readonly<DrivetrainConfig>): number {
+  const norm = clamp01((rpm - config.idleRpm) / Math.max(config.maxRpm - config.idleRpm, 1));
+  if (rpm >= config.maxRpm) return 0.05;
+  // Peak around norm = 0.62 with 0.62 baseline torque off idle
+  const bell = 1.0 - Math.pow((norm - 0.62) / 0.72, 2);
+  const redlineTaper =
+    rpm > config.redlineRpm
+      ? 1.0 -
+        0.55 * clamp01((rpm - config.redlineRpm) / Math.max(config.maxRpm - config.redlineRpm, 1))
+      : 1.0;
+  return clamp(0.58 + 0.42 * bell, 0.25, 1.0) * redlineTaper;
+}
+
+export function gearRatioFor(gear: number, config: Readonly<DrivetrainConfig>): number {
+  if (gear === -1) return -config.reverseRatio;
+  if (gear >= 1 && gear <= 6) {
+    return config.gearRatios[gear - 1] ?? config.gearRatios[0];
+  }
+  return 0;
+}
+
+export function createDrivetrainState(config: Readonly<DrivetrainConfig>): DrivetrainState {
+  return {
+    gear: 1,
+    engineRpm: config.idleRpm,
+    shiftCooldownSec: 0,
+    tcsFactor: 1.0,
+  };
+}
+
+/**
+ * Updates automatic/manual gearbox, RPM, torque split across FF/FR/AWD/RR,
+ * TCS slip limiting, and lift-off engine braking for RR personality.
+ */
+export function stepDrivetrain(
+  state: DrivetrainState,
+  config: Readonly<DrivetrainConfig>,
+  mode: Readonly<DrivingModeParams>,
+  throttle: number,
+  brake: number,
+  forwardSpeedMs: number,
+  wheelRadiusM: number,
+  avgDrivenSlipRatio: number,
+  shiftRequest: -1 | 0 | 1,
+  dt: number,
+  out: DrivetrainOutput,
+): DrivetrainOutput {
+  out.shiftedFrom = state.gear;
+  out.shiftedTo = state.gear;
+  out.tcsActive = false;
+
+  if (state.shiftCooldownSec > 0) {
+    state.shiftCooldownSec = Math.max(0, state.shiftCooldownSec - dt);
+  }
+
+  // Handle seamless reverse/forward auto direction switch when nearly stopped
+  if (state.gear >= 1 && forwardSpeedMs < 0.8 && brake > 0.35 && throttle < 0.05) {
+    state.gear = -1;
+    state.shiftCooldownSec = 0.25;
+  } else if (state.gear === -1 && forwardSpeedMs > -0.8 && throttle > 0.2) {
+    state.gear = 1;
+    state.shiftCooldownSec = 0.25;
+  }
+
+  const absForwardSpeed = Math.abs(forwardSpeedMs);
+  const wheelOmega = absForwardSpeed / Math.max(wheelRadiusM, 0.1);
+  const currentRatio = Math.abs(gearRatioFor(state.gear, config));
+  const coupledRpm =
+    currentRatio > 0
+      ? (wheelOmega * currentRatio * config.finalDriveRatio * 60) / (Math.PI * 2)
+      : config.idleRpm;
+
+  // Target RPM blends clutch slip near standstill with locked driveline at speed
+  const launchSlipRpm = config.idleRpm + throttle * 2100 * clamp01(1 - absForwardSpeed / 6);
+  const targetRpm = clamp(
+    Math.max(coupledRpm, launchSlipRpm, config.idleRpm),
+    config.idleRpm,
+    config.maxRpm,
+  );
+  state.engineRpm = expDamp(state.engineRpm, targetRpm, 18, dt);
+
+  // Automatic or requested shifts for forward gears
+  if (state.gear >= 1 && state.shiftCooldownSec <= 0) {
+    if (shiftRequest === 1 && state.gear < 6) {
+      state.gear += 1;
+      state.shiftCooldownSec = 0.22;
+    } else if (shiftRequest === -1 && state.gear > 1) {
+      state.gear -= 1;
+      state.shiftCooldownSec = 0.22;
+    } else if (state.engineRpm >= config.upshiftRpm && state.gear < 6 && throttle > 0.1) {
+      state.gear += 1;
+      state.shiftCooldownSec = 0.28;
+    } else if (state.engineRpm <= config.downshiftRpm && state.gear > 1 && forwardSpeedMs > 1.5) {
+      state.gear -= 1;
+      state.shiftCooldownSec = 0.22;
+    }
+  }
+
+  out.shiftedTo = state.gear;
+
+  // In reverse, the brake pedal acts as reverse throttle while throttle applies service brake.
+  const effectiveDriveThrottle =
+    state.gear === -1
+      ? forwardSpeedMs < -0.5 && throttle > 0.1
+        ? 0
+        : clamp01(brake)
+      : clamp01(throttle);
+
+  // Smoothed Traction Control System (TCS) holds tires near the Wide Slip Plateau without 60Hz chatter
+  const tcsTriggerSlip = 0.14;
+  let targetTcsFactor = 1.0;
+  if (
+    effectiveDriveThrottle > 0.05 &&
+    avgDrivenSlipRatio > tcsTriggerSlip &&
+    mode.tcsStrength > 0.01
+  ) {
+    const excess = clamp01((avgDrivenSlipRatio - tcsTriggerSlip) / 0.45);
+    targetTcsFactor = 1.0 - excess * mode.tcsStrength * 0.48;
+  }
+  const tcsRate = targetTcsFactor < state.tcsFactor ? 24 : 7.5;
+  state.tcsFactor = clamp(expDamp(state.tcsFactor, targetTcsFactor, tcsRate, dt), 0.45, 1.0);
+  out.tcsActive = state.tcsFactor < 0.94;
+
+  const ratio = gearRatioFor(state.gear, config);
+  const engineTorqueNm =
+    evaluateTorqueCurve(state.engineRpm, config) *
+    config.peakTorqueNm *
+    effectiveDriveThrottle *
+    state.tcsFactor;
+  const totalWheelTorqueNm =
+    engineTorqueNm * ratio * config.finalDriveRatio * config.drivetrainEfficiency;
+
+  const frontTotal = totalWheelTorqueNm * config.frontTorqueSplit;
+  const rearTotal = totalWheelTorqueNm * (1.0 - config.frontTorqueSplit);
+
+  out.frontLeftTorqueNm = frontTotal * 0.5;
+  out.frontRightTorqueNm = frontTotal * 0.5;
+  out.rearLeftTorqueNm = rearTotal * 0.5;
+  out.rearRightTorqueNm = rearTotal * 0.5;
+
+  // Off-throttle lift-off oversteer cue (pronounced on RR classics)
+  const offThrottle = state.gear >= 1 && throttle < 0.08 && forwardSpeedMs > 8;
+  out.engineBrakeRearExtraN = offThrottle
+    ? config.liftOffOversteerFactor * clamp01((forwardSpeedMs - 8) / 22) * 1400
+    : 0;
+
+  return out;
+}
