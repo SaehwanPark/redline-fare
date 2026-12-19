@@ -2,7 +2,7 @@
 
 웹 브라우저에서 즐기는 **2×2km 압축 필라델피아 오픈월드 심케이드(Simcade) 라이드셰어 드라이빙 게임**입니다. *Forza*–*Gran Turismo*–*NFS: Porsche Unleashed* 사이의 묵직한 주행 감각과 실제 대도시 기반의 라이드셰어 루프를 Three.js + Rapier WASM으로 구현하는 1인 개발 오픈소스 프로젝트입니다.
 
-> **현재 상태:** 초기 기획·아키텍처 설계 단계(Phase 0 스캐폴딩 전). 아직 빌드·실행 가능한 소스 코드와 `LICENSE` / `ASSETS_LICENSE.md` 파일은 추가되지 않았습니다.
+> **현재 상태 (`v0.4.0`, Feature Freeze):** Phase 0~3(화이트박스 트랙, 4×4 미니 시티, **2×2km 압축 필라델피아 4대 구역·6종 랜드마크·200m 청크·8종 차량/성장·성능 대 승차감 튜닝·4단계 시간대 순환·랜덤 트러블·전 구역 소크 스위프** + 개발 전용 헤드리스 MCP 9종 서버) 로컬 구현 및 AI 헤드리스 검증 통과 완료. 주관적 손맛·외부 3회 연속 호출 피드백·원격 Pages 배포 확인은 사람 검증 대기 중입니다. **v1.0까지 신규 기능 추가 동결(Feature Freeze).**
 
 ## 핵심 특징 (기획 요약)
 
@@ -16,15 +16,16 @@
 - **스택:** Vite + TypeScript(`strict`) + Three.js(`WebGPURenderer` + WebGL2 폴백, TSL) + 싱글스레드 Rapier WASM + 분리형 DOM HUD + Web Audio API
 - **구조 원칙:** `Physics`, `Traffic`, `Navigation`, `Audio`, `Renderer`, `HUD` 모듈 간 직접 참조 금지(이벤트 버스·읽기 전용 스냅샷 통신), 도시 데이터는 City Data Pack으로 분리
 - **예산 목표:** 120Hz 고정 타임스텝 + 보간, 메인 루프 제로 할당, 드로우 콜 ≤100, 초기 로딩 ≤20MB, 최종 ZIP ≤50MB (itch.io iframe 호환)
+- **검증 전략:** 개발 전용 헤드리스 시뮬레이션·MCP 서버로 AI 테스트 플레이를 수행해 물리 이상·교착·밸런스를 선검증하고(프로덕션 번들 제외), 최종 주행감·재미는 사람 플레이테스트로 확정
 
 ## 로드맵 개요
 
-1. **Phase 0:** 엔진 스캐폴딩, 120Hz 루프, `LICENSE` / `assets-manifest.json`, GitHub Pages 자동 배포
-2. **Phase 1:** 화이트박스 테스트 트랙에서 차량 물리·입력 어시스트 '손맛' 검증
-3. **Phase 2:** 미니 시티 코어 루프(도로 그래프, 동적 A*, IDM 교통 AI, 자동 정차, 승객 티어 3종)
-4. **Phase 3:** 필라델피아 2×2km 압축 맵·차량 6~8종·시간대·랜덤 트러블 (**Feature Freeze**)
-5. **Phase 4:** AA급 체감 시청각 폴리싱·에셋 압축·최적화
-6. **Phase 5:** 라이브 타이틀·설정·라이선스 모달·브라우저/itch.io QA 및 v1.0 런칭
+1. **Phase 0:** 엔진 스캐폴딩, 120Hz 루프, 헤드리스 시뮬레이션 경계, `LICENSE` / `assets-manifest.json`, GitHub Pages 자동 배포
+2. **Phase 1:** 화이트박스 테스트 트랙에서 차량 물리·입력 어시스트 '손맛' 검증 + 최소 헤드리스 MCP 서버
+3. **Phase 2:** 미니 시티 코어 루프(도로 그래프, 동적 A*, IDM 교통 AI, 자동 정차, 승객 티어 3종) + MCP 시나리오 자동 검증
+4. **Phase 3:** 필라델피아 2×2km 압축 맵·차량 6~8종·시간대·랜덤 트러블·전 구역 소크 스위프 (**Feature Freeze**)
+5. **Phase 4:** AA급 체감 시청각 폴리싱·에셋 압축·최적화·실브라우저 UX/성능 캡처
+6. **Phase 5:** 라이브 타이틀·설정·라이선스 모달·AI 회귀 스위트·브라우저/itch.io QA 및 v1.0 런칭
 
 ## 문서 안내
 
@@ -37,7 +38,14 @@
 
 ## 로컬 실행
 
-Phase 0 스캐폴딩이 완료되면 이 섹션에 검증된 설치·개발·빌드·테스트 명령어를 추가합니다.
+```bash
+npm install
+npm run dev        # Vite 개발 서버 (기본: 2×2km 필라델피아, ?track=mini_city | ?track=whitebox)
+npm run verify     # format:check + lint + typecheck + vitest + vite build + check:boundaries
+npm run playtest   # Phase 1(8차종×3모드 포함) + Phase 2 AI 헤드리스 시나리오 스위프
+npm run soak       # Phase 3 필라델피아 2×2km 전 구역·청크·트레이드오프·경제 소크 스위프
+npm run mcp:server # 개발 전용 stdio MCP 서버 (도구 9종, scene: philly | mini_city | whitebox)
+```
 
 ## 배포 및 라이선스 계획
 

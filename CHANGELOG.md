@@ -3,6 +3,44 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [0.4.0] - 2026-12-19
+
+### Added (Phase 3 — Philadelphia 2×2km Compressed Map, Progression & Feature Freeze)
+
+- Offline deterministic `uv`-managed OSM GeoJSON → City Data Pack pipeline (`tools/osm-pipeline/`) projecting compressed Philadelphia WGS84 coordinates (bbox `39.941,-75.188` to `39.969,-75.143`) into `src/data/generated/philly-pack.json` (200.3 KiB): **234 nodes**, **552 directed edges** across all 4 districts (`center_city`, `parkway`, `old_city`, `highway`), 199 road-cleared buildings, 44 curb anchors (100% strongly connected, 1,892/1,892 pairs reachable), 6 landmarks, 28 potholes, Schuylkill River, and 4 parks. Recorded ODbL-1.0 attribution in `assets-manifest.json` and regenerated `ASSETS_LICENSE.md`.
+- City Data Pack schema & **200m×200m spatial chunking** (`src/shared/city-pack.ts`, `src/data/philly-city.ts`, `src/physics/chunk-collider-manager.ts`): 10×10 = 100 chunks with zero-alloc integer `(cx, cz)` boundary checks activating strictly the player's **3×3 chunk static Rapier colliders** (7–40 / 243 bodies active in soak sweep), chunk-local pothole excitation, and rotated surface pad queries.
+- 6 recognizable multi-part Philly landmarks (`src/renderer/landmarks.ts`: City Hall, Philadelphia Museum of Art, Boathouse Row with night illumination, 30th Street Station, drivable Chinatown Friendship Gate arch, Independence Hall) plus instanced road decks (bridges over Schuylkill River, diagonal Benjamin Franklin Parkway, Kelly Drive S-curves, City Hall/Logan Circle roundabouts), parks, river, and pothole decals keeping live Chrome rendering at **71–73 draw calls** / **20,717 triangles** (`WebGPU→WebGL2`).
+- Expanded fleet to **8 distinct vehicles** (2 each for `FF`, `FR`, `AWD`, `RR`: `ff_compact`, `ff_exec`, `fr_coupe`, `fr_grand`, `awd_hatch`, `awd_rally`, `rr_targa`, `rr_classic`), starter-to-endgame economy & unlock progression (`src/shared/progression.ts` with schema-validated `LocalStorage` persistence), and **Performance vs Comfort tuning tradeoffs** (`src/shared/upgrades.ts`: suspension harshness on cobbles/potholes, turbo launch sharpness, semi-slick wet trolley-rail grip penalty, brake bite).
+- Continuous **4-stage time-of-day cycle** (`src/shared/time-cycle.ts`: `morning_rush` → `midday` → `evening_rush` → `late_night`) driving sky/fog/sun/hemisphere lighting, headlight brightness, landmark night glow, call-tier mix, and district×time traffic density profiles; expanded traffic spawn bubble (`45–340m`, despawn `395m`) and automatic random trouble injection along active rides (`src/traffic/`, `src/core/city-simulation.ts`).
+- Garage & Tuning modal (`src/hud/GarageModal.tsx`, `G` key), `Philly` / `Mini` / `Track` scene switcher (default: `Philly`), time-of-day switcher (`L` key), chunk/district/pothole perf diagnostics, minimap water/park/landmark layers with 2×2km auto-zoom, and pothole audio thuds.
+- Headless Phase 3 full-district soak sweep CLI (`npm run soak`, `dev/headless/soak.ts`) passing **7/7 checks** with 0 critical anomalies, plus `scene: "philly"` support across all 9 MCP `stdio` tools (`dev/mcp/`). **Feature Freeze begins after Phase 3 (`v0.4.0`).**
+
+### Fixed
+
+- Fixed inverted `yawFromQuat` heading sign (moved shared helper into `src/shared/math.ts`) that flipped the 2D minimap player arrow 180° in `src/main.ts` and broke autopilot steering in `dev/headless/soak.ts`.
+- Prevented `TrafficManager.triggerTrouble` from spawning a road obstacle directly on `routeEdges[0]` beneath the player (`src/traffic/traffic-manager.ts`).
+- Removed hardcoded `'30th'` anchor ID check in `DispatchController` (`src/dispatch/dispatch-controller.ts`), replacing it with district-tag metadata (`pickup.district === 'highway' || dropoff.district === 'highway'`) so core modules remain city-agnostic.
+- Tuned midday sun azimuth/elevation, hemisphere ground bounce, dashed lane divider offsets, and single-line HUD hint layout after inspecting live `1280×720` Chrome rendering.
+
+## [0.3.0] - 2026-12-19
+
+### Added (Phase 2 — Core Loop Vertical Slice & Mini City)
+
+- Shared directional `RoadGraph` (`src/shared/road-graph.ts`) and 4×4 block Philadelphia-flavored mini city (`src/data/mini-city.ts`): 25 intersections, two-way arterials + one-way alleys, `asphalt`/`cobblestone`/`trolley_rail` corridors, deterministic traffic signals, 16 solid building blocks, and 12 curb pickup/dropoff anchors.
+- Dynamic edge-based A* navigation (`src/navigation/`): congestion/turn/signal/surface cost function, massive U-turn penalty (180s) avoiding forced 180° turns, off-route hysteresis (18m) + 0.9s cooldown, periodic weight refresh, pre-allocated 3D ground chevron waypoints, corner braking hints, and turn-by-turn audio cue events.
+- Lightweight 1D-lane IDM traffic AI (`src/traffic/`): 5 NPC archetypes (commuter/heavy/double-parked/lane-changer/hesitant) matching SSOT spawn ratios, time-of-day density profiles, 6-group time-sliced decisions (~10Hz), mandatory 1.75s telegraph before lane changes/stops, double-parked clearance around curb zones, hybrid physics proxies (`math` → `kinematic` ≤15m → `dynamic` on collision), 8.5s deadlock breaker, random trouble injection with shared congestion weights, and near-miss detection.
+- Automated curb-stop sequence & 3-tier passenger dispatch loop (`src/dispatch/`, `src/physics/vehicle-rig.ts`): `Kinematic` 0.6s curb alignment + 1.4s hazard wait (2.0s total), `Smooth` / `Skid` / `Stylish` style classification, `W` throttle launch cancel, rear-end collision penalty exemption while stopped, `standard_vip` / `late` / `thrill` evaluation and payouts, smart detour bonus, and durability repair deductions keeping vehicle performance 100%.
+- Headless `CitySimulation` orchestrator (`src/core/city-simulation.ts`) keeping `physics`, `traffic`, `navigation`, `dispatch`, `audio`, `renderer`, and `hud` strictly isolated (`scripts/check-boundaries.mjs` updated and passing at 5.51 MiB bundle size).
+- Low-draw-call instanced 3D mini-city overlays (`src/renderer/city-overlays.ts`, 58 draw calls), procedural turn/reroute/hazard-relay/door/settlement/near-miss audio cues (`src/audio/audio-engine.ts`), speed-sensitive auto-zoom 2D minimap (`src/hud/Minimap.tsx`), turn-by-turn banner & rideshare call/ride/settlement HUD (`src/hud/DispatchHud.tsx`), and `City`/`Track` scene switcher.
+- Dev-only MCP server expanded to 9 tools (`list_scenarios`, `spawn_call`, `trigger_trouble` plus scene/timeOfDay/nav/dispatch/traffic snapshots) and Phase 2 AI playtest autopilot suite (`dev/headless/city-scenarios.ts`) passing 8/8 scenarios across multiple seeds (`20261219`, `1337`, `99999`).
+
+### Fixed
+
+- Guarded hybrid NPC kinematic proxy activation against overlapping the player chassis and added post-step velocity/angular-speed safety caps (`src/physics/vehicle-rig.ts`) after AI playtesting caught a Rapier depenetration spike.
+- Prevented `double_parked` NPCs from spawning within 22m of curb pickup/dropoff anchors (`src/traffic/traffic-manager.ts`) and ensured dynamic post-collision NPCs always clear after their recovery window.
+- Fixed edge-based A* loop-back search when starting past a target anchor on the same edge (`src/navigation/astar.ts`).
+- Moved the rideshare call card to the right HUD column to prevent overlapping the minimap at `1280×720`, and brightened midday sky/ambient/asphalt tones.
+
 ## [0.2.0] - 2026-12-19
 
 ### Added (Phase 1 — Whitebox Driving Prototype & Headless MCP)
