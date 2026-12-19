@@ -10,6 +10,10 @@ export interface InputAdapterCallbacks {
   onCycleInputScheme?: () => void;
   onToggleTuningPanel?: () => void;
   onToggleAudioMute?: () => void;
+  onAcceptOrRequestCall?: () => void;
+  onToggleNav3d?: () => void;
+  onToggleGarage?: () => void;
+  onCycleTimeOfDay?: () => void;
   onUserGesture?: () => void;
 }
 
@@ -19,7 +23,7 @@ export interface InputAdapterCallbacks {
  * Reads directly into a caller-supplied RawInputFrame to avoid per-tick allocations.
  */
 export class InputAdapter {
-  private readonly element: HTMLElement;
+  private element: HTMLElement;
   private readonly callbacks: InputAdapterCallbacks;
   private readonly keysDown = new Set<string>();
 
@@ -38,6 +42,10 @@ export class InputAdapter {
     this.element = element;
     this.callbacks = callbacks;
     this.attach();
+  }
+
+  setElement(element: HTMLElement): void {
+    this.element = element;
   }
 
   getScheme(): InputScheme {
@@ -234,6 +242,18 @@ export class InputAdapter {
         break;
       case 'KeyM':
         this.callbacks.onToggleAudioMute?.();
+        break;
+      case 'KeyF':
+        this.callbacks.onAcceptOrRequestCall?.();
+        break;
+      case 'KeyN':
+        this.callbacks.onToggleNav3d?.();
+        break;
+      case 'KeyG':
+        this.callbacks.onToggleGarage?.();
+        break;
+      case 'KeyL':
+        this.callbacks.onCycleTimeOfDay?.();
         break;
       default:
         break;

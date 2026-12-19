@@ -20,7 +20,7 @@ export class ChaseCameraRig {
   private initialized = false;
 
   constructor(aspect: number) {
-    this.camera = new THREE.PerspectiveCamera(55, aspect, 0.2, 700);
+    this.camera = new THREE.PerspectiveCamera(55, aspect, 0.2, 960);
   }
 
   setAspect(aspect: number): void {

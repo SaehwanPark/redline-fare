@@ -29,7 +29,7 @@ function finalizeRepeatTexture(
 export function createAsphaltTexture(): THREE.CanvasTexture {
   const size = 256;
   const { canvas, ctx } = createCanvas(size);
-  ctx.fillStyle = '#383d45';
+  ctx.fillStyle = '#5c6470';
   ctx.fillRect(0, 0, size, size);
 
   // Subtle deterministic speckle for speed perception
@@ -38,8 +38,8 @@ export function createAsphaltTexture(): THREE.CanvasTexture {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     const x = seed % size;
     const y = (seed >>> 8) % size;
-    const shade = 48 + ((seed >>> 16) % 24);
-    ctx.fillStyle = `rgb(${shade},${shade + 2},${shade + 6})`;
+    const shade = 78 + ((seed >>> 16) % 30);
+    ctx.fillStyle = `rgb(${shade},${shade + 3},${shade + 8})`;
     ctx.fillRect(x, y, 2, 2);
   }
 

@@ -15,8 +15,10 @@ export interface BuiltVehicleMeshes {
   readonly bodyTiltGroup: THREE.Group;
   readonly bodyMesh: THREE.Mesh;
   readonly bodyMat: THREE.MeshStandardMaterial;
+  readonly headMat: THREE.MeshStandardMaterial;
   readonly brakeMat: THREE.MeshStandardMaterial;
   readonly reverseMat: THREE.MeshStandardMaterial;
+  readonly hazardMat: THREE.MeshStandardMaterial;
   readonly blobShadow: THREE.Mesh;
   readonly wheelPivots: [THREE.Group, THREE.Group, THREE.Group, THREE.Group];
   readonly wheelSpinners: [THREE.Group, THREE.Group, THREE.Group, THREE.Group];
@@ -24,7 +26,9 @@ export interface BuiltVehicleMeshes {
 
 export interface BuiltWhiteboxScene {
   readonly scene: THREE.Scene;
+  readonly hemiLight: THREE.HemisphereLight;
   readonly sunLight: THREE.DirectionalLight;
+  readonly fog: THREE.Fog;
   readonly vehicle: BuiltVehicleMeshes;
   readonly testBoxMesh: THREE.Mesh;
   readonly coneInstances: THREE.InstancedMesh;
@@ -37,14 +41,15 @@ export function buildWhiteboxScene(
   initialPreset: VehiclePreset,
 ): BuiltWhiteboxScene {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xcbd5e1);
-  scene.fog = new THREE.Fog(0xcbd5e1, 120, 420);
+  scene.background = new THREE.Color(0xdbeafe);
+  const fog = new THREE.Fog(0xdbeafe, 150, 600);
+  scene.fog = fog;
 
   const disposables: Array<{ dispose: () => void }> = [];
 
   // Hemisphere sky/ground bounce + single shadow-casting sun tracking player vehicle
-  const hemi = new THREE.HemisphereLight(0xf1f5f9, 0x475569, 1.05);
-  scene.add(hemi);
+  const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x64748b, 1.55);
+  scene.add(hemiLight);
 
   const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.1);
   sunLight.position.set(45, 75, 40);
@@ -62,14 +67,17 @@ export function buildWhiteboxScene(
   scene.add(sunLight);
   scene.add(sunLight.target);
 
-  // Base asphalt floor
+  // Base ground texture scaled to world extent so 2x2km maps stay crisp
   const asphaltTex = createAsphaltTexture();
+  const rep = Math.max(20, Math.round(layout.halfExtentM / 8));
+  asphaltTex.repeat.set(rep, rep);
   disposables.push(asphaltTex);
   const floorGeom = new THREE.PlaneGeometry(layout.halfExtentM * 2, layout.halfExtentM * 2);
   floorGeom.rotateX(-Math.PI * 0.5);
   const floorMat = new THREE.MeshStandardMaterial({
     map: asphaltTex,
-    roughness: 0.88,
+    color: layout.landmarks && layout.landmarks.length > 0 ? 0x94a3b8 : 0xffffff,
+    roughness: 0.9,
     metalness: 0.04,
   });
   const floorMesh = new THREE.Mesh(floorGeom, floorMat);
@@ -98,20 +106,23 @@ export function buildWhiteboxScene(
     const mat = pad.surface === 'cobblestone' ? cobbleMat : railMat;
     const mesh = new THREE.Mesh(geom, mat);
     mesh.position.set(pad.centerX, 0.012, pad.centerZ);
+    if (pad.yawRad !== undefined) mesh.rotation.y = pad.yawRad;
     mesh.receiveShadow = true;
     scene.add(mesh);
     disposables.push(geom);
 
-    // Clear painted entry sign right at the front of each test pad
-    const surfDef = SURFACES[pad.surface];
-    const labelTex = createSurfaceLabelTexture(pad.label, surfDef.badgeColorCss);
-    const signGeom = new THREE.PlaneGeometry(Math.min(pad.halfWidthX * 1.4, 16), 3.6);
-    signGeom.rotateX(-Math.PI * 0.5);
-    const signMat = new THREE.MeshBasicMaterial({ map: labelTex, transparent: true });
-    const signMesh = new THREE.Mesh(signGeom, signMat);
-    signMesh.position.set(pad.centerX, 0.02, pad.centerZ + pad.halfLengthZ - 4);
-    scene.add(signMesh);
-    disposables.push(labelTex, signGeom, signMat);
+    // Painted entry signs only on whitebox track pads (keep city roads clean)
+    if (!layout.landmarks || layout.landmarks.length === 0) {
+      const surfDef = SURFACES[pad.surface];
+      const labelTex = createSurfaceLabelTexture(pad.label, surfDef.badgeColorCss);
+      const signGeom = new THREE.PlaneGeometry(Math.min(pad.halfWidthX * 1.4, 16), 3.6);
+      signGeom.rotateX(-Math.PI * 0.5);
+      const signMat = new THREE.MeshBasicMaterial({ map: labelTex, transparent: true });
+      const signMesh = new THREE.Mesh(signGeom, signMat);
+      signMesh.position.set(pad.centerX, 0.02, pad.centerZ + pad.halfLengthZ - 4);
+      scene.add(signMesh);
+      disposables.push(labelTex, signGeom, signMat);
+    }
   }
 
   // Instanced lane markers (1 draw call for all road stripes & skidpad ring!)
@@ -199,7 +210,9 @@ export function buildWhiteboxScene(
 
   return {
     scene,
+    hemiLight,
     sunLight,
+    fog,
     vehicle,
     testBoxMesh,
     coneInstances,
@@ -253,7 +266,12 @@ function buildVehicleMeshes(
     emissive: 0xffffff,
     emissiveIntensity: 0,
   });
-  disposables.push(bodyMat, glassMat, trimMat, headMat, brakeMat, reverseMat);
+  const hazardMat = new THREE.MeshStandardMaterial({
+    color: 0x78350f,
+    emissive: 0xf59e0b,
+    emissiveIntensity: 0,
+  });
+  disposables.push(bodyMat, glassMat, trimMat, headMat, brakeMat, reverseMat, hazardMat);
 
   // Main chassis shell
   const bodyGeom = new THREE.BoxGeometry(w, h * 0.68, l);
@@ -299,7 +317,19 @@ function buildVehicleMeshes(
   const revMesh = new THREE.Mesh(revGeom, reverseMat);
   revMesh.position.set(0, -0.02, l * 0.5);
   bodyTiltGroup.add(revMesh);
-  disposables.push(lampGeom, revGeom);
+
+  // Amber hazard corners (blink automatically during curb-stop sequence)
+  const hazGeom = new THREE.BoxGeometry(0.18, 0.11, 0.12);
+  const hFL = new THREE.Mesh(hazGeom, hazardMat);
+  hFL.position.set(-w * 0.44, 0.02, -l * 0.48);
+  const hFR = new THREE.Mesh(hazGeom, hazardMat);
+  hFR.position.set(w * 0.44, 0.02, -l * 0.48);
+  const hRL = new THREE.Mesh(hazGeom, hazardMat);
+  hRL.position.set(-w * 0.44, 0.04, l * 0.49);
+  const hRR = new THREE.Mesh(hazGeom, hazardMat);
+  hRR.position.set(w * 0.44, 0.04, l * 0.49);
+  bodyTiltGroup.add(hFL, hFR, hRL, hRR);
+  disposables.push(lampGeom, revGeom, hazGeom);
 
   // Soft grounding blob shadow directly beneath car
   const blobTex = createBlobShadowTexture();
@@ -347,8 +377,10 @@ function buildVehicleMeshes(
     bodyTiltGroup,
     bodyMesh,
     bodyMat,
+    headMat,
     brakeMat,
     reverseMat,
+    hazardMat,
     blobShadow,
     wheelPivots: [pivots[0]!, pivots[1]!, pivots[2]!, pivots[3]!],
     wheelSpinners: [spinners[0]!, spinners[1]!, spinners[2]!, spinners[3]!],

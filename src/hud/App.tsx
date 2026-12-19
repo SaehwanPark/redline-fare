@@ -1,17 +1,31 @@
+import type { DistrictTag } from '../shared/road-graph';
 import {
   DRIVING_MODE_ORDER,
-  VEHICLE_PRESET_ORDER,
-  VEHICLE_PRESETS,
   type DrivingMode,
+  type DrivetrainType,
   type VehicleId,
 } from '../shared/presets';
+import type { SceneId } from '../shared/phase2-types';
 import { SURFACES } from '../shared/surfaces';
 import type { HudSnapshot, InputScheme } from '../shared/types';
+import type { UpgradeSlot } from '../shared/upgrades';
+import { DispatchSidePanel, DispatchTopBanner } from './DispatchHud';
+import { GarageModal } from './GarageModal';
+import { Minimap, type MinimapData } from './Minimap';
 
 export interface HudActions {
   onSelectPreset(id: VehicleId): void;
+  onSelectDrivetrainQuick(dt: DrivetrainType): void;
+  onBuyUpgrade(slot: UpgradeSlot): void;
+  onToggleGarage(): void;
   onSelectMode(mode: DrivingMode): void;
   onSelectInputScheme(scheme: InputScheme): void;
+  onSelectScene(scene: SceneId): void;
+  onCycleTimeOfDay(): void;
+  onToggleNav3d(): void;
+  onAcceptOffer(): void;
+  onDeclineOffer(): void;
+  onRequestCall(): void;
   onReset(): void;
   onResume(): void;
   onTogglePause(): void;
@@ -19,6 +33,15 @@ export interface HudActions {
   onTogglePerf(): void;
   onToggleTuning(): void;
 }
+
+const DISTRICT_LABELS: Readonly<Record<DistrictTag, string>> = {
+  center_city: 'Center City',
+  parkway: 'Parkway / Kelly',
+  old_city: 'Old City / South',
+  highway: 'I-676 / 30th St',
+};
+
+const DRIVETRAIN_ORDER: readonly DrivetrainType[] = ['FF', 'FR', 'AWD', 'RR'];
 
 const INPUT_LABELS: Readonly<Record<InputScheme, string>> = {
   keyboard: 'KB',
@@ -31,10 +54,12 @@ const INPUT_ORDER: readonly InputScheme[] = ['keyboard', 'mouse_steer', 'mouse_f
 
 export function HudApp(props: {
   snapshot: Readonly<HudSnapshot>;
+  minimap: MinimapData | null;
   showPerf: boolean;
+  showGarage: boolean;
   actions: HudActions;
 }) {
-  const { snapshot, showPerf, actions } = props;
+  const { snapshot, minimap, showPerf, showGarage, actions } = props;
   const surf = SURFACES[snapshot.surface];
   const rpmPct = Math.min(
     100,
@@ -70,6 +95,23 @@ export function HudApp(props: {
                 <strong>{Math.round(snapshot.perf.drsScale * 100)}%</strong>
                 <span>API</span>
                 <strong>{snapshot.perf.backendName}</strong>
+                {snapshot.phase2 ? (
+                  <>
+                    <span>Chunk</span>
+                    <strong>
+                      {snapshot.phase2.chunkLabel} ({snapshot.phase2.activeChunkCount}/
+                      {snapshot.phase2.totalChunkCount})
+                    </strong>
+                    {snapshot.phase2.district ? (
+                      <>
+                        <span>Area</span>
+                        <strong>{DISTRICT_LABELS[snapshot.phase2.district]}</strong>
+                      </>
+                    ) : null}
+                    <span>Holes</span>
+                    <strong>{snapshot.phase2.potholesHit}</strong>
+                  </>
+                ) : null}
                 {snapshot.perf.jsHeapMb !== null ? (
                   <>
                     <span>Heap</span>
@@ -81,92 +123,158 @@ export function HudApp(props: {
           ) : null}
 
           <div class="hud-card hud-hint">
-            <span>WASD/Arrows Drive</span>
-            <span>Space Handbrake</span>
-            <span>Q/E Gear</span>
+            <span>WASD Drive</span>
+            <span>Space HB</span>
+            <span>F Call</span>
+            <span>G Garage</span>
+            <span>L Time</span>
+            <span>N 3D Nav</span>
             <span>R Reset</span>
             <span>1-3 Mode</span>
-            <span>T Tune</span>
           </div>
         </div>
 
-        <div class="hud-top-right hud-interactive">
-          <div class="hud-pill-group" role="group" aria-label="Drivetrain preset">
-            {VEHICLE_PRESET_ORDER.map((id) => {
-              const p = VEHICLE_PRESETS[id];
-              const active = snapshot.presetId === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  class={`hud-pill ${active ? 'is-active' : ''}`}
-                  aria-pressed={active}
-                  title={p.description}
-                  onClick={() => actions.onSelectPreset(id)}
-                >
-                  {p.drivetrain.type}
-                </button>
-              );
-            })}
-          </div>
+        {snapshot.phase2 ? <DispatchTopBanner p2={snapshot.phase2} /> : null}
 
-          <div class="hud-pill-group" role="group" aria-label="Driving mode">
-            {DRIVING_MODE_ORDER.map((mode) => {
-              const active = snapshot.drivingMode === mode;
-              return (
+        <div class="hud-top-right-col">
+          <div class="hud-top-right hud-interactive">
+            {snapshot.phase2 ? (
+              <div class="hud-pill-group" role="group" aria-label="World map">
                 <button
-                  key={mode}
                   type="button"
-                  class={`hud-pill ${active ? 'is-active' : ''}`}
-                  aria-pressed={active}
-                  onClick={() => actions.onSelectMode(mode)}
+                  class={`hud-pill ${snapshot.phase2.sceneId === 'philly' ? 'is-active' : ''}`}
+                  onClick={() => actions.onSelectScene('philly')}
                 >
-                  {mode}
+                  Philly
                 </button>
-              );
-            })}
-          </div>
+                <button
+                  type="button"
+                  class={`hud-pill ${snapshot.phase2.sceneId === 'mini_city' ? 'is-active' : ''}`}
+                  onClick={() => actions.onSelectScene('mini_city')}
+                >
+                  Mini
+                </button>
+                <button
+                  type="button"
+                  class={`hud-pill ${snapshot.phase2.sceneId === 'whitebox' ? 'is-active' : ''}`}
+                  onClick={() => actions.onSelectScene('whitebox')}
+                >
+                  Track
+                </button>
+                <button
+                  type="button"
+                  class="hud-pill"
+                  title="Advance time of day (L)"
+                  onClick={actions.onCycleTimeOfDay}
+                >
+                  {snapshot.phase2.clockLabel}
+                </button>
+                <button
+                  type="button"
+                  class={`hud-pill ${snapshot.phase2.nav3dEnabled ? 'is-active' : ''}`}
+                  title="Toggle 3D floor guide chevrons (N)"
+                  onClick={actions.onToggleNav3d}
+                >
+                  Guide
+                </button>
+              </div>
+            ) : null}
+            <div class="hud-pill-group" role="group" aria-label="Drivetrain quick select">
+              {DRIVETRAIN_ORDER.map((dt) => {
+                const active = snapshot.drivetrain === dt;
+                return (
+                  <button
+                    key={dt}
+                    type="button"
+                    class={`hud-pill ${active ? 'is-active' : ''}`}
+                    aria-pressed={active}
+                    title={`Switch to best owned ${dt} chassis (or open Garage)`}
+                    onClick={() => actions.onSelectDrivetrainQuick(dt)}
+                  >
+                    {dt}
+                  </button>
+                );
+              })}
+              {snapshot.phase2?.progression ? (
+                <button
+                  type="button"
+                  class={`hud-pill ${showGarage ? 'is-active' : ''}`}
+                  onClick={actions.onToggleGarage}
+                >
+                  Garage
+                </button>
+              ) : null}
+            </div>
 
-          <div class="hud-pill-group" role="group" aria-label="Input and tools">
-            <button
-              type="button"
-              class="hud-pill"
-              title="Switch control scheme (C)"
-              onClick={() => {
-                const idx = INPUT_ORDER.indexOf(snapshot.inputScheme);
-                const next = INPUT_ORDER[(idx + 1) % INPUT_ORDER.length] ?? 'keyboard';
-                actions.onSelectInputScheme(next);
+            <div class="hud-pill-group" role="group" aria-label="Driving mode">
+              {DRIVING_MODE_ORDER.map((mode) => {
+                const active = snapshot.drivingMode === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    class={`hud-pill ${active ? 'is-active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => actions.onSelectMode(mode)}
+                  >
+                    {mode}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div class="hud-pill-group" role="group" aria-label="Input and tools">
+              <button
+                type="button"
+                class="hud-pill"
+                title="Switch control scheme (C)"
+                onClick={() => {
+                  const idx = INPUT_ORDER.indexOf(snapshot.inputScheme);
+                  const next = INPUT_ORDER[(idx + 1) % INPUT_ORDER.length] ?? 'keyboard';
+                  actions.onSelectInputScheme(next);
+                }}
+              >
+                {INPUT_LABELS[snapshot.inputScheme]}
+              </button>
+              <button
+                type="button"
+                class={`hud-pill ${showPerf ? 'is-active' : ''}`}
+                aria-pressed={showPerf}
+                onClick={actions.onTogglePerf}
+              >
+                Perf
+              </button>
+              <button type="button" class="hud-pill" onClick={actions.onToggleTuning}>
+                Tune
+              </button>
+              <button
+                type="button"
+                class={`hud-pill ${snapshot.audioMuted ? 'is-warn' : ''}`}
+                onClick={actions.onToggleMute}
+              >
+                {snapshot.audioMuted ? 'Muted' : 'Audio'}
+              </button>
+              <button type="button" class="hud-pill" onClick={actions.onReset}>
+                Reset
+              </button>
+            </div>
+          </div>
+          {snapshot.phase2 ? (
+            <DispatchSidePanel
+              p2={snapshot.phase2}
+              actions={{
+                onAcceptOffer: actions.onAcceptOffer,
+                onDeclineOffer: actions.onDeclineOffer,
+                onRequestCall: actions.onRequestCall,
               }}
-            >
-              {INPUT_LABELS[snapshot.inputScheme]}
-            </button>
-            <button
-              type="button"
-              class={`hud-pill ${showPerf ? 'is-active' : ''}`}
-              aria-pressed={showPerf}
-              onClick={actions.onTogglePerf}
-            >
-              Perf
-            </button>
-            <button type="button" class="hud-pill" onClick={actions.onToggleTuning}>
-              Tune
-            </button>
-            <button
-              type="button"
-              class={`hud-pill ${snapshot.audioMuted ? 'is-warn' : ''}`}
-              onClick={actions.onToggleMute}
-            >
-              {snapshot.audioMuted ? 'Muted' : 'Audio'}
-            </button>
-            <button type="button" class="hud-pill" onClick={actions.onReset}>
-              Reset
-            </button>
-          </div>
+            />
+          ) : null}
         </div>
       </div>
 
       <div class="hud-bottom-row">
         <div class="hud-bottom-left">
+          {minimap ? <Minimap data={minimap} /> : null}
           <div class="hud-card hud-surface-card" aria-live="polite">
             <span
               class="hud-surface-dot"
@@ -236,7 +344,20 @@ export function HudApp(props: {
         </div>
       </div>
 
-      {snapshot.paused ? (
+      {showGarage && snapshot.phase2?.progression ? (
+        <GarageModal
+          wallet={snapshot.phase2.progression.wallet}
+          ownedVehicleIds={snapshot.phase2.progression.ownedVehicleIds}
+          activeVehicleId={snapshot.phase2.progression.activeVehicleId}
+          upgradesByVehicle={snapshot.phase2.progression.upgradesByVehicle}
+          freeVehicleMode={snapshot.phase2.sceneId === 'whitebox'}
+          onSelectOrBuyVehicle={actions.onSelectPreset}
+          onBuyUpgrade={actions.onBuyUpgrade}
+          onClose={actions.onToggleGarage}
+        />
+      ) : null}
+
+      {snapshot.paused && !showGarage ? (
         <div class="hud-modal-backdrop hud-interactive" role="dialog" aria-modal="true">
           <div class="hud-modal">
             <h2>{snapshot.pointerLockLost ? 'Pointer Lock Released' : 'Paused'}</h2>
