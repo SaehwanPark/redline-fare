@@ -56,9 +56,14 @@ describe('headless simulation & MCP session contracts', () => {
     sim.dispose();
   });
 
-  it('exposes validated MCP session tools (reset, step, snapshot, events, load_preset, capture_replay)', async () => {
+  it('exposes validated MCP session tools for both whitebox and mini_city scenes', async () => {
     const session = new McpHeadlessSession();
-    const resetRes = await session.reset({ seed: 7, presetId: 'fr_coupe', drivingMode: 'Comfort' });
+    const resetRes = await session.reset({
+      scene: 'whitebox',
+      seed: 7,
+      presetId: 'fr_coupe',
+      drivingMode: 'Comfort',
+    });
     expect(resetRes.tick).toBe(0);
 
     const stepRes = await session.step({ ticks: 180, throttle: 1 });
@@ -73,7 +78,8 @@ describe('headless simulation & MCP session contracts', () => {
     expect(goodPreset.ok).toBe(true);
 
     const snap = await session.getSnapshot();
-    expect(snap.presetId).toBe('rr_classic');
+    const presetId = 'vehicle' in snap ? snap.vehicle.presetId : snap.presetId;
+    expect(presetId).toBe('rr_classic');
 
     const events = await session.getEvents(0);
     expect(Array.isArray(events)).toBe(true);
@@ -81,6 +87,36 @@ describe('headless simulation & MCP session contracts', () => {
     const replay = await session.captureReplay();
     expect(replay.schemaVersion).toBe(1);
     expect(replay.samples.length).toBeGreaterThan(0);
+
+    // Phase 2 MCP extensions on mini_city
+    const scenarios = session.listScenarios();
+    expect(scenarios.some((s) => s.phase === 2)).toBe(true);
+
+    const cityReset = await session.reset({
+      scene: 'mini_city',
+      seed: 77,
+      presetId: 'fr_coupe',
+      drivingMode: 'Sport',
+      timeOfDay: 'midday',
+    });
+    expect(cityReset.scene).toBe('mini_city');
+    expect(cityReset.traffic?.activeNpcCount).toBeGreaterThan(5);
+
+    const callRes = await session.spawnCall({
+      tier: 'thrill',
+      pickupAnchorId: 'anc_broad_south',
+      dropoffAnchorId: 'anc_city_hall_n',
+      autoAccept: true,
+    });
+    expect(callRes.ok).toBe(true);
+
+    const troubleRes = await session.triggerTrouble({ kind: 'construction' });
+    expect(troubleRes.ok).toBe(true);
+
+    const cityStep = await session.step({ ticks: 60, throttle: 0.5 });
+    expect(cityStep.nav?.hasRoute).toBe(true);
+    expect(cityStep.dispatch?.activeTier).toBe('thrill');
+    expect(cityStep.traffic?.activeTroubles).toBeGreaterThanOrEqual(1);
 
     session.dispose();
   });

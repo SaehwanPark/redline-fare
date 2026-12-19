@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { MINI_CITY_GRAPH } from '../src/data/mini-city';
+import { SimEventBus } from '../src/shared/events';
+import { SeededRng } from '../src/shared/math';
+import {
+  computeIdmAcceleration,
+  DEADLOCK_TIMEOUT_SEC,
+  pickNpcArchetype,
+  TELEGRAPH_DURATION_SEC,
+  TIME_OF_DAY_PROFILES,
+  TrafficManager,
+} from '../src/traffic';
+
+describe('Traffic IDM, archetypes, and deadlock contracts', () => {
+  const baseParams = {
+    desiredSpeedMs: 14,
+    maxAccelMs2: 2.5,
+    comfortDecelMs2: 3.0,
+    minGapM: 2.5,
+    timeHeadwaySec: 1.4,
+  };
+
+  it('accelerates on open road, cruises at desired speed, and brakes harder for closer leaders', () => {
+    const accelFree = computeIdmAcceleration(5, Infinity, 0, baseParams);
+    const accelCruise = computeIdmAcceleration(14, Infinity, 0, baseParams);
+    const accelFar = computeIdmAcceleration(12, 35, 6, baseParams);
+    const accelClose = computeIdmAcceleration(12, 6, 0, baseParams);
+
+    expect(accelFree).toBeGreaterThan(0);
+    expect(Math.abs(accelCruise)).toBeLessThan(0.05);
+    expect(accelClose).toBeLessThan(accelFar);
+    expect(accelClose).toBeLessThan(0);
+  });
+
+  it('matches SSOT archetype proportions and time-of-day density ordering', () => {
+    expect(TELEGRAPH_DURATION_SEC).toBeGreaterThanOrEqual(1.5);
+    expect(TELEGRAPH_DURATION_SEC).toBeLessThanOrEqual(2.0);
+    expect(DEADLOCK_TIMEOUT_SEC).toBeGreaterThanOrEqual(8.0);
+    expect(DEADLOCK_TIMEOUT_SEC).toBeLessThanOrEqual(10.0);
+
+    expect(TIME_OF_DAY_PROFILES.evening_rush.targetNpcCount).toBeGreaterThan(
+      TIME_OF_DAY_PROFILES.midday.targetNpcCount,
+    );
+    expect(TIME_OF_DAY_PROFILES.midday.targetNpcCount).toBeGreaterThan(
+      TIME_OF_DAY_PROFILES.late_night.targetNpcCount,
+    );
+
+    const rng = new SeededRng(1234);
+    const counts: Record<string, number> = {};
+    const samples = 2000;
+    for (let i = 0; i < samples; i += 1) {
+      const arch = pickNpcArchetype(rng.next());
+      counts[arch] = (counts[arch] ?? 0) + 1;
+    }
+    expect((counts.commuter ?? 0) / samples).toBeGreaterThan(0.55);
+    expect((counts.commuter ?? 0) / samples).toBeLessThan(0.69);
+    expect((counts.heavy ?? 0) / samples).toBeGreaterThan(0.1);
+    expect((counts.double_parked ?? 0) / samples).toBeGreaterThan(0.06);
+  });
+
+  it('updates shared edge congestion weights on trouble spawn and resolves stalled deadlocks', () => {
+    const bus = new SimEventBus(64);
+    const traffic = new TrafficManager(MINI_CITY_GRAPH, bus);
+    const rng = new SeededRng(999);
+    traffic.reset(rng, 'midday', 0, 0);
+
+    const trouble = traffic.triggerTrouble('construction', [], 'e_ns_2_2_n', 1, 0.1);
+    expect(trouble).not.toBeNull();
+    expect(traffic.edgeWeights[trouble!.edgeIndex]).toBeGreaterThanOrEqual(4.0);
+
+    let stalledId: number | null = null;
+    for (const edge of MINI_CITY_GRAPH.edges) {
+      stalledId = traffic.forceNpcStallForTest(edge.index, DEADLOCK_TIMEOUT_SEC - 0.15);
+      if (stalledId !== null) break;
+    }
+    expect(stalledId).not.toBeNull();
+
+    for (let t = 0; t < 120; t += 1) {
+      traffic.step(1 / 60, t, t / 60, rng, 0, 0, 0, -1, 0, false);
+    }
+    expect(traffic.getSummary().deadlockResolvedCount).toBeGreaterThanOrEqual(1);
+  });
+});

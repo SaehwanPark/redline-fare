@@ -6,8 +6,16 @@ const SRC_DIR = path.join(ROOT, 'src');
 const DIST_DIR = path.join(ROOT, 'dist');
 
 const INITIAL_BUNDLE_BUDGET_BYTES = 20 * 1024 * 1024;
-const ISOLATED_MODULES = new Set(['physics', 'traffic', 'navigation', 'audio', 'renderer', 'hud']);
-const CORE_FORBIDDEN_IMPORTS = new Set(['renderer', 'audio', 'hud', 'input', 'debug', 'traffic']);
+const ISOLATED_MODULES = new Set([
+  'physics',
+  'traffic',
+  'navigation',
+  'dispatch',
+  'audio',
+  'renderer',
+  'hud',
+]);
+const CORE_FORBIDDEN_IMPORTS = new Set(['renderer', 'audio', 'hud', 'input', 'debug']);
 const DEV_ONLY_PACKAGES = ['@modelcontextprotocol/sdk', 'zod', 'vitest', 'tsx'];
 const COOP_COEP_APIS = ['SharedArrayBuffer', 'Atomics.'];
 const DIST_FORBIDDEN_MARKERS = [
@@ -15,6 +23,9 @@ const DIST_FORBIDDEN_MARKERS = [
   'McpServer',
   'StdioServerTransport',
   'capture_replay',
+  'list_scenarios',
+  'spawn_call',
+  'trigger_trouble',
   'dev/headless',
   'dev/mcp',
 ];
