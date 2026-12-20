@@ -31,3 +31,21 @@ it('responds to recurring missed refreshes but ignores an isolated long stall', 
   for (let i = 0; i < 600; i++) drs.update(1000 / 60, 1 / 60, renderer, 1);
   expect(drs.getScale()).toBe(1);
 });
+
+it('holds fixed graphics settings through load changes and resumes adaptive scaling', () => {
+  const drs = new DrsController();
+  const changes: number[] = [];
+  const renderer = { setPixelRatio: (ratio: number) => changes.push(ratio) };
+  drs.setPreset('performance', renderer, 2);
+  for (let i = 0; i < 300; i++) drs.update(10, 0.01, renderer, 2);
+  expect(drs.getScale()).toBe(0.8);
+  drs.setPreset('quality', renderer, 2);
+  for (let i = 0; i < 180; i++) drs.update(32, 0.032, renderer, 2);
+  expect(drs.getScale()).toBe(1);
+  expect(changes).toEqual([1.6, 2]);
+  drs.setPreset('adaptive', renderer, 2);
+  for (let i = 0; i < 150; i++) drs.update(30, 0.03, renderer, 2);
+  expect(drs.getScale()).toBe(0.8);
+  drs.setPreset('adaptive', renderer, 2);
+  expect(drs.getScale()).toBe(0.8);
+});

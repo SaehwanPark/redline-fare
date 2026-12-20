@@ -6,6 +6,7 @@ import type {
   NpcRenderBuffer,
   TimeOfDay,
 } from '../shared/phase2-types';
+import type { GraphicsPreset } from '../shared/driver-settings';
 import type { VehiclePreset } from '../shared/presets';
 import type { RoadGraph } from '../shared/road-graph';
 import { TIME_STAGE_META } from '../shared/time-cycle';
@@ -130,6 +131,11 @@ export class RendererController {
   resetVisuals(snapshot: Readonly<VehicleSnapshot>): void {
     this.skidMarks.clear();
     this.cameraRig.resetToSnapshot(snapshot);
+  }
+
+  setGraphics(preset: GraphicsPreset): void {
+    this.drs.setPreset(preset, this.renderer);
+    this.built.sunLight.castShadow = preset !== 'performance';
   }
 
   renderFrame(

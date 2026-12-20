@@ -32,6 +32,9 @@ export class InputAdapter {
   private mouseSteerAccum = 0;
   private mouseSteerSensitivity = 1.1;
   private mouseSteerExponent = 1.65;
+  private keyboardResponse = 100;
+  private mouseResponse = 1;
+  private lookResponse = 1;
   private freelookYaw = 0;
   private freelookPitch = 0;
   private draggingCanvas = false;
@@ -68,6 +71,12 @@ export class InputAdapter {
   setMouseParams(sensitivity: number, exponent: number): void {
     this.mouseSteerSensitivity = clamp(sensitivity, 0.2, 4.0);
     this.mouseSteerExponent = clamp(exponent, 1.0, 4.0);
+  }
+
+  setControlResponse(keyboard: number, mouse: number, freelook: number): void {
+    this.keyboardResponse = keyboard;
+    this.mouseResponse = mouse / 100;
+    this.lookResponse = freelook / 100;
   }
 
   isPointerLocked(): boolean {
@@ -161,6 +170,7 @@ export class InputAdapter {
     out.freelookYaw = this.freelookYaw;
     out.freelookPitch = this.freelookPitch;
     out.isDigitalSteer = isDigitalSteer;
+    out.keyboardResponse = this.keyboardResponse;
     out.gearShiftRequest = this.pendingShift;
     this.pendingShift = 0;
   }
@@ -317,12 +327,24 @@ export class InputAdapter {
   private readonly handleMouseMove = (event: MouseEvent): void => {
     if (!event.buttons) this.draggingCanvas = false;
     if (this.scheme === 'mouse_steer' && (this.pointerLocked || this.draggingCanvas)) {
-      this.mouseSteerAccum = clamp(this.mouseSteerAccum + event.movementX * 0.0024, -1, 1);
+      this.mouseSteerAccum = clamp(
+        this.mouseSteerAccum + event.movementX * 0.0024 * this.mouseResponse,
+        -1,
+        1,
+      );
       return;
     }
     if (this.scheme === 'mouse_freelook' && this.draggingCanvas) {
-      this.freelookYaw = clamp(this.freelookYaw - event.movementX * 0.0045, -1.65, 1.65);
-      this.freelookPitch = clamp(this.freelookPitch - event.movementY * 0.003, -0.35, 0.55);
+      this.freelookYaw = clamp(
+        this.freelookYaw - event.movementX * 0.0045 * this.lookResponse,
+        -1.65,
+        1.65,
+      );
+      this.freelookPitch = clamp(
+        this.freelookPitch - event.movementY * 0.003 * this.lookResponse,
+        -0.35,
+        0.55,
+      );
     }
   };
 

@@ -1,3 +1,4 @@
+import { isResponsePercent } from '../shared/driver-settings';
 import type { DrivingMode, RawInputFrame, VehicleId } from '../shared/types';
 import { isDrivingMode, isVehicleId } from '../shared/presets';
 
@@ -17,6 +18,7 @@ export interface ReplayInputSample {
   readonly steer: number;
   readonly handbrake: number;
   readonly isDigitalSteer: boolean;
+  readonly keyboardResponse?: number;
 }
 
 export interface ReplayDocument extends ReplayHeader {
@@ -41,6 +43,7 @@ export class ReplayRecorder {
   private readonly brake: Float32Array;
   private readonly steer: Float32Array;
   private readonly handbrake: Float32Array;
+  private readonly keyboardRates: Uint8Array;
   private readonly flags: Uint8Array;
   private sampleCount = 0;
 
@@ -64,6 +67,7 @@ export class ReplayRecorder {
     this.steer = new Float32Array(maxSamples);
     this.handbrake = new Float32Array(maxSamples);
     this.flags = new Uint8Array(maxSamples);
+    this.keyboardRates = new Uint8Array(maxSamples);
   }
 
   reset(seed: number, presetId: VehicleId, drivingMode: DrivingMode, dtSec: number): void {
@@ -87,13 +91,15 @@ export class ReplayRecorder {
     const s = quantize(input.steer);
     const h = quantize(input.handbrake);
     const d = input.isDigitalSteer ? 1 : 0;
+    const rate = input.keyboardResponse ?? 100;
 
     if (
       t === this.lastThrottle &&
       b === this.lastBrake &&
       s === this.lastSteer &&
       h === this.lastHandbrake &&
-      d === this.lastDigital
+      d === this.lastDigital &&
+      rate === this.keyboardRates[this.sampleCount - 1]
     ) {
       return;
     }
@@ -106,6 +112,7 @@ export class ReplayRecorder {
     this.steer[idx] = s;
     this.handbrake[idx] = h;
     this.flags[idx] = d;
+    this.keyboardRates[idx] = rate;
     this.sampleCount += 1;
 
     this.lastThrottle = t;
@@ -118,6 +125,7 @@ export class ReplayRecorder {
   export(): ReplayDocument {
     const samples: ReplayInputSample[] = [];
     for (let i = 0; i < this.sampleCount; i += 1) {
+      const rate = this.keyboardRates[i] ?? 100;
       samples.push({
         tick: this.ticks[i] ?? 0,
         throttle: this.throttle[i] ?? 0,
@@ -125,6 +133,7 @@ export class ReplayRecorder {
         steer: this.steer[i] ?? 0,
         handbrake: this.handbrake[i] ?? 0,
         isDigitalSteer: (this.flags[i] ?? 1) === 1,
+        ...(rate === 100 ? {} : { keyboardResponse: rate }),
       });
     }
     return {
@@ -176,7 +185,8 @@ export function parseReplayDocument(raw: unknown): ReplayDocument | null {
       !Number.isFinite(item.steer) ||
       typeof item.handbrake !== 'number' ||
       !Number.isFinite(item.handbrake) ||
-      typeof item.isDigitalSteer !== 'boolean'
+      typeof item.isDigitalSteer !== 'boolean' ||
+      (item.keyboardResponse !== undefined && !isResponsePercent(item.keyboardResponse))
     ) {
       return null;
     }
@@ -187,6 +197,7 @@ export function parseReplayDocument(raw: unknown): ReplayDocument | null {
       steer: item.steer,
       handbrake: item.handbrake,
       isDigitalSteer: item.isDigitalSteer,
+      ...(item.keyboardResponse === undefined ? {} : { keyboardResponse: item.keyboardResponse }),
     });
   }
   return {
