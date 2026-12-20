@@ -84,7 +84,7 @@ AI 에이전트가 브라우저 기동 비용 없이 반복 주행·회귀·밸�
 ### 4.2 "에셋 플립" 방지를 위한 정규화 및 압축 규칙
 1. **Blender 10분 정규화:** 모든 외부 3D 에셋은 미터 단위 스케일(승용차 전장 약 4.5m), 통일된 전방 축, 바퀴 피벗 정렬, 512~1024px 텍스처 통일 또는 팔레트 아틀라스 재매핑을 거친다.
 2. **웹 전송/VRAM 압축:** 모든 GLB 모델은 `gltfpack`(Meshopt)으로 압축, 텍스처는 **KTX2(Basis Universal)**로 변환해 VRAM 점유율을 최소화한다. 효과음은 **Opus(`.webm`/`.ogg`) 또는 AAC(`.m4a`)**로 변환한다.
-3. **라이선스 자동화:** 루트에 코드 전용 `LICENSE`(MIT)와 에셋 전용 `ASSETS_LICENSE.md`를 분리한다. 모든 에셋 메타데이터를 `assets-manifest.json`에 등록하여 인게임 `[Credits / Licenses]` 모달과 마크다운 문서를 자동 생성한다.
+3. **라이선스 자동화:** 루트에 코드 전용 `LICENSE`(MIT)와 에셋 전용 `ASSETS_LICENSE.md`를 분리한다. 모든 에셋 메타데이터를 `assets-manifest.json`에 등록하여 인게임 [Credits & licenses](phase-5.md#credits)와 마크다운 문서를 자동 생성한다. 프로덕션 의존성의 라이선스와 지도·서체 원본을 검사하고, 배포 모듈 목록과 압축 파일에서 개발용 도구를 제외한다.
 
 ### 4.3 배포 에셋 검사
 
