@@ -120,6 +120,37 @@ describe('Traffic IDM, archetypes, and deadlock contracts', () => {
     expect(traffic.getSummary().deadlockResolvedCount).toBe(0);
   });
 
+  it('releases the braking cap and finishes returning to the lane beyond prediction range', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    const rng = new SeededRng(20261219);
+    const { place, lane } = isolatedTraffic(traffic, PHILLY_GRAPH, 'ew_0_0_0_f');
+    const npc = place(0, 'commuter', 15, 10);
+    const step = (tick: number, distance: number) =>
+      traffic.step(
+        1 / 120,
+        tick,
+        tick / 120,
+        rng,
+        lane.startX + lane.dirX * distance,
+        lane.startZ + lane.dirZ * distance,
+        -lane.dirX,
+        -lane.dirZ,
+        20,
+        false,
+      );
+    step(1, 50);
+    expect(npc.accelerationLimit).toBeLessThan(0);
+    expect(npc.contactSec).toBeLessThan(1.1);
+    expect(npc.dodgeM).not.toBe(0);
+    step(2, 200);
+    expect(npc.accelerationLimit).toBe(Infinity);
+    expect(npc.contactSec).toBe(Infinity);
+    expect(npc.dodgeM).not.toBe(0);
+    for (let i = 3; i <= 120; i++) step(i, 200);
+    expect(npc.dodgeM).toBe(0);
+    expect(npc.speedMs).toBeGreaterThan(10);
+  });
+
   it('updates shared edge congestion weights on trouble spawn and resolves stalled deadlocks', () => {
     const bus = new SimEventBus(64);
     const traffic = new TrafficManager(MINI_CITY_GRAPH, bus);

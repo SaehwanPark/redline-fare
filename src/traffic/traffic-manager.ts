@@ -22,7 +22,7 @@ import {
   type RoadGraph,
 } from '../shared/road-graph';
 import { NPC_ARCHETYPES, pickNpcArchetype, TIME_OF_DAY_PROFILES } from './archetypes';
-import { anticipatePlayer } from './conflict';
+import { anticipatePlayer, CONFLICT_RANGE_SQ } from './conflict';
 import { computeIdmAcceleration } from './idm';
 
 export const HYBRID_PHYSICS_RADIUS_M = 15.0;
@@ -177,7 +177,7 @@ export class TrafficManager {
   readonly edgeWeights: Float32Array;
   private readonly troubles: MutableTrouble[] = [];
   private readonly proxyScratch: NpcProxyTransform[] = [];
-  private readonly nearbyEdgeScratch: number[] = [];
+  private readonly nearbyEdgeScratch: Uint32Array;
   private timeOfDay: TimeOfDay = 'midday';
   private nextTroubleNum = 1;
   private aiSliceCounter = 0;
@@ -195,6 +195,7 @@ export class TrafficManager {
     this.graph = graph;
     this.eventBus = eventBus;
     this.edgeWeights = new Float32Array(graph.edges.length);
+    this.nearbyEdgeScratch = new Uint32Array(graph.edges.length);
     this.edgeWeights.fill(1.0);
     this.laneBuckets = graph.edges.map((e) =>
       e.lanes.map(() => ({ ids: new Uint8Array(MAX_NPC_SLOTS), count: 0 })),
@@ -524,26 +525,33 @@ export class TrafficManager {
 
       const fx = npc.s < 0 ? -Math.sin(npc.yawRad) : lane.dirX;
       const fz = npc.s < 0 ? -Math.cos(npc.yawRad) : lane.dirZ;
-      anticipatePlayer(
-        npc,
-        dt,
-        fx,
-        fz,
-        edge.laneWidthM,
-        -playerDx,
-        -playerDz,
-        playerFwdX,
-        playerFwdZ,
-        velocityX,
-        velocityZ,
-        halfLength,
-        halfWidth,
-        !playerAutoStop &&
-          npc.s > 0 &&
-          lane.lengthM - npc.s > 5 &&
-          !npc.laneChangeProgress &&
-          !npc.busStopTimerSec,
-      );
+      // Keep unwinding an earlier dodge, but skip the full prediction
+      // call for distant cars. A stale braking cap must never survive.
+      if (playerDistSq < CONFLICT_RANGE_SQ || npc.holdSec > 0 || npc.dodgeM !== 0) {
+        anticipatePlayer(
+          npc,
+          dt,
+          fx,
+          fz,
+          edge.laneWidthM,
+          -playerDx,
+          -playerDz,
+          playerFwdX,
+          playerFwdZ,
+          velocityX,
+          velocityZ,
+          halfLength,
+          halfWidth,
+          !playerAutoStop &&
+            npc.s > 0 &&
+            lane.lengthM - npc.s > 5 &&
+            !npc.laneChangeProgress &&
+            !npc.busStopTimerSec,
+        );
+      } else {
+        npc.accelerationLimit = Infinity;
+        npc.contactSec = Infinity;
+      }
       // A gap may close during the 1.75 s warning. Recheck it before committing.
       const targetLane = edge.lanes[npc.targetLaneIndex];
       if (
@@ -1124,20 +1132,20 @@ export class TrafficManager {
     const maxR2 = (maxDistM + 60) * (maxDistM + 60);
     const minR2 = Math.max(0, minDistM - 30) * Math.max(0, minDistM - 30);
     const useFiltered = this.graph.edges.length > 80;
+    let poolLen = this.graph.edges.length;
     if (useFiltered) {
-      this.nearbyEdgeScratch.length = 0;
+      poolLen = 0;
       for (let i = 0; i < this.graph.edges.length; i += 1) {
         const e = this.graph.edges[i]!;
         const mx = (e.startX + e.endX) * 0.5 - playerX;
         const mz = (e.startZ + e.endZ) * 0.5 - playerZ;
         const d2 = mx * mx + mz * mz;
         if (d2 >= minR2 && d2 <= maxR2) {
-          this.nearbyEdgeScratch.push(i);
+          this.nearbyEdgeScratch[poolLen++] = i;
         }
       }
     }
 
-    const poolLen = useFiltered ? this.nearbyEdgeScratch.length : this.graph.edges.length;
     if (poolLen === 0) return false;
 
     for (let attempt = 0; attempt < 20; attempt += 1) {
