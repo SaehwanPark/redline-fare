@@ -200,7 +200,7 @@ export const VEHICLE_PRESETS: Readonly<Record<VehicleId, VehiclePreset>> = {
       lateralStiffness: 1.08,
       loadSensitivity: 0.024,
       refWheelLoadN: 3100,
-      frontGripBias: 0.94,
+      frontGripBias: 0.96,
     },
     suspension: {
       restLengthM: 0.46,

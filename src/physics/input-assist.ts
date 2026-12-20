@@ -27,7 +27,15 @@ export function computeMaxSteerAngleRad(speedMs: number, config: Readonly<Assist
   const t = smoothstep(2.0, Math.max(config.steerSpeedRefMs, 5.0), Math.abs(speedMs));
   const deg =
     config.lowSpeedMaxSteerDeg + (config.highSpeedMaxSteerDeg - config.lowSpeedMaxSteerDeg) * t;
-  return degToRad(deg);
+  // A turn at the lateral grip limit needs roughly atan(wheelbase * a / v²)
+  // plus the tyre slip angle. Keep parking lock and blend out the extra
+  // angle at the preset's highway reference speed.
+  const speed = Math.abs(speedMs);
+  const geometric = Math.atan((2.625 * 8) / Math.max(1, speed * speed));
+  const limit = degToRad(config.highSpeedMaxSteerDeg) + geometric * (1 - t);
+  return (
+    degToRad(deg) + (Math.min(limit, degToRad(deg)) - degToRad(deg)) * smoothstep(6.5, 13.5, speed)
+  );
 }
 
 /**
@@ -66,7 +74,12 @@ export function stepInputAssist(
   }
 
   const maxSteerRad = computeMaxSteerAngleRad(absSpeed, config);
-  const baseSteerRad = state.smoothedSteerNorm * maxSteerRad;
+  const command = state.smoothedSteerNorm;
+  // Preserve precision corrections around centre as maximum lock falls.
+  const boost = raw.isDigitalSteer
+    ? 0
+    : 1.45 * smoothstep(8, 15, absSpeed) * (1 - Math.abs(command)) ** 3;
+  const baseSteerRad = command * (1 + boost) * maxSteerRad;
 
   // Automatic countersteer: nudges wheels toward the velocity vector when rear steps out.
   // Sign check: +X is right and -Z is forward, so turning left shifts velocity right of the nose
