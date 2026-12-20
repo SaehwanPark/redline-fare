@@ -10,7 +10,7 @@
 |---|---|---|
 | **빌드 / 언어** | **Vite + TypeScript** | 빠른 HMR, 엄격한 타입 시스템(AI 협업 시 인터페이스 계약 유지에 필수) |
 | **3D 렌더러** | **Three.js (`WebGPURenderer` + WebGL2 폴백) + TSL** | 최신 브라우저 WebGPU 성능 활용 및 노드 기반 쉐이더(TSL)로 커스텀 효과 확장 용이 |
-| **물리 엔진** | **Rapier WASM (싱글스레드)** | 높은 안정성. 멀티스레드 WASM의 COOP/COEP 헤더 제약(itch.io iframe 충돌) 원천 회피 |
+| **물리 엔진** | **Rapier WASM (싱글스레드)** | 높은 안정성. 멀티스레드 WASM의 COOP/COEP 헤더 제약 원천 회피 |
 | **2D HUD / UI** | **분리형 경량 DOM 오버레이 (Preact / Svelte / React)** | 3D 코어 루프와 UI 상태를 분리해 GC 스파이크 방지 및 동적 해상도(DRS) 적용 시에도 선명한 UI 유지 |
 | **오디오** | **Web Audio API + HTML `<audio>` 스트리밍** | 다중 레이어 RPM 엔진음·필터링 실시간 제어 및 대용량 라디오 BGM 지연 로딩 |
 
@@ -26,7 +26,7 @@ AI 에이전트가 브라우저 기동 비용 없이 반복 주행·회귀·밸�
 * **결정론적 시드 & 리플레이:** 호출 생성, 교통 스폰, 랜덤 트러블은 시드 기반 PRNG로 구동하고 프레임 단위 입력 로그(JSON)의 내보내기/재생을 지원한다. AI가 발견한 이상 현상을 사람과 개발자가 동일한 시나리오로 즉시 재현할 수 있게 한다.
 * **MCP 브리지 인터페이스(`stdio`, 개발 전용):** Phase 1부터 최소 도구 집합(`reset`, `step`, `get_snapshot`, `get_events`, `load_preset`, `capture_replay`)으로 시작해 Phase 2에서 코어 루프 도구(`list_scenarios`, `spawn_call`, `trigger_trouble`)를 확장한다. 에이전트 컨텍스트 폭발을 막기 위해 매 틱 원시 덤프 대신 **시나리오 단위 스텝 + 요약 텔레메트리/이벤트 JSON**을 반환한다.
 * **실브라우저 어댑터(선택):** 쉐이더·드로우 콜·DRS·HUD 명도 대비·Pointer Lock/iframe 복구·오디오 재개처럼 헤드리스 Node 환경에서 판별할 수 없는 항목은 Playwright/CDP 등 개발 전용 브라우저 브리지로 별도 점검한다.
-* **프로덕션 격리 및 경계 불변식:** MCP 서버·헤드리스 CLI·브라우저 브리지는 `devDependencies` 또는 별도 엔트리포인트(`import.meta.env.DEV` 가드)로 완전히 격리해 최종 Vite 번들 및 itch.io ZIP(≤50MB)에 포함하지 않는다. `Physics`, `Traffic`, `Navigation`, `Audio`, `Renderer`, `HUD` 모듈은 MCP/테스트 코드를 역참조할 수 없다.
+* **프로덕션 격리 및 경계 불변식:** MCP 서버·헤드리스 CLI·브라우저 브리지는 `devDependencies` 또는 별도 엔트리포인트(`import.meta.env.DEV` 가드)로 완전히 격리해 최종 Vite 번들 및 배포 ZIP(≤50MB)에 포함하지 않는다. `Physics`, `Traffic`, `Navigation`, `Audio`, `Renderer`, `HUD` 모듈은 MCP/테스트 코드를 역참조할 수 없다.
 
 **v0.4.1 물리 비용** — 단일 스레드 Rapier 0.21에서 강체만 사용하는 월드에는 [동일한 물리 파이프라인](../src/physics/rigid-step.ts)을 직접 적용한다. 연체가 있으면 일반 `World.step`을 사용한다. Rapier 버전을 바꿀 때는 [접촉·궤적 비교](../tests/rigid-step.test.ts)와 [주행 기록](validation-0.4.1.md#물리와-교통의-할당-비용)을 대조한다. V8의 누적 할당량, GC 후 남은 메모리, 실제 프레임 간격을 별도로 보고한다.
 
@@ -88,7 +88,9 @@ AI 에이전트가 브라우저 기동 비용 없이 반복 주행·회귀·밸�
 
 ---
 
-## 5. itch.io HTML5 배포 환경 대응 기준
+## 5. Chrome v1.0 배포 환경 대응 기준
+
+데스크톱 Chrome에서 WebGPU와 WebGL2 폴백을 검사한다. GitHub Pages와 ZIP이 같은 게임을 제공하는지 확인하고, 최종 프로덕션 빌드로 30분 이상 실시간 재생한다. **사람 주행 평가는 비동기·선택 사항이다.** 미실시는 [통과 기준](roadmap.md)에 영향을 주지 않는다. 다른 브라우저 및 itch.io 배포는 별도로 검토한다.
 
 * **초기 로딩 예산:** 첫 타이틀 진입 번들 **15~20MB 이하**, 최종 ZIP 패키지 **50MB 이하** (라디오 BGM 및 후반부 차량 지연 로딩).
 * **Pointer Lock 복구:** iframe 내에서 `ESC` 또는 외부 클릭으로 마우스 잠금이 해제되면 즉시 일시정지 메뉴를 띄우고, 유저 클릭 이벤트 내에서 안전하게 재잠금한다.
