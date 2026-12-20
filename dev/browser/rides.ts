@@ -36,10 +36,11 @@ async function replay(browser: Browser, url: string, philly: boolean) {
         .locator('.hud-settlement-card .hud-call-header strong')
         .textContent({ timeout: 3000 });
       assert.equal(amount, '+$' + report.totalPayout);
-      assert(
-        (await page.locator('.hud-wallet-bar').innerText()).includes(
-          progression.completedCalls + ' trips',
-        ),
+      const tripLabel =
+        progression.completedCalls === 1 ? '1 trip' : progression.completedCalls + ' trips';
+      assert.equal(
+        await page.locator('.hud-wallet-bar').getByText(tripLabel, { exact: true }).count(),
+        1,
       );
       const save = await page.evaluate(
         (key) => JSON.parse(localStorage.getItem(key) ?? 'null'),

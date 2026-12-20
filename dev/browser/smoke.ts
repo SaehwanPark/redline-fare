@@ -25,6 +25,29 @@ async function check(browser: Browser, url: string, engine: string) {
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await page.goto(url);
   await button('Accept (F)').waitFor();
+  for (const shortcut of ['Control+f', 'Meta+f', 'Alt+f']) {
+    await page.keyboard.press(shortcut);
+    assert(await button('Accept (F)').isVisible(), shortcut + ' accepted an offer');
+  }
+  await page.keyboard.press('g');
+  const garage = page.getByRole('dialog', { name: 'Garage & Tuning' });
+  await garage.waitFor();
+  assert(await button('Close (G)').evaluate((el) => document.activeElement === el));
+  await page.keyboard.press('Tab');
+  assert(
+    await garage.evaluate(
+      (modal) => document.activeElement === document.body || modal.contains(document.activeElement),
+    ),
+    'Tab reached controls behind the garage',
+  );
+  await button('Close (G)').focus();
+  await page.keyboard.press('Space');
+  await garage.waitFor({ state: 'hidden' });
+  await page.keyboard.press('g');
+  await garage.waitFor();
+  await page.keyboard.press('Escape');
+  await garage.waitFor({ state: 'hidden' });
+  assert.equal(await page.getByRole('dialog').count(), 0);
   await page.keyboard.press('t');
   assert.equal(await page.locator('.lil-gui').count(), 0);
   assert.equal(await button('Tune').count(), 0);
@@ -56,7 +79,9 @@ async function check(browser: Browser, url: string, engine: string) {
   await page.keyboard.up('w');
   await page.keyboard.press('p');
   await button('Resume').waitFor();
-  await button('Resume').click();
+  assert(await button('Resume').evaluate((el) => document.activeElement === el));
+  await page.keyboard.press('Space');
+  await button('Resume').waitFor({ state: 'hidden' });
   await page.keyboard.press('r');
   await button('Accept (F)').waitFor();
   await button('Perf').click();

@@ -345,13 +345,27 @@ body {
 
 .hud-modal-backdrop {
   position: fixed;
-  z-index: 20;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
   background: rgba(2, 6, 23, 0.62);
-  display: flex;
   align-items: center;
   justify-content: center;
   backdrop-filter: blur(4px);
+}
+
+.hud-modal-backdrop[open] {
+  display: flex;
+}
+
+.hud-modal-backdrop::backdrop {
+  background: transparent;
 }
 
 .hud-modal {

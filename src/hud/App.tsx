@@ -11,6 +11,7 @@ import type { HudSnapshot, InputScheme } from '../shared/types';
 import type { UpgradeSlot } from '../shared/upgrades';
 import { DispatchSidePanel, DispatchTopBanner } from './DispatchHud';
 import { GarageModal } from './GarageModal';
+import { HudDialog } from './HudDialog';
 import { Minimap, type MinimapData } from './Minimap';
 
 export interface HudActions {
@@ -371,9 +372,11 @@ export function HudApp(props: {
       ) : null}
 
       {snapshot.paused && !showGarage ? (
-        <div class="hud-modal-backdrop hud-interactive" role="dialog" aria-modal="true">
+        <HudDialog titleId="pause-title" onDismiss={actions.onResume}>
           <div class="hud-modal">
-            <h2>{snapshot.pointerLockLost ? 'Pointer Lock Released' : 'Paused'}</h2>
+            <h2 id="pause-title">
+              {snapshot.pointerLockLost ? 'Pointer Lock Released' : 'Paused'}
+            </h2>
             <p>
               {snapshot.pointerLockLost
                 ? 'Click Resume to re-lock mouse steering, or switch back to keyboard controls.'
@@ -400,7 +403,7 @@ export function HudApp(props: {
               </button>
             </div>
           </div>
-        </div>
+        </HudDialog>
       ) : null}
     </div>
   );

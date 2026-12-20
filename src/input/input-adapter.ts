@@ -204,11 +204,23 @@ export class InputAdapter {
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    // Browser shortcuts such as Find must never accept a ride or change the scene.
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey
+    )
+      return;
     // Do not steal typing keys from HUD inputs or tuning sliders
     const target = event.target as HTMLElement | null;
     if (
       target &&
-      (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')
+      (target.isContentEditable ||
+        target.tagName === 'INPUT' ||
+        target.tagName === 'SELECT' ||
+        target.tagName === 'TEXTAREA')
     ) {
       return;
     }

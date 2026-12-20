@@ -105,7 +105,9 @@ export function DispatchSidePanel(props: {
         <span>
           <strong>${dispatch.wallet}</strong>
         </span>
-        <span>{dispatch.completedCalls} trips</span>
+        <span>
+          {dispatch.completedCalls} {dispatch.completedCalls === 1 ? 'trip' : 'trips'}
+        </span>
         <span>★ {dispatch.avgStars ? dispatch.avgStars.toFixed(1) : '—'}</span>
       </div>
 
