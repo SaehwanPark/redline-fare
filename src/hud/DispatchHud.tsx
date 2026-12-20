@@ -59,7 +59,7 @@ export function RideHint({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
   const p2 = snapshot.phase2;
   if (!p2) return null;
   const { dispatch, nav } = p2;
-  const mouse = snapshot.inputScheme === 'mouse_steer';
+  const mouse = snapshot.settings.scheme === 'mouse_steer';
   const stop = p2.autoStopActive;
   const approach = nav.hasRoute && nav.distanceRemainingM <= 55;
   const first = !dispatch.completedCalls && dispatch.phase === 'to_pickup';

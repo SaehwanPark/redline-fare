@@ -14,8 +14,6 @@ const INPUT_LABELS: Readonly<Record<InputScheme, string>> = {
   gamepad: 'Pad',
 };
 
-const INPUT_ORDER: readonly InputScheme[] = ['keyboard', 'mouse_steer', 'mouse_freelook'];
-
 export function DrivingControls({
   snapshot,
   showPerf,
@@ -67,10 +65,10 @@ export function DrivingControls({
         <button
           type="button"
           onClick={actions.onToggleMute}
-          aria-label={snapshot.audioMuted ? 'Unmute' : 'Mute'}
-          title={snapshot.audioMuted ? 'Unmute (M)' : 'Mute (M)'}
+          aria-label={snapshot.settings.muted ? 'Unmute' : 'Mute'}
+          title={snapshot.settings.muted ? 'Unmute (M)' : 'Mute (M)'}
         >
-          <Icon name={snapshot.audioMuted ? 'muted' : 'audio'} />
+          <Icon name={snapshot.settings.muted ? 'muted' : 'audio'} />
         </button>
         <button type="button" onClick={actions.onTogglePause} aria-label="Pause" title="Pause (P)">
           <Icon name="pause" />
@@ -162,13 +160,9 @@ export function DrivingControls({
               type="button"
               class="hud-pill"
               title="Switch control scheme (C)"
-              onClick={() => {
-                const idx = INPUT_ORDER.indexOf(snapshot.inputScheme);
-                const next = INPUT_ORDER[(idx + 1) % INPUT_ORDER.length] ?? 'keyboard';
-                actions.onSelectInputScheme(next);
-              }}
+              onClick={actions.onCycleInputScheme}
             >
-              {INPUT_LABELS[snapshot.inputScheme]}
+              {INPUT_LABELS[snapshot.settings.scheme]}
             </button>
             <button
               type="button"
@@ -183,7 +177,12 @@ export function DrivingControls({
                 Tune
               </button>
             )}
-            <button type="button" class="hud-pill" onClick={actions.onReset}>
+            <button
+              type="button"
+              class="hud-pill"
+              title="Respawn at the start and end this ride (R)"
+              onClick={actions.onReset}
+            >
               Reset
             </button>
           </div>

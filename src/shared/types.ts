@@ -7,6 +7,7 @@
  * - Braking nose-dive: negative pitch (around local +X)
  * - Left-turn body lean right: negative roll (around local +Z)
  */
+import type { DriverSettings } from './driver-settings';
 import type { Phase2HudSnapshot, Phase2SimEvent } from './phase2-types';
 
 export const FIXED_DT = 1 / 120;
@@ -241,10 +242,10 @@ export interface HudSnapshot {
   absActive: boolean;
   tcsActive: boolean;
   handbrakeActive: boolean;
-  inputScheme: InputScheme;
-  paused: boolean;
+  panel: 'garage' | 'pause' | 'settings' | null;
   pointerLockLost: boolean;
-  audioMuted: boolean;
+  settings: DriverSettings;
+  settingsTemporary: boolean;
   collisions: number;
   destructiblesHit: number;
   perf: RenderPerfStats;

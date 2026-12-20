@@ -1,24 +1,28 @@
 import type { DrivingMode, DrivetrainType, VehicleId } from '../shared/presets';
 import type { SceneId } from '../shared/phase2-types';
-import type { HudSnapshot, InputScheme } from '../shared/types';
+import type { DriverSettings } from '../shared/driver-settings';
+import type { HudSnapshot } from '../shared/types';
 import type { UpgradeSlot } from '../shared/upgrades';
 import { DispatchTopBanner, RideHint } from './DispatchHud';
 import { Diagnostics } from './Diagnostics';
 import { DrivingControls } from './DrivingControls';
 import { TitleScreen } from './TitleScreen';
 import { GarageModal } from './GarageModal';
-import { HudDialog } from './HudDialog';
+import { PauseMenu, SettingsMenu } from './Menus';
 import { Minimap, type MinimapData } from './Minimap';
 import { Icon } from './Icons';
 
 export interface HudActions {
   onStart(): void;
+  onOpenSettings(): void;
+  onChangeSettings(changes: Partial<DriverSettings>): void;
+  onClosePanel(): void;
   onSelectPreset(id: VehicleId): void;
   onSelectDrivetrainQuick(dt: DrivetrainType): void;
   onBuyUpgrade(slot: UpgradeSlot): void;
   onToggleGarage(): void;
   onSelectMode(mode: DrivingMode): void;
-  onSelectInputScheme(scheme: InputScheme): void;
+  onCycleInputScheme(): void;
   onSelectScene(scene: SceneId): void;
   onCycleTimeOfDay(): void;
   onToggleNav3d(): void;
@@ -26,7 +30,6 @@ export interface HudActions {
   onDeclineOffer(): void;
   onRequestCall(): void;
   onReset(): void;
-  onResume(): void;
   onTogglePause(): void;
   onToggleMute(): void;
   onTogglePerf(): void;
@@ -37,12 +40,15 @@ export function HudApp(props: {
   snapshot: Readonly<HudSnapshot>;
   minimap: MinimapData | null;
   showPerf: boolean;
-  showGarage: boolean;
   actions: HudActions;
 }) {
-  const { snapshot, minimap, showPerf, showGarage, actions } = props;
-  const garage =
-    showGarage && snapshot.phase2?.progression ? (
+  const { snapshot, minimap, showPerf, actions } = props;
+  const modal =
+    snapshot.panel === 'settings' ? (
+      <SettingsMenu snapshot={snapshot} actions={actions} />
+    ) : snapshot.panel === 'pause' ? (
+      <PauseMenu snapshot={snapshot} actions={actions} />
+    ) : snapshot.panel === 'garage' && snapshot.phase2?.progression ? (
       <GarageModal
         wallet={snapshot.phase2.progression.wallet}
         ownedVehicleIds={snapshot.phase2.progression.ownedVehicleIds}
@@ -58,7 +64,7 @@ export function HudApp(props: {
     return (
       <>
         <TitleScreen snapshot={snapshot} actions={actions} />
-        {garage}
+        {modal}
       </>
     );
 
@@ -93,54 +99,7 @@ export function HudApp(props: {
         )}
         <Speedometer snapshot={snapshot} />
       </div>
-      {garage}
-      {snapshot.paused && !showGarage ? (
-        <HudDialog titleId="pause-title" onDismiss={actions.onResume}>
-          <div class="hud-modal">
-            <h2 id="pause-title">
-              {snapshot.pointerLockLost ? 'Pointer Lock Released' : 'Paused'}
-            </h2>
-            <p>
-              {snapshot.pointerLockLost
-                ? 'Click Resume to re-lock mouse steering, or switch back to keyboard controls.'
-                : 'Resume to keep driving. Reset returns you to the starting point and ends your current trip.'}
-            </p>
-            <div class="hud-modal-actions">
-              <button type="button" class="hud-btn-primary" onClick={actions.onResume}>
-                Resume
-              </button>
-              {snapshot.inputScheme === 'mouse_steer' ? (
-                <button
-                  type="button"
-                  class="hud-btn-secondary"
-                  onClick={() => {
-                    actions.onSelectInputScheme('keyboard');
-                    actions.onResume();
-                  }}
-                >
-                  Use Keyboard
-                </button>
-              ) : null}
-              <button type="button" class="hud-btn-secondary" onClick={actions.onReset}>
-                Reset Vehicle
-              </button>
-            </div>
-            {snapshot.phase2?.sceneId === 'philly' ? (
-              <small class="hud-map-credit">
-                Map data ©{' '}
-                <a
-                  href="https://www.openstreetmap.org/copyright"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  OpenStreetMap contributors
-                </a>{' '}
-                · ODbL 1.0
-              </small>
-            ) : null}
-          </div>
-        </HudDialog>
-      ) : null}
+      {modal}
     </div>
   );
 }

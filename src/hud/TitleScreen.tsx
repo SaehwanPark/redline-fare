@@ -29,14 +29,19 @@ export function TitleScreen({
             Start shift
             <kbd aria-hidden="true">Enter</kbd>
           </button>
-          <button
-            type="button"
-            class="title-link"
-            onClick={actions.onToggleGarage}
-            aria-keyshortcuts="G"
-          >
-            Garage <kbd aria-hidden="true">G</kbd>
-          </button>
+          <div class="title-links">
+            <button
+              type="button"
+              class="title-link"
+              onClick={actions.onToggleGarage}
+              aria-keyshortcuts="G"
+            >
+              Garage <kbd aria-hidden="true">G</kbd>
+            </button>
+            <button type="button" class="title-link" onClick={actions.onOpenSettings}>
+              Settings
+            </button>
+          </div>
         </nav>
       </div>
       <footer class="title-bottom">

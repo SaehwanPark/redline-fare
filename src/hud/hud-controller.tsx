@@ -10,7 +10,6 @@ export class HudController {
   private readonly root: HTMLElement;
   private readonly actions: HudActions;
   private showPerf = false;
-  private showGarage = false;
   private lastRenderMs = 0;
 
   constructor(root: HTMLElement, actions: HudActions) {
@@ -24,14 +23,6 @@ export class HudController {
 
   togglePerf(): void {
     this.showPerf = !this.showPerf;
-  }
-
-  isGarageVisible(): boolean {
-    return this.showGarage;
-  }
-
-  setGarageVisible(visible: boolean): void {
-    this.showGarage = visible;
   }
 
   shouldRender(force: boolean): boolean {
@@ -48,7 +39,6 @@ export class HudController {
         snapshot={snapshot}
         minimap={minimap}
         showPerf={this.showPerf}
-        showGarage={this.showGarage}
         actions={this.actions}
       />,
       this.root,

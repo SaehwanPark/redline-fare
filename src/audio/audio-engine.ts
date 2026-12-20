@@ -149,11 +149,14 @@ export class ProceduralAudioEngine {
     return this.mixer && this.live ? VOICE_LIMIT - Number(this.mix.radio === 0) : 0;
   }
 
+  setPaused(paused: boolean) {
+    if (paused === this.paused) return;
+    this.paused = paused;
+    this.mixer?.apply(this.mix, this.live);
+  }
+
   update(snapshot: Readonly<VehicleSnapshot>, paused: boolean, cars?: Readonly<NpcRenderBuffer>) {
-    if (paused !== this.paused) {
-      this.paused = paused;
-      this.mixer?.apply(this.mix, this.live);
-    }
+    this.setPaused(paused);
     this.mixer?.update(snapshot, this.mix, cars);
   }
 

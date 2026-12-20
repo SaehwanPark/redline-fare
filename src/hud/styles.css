@@ -73,18 +73,6 @@ body {
   background: transparent;
 }
 
-.hud-modal {
-  background: #0f172a;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 14px;
-  padding: 20px 24px;
-  max-width: 380px;
-  max-height: calc(100% - 16px);
-  overflow: auto;
-  color: #f8fafc;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-}
-
 .hud-map-credit {
   display: block;
   margin-top: 16px;
@@ -96,24 +84,6 @@ body {
 .hud-map-credit a {
   color: #7dd3fc;
   text-underline-offset: 2px;
-}
-
-.hud-modal h2 {
-  margin: 0 0 8px;
-  font-size: 18px;
-}
-
-.hud-modal p {
-  margin: 0 0 16px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #cbd5e1;
-}
-
-.hud-modal-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .hud-btn-primary,
