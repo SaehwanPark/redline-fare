@@ -750,6 +750,7 @@ async function bootstrap(): Promise<void> {
   refreshHud(true);
 
   const stepPhysics = (dt: number) => {
+    inputAdapter.advancePedal(rawInput);
     if (citySim) citySim.step(rawInput, dt);
     else whiteboxSim?.step(rawInput, dt);
   };

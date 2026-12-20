@@ -1,3 +1,4 @@
+import { keyThrottle } from '../src/input/key-throttle';
 import { HeadlessSimulation } from '../src/core/simulation';
 import { WHITEBOX_TEST_TRACK } from '../src/data/whitebox-track';
 import { FIXED_DT, type RawInputFrame, type SurfaceTag } from '../src/shared/types';
@@ -6,6 +7,7 @@ import { makeInput } from './headless/scenarios';
 
 export const exercises = [
   'W',
+  'step',
   'linear',
   '80%',
   '60%',
@@ -75,7 +77,9 @@ export async function measure(
             ? 0.8
             : exercise === '60%'
               ? 0.6
-              : 1;
+              : exercise === 'step'
+                ? 1
+                : keyThrottle(i);
       drive(makeInput(throttle, 0, steer, 0, !exercise.startsWith('mouse')));
       const slip = Math.max(0, v.wheels[0].slipRatio, v.wheels[1].slipRatio);
       const warning = v.maxGripUtilization >= 0.96;

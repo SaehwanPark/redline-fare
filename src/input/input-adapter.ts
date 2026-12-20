@@ -1,3 +1,4 @@
+import { keyThrottle } from './key-throttle';
 import { clamp, clamp01, expDamp } from '../shared/math';
 import { applyMouseSteerCurve } from '../shared/mouse-curve';
 import type { InputScheme, RawInputFrame } from '../shared/types';
@@ -40,6 +41,8 @@ export class InputAdapter {
   private draggingCanvas = false;
   private pendingShift: -1 | 0 | 1 = 0;
   private pointerLocked = false;
+  private throttleTicks = 0;
+  private trigger = 0;
   private lastGamepadConnected = false;
 
   constructor(element: HTMLElement, callbacks: InputAdapterCallbacks = {}) {
@@ -109,6 +112,7 @@ export class InputAdapter {
 
   clearKeys(): void {
     this.keysDown.clear();
+    this.throttleTicks = this.trigger = 0;
     this.mouseSteerAccum = 0;
     this.pendingShift = 0;
     this.draggingCanvas = false;
@@ -116,7 +120,7 @@ export class InputAdapter {
 
   /** Zero-allocation read of current inputs into `out`. */
   readInto(out: RawInputFrame, dt: number): void {
-    let throttle = this.keysDown.has('KeyW') || this.keysDown.has('ArrowUp') ? 1 : 0;
+    this.trigger = 0;
     let brake = this.keysDown.has('KeyS') || this.keysDown.has('ArrowDown') ? 1 : 0;
     const steerLeft = this.keysDown.has('KeyA') || this.keysDown.has('ArrowLeft') ? 1 : 0;
     const steerRight = this.keysDown.has('KeyD') || this.keysDown.has('ArrowRight') ? 1 : 0;
@@ -137,7 +141,7 @@ export class InputAdapter {
           steer = padSteer;
           isDigitalSteer = false;
         }
-        throttle = Math.max(throttle, clamp01(padThrottle));
+        this.trigger = clamp01(padThrottle);
         brake = Math.max(brake, clamp01(padBrake));
         handbrake = Math.max(handbrake, padHandbrake);
         this.lastGamepadConnected = true;
@@ -162,7 +166,7 @@ export class InputAdapter {
       this.freelookPitch = expDamp(this.freelookPitch, 0, 7.5, dt);
     }
 
-    out.throttle = throttle;
+    out.throttle = this.trigger;
     out.brake = brake;
     out.steer = clamp(steer, -1, 1);
     out.handbrake = handbrake;
@@ -173,6 +177,13 @@ export class InputAdapter {
     out.keyboardResponse = this.keyboardResponse;
     out.gearShiftRequest = this.pendingShift;
     this.pendingShift = 0;
+  }
+
+  // The browser samples gamepads once per frame, but a frame may advance zero or many ticks.
+  advancePedal(out: RawInputFrame): void {
+    const held = this.keysDown.has('KeyW') || this.keysDown.has('ArrowUp');
+    this.throttleTicks = held && out.brake === 0 ? Math.min(48, this.throttleTicks + 1) : 0;
+    out.throttle = Math.max(this.trigger, keyThrottle(this.throttleTicks));
   }
 
   hasGamepadActive(): boolean {
@@ -251,6 +262,8 @@ export class InputAdapter {
       event.preventDefault();
     }
 
+    if (event.repeat && !this.keysDown.has(event.code)) return;
+    if (event.code === 'KeyS' || event.code === 'ArrowDown') this.throttleTicks = 0;
     this.keysDown.add(event.code);
     if (event.repeat) return;
 
@@ -304,6 +317,7 @@ export class InputAdapter {
 
   private readonly handleKeyUp = (event: KeyboardEvent): void => {
     this.keysDown.delete(event.code);
+    if (!this.keysDown.has('KeyW') && !this.keysDown.has('ArrowUp')) this.throttleTicks = 0;
   };
 
   private readonly handleMouseDown = (event: MouseEvent): void => {
