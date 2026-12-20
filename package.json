@@ -1,6 +1,6 @@
 {
   "name": "philly-fare",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "private": true,
   "type": "module",
   "description": "Philly Fare — Simcade rideshare driving game built with Three.js (WebGPU/WebGL2) and single-threaded Rapier WASM",
@@ -59,7 +59,9 @@
     "test:browser:backups": "tsx dev/browser/backups.ts",
     "test:browser:credits": "tsx dev/browser/credits.ts",
     "test:browser:idle": "tsx dev/browser/idle.ts",
-    "test:browser:turns": "tsx dev/browser/turns.ts"
+    "test:browser:turns": "tsx dev/browser/turns.ts",
+    "test:conflicts": "tsx dev/headless/conflicts.ts",
+    "test:browser:conflicts": "tsx dev/browser/conflicts.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

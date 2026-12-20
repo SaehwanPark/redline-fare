@@ -335,6 +335,10 @@ export class CitySimulation {
       postFwd.z,
       snap.speedMs,
       this.dispatch.isAutoStopping(),
+      snap.linearVelocity.x,
+      snap.linearVelocity.z,
+      this.sim.getPreset().halfLengthM,
+      this.sim.getPreset().halfWidthM,
     );
 
     // 5. Refresh navigation guidance (~30Hz, chunk-local edge scan when CityDataPack present)

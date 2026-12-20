@@ -3,6 +3,10 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.11.0] - 2026-12-20
+
+- Brake for crossing, reversing and oncoming traffic using relative motion, leave room within the lane and recheck gaps during the turn signal.
+
 ## [1.10.0] - 2026-12-20
 
 - Ease power into sustained keyboard turns according to front slip and yaw response. Keep short taps precise and recover from abrupt steering reversals.

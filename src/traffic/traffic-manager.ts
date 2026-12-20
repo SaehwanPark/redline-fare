@@ -20,6 +20,7 @@ import {
   type RoadGraph,
 } from '../shared/road-graph';
 import { NPC_ARCHETYPES, pickNpcArchetype, TIME_OF_DAY_PROFILES } from './archetypes';
+import { anticipatePlayer } from './conflict';
 import { computeIdmAcceleration } from './idm';
 
 export const HYBRID_PHYSICS_RADIUS_M = 15.0;
@@ -85,6 +86,10 @@ interface NpcEntity {
   worldZ: number;
   yawRad: number;
   nearMissCooldownSec: number;
+  dodgeM: number;
+  holdSec: number;
+  accelerationLimit: number;
+  contactSec: number;
 }
 
 function createEmptyNpc(id: number): NpcEntity {
@@ -130,6 +135,10 @@ function createEmptyNpc(id: number): NpcEntity {
     worldZ: 0,
     yawRad: 0,
     nearMissCooldownSec: 0,
+    dodgeM: 0,
+    holdSec: 0,
+    accelerationLimit: Infinity,
+    contactSec: Infinity,
   };
 }
 
@@ -396,6 +405,10 @@ export class TrafficManager {
     playerFwdZ: number,
     playerSpeedMs: number,
     playerAutoStop: boolean,
+    velocityX = playerFwdX * playerSpeedMs,
+    velocityZ = playerFwdZ * playerSpeedMs,
+    halfLength = 2.3,
+    halfWidth = 0.92,
   ): void {
     // 1. Update trouble lifetimes
     for (let i = this.troubles.length - 1; i >= 0; i -= 1) {
@@ -491,6 +504,53 @@ export class TrafficManager {
 
       if (npc.yieldOverrideSec > 0) {
         npc.yieldOverrideSec = Math.max(0, npc.yieldOverrideSec - dt);
+      }
+
+      const fx = npc.s < 0 ? -Math.sin(npc.yawRad) : lane.dirX;
+      const fz = npc.s < 0 ? -Math.cos(npc.yawRad) : lane.dirZ;
+      anticipatePlayer(
+        npc,
+        dt,
+        fx,
+        fz,
+        edge.laneWidthM,
+        -playerDx,
+        -playerDz,
+        playerFwdX,
+        playerFwdZ,
+        velocityX,
+        velocityZ,
+        halfLength,
+        halfWidth,
+        !playerAutoStop &&
+          npc.s > 0 &&
+          lane.lengthM - npc.s > 5 &&
+          !npc.laneChangeProgress &&
+          !npc.busStopTimerSec,
+      );
+      // A gap may close during the 1.75 s warning. Recheck it before committing.
+      const targetLane = edge.lanes[npc.targetLaneIndex];
+      if (
+        npc.telegraphTimerSec > 0 &&
+        (npc.contactSec < 3 ||
+          !targetLane ||
+          !this.isTargetLaneClear(edge.index, npc.targetLaneIndex, npc.s, npc.lengthM) ||
+          (Math.abs(
+            (playerX - targetLane.startX) * lane.rightX +
+              (playerZ - targetLane.startZ) * lane.rightZ,
+          ) <
+            npc.widthM / 2 + halfWidth + 0.4 &&
+            Math.abs(
+              (playerX - lane.startX) * lane.dirX + (playerZ - lane.startZ) * lane.dirZ - npc.s,
+            ) <
+              npc.lengthM / 2 +
+                halfLength +
+                4 +
+                Math.abs(velocityX * fx + velocityZ * fz - npc.speedMs) * 1.2))
+      ) {
+        npc.telegraphTimerSec = 0;
+        npc.targetLaneIndex = npc.laneIndex;
+        npc.blinker = 'none';
       }
 
       // Update telegraph & lane-change interpolation smoothly
@@ -595,17 +655,28 @@ export class TrafficManager {
       const px = playerX - lane.startX;
       const pz = playerZ - lane.startZ;
       const playerS = px * lane.dirX + pz * lane.dirZ;
-      const latClear = Math.abs(px * lane.rightX + pz * lane.rightZ);
+      const latClear = Math.abs(
+        px * lane.rightX + pz * lane.rightZ - npc.lateralOffsetFromLane - npc.dodgeM,
+      );
+      const along = velocityX * lane.dirX + velocityZ * lane.dirZ;
+      const following =
+        playerAutoStop ||
+        (along <= npc.speedMs + 0.1 &&
+          (Math.abs(velocityX * lane.rightX + velocityZ * lane.rightZ) < 1.5 ||
+            playerFwdX * lane.dirX + playerFwdZ * lane.dirZ > 0.8));
+      let playerLeads = false;
       if (
+        following &&
         playerS > npc.s &&
         playerS <= lane.lengthM + 4 &&
-        latClear < (playerAutoStop ? 3.1 : 2.35) &&
+        latClear < (playerAutoStop ? 3.1 : npc.widthM * 0.5 + halfWidth + 0.15) &&
         playerS - npc.s < 40
       ) {
-        const pGap = playerS - 2.3 - (npc.s + npc.lengthM * 0.5);
+        const pGap = playerS - halfLength - (npc.s + npc.lengthM * 0.5);
         if (pGap < leaderGapM) {
           leaderGapM = Math.max(0.2, pGap);
-          leaderSpeedMs = playerAutoStop ? 0 : Math.max(0, playerSpeedMs * 0.85);
+          playerLeads = true;
+          leaderSpeedMs = playerAutoStop ? 0 : Math.max(0, along);
         }
       }
 
@@ -653,7 +724,7 @@ export class TrafficManager {
       }
 
       // Yield-override gently bypasses prolonged deadlocks
-      if (npc.yieldOverrideSec > 0 && leaderGapM < 6) {
+      if (!playerLeads && npc.yieldOverrideSec > 0 && leaderGapM < 6) {
         leaderGapM = 12;
         leaderSpeedMs = 6;
       }
@@ -667,7 +738,10 @@ export class TrafficManager {
         this.idm.comfortDecelMs2 = spec.comfortDecelMs2;
         this.idm.minGapM = spec.minHeadwayM;
         this.idm.timeHeadwaySec = spec.desiredTimeHeadwaySec;
-        const accel = computeIdmAcceleration(npc.speedMs, leaderGapM, leaderSpeedMs, this.idm);
+        const accel = Math.min(
+          npc.accelerationLimit,
+          computeIdmAcceleration(npc.speedMs, leaderGapM, leaderSpeedMs, this.idm),
+        );
 
         npc.speedMs = clamp(npc.speedMs + accel * dt, 0, Math.max(2, edge.speedLimitMs * 1.15));
         npc.brakeOn = accel < -0.65 || npc.speedMs < 0.3 || npc.hesitantPauseTimerSec > 0;
@@ -691,15 +765,20 @@ export class TrafficManager {
           npc.junctionLengthM = 0;
         }
         npc.worldX =
-          curLane.startX + curLane.dirX * npc.s + curLane.rightX * npc.lateralOffsetFromLane;
+          curLane.startX +
+          curLane.dirX * npc.s +
+          curLane.rightX * (npc.lateralOffsetFromLane + npc.dodgeM);
         npc.worldZ =
-          curLane.startZ + curLane.dirZ * npc.s + curLane.rightZ * npc.lateralOffsetFromLane;
+          curLane.startZ +
+          curLane.dirZ * npc.s +
+          curLane.rightZ * (npc.lateralOffsetFromLane + npc.dodgeM);
         npc.yawRad = curLane.yawRad;
       }
       npc.worldY = npc.heightM * 0.5;
 
       // Deadlock breaker (8.5s continuous non-signal/non-bus-stop stall)
-      const intentionallyStopped = npc.stoppedForRed || npc.busStopTimerSec > 0;
+      const intentionallyStopped =
+        npc.stoppedForRed || npc.busStopTimerSec > 0 || playerLeads || npc.accelerationLimit < 0;
       if (npc.speedMs < 0.4 && !intentionallyStopped) {
         npc.stuckTimerSec += dt;
         if (npc.stuckTimerSec >= DEADLOCK_TIMEOUT_SEC) {
@@ -862,6 +941,8 @@ export class TrafficManager {
 
     // Lane changer / obstacle avoidance (ALWAYS telegraphed 1.5-2.0s before moving laterally!)
     if (
+      npc.dodgeM === 0 &&
+      npc.contactSec > 3 &&
       edge.laneCount >= 2 &&
       npc.telegraphTimerSec <= 0 &&
       npc.laneChangeProgress === 0 &&
@@ -955,8 +1036,8 @@ export class TrafficManager {
     npc.targetLaneIndex = npc.laneIndex;
     npc.plannedExit = -1;
     const next = exit.lanes[npc.laneIndex]!;
-    npc.junctionStartX = lane.endX + lane.rightX * npc.lateralOffsetFromLane;
-    npc.junctionStartZ = lane.endZ + lane.rightZ * npc.lateralOffsetFromLane;
+    npc.junctionStartX = lane.endX + lane.rightX * (npc.lateralOffsetFromLane + npc.dodgeM);
+    npc.junctionStartZ = lane.endZ + lane.rightZ * (npc.lateralOffsetFromLane + npc.dodgeM);
     npc.junctionStartYaw = lane.yawRad;
     const chord = Math.hypot(next.startX - npc.junctionStartX, next.startZ - npc.junctionStartZ);
     const turn = Math.abs(wrapAngleRad(next.yawRad - lane.yawRad));
@@ -964,6 +1045,7 @@ export class TrafficManager {
     // Negative progress is the gap between stop lines. Include it in the
     // outgoing queue's headway and carry the overshoot into the junction.
     npc.s -= lane.lengthM + npc.junctionLengthM;
+    npc.dodgeM = npc.holdSec = 0;
     npc.lateralOffsetFromLane = 0;
     npc.laneChangeProgress = 0;
     npc.telegraphTimerSec = 0;
@@ -1088,6 +1170,8 @@ export class TrafficManager {
       slot.worldZ = wz;
       slot.yawRad = lane.yawRad;
       slot.nearMissCooldownSec = 0;
+      slot.dodgeM = slot.holdSec = 0;
+      slot.accelerationLimit = slot.contactSec = Infinity;
       return true;
     }
     return false;
