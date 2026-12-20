@@ -96,8 +96,7 @@ async function measure(url: string, fallback: boolean) {
       assert(report.sizes.some((r) => r.scale === 80));
       for (const r of report.sizes) {
         assert(
-          Math.abs(r.width - (1280 * r.dpr * r.scale) / 100) <= 1 &&
-            Math.abs(r.height - (720 * r.dpr * r.scale) / 100) <= 1,
+          r.width === (1280 * r.dpr * r.scale) / 100 && r.height === (720 * r.dpr * r.scale) / 100,
         );
         assert(
           r.cssWidth === 1280 && r.cssHeight === 720 && r.hudWidth === 1280 && r.hudHeight === 720,

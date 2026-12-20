@@ -66,3 +66,26 @@ describe('MINI_CITY_GRAPH contract', () => {
     );
   });
 });
+
+it('reuses projection buffers without changing the independently returned nearest lane', () => {
+  const out = { edgeIndex: -1, laneIndex: -1, s: -1, lateral: -1, distM: -1 };
+  const projection = { s: -1, lateral: -1, distSq: -1 };
+  for (const anchor of MINI_CITY_GRAPH.curbAnchors) {
+    const { x, z } = anchor.pos;
+    const expected = findNearestEdge(MINI_CITY_GRAPH, x, z, anchor.dirX, anchor.dirZ);
+    const actual = findNearestEdge(
+      MINI_CITY_GRAPH,
+      x,
+      z,
+      anchor.dirX,
+      anchor.dirZ,
+      undefined,
+      out,
+      projection,
+    );
+    expect(actual).toBe(out);
+    expect(actual).toEqual(expected);
+    expect(projection.distSq).toBeGreaterThanOrEqual(0);
+    expect(expected).not.toBe(out);
+  }
+});

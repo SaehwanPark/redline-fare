@@ -386,7 +386,8 @@ export function projectPointOntoLane(
   lane: Readonly<LaneDef>,
   x: number,
   z: number,
-): { s: number; lateral: number; distSq: number } {
+  out = { s: 0, lateral: 0, distSq: 0 },
+) {
   const vx = x - lane.startX;
   const vz = z - lane.startZ;
   const rawS = vx * lane.dirX + vz * lane.dirZ;
@@ -396,7 +397,10 @@ export function projectPointOntoLane(
   const pz = lane.startZ + lane.dirZ * s;
   const dx = x - px;
   const dz = z - pz;
-  return { s, lateral, distSq: dx * dx + dz * dz };
+  out.s = s;
+  out.lateral = lateral;
+  out.distSq = dx * dx + dz * dz;
+  return out;
 }
 
 /**
@@ -410,7 +414,9 @@ export function findNearestEdge(
   fwdX?: number,
   fwdZ?: number,
   candidateEdgeIndices?: readonly number[],
-): { edgeIndex: number; laneIndex: number; s: number; lateral: number; distM: number } {
+  out = { edgeIndex: 0, laneIndex: 0, s: 0, lateral: 0, distM: Infinity },
+  projection = { s: 0, lateral: 0, distSq: 0 },
+) {
   let bestScore = Infinity;
   let bestEdgeIdx = 0;
   let bestLaneIdx = 0;
@@ -433,7 +439,7 @@ export function findNearestEdge(
     for (let l = 0; l < edge.lanes.length; l += 1) {
       const lane = edge.lanes[l];
       if (!lane) continue;
-      const proj = projectPointOntoLane(lane, x, z);
+      const proj = projectPointOntoLane(lane, x, z, projection);
       const distM = Math.sqrt(proj.distSq);
       let score = distM;
       if (hasHeading) {
@@ -451,11 +457,10 @@ export function findNearestEdge(
       }
     }
   }
-  return {
-    edgeIndex: bestEdgeIdx,
-    laneIndex: bestLaneIdx,
-    s: bestS,
-    lateral: bestLat,
-    distM: bestDistM,
-  };
+  out.edgeIndex = bestEdgeIdx;
+  out.laneIndex = bestLaneIdx;
+  out.s = bestS;
+  out.lateral = bestLat;
+  out.distM = bestDistM;
+  return out;
 }

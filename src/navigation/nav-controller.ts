@@ -16,6 +16,8 @@ const TURN_AUDIO_CUE_DIST_M = 48;
 const CHEVRON_SPACING_M = 9.0;
 const MAX_GUIDE_POINTS = 64;
 
+type SnapshotBuffer = { -readonly [K in keyof NavSnapshot]: NavSnapshot[K] };
+
 interface MutableGuidePoint {
   x: number;
   z: number;
@@ -52,7 +54,9 @@ export class NavigationController {
   private offRouteArmed = true;
   private readonly guidePool: MutableGuidePoint[];
   private readonly guidePoints: NavGuideWaypoint[] = [];
-  private readonly snapshotScratch: NavSnapshot;
+  private readonly snapshotScratch: SnapshotBuffer;
+  private readonly nearest = { edgeIndex: 0, laneIndex: 0, s: 0, lateral: 0, distM: Infinity };
+  private readonly projection = { s: 0, lateral: 0, distSq: 0 };
 
   constructor(graph: RoadGraph, eventBus: SimEventBus) {
     this.graph = graph;
@@ -186,6 +190,7 @@ export class NavigationController {
     return this.targetAnchor;
   }
 
+  /** The returned view is valid until the next navigation update. */
   update(
     playerX: number,
     playerZ: number,
@@ -198,7 +203,16 @@ export class NavigationController {
     candidateEdgeIndices?: readonly number[],
     velocity?: Readonly<Vec3>,
   ): Readonly<NavSnapshot> {
-    const nearest = findNearestEdge(this.graph, playerX, playerZ, fwdX, fwdZ, candidateEdgeIndices);
+    const nearest = findNearestEdge(
+      this.graph,
+      playerX,
+      playerZ,
+      fwdX,
+      fwdZ,
+      candidateEdgeIndices,
+      this.nearest,
+      this.projection,
+    );
     this.currentEdgeIndex = nearest.edgeIndex;
 
     if (this.targetAnchor) {
@@ -213,7 +227,7 @@ export class NavigationController {
         if (i > 0 && edge.dirX * fwdX + edge.dirZ * fwdZ < -0.15) continue;
         const lane = edge.lanes[0];
         if (!lane) continue;
-        const proj = projectPointOntoLane(lane, playerX, playerZ);
+        const proj = projectPointOntoLane(lane, playerX, playerZ, this.projection);
         // Check distance against full road corridor width by projecting centerline too
         const cx = playerX - edge.startX;
         const cz = playerZ - edge.startZ;
@@ -303,33 +317,35 @@ export class NavigationController {
       this.guidePoints.length = 0;
     }
 
-    return this.getSnapshot();
+    return this.writeSnapshot(this.snapshotScratch);
   }
 
   getSnapshot(): Readonly<NavSnapshot> {
+    return this.writeSnapshot({ ...this.snapshotScratch });
+  }
+
+  private writeSnapshot(out: SnapshotBuffer): Readonly<NavSnapshot> {
     const currEdge = this.graph.edges[this.currentEdgeIndex];
-    return {
-      ...this.snapshotScratch,
-      hasRoute: this.targetAnchor !== null && this.routeEdges.length > 0,
-      targetAnchorId: this.targetAnchor?.id ?? null,
-      targetPos: this.targetAnchor ? this.targetAnchor.pos : null,
-      currentEdgeIndex: this.currentEdgeIndex,
-      currentEdgeId: currEdge?.id ?? '',
-      currentStreetName: currEdge?.streetName ?? '',
-      routeEdgeIndices: this.routeEdges,
-      routeEdgeIds: this.routeEdgeIds,
-      distanceRemainingM: this.distanceRemainingM,
-      nextTurn: this.nextTurn,
-      nextTurnDistanceM: this.nextTurnDistanceM,
-      nextStreetName: this.nextStreetName,
-      brakingHint: this.brakingHint,
-      rerouteCount: this.rerouteCount,
-      uturnRerouteCount: this.uturnRerouteCount,
-      lastRerouteTick: this.lastRerouteTick,
-      lastRerouteReason: this.lastRerouteReason,
-      guidePoints: this.guidePoints,
-      offRouteDistanceM: this.offRouteDistM,
-    };
+    out.hasRoute = this.targetAnchor !== null && this.routeEdges.length > 0;
+    out.targetAnchorId = this.targetAnchor?.id ?? null;
+    out.targetPos = this.targetAnchor ? this.targetAnchor.pos : null;
+    out.currentEdgeIndex = this.currentEdgeIndex;
+    out.currentEdgeId = currEdge?.id ?? '';
+    out.currentStreetName = currEdge?.streetName ?? '';
+    out.routeEdgeIndices = this.routeEdges;
+    out.routeEdgeIds = this.routeEdgeIds;
+    out.distanceRemainingM = this.distanceRemainingM;
+    out.nextTurn = this.nextTurn;
+    out.nextTurnDistanceM = this.nextTurnDistanceM;
+    out.nextStreetName = this.nextStreetName;
+    out.brakingHint = this.brakingHint;
+    out.rerouteCount = this.rerouteCount;
+    out.uturnRerouteCount = this.uturnRerouteCount;
+    out.lastRerouteTick = this.lastRerouteTick;
+    out.lastRerouteReason = this.lastRerouteReason;
+    out.guidePoints = this.guidePoints;
+    out.offRouteDistanceM = this.offRouteDistM;
+    return out;
   }
 
   private computeRoute(
@@ -343,7 +359,16 @@ export class NavigationController {
     reason: 'off_route' | 'trouble' | 'target_changed',
   ): boolean {
     if (!this.targetAnchor) return false;
-    const nearest = findNearestEdge(this.graph, playerX, playerZ, fwdX, fwdZ);
+    const nearest = findNearestEdge(
+      this.graph,
+      playerX,
+      playerZ,
+      fwdX,
+      fwdZ,
+      undefined,
+      this.nearest,
+      this.projection,
+    );
     const startEdge = this.graph.edges[nearest.edgeIndex];
     if (!startEdge) return false;
     const startLane = startEdge.lanes[nearest.laneIndex] ?? startEdge.lanes[0]!;
@@ -419,7 +444,7 @@ export class NavigationController {
     const firstEdge = this.graph.edges[this.routeEdges[0]!];
     if (!firstEdge) return;
     const firstLane = firstEdge.lanes[0]!;
-    const proj = projectPointOntoLane(firstLane, playerX, playerZ);
+    const proj = projectPointOntoLane(firstLane, playerX, playerZ, this.projection);
     const startFrac = Math.max(0, Math.min(1, proj.s / Math.max(firstLane.lengthM, 1)));
 
     // Include the intersection gaps in the same centerline measure as A*.
@@ -516,7 +541,7 @@ export class NavigationController {
           const offset = Math.min(4.5, edge.setbackM * 0.43);
           const x = lane.startX - lane.dirX * offset;
           const z = lane.startZ - lane.dirZ * offset;
-          const last = this.guidePoints[used - 1];
+          const last = used > 0 ? this.guidePoints[used - 1] : undefined;
           if (!last || (last.x - x) ** 2 + (last.z - z) ** 2 > 25) {
             const slot = this.guidePool[used]!;
             slot.x = x;
