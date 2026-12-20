@@ -53,6 +53,10 @@
 - `npm run test:browser:audio` — Chrome 임시 빌드에서 음원 수·좌우 신호·일시정지·재개·라디오 지연 전송을 확인한다. `npm run radio:render`는 FFmpeg와 libopus로 원곡을 다시 합성한다.
 - `npm run test:browser:visibility` — Chrome 두 렌더링 경로의 네 시간대 화면과 명암을 대조한다.
 - `npm run test:browser:budget` — 임시 빌드에서 퇴근길 3분씩 두 렌더러의 실제 프레임 간격과 드로우 콜을 기록한다.
+- `npm run test:browser:budget -- --drs` — DRS에만 부하 신호를 보내 80%부터 100%까지의 실제 프레임 간격과 캔버스·HUD 크기를 확인한다.
+- `npm run test:browser:streets -- --drs` — 같은 장면에서 100%와 80%의 속도계·회전 안내·미니맵 픽셀을 대조한다. `--hidpi`는 DPR 2다.
+- `npm run test:browser:cold` / `npm run test:browser:allocations` — 캐시 없는 첫 화면의 전송량과 첫 정산까지의 힙 할당을 별도로 확인한다.
+- `npm run assets:pack` — `assets/normalized/`에 원본이 있는 경우 매니페스트의 GLB·KTX2를 일괄 압축한다. 게임 빌드는 압축 도구 없이 동봉 매체의 형식과 등록을 검사한다.
 - `npm run test:browser:endurance -- chrome` — 다른 출처의 iframe에서 Chrome으로 30분 이상 같은 키 입력을 재생한다. `npm run test:browser:endurance -- chrome --fast`로 실제 대기 시간을 생략할 수 있다. 브라우저 이름을 생략하면 세 엔진이 모두 실행된다.
 - `npm run test:browser:local` — 별도 호환성 검사에서 Safari 등 설치된 브라우저의 새 비공개 창에서 임시 로컬 주소를 열어 동일한 정산·재접속을 확인한다.
 - `npm run test:mcp` — 실제 stdio 연결로 MCP 도구 9종 확인

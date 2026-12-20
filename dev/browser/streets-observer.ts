@@ -1,3 +1,4 @@
+import { DrsController } from '../../src/renderer/create-renderer';
 import { CitySimulation } from '../../src/core';
 import { PerfStatsTracker } from '../../src/renderer/perf-stats';
 import { yawFromQuat, type RenderPerfStats, type TimeOfDay } from '../../src/shared';
@@ -134,6 +135,12 @@ declare global {
 }
 
 if (typeof window !== 'undefined') {
+  if (new URLSearchParams(location.search).has('floor')) {
+    const update = DrsController.prototype.update;
+    DrsController.prototype.update = function (ms, dt, renderer, dpr) {
+      return update.call(this, Math.max(ms, 30), dt, renderer, dpr);
+    };
+  }
   const id = new URLSearchParams(location.search).get('view');
   const view = views.find((item) => item.id === id);
   if (!view) throw Error('Unknown reference view');

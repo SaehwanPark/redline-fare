@@ -100,6 +100,11 @@ npm run test:browser:audio                         # 실제 Chrome에서 채널 
 npm run radio:render                               # 선택 사항. FFmpeg와 libopus로 원곡 다시 합성
 npm run test:browser:visibility                    # 네 시간대의 도로·차체·벽 시인성
 npm run test:browser:budget                        # WebGPU·WebGL2 각각 3분 주행
+npm run test:browser:budget -- --drs               # DRS 입력을 바꿔 최저 배율과 복귀 프레임 확인
+npm run test:browser:streets -- --drs              # HUD 픽셀 비교. --hidpi로 DPR 2 적용
+npm run test:browser:cold                          # 첫 화면 전송량. PHILLY_URL로 공개 빌드도 지원
+npm run test:browser:allocations                   # 직전 빌드와 동일한 JS의 Chrome 힙 할당 표본
+npm run assets:pack                                # 등록된 정규화 GLB와 텍스처 압축
 npm run test:browser:endurance -- chrome --fast    # 6건 가속 재생
 npm run test:browser:endurance -- chrome           # 같은 입력을 실제 시간 간격으로 재생
 ```
