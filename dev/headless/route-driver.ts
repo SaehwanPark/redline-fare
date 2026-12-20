@@ -55,6 +55,7 @@ function followRoute(
   city: CitySimulation,
   yieldToCrossTraffic: boolean,
   waiting = false,
+  rejoining = false,
 ): RawInputFrame {
   const d = city.dispatch;
   if (d.isAutoStopping()) return makeInput(1, 0, 0, 0, false);
@@ -70,7 +71,8 @@ function followRoute(
   const dist = Math.hypot(tx - x, tz - z);
   const onApproach = route.length <= 1;
   let speed = onApproach ? Math.min(14, Math.sqrt(25 + 7 * Math.max(0, dist - 10))) : 14;
-  const look = clamp(v.speedMs * 0.95, 8, 15);
+  // Returning from a verge, aim closer to the lane before looking down it.
+  const look = rejoining ? clamp(v.speedMs * 0.5, 4, 8) : clamp(v.speedMs * 0.95, 8, 15);
   if ((!onApproach || dist > 24) && route.length) {
     const e = g.edges[route[0]!]!;
     const end = g.nodes[e.toNodeIndex]!;
@@ -150,8 +152,13 @@ export function makePilot(reversals: number[]) {
   let reverseUntil = -1;
   let cooldownUntil = 0;
   return (city: CitySimulation) => {
-    const u = followRoute(city, true, waiting >= 8 * 120);
     const v = city.getVehicleSnapshot();
+    const u = followRoute(
+      city,
+      true,
+      waiting >= 8 * 120,
+      reverseUntil >= 0 && v.tick >= reverseUntil && v.tick < reverseUntil + 3 * 120,
+    );
     if (city.dispatch.isAutoStopping()) {
       waiting = 0;
       blocked = 0;
