@@ -3,6 +3,12 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [0.9.0] - 2026-12-20
+
+- Open on Broad Street with live traffic, a saved car preview and a reduced-motion option from the system. Keep the offer clock and music on hold until the player starts.
+- Put the next turn, rider, curb prompts, speed and earnings at the edges of the screen. Keep vehicle diagnostics behind Quick controls.
+- Test title idle time, keyboard and click entry, hold and release at the curb, itemized payouts and saved trips on both Chrome renderers.
+
 ## [0.8.1] - 2026-12-20
 
 - Reuse lane projection and navigation buffers and avoid redundant speed calculations. Correct one-pixel DRS errors at intermediate scales.

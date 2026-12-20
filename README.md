@@ -4,7 +4,7 @@
 
 **[Chrome에서 바로 플레이](https://saehwanpark.github.io/redline-fare/)** · [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city) · [회색 주행 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)
 
-> **v0.8.1 · [Phase 5 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
+> **v0.9.0 · [Phase 5 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
 > [교차로와 거리의 변화](docs/phase-4.md)를 같은 위치에서 확인할 수 있습니다. 필라델피아 4개 구역에서 호출을 수락하고 승객을 태워 정산한 뒤 차량과 부품을 구매할 수 있습니다. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)에 자동 검사와 사람 판정을 구분했습니다. **사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행·외부 평가·차명 비공개 비교 없이도 개발과 배포를 진행합니다. 게임 시스템은 동결하고 로드맵에 있는 시청각 개선과 출시 준비에 집중합니다.
 
 ## 로컬에서 실행하기
@@ -16,19 +16,20 @@ npm ci
 npm run dev
 ```
 
-표시된 로컬 주소를 엽니다. 기본 맵은 필라델피아입니다. 첫 호출을 `F`로 수락한 뒤 미니맵과 안내선을 따라 승차 지점까지 이동합니다. 도로와 같은 방향으로 커브 존에 진입해 감속하면 자동 정차합니다. 하차 지점도 같은 방법으로 접근하면 정산됩니다. 필라델피아에서 정산하거나 차고에서 차량과 부품을 고르면 이 브라우저에 진행 상황을 저장합니다.
+표시된 로컬 주소를 엽니다. 기본 맵은 필라델피아입니다. [첫 화면과 운송 과정](docs/phase-5.md)에서 화면별 조작을 볼 수 있습니다. `Enter` 또는 **Start shift**로 시작해 첫 호출을 `F`로 수락하세요. 타이틀에서 `F`를 누르면 바로 수락합니다. 미니맵과 화살표를 따라 승차 지점으로 이동하세요. 도로와 같은 방향으로 표시 구역에 시속 30km 이하로 진입하면 자동으로 정차합니다. 승객을 태운 뒤 초록색 하차 지점까지 같은 방법으로 가면 정산됩니다. 필라델피아에서 정산하거나 차고에서 차량과 부품을 고르면 이 브라우저에 진행 상황을 저장합니다.
 
 지갑에 **Not saving**이 보이면 현재 창의 진행이 저장되지 않습니다. 다른 탭에서 기록이 바뀌었다면 최신 기록이 있는 탭에서 계속하거나 이전 탭을 새로고침하세요. 새로고침하면 그 탭에서 저장하지 못한 내용은 사라집니다. **Check browser storage**가 보이면 브라우저의 사이트 저장 권한과 여유 공간을 확인하세요. 다음 정산이나 차고 변경 때 저장을 다시 시도합니다.
 
 | 조작 | 키 |
 | --- | --- |
+| 시작, 첫 호출 즉시 수락 | Enter, F |
 | 가속·제동·조향, 핸드브레이크 | WASD 또는 방향키, Space |
 | 호출 수락·요청, 3D 안내, 차고, 시간대 | F, N, G, L |
 | 주행 모드, 입력 방식, 음소거 | 1~3, C, M |
 | 일시정지, 시작점 복귀와 현재 운송 종료 | P, R |
 | 물리 튜닝 패널 | 개발 서버에서 T |
 
-`C`로 `Mouse Steer`를 고르고 도로 화면을 클릭하면 마우스 좌우 이동으로 조향합니다. 브라우저에서 포인터 잠금을 허용하지 않으면 도로 위에서 왼쪽 버튼을 누른 채 좌우로 끌어 조향하세요. 키보드로 돌아가려면 `P`를 누르고 `Use Keyboard`를 선택하세요.
+우측 상단 **Quick controls**에서 맵·구동계·모드를 바꾸고 **Perf**로 성능과 노면·가속도를 확인합니다. `C`로 `Mouse Steer`를 고르고 도로 화면을 클릭하면 마우스 좌우 이동으로 조향합니다. 브라우저에서 포인터 잠금을 허용하지 않으면 도로 위에서 왼쪽 버튼을 누른 채 좌우로 끌어 조향하세요. 키보드로 돌아가려면 `P`를 누르고 `Use Keyboard`를 선택하세요.
 
 `/?track=mini_city`는 무료 차량·튜닝을 쓰는 미니 시티이고 `/?track=whitebox`는 회색 테스트 트랙입니다. 차명과 점수 없이 같은 구동 방식의 두 차량을 비교하려면 개발 서버의 `/dev/browser/blind.html`을 엽니다.
 
@@ -90,6 +91,7 @@ npm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
 주 대상은 데스크톱 Google Chrome입니다. 설치된 Chrome으로 `npm run verify`의 `dist/`와 `npm run test:journeys`가 만든 저장 파일을 검사합니다. `test:driving`에는 `test:journeys`가 포함됩니다.
 
 ```bash
+npm run test:browser:first                         # 시작 전 대기와 타이틀, 조작 안내
 npm run test:browser -- chrome fallback            # 기본 경로와 WebGL2 폴백
 npm run test:browser:rides                         # 두 도시의 연속 3건, 초광폭 드로우 콜
 npm run test:browser:rides -- --webgl2
