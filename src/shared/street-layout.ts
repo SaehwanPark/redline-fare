@@ -1,4 +1,4 @@
-import { findNearestEdge, type DistrictTag, type RoadGraph } from './road-graph';
+import { findNearestEdge, type DistrictTag, type RoadEdge, type RoadGraph } from './road-graph';
 import type { WorldLayout, WallDef } from './world-layout';
 import { inRoad, streets, streetBorder, sidewalk, type Placement } from './street-border';
 
@@ -18,27 +18,29 @@ export const fixture = {
   benchHeight: 1.13,
 };
 
+const signalOffset = 1.2;
+const bridgePad = { width: 1.6, height: 0.16, length: 1 };
+
 export type SignalMast = WallDef & { readonly edgeIndex: number };
 
 /** Stop-line masts. Keep the overhead arm clear of road traffic. */
 export function signalMasts(
   graph: RoadGraph,
-  clear?: (x: number, z: number, margin: number, spacing: number) => boolean,
+  clear?: (x: number, z: number, edge: RoadEdge, back: number) => boolean,
 ) {
-  const free =
-    clear ?? ((x: number, z: number, margin: number) => !inRoad(graph.edges, x, z, margin));
+  const free = clear ?? ((x: number, z: number) => !inRoad(graph.edges, x, z, 0.65));
   const masts: SignalMast[] = [];
   for (const node of graph.nodes) {
     if (!node.hasSignal) continue;
     for (const index of node.incomingEdgeIndices) {
       const edge = graph.edges[index]!;
-      const offset = edge.roadHalfWidthM + 1.2;
+      const offset = edge.roadHalfWidthM + signalOffset;
       // At skew junctions the nominal stop line may be inside a crossing
       // street. Walk upstream along the same pavement until the foot clears it.
       for (let back = 0; back <= edge.lengthM / 2; back += 0.5) {
         const centerX = edge.endX + edge.rightX * offset - edge.dirX * back;
         const centerZ = edge.endZ + edge.rightZ * offset - edge.dirZ * back;
-        if (!free(centerX, centerZ, 0.65, 1.75)) continue;
+        if (!free(centerX, centerZ, edge, back)) continue;
         masts.push({
           edgeIndex: index,
           id: 'signal_' + edge.id,
@@ -74,8 +76,7 @@ export function streetLayout(
     lamps: StreetLamp[] = [];
   const edges = streets(graph);
   const occupied: [number, number][] = [];
-  function clear(x: number, z: number, margin: number, spacing = 4) {
-    if (inRoad(edges, x, z, margin)) return false;
+  function overWater(x: number, z: number, margin: number) {
     for (const water of layout.waterZones ?? []) {
       const x0 = x - water.x,
         z0 = z - water.z;
@@ -85,8 +86,12 @@ export function streetLayout(
         Math.abs(x0 * c - z0 * s) < water.halfWidthX + margin &&
         Math.abs(x0 * s + z0 * c) < water.halfLengthZ + margin
       )
-        return false;
+        return true;
     }
+    return false;
+  }
+  function clear(x: number, z: number, margin: number, spacing = 4, onDeck = false) {
+    if (inRoad(edges, x, z, margin) || (!onDeck && overWater(x, z, margin))) return false;
     for (const curb of graph.curbAnchors) {
       const dx = x - curb.pos.x,
         dz = z - curb.pos.z;
@@ -216,7 +221,25 @@ export function streetLayout(
   add(trees, 'tree', 2 * fixture.treeRadius, fixture.treeHeight, 2 * fixture.treeRadius);
   add(lamps, 'lamp', fixture.poleWidth, fixture.poleHeight, fixture.poleWidth);
   add(benches, 'bench', fixture.benchDepth, fixture.benchHeight, fixture.benchLength);
-  const signals = signalMasts(graph, clear);
+  const borders = streetBorder(graph);
+  const signals = signalMasts(graph, (x, z, edge, back) => {
+    // The river continues under the bridge. Mount the post beside the rail
+    // instead of walking all the way to the bank to find dry ground.
+    const bridge = edge.district === 'highway' && overWater(x, z, 0.65);
+    if (bridge && back < bridgePad.length / 2) return false;
+    if (!clear(x, z, 0.65, 1.75, bridge)) return false;
+    if (bridge) {
+      const { width, height, length } = bridgePad;
+      const inset = signalOffset - width / 2;
+      borders.props.push({
+        center: [x - edge.rightX * inset, height / 2, z - edge.rightZ * inset],
+        size: [width, height, length],
+        color: 0xb2ac9f,
+        yaw: edge.yawRad,
+      });
+    }
+    return true;
+  });
   obstacles.push(...signals);
-  return { signals, trees, benches, flags, lamps, obstacles, borders: streetBorder(graph) };
+  return { signals, trees, benches, flags, lamps, obstacles, borders };
 }
