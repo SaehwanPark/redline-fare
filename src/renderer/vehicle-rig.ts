@@ -1,0 +1,140 @@
+import * as THREE from 'three';
+import type { VehiclePreset } from '../shared/presets';
+import { buildCoachwork, buildWheel } from './vehicle-coachwork';
+import type { Disposable } from './mesh-batch';
+import { createBlobShadowTexture } from './textures';
+
+function plate() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 88;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw Error('Missing canvas for plate');
+  ctx.fillStyle = '#eff2f3';
+  ctx.fillRect(0, 0, 256, 88);
+  ctx.fillStyle = '#264b90';
+  ctx.fillRect(0, 0, 256, 14);
+  ctx.fillStyle = '#edbd34';
+  ctx.fillRect(0, 77, 256, 11);
+  ctx.fillStyle = '#102246';
+  ctx.font = '900 65px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('PHL  215', 128, 69, 225);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return map;
+}
+
+export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposable[]) {
+  const root = new THREE.Group();
+  const bodyTiltGroup = new THREE.Group();
+  root.add(bodyTiltGroup);
+
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: preset.bodyColorHex,
+    roughness: 0.253,
+    metalness: 0.32,
+    vertexColors: true,
+  });
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: 0x314561,
+    roughness: 0.148,
+    metalness: 0.44,
+  });
+  const trimMat = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.45,
+    metalness: 0.21,
+  });
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xfff8de, emissive: 0xfff2cc });
+  const brakeMat = new THREE.MeshStandardMaterial({ color: 0xd22118, emissive: 0xff2314 });
+  const reverseMat = new THREE.MeshStandardMaterial({ color: 0xaabccc, emissive: 0xffffff });
+  const hazardMat = new THREE.MeshStandardMaterial({ color: 0x78350f, emissive: 0xff9f11 });
+  type Part = keyof ReturnType<typeof buildCoachwork>;
+  const components = new Map<Part, THREE.Mesh>();
+  function addPart(key: Part, material: THREE.Material, shadow = false) {
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
+    mesh.castShadow = shadow;
+    mesh.receiveShadow = shadow;
+    bodyTiltGroup.add(mesh);
+    components.set(key, mesh);
+    disposables.push(material, { dispose: () => mesh.geometry.dispose() });
+  }
+  addPart('paint', bodyMat, true);
+  addPart('glass', glassMat);
+  addPart('trim', trimMat, true);
+  addPart('heads', headMat);
+  addPart('brakes', brakeMat);
+  addPart('reverse', reverseMat);
+  addPart('hazards', hazardMat);
+  const map = plate();
+  const plateMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.474, 0.165),
+    new THREE.MeshBasicMaterial({ map }),
+  );
+  bodyTiltGroup.add(plateMesh);
+  disposables.push(map, plateMesh.geometry, plateMesh.material);
+
+  const blobTex = createBlobShadowTexture();
+  const blobGeom = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const blobMat = new THREE.MeshBasicMaterial({
+    map: blobTex,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.95,
+  });
+  const blobShadow = new THREE.Mesh(blobGeom, blobMat);
+  disposables.push(blobTex, blobGeom, blobMat);
+
+  const wheelGeometry = buildWheel();
+  disposables.push(wheelGeometry);
+  const wheelPivots: THREE.Group[] = [];
+  const wheelSpinners: THREE.Group[] = [];
+  const wheelOffsets: THREE.Vector3[] = [];
+  for (let i = 0; i < 4; i++) {
+    const pivot = new THREE.Group();
+    const spinner = new THREE.Group();
+    spinner.add(new THREE.Mesh(wheelGeometry, trimMat));
+    pivot.add(spinner);
+    wheelPivots.push(pivot);
+    wheelSpinners.push(spinner);
+    wheelOffsets.push(new THREE.Vector3());
+  }
+
+  // Only rebuild on a garage change. The simulation keeps the same original
+  // dimensions, axle centres and steer/spin transforms for every wheel.
+  function applyDimensions(next: Readonly<VehiclePreset>) {
+    const parts = buildCoachwork(next);
+    for (const [key, mesh] of components) {
+      mesh.geometry.dispose();
+      mesh.geometry = parts[key].build();
+    }
+    plateMesh.position.set(0, -0.477, next.halfLengthM + 0.042);
+    blobShadow.scale.set(next.halfWidthM * 2.8, 1, next.halfLengthM * 2.48);
+    for (let i = 0; i < 4; i++) {
+      wheelPivots[i]!.scale.set(1, next.wheelRadiusM / 0.317, next.wheelRadiusM / 0.317);
+      wheelOffsets[i]!.set(
+        i % 2 === 0 ? -next.halfTrackM : next.halfTrackM,
+        -next.halfHeightM + 0.08 - next.suspension.restLengthM,
+        i < 2 ? -next.frontAxleZM : next.rearAxleZM,
+      );
+    }
+  }
+  applyDimensions(preset);
+  return {
+    root,
+    applyDimensions,
+    wheelOffsets,
+    bodyTiltGroup,
+    bodyMat,
+    headMat,
+    brakeMat,
+    reverseMat,
+    hazardMat,
+    blobShadow,
+    wheelPivots,
+    wheelSpinners,
+  };
+}
+
+export type BuiltVehicleMeshes = ReturnType<typeof buildVehicleMeshes>;

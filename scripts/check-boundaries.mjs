@@ -31,6 +31,7 @@ const DIST_FORBIDDEN_MARKERS = [
   'KeyT',
   'dev/browser',
   'readDriveBudget',
+  'readStreetView',
   'replayKeys',
   'playwright-core',
   'dev/headless',

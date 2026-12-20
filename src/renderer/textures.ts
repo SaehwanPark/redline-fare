@@ -118,12 +118,18 @@ export function createTrolleyRailTexture(): THREE.CanvasTexture {
 export function createBlobShadowTexture(): THREE.CanvasTexture {
   const size = 128;
   const { canvas, ctx } = createCanvas(size);
-  const grad = ctx.createRadialGradient(size / 2, size / 2, 8, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, 'rgba(0,0,0,0.58)');
-  grad.addColorStop(0.55, 'rgba(0,0,0,0.28)');
-  grad.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, size, size);
+  // A feathered footprint and four darker contact patches. A radial
+  // falloff alone leaves the corners under the tyres almost transparent.
+  const pixels = ctx.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const x = Math.abs((((i % size) + 0.5) / size) * 2 - 1);
+    const y = Math.abs(((Math.floor(i / size) + 0.5) / size) * 2 - 1);
+    const body = Math.hypot(Math.max(0, x - 0.51) * 0.84, Math.max(0, y - 0.62));
+    const wheel = Math.hypot((x - 0.63) * 1.2, y - 0.49);
+    const shadow = 0.71 * Math.exp(-body * body * 23) + 0.34 * Math.exp(-wheel * wheel * 57);
+    pixels.data[i * 4 + 3] = Math.round(255 * Math.min(0.98, shadow));
+  }
+  ctx.putImageData(pixels, 0, 0);
   const tex = new THREE.CanvasTexture(canvas);
   tex.needsUpdate = true;
   return tex;

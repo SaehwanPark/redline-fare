@@ -8,11 +8,10 @@ import type {
 import { evaluateSignalAspect, type RoadGraph } from '../shared/road-graph';
 import type { WorldLayout } from '../shared/world-layout';
 import { buildLandmarks, type BuiltLandmarks } from './landmarks';
-import { createBlobShadowTexture } from './textures';
+import { TrafficModels } from './traffic-models';
 
 const MAX_CHEVRONS = 64;
 const MAX_TROUBLE_PROPS = 8;
-const MAX_NPC_SLOTS = 48;
 
 interface SignalLensEntry {
   nodeIndex: number;
@@ -35,13 +34,7 @@ export class CityOverlays {
   private readonly disposables: Array<{ dispose: () => void }> = [];
   private readonly graph: RoadGraph;
 
-  private readonly npcCarMesh: THREE.InstancedMesh;
-  private readonly npcCarCabinMesh: THREE.InstancedMesh;
-  private readonly npcHeavyMesh: THREE.InstancedMesh;
-  private readonly npcShadowMesh: THREE.InstancedMesh;
-  private readonly npcBlinkLeftMesh: THREE.InstancedMesh;
-  private readonly npcBlinkRightMesh: THREE.InstancedMesh;
-  private readonly npcBrakeMesh: THREE.InstancedMesh;
+  private readonly traffic = new TrafficModels(this.group);
 
   private readonly chevronMesh: THREE.InstancedMesh;
   private readonly troubleBarricadeMesh: THREE.InstancedMesh;
@@ -306,100 +299,6 @@ export class CityOverlays {
     this.group.add(poleMesh, this.signalLensMesh);
     this.disposables.push(poleGeom, poleMat, lensGeom, lensMat);
 
-    // 3. NPC Vehicles (sedans + cabins + heavy SEPTA buses/trucks + blob shadows + blinkers/brakes)
-    const carGeom = new THREE.BoxGeometry(1, 0.56, 1);
-    const carMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.42,
-      metalness: 0.35,
-    });
-    this.npcCarMesh = new THREE.InstancedMesh(carGeom, carMat, MAX_NPC_SLOTS);
-    this.npcCarMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.npcCarMesh.frustumCulled = false;
-
-    const cabinGeom = new THREE.BoxGeometry(0.84, 0.46, 0.52);
-    const cabinMat = new THREE.MeshStandardMaterial({
-      color: 0x334155,
-      roughness: 0.25,
-      metalness: 0.6,
-    });
-    this.npcCarCabinMesh = new THREE.InstancedMesh(cabinGeom, cabinMat, MAX_NPC_SLOTS);
-    this.npcCarCabinMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.npcCarCabinMesh.frustumCulled = false;
-
-    const heavyGeom = new THREE.BoxGeometry(1, 1, 1);
-    const heavyMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.5,
-      metalness: 0.18,
-    });
-    this.npcHeavyMesh = new THREE.InstancedMesh(heavyGeom, heavyMat, MAX_NPC_SLOTS);
-    this.npcHeavyMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.npcHeavyMesh.frustumCulled = false;
-
-    const blobTex = createBlobShadowTexture();
-    const blobGeom = new THREE.PlaneGeometry(1, 1);
-    blobGeom.rotateX(-Math.PI * 0.5);
-    const blobMat = new THREE.MeshBasicMaterial({
-      map: blobTex,
-      transparent: true,
-      depthWrite: false,
-      opacity: 0.85,
-    });
-    this.npcShadowMesh = new THREE.InstancedMesh(blobGeom, blobMat, MAX_NPC_SLOTS);
-    this.npcShadowMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.npcShadowMesh.frustumCulled = false;
-
-    const sigLightGeom = new THREE.BoxGeometry(0.32, 0.18, 0.18);
-    const blinkMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-    const brakeMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-    this.npcBlinkLeftMesh = new THREE.InstancedMesh(sigLightGeom, blinkMat, MAX_NPC_SLOTS);
-    this.npcBlinkRightMesh = new THREE.InstancedMesh(sigLightGeom, blinkMat, MAX_NPC_SLOTS);
-    this.npcBrakeMesh = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(1.1, 0.14, 0.12),
-      brakeMat,
-      MAX_NPC_SLOTS,
-    );
-    this.npcBlinkLeftMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.npcBlinkRightMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.npcBrakeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.npcBlinkLeftMesh.frustumCulled = false;
-    this.npcBlinkRightMesh.frustumCulled = false;
-    this.npcBrakeMesh.frustumCulled = false;
-
-    this.npcCarMesh.count = 0;
-    this.npcCarCabinMesh.count = 0;
-    this.npcHeavyMesh.count = 0;
-    this.npcShadowMesh.count = 0;
-    this.npcBlinkLeftMesh.count = 0;
-    this.npcBlinkRightMesh.count = 0;
-    this.npcBrakeMesh.count = 0;
-
-    this.group.add(
-      this.npcShadowMesh,
-      this.npcCarMesh,
-      this.npcCarCabinMesh,
-      this.npcHeavyMesh,
-      this.npcBlinkLeftMesh,
-      this.npcBlinkRightMesh,
-      this.npcBrakeMesh,
-    );
-    this.disposables.push(
-      carGeom,
-      carMat,
-      cabinGeom,
-      cabinMat,
-      heavyGeom,
-      heavyMat,
-      blobTex,
-      blobGeom,
-      blobMat,
-      sigLightGeom,
-      blinkMat,
-      brakeMat,
-      this.npcBrakeMesh.geometry,
-    );
-
     // 4. 3D Floor Navigation Chevrons (1 draw call!)
     const chevShape = new THREE.Shape();
     chevShape.moveTo(0, 1.35);
@@ -501,127 +400,7 @@ export class CityOverlays {
       }
     }
 
-    // Update NPC meshes from pre-allocated render buffer (zero allocations)
-    let carIdx = 0;
-    let heavyIdx = 0;
-    let shadowIdx = 0;
-    let leftBlinkIdx = 0;
-    let rightBlinkIdx = 0;
-    let brakeIdx = 0;
-
-    const npcCount = Math.min(npcs.count, MAX_NPC_SLOTS);
-    for (let i = 0; i < npcCount; i += 1) {
-      const px = npcs.posX[i] ?? 0;
-      const py = npcs.posY[i] ?? 0.75;
-      const pz = npcs.posZ[i] ?? 0;
-      const yaw = npcs.yawRad[i] ?? 0;
-      const roll = npcs.rollOffsetRad[i] ?? 0;
-      const len = npcs.lengthM[i] ?? 4.3;
-      const wid = npcs.widthM[i] ?? 1.85;
-      const hgt = npcs.heightM[i] ?? 1.48;
-      const arch = npcs.archetypeCode[i] ?? 0;
-      const blink = npcs.blinkerCode[i] ?? 0;
-      const brake = (npcs.brakeOn[i] ?? 0) === 1;
-      const colorHex = npcs.colorHex[i] ?? 0x94a3b8;
-
-      this.dummyEuler.set(0, yaw, roll);
-      this.dummyQuat.setFromEuler(this.dummyEuler);
-      this.dummyColor.setHex(colorHex);
-
-      if (arch === 1) {
-        // Heavy SEPTA bus / delivery truck
-        this.dummyPos.set(px, py, pz);
-        this.dummyScale.set(wid, hgt, len);
-        this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
-        this.npcHeavyMesh.setMatrixAt(heavyIdx, this.dummyMat);
-        this.npcHeavyMesh.setColorAt(heavyIdx, this.dummyColor);
-        heavyIdx += 1;
-      } else {
-        // Standard / lane-changer / double-parked / hesitant car
-        this.dummyPos.set(px, py - hgt * 0.14, pz);
-        this.dummyScale.set(wid, hgt, len);
-        this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
-        this.npcCarMesh.setMatrixAt(carIdx, this.dummyMat);
-        this.npcCarMesh.setColorAt(carIdx, this.dummyColor);
-
-        this.dummyPos.set(px, py + hgt * 0.28, pz);
-        this.dummyScale.set(wid, hgt, len);
-        this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
-        this.npcCarCabinMesh.setMatrixAt(carIdx, this.dummyMat);
-        carIdx += 1;
-      }
-
-      // Soft grounding blob shadow for every NPC
-      this.dummyEuler.set(0, yaw, 0);
-      this.dummyQuat.setFromEuler(this.dummyEuler);
-      this.dummyPos.set(px, 0.032, pz);
-      this.dummyScale.set(wid * 1.38, 1, len * 1.18);
-      this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
-      this.npcShadowMesh.setMatrixAt(shadowIdx, this.dummyMat);
-      shadowIdx += 1;
-
-      // Forward/right basis from yaw (-Z forward)
-      const fx = -Math.sin(yaw);
-      const fz = -Math.cos(yaw);
-      const rx = Math.cos(yaw);
-      const rz = -Math.sin(yaw);
-      // Place the lens centers on the rear face. A proportional inset can
-      // bury the entire 18 cm lens inside a long bus.
-      const rearX = px - fx * (len * 0.5);
-      const rearZ = pz - fz * (len * 0.5);
-
-      if (blinkOn && (blink === 1 || blink === 3)) {
-        this.dummyPos.set(
-          rearX - rx * (wid * 0.44),
-          Math.max(0.55, py * 0.8),
-          rearZ - rz * (wid * 0.44),
-        );
-        this.dummyScale.set(1, 1, 1);
-        this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
-        this.npcBlinkLeftMesh.setMatrixAt(leftBlinkIdx, this.dummyMat);
-        leftBlinkIdx += 1;
-      }
-      if (blinkOn && (blink === 2 || blink === 3)) {
-        this.dummyPos.set(
-          rearX + rx * (wid * 0.44),
-          Math.max(0.55, py * 0.8),
-          rearZ + rz * (wid * 0.44),
-        );
-        this.dummyScale.set(1, 1, 1);
-        this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
-        this.npcBlinkRightMesh.setMatrixAt(rightBlinkIdx, this.dummyMat);
-        rightBlinkIdx += 1;
-      }
-      if (brake) {
-        this.dummyPos.set(
-          px - fx * (len * 0.51),
-          Math.max(0.58, py * 0.85),
-          pz - fz * (len * 0.51),
-        );
-        this.dummyScale.set(wid * 0.65, 1, 1);
-        this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
-        this.npcBrakeMesh.setMatrixAt(brakeIdx, this.dummyMat);
-        brakeIdx += 1;
-      }
-    }
-
-    this.npcCarMesh.count = carIdx;
-    this.npcCarCabinMesh.count = carIdx;
-    this.npcHeavyMesh.count = heavyIdx;
-    this.npcShadowMesh.count = shadowIdx;
-    this.npcBlinkLeftMesh.count = leftBlinkIdx;
-    this.npcBlinkRightMesh.count = rightBlinkIdx;
-    this.npcBrakeMesh.count = brakeIdx;
-
-    this.npcCarMesh.instanceMatrix.needsUpdate = true;
-    if (this.npcCarMesh.instanceColor) this.npcCarMesh.instanceColor.needsUpdate = true;
-    this.npcCarCabinMesh.instanceMatrix.needsUpdate = true;
-    this.npcHeavyMesh.instanceMatrix.needsUpdate = true;
-    if (this.npcHeavyMesh.instanceColor) this.npcHeavyMesh.instanceColor.needsUpdate = true;
-    this.npcShadowMesh.instanceMatrix.needsUpdate = true;
-    this.npcBlinkLeftMesh.instanceMatrix.needsUpdate = true;
-    this.npcBlinkRightMesh.instanceMatrix.needsUpdate = true;
-    this.npcBrakeMesh.instanceMatrix.needsUpdate = true;
+    this.traffic.update(npcs, blinkOn);
 
     // 3D Floor Navigation Chevrons
     const chevCount = nav3dEnabled ? Math.min(guidePoints.length, MAX_CHEVRONS) : 0;
@@ -681,6 +460,7 @@ export class CityOverlays {
   }
 
   dispose(): void {
+    this.traffic.dispose();
     this.builtLandmarks?.dispose();
     for (const d of this.disposables) {
       d.dispose();
