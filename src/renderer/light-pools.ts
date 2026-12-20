@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
 import type { Disposable } from './mesh-batch';
-import { NearbyInstances, type Placement } from './nearby-instances';
+import type { StreetLamp } from '../shared/street-layout';
+import type { BuildingBlockDef } from '../shared/road-graph';
+import type { CurbDef } from '../shared/world-layout';
+import { sidewalkLight } from './sidewalk-light';
+import { NearbyInstances } from './nearby-instances';
 
 function falloff(sharpness: number) {
   const n = 128;
@@ -32,12 +36,25 @@ function lightMaterial(map: THREE.Texture, color: number) {
   });
 }
 
-/** Three batches irrespective of the number of lamps. Only the lamp casing
+/** Four batches irrespective of the number of lamps. Only the lamp casing
  * casts an opaque silhouette, with no per-lamp lights or shadow maps. */
-export function buildLamps(entries: Placement[], group: THREE.Group, disposables: Disposable[]) {
+export function buildLamps(
+  entries: StreetLamp[],
+  curbs: readonly CurbDef[],
+  blocks: readonly BuildingBlockDef[],
+  group: THREE.Group,
+  disposables: Disposable[],
+) {
   const soft = falloff(7);
   const sharp = falloff(37);
-  const pool = lightMaterial(soft, 0xffb668);
+  const lightColor = 0xffb668;
+  const pool = lightMaterial(soft, lightColor);
+  const spill = new THREE.Mesh(
+    sidewalkLight(entries, curbs, blocks),
+    lightMaterial(soft, lightColor),
+  );
+  group.add(spill);
+  disposables.push(spill.geometry, spill.material);
   const glow = lightMaterial(sharp, 0xffda81);
   glow.side = THREE.DoubleSide;
   glow.forceSinglePass = true;
@@ -73,8 +90,9 @@ export function buildLamps(entries: Placement[], group: THREE.Group, disposables
       const strength = night * night;
       glass.color.setHex(0xffddab).multiplyScalar(0.39 + strength * 4.88);
       pool.opacity = strength * 0.308;
+      spill.material.opacity = strength * 0.236;
       glow.opacity = strength * 0.52;
-      layers[1]!.mesh.visible = layers[2]!.mesh.visible = strength > 0.009;
+      spill.visible = layers[1]!.mesh.visible = layers[2]!.mesh.visible = strength > 0.009;
     },
   };
 }
