@@ -1,7 +1,6 @@
 import type { RoadGraph } from './road-graph';
-import type { WorldLayout } from './world-layout';
+import type { WorldLayout, WallDef } from './world-layout';
 import { inRoad, streets, streetBorder, type Placement } from './street-border';
-import type { WallDef } from './world-layout';
 
 export const fixture = {
   treeRadius: 0.246,
