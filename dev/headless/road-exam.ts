@@ -66,7 +66,8 @@ try {
   const anchor = city.dispatch.getActiveDropoffAnchor()!;
   city.sim.teleportToPose(anchor.pos.x, anchor.pos.z, anchor.yawRad);
   for (let i = 0; i < 360 && !exam.fault; i++) exam.step(makeInput());
-  assert(!exam.passed && exam.fault === 'route');
+  assert.equal(exam.fault, 'route');
+  assert.equal(exam.passed, false);
   assert.equal(settlements, 0);
   assert.equal(city.dispatch.getSnapshot().wallet, 0);
   assert.deepEqual(city.getProgression(), initial);
