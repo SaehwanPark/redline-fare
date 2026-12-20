@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { sourceRevision } from './revision';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { CitySimulation } from '../../src/core';
@@ -17,7 +17,7 @@ import {
 import { makeInput, detectSnapshotAnomalies } from './scenarios';
 import { ContinuousRun, type Trip } from './continuous';
 
-const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const commit = sourceRevision();
 const log: (ReturnType<ContinuousRun['ride']> & { label: string; seed: number })[] = [];
 const mini = [
   ['anc_market_w', 'anc_3rd_oldcity'],

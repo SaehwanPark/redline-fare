@@ -1,6 +1,6 @@
 import { sweep, sweepId } from './shards';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { sourceRevision } from './revision';
 import { CitySimulation } from '../../src/core';
 import { PHILLY_GRAPH, PHILLY_WORLD_LAYOUT, PHILLY_CITY_PACK } from '../../src/data/philly-city';
 import {
@@ -19,7 +19,7 @@ const routes = [
 ] as const;
 const tiers: PassengerTier[] = ['standard_vip', 'late', 'thrill'];
 const tuned: UpgradeLoadout = { turbo: 2, suspension: 2, tires: 2, brakes: 2 };
-const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const commit = sourceRevision();
 mkdirSync('artifacts/matrix', { recursive: true });
 async function runShard(count: number, index: number) {
   for (const [di, [pickupAnchorId, dropoffAnchorId]] of routes.entries()) {

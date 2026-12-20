@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { sourceRevision } from './revision';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { CitySimulation } from '../../src/core';
 import { PHILLY_GRAPH, PHILLY_CITY_PACK, PHILLY_WORLD_LAYOUT } from '../../src/data/philly-city';
@@ -8,7 +8,7 @@ import { ContinuousRun } from './continuous';
 import { sweep, sweepId } from './shards';
 
 const dir = 'artifacts/long-journeys';
-const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const commit = sourceRevision();
 const sessions = [20261219, 1337, 99999].flatMap((seed) =>
   VEHICLE_PRESET_ORDER.map((presetId) => ({ seed, presetId })),
 );

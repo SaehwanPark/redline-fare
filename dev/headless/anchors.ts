@@ -6,9 +6,9 @@ import { ContinuousRun } from './continuous';
 import { drive, driveInTraffic } from './route-driver';
 import { sweep, sweepId } from './shards';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { sourceRevision } from './revision';
 
-const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const commit = sourceRevision();
 const mixed = process.argv.includes('--mixed');
 const full = mixed || process.argv.includes('--all');
 const dir = mixed ? 'artifacts/mixed-pairs' : full ? 'artifacts/pairs' : 'artifacts/anchors';

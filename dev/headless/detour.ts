@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { sourceRevision } from './revision';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { CitySimulation } from '../../src/core';
 import type { TroubleKind } from '../../src/shared';
@@ -15,7 +15,7 @@ export function checkDetour(
   try {
     const result = run.ride({ pickupAnchorId, dropoffAnchorId, tier: 'standard_vip' }, 28800, kind);
     if (!result.passed) {
-      const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+      const commit = sourceRevision();
       mkdirSync('artifacts', { recursive: true });
       writeFileSync(
         'artifacts/detour-' + run.seed + '.json',
