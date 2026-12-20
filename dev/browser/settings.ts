@@ -26,6 +26,14 @@ function observeTrack() {
   };
 }
 
+// The initial WebGPU title settles once after the first queue submission.
+// Measure changes separately from the initial PMREM and title draws.
+async function waitForTitle(page: Page) {
+  await page.locator('.title-drive').waitFor();
+  await page.evaluate(async () => {
+    for (let i = 0; i < 12; i++) await new Promise(requestAnimationFrame);
+  });
+}
 async function sample(page: Page, preset?: string) {
   const before = await page.evaluate(() => window.drawCount.webgpu + window.drawCount.webgl2);
   if (preset) await page.getByRole('radio', { name: preset, exact: true }).check();
@@ -78,6 +86,7 @@ await chromeBuild(async (browser, url, fallback) => {
   };
   try {
     await page.goto(url);
+    await waitForTitle(page);
     await button('Settings').click();
     await fits();
     await page.screenshot({ path: prefix + '-display.png' });
@@ -131,8 +140,7 @@ await chromeBuild(async (browser, url, fallback) => {
     };
     assert.deepEqual(await read(), saved);
     await page.reload();
-    await button('Start shift').waitFor();
-    await page.waitForFunction(() => window.drawCount.webgpu + window.drawCount.webgl2 > 0);
+    await waitForTitle(page);
     assert.deepEqual(await sample(page), { ...performance, drawCalls: 0 });
     await button('Settings').click();
     assert(await radio('Performance').isChecked());

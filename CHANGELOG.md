@@ -3,6 +3,11 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [0.12.1] - 2026-12-20
+
+- Stop resubmitting unchanged frames while paused, inside a menu or on a reduced-motion title. Redraw on resize, vehicle restore or graphics changes and resume without counting idle time toward DRS or physics.
+- Compare the idle and resumed Chrome views on both rendering paths, including real draw counts, identical pause images and a resize round trip.
+
 ## [0.12.0] - 2026-12-20
 
 - Open Credits from the title and pause screen. Read the bundled notices, inspect each asset and download the published Philadelphia map and credits.
