@@ -109,6 +109,24 @@
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
+    },
+    {
+      "path": "src/renderer/shopfronts.ts",
+      "purpose": "Original shopfront lettering, canopies and roof detail",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/streetscape.ts",
+      "purpose": "Procedural trees, street lamps, benches and clock tower banners",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
     }
   ]
 }

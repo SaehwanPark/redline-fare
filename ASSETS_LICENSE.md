@@ -17,3 +17,5 @@ Source code is licensed separately under the MIT License in [`LICENSE`](LICENSE)
 | `src/renderer/traffic-signals.ts` | Traffic signal masts and independent directional lights | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
 | `src/renderer/landmarks.ts` | Architectural silhouettes and clock faces of six city landmarks | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
 | `src/renderer/facades.ts` | TSL stone, brick and curtain wall facades with window parallax and room lighting | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
+| `src/renderer/shopfronts.ts` | Original shopfront lettering, canopies and roof detail | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
+| `src/renderer/streetscape.ts` | Procedural trees, street lamps, benches and clock tower banners | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |

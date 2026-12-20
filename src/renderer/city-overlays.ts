@@ -10,6 +10,8 @@ import type { WorldLayout } from '../shared/world-layout';
 import { buildFacades } from './facades';
 import { buildLandmarks, type BuiltLandmarks } from './landmarks';
 import type { NearbyInstances } from './nearby-instances';
+import { buildStreetscape } from './streetscape';
+import { buildShopfronts } from './shopfronts';
 import { buildRoadway } from './roadway';
 import { TrafficSignals } from './traffic-signals';
 import { TrafficModels } from './traffic-models';
@@ -141,11 +143,16 @@ export class CityOverlays {
       this.builtLandmarks = null;
     }
 
-    // 1. Buildings + raised sidewalks (3 draw calls total!)
+    if (layout?.landmarks?.length) {
+      this.nearby.push(buildShopfronts(graph.buildings, this.group, this.disposables));
+      this.nearby.push(...buildStreetscape(graph, layout, this.group, this.disposables));
+    }
+
+    // Raised sidewalks and cornices.
     const blockCount = graph.buildings.length;
     if (blockCount > 0) {
       const sidewalkGeom = new THREE.BoxGeometry(1, 0.24, 1);
-      const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.92 });
+      const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x9f9c97, roughness: 0.92 });
       const sidewalkMesh = new THREE.InstancedMesh(sidewalkGeom, sidewalkMat, blockCount);
       sidewalkMesh.receiveShadow = true;
 
