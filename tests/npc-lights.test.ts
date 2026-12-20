@@ -5,8 +5,11 @@ import { CityOverlays } from '../src/renderer/city-overlays';
 import { createNpcRenderBuffer, NPC_ARCHETYPE_CODES, NPC_BLINKER_CODES } from '../src/shared';
 import { NPC_ARCHETYPES } from '../src/traffic';
 
-// Only the ground shadow needs a canvas. Intersect the actual instanced geometry.
-vi.mock('../src/renderer/textures', () => ({ createBlobShadowTexture: () => new THREE.Texture() }));
+// Skip canvas creation for the shadow and road maps. Intersect the actual instanced geometry.
+vi.mock('../src/renderer/textures', () => ({
+  createBlobShadowTexture: () => new THREE.Texture(),
+  createRoadMaps: () => ({ map: new THREE.Texture(), roughnessMap: new THREE.Texture() }),
+}));
 
 it('exposes both hazard lights to a following driver, including on a turning bus', () => {
   const city = new CityOverlays(MINI_CITY_GRAPH);
@@ -40,7 +43,7 @@ it('exposes both hazard lights to a following driver, including on a turning bus
             return visible.material.color.getHex();
           return null;
         };
-        city.update(0, car, [], false, zone, []);
+        city.update(500, 500, 0, car, [], false, zone, []);
         city.group.updateMatrixWorld();
         // Three caches the bounding spheres used by raycasts across rotations.
         city.group.traverse((node) => {
@@ -50,7 +53,7 @@ it('exposes both hazard lights to a following driver, including on a turning bus
           amber,
           amber,
         ]);
-        city.update(0.25, car, [], false, zone, []);
+        city.update(500, 500, 0.25, car, [], false, zone, []);
         expect(rearColor(-1)).not.toBe(amber);
         expect(rearColor(1)).not.toBe(amber);
       }

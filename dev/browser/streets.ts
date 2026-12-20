@@ -35,12 +35,15 @@ async function capture(url: string) {
         await page.addInitScript(installClock, 1000 / 60);
         await page.goto(url + '?view=' + view.id);
         await page.locator('.hud-speed').waitFor({ state: 'attached' });
-        for (let i = 0; i < view.frame; i += 15) {
+        for (let i = 0; i < view.frame - 1; i += 15) {
           await page.evaluate(
             (n) => window.replayKeys(Array(n).fill('')),
-            Math.min(view.frame - i, 15),
+            Math.min(view.frame - i - 1, 15),
           );
         }
+        // Allow the regular DOM throttle to expire before the exact target tick.
+        await page.waitForTimeout(100);
+        await page.evaluate(() => window.replayKeys(['']));
         await page.waitForTimeout(160);
         const result = await page.evaluate(() => window.readStreetView());
         const base = join(dir, view.id + '-' + backend.toLowerCase());

@@ -102,7 +102,7 @@ export class TrafficModels {
   );
   private readonly signals = instances(
     new THREE.BoxGeometry(0.269, 0.152, 0.098),
-    new THREE.MeshBasicMaterial({ color: 0xffa51c }),
+    new THREE.MeshBasicMaterial({ color: 0xf59e0b }),
     capacity * 2,
   );
   private readonly brakes = instances(

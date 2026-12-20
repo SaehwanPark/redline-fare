@@ -5,22 +5,19 @@ import type {
   NavGuideWaypoint,
   NpcRenderBuffer,
 } from '../shared/phase2-types';
-import { evaluateSignalAspect, type RoadGraph } from '../shared/road-graph';
+import type { RoadGraph } from '../shared/road-graph';
 import type { WorldLayout } from '../shared/world-layout';
 import { buildLandmarks, type BuiltLandmarks } from './landmarks';
+import type { NearbyInstances } from './nearby-instances';
+import { buildRoadway } from './roadway';
+import { TrafficSignals } from './traffic-signals';
 import { TrafficModels } from './traffic-models';
 
 const MAX_CHEVRONS = 64;
 const MAX_TROUBLE_PROPS = 8;
 
-interface SignalLensEntry {
-  nodeIndex: number;
-  edgeIndex: number;
-  meshIndex: number;
-}
-
 /**
- * Low-draw-call instanced overlays for the 4x4 Mini City:
+ * Instanced overlays for the mini city and full city pack:
  * - City buildings & raised sidewalks
  * - Traffic signals driven by deterministic signal phases
  * - 5 NPC vehicle archetypes (sedan/heavy instanced meshes + blob shadows + turn/brake/hazard indicators)
@@ -32,8 +29,9 @@ interface SignalLensEntry {
 export class CityOverlays {
   readonly group = new THREE.Group();
   private readonly disposables: Array<{ dispose: () => void }> = [];
-  private readonly graph: RoadGraph;
+  private readonly signals: TrafficSignals;
 
+  private readonly nearby: NearbyInstances[];
   private readonly traffic = new TrafficModels(this.group);
 
   private readonly chevronMesh: THREE.InstancedMesh;
@@ -44,8 +42,6 @@ export class CityOverlays {
   private readonly curbMat: THREE.MeshBasicMaterial;
   private readonly curbRingMat: THREE.MeshBasicMaterial;
 
-  private readonly signalLensMesh: THREE.InstancedMesh;
-  private readonly signalEntries: SignalLensEntry[] = [];
   private readonly builtLandmarks: BuiltLandmarks | null;
 
   private readonly dummyPos = new THREE.Vector3();
@@ -55,16 +51,13 @@ export class CityOverlays {
   private readonly dummyMat = new THREE.Matrix4();
   private readonly dummyColor = new THREE.Color();
   private readonly colorRed = new THREE.Color(0xef4444);
-  private readonly colorYellow = new THREE.Color(0xfacc15);
-  private readonly colorGreen = new THREE.Color(0x22c55e);
   private readonly colorNavNormal = new THREE.Color(0x38bdf8);
   private readonly colorNavBrake = new THREE.Color(0xf97316);
   private readonly colorAmber = new THREE.Color(0xf59e0b);
   private readonly colorOff = new THREE.Color(0x334155);
-  private lastSignalUpdateSec = -10;
 
   constructor(graph: RoadGraph, layout?: WorldLayout) {
-    this.graph = graph;
+    this.signals = new TrafficSignals(graph, this.group);
 
     // 0. World Water (Schuylkill River), Parks, Road Deck (clean bridges & curves), & Potholes
     if (layout?.waterZones && layout.waterZones.length > 0) {
@@ -115,63 +108,7 @@ export class CityOverlays {
       this.disposables.push(pGeom, pMat);
     }
 
-    // Instanced road decks for crisp bridges over rivers, angled Parkway, and curved Kelly Drive
-    if (graph.edges.length > 0) {
-      const deckEntries: Array<{
-        x: number;
-        z: number;
-        w: number;
-        len: number;
-        yaw: number;
-        color: number;
-      }> = [];
-      const seenPairs = new Set<string>();
-      for (const edge of graph.edges) {
-        const a = edge.fromNodeIndex;
-        const b = edge.toNodeIndex;
-        const key = a < b ? `${a}_${b}` : `${b}_${a}`;
-        if (seenPairs.has(key)) continue;
-        seenPairs.add(key);
-        const nA = graph.nodes[a]!;
-        const nB = graph.nodes[b]!;
-        const fullLen = Math.hypot(nB.x - nA.x, nB.z - nA.z);
-        deckEntries.push({
-          x: (nA.x + nB.x) * 0.5,
-          z: (nA.z + nB.z) * 0.5,
-          w: edge.roadHalfWidthM * 2,
-          len: fullLen + edge.roadHalfWidthM * 1.4,
-          yaw: edge.yawRad,
-          color:
-            edge.surface === 'cobblestone'
-              ? 0x6f6258
-              : edge.surface === 'trolley_rail'
-                ? 0x3b4858
-                : edge.district === 'highway'
-                  ? 0x2c3440
-                  : 0x3f4754,
-        });
-      }
-      const dGeom = new THREE.PlaneGeometry(1, 1);
-      dGeom.rotateX(-Math.PI * 0.5);
-      const dMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88 });
-      const dMesh = new THREE.InstancedMesh(dGeom, dMat, deckEntries.length);
-      dMesh.receiveShadow = true;
-      for (let i = 0; i < deckEntries.length; i += 1) {
-        const de = deckEntries[i]!;
-        this.dummyEuler.set(0, de.yaw, 0);
-        this.dummyQuat.setFromEuler(this.dummyEuler);
-        this.dummyPos.set(de.x, 0.01, de.z);
-        this.dummyScale.set(de.w, 1, de.len);
-        this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
-        dMesh.setMatrixAt(i, this.dummyMat);
-        this.dummyColor.setHex(de.color);
-        dMesh.setColorAt(i, this.dummyColor);
-      }
-      dMesh.instanceMatrix.needsUpdate = true;
-      if (dMesh.instanceColor) dMesh.instanceColor.needsUpdate = true;
-      this.group.add(dMesh);
-      this.disposables.push(dGeom, dMat);
-    }
+    this.nearby = buildRoadway(graph, this.group, this.disposables);
 
     if (layout?.potholes && layout.potholes.length > 0) {
       const phGeom = new THREE.CircleGeometry(1, 10);
@@ -254,51 +191,6 @@ export class CityOverlays {
       this.disposables.push(sidewalkGeom, sidewalkMat, bldgGeom, bldgMat, trimGeom, trimMat);
     }
 
-    // 2. Traffic Signal Poles + Aspect Lenses (2 draw calls total!)
-    for (const node of graph.nodes) {
-      if (!node.hasSignal) continue;
-      for (const inIdx of node.incomingEdgeIndices) {
-        this.signalEntries.push({
-          nodeIndex: node.index,
-          edgeIndex: inIdx,
-          meshIndex: this.signalEntries.length,
-        });
-      }
-    }
-    const sigCount = Math.max(1, this.signalEntries.length);
-    const poleGeom = new THREE.BoxGeometry(0.24, 5.2, 0.24);
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
-    const poleMesh = new THREE.InstancedMesh(poleGeom, poleMat, sigCount);
-
-    const lensGeom = new THREE.BoxGeometry(1.1, 0.42, 0.34);
-    const lensMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    this.signalLensMesh = new THREE.InstancedMesh(lensGeom, lensMat, sigCount);
-
-    for (let i = 0; i < this.signalEntries.length; i += 1) {
-      const entry = this.signalEntries[i]!;
-      const edge = graph.edges[entry.edgeIndex]!;
-      const px = edge.endX + edge.rightX * (edge.roadHalfWidthM + 1.2);
-      const pz = edge.endZ + edge.rightZ * (edge.roadHalfWidthM + 1.2);
-      this.dummyEuler.set(0, edge.yawRad, 0);
-      this.dummyQuat.setFromEuler(this.dummyEuler);
-      this.dummyPos.set(px, 2.6, pz);
-      this.dummyScale.set(1, 1, 1);
-      this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
-      poleMesh.setMatrixAt(i, this.dummyMat);
-
-      this.dummyPos.set(px - edge.rightX * 1.0, 5.1, pz - edge.rightZ * 1.0);
-      this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
-      this.signalLensMesh.setMatrixAt(i, this.dummyMat);
-      this.signalLensMesh.setColorAt(i, this.colorGreen);
-    }
-    poleMesh.count = this.signalEntries.length;
-    this.signalLensMesh.count = this.signalEntries.length;
-    poleMesh.instanceMatrix.needsUpdate = true;
-    this.signalLensMesh.instanceMatrix.needsUpdate = true;
-    if (this.signalLensMesh.instanceColor) this.signalLensMesh.instanceColor.needsUpdate = true;
-    this.group.add(poleMesh, this.signalLensMesh);
-    this.disposables.push(poleGeom, poleMat, lensGeom, lensMat);
-
     // 4. 3D Floor Navigation Chevrons (1 draw call!)
     const chevShape = new THREE.Shape();
     chevShape.moveTo(0, 1.35);
@@ -368,6 +260,8 @@ export class CityOverlays {
   }
 
   update(
+    x: number,
+    z: number,
     simTimeSec: number,
     npcs: Readonly<NpcRenderBuffer>,
     guidePoints: readonly NavGuideWaypoint[],
@@ -376,30 +270,11 @@ export class CityOverlays {
     troubles: readonly ActiveTrouble[],
     nightGlowFactor = 0,
   ): void {
+    for (let i = 0; i < this.nearby.length; i++) this.nearby[i]!.update(x, z);
     const blinkOn = Math.floor(simTimeSec * 4.8) % 2 === 0;
     this.builtLandmarks?.setNightGlow(nightGlowFactor);
 
-    // Update traffic signal lenses at ~4Hz
-    if (Math.abs(simTimeSec - this.lastSignalUpdateSec) >= 0.25) {
-      this.lastSignalUpdateSec = simTimeSec;
-      for (let i = 0; i < this.signalEntries.length; i += 1) {
-        const entry = this.signalEntries[i]!;
-        const node = this.graph.nodes[entry.nodeIndex]!;
-        const edge = this.graph.edges[entry.edgeIndex]!;
-        const aspect = evaluateSignalAspect(node, edge, simTimeSec);
-        const col =
-          aspect === 'green'
-            ? this.colorGreen
-            : aspect === 'yellow'
-              ? this.colorYellow
-              : this.colorRed;
-        this.signalLensMesh.setColorAt(i, col);
-      }
-      if (this.signalLensMesh.instanceColor) {
-        this.signalLensMesh.instanceColor.needsUpdate = true;
-      }
-    }
-
+    this.signals.update(x, z, simTimeSec);
     this.traffic.update(npcs, blinkOn);
 
     // 3D Floor Navigation Chevrons
@@ -460,6 +335,7 @@ export class CityOverlays {
   }
 
   dispose(): void {
+    this.signals.dispose();
     this.traffic.dispose();
     this.builtLandmarks?.dispose();
     for (const d of this.disposables) {

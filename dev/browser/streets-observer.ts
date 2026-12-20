@@ -68,21 +68,24 @@ function observe(view: View) {
   let frame = 0;
   let peakCalls = 0;
 
-  CitySimulation.prototype.spawnCall = function () {
+  function prepare(simulation: CitySimulation) {
     if (city) throw Error('Expected one call');
-    city = this;
-    this.setTimeOfDay(view.stage);
-    this.setAutoCycleTime(false);
-    const anchor = this.roadGraph.anchorById.get(view.pickup);
+    city = simulation;
+    simulation.setTimeOfDay(view.stage);
+    simulation.setAutoCycleTime(false);
+    const anchor = simulation.roadGraph.anchorById.get(view.pickup);
     if (!anchor) throw Error(view.pickup);
     if (view.approach !== null) {
-      this.sim.teleportToPose(
+      simulation.sim.teleportToPose(
         anchor.pos.x - anchor.dirX * view.approach,
         anchor.pos.z - anchor.dirZ * view.approach,
         Math.atan2(-anchor.dirX, -anchor.dirZ),
       );
     }
-    revision = this.sim.getPoseRevision();
+    revision = simulation.sim.getPoseRevision();
+  }
+  CitySimulation.prototype.spawnCall = function () {
+    prepare(this);
     return spawn.call(this, {
       tier: 'standard_vip',
       pickupAnchorId: view.pickup,
