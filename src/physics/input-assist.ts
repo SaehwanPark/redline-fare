@@ -8,6 +8,8 @@ export interface InputAssistState {
   smoothedFreelookYaw: number;
   smoothedFreelookPitch: number;
   absFactor: number;
+  heldSteerSec: number;
+  torqueReduction: number;
 }
 
 export function createInputAssistState(): InputAssistState {
@@ -16,6 +18,8 @@ export function createInputAssistState(): InputAssistState {
     smoothedFreelookYaw: 0,
     smoothedFreelookPitch: 0,
     absFactor: 1.0,
+    heldSteerSec: 0,
+    torqueReduction: 0,
   };
 }
 
@@ -54,6 +58,8 @@ export function stepInputAssist(
   wheelLockSlipRatio: number,
   dt: number,
   out: ProcessedInputFrame,
+  frontSlipRad = 0,
+  yawRateRadS = 0,
 ): ProcessedInputFrame {
   const absSpeed = Math.abs(forwardSpeedMs);
   const rawSteer = clamp(raw.steer, -1, 1);
@@ -80,7 +86,26 @@ export function stepInputAssist(
   const boost = raw.isDigitalSteer
     ? 0
     : 1.45 * smoothstep(8, 15, absSpeed) * (1 - Math.abs(command)) ** 3;
-  const baseSteerRad = command * (1 + boost) * maxSteerRad;
+  // Signed time prevents a direction change from inheriting the previous turn.
+  const digital = raw.isDigitalSteer && Math.abs(rawSteer) === 1;
+  state.heldSteerSec = digital
+    ? rawSteer * Math.min(1, Math.max(0, rawSteer * state.heldSteerSec) + dt)
+    : 0;
+  const held = Math.abs(state.heldSteerSec);
+  const strength = mode.mode === 'Comfort' ? 1 : mode.mode === 'Sport' ? 0.35 : 0;
+  const city = smoothstep(5, 10.8, forwardSpeedMs) * (1 - smoothstep(20, 25, forwardSpeedMs));
+  const demand = strength * city * Math.max(0, command * rawSteer);
+  const turnDeficit = smoothstep(0, 3, 12 - rawSteer * yawRateRadS * forwardSpeedMs);
+  const saturated = smoothstep(degToRad(2), degToRad(5), frontSlipRad);
+  const extra = 0.2 * demand * smoothstep(0.35, 0.65, held) * (1 - saturated) * turnDeficit;
+  const baseSteerRad = command * (1 + boost + extra) * maxSteerRad;
+  const reduction = 0.95 * demand * smoothstep(0.15, 0.42, held) * saturated * turnDeficit;
+  const releasing = raw.isDigitalSteer && rawSteer === 0 && raw.throttle > 0;
+  state.torqueReduction =
+    !strength || (!releasing && held <= 0.15)
+      ? 0
+      : expDamp(state.torqueReduction, reduction, 14, dt);
+  if (state.torqueReduction < 0.0001) state.torqueReduction = 0;
 
   // Automatic countersteer: nudges wheels toward the velocity vector when rear steps out.
   // Sign check: +X is right and -Z is forward, so turning left shifts velocity right of the nose
@@ -131,7 +156,7 @@ export function stepInputAssist(
   state.smoothedFreelookYaw = expDamp(state.smoothedFreelookYaw, raw.freelookYaw, 14, dt);
   state.smoothedFreelookPitch = expDamp(state.smoothedFreelookPitch, raw.freelookPitch, 14, dt);
 
-  out.throttle = clamp01(raw.throttle);
+  out.throttle = clamp01(raw.throttle) * (1 - state.torqueReduction);
   out.brake = brake;
   out.steerAngleRad = totalSteerRad;
   out.steerNorm = maxSteerRad > 1e-4 ? clamp(totalSteerRad / maxSteerRad, -1, 1) : 0;

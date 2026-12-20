@@ -1,3 +1,4 @@
+import { keyboardTurns } from './keyboard-turns';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { HeadlessSimulation } from '../../src/core';
@@ -139,6 +140,8 @@ try {
         for (const kind of ['lane', 'reverse'] as const) rows.push(trial(speed, kind, dir));
     }
   }
+  mkdirSync('artifacts', { recursive: true });
+  keyboardTurns(sim, seed, process.argv.includes('--measure-only'));
 } finally {
   sim.dispose();
 }
