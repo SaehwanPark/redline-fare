@@ -67,8 +67,10 @@ export async function checkSteering(browser: Browser, url: string, fallback: boo
     const slow = await sample(browser, url, fallback, scheme, 50);
     const fast = await sample(browser, url, fallback, scheme, 150);
     assert(fast.initial > slow.initial && slow.initial > 0, JSON.stringify({ scheme, slow, fast }));
-    if (scheme === 'keyboard') assert.equal(slow.held, fast.held);
-    else assert(fast.held > slow.held);
+    // With less tyre saturation the two paths now carry different speed and yaw
+    // at 350 ms. Check sustained lateral force here and full lock at rest below.
+    assert(slow.held > 0 && fast.held > 0);
+    if (scheme === 'mouse_steer') assert(fast.held > slow.held);
     checks.push({ scheme, slow, fast });
   }
   return checks;
@@ -90,7 +92,10 @@ export async function checkMouseGauge(
           if (fallback) Object.defineProperty(navigator, 'gpu', { value: undefined });
           if (drag)
             Element.prototype.requestPointerLock = () => Promise.reject(new Error('Denied'));
-          localStorage.setItem(key, JSON.stringify({ scheme: 'mouse_steer', muted: true }));
+          localStorage.setItem(
+            key,
+            JSON.stringify({ scheme: 'mouse_steer', keyboard: drag ? 50 : 150, muted: true }),
+          );
         },
         { key: SETTINGS_KEY, fallback, drag },
       );

@@ -16,7 +16,7 @@ interface View {
   z: number;
 }
 
-// Revisit the four v0.4.1 reference positions, down to the physics tick.
+// Revisit the four 1.2.0 reference positions, down to the physics tick.
 export const views: readonly View[] = [
   {
     id: 'broad',
@@ -25,8 +25,8 @@ export const views: readonly View[] = [
     drop: 'anc_hw_vine_e',
     approach: null,
     frame: 275,
-    x: 0.7091,
-    z: 243.58,
+    x: 0.7075,
+    z: 243.1774,
   },
   {
     id: 'merge',
@@ -35,8 +35,8 @@ export const views: readonly View[] = [
     drop: 'anc_cc_city_hall_s',
     approach: 22,
     frame: 910,
-    x: -741.5199,
-    z: -415.3996,
+    x: -741.3401,
+    z: -415.5777,
   },
   {
     id: 'parkway',
@@ -45,8 +45,8 @@ export const views: readonly View[] = [
     drop: 'anc_pk_art_museum',
     approach: 22,
     frame: 550,
-    x: -270.2912,
-    z: -307.4154,
+    x: -270.6023,
+    z: -307.9734,
   },
   {
     id: 'old-city',
@@ -55,8 +55,8 @@ export const views: readonly View[] = [
     drop: 'anc_cc_city_hall_s',
     approach: 39,
     frame: 203,
-    x: 618.9426,
-    z: 33.7881,
+    x: 618.9512,
+    z: 34.0665,
   },
 ];
 

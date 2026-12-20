@@ -76,7 +76,9 @@ export function stepInputAssist(
   const maxSteerRad = computeMaxSteerAngleRad(absSpeed, config);
   const command = state.smoothedSteerNorm;
   // Preserve precision corrections around centre as maximum lock falls.
-  const boost = 1.45 * smoothstep(8, 15, absSpeed) * (1 - Math.abs(command)) ** 3;
+  const boost = raw.isDigitalSteer
+    ? 0
+    : 1.45 * smoothstep(8, 15, absSpeed) * (1 - Math.abs(command)) ** 3;
   const baseSteerRad = command * (1 + boost) * maxSteerRad;
 
   // Automatic countersteer: nudges wheels toward the velocity vector when rear steps out.
