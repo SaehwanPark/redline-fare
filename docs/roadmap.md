@@ -4,6 +4,34 @@
 
 ---
 
+<a id="post-launch"></a>
+
+## v1.0 이후 개발 순서
+
+출시 후 플레이 피드백을 바탕으로 정리한 우선순위다. 아래 작업의 버전과 배포 일정은 미정이다. [기존 6단계](#1-마일스톤-기반-6단계-로드맵)의 판정은 출시 당시 기록으로 유지한다.
+
+### 먼저 고칠 항목
+
+| 순서 | 작업 | 확인할 결과 |
+|---|---|---|
+| 1 | [#20](https://github.com/SaehwanPark/redline-fare/issues/20) 마우스 조향 표시와 감도 · [#21](https://github.com/SaehwanPark/redline-fare/issues/21) 코너링 · [#22](https://github.com/SaehwanPark/redline-fare/issues/22) 거리 충돌 | 중립과 실제 조향을 읽을 수 있고 50km/h 코너와 고속 복구가 안정적이며 보이는 장애물에 반응한다. |
+| 2 | [#23](https://github.com/SaehwanPark/redline-fare/issues/23) 배차 다양성 · [#24](https://github.com/SaehwanPark/redline-fare/issues/24) 주행 설정 · [#25](https://github.com/SaehwanPark/redline-fare/issues/25) 한국어 기본과 영어 선택 | 첫 호출과 도로 반복을 줄인다. 개인 물리 설정을 저장하고 첫 화면에서 언어를 선택한다. 설정 개편부터 번역 키를 공유한다. |
+| 병행 | [#26](https://github.com/SaehwanPark/redline-fare/issues/26) 차량 후면 · [#27](https://github.com/SaehwanPark/redline-fare/issues/27) 점포와 수관 · [#28](https://github.com/SaehwanPark/redline-fare/issues/28) 심야 조명 | 기존 모델과 위치를 유지하며 [네 장면](artwork.md#네-장면에서-확인한-차이)으로 전후 차이를 확인한다. |
+
+### 차기 미술 로드맵
+
+[미술 방향·증빙·참고자료](artwork.md)를 기준으로 작은 시안부터 검토한다. **Three.js 우선, 실사풍 선호**를 반영하되 데포르메도 같은 조건에서 비교한다. 아래 단계는 즉시 개선 이슈의 완료 조건에 포함하지 않는다.
+
+| 단계 | 산출물과 다음 단계 판단 기준 |
+|---|---|
+| Art 0 · 시안 | 브로드 한 블록과 기본 FF의 두 시안을 낮과 밤에 대조한다. 도로 시야·성능·제작 비용과 스타일 선택 근거를 기록한다. |
+| Art 1 · 차량 | 차종별 실루엣·실내·램프와 NPC 거리별 모델을 만든다. 곡면 품질과 수정 비용을 보고 Blender 제작 실험 여부를 결정한다. |
+| Art 2 · 건축 | 좁은 필지와 입체 점포, 구역별 외벽과 랜드마크를 만든다. 시청 축과 골목 입구를 보존한다. |
+| Art 3 · 거리 | 노면 마모·연석·배수구·거리 소품을 확장한다. 공용 배치와 충돌 경계를 맞춘다. |
+| Art 4 · 자연과 수변 | 식생과 공원, 교량과 강둑, 원경을 거리별로 단순화하고 합류·곡선 출구 가림을 확인한다. |
+| Art 5 · 빛과 재질 | 구역별 반사와 차체 국소광, 대기와 야간 색을 통합한다. 등화와 정차 안내를 구분한다. |
+| Art 6 · 마무리 | 주차 차량·점포·승객 표현의 밀도를 조정하고 Chrome 두 경로의 네 장면과 배포 예산을 재검증한다. 보행자 행동은 별도 기획한다. |
+
 ## 1. 마일스톤 기반 6단계 로드맵
 
 **v1.0.0 · 데스크톱 Chrome** — [Phase 4](phase-4.md)와 [Phase 5](phase-5.md)를 마쳤다. [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에서 실행할 수 있다. [출시 검증](validation-1.0.0.md)은 WebGPU·WebGL2의 주행과 정산, [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)는 배포 파일과 공개 주소의 대조 결과를 담는다.

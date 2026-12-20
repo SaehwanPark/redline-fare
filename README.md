@@ -71,6 +71,8 @@ npm run dev
 
 ## 로드맵 개요
 
+[v1.0 이후 개선 이슈와 차기 미술 로드맵](docs/roadmap.md#post-launch) · [차량·도시 화면 비교와 제작 도구 검토](docs/artwork.md)
+
 1. **Phase 0:** 엔진 스캐폴딩, 120Hz 루프, 헤드리스 시뮬레이션 경계, `LICENSE` / `assets-manifest.json`, GitHub Pages 자동 배포
 2. **Phase 1:** 화이트박스 테스트 트랙에서 차량 물리·입력 어시스트 동작 검증 + 최소 헤드리스 MCP 서버
 3. **Phase 2:** 미니 시티 코어 루프(도로 그래프, 동적 A*, IDM 교통 AI, 자동 정차, 승객 티어 3종) + MCP 시나리오 자동 검증
