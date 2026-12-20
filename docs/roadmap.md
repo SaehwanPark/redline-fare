@@ -122,7 +122,7 @@
 
 ### Phase 5: Chrome v1.0 패키징 및 GitHub Pages 공개
 
-**v0.12.1 · 진행 중** — [정지 화면의 반복 그리기와 복귀](phase-5.md#idle)를 최적화했다. [이슈 #6](https://github.com/SaehwanPark/redline-fare/issues/6)에서 출시 후보 회귀와 최종 패키지·배포 검증을 이어간다.
+**v1.0.0 · 진행 중** — [v1.0.0 후보 검사](validation-1.0.0.md)와 [PR #19](https://github.com/SaehwanPark/redline-fare/pull/19)에서 최종 회귀를 진행한다.
 
 > **목표:** 첫인상, 편의성, Chrome 호환성과 출처 표시를 마무리하고 재현 가능한 정적 패키지를 공개한다.
 

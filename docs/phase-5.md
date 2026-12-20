@@ -1,8 +1,10 @@
 # Phase 5 · Chrome에서 첫 운행과 복귀
 
-[플레이](https://saehwanpark.github.io/redline-fare/) · [개발 기록](https://github.com/SaehwanPark/redline-fare/issues/6) · [로드맵](roadmap.md) · [거리와 주행 화면 비교](phase-4.md)
+[플레이](https://saehwanpark.github.io/redline-fare/) · [개발 기록](https://github.com/SaehwanPark/redline-fare/issues/6) · [로드맵](roadmap.md) · [v1.0.0 검증 기록](validation-1.0.0.md) · [거리와 주행 화면 비교](phase-4.md)
 
 데스크톱 Chrome의 WebGPU와 WebGL2 폴백을 확인한다. **사람 주행 평가는 비동기·선택 사항이다.** 자동화로 확인한 화면, 입력과 정산을 기록하고 주관적 재미와 조작감은 미판정으로 둔다. 다른 브라우저와 itch.io 배포는 별도 검토한다.
+
+아래 버전은 해당 작업이 들어간 시점이다. 타이틀·호출·길 안내·일시정지 화면은 v1.0.0 압축 해제본에서 다시 촬영했다.
 
 ## 첫 운행 · v0.9.0
 
