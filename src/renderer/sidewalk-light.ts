@@ -71,11 +71,13 @@ export function sidewalkLight(
   lamps: readonly StreetLamp[],
   curbs: readonly CurbDef[],
   blocks: readonly BuildingBlockDef[],
+  starts?: number[],
 ) {
   const positions: number[] = [],
     uvs: number[] = [],
     indices: number[] = [];
   for (const lamp of lamps) {
+    starts?.push(indices.length);
     if (lamp.district === 'highway') continue;
     const [x, , z] = lamp.center;
     const c = Math.cos(lamp.yaw),
@@ -121,6 +123,7 @@ export function sidewalkLight(
     fold(d - lift, 1.34, Math.min(1, radialOffset(d) + 0.02));
     fold(d - lift, 3.1, 1);
   }
+  starts?.push(indices.length);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));

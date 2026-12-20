@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { HeadlessSimulation } from '../../src/core';
 import { PHILLY_WORLD_LAYOUT as layout, PHILLY_GRAPH } from '../../src/data/philly-city';
 import { buildSpatialChunks } from '../../src/shared/city-pack';
+import { poles } from './pole-contacts';
 import { makeInput } from './scenarios';
 
 const seed = 20261219;
@@ -143,3 +144,5 @@ console.log({
   transitions,
 });
 assert(p99 < 1000 / 120);
+
+await poles();

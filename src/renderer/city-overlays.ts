@@ -5,6 +5,7 @@ import type {
   NavGuideWaypoint,
   NpcRenderBuffer,
 } from '../shared/phase2-types';
+import type { PoleSnapshot } from '../shared/types';
 import type { RoadGraph } from '../shared/road-graph';
 import type { WorldLayout } from '../shared/world-layout';
 import { CurbMarker } from './curb-marker';
@@ -67,7 +68,12 @@ export class CityOverlays {
     this.facades = buildFacades(blocks, useNodes);
     this.group.add(this.facades.walls);
     this.disposables.push(this.facades);
-    this.signals = new TrafficSignals(graph, this.group, !!layout?.landmarks?.length);
+    this.signals = new TrafficSignals(
+      graph,
+      this.group,
+      !!layout?.landmarks?.length,
+      layout?.street?.signals,
+    );
 
     // 0. World Water (Schuylkill River), Parks, Road Deck (clean bridges & curves), & Potholes
     if (layout?.waterZones && layout.waterZones.length > 0) {
@@ -257,15 +263,16 @@ export class CityOverlays {
     curbZone: Readonly<CurbZoneVisual>,
     troubles: readonly ActiveTrouble[],
     nightGlowFactor = 0,
+    poles?: PoleSnapshot,
   ): void {
-    for (let i = 0; i < this.nearby.length; i++) this.nearby[i]!.update(x, z);
+    for (let i = 0; i < this.nearby.length; i++) this.nearby[i]!.update(x, z, simTimeSec, poles);
     if (this.waves) this.waves.offset.y = simTimeSec * 0.012;
     const blinkOn = Math.floor(simTimeSec * 4.8) % 2 === 0;
-    this.streetLights?.update(nightGlowFactor);
+    this.streetLights?.update(nightGlowFactor, poles);
     this.facades.update(nightGlowFactor);
     this.builtLandmarks?.setNightGlow(nightGlowFactor);
 
-    this.signals.update(x, z, simTimeSec);
+    this.signals.update(x, z, simTimeSec, poles);
     this.traffic.update(npcs, blinkOn, nightGlowFactor);
 
     // 3D Floor Navigation Chevrons
