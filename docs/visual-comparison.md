@@ -28,6 +28,19 @@
 |파크웨이 18:00 WebGPU|![파크웨이 18:00 WebGPU 1.6.0](images/quality/25/parkway-webgpu.webp)|![파크웨이 18:00 WebGPU 1.7.0](images/quality/26/parkway-webgpu.webp)|
 |파크웨이 18:00 WebGL2|![파크웨이 18:00 WebGL2 1.6.0](images/quality/25/parkway-webgl2.webp)|![파크웨이 18:00 WebGL2 1.7.0](images/quality/26/parkway-webgl2.webp)|
 
+## #27 · 거리
+
+브로드에서 왼쪽 석조 건물의 좁은 창과 이중 창틀, 오른쪽 유리 외벽의 수직 기둥, 서로 다른 간판 폭을 비교한다. 파크웨이에서는 왼쪽 나무 사이로 건물과 노을이 보이고, 오른쪽의 줄무늬 차양 양옆에 평간판과 출입문이 있다. 가까운 수관에만 잎 묶음을 더했다. 처음 시안에 남던 잎 가장자리의 검은 선은 별도 알파 마스크로 줄였다.
+
+두 경로 모두 브로드는 최대 69→78드로우, 촬영 프레임 331,533→405,845삼각형이다. 파크웨이는 최대 66→76드로우, 398,405→490,305삼각형이다. 브로드 신호 (723,231) 9×28과 거리명 (742,234) 60×10, 올드 시티 승차 표식 (705,303) 19×18에서 달라진 픽셀은 두 경로 모두 0개였다.
+
+|장면|1.7.0|1.8.0|
+|---|---|---|
+|브로드 12:30 WebGPU|![브로드 12:30 WebGPU 1.7.0](images/quality/26/broad-webgpu.webp)|![브로드 12:30 WebGPU 1.8.0](images/quality/27/broad-webgpu.webp)|
+|브로드 12:30 WebGL2|![브로드 12:30 WebGL2 1.7.0](images/quality/26/broad-webgl2.webp)|![브로드 12:30 WebGL2 1.8.0](images/quality/27/broad-webgl2.webp)|
+|파크웨이 18:00 WebGPU|![파크웨이 18:00 WebGPU 1.7.0](images/quality/26/parkway-webgpu.webp)|![파크웨이 18:00 WebGPU 1.8.0](images/quality/27/parkway-webgpu.webp)|
+|파크웨이 18:00 WebGL2|![파크웨이 18:00 WebGL2 1.7.0](images/quality/26/parkway-webgl2.webp)|![파크웨이 18:00 WebGL2 1.8.0](images/quality/27/parkway-webgl2.webp)|
+
 ## 주행 성능
 
 1.6.0 측정에는 마지막 미니맵 시계 정렬 수정 직전의 동일 3D 렌더러를 사용했다. 장면 비교에는 정렬 수정도 포함했다.
@@ -38,3 +51,5 @@
 |[1.6.0 WebGL2](metrics/1.6.0-webgl2.csv.gz)|10,801|16.7 / 16.8|16.8|74|378,673|100%|
 |[1.7.0 WebGPU](metrics/1.7.0-webgpu.csv.gz)|10,801|16.8 / 16.8|16.8|74|380,267|100%|
 |[1.7.0 WebGL2](metrics/1.7.0-webgl2.csv.gz)|10,801|16.7 / 16.8|16.8|74|380,267|100%|
+|[1.8.0 WebGPU](metrics/1.8.0-webgpu.csv.gz)|10,801|16.7 / 16.8|16.8|83|457,199|100%|
+|[1.8.0 WebGL2](metrics/1.8.0-webgl2.csv.gz)|10,801|16.7 / 16.8|16.8|83|457,199|100%|

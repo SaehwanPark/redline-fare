@@ -30,6 +30,16 @@ function frame(dir: string, id: string, backend: string) {
 
 type Rect = readonly [x: number, y: number, width: number, height: number];
 
+function unchanged(a: Buffer, b: Buffer, [x, y, w, h]: Rect, label: string) {
+  for (let row = y; row < y + h; row++) {
+    const offset = (row * 1280 + x) * 3;
+    assert(
+      a.subarray(offset, offset + w * 3).equals(b.subarray(offset, offset + w * 3)),
+      label + ' changed on row ' + row,
+    );
+  }
+}
+
 function measure(rgb: Buffer, [x, y, width, height]: Rect) {
   const values: number[] = [];
   for (let j = y; j < y + height; j++) {
@@ -76,6 +86,14 @@ for (const backend of ['webgpu', 'webgl2']) {
       'changed pixels',
       changed,
     );
+    if (process.argv.includes('--markers')) {
+      if (id === 'broad') {
+        unchanged(a.pixels, b.pixels, [723, 231, 9, 28], 'Signal');
+        unchanged(a.pixels, b.pixels, [742, 234, 60, 10], 'Chestnut St');
+      } else if (id === 'old-city') {
+        unchanged(a.pixels, b.pixels, [705, 303, 19, 18], 'Pickup');
+      }
+    }
     if (id === 'broad' || id === 'parkway') {
       for (const [name, rect] of Object.entries(panels))
         console.log(name, 'p10/50/90', measure(a.pixels, rect), '→', measure(b.pixels, rect));
