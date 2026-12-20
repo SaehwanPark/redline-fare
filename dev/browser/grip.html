@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><title>Civic · Grip lab</title>
+  <style>
+    body {
+      background: #10181f;
+      color: #e4edf2;
+      font: 16px system-ui;
+      max-width: 850px;
+      margin: 6vh auto;
+      padding: 1rem;
+    }
+    select,
+    button,
+    a {
+      font: inherit;
+      color: #10222f;
+      background: #60edcc;
+      border: none;
+      border-radius: 6px;
+      padding: 0.65rem;
+      cursor: pointer;
+    }
+    select {
+      background: white;
+    }
+    a {
+      color: #fff;
+      background: #2b4354;
+    }
+    canvas {
+      width: 100%;
+      background: #172a37;
+      margin: 1em 0;
+    }
+    output {
+      display: block;
+      line-height: 1.8;
+    }
+    small {
+      color: #87aabc;
+    }
+  </style>
+  <small>REDLINE FARE &nbsp; / &nbsp; 120 Hz &nbsp; / &nbsp; 20261219</small>
+  <h1>Civic Hatch · Comfort</h1>
+  <select aria-label="과목"></select>
+  <button id="run">다시 측정</button>
+  <button id="play">입력 재생</button>
+  <a download>기록 저장</a>
+  <canvas width="850" height="280"></canvas>
+  <output></output>
+  <script type="module" src="./grip.ts"></script>
+</html>

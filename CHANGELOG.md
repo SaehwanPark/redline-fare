@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.14.1] - 2026-12-20
+
+- Record and replay stock Civic launches and turns in a standalone developer grip lab.
+
 ## [1.14.0] - 2026-12-20
 
 - Rename the game to Redline Fare, including its wordmark, packages, downloads and REDLINE_* environment variables. Existing saves, settings and backup files remain readable.
