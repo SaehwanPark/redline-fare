@@ -7,6 +7,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 - Stop at signal posts and lamp posts or knock them down on stronger impacts. Switch their lights and signs off until the street is clear and out of sight. Keep the intended turn where a route loops back through a diagonal junction.
 - Stop short when a passenger stop is already occupied and keep yielding while another driver is still in the way. Keep traffic in its new lane when a lane change ends at a junction.
+- Keep traffic ahead on long drives by filling side streets behind buildings. Leave room between vehicles that appear together at the start of a shift.
 
 ## [1.12.0] - 2026-12-20
 

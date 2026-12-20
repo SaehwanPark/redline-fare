@@ -7,8 +7,8 @@ export function overlapsNpc(
   x: number,
   z: number,
   yawRad: number,
-  car: Readonly<VehiclePreset>,
-  n: Readonly<NpcProxyTransform>,
+  car: Readonly<Pick<VehiclePreset, 'halfLengthM' | 'halfWidthM'>>,
+  n: Readonly<Pick<NpcProxyTransform, 'x' | 'z' | 'yawRad' | 'halfLengthM' | 'halfWidthM'>>,
   gap: number,
 ): boolean {
   const dx = n.x - x;

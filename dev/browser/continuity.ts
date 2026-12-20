@@ -41,4 +41,6 @@ await checkChrome('continuity', async (page, url, backend, base) => {
 if (process.argv.includes('--routes')) {
   const { checkRoutes } = await import('./route-continuity');
   await checkRoutes();
+  const { checkOcclusion } = await import('./occlusion');
+  await checkOcclusion();
 }

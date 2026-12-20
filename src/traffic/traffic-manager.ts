@@ -24,6 +24,7 @@ import {
 import { NPC_ARCHETYPES, pickNpcArchetype, TIME_OF_DAY_PROFILES } from './archetypes';
 import { anticipatePlayer, CONFLICT_RANGE_SQ } from './conflict';
 import { computeIdmAcceleration } from './idm';
+import { screenedByBuilding, SCREEN_DISTANCE_M, spawnClear } from './spawn';
 
 export const HYBRID_PHYSICS_RADIUS_M = 15.0;
 export const TELEGRAPH_DURATION_SEC = 1.75; // 1.5 - 2.0s mandatory 사전 예고
@@ -251,7 +252,7 @@ export class TrafficManager {
     const profile = TIME_OF_DAY_PROFILES[this.timeOfDay];
     const desired = Math.min(profile.targetNpcCount, MAX_NPC_SLOTS - 2);
     for (let i = 0; i < desired; i += 1) {
-      this.trySpawnNpc(rng, playerX, playerZ, 26, SPAWN_BUBBLE_MAX_M, true);
+      this.trySpawnNpc(rng, playerX, playerZ, true);
     }
     this.rebuildLaneBucketsAndWeights();
     this.refreshCounts();
@@ -466,7 +467,14 @@ export class TrafficManager {
       const playerDz = npc.worldZ - playerZ;
       const playerDistSq = playerDx * playerDx + playerDz * playerDz;
 
-      npc.unseenSec = this.view.protects(playerDx, playerDz) ? 0 : npc.unseenSec + dt;
+      const protectedView = this.view.protects(playerDx, playerDz);
+      const screened =
+        protectedView &&
+        this.activeNpcCount > profile.targetNpcCount &&
+        npc.physicsMode === 'math' &&
+        playerDistSq > 100 ** 2 &&
+        screenedByBuilding(this.graph.buildings, playerX, playerZ, playerDx, playerDz);
+      npc.unseenSec = protectedView && !screened ? 0 : npc.unseenSec + dt;
       const canRetire = npc.unseenSec >= OFFSCREEN_SEC;
       // Wrecks remain physical while the driver watches or is still nearby.
       if (npc.physicsMode === 'dynamic') {
@@ -864,7 +872,7 @@ export class TrafficManager {
       }
       const toSpawn = Math.min(3, Math.max(0, missing));
       for (let s = 0; s < toSpawn; s += 1) {
-        this.trySpawnNpc(rng, playerX, playerZ, SPAWN_BUBBLE_MIN_M, SPAWN_BUBBLE_MAX_M);
+        this.trySpawnNpc(rng, playerX, playerZ, false, playerFwdX, playerFwdZ, playerSpeedMs);
       }
     }
     this.refreshCounts();
@@ -1118,9 +1126,10 @@ export class TrafficManager {
     rng: SeededRng,
     playerX: number,
     playerZ: number,
-    minDistM: number,
-    maxDistM: number,
-    initial = false,
+    initial: boolean,
+    forwardX = 0,
+    forwardZ = 0,
+    speedMs = 0,
   ): boolean {
     let slot: NpcEntity | undefined;
     for (let i = 0; i < this.npcs.length; i++) {
@@ -1133,7 +1142,8 @@ export class TrafficManager {
     const profile = TIME_OF_DAY_PROFILES[this.timeOfDay];
 
     // Pre-filter edges within the spawn bubble on large 2x2km maps so spawns stay O(local)
-    const maxR2 = (maxDistM + 60) * (maxDistM + 60);
+    const minDistM = initial ? 26 : SPAWN_BUBBLE_MIN_M;
+    const maxR2 = (SPAWN_BUBBLE_MAX_M + 60) ** 2;
     const minR2 = Math.max(0, minDistM - 30) * Math.max(0, minDistM - 30);
     const useFiltered = this.graph.edges.length > 80;
     let poolLen = this.graph.edges.length;
@@ -1152,7 +1162,11 @@ export class TrafficManager {
 
     if (poolLen === 0) return false;
 
-    for (let attempt = 0; attempt < 20; attempt += 1) {
+    // Moving down a street exhausts the forward traffic first. Try cross
+    // streets ahead, then keep the usual 20 attempts anywhere safe.
+    const moving = speedMs > 3 && this.graph.halfExtentM > 320;
+    const aheadTrials = moving ? 16 : 0;
+    for (let attempt = 0; attempt < 20 + aheadTrials; attempt += 1) {
       const pick = Math.floor(rng.next() * poolLen);
       const edgeIdx = useFiltered ? (this.nearbyEdgeScratch[pick] ?? 0) : pick;
       const edge = this.graph.edges[edgeIdx];
@@ -1167,18 +1181,31 @@ export class TrafficManager {
       const laneIdx = archetype === 'double_parked' ? 0 : Math.floor(rng.next() * edge.laneCount);
       const lane = edge.lanes[laneIdx]!;
       const s = lane.lengthM * (0.18 + rng.next() * 0.64);
-      const wx = lane.startX + lane.dirX * s;
-      const wz = lane.startZ + lane.dirZ * s;
+      const curbOffset = archetype === 'double_parked' ? 0.45 : 0;
+      const wx = lane.startX + lane.dirX * s + lane.rightX * curbOffset;
+      const wz = lane.startZ + lane.dirZ * s + lane.rightZ * curbOffset;
       // Keep pickup/dropoff curb zones clear of permanently double-parked vehicles
       if (archetype === 'double_parked' && this.nearPickup(edgeIdx, wx, wz)) {
         continue;
       }
-      const d = Math.hypot(wx - playerX, wz - playerZ);
-      if (d < minDistM || d > maxDistM) continue;
-      if (!initial && this.view.protects(wx - playerX, wz - playerZ)) continue;
-      if (!this.isTargetLaneClear(edgeIdx, laneIdx, s, 6.0)) continue;
+      const dx = wx - playerX;
+      const dz = wz - playerZ;
+      const d = Math.hypot(dx, dz);
+      if (d < minDistM || d > SPAWN_BUBBLE_MAX_M) continue;
+      if (
+        attempt < aheadTrials &&
+        (dx * forwardX + dz * forwardZ < SPAWN_BUBBLE_MIN_M || d > 300 || d < SCREEN_DISTANCE_M)
+      )
+        continue;
+      if (
+        !initial &&
+        this.view.protects(dx, dz) &&
+        (!moving || !screenedByBuilding(this.graph.buildings, playerX, playerZ, dx, dz))
+      )
+        continue;
 
       const spec = NPC_ARCHETYPES[archetype];
+      if (!spawnClear(this.npcs, edgeIdx, laneIdx, s, wx, wz, spec)) continue;
       slot.generation++;
       slot.unseenSec = 0;
       slot.retiredFor = null;
@@ -1213,10 +1240,9 @@ export class TrafficManager {
       slot.stoppedForRed = false;
       slot.physicsMode = d <= HYBRID_PHYSICS_RADIUS_M ? 'kinematic' : 'math';
       slot.dynamicTimerSec = 0;
-      const curbOffset = archetype === 'double_parked' ? 0.45 : 0;
-      slot.worldX = wx + lane.rightX * curbOffset;
+      slot.worldX = wx;
       slot.worldY = spec.heightM * 0.5;
-      slot.worldZ = wz + lane.rightZ * curbOffset;
+      slot.worldZ = wz;
       slot.yawRad = lane.yawRad;
       slot.nearMissCooldownSec = 0;
       slot.dodgeM = slot.holdSec = 0;

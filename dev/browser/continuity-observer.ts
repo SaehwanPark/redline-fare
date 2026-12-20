@@ -1,3 +1,4 @@
+import { behindBuilding } from '../blocked-car';
 import { Vector3 } from 'three';
 import { TrafficManager } from '../../src/traffic';
 import { CitySimulation } from '../../src/core';
@@ -114,7 +115,17 @@ function install(city: CitySimulation) {
     };
   }
   return () => {
-    const projected = changes.splice(0).map((c) => ({ ...c, ...project(c.x, c.z) }));
+    const projected = changes.splice(0).map((c) => {
+      const projection = project(c.x, c.z);
+      const blocked = projection.visible && behindBuilding(camera.position, c.x, c.z);
+      return {
+        ...c,
+        ...projection,
+        inFrame: projection.visible,
+        blocked,
+        visible: projection.visible && !blocked,
+      };
+    });
     return {
       tick,
       backend,

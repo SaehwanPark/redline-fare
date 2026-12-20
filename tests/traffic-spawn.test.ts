@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { PHILLY_GRAPH } from '../src/data/philly-city';
+import { SimEventBus } from '../src/shared/events';
+import { SeededRng } from '../src/shared/math';
+import { NPC_ARCHETYPES, TrafficManager } from '../src/traffic';
+import { screenedByBuilding, spawnClear } from '../src/traffic/spawn';
+
+describe('Traffic placement', () => {
+  it('needs a solid facade between the player and the entire distant spawn', () => {
+    const block = {
+      ...PHILLY_GRAPH.buildings[0]!,
+      centerX: 0,
+      centerZ: -50,
+      halfWidthX: 30,
+      halfLengthZ: 25,
+      heightM: 16,
+      yawRad: 0,
+    };
+    const test = (overrides: Partial<typeof block>, z = -120) =>
+      screenedByBuilding([{ ...block, ...overrides }], 0, 0, 0, z);
+    expect(test({})).toBe(true);
+    expect(test({}, -85)).toBe(false);
+    expect(test({ centerX: 12 })).toBe(false);
+    expect(test({ centerZ: 25 })).toBe(false);
+    expect(test({ centerZ: -160 })).toBe(false);
+    expect(test({ heightM: 4 })).toBe(false);
+    expect(test({ yawRad: 1 })).toBe(false);
+  });
+
+  it('keeps a following gap and leaves room for a crossing truck or wreck', () => {
+    const other = {
+      ...NPC_ARCHETYPES.heavy,
+      active: true,
+      worldX: 15,
+      worldZ: 0,
+      edgeIndex: 1,
+      laneIndex: 0,
+      s: 15,
+    };
+    const canPlace = (x: number, edge = 1) =>
+      spawnClear([other], edge, 0, x, x, 0, NPC_ARCHETYPES.commuter);
+    expect(canPlace(6)).toBe(false);
+    expect(canPlace(4)).toBe(true);
+    expect(canPlace(9, 2)).toBe(false);
+    expect(canPlace(6, 2)).toBe(true);
+    other.active = false;
+    expect(canPlace(15)).toBe(true);
+  });
+
+  it('keeps all 44 initial cars separate even before the first lane update', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    traffic.reset(new SeededRng(1), 'evening_rush', 2.4, 160);
+    const cars = traffic['npcs'].filter((n) => n.active);
+    expect(cars).toHaveLength(44);
+    let separation = Infinity;
+    for (const a of cars)
+      for (const b of cars) {
+        if (a.id >= b.id) continue;
+        const distance = Math.hypot(a.worldX - b.worldX, a.worldZ - b.worldZ);
+        separation = Math.min(
+          separation,
+          distance - (Math.hypot(a.lengthM, a.widthM) + Math.hypot(b.lengthM, b.widthM)) / 2,
+        );
+      }
+    expect(separation).toBeGreaterThan(0);
+  });
+});

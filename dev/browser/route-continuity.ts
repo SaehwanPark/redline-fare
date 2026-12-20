@@ -7,28 +7,41 @@ import { ChaseCameraRig } from '../../src/renderer/camera-rig';
 import { VEHICLE_PRESET_ORDER, type VehicleId } from '../../src/shared';
 import { MAX_NPC_SLOTS } from '../../src/shared/phase2-types';
 import { makePilot } from '../headless/route-driver';
+import { behindBuilding } from '../blocked-car';
+import type { Example } from './occlusion-observer';
 
 // Project the centre, corners and side midpoints before and after each
-// change. Ignore occlusion so a building cannot hide a regression.
+// change. Keep projected and truly visible counts separate.
 type Car = CitySimulation['traffic']['npcs'][number];
 const point = new Vector3();
-function visible(car: Car, cameras: ChaseCameraRig[]) {
+function inFrame(car: Car, rig: ChaseCameraRig) {
   const c = Math.cos(car.yawRad),
     s = Math.sin(car.yawRad);
-  for (const rig of cameras) {
-    for (const a of [-0.5, 0, 0.5]) {
-      for (const b of [-0.5, 0, 0.5]) {
-        const x = car.worldX + c * a * car.widthM + s * b * car.lengthM;
-        const z = car.worldZ - s * a * car.widthM + c * b * car.lengthM;
-        point.set(x, car.worldY, z).project(rig.camera);
-        if (Math.max(Math.abs(point.x), Math.abs(point.y), Math.abs(point.z)) <= 1) return true;
-      }
+  for (const a of [-0.5, 0, 0.5]) {
+    for (const b of [-0.5, 0, 0.5]) {
+      const x = car.worldX + c * a * car.widthM + s * b * car.lengthM;
+      const z = car.worldZ - s * a * car.widthM + c * b * car.lengthM;
+      point.set(x, car.worldY, z).project(rig.camera);
+      if (Math.max(Math.abs(point.x), Math.abs(point.y), Math.abs(point.z)) <= 1) return true;
     }
   }
   return false;
 }
 
-async function checkRoute(presetId: VehicleId, seed: number) {
+const OUTSIDE = 0,
+  HIDDEN = 1,
+  VISIBLE = 2;
+function visibility(car: Car, cameras: ChaseCameraRig[]) {
+  let projected = false;
+  for (const rig of cameras) {
+    if (!inFrame(car, rig)) continue;
+    projected = true;
+    if (!behindBuilding(rig.camera.position, car.worldX, car.worldZ)) return VISIBLE;
+  }
+  return projected ? HIDDEN : OUTSIDE;
+}
+
+async function checkRoute(presetId: VehicleId, seed: number, examples: Example[]) {
   const city = await CitySimulation.create({
     layout: PHILLY_WORLD_LAYOUT,
     roadGraph: PHILLY_GRAPH,
@@ -49,7 +62,9 @@ async function checkRoute(presetId: VehicleId, seed: number) {
   const last = pool.map((n) => ({ ...n }));
   const changes: { tick: number; car: Car; added: boolean }[] = [];
   const failures: { tick: number; id: number; reason: string }[] = [];
-  let added = 0,
+  let occluded = 0,
+    retiredBehindBuilding = 0,
+    added = 0,
     removed = 0,
     largestStepM = 0,
     peak = 0;
@@ -92,7 +107,7 @@ async function checkRoute(presetId: VehicleId, seed: number) {
       assert.equal(city.syncNpcRenderBuffer().count, count);
       peak = Math.max(peak, count);
       if (tick % 2) continue;
-      const before = changes.map((e) => visible(e.car, cameras));
+      const before = changes.map((e) => visibility(e.car, cameras));
       position.copy(v.position);
       rotation.copy(v.rotation);
       for (const rig of cameras) {
@@ -102,7 +117,36 @@ async function checkRoute(presetId: VehicleId, seed: number) {
       for (const [i, event] of changes.entries()) {
         if (event.added) added++;
         else removed++;
-        if (before[i] || visible(event.car, cameras))
+        const state = Math.max(before[i]!, visibility(event.car, cameras));
+        if (state === HIDDEN) {
+          if (event.added) occluded++;
+          else retiredBehindBuilding++;
+          const camera = cameras[0]!.camera;
+          const n = event.car;
+          point.set(n.worldX, n.worldY, n.worldZ).project(camera);
+          if (Math.max(Math.abs(point.x), Math.abs(point.y)) < 0.8 && point.z > 0 && point.z < 1) {
+            examples.push({
+              added: event.added,
+              tick: event.tick,
+              seed,
+              presetId,
+              x: v.position.x,
+              z: v.position.z,
+              rotation: { ...v.rotation },
+              nx: n.worldX,
+              ny: n.worldY,
+              nz: n.worldZ,
+              length: n.lengthM,
+              width: n.widthM,
+              height: n.heightM,
+              yaw: n.yawRad,
+              eye: camera.position.toArray(),
+              q: camera.quaternion.toArray(),
+              fov: camera.fov,
+              dist: Math.hypot(n.worldX - v.position.x, n.worldZ - v.position.z),
+            });
+          }
+        } else if (state !== OUTSIDE)
           failures.push({
             tick: event.tick,
             id: event.car.id,
@@ -111,7 +155,17 @@ async function checkRoute(presetId: VehicleId, seed: number) {
       }
       changes.length = 0;
     }
-    return { presetId, seed, added, removed, largestStepM, peak, failures };
+    return {
+      presetId,
+      seed,
+      added,
+      removed,
+      occluded,
+      retiredBehindBuilding,
+      largestStepM,
+      peak,
+      failures,
+    };
   } finally {
     city.dispose();
   }
@@ -121,12 +175,19 @@ async function checkRoute(presetId: VehicleId, seed: number) {
 // scenes measure pixels, actual draw calls, and the renderer's instance count.
 export async function checkRoutes() {
   const rows = [];
+  const examples: Example[] = [];
   for (const preset of VEHICLE_PRESET_ORDER) {
     for (const seed of [1, 20261219, 0, 1337, 4294967295, 99999, 20261220, 23])
-      rows.push(await checkRoute(preset, seed));
+      rows.push(await checkRoute(preset, seed, examples));
   }
   mkdirSync('artifacts/browser', { recursive: true });
   writeFileSync('artifacts/browser/route-continuity.json', JSON.stringify(rows, null, 2));
+  examples.sort((a, b) => a.dist - b.dist);
+  const picks = [true, false].flatMap((added) =>
+    examples.filter((e) => e.added === added).slice(0, 8),
+  );
+  assert.equal(picks.length, 16);
+  writeFileSync('artifacts/browser/blocked-examples.json', JSON.stringify(picks, null, 2));
   const failed = rows.filter((r) => r.peak > MAX_NPC_SLOTS || r.failures.length);
   console.log('Camera routes', rows.length, 'failures', failed);
   assert.equal(failed.length, 0);

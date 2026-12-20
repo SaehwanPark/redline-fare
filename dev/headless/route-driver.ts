@@ -170,9 +170,9 @@ function followRoute(
           if (Math.abs(side) >= clearance) continue;
           const gap = along - car.lengthM / 2 - preset.halfLengthM;
           if (alignment > 0 && car.speedMs > 1.5) {
-            // Match speed at a four-metre gap. If the tail swings across
-            // our lane, slow below the truck's projected speed to reopen it.
-            const margin = gap - 4;
+            // Allow 0.4 s to react to a bus stopping before pulling around it.
+            // Reopen a four-metre gap when its tail swings across our lane.
+            const margin = gap - 4 - v.speedMs * 0.4;
             const closing = margin < 0 ? margin : Math.sqrt(7 * margin);
             speed = Math.min(speed, Math.max(0, car.speedMs * alignment + closing));
             continue;

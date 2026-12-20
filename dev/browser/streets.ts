@@ -37,6 +37,7 @@ async function hudPixels(page: Page, base: string, scale: number) {
   await page.addStyleTag({
     content: `
     .hud-tacho { text-shadow: none !important; }
+    .hud-speed { background: #0e1628 !important; }
     .hud-card, .hud-nav-banner, .hud-minimap {
       border-color: transparent !important;
       box-shadow: none !important;

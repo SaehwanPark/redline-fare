@@ -62,6 +62,7 @@
     "test:browser:turns": "tsx dev/browser/turns.ts",
     "test:conflicts": "tsx dev/headless/conflicts.ts",
     "test:browser:conflicts": "tsx dev/browser/conflicts.ts",
+    "test:density": "tsx dev/browser/traffic-density.ts",
     "test:continuity": "tsx dev/headless/continuity.ts",
     "test:browser:continuity": "tsx dev/browser/continuity.ts",
     "test:browser:poles": "tsx dev/browser/poles.ts"
