@@ -55,6 +55,7 @@ function followRoute(
   city: CitySimulation,
   yieldToCrossTraffic: boolean,
   waiting = false,
+  rejoining = false,
 ): RawInputFrame {
   const d = city.dispatch;
   if (d.isAutoStopping()) return makeInput(1, 0, 0, 0, false);
@@ -70,7 +71,8 @@ function followRoute(
   const dist = Math.hypot(tx - x, tz - z);
   const onApproach = route.length <= 1;
   let speed = onApproach ? Math.min(14, Math.sqrt(25 + 7 * Math.max(0, dist - 10))) : 14;
-  const look = clamp(v.speedMs * 0.95, 8, 15);
+  // Returning from a verge, aim closer to the lane before looking down it.
+  const look = rejoining ? clamp(v.speedMs * 0.5, 4, 8) : clamp(v.speedMs * 0.95, 8, 15);
   if ((!onApproach || dist > 24) && route.length) {
     const e = g.edges[route[0]!]!;
     const end = g.nodes[e.toNodeIndex]!;
@@ -148,10 +150,16 @@ export function makePilot(reversals: number[]) {
   let waiting = 0;
   let blocked = 0;
   let reverseUntil = -1;
+  let rejoinLane = false;
   let cooldownUntil = 0;
   return (city: CitySimulation) => {
-    const u = followRoute(city, true, waiting >= 8 * 120);
     const v = city.getVehicleSnapshot();
+    const u = followRoute(
+      city,
+      true,
+      waiting >= 8 * 120,
+      rejoinLane && reverseUntil >= 0 && v.tick >= reverseUntil && v.tick < reverseUntil + 3 * 120,
+    );
     if (city.dispatch.isAutoStopping()) {
       waiting = 0;
       blocked = 0;
@@ -161,8 +169,18 @@ export function makePilot(reversals: number[]) {
     // Re-evaluate the gap after a sustained wait. Ordinary short stops
     // keep a conservative margin for buses and following traffic.
     waiting = v.speedMs > 2 ? 0 : v.speedMs < 0.5 && u.throttle < 0.2 ? waiting + 1 : waiting;
-    blocked = v.speedMs < 0.4 && u.throttle > 0.6 && v.tick >= cooldownUntil ? blocked + 1 : 0;
+    // After three seconds pushing against a vehicle, a new crossing queue
+    // can suppress throttle even while the bumper remains pinned.
+    blocked =
+      v.speedMs < 0.4 && (u.throttle > 0.6 || blocked >= 3 * 120) && v.tick >= cooldownUntil
+        ? blocked + 1
+        : 0;
     if (blocked >= 6 * 120) {
+      // A car pointing across the verge is already aimed at the lane.
+      // Shorten the approach only when the car faces along the road.
+      const edge = city.roadGraph.edges[city.navigation.getCurrentEdgeIndex()];
+      const yaw = yawFromQuat(v.rotation);
+      rejoinLane = !!edge && -Math.sin(yaw) * edge.dirX - Math.cos(yaw) * edge.dirZ > Math.SQRT1_2;
       reversals.push(v.tick);
       reverseUntil = v.tick + 160;
       cooldownUntil = v.tick + 30 * 120;

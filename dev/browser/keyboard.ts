@@ -90,6 +90,13 @@ declare global {
 // Control only the presentation clock and keyboard. The production game has
 // no automation hooks and shares no mutable state with the reference run.
 export function installClock(frameMs: number) {
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    const url = new URL(location.href);
+    if (!url.searchParams.has('seed')) {
+      url.searchParams.set('seed', '20261219');
+      history.replaceState(history.state, '', url);
+    }
+  }
   const queued = new Map<number, FrameRequestCallback>();
   let id = 0,
     time = 100000,

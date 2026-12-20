@@ -196,3 +196,39 @@ describe('passenger call constraints and scoring during a trip', () => {
     expect(dispatch.getSnapshot().driftSeconds).toBe(13.75);
   });
 });
+
+it('keeps the only reachable offer even when both legs have been driven recently', () => {
+  const { dispatch } = setup();
+  let estimates = 0;
+  const offer = dispatch.spawnCall(
+    new SeededRng(10),
+    { tier: 'late' },
+    0,
+    0,
+    () => {
+      estimates++;
+      return estimates === 1 ? { distance: 250, weight: Math.exp(-8) } : null;
+    },
+    callbacks,
+  );
+  expect(estimates).toBeGreaterThan(1);
+  expect(offer?.routeDistanceM).toBe(250);
+  expect(offer?.offerExpiresInSec).toBe(25);
+});
+
+it('finds a valid destination after every random draw missed, preserving a fixed pickup', () => {
+  const { dispatch } = setup();
+  const rng = new SeededRng(9);
+  rng.next = () => 0;
+  const start = MINI_CITY_GRAPH.curbAnchors[0]!.id;
+  const end = MINI_CITY_GRAPH.curbAnchors.at(-1)!.id;
+  const offer = dispatch.spawnCall(
+    rng,
+    { tier: 'late', pickupAnchorId: start },
+    0,
+    0,
+    (a, b) => (a === start && b === end ? { distance: 401, weight: 1 } : null),
+    callbacks,
+  );
+  expect(offer).toMatchObject({ pickupAnchorId: start, dropoffAnchorId: end, routeDistanceM: 401 });
+});

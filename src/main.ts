@@ -1,3 +1,4 @@
+import { sessionSeed } from './session-seed';
 import { SettingsStore } from './settings-store';
 import { CONTROL_SCHEMES, type DriverSettings } from './shared/driver-settings';
 import { TitleTraffic } from './title-traffic';
@@ -36,6 +37,7 @@ async function bootstrap(): Promise<void> {
   }
 
   const params = new URLSearchParams(window.location.search);
+  const seed = sessionSeed(params.get('seed'));
   const trackParam = params.get('track');
   let activeScene: SceneId =
     trackParam === 'whitebox' ? 'whitebox' : trackParam === 'mini_city' ? 'mini_city' : 'philly';
@@ -83,7 +85,7 @@ async function bootstrap(): Promise<void> {
         layout: PHILLY_WORLD_LAYOUT,
         roadGraph: PHILLY_GRAPH,
         cityPack: PHILLY_CITY_PACK,
-        seed: 20261219,
+        seed,
         presetId: savedProgression.activeVehicleId,
         drivingMode: 'Comfort',
         timeOfDay: 'midday',

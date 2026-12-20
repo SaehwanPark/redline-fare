@@ -41,6 +41,11 @@ export interface CurbKinematicCommand {
   cancelledByThrottle: boolean;
 }
 
+type RouteEstimator = (
+  from: string,
+  to: string,
+) => number | { distance: number; weight: number } | null;
+
 export interface DispatchStepInput {
   readonly dt: number;
   readonly tick: number;
@@ -65,7 +70,7 @@ export interface DispatchStepInput {
   readonly surface?: SurfaceTag;
   readonly timeOfDay?: TimeOfDay;
   readonly currentEdgeIndex: number;
-  readonly routeEstimator: (fromAnchorId: string, toAnchorId: string) => number | null;
+  readonly routeEstimator: RouteEstimator;
 }
 
 interface MutableCallOffer extends CallOffer {
@@ -316,7 +321,7 @@ export class DispatchController {
     },
     tick: number,
     simTimeSec: number,
-    routeEstimator: (fromAnchorId: string, toAnchorId: string) => number | null,
+    routeEstimator: RouteEstimator,
     callbacks: DispatchCallbacks,
   ): CallOffer | null {
     if (this.curbPhase !== 'idle' || this.phase === 'to_pickup' || this.phase === 'to_dropoff')
@@ -362,20 +367,49 @@ export class DispatchController {
 
     let routeDistM = 0;
     if (!pickup || !dropoff) {
-      for (let attempt = 0; attempt < 32; attempt += 1) {
-        const pCand = pickup ?? anchors[Math.floor(rng.next() * anchors.length)]!;
-        const dCand = dropoff ?? allAnchors[Math.floor(rng.next() * allAnchors.length)]!;
+      const fixedPickup = pickup,
+        fixedDropoff = dropoff;
+      let weightSum = 0,
+        valid = 0;
+      // Weighted reservoir sampling keeps one candidate. The first offer keeps
+      // the original seeded draw and explicit requests never enter this lottery.
+      const destinations = fixedDropoff ? 1 : allAnchors.length;
+      const pairs = (fixedPickup ? 1 : anchors.length) * destinations;
+      for (let attempt = 0; attempt < 32 + pairs && valid < 5; attempt += 1) {
+        // On sparse graphs, exhaust the permitted pairs only if every
+        // random draw failed. Stop at the first feasible route.
+        const fallback = attempt - 32;
+        if (fallback >= 0 && valid) break;
+        const pCand =
+          fixedPickup ??
+          anchors[
+            fallback < 0
+              ? Math.floor(rng.next() * anchors.length)
+              : Math.floor(fallback / destinations)
+          ]!;
+        const dCand =
+          fixedDropoff ??
+          allAnchors[
+            fallback < 0 ? Math.floor(rng.next() * destinations) : fallback % destinations
+          ]!;
         if (pCand.id === dCand.id) continue;
-        const est = routeEstimator(pCand.id, dCand.id);
-        if (est !== null && Number.isFinite(est) && est >= 110) {
+        const estimate = routeEstimator(pCand.id, dCand.id);
+        if (estimate === null) continue;
+        const metres = typeof estimate === 'number' ? estimate : estimate.distance;
+        if (!Number.isFinite(metres) || metres < 110) continue;
+        const weight = typeof estimate === 'number' ? 1 : estimate.weight;
+        weightSum += weight;
+        if (valid === 0 || rng.next() * weightSum < weight) {
           pickup = pCand;
           dropoff = dCand;
-          routeDistM = est;
-          break;
+          routeDistM = metres;
         }
+        valid++;
+        if (typeof estimate === 'number') break;
       }
     } else {
-      routeDistM = routeEstimator(pickup.id, dropoff.id) ?? 0;
+      const estimate = routeEstimator(pickup.id, dropoff.id);
+      routeDistM = typeof estimate === 'number' ? estimate : (estimate?.distance ?? 0);
     }
 
     if (!pickup || !dropoff || !Number.isFinite(routeDistM) || routeDistM <= 0) return null;
