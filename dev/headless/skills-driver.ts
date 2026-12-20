@@ -3,6 +3,7 @@ import type { SkillsTest } from '../../src/core/skills-test';
 import { keyThrottle } from '../../src/input/key-throttle';
 import { clamp, yawFromQuat } from '../../src/shared/math';
 import { makeInput } from './scenarios';
+import { rollingError } from './rolling-check';
 
 export function skillsCommand(test: SkillsTest, digital: boolean, brakeAtZ = 163) {
   const v = test.sim.getSnapshot();
@@ -42,6 +43,7 @@ export function skillsCommand(test: SkillsTest, digital: boolean, brakeAtZ = 163
 
 export function driveSkills(test: SkillsTest, digital = true, frames: string[] = []) {
   const v = test.sim.getSnapshot();
+  const elasticLimit = test.sim.getPreset().tire.slipRatioPlateauStart;
   let pedal = 0;
   const surfaces = new Set<string>();
   for (let i = 0; i < 5400 && !test.fault && !test.done; i++) {
@@ -52,6 +54,8 @@ export function driveSkills(test: SkillsTest, digital = true, frames: string[] =
       pedal = gas ? keyThrottle(pedal, v, input.steer) : 0;
       input.throttle = pedal;
       test.step(input);
+      const issue = rollingError(v, elasticLimit);
+      if (issue) throw Error(test.section + ' tick ' + v.tick + ' ' + issue);
       surfaces.add(v.dominantSurface);
     }
   }

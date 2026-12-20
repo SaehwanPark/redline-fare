@@ -45,24 +45,26 @@ it('keeps the skills course quiet and leaves real high-speed slides and locking 
         const version = marks.mesh.instanceMatrix.version;
         const { wheelRadiusM, tire } = sim.getPreset();
         let rollingSpeedError = 0;
-        for (let i = 0; i < 120; i++) {
-          sim.step(input);
-          if (entry === 50) {
-            const problem = rollingError(v, tire.slipRatioPlateauStart);
-            if (problem) throw Error(problem + ' at tick ' + v.tick);
-            if (input.steer === 0 && v.forwardSpeedMs > 4)
-              for (const w of v.wheels)
-                rollingSpeedError = Math.max(
-                  rollingSpeedError,
-                  Math.abs(w.angularVelocity * wheelRadiusM - v.forwardSpeedMs),
-                );
-          }
+        // Follow a genuine high-speed slide back down through the same band.
+        const braking = makeInput(0, 1, input.steer);
+        for (let i = 0; i < 120 || (i < 600 && v.speedKmh > 40); i++) {
+          sim.step(i < 120 ? input : braking);
+          const problem = rollingError(v, tire.slipRatioPlateauStart);
+          if (problem) throw Error(problem + ' at tick ' + v.tick);
+          if (isRollingSpeed(v.speedMs) && input.steer === 0 && v.forwardSpeedMs > 4)
+            for (const w of v.wheels)
+              rollingSpeedError = Math.max(
+                rollingSpeedError,
+                Math.abs(w.angularVelocity * wheelRadiusM - v.forwardSpeedMs),
+              );
           cues.add(v.tireCue);
           marks.update(v);
         }
+        expect(v.speedKmh).toBeLessThanOrEqual(40);
+        expect(v.tireCue).toBe('quiet');
+        expect(rollingSpeedError).toBeLessThan(0.25);
         if (entry === 50) {
           expect([...cues]).toEqual(['quiet']);
-          expect(rollingSpeedError).toBeLessThan(0.25);
           expect(marks.mesh.instanceMatrix.version).toBe(version);
         } else {
           expect(cues).toContain(expected);

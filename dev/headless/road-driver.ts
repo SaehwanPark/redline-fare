@@ -2,6 +2,7 @@ import type { RoadExam } from '../../src/core/road-exam';
 import { driveInTraffic } from './route-driver';
 import { keyThrottle } from '../../src/input/key-throttle';
 import { makeInput } from './scenarios';
+import { rollingError } from './rolling-check';
 import { evaluateSignalAspect } from '../../src/shared/road-graph';
 
 export function roadCommand(exam: RoadExam, digital = true) {
@@ -24,6 +25,8 @@ export function roadCommand(exam: RoadExam, digital = true) {
 }
 
 export function driveRoad(exam: RoadExam, until = Infinity) {
+  const v = exam.city.getVehicleSnapshot();
+  const elasticLimit = exam.city.sim.getPreset().tire.slipRatioPlateauStart;
   let pedal = 0,
     waiting = 0;
   const frames: string[] = [];
@@ -33,9 +36,11 @@ export function driveRoad(exam: RoadExam, until = Infinity) {
     const frame = makeInput(0, Number(brake), turn);
     frames.push((brake ? 'S' : gas ? 'W' : '') + (turn > 0 ? 'A' : turn < 0 ? 'D' : ''));
     for (let k = 0; k < 6; k++) {
-      pedal = gas && !brake ? keyThrottle(pedal, exam.city.getVehicleSnapshot(), turn) : 0;
+      pedal = gas && !brake ? keyThrottle(pedal, v, turn) : 0;
       frame.throttle = pedal;
       exam.step(frame);
+      const issue = rollingError(v, elasticLimit);
+      if (issue) throw Error('road tick ' + v.tick + ' ' + issue);
     }
   }
   return { frames, waiting };

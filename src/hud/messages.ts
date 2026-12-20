@@ -169,7 +169,7 @@ export const messages = {
   'construction ahead': '전방 공사',
   'congestion ahead': '전방 정체',
   'Smooth stop': '부드러운 정차',
-  'Skid stop': '급정차',
+  'Hard stop': '급정차',
   'Stylish stop': '드리프트 정차',
   'Pull away': '출발',
   'Pulling in…': '정차 중…',
