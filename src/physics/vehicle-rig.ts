@@ -9,8 +9,10 @@ import {
 import { SURFACES } from '../shared/surfaces';
 import {
   FIXED_DT,
+  MAX_PHYSICS_SPEED_MS,
   WHEEL_COUNT,
   type ProcessedInputFrame,
+  type Quat,
   type RawInputFrame,
   type SurfaceTag,
   type Vec3,
@@ -36,6 +38,7 @@ import {
   type WeightTransferState,
 } from './suspension';
 import { computeTireForces, type TireForceOutput } from './tire-model';
+import { stepRigidWorld } from './rigid-step';
 import { ChunkColliderManager } from './chunk-collider-manager';
 
 const AIR_DENSITY = 1.225;
@@ -56,6 +59,7 @@ interface ColliderMeta {
 }
 
 interface NpcProxyBody {
+  readonly targetRotation: Quat;
   body: RAPIER.RigidBody;
   collider: RAPIER.Collider;
   npcId: number;
@@ -63,6 +67,19 @@ interface NpcProxyBody {
 }
 
 const MAX_NPC_PROXIES = 16;
+
+// q and -q describe one pose, but a sign flip across a lane's yaw seam can
+// make Rapier infer a violent kinematic spin. Keep the nearer representative.
+// The previous target can alias out. A new occupant starts without history.
+function writeYaw(out: Quat, yawRad: number, previous?: Readonly<Quat>): void {
+  const y = Math.sin(yawRad * 0.5);
+  const w = Math.cos(yawRad * 0.5);
+  const flip = previous && y * previous.y + w * previous.w < 0;
+  out.x = 0;
+  out.y = flip ? -y : y;
+  out.z = 0;
+  out.w = flip ? -w : w;
+}
 
 function createZeroWheelSnapshot(index: WheelIndex): WheelSnapshot {
   return {
@@ -106,6 +123,7 @@ export class VehiclePhysicsRig {
   private onNpcCollisionCb: ((npcId: number, impulseNs: number, exempt: boolean) => void) | null =
     null;
   private kinematicOverride = false;
+  private releasedSinceSnapshot = false;
   private hazardLightsOn = false;
   private autoStopActive = false;
 
@@ -126,7 +144,7 @@ export class VehiclePhysicsRig {
     latG: 0,
   };
 
-  // Pre-allocated wheel states & scratch structs (zero alloc in step)
+  // Wheel state and scratch buffers are reused across physics ticks.
   private readonly wheelPrevLengths = new Float64Array(WHEEL_COUNT);
   private readonly wheelCurrLengths = new Float64Array(WHEEL_COUNT);
   private readonly wheelCompressions = new Float64Array(WHEEL_COUNT);
@@ -326,11 +344,7 @@ export class VehiclePhysicsRig {
 
   setKinematicPose(x: number, y: number, z: number, yawRad: number): void {
     if (!this.kinematicOverride) return;
-    const halfYaw = yawRad * 0.5;
-    this.scratchRotQuat.x = 0;
-    this.scratchRotQuat.y = Math.sin(halfYaw);
-    this.scratchRotQuat.z = 0;
-    this.scratchRotQuat.w = Math.cos(halfYaw);
+    writeYaw(this.scratchRotQuat, yawRad, this.snapshot.rotation);
     this.chassisBody.setNextKinematicTranslation({ x, y, z });
     this.chassisBody.setNextKinematicRotation(this.scratchRotQuat);
   }
@@ -352,6 +366,7 @@ export class VehiclePhysicsRig {
     this.scratchPrevLinVel.z = 0;
     this.resetWheelBuffers();
     this.chassisBody.wakeUp();
+    this.releasedSinceSnapshot = true;
   }
 
   /** Cleanly repositions the vehicle upright at equilibrium height with zero residual velocity. */
@@ -360,11 +375,7 @@ export class VehiclePhysicsRig {
     this.autoStopActive = false;
     this.hazardLightsOn = false;
     const eqY = this.computeEquilibriumChassisY();
-    const halfYaw = yawRad * 0.5;
-    this.scratchRotQuat.x = 0;
-    this.scratchRotQuat.y = Math.sin(halfYaw);
-    this.scratchRotQuat.z = 0;
-    this.scratchRotQuat.w = Math.cos(halfYaw);
+    writeYaw(this.scratchRotQuat, yawRad);
     this.chassisBody.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
     this.chassisBody.setTranslation({ x, y: eqY, z }, true);
     this.chassisBody.setRotation(this.scratchRotQuat, true);
@@ -384,6 +395,9 @@ export class VehiclePhysicsRig {
     this.scratchPrevLinVel.y = 0;
     this.scratchPrevLinVel.z = 0;
     this.resetWheelBuffers();
+    // The road vibration phase and pothole cooldowns belong to the previous run.
+    this.distanceTraveledM = 0;
+    this.potholeCooldowns.fill(0);
     this.chunkManager.update(x, z, true);
     this.world.propagateModifiedBodyPositionsToColliders();
     this.syncRapierQueries();
@@ -406,7 +420,7 @@ export class VehiclePhysicsRig {
     for (let i = 0; i < count; i += 1) {
       const p = proxies[i]!;
       const slot = this.npcProxies[i]!;
-      if (!p.active) {
+      if (!p.active || p.mode === 'math') {
         if (slot.mode !== 'inactive') {
           slot.mode = 'inactive';
           slot.npcId = -1;
@@ -415,31 +429,31 @@ export class VehiclePhysicsRig {
         continue;
       }
 
-      if (slot.npcId !== p.id || slot.mode === 'inactive') {
+      if (slot.npcId !== p.id || slot.mode !== p.mode) {
         // Avoid spawning a kinematic collider directly inside the player chassis (prevents depenetration spikes)
         const playerPos = this.chassisBody.translation();
         const minSep = Math.max(p.halfLengthM, p.halfWidthM) + this.preset.halfLengthM * 0.65;
         const dx = p.x - playerPos.x;
         const dz = p.z - playerPos.z;
         if (p.mode === 'kinematic' && dx * dx + dz * dz < minSep * minSep) {
+          // A packed slot may still hold the previous NPC's collider.
+          slot.body.setEnabled(false);
+          slot.mode = 'inactive';
+          slot.npcId = -1;
           continue;
         }
         slot.npcId = p.id;
         slot.body.setEnabled(true);
         slot.collider.setHalfExtents({ x: p.halfWidthM, y: p.halfHeightM, z: p.halfLengthM });
-        const halfYaw = p.yawRad * 0.5;
-        this.scratchRotQuat.x = 0;
-        this.scratchRotQuat.y = Math.sin(halfYaw);
-        this.scratchRotQuat.z = 0;
-        this.scratchRotQuat.w = Math.cos(halfYaw);
+        writeYaw(slot.targetRotation, p.yawRad);
         slot.body.setBodyType(
           p.mode === 'dynamic'
             ? RAPIER.RigidBodyType.Dynamic
             : RAPIER.RigidBodyType.KinematicPositionBased,
           true,
         );
-        slot.body.setTranslation({ x: p.x, y: p.y, z: p.z }, true);
-        slot.body.setRotation(this.scratchRotQuat, true);
+        slot.body.setTranslation(p, true);
+        slot.body.setRotation(slot.targetRotation, true);
         slot.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
         slot.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
         slot.mode = p.mode === 'dynamic' ? 'dynamic' : 'kinematic';
@@ -447,13 +461,9 @@ export class VehiclePhysicsRig {
       }
 
       if (slot.mode === 'kinematic' && p.mode === 'kinematic') {
-        const halfYaw = p.yawRad * 0.5;
-        this.scratchRotQuat.x = 0;
-        this.scratchRotQuat.y = Math.sin(halfYaw);
-        this.scratchRotQuat.z = 0;
-        this.scratchRotQuat.w = Math.cos(halfYaw);
-        slot.body.setNextKinematicTranslation({ x: p.x, y: p.y, z: p.z });
-        slot.body.setNextKinematicRotation(this.scratchRotQuat);
+        writeYaw(slot.targetRotation, p.yawRad, slot.targetRotation);
+        slot.body.setNextKinematicTranslation(p);
+        slot.body.setNextKinematicRotation(slot.targetRotation);
       } else if (slot.mode === 'dynamic') {
         const pos = slot.body.translation();
         const rot = slot.body.rotation();
@@ -516,11 +526,7 @@ export class VehiclePhysicsRig {
       slot.body.setEnabled(false);
     }
     const { spawnPos, spawnYawRad, testBoxSpawnPos } = this.layout;
-    const halfYaw = spawnYawRad * 0.5;
-    this.scratchRotQuat.x = 0;
-    this.scratchRotQuat.y = Math.sin(halfYaw);
-    this.scratchRotQuat.z = 0;
-    this.scratchRotQuat.w = Math.cos(halfYaw);
+    writeYaw(this.scratchRotQuat, spawnYawRad);
 
     const eqY = this.computeEquilibriumChassisY();
     this.chassisBody.setTranslation({ x: spawnPos.x, y: eqY, z: spawnPos.z }, true);
@@ -565,8 +571,6 @@ export class VehiclePhysicsRig {
     this.destructiblesHit = 0;
     this.potholesHit = 0;
     this.potholeCooldowns.fill(0);
-    this.avgDrivenSlipRatio = 0;
-    this.maxLockSlipRatio = 0;
     this.antiFlipActive = false;
     this.distanceTraveledM = 0;
     this.collisionCooldownSec = 0;
@@ -587,7 +591,7 @@ export class VehiclePhysicsRig {
     this.eventBus.emitReset(this.tick, this.simTimeSec, reason);
   }
 
-  /** Executes exactly one 120Hz physics tick with zero heap allocation. */
+  /** Advances one 120 Hz tick. Rapier queries can still allocate JS wrappers. */
   step(rawInput: Readonly<RawInputFrame>, dt = FIXED_DT): void {
     // Store previous pose for smooth render interpolation
     const prevPos = this.snapshot.prevPosition;
@@ -611,7 +615,7 @@ export class VehiclePhysicsRig {
     }
 
     if (this.kinematicOverride) {
-      this.world.step(this.eventQueue);
+      stepRigidWorld(this.world, this.eventQueue);
       this.drainCollisionEvents();
       this.syncKinematicWheelPositions();
       this.weightState.longG *= 0.85;
@@ -626,10 +630,13 @@ export class VehiclePhysicsRig {
       return;
     }
 
-    const pos = this.chassisBody.translation();
-    const rot = this.chassisBody.rotation();
-    const linvel = this.chassisBody.linvel();
-    const angvel = this.chassisBody.angvel();
+    // The previous tick already read the four chassis values from WASM.
+    // Releasing a curb stop moves the body after that read and zeros both velocities.
+    const released = this.releasedSinceSnapshot;
+    const pos = released ? this.chassisBody.translation() : currPos;
+    const rot = released ? this.chassisBody.rotation() : currRot;
+    const linvel = released ? this.chassisBody.linvel() : this.snapshot.linearVelocity;
+    const angvel = released ? this.chassisBody.angvel() : this.snapshot.angularVelocity;
 
     // Zero-alloc 200m x 200m spatial chunk toggle (only switches bodies on boundary crossings)
     const chStats = this.chunkManager.update(pos.x, pos.z);
@@ -993,32 +1000,33 @@ export class VehiclePhysicsRig {
     this.applyAntiFlipDamping(angvel, dt);
 
     // Step 7: Advance single-threaded Rapier WASM world
-    this.world.step(this.eventQueue);
+    stepRigidWorld(this.world, this.eventQueue);
     this.drainCollisionEvents();
 
     // Post-step hard safety clamps guard against Rapier depenetration spikes from dynamic collisions
-    const rawPostLin = this.chassisBody.linvel();
-    const maxPhysSpeedMs = 68; // ~245 km/h hard safety cap
-    const postSpeedMag = Math.hypot(rawPostLin.x, rawPostLin.y, rawPostLin.z);
-    if (postSpeedMag > maxPhysSpeedMs) {
-      const s = maxPhysSpeedMs / postSpeedMag;
-      this.scratchVecB.x = rawPostLin.x * s;
-      this.scratchVecB.y = clamp(rawPostLin.y * s, -12, 8);
-      this.scratchVecB.z = rawPostLin.z * s;
+    let postLinvel = this.chassisBody.linvel();
+    const postSpeedMag = Math.hypot(postLinvel.x, postLinvel.y, postLinvel.z);
+    // Pileups can launch a chassis vertically at less than the horizontal cap.
+    if (postSpeedMag > MAX_PHYSICS_SPEED_MS || postLinvel.y < -12 || postLinvel.y > 8) {
+      const s = postSpeedMag > MAX_PHYSICS_SPEED_MS ? MAX_PHYSICS_SPEED_MS / postSpeedMag : 1;
+      this.scratchVecB.x = postLinvel.x * s;
+      this.scratchVecB.y = clamp(postLinvel.y * s, -12, 8);
+      this.scratchVecB.z = postLinvel.z * s;
       this.chassisBody.setLinvel(this.scratchVecB, true);
+      postLinvel = this.chassisBody.linvel();
     }
-    const rawPostAng = this.chassisBody.angvel();
-    const postAngMag = Math.hypot(rawPostAng.x, rawPostAng.y, rawPostAng.z);
+    let postAngvel = this.chassisBody.angvel();
+    const postAngMag = Math.hypot(postAngvel.x, postAngvel.y, postAngvel.z);
     if (postAngMag > this.preset.maxAngularSpeedRadS) {
       const s = this.preset.maxAngularSpeedRadS / postAngMag;
-      this.scratchVecB.x = rawPostAng.x * s;
-      this.scratchVecB.y = rawPostAng.y * s;
-      this.scratchVecB.z = rawPostAng.z * s;
+      this.scratchVecB.x = postAngvel.x * s;
+      this.scratchVecB.y = postAngvel.y * s;
+      this.scratchVecB.z = postAngvel.z * s;
       this.chassisBody.setAngvel(this.scratchVecB, true);
+      postAngvel = this.chassisBody.angvel();
     }
 
     // Update accelerations & smoothed weight-transfer state
-    const postLinvel = this.chassisBody.linvel();
     const accelX = (postLinvel.x - this.scratchPrevLinVel.x) / Math.max(dt, 1e-4);
     const accelY = (postLinvel.y - this.scratchPrevLinVel.y) / Math.max(dt, 1e-4);
     const accelZ = (postLinvel.z - this.scratchPrevLinVel.z) / Math.max(dt, 1e-4);
@@ -1036,7 +1044,7 @@ export class VehiclePhysicsRig {
 
     this.tick += 1;
     this.simTimeSec += dt;
-    this.syncSnapshot(dt);
+    this.syncSnapshot(dt, postLinvel, postAngvel);
   }
 
   dispose(): void {
@@ -1099,7 +1107,9 @@ export class VehiclePhysicsRig {
         this.scratchRay,
         maxRayLen,
         true,
-        RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC,
+        // Only the street and other static obstacles can support a wheel.
+        // A kinematic car entering from the side must not act as a ramp.
+        RAPIER.QueryFilterFlags.ONLY_FIXED,
         undefined,
         this.chassisCollider,
         this.chassisBody,
@@ -1208,73 +1218,78 @@ export class VehiclePhysicsRig {
 
   private drainCollisionEvents(): void {
     this.lastImpulseNs = 0;
-    const chassisHandle = this.chassisCollider.handle;
-    const pos = this.chassisBody.translation();
-
-    this.eventQueue.drainContactForceEvents((ev) => {
-      const h1 = ev.collider1();
-      const h2 = ev.collider2();
-      if (h1 !== chassisHandle && h2 !== chassisHandle) return;
-      const otherHandle = h1 === chassisHandle ? h2 : h1;
-      const meta = this.colliderMeta.get(otherHandle);
-      if (!meta || meta.kind === 'ground') return;
-
-      const impulse = ev.totalForceMagnitude() * FIXED_DT;
-      if (meta.kind === 'cone') {
-        const cone = this.coneByCollider.get(otherHandle);
-        if (cone && !cone.hitCounted && impulse > 15) {
-          cone.hitCounted = true;
-          this.destructiblesHit += 1;
-        }
-      }
-      if (meta.kind === 'npc' && meta.npcSlot !== undefined) {
-        const slot = this.npcProxies[meta.npcSlot];
-        if (slot && slot.npcId >= 0 && impulse > 140 && this.collisionCooldownSec <= 0) {
-          this.collisionCooldownSec = 0.14;
-          const lin = this.chassisBody.linvel();
-          const exempt = this.autoStopActive;
-          if (!exempt) {
-            this.totalCollisions += 1;
-            this.lastImpulseNs = Math.max(this.lastImpulseNs, impulse);
-            this.promoteNpcProxyToDynamic(slot.npcId, lin.x * 0.45, lin.z * 0.45);
-            this.eventBus.emitCollision(
-              this.tick,
-              this.simTimeSec,
-              impulse,
-              pos.x,
-              pos.y,
-              pos.z,
-              'npc',
-              this.lastDominantSurface,
-            );
-          }
-          this.onNpcCollisionCb?.(slot.npcId, impulse, exempt);
-        }
-        return;
-      }
-      if (impulse > 220 && this.collisionCooldownSec <= 0) {
-        this.collisionCooldownSec = 0.08;
-        this.totalCollisions += 1;
-        this.lastImpulseNs = Math.max(this.lastImpulseNs, impulse);
-        this.eventBus.emitCollision(
-          this.tick,
-          this.simTimeSec,
-          impulse,
-          pos.x,
-          pos.y,
-          pos.z,
-          meta.kind === 'wall' ? 'wall' : meta.kind === 'curb' ? 'curb' : 'cone',
-          this.lastDominantSurface,
-        );
-      }
-    });
+    this.eventQueue.drainContactForceEvents(this.handleContactForce);
   }
 
-  private syncSnapshot(dt: number): void {
+  private readonly handleContactForce = (ev: RAPIER.TempContactForceEvent): void => {
+    const chassisHandle = this.chassisCollider.handle;
+    const h1 = ev.collider1();
+    const h2 = ev.collider2();
+    if (h1 !== chassisHandle && h2 !== chassisHandle) return;
+    const otherHandle = h1 === chassisHandle ? h2 : h1;
+    const meta = this.colliderMeta.get(otherHandle);
+    if (!meta || meta.kind === 'ground') return;
+
+    const impulse = ev.totalForceMagnitude() * FIXED_DT;
+    if (meta.kind === 'cone') {
+      const cone = this.coneByCollider.get(otherHandle);
+      if (cone && !cone.hitCounted && impulse > 15) {
+        cone.hitCounted = true;
+        this.destructiblesHit += 1;
+      }
+    }
+    if (meta.kind === 'npc' && meta.npcSlot !== undefined) {
+      const slot = this.npcProxies[meta.npcSlot];
+      // Promote each new contact independently, even in a multi-car pileup.
+      // A wreck already promoted to dynamic cannot bill the same impact twice.
+      if (slot?.mode === 'kinematic' && slot.npcId >= 0 && impulse > 140) {
+        const lin = this.chassisBody.linvel();
+        const exempt = this.autoStopActive;
+        if (!exempt) {
+          this.totalCollisions += 1;
+          this.lastImpulseNs = Math.max(this.lastImpulseNs, impulse);
+          this.promoteNpcProxyToDynamic(slot.npcId, lin.x * 0.45, lin.z * 0.45);
+          const pos = this.chassisBody.translation();
+          this.eventBus.emitCollision(
+            this.tick,
+            this.simTimeSec,
+            impulse,
+            pos.x,
+            pos.y,
+            pos.z,
+            'npc',
+            this.lastDominantSurface,
+          );
+        }
+        this.onNpcCollisionCb?.(slot.npcId, impulse, exempt);
+      }
+      return;
+    }
+    if (impulse > 220 && this.collisionCooldownSec <= 0) {
+      this.collisionCooldownSec = 0.08;
+      this.totalCollisions += 1;
+      this.lastImpulseNs = Math.max(this.lastImpulseNs, impulse);
+      const pos = this.chassisBody.translation();
+      this.eventBus.emitCollision(
+        this.tick,
+        this.simTimeSec,
+        impulse,
+        pos.x,
+        pos.y,
+        pos.z,
+        meta.kind === 'wall' ? 'wall' : meta.kind === 'curb' ? 'curb' : 'cone',
+        this.lastDominantSurface,
+      );
+    }
+  };
+
+  private syncSnapshot(
+    dt: number,
+    linvel = this.chassisBody.linvel(),
+    angvel = this.chassisBody.angvel(),
+  ): void {
     const pos = this.chassisBody.translation();
     const rot = this.chassisBody.rotation();
-    const linvel = this.chassisBody.linvel();
-    const angvel = this.chassisBody.angvel();
 
     // Zero-alloc 200m x 200m spatial chunk toggle (only switches bodies on boundary crossings)
     const chStats = this.chunkManager.update(pos.x, pos.z);
@@ -1329,6 +1344,7 @@ export class VehiclePhysicsRig {
     }
 
     const snap = this.snapshot;
+    this.releasedSinceSnapshot = false;
     snap.tick = this.tick;
     snap.simTimeSec = this.simTimeSec;
     snap.position.x = isFiniteNumber(pos.x) ? pos.x : 0;
@@ -1554,6 +1570,8 @@ export class VehiclePhysicsRig {
   }
 
   private resetWheelBuffers(): void {
+    this.avgDrivenSlipRatio = 0;
+    this.maxLockSlipRatio = 0;
     const eqComp = Math.min(
       this.preset.suspension.maxTravelM * 0.85,
       (this.preset.massKg * GRAVITY * 0.25) / Math.max(this.preset.suspension.springRateNm, 1),
@@ -1726,6 +1744,7 @@ export class VehiclePhysicsRig {
         npcSlot: i,
       });
       this.npcProxies.push({
+        targetRotation: { x: 0, y: 0, z: 0, w: 1 },
         body,
         collider,
         npcId: -1,

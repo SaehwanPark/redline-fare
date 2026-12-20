@@ -12,6 +12,8 @@ import {
 
 export interface BuiltVehicleMeshes {
   readonly root: THREE.Group;
+  applyDimensions(next: Readonly<VehiclePreset>): void;
+  readonly wheelOffsets: readonly THREE.Vector3[];
   readonly bodyTiltGroup: THREE.Group;
   readonly bodyMesh: THREE.Mesh;
   readonly bodyMat: THREE.MeshStandardMaterial;
@@ -100,19 +102,35 @@ export function buildWhiteboxScene(
   });
   disposables.push(cobbleTex, railTex, cobbleMat, railMat);
 
-  for (const pad of layout.surfacePads) {
-    const geom = new THREE.PlaneGeometry(pad.halfWidthX * 2, pad.halfLengthZ * 2);
-    geom.rotateX(-Math.PI * 0.5);
-    const mat = pad.surface === 'cobblestone' ? cobbleMat : railMat;
-    const mesh = new THREE.Mesh(geom, mat);
-    mesh.position.set(pad.centerX, 0.012, pad.centerZ);
-    if (pad.yawRad !== undefined) mesh.rotation.y = pad.yawRad;
+  const dummy = new THREE.Object3D();
+  // City pads share the same UVs. Scale a unit plane per segment and issue
+  // one draw for each material, preserving the per-pad visual yaw.
+  const padGeom = new THREE.PlaneGeometry(1, 1);
+  padGeom.rotateX(-Math.PI * 0.5);
+  disposables.push(padGeom);
+  for (const surface of ['cobblestone', 'trolley_rail'] as const) {
+    const pads = layout.surfacePads.filter((pad) => pad.surface === surface);
+    if (!pads.length) continue;
+    const mesh = new THREE.InstancedMesh(
+      padGeom,
+      surface === 'cobblestone' ? cobbleMat : railMat,
+      pads.length,
+    );
+    for (const [i, pad] of pads.entries()) {
+      dummy.position.set(pad.centerX, 0.012, pad.centerZ);
+      dummy.rotation.set(0, pad.yawRad ?? 0, 0);
+      dummy.scale.set(pad.halfWidthX * 2, 1, pad.halfLengthZ * 2);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
     mesh.receiveShadow = true;
     scene.add(mesh);
-    disposables.push(geom);
+    disposables.push(mesh);
+  }
 
-    // Painted entry signs only on whitebox track pads (keep city roads clean)
-    if (!layout.landmarks || layout.landmarks.length === 0) {
+  // Painted entry signs only on whitebox track pads (keep city roads clean)
+  if (!layout.landmarks?.length) {
+    for (const pad of layout.surfacePads) {
       const surfDef = SURFACES[pad.surface];
       const labelTex = createSurfaceLabelTexture(pad.label, surfDef.badgeColorCss);
       const signGeom = new THREE.PlaneGeometry(Math.min(pad.halfWidthX * 1.4, 16), 3.6);
@@ -130,7 +148,6 @@ export function buildWhiteboxScene(
   markerGeom.rotateX(-Math.PI * 0.5);
   const markerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const markerMesh = new THREE.InstancedMesh(markerGeom, markerMat, layout.laneMarkers.length);
-  const dummy = new THREE.Object3D();
   const color = new THREE.Color();
   for (let i = 0; i < layout.laneMarkers.length; i += 1) {
     const m = layout.laneMarkers[i];
@@ -146,33 +163,30 @@ export function buildWhiteboxScene(
   markerMesh.instanceMatrix.needsUpdate = true;
   if (markerMesh.instanceColor) markerMesh.instanceColor.needsUpdate = true;
   scene.add(markerMesh);
-  disposables.push(markerGeom, markerMat);
+  disposables.push(markerMesh, markerGeom, markerMat);
 
-  // Curbs (high-contrast safety orange/white stripes for spatial readability)
-  const curbMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.72 });
-  disposables.push(curbMat);
-  for (const curb of layout.curbs) {
-    const geom = new THREE.BoxGeometry(curb.halfWidthX * 2, curb.heightM, curb.halfLengthZ * 2);
-    const mesh = new THREE.Mesh(geom, curbMat);
-    mesh.position.set(curb.centerX, curb.heightM * 0.5, curb.centerZ);
-    mesh.rotation.y = curb.yawRad;
+  // Physics still streams individual wall segments. Their static visual
+  // transforms can share a mesh even when many chunks fit in an ultrawide view.
+  const barrierGeom = new THREE.BoxGeometry(1, 1, 1);
+  disposables.push(barrierGeom);
+  for (const [segments, color, roughness, castShadow] of [
+    [layout.curbs, 0xf97316, 0.72, true],
+    [layout.walls, 0x64748b, 0.85, false],
+  ] as const) {
+    if (!segments.length) continue;
+    const material = new THREE.MeshStandardMaterial({ color, roughness });
+    const mesh = new THREE.InstancedMesh(barrierGeom, material, segments.length);
+    for (const [i, segment] of segments.entries()) {
+      dummy.position.set(segment.centerX, segment.heightM * 0.5, segment.centerZ);
+      dummy.rotation.set(0, segment.yawRad, 0);
+      dummy.scale.set(segment.halfWidthX * 2, segment.heightM, segment.halfLengthZ * 2);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
     mesh.receiveShadow = true;
-    mesh.castShadow = true;
+    mesh.castShadow = castShadow;
     scene.add(mesh);
-    disposables.push(geom);
-  }
-
-  // Perimeter walls (subtle concrete slate)
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
-  disposables.push(wallMat);
-  for (const wall of layout.walls) {
-    const geom = new THREE.BoxGeometry(wall.halfWidthX * 2, wall.heightM, wall.halfLengthZ * 2);
-    const mesh = new THREE.Mesh(geom, wallMat);
-    mesh.position.set(wall.centerX, wall.heightM * 0.5, wall.centerZ);
-    mesh.rotation.y = wall.yawRad;
-    mesh.receiveShadow = true;
-    scene.add(mesh);
-    disposables.push(geom);
+    disposables.push(mesh, material);
   }
 
   // Instanced destructible cones (1 draw call!)
@@ -184,7 +198,7 @@ export function buildWhiteboxScene(
   coneInstances.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   coneInstances.frustumCulled = false;
   scene.add(coneInstances);
-  disposables.push(coneGeom, coneMat);
+  disposables.push(coneInstances, coneGeom, coneMat);
 
   // Phase 0 physics verification box (falls at 120Hz right near spawn)
   const boxGeom = new THREE.BoxGeometry(1, 1, 1);
@@ -297,20 +311,23 @@ function buildVehicleMeshes(
   bodyTiltGroup.add(roofMesh);
   disposables.push(roofGeom);
 
-  // Front headlights (-Z is forward)
+  // Lights move with the body. One fixed instance buffer per circuit keeps
+  // the brake, hazard and headlight intensities independently controllable.
   const lampGeom = new THREE.BoxGeometry(0.32, 0.12, 0.08);
-  const leftHead = new THREE.Mesh(lampGeom, headMat);
-  leftHead.position.set(-w * 0.34, 0.0, -l * 0.5);
-  const rightHead = new THREE.Mesh(lampGeom, headMat);
-  rightHead.position.set(w * 0.34, 0.0, -l * 0.5);
-  bodyTiltGroup.add(leftHead, rightHead);
-
-  // Rear brake lights (+Z is rear)
-  const leftBrake = new THREE.Mesh(lampGeom, brakeMat);
-  leftBrake.position.set(-w * 0.34, 0.04, l * 0.5);
-  const rightBrake = new THREE.Mesh(lampGeom, brakeMat);
-  rightBrake.position.set(w * 0.34, 0.04, l * 0.5);
-  bodyTiltGroup.add(leftBrake, rightBrake);
+  const hazGeom = new THREE.BoxGeometry(0.18, 0.11, 0.12);
+  const heads = new THREE.InstancedMesh(lampGeom, headMat, 2);
+  const brakes = new THREE.InstancedMesh(lampGeom, brakeMat, 2);
+  const hazards = new THREE.InstancedMesh(hazGeom, hazardMat, 4);
+  const transform = new THREE.Matrix4();
+  for (let i = 0; i < 2; i++) {
+    const side = i === 0 ? -w : w;
+    heads.setMatrixAt(i, transform.makeTranslation(side * 0.34, 0, -l * 0.5));
+    brakes.setMatrixAt(i, transform.makeTranslation(side * 0.34, 0.04, l * 0.5));
+    hazards.setMatrixAt(i, transform.makeTranslation(side * 0.44, 0.02, -l * 0.48));
+    hazards.setMatrixAt(i + 2, transform.makeTranslation(side * 0.44, 0.04, l * 0.49));
+  }
+  bodyTiltGroup.add(heads, brakes, hazards);
+  disposables.push(heads, brakes, hazards);
 
   // Small center reverse bar
   const revGeom = new THREE.BoxGeometry(0.46, 0.07, 0.06);
@@ -318,17 +335,6 @@ function buildVehicleMeshes(
   revMesh.position.set(0, -0.02, l * 0.5);
   bodyTiltGroup.add(revMesh);
 
-  // Amber hazard corners (blink automatically during curb-stop sequence)
-  const hazGeom = new THREE.BoxGeometry(0.18, 0.11, 0.12);
-  const hFL = new THREE.Mesh(hazGeom, hazardMat);
-  hFL.position.set(-w * 0.44, 0.02, -l * 0.48);
-  const hFR = new THREE.Mesh(hazGeom, hazardMat);
-  hFR.position.set(w * 0.44, 0.02, -l * 0.48);
-  const hRL = new THREE.Mesh(hazGeom, hazardMat);
-  hRL.position.set(-w * 0.44, 0.04, l * 0.49);
-  const hRR = new THREE.Mesh(hazGeom, hazardMat);
-  hRR.position.set(w * 0.44, 0.04, l * 0.49);
-  bodyTiltGroup.add(hFL, hFR, hRL, hRR);
   disposables.push(lampGeom, revGeom, hazGeom);
 
   // Soft grounding blob shadow directly beneath car
@@ -370,10 +376,30 @@ function buildVehicleMeshes(
     spinners.push(spinner);
   }
 
+  const wheelOffsets = pivots.map(() => new THREE.Vector3());
+  const initialRadius = preset.wheelRadiusM;
+  // Always scale from the geometry's original dimensions. Garage swaps must not compound.
+  function applyDimensions(next: Readonly<VehiclePreset>) {
+    const widthScale = (next.halfWidthM * 2) / w;
+    const lengthScale = (next.halfLengthM * 2) / l;
+    bodyTiltGroup.scale.set(widthScale, (next.halfHeightM * 2) / h, lengthScale);
+    blobShadow.scale.set(widthScale, 1, lengthScale);
+    for (const [i, pivot] of pivots.entries()) {
+      pivot.scale.set(1, next.wheelRadiusM / initialRadius, next.wheelRadiusM / initialRadius);
+      wheelOffsets[i]!.set(
+        i % 2 === 0 ? -next.halfTrackM : next.halfTrackM,
+        -next.halfHeightM + 0.08 - next.suspension.restLengthM,
+        i < 2 ? -next.frontAxleZM : next.rearAxleZM,
+      );
+    }
+  }
+  applyDimensions(preset);
   // Wheels and blob shadow are added to scene via root's parent when attached;
   // keep them as direct children on a detached world space holder via scene.add in controller.
   return {
     root,
+    applyDimensions,
+    wheelOffsets,
     bodyTiltGroup,
     bodyMesh,
     bodyMat,

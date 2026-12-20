@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { HeadlessSimulation } from '../src/core';
 import { WHITEBOX_TEST_TRACK } from '../src/data/whitebox-track';
-import { FIXED_DT } from '../src/shared';
+import { FIXED_DT, MAX_PHYSICS_SPEED_MS, type NpcProxyTransform } from '../src/shared';
 import { McpHeadlessSession } from '../dev/mcp/tools';
-import { makeInput } from '../dev/headless/scenarios';
+import { detectSnapshotAnomalies, makeInput } from '../dev/headless/scenarios';
 
 describe('headless simulation & MCP session contracts', () => {
   it('settles Phase 0 test box and keeps vehicle upright on 4 wheels without DOM', async () => {
@@ -22,6 +22,130 @@ describe('headless simulation & MCP session contracts', () => {
     expect(snap.groundedWheels).toBe(4);
     expect(snap.uprightDot).toBeGreaterThan(0.99);
     sim.dispose();
+  });
+
+  it('releases both NPC colliders on consecutive impacts without launching the chassis', async () => {
+    const layout = WHITEBOX_TEST_TRACK;
+    const sim = await HeadlessSimulation.create({ layout, seed: 42, presetId: 'ff_compact' });
+    try {
+      const cars: NpcProxyTransform[] = [-1, 1].map((sign, id) => ({
+        id,
+        active: true,
+        mode: 'kinematic',
+        x: layout.spawnPos.x,
+        y: 0.75,
+        z: layout.spawnPos.z + sign * 8,
+        yawRad: sign < 0 ? Math.PI : 0,
+        halfWidthM: 0.94,
+        halfHeightM: 0.75,
+        halfLengthM: 2.15,
+      }));
+      const collisions: number[] = [];
+      sim.setNpcCollisionHandler((id) => {
+        collisions.push(id);
+        cars[id]!.mode = 'dynamic';
+      });
+      let peakHeight = 0;
+      for (let tick = 0; tick < 480; tick++) {
+        for (const car of cars) if (car.mode === 'kinematic') car.z += car.id === 0 ? 0.08 : -0.08;
+        sim.syncNpcProxies(cars);
+        sim.step(makeInput());
+        peakHeight = Math.max(peakHeight, sim.getSnapshot().position.y);
+      }
+      expect(collisions.sort()).toEqual([0, 1]);
+      expect(sim.getSnapshot().totalCollisions).toBe(2);
+      expect(peakHeight).toBeLessThan(1.5);
+      expect(sim.getSnapshot().groundedWheels).toBe(4);
+    } finally {
+      sim.dispose();
+    }
+  });
+
+  it('keeps the same impact when an NPC crosses the yaw seam at contact', async () => {
+    async function impact(turnAt?: number, wrapped = false) {
+      const layout = WHITEBOX_TEST_TRACK;
+      const sim = await HeadlessSimulation.create({ layout, seed: 42, presetId: 'ff_compact' });
+      const car: NpcProxyTransform = {
+        id: 0,
+        active: true,
+        mode: 'kinematic',
+        x: layout.spawnPos.x - 1.1,
+        y: 0.75,
+        z: layout.spawnPos.z - 8,
+        yawRad: Math.PI,
+        halfWidthM: 0.94,
+        halfHeightM: 0.75,
+        halfLengthM: 2.15,
+      };
+      try {
+        for (let tick = 0; tick < 70; tick++) {
+          car.z += 0.08;
+          // At first contact the NPC finishes a turn and adopts its exit lane's yaw.
+          if (tick === turnAt) car.yawRad = (wrapped ? -Math.PI : Math.PI) + 0.00003;
+          sim.syncNpcProxies([car]);
+          sim.step(makeInput());
+          const { lastImpulseNs, speedMs } = sim.getSnapshot();
+          if (lastImpulseNs > 0) return { tick, lastImpulseNs, speedMs };
+        }
+        throw new Error('Missing NPC collision');
+      } finally {
+        sim.dispose();
+      }
+    }
+    const { tick } = await impact();
+    const reference = await impact(tick);
+    const wrapped = await impact(tick, true);
+    expect(wrapped.tick).toBe(reference.tick);
+    expect(wrapped.lastImpulseNs).toBeCloseTo(reference.lastImpulseNs, 1);
+    expect(wrapped.speedMs).toBeCloseTo(reference.speedMs, 4);
+  });
+
+  it('detects a collision launch even after the safety clamp rounds the speed down', async () => {
+    const sim = await HeadlessSimulation.create({ layout: WHITEBOX_TEST_TRACK, seed: 42 });
+    try {
+      const speedMs = MAX_PHYSICS_SPEED_MS - 0.000003;
+      const atLimit = { ...sim.getSnapshot(), speedMs, speedKmh: speedMs * 3.6 };
+      expect(detectSnapshotAnomalies(atLimit)).toEqual([]);
+      expect(detectSnapshotAnomalies({ ...atLimit, lastImpulseNs: 659926 })).toMatchObject([
+        { kind: 'speed_runaway' },
+      ]);
+    } finally {
+      sim.dispose();
+    }
+  });
+
+  it('avoids a full spin when a curb stop uses an equivalent negative yaw', async () => {
+    const layout = WHITEBOX_TEST_TRACK;
+    const sim = await HeadlessSimulation.create({ layout, seed: 42, presetId: 'ff_compact' });
+    try {
+      const { x, z } = layout.spawnPos;
+      sim.teleportToPose(x, z, Math.PI);
+      sim.beginKinematicPose(x, sim.getSnapshot().position.y, z, -Math.PI + 0.00003);
+      sim.step(makeInput());
+      expect(sim.getSnapshot().angularVelocity.y).toBeCloseTo(0.00003 / FIXED_DT, 4);
+    } finally {
+      sim.dispose();
+    }
+  });
+
+  it('releases the curb stop without feeding its last movement into tire forces', async () => {
+    const layout = WHITEBOX_TEST_TRACK;
+    const sim = await HeadlessSimulation.create({ layout, seed: 42, presetId: 'ff_compact' });
+    try {
+      const { x, z } = layout.spawnPos;
+      sim.teleportToPose(x, z, 0);
+      sim.beginKinematicPose(x + 0.1, sim.getSnapshot().position.y, z - 0.04, 0.02);
+      sim.step(makeInput());
+      expect(sim.getSnapshot().speedMs).toBeGreaterThan(1);
+      sim.endKinematicPose();
+      sim.step(makeInput());
+      const released = sim.getSnapshot();
+      expect(released.groundedWheels).toBe(4);
+      expect(released.maxGripUtilization).toBeLessThan(0.01);
+      expect(released.speedMs).toBeLessThan(0.01);
+    } finally {
+      sim.dispose();
+    }
   });
 
   it('reproduces identical state deterministically from captured replay', async () => {
@@ -101,6 +225,13 @@ describe('headless simulation & MCP session contracts', () => {
     });
     expect(cityReset.scene).toBe('mini_city');
     expect(cityReset.traffic?.activeNpcCount).toBeGreaterThan(5);
+
+    const invalid = await session.spawnCall({
+      pickupAnchorId: 'unknown-stop',
+      dropoffAnchorId: 'anc_city_hall_n',
+      autoAccept: true,
+    });
+    expect(invalid.ok).toBe(false);
 
     const callRes = await session.spawnCall({
       tier: 'thrill',

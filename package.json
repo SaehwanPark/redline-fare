@@ -1,13 +1,15 @@
 {
   "name": "philly-fare",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "description": "Philly Fare — Simcade rideshare driving game built with Three.js (WebGPU/WebGL2) and single-threaded Rapier WASM",
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "npm run typecheck && vite build && npm run check:boundaries",
+    "build": "npm run typecheck && npm run build:dist",
+    "build:dist": "vite build && node scripts/generate-licenses.mjs --dist && npm run check:boundaries",
+    "package:qa": "npm run build && python3 scripts/package-qa.py",
     "build:vite": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.dev.json --noEmit",
@@ -22,7 +24,20 @@
     "playtest": "tsx dev/headless/playtest.ts",
     "soak": "tsx dev/headless/soak.ts",
     "mcp:server": "tsx dev/mcp/server.ts",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build"
+    "test:mcp": "tsx dev/mcp/smoke.ts",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build:dist",
+    "test:journeys": "tsx dev/headless/journeys.ts",
+    "test:matrix": "tsx dev/headless/matrix.ts",
+    "test:handling": "tsx dev/headless/handling.ts",
+    "test:driving": "npm run test:handling && npm run test:journeys && npm run test:matrix && npm run test:anchors",
+    "test:browser": "tsx dev/browser/smoke.ts",
+    "test:browser:visibility": "tsx dev/browser/visibility.ts",
+    "test:browser:budget": "tsx dev/browser/budget.ts",
+    "test:anchors": "tsx dev/headless/anchors.ts",
+    "test:browser:rides": "tsx dev/browser/rides.ts",
+    "test:browser:endurance": "tsx dev/browser/endurance.ts",
+    "test:browser:local": "tsx dev/browser/local-endurance.ts",
+    "test:long-journeys": "tsx dev/headless/long-journeys.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
@@ -37,6 +52,7 @@
     "@types/node": "22.20.8",
     "@types/three": "0.187.0",
     "eslint": "10.17.0",
+    "playwright": "1.66.1",
     "prettier": "3.10.3",
     "tsx": "4.23.16",
     "typescript": "5.9.3",
@@ -44,5 +60,10 @@
     "vite": "8.4.4",
     "vitest": "5.1.2",
     "zod": "4.6.7"
+  },
+  "overrides": {
+    "vite-prerender-plugin@0.5.15": {
+      "node-html-parser": "9.0.22"
+    }
   }
 }

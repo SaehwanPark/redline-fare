@@ -5,6 +5,7 @@ Source code is licensed separately under the MIT License in [`LICENSE`](LICENSE)
 
 | Path | Purpose | Author | License | Modified | Lazy | Source |
 | --- | --- | --- | --- | --- | --- | --- |
+| `public/favicon.svg` | Browser tab icon with an F and a dashed lane marking | Philly Fare contributors | MIT (first-party vector graphic) | No | No | https://github.com/SaehwanPark/redline-fare |
 | `src/data/whitebox-track.ts` | Phase 0/1 procedural whitebox test track geometry and surface pads | Philly Fare contributors | MIT (first-party procedural data) | No | No | https://github.com/SaehwanPark/redline-fare |
 | `src/audio/audio-engine.ts` | Phase 1 procedural Web Audio synthesizer (multi-layer RPM engine, 2-stage tire friction, surface rumble, impulse SFX) | Philly Fare contributors | MIT (first-party procedural audio) | No | No | https://github.com/SaehwanPark/redline-fare |
 | `src/data/generated/philly-pack.json` | Phase 3 compressed 2×2km Philadelphia 4-district road graph, landmarks, parks, river, potholes, and curb anchors (bbox 39.941,-75.188 to 39.969,-75.143; generated 2026-12-19 via tools/osm-pipeline/convert_osm.py) | OpenStreetMap contributors (compressed & curated for Philly Fare) | ODbL-1.0 | Yes | No | https://www.openstreetmap.org/copyright |

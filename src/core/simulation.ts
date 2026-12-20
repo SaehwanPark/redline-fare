@@ -74,14 +74,22 @@ export class HeadlessSimulation {
 
   loadPreset(preset: VehiclePreset, resetPose = false): void {
     this.rig.applyPreset(preset, resetPose);
+    this.syncInitialReplay();
   }
 
   setPresetById(presetId: VehicleId, resetPose = false): void {
-    this.rig.applyPreset(VEHICLE_PRESETS[presetId], resetPose);
+    this.loadPreset(VEHICLE_PRESETS[presetId], resetPose);
   }
 
   setDrivingMode(mode: DrivingMode): void {
     this.rig.setDrivingMode(mode);
+    this.syncInitialReplay();
+  }
+
+  private syncInitialReplay(): void {
+    // A preset selected before the first tick is the starting configuration.
+    if (this.rig.snapshot.tick === 0)
+      this.replay.reset(this.seed, this.rig.getPreset().id, this.rig.getDrivingMode(), FIXED_DT);
   }
 
   getPreset(): Readonly<VehiclePreset> {
@@ -128,7 +136,14 @@ export class HeadlessSimulation {
     this.rig.endKinematicPose();
   }
 
+  private poseRevision = 0;
+
+  getPoseRevision(): number {
+    return this.poseRevision;
+  }
+
   teleportToPose(x: number, z: number, yawRad: number): void {
+    this.poseRevision += 1;
     this.rig.teleportToPose(x, z, yawRad);
   }
 

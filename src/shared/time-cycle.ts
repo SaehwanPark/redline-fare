@@ -105,9 +105,9 @@ export const TIME_STAGE_META: Readonly<Record<TimeOfDay, TimeStageMeta>> = {
       sunIntensity: 1.6,
       sunElevationDeg: 14,
       sunAzimuthDeg: 255,
-      hemiSkyHex: 0xfbcfe8,
-      hemiGroundHex: 0x334155,
-      hemiIntensity: 1.15,
+      hemiSkyHex: 0xffdbe5,
+      hemiGroundHex: 0x8b7f94,
+      hemiIntensity: 1.46,
       headlightIntensity: 2.1,
       nightGlowFactor: 0.65,
     },
@@ -130,9 +130,10 @@ export const TIME_STAGE_META: Readonly<Record<TimeOfDay, TimeStageMeta>> = {
       sunIntensity: 0.62,
       sunElevationDeg: 38,
       sunAzimuthDeg: 215,
-      hemiSkyHex: 0x334155,
-      hemiGroundHex: 0x0f172a,
-      hemiIntensity: 0.68,
+      // Keep the unlit side of cars and the road distinct after tone mapping.
+      hemiSkyHex: 0xc1d9fe,
+      hemiGroundHex: 0x8ba1bd,
+      hemiIntensity: 1.62,
       headlightIntensity: 3.1,
       nightGlowFactor: 1.0,
     },
@@ -174,6 +175,13 @@ export function advanceTimeCycle(
   stageElapsedSec: number,
   dt: number,
   autoCycleEnabled: boolean,
+  out = {
+    timeOfDay: currentStage,
+    stageElapsedSec,
+    stageProgress01: 0,
+    changed: false,
+    clockLabel: '',
+  },
 ): {
   timeOfDay: TimeOfDay;
   stageElapsedSec: number;
@@ -197,11 +205,10 @@ export function advanceTimeCycle(
 
   const meta = TIME_STAGE_META[stage];
   const progress = Math.max(0, Math.min(1, elapsed / meta.durationSec));
-  return {
-    timeOfDay: stage,
-    stageElapsedSec: elapsed,
-    stageProgress01: progress,
-    changed,
-    clockLabel: meta.clockLabel,
-  };
+  out.timeOfDay = stage;
+  out.stageElapsedSec = elapsed;
+  out.stageProgress01 = progress;
+  out.changed = changed;
+  out.clockLabel = meta.clockLabel;
+  return out;
 }

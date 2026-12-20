@@ -96,6 +96,7 @@ export function DispatchSidePanel(props: {
   actions: DispatchHudActions;
 }) {
   const { dispatch, dialogue } = props.p2;
+  const saveIssue = props.p2.progression?.saveIssue;
   const offer = dispatch.offer;
   const settlement = dispatch.lastSettlement;
 
@@ -105,8 +106,17 @@ export function DispatchSidePanel(props: {
         <span>
           <strong>${dispatch.wallet}</strong>
         </span>
-        <span>{dispatch.completedCalls} trips</span>
-        <span>★ {dispatch.avgStars.toFixed(1)}</span>
+        <span>
+          {dispatch.completedCalls} {dispatch.completedCalls === 1 ? 'trip' : 'trips'}
+        </span>
+        <span>★ {dispatch.avgStars ? dispatch.avgStars.toFixed(1) : '—'}</span>
+        {saveIssue && (
+          <span class="hud-save-warning" role="status">
+            {saveIssue === 'changed'
+              ? 'Not saving · Reload for latest save'
+              : 'Not saving · Check browser storage'}
+          </span>
+        )}
       </div>
 
       {dispatch.phase === 'offered' && offer ? (
@@ -163,7 +173,7 @@ export function DispatchSidePanel(props: {
             <span>Sat {dispatch.satisfaction}%</span>
             {dispatch.activeTier === 'thrill' || dispatch.riskCombo > 0 ? (
               <strong class="hud-combo-tag">
-                {dispatch.riskCombo}× ({dispatch.riskMultiplier.toFixed(1)}x)
+                Combo {dispatch.riskCombo} · {dispatch.riskMultiplier}×
               </strong>
             ) : null}
           </div>
@@ -182,6 +192,9 @@ export function DispatchSidePanel(props: {
           </div>
           <div class="hud-settlement-breakdown">
             <span>Base ${settlement.baseFare}</span>
+            {(settlement.vehiclePrestigeBonus ?? 0) > 0 ? (
+              <span>Car +${settlement.vehiclePrestigeBonus}</span>
+            ) : null}
             {settlement.tipBonus > 0 ? <span>Tip +${settlement.tipBonus}</span> : null}
             {settlement.timeBonus > 0 ? <span>Time +${settlement.timeBonus}</span> : null}
             {settlement.thrillBonus > 0 ? <span>Thrill +${settlement.thrillBonus}</span> : null}
@@ -189,6 +202,9 @@ export function DispatchSidePanel(props: {
             {settlement.nearMissBonus > 0 ? <span>Pass +${settlement.nearMissBonus}</span> : null}
             {settlement.repairDeduction > 0 ? (
               <span class="hud-deduct">Repair -${settlement.repairDeduction}</span>
+            ) : null}
+            {settlement.minimumFareTopUp > 0 ? (
+              <span>Min fare +${settlement.minimumFareTopUp}</span>
             ) : null}
           </div>
           <div class="hud-dialogue">“{settlement.dialogue}”</div>

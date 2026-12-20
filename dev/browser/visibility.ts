@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { chromium, type Page } from 'playwright';
+import { preview } from 'vite';
+
+const dir = 'artifacts/browser/day-stages';
+mkdirSync(dir, { recursive: true });
+
+// Sample the composited frame. Canvas readback from the WebGL drawing buffer
+// can return an all-black image between frames even when rendering is correct.
+async function measure(page: Page, path: string) {
+  const png = await page.screenshot({ path });
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = 'data:image/png;base64,' + data;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('No 2D canvas for screenshot analysis');
+    context.drawImage(image, 0, 0);
+    // Default Philly spawn, stationary FF compact, 1280×720 at device scale 1.
+    const regions = {
+      road: [285, 516, 90, 65],
+      trunk: [593, 540, 100, 18],
+      sidewalk: [880, 418, 72, 30],
+      wall: [180, 105, 200, 106],
+    } as const;
+    const luma = { road: 0, trunk: 0, sidewalk: 0, wall: 0 };
+    for (const key of Object.keys(regions) as (keyof typeof regions)[]) {
+      const [x, y, w, h] = regions[key];
+      const pixels = context.getImageData(x, y, w, h).data;
+      const values = [];
+      for (let i = 0; i < pixels.length; i += 4) {
+        values.push(0.2126 * pixels[i]! + 0.7152 * pixels[i + 1]! + 0.0722 * pixels[i + 2]!);
+      }
+      values.sort((a, b) => a - b);
+      luma[key] = Number(values[values.length >> 1]!.toFixed(1));
+    }
+    return luma;
+  }, png.toString('base64'));
+}
+
+const server = await preview({
+  build: { outDir: process.env.PHILLY_BUILD_DIR ?? 'dist' },
+  preview: { host: '127.0.0.1', port: 4196 },
+});
+try {
+  const url = server.resolvedUrls?.local[0];
+  assert(url);
+  const browser = await chromium.launch({
+    channel: 'chrome',
+    args: ['--enable-unsafe-swiftshader'],
+  });
+  try {
+    const results = [];
+    for (const fallback of [false, true]) {
+      const page = await browser.newPage({
+        viewport: { width: 1280, height: 720 },
+        deviceScaleFactor: 1,
+      });
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      if (fallback)
+        await page.addInitScript(() =>
+          Object.defineProperty(navigator, 'gpu', { value: undefined }),
+        );
+      await page.goto(url);
+      await page.getByRole('button', { name: 'Accept (F)' }).waitFor();
+      await page.keyboard.press('f');
+      await page.locator('.hud-nav-banner').waitFor();
+      const prefix = dir + (fallback ? '/webgl2-' : '/default-');
+      const perf = page.getByRole('button', { name: 'Perf', exact: true });
+      for (const time of ['12:30', '18:00', '01:00', '07:30']) {
+        if (time !== '12:30') await page.keyboard.press('l');
+        await page.getByTitle('Advance time of day (L)').filter({ hasText: time }).waitFor();
+        // Wait through the exponential lighting transition, including the last
+        // fraction of the sunset light that can hide nighttime black clipping.
+        await page.waitForTimeout(time === '12:30' ? 2000 : 5500);
+        const luma = await measure(page, prefix + time.replace(':', '') + '.png');
+        await perf.click();
+        await page.locator('.hud-perf').waitFor();
+        const stats = await page.locator('.hud-perf strong').allTextContents();
+        const drawCalls = Number(stats[3]);
+        const backend = stats[6];
+        const row = { time, backend, drawCalls, triangles: stats[4], drs: stats[5], ...luma };
+        results.push(row);
+        writeFileSync(dir + '/stats.json', JSON.stringify(results, null, 2));
+        assert(drawCalls > 0 && drawCalls <= 100, JSON.stringify(row));
+        if (fallback) assert(backend?.includes('WebGL2'));
+        // Loose bounds catch black clipping, allowing for GPU and DRS variance.
+        if (time === '01:00' || time === '18:00') {
+          assert(luma.road > 8 && luma.wall > 5 && luma.trunk > luma.road + 5, JSON.stringify(row));
+        }
+        await perf.click();
+        await page.locator('.hud-perf').waitFor({ state: 'hidden' });
+      }
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+    console.table(results);
+  } finally {
+    await browser.close();
+  }
+} finally {
+  await server.close();
+}

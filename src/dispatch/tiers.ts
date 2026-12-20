@@ -47,7 +47,7 @@ export const PASSENGER_TIERS: Readonly<Record<PassengerTier, PassengerTierSpec>>
       'Coffee in hand — keep it steady!',
     ],
     dropoffLines: {
-      Smooth: 'Silky smooth stop. Five stars!',
+      Smooth: 'Silky smooth stop. Thanks!',
       Skid: 'Whoa — spilled a bit of coffee there.',
       Stylish: 'Bit dramatic for a weekday morning...',
     },

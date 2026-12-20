@@ -3,6 +3,15 @@
   "project": "Philly Fare",
   "assets": [
     {
+      "path": "public/favicon.svg",
+      "purpose": "Browser tab icon with an F and a dashed lane marking",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party vector graphic)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/data/whitebox-track.ts",
       "purpose": "Phase 0/1 procedural whitebox test track geometry and surface pads",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",

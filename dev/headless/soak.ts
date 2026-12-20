@@ -1,3 +1,4 @@
+import { checkDetour } from './detour';
 import { CitySimulation } from '../../src/core';
 import { PHILLY_CITY_PACK, PHILLY_GRAPH, PHILLY_WORLD_LAYOUT } from '../../src/data/philly-city';
 import { computeAnchorRoute } from '../../src/navigation';
@@ -216,6 +217,7 @@ async function runDistrictTimeMatrixSoak(seed: number): Promise<SoakCheckResult>
   const tiers: readonly PassengerTier[] = ['standard_vip', 'late', 'thrill'];
   const stiffLoadout: UpgradeLoadout = { suspension: 2, turbo: 2, tires: 2, brakes: 2 };
 
+  let correctedSettlements = 0;
   let combosPassed = 0;
   let totalCombos = 0;
   let totalPayout = 0;
@@ -258,12 +260,14 @@ async function runDistrictTimeMatrixSoak(seed: number): Promise<SoakCheckResult>
         autoAccept: true,
       });
 
+      let corrected = false;
       let finished = false;
       const targetSpd = district === 'highway' ? 18.0 : 12.0;
       for (let t = 0; t < 4800; t += 1) {
         const disp = city.dispatch.getSnapshot();
         if (disp.completedCalls >= 1) {
           finished = true;
+          if (corrected) correctedSettlements++;
           if (disp.lastSettlement) {
             totalPayout += disp.lastSettlement.totalPayout;
             const ratio = disp.lastSettlement.durationSec / Math.max(disp.lastSettlement.etaSec, 1);
@@ -291,6 +295,7 @@ async function runDistrictTimeMatrixSoak(seed: number): Promise<SoakCheckResult>
           anomalies.push(...found);
         }
         if ((t === 1800 || t === 3200) && disp.phase === 'to_dropoff') {
+          corrected = true;
           positionCarOnAnchorApproach(city, dropoff.id, 24);
         }
       }
@@ -305,10 +310,11 @@ async function runDistrictTimeMatrixSoak(seed: number): Promise<SoakCheckResult>
 
   const passed = anomalies.length === 0 && combosPassed === totalCombos && totalPayout > 0;
   return {
-    name: 'matrix_4district_x_4time_x_8cars',
+    name: 'assisted_16_samples',
     passed,
     anomalies,
     metrics: {
+      correctedSettlements,
       combosPassed: `${combosPassed}/${totalCombos}`,
       totalPayout,
       avgPayout: Math.round(totalPayout / Math.max(combosPassed, 1)),
@@ -443,7 +449,7 @@ async function runEconomyProgressionCheck(): Promise<SoakCheckResult> {
     fittedUpgrade;
 
   return {
-    name: 'economy_starter_to_endgame_loop',
+    name: 'simulated_income_starter_to_endgame',
     passed,
     anomalies: [],
     metrics: {
@@ -467,51 +473,9 @@ async function runPhillyTroubleDetourCheck(): Promise<SoakCheckResult> {
     autoCycleTime: false,
     autoTroubles: false,
   });
-  positionCarOnAnchorApproach(city, 'anc_cc_city_hall_s', 14);
-  city.spawnCall({
-    tier: 'standard_vip',
-    pickupAnchorId: 'anc_cc_city_hall_s',
-    dropoffAnchorId: 'anc_cc_market_e2',
-    autoAccept: true,
-  });
-  for (let t = 0; t < 1400; t += 1) {
-    city.step(steerTick(city, 9.0), FIXED_DT);
-    if (city.dispatch.getPhase() === 'to_dropoff') break;
-  }
-  const enteredDropoff = city.dispatch.getPhase() === 'to_dropoff';
-  const trouble = city.triggerTrouble('accident');
-  const reroutes = city
-    .collectEventsSince(0)
-    .filter((e) => e.type === 'nav_reroute' && e.reason === 'trouble');
-  // Assert trouble was placed ahead (NOT on player's current edge)
-  const playerEdge = city.navigation.getSnapshot().currentEdgeId;
-
-  positionCarOnAnchorApproach(city, 'anc_cc_market_e2', 14);
-  for (let t = 0; t < 1400; t += 1) {
-    city.step(steerTick(city, 9.0), FIXED_DT);
-    if (city.dispatch.getPhase() === 'settled') break;
-  }
-  const settlement = city.dispatch.getSnapshot().lastSettlement;
-  city.dispose();
-  const passed =
-    enteredDropoff &&
-    trouble !== null &&
-    trouble.edgeId !== playerEdge &&
-    reroutes.length >= 1 &&
-    settlement !== null &&
-    settlement.smartDetourAwarded &&
-    settlement.detourBonus > 0;
   return {
     name: 'philly_trouble_and_smart_detour',
-    passed,
-    anomalies: [],
-    metrics: {
-      enteredDropoff,
-      troubleEdge: trouble?.edgeId ?? 'none',
-      troubleReroutes: reroutes.length,
-      smartDetourAwarded: settlement?.smartDetourAwarded ?? false,
-      detourBonus: settlement?.detourBonus ?? 0,
-    },
+    ...checkDetour(city, 'anc_cc_city_hall_n', 'anc_pk_logan_n', 'accident'),
   };
 }
 
@@ -628,7 +592,7 @@ async function main(): Promise<void> {
   }
   console.log('');
   console.log(
-    '- Feature Freeze Readiness: Automated 4-district × 4-time-of-day × 8-vehicle soak sweep passed with 0 anomalies.',
+    '- These 16 samples allow repositioning and the economy check uses simulated income. Run npm run test:driving for continuous driving and settlement-based progression.',
   );
 }
 

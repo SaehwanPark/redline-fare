@@ -28,6 +28,10 @@ AI 에이전트가 브라우저 기동 비용 없이 반복 주행·회귀·밸�
 * **실브라우저 어댑터(선택):** 쉐이더·드로우 콜·DRS·HUD 명도 대비·Pointer Lock/iframe 복구·오디오 재개처럼 헤드리스 Node 환경에서 판별할 수 없는 항목은 Playwright/CDP 등 개발 전용 브라우저 브리지로 별도 점검한다.
 * **프로덕션 격리 및 경계 불변식:** MCP 서버·헤드리스 CLI·브라우저 브리지는 `devDependencies` 또는 별도 엔트리포인트(`import.meta.env.DEV` 가드)로 완전히 격리해 최종 Vite 번들 및 itch.io ZIP(≤50MB)에 포함하지 않는다. `Physics`, `Traffic`, `Navigation`, `Audio`, `Renderer`, `HUD` 모듈은 MCP/테스트 코드를 역참조할 수 없다.
 
+**v0.4.1 물리 비용** — 단일 스레드 Rapier 0.21에서 강체만 사용하는 월드에는 [동일한 물리 파이프라인](../src/physics/rigid-step.ts)을 직접 적용한다. 연체가 있으면 일반 `World.step`을 사용한다. Rapier 버전을 바꿀 때는 [접촉·궤적 비교](../tests/rigid-step.test.ts)와 [주행 기록](validation-0.4.1.md#물리와-교통의-할당-비용)을 대조한다. V8의 누적 할당량, GC 후 남은 메모리, 실제 프레임 간격을 별도로 보고한다.
+
+**v0.4.1 실행 경로** — [공통 완주 판정](../dev/headless/continuous.ts)은 출발 준비 이후 120Hz 입력, 위치 변경 이력, 교착 해제 후 움직임과 호출별 정산을 확인한다. [브라우저 검사](../dev/browser/smoke.ts)와 [키보드 재생](../dev/browser/rides.ts)은 프로덕션 빌드를 실행한다. [초광폭 드로우 콜 검사](../dev/browser/draw-calls.ts)는 브라우저의 GPU 호출을 프레임마다 센다. [시간대별 화면](../dev/browser/visibility.ts)은 합성된 스크린샷에서 도로와 차체를 비교한다. [프레임 간격 측정](../dev/browser/budget.ts)은 별도 임시 빌드에만 관측 코드를 넣는다. [차명 비공개 비교](../dev/browser/blind.html)는 개발 서버에서만 연다. [실행 조건과 한계](validation-0.4.1.md)를 참고한다.
+
 ---
 
 ## 2. 핵심 시스템 아키텍처

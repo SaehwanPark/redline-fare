@@ -565,12 +565,16 @@ export class CityOverlays {
       const fz = -Math.cos(yaw);
       const rx = Math.cos(yaw);
       const rz = -Math.sin(yaw);
+      // Place the lens centers on the rear face. A proportional inset can
+      // bury the entire 18 cm lens inside a long bus.
+      const rearX = px - fx * (len * 0.5);
+      const rearZ = pz - fz * (len * 0.5);
 
       if (blinkOn && (blink === 1 || blink === 3)) {
         this.dummyPos.set(
-          px - rx * (wid * 0.44) - fx * (len * 0.48),
+          rearX - rx * (wid * 0.44),
           Math.max(0.55, py * 0.8),
-          pz - rz * (wid * 0.44) - fz * (len * 0.48),
+          rearZ - rz * (wid * 0.44),
         );
         this.dummyScale.set(1, 1, 1);
         this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
@@ -579,9 +583,9 @@ export class CityOverlays {
       }
       if (blinkOn && (blink === 2 || blink === 3)) {
         this.dummyPos.set(
-          px + rx * (wid * 0.44) - fx * (len * 0.48),
+          rearX + rx * (wid * 0.44),
           Math.max(0.55, py * 0.8),
-          pz + rz * (wid * 0.44) - fz * (len * 0.48),
+          rearZ + rz * (wid * 0.44),
         );
         this.dummyScale.set(1, 1, 1);
         this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);

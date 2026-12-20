@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PHILLY_GRAPH } from '../src/data/philly-city';
 import { MINI_CITY_GRAPH } from '../src/data/mini-city';
 import {
   classifyTurnManeuver,
@@ -74,6 +75,80 @@ describe('Dynamic A* navigation contracts', () => {
       const b = MINI_CITY_GRAPH.edges[res!.edgeIndices[i + 1]!]!;
       expect(classifyTurnManeuver(a, b)).not.toBe('uturn');
     }
+  });
+
+  it('does not repeat the reroute flash when the best path remains unchanged', () => {
+    const nav = new NavigationController(MINI_CITY_GRAPH, new SimEventBus(64));
+    const lane = MINI_CITY_GRAPH.edgeById.get('e_ns_2_2_n')!.lanes[0]!;
+    const weights = new Float32Array(MINI_CITY_GRAPH.edges.length).fill(1);
+    nav.setTargetAnchor(
+      'anc_city_hall_n',
+      lane.startX,
+      lane.startZ,
+      lane.dirX,
+      lane.dirZ,
+      weights,
+      0,
+      0,
+    );
+    nav.forceTroubleReroute(lane.startX, lane.startZ, lane.dirX, lane.dirZ, weights, 240, 2);
+    expect(nav.getSnapshot().rerouteCount).toBe(0);
+  });
+
+  it('keeps the Logan Square turn through the junction but detects taking a wrong exit', () => {
+    const nav = new NavigationController(PHILLY_GRAPH, new SimEventBus(64));
+    const weights = new Float32Array(PHILLY_GRAPH.edges.length).fill(1);
+    expect(nav.setTargetAnchor('anc_pk_logan_n', -619, -607, 0, -1, weights, 0, 0)).toBe(true);
+    const original = [...nav.getRouteEdgeIndices()];
+    weights[PHILLY_GRAPH.anchorById.get('anc_pk_logan_n')!.edgeIndex] = 5;
+    const turning = nav.update(-614, -618, 1, 0, 6, weights, 240, 2);
+    expect(turning.rerouteCount).toBe(0);
+    expect(turning.routeEdgeIndices).toEqual(original.slice(1));
+    const missed = nav.update(-594, -618, 1, 0, 6, weights, 600, 5);
+    expect(missed.rerouteCount).toBe(1);
+    expect(missed.lastRerouteReason).toBe('off_route');
+  });
+
+  it('requires travel toward the opposite lane before abandoning the planned curb', () => {
+    const nav = new NavigationController(PHILLY_GRAPH, new SimEventBus(64));
+    const weights = new Float32Array(PHILLY_GRAPH.edges.length).fill(1);
+    const curb = PHILLY_GRAPH.anchorById.get('anc_oc_5th_cobble')!;
+    const street = PHILLY_GRAPH.edges[curb.edgeIndex]!;
+    nav.setTargetAnchor(curb.id, 619.7, 11, 0, 1, weights, 0, 0);
+    expect(nav.getRouteEdgeIndices()).toEqual([street.index]);
+
+    // After a side impact, the car's nose faces north but it still slides south.
+    const slide = nav.update(624.7, 11.1, -0.512, -0.859, 8.5, weights, 240, 2, undefined, {
+      x: 6.5,
+      y: 0,
+      z: 5.5,
+    });
+    expect(slide.currentEdgeIndex).toBe(street.oppositeEdgeIndex);
+    expect(slide.rerouteCount).toBe(0);
+    expect(slide.routeEdgeIndices).toEqual([street.index]);
+    expect(slide.distanceRemainingM).toBeLessThan(45);
+
+    // A real change of direction on this street still needs a forward alternative.
+    const departure = nav.update(622, 16, 0, -1, 6, weights, 360, 3, undefined, {
+      x: 0,
+      y: 0,
+      z: -6,
+    });
+    expect(departure.rerouteCount).toBe(1);
+    expect(departure.lastRerouteReason).toBe('off_route');
+    expect(departure.routeEdgeIndices[0]).toBe(street.oppositeEdgeIndex);
+    expect(departure.uturnRerouteCount).toBe(0);
+  });
+
+  it('does not skip a loop just because the destination is on the opposite curb', () => {
+    const nav = new NavigationController(PHILLY_GRAPH, new SimEventBus(64));
+    const weights = new Float32Array(PHILLY_GRAPH.edges.length).fill(1);
+    expect(nav.setTargetAnchor('anc_cc_broad_mid_s', -1, 332, 0, 1, weights, 0, 0)).toBe(true);
+    const original = [...nav.getRouteEdgeIndices()];
+    expect(original.length).toBeGreaterThan(1);
+    const passing = nav.update(4, 361, 0, 1, 8, weights, 240, 2);
+    expect(passing.rerouteCount).toBe(0);
+    expect(passing.routeEdgeIndices).toEqual(original);
   });
 
   it('applies off-route hysteresis and reroute cooldown to prevent flickering', () => {

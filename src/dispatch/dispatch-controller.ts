@@ -13,7 +13,7 @@ import type {
 } from '../shared/phase2-types';
 import type { CurbAnchor, DistrictTag, RoadGraph } from '../shared/road-graph';
 import { DRIVING_MODES, type DrivingMode } from '../shared/presets';
-import type { SurfaceTag } from '../shared/types';
+import { FIXED_DT, type SurfaceTag } from '../shared/types';
 import type { ComfortTradeoffMetrics } from '../shared/upgrades';
 import { TIME_STAGE_META } from '../shared/time-cycle';
 import type { TimeOfDay } from '../shared/phase2-types';
@@ -65,7 +65,6 @@ export interface DispatchStepInput {
   readonly surface?: SurfaceTag;
   readonly timeOfDay?: TimeOfDay;
   readonly currentEdgeIndex: number;
-  readonly troubleEdgeIndices: readonly number[];
   readonly routeEstimator: (fromAnchorId: string, toAnchorId: string) => number | null;
 }
 
@@ -84,6 +83,7 @@ export interface DispatchCallbacks {
 export class DispatchController {
   private readonly graph: RoadGraph;
   private readonly eventBus: SimEventBus;
+  private readonly readDrivingMode: () => DrivingMode;
   private phase: DispatchPhase = 'idle';
   private wallet = 0;
   private completedCalls = 0;
@@ -103,11 +103,14 @@ export class DispatchController {
   private activeBaseFare = 0;
   private activeSurge = 1.0;
   private activeEtaSec = 0;
-  private rideElapsedSec = 0;
+  // Fixed steps add exactly one tick. Adding 1/120 seconds repeatedly can turn
+  // an exact ETA into either a late arrival or an undeserved detour bonus.
+  private rideTicks = 0;
   private satisfaction = 100;
   private riskCombo = 0;
   private peakCombo = 0;
-  private driftSeconds = 0;
+  private driftTicks = 0;
+  private comboDriftTicks = 0;
   private peakSpeedMs = 0;
   private nearMisses = 0;
   private collisionsDuringRide = 0;
@@ -129,7 +132,6 @@ export class DispatchController {
   private smartDetourPending = false;
   private smartDetourAwarded = false;
   private detourTroubleEdgeSet = new Set<number>();
-  private enteredTroubleEdgeDuringRide = false;
 
   // Curb stop state
   private curbPhase: CurbStopPhase = 'idle';
@@ -141,6 +143,7 @@ export class DispatchController {
   private curbStartY = 0;
   private curbStartZ = 0;
   private curbStartYaw = 0;
+  private curbApproachSlope = 0;
   private curbWaitEmitted = false;
   private hazardLightsOn = false;
 
@@ -164,9 +167,10 @@ export class DispatchController {
     cancelledByThrottle: false,
   };
 
-  constructor(graph: RoadGraph, eventBus: SimEventBus) {
+  constructor(graph: RoadGraph, eventBus: SimEventBus, readDrivingMode: () => DrivingMode) {
     this.graph = graph;
     this.eventBus = eventBus;
+    this.readDrivingMode = readDrivingMode;
   }
 
   reset(): void {
@@ -187,11 +191,12 @@ export class DispatchController {
     this.activeBaseFare = 0;
     this.activeSurge = 1.0;
     this.activeEtaSec = 0;
-    this.rideElapsedSec = 0;
+    this.rideTicks = 0;
     this.satisfaction = 100;
     this.riskCombo = 0;
     this.peakCombo = 0;
-    this.driftSeconds = 0;
+    this.driftTicks = 0;
+    this.comboDriftTicks = 0;
     this.peakSpeedMs = 0;
     this.nearMisses = 0;
     this.collisionsDuringRide = 0;
@@ -207,7 +212,6 @@ export class DispatchController {
     this.smartDetourPending = false;
     this.smartDetourAwarded = false;
     this.detourTroubleEdgeSet.clear();
-    this.enteredTroubleEdgeDuringRide = false;
     this.resetCurbStop();
     this.brakeHoldSec = 0;
     this.recentPeakSlipDeg = 0;
@@ -216,6 +220,7 @@ export class DispatchController {
     this.recentHandbrakeTimerSec = 0;
     this.comfortPenaltyCooldownSec = 0;
     this.hazardReleaseCooldownSec = 0;
+    this.hazardLightsOn = false;
   }
 
   isAutoStopping(): boolean {
@@ -262,7 +267,7 @@ export class DispatchController {
 
   /** Marks active ride as having a trouble spawned on route so taking a parallel street pays bonus. */
   notifyTroubleOnRoute(edgeIndex: number): void {
-    if (this.phase === 'to_dropoff' || this.phase === 'to_pickup') {
+    if (this.phase === 'to_dropoff') {
       this.smartDetourPending = true;
       this.detourTroubleEdgeSet.add(edgeIndex);
     }
@@ -285,6 +290,7 @@ export class DispatchController {
       const scale = clamp(impulseNs / 4000, 0.4, 1.8);
       this.satisfaction = clamp(this.satisfaction - spec.collisionPenalty * scale, 5, 100);
       this.riskCombo = 0;
+      this.comboDriftTicks = 0;
     }
     return false;
   }
@@ -313,6 +319,8 @@ export class DispatchController {
     routeEstimator: (fromAnchorId: string, toAnchorId: string) => number | null,
     callbacks: DispatchCallbacks,
   ): CallOffer | null {
+    if (this.curbPhase !== 'idle' || this.phase === 'to_pickup' || this.phase === 'to_dropoff')
+      return null;
     const anchors =
       options.districtFilter !== undefined
         ? this.graph.curbAnchors.filter((a) => a.district === options.districtFilter)
@@ -344,17 +352,22 @@ export class DispatchController {
         ? (this.graph.anchorById.get(options.dropoffAnchorId) ?? null)
         : null;
 
+    // An explicit anchor is a constraint. Never silently replace it with a random destination.
+    if (
+      (options.pickupAnchorId !== undefined && !pickup) ||
+      (options.dropoffAnchorId !== undefined && !dropoff) ||
+      (pickup && pickup.id === dropoff?.id)
+    )
+      return null;
+
     let routeDistM = 0;
-    if (!pickup || !dropoff || pickup.id === dropoff.id) {
+    if (!pickup || !dropoff) {
       for (let attempt = 0; attempt < 32; attempt += 1) {
         const pCand = pickup ?? anchors[Math.floor(rng.next() * anchors.length)]!;
-        const dCand =
-          dropoff && dropoff.id !== pCand.id
-            ? dropoff
-            : allAnchors[Math.floor(rng.next() * allAnchors.length)]!;
+        const dCand = dropoff ?? allAnchors[Math.floor(rng.next() * allAnchors.length)]!;
         if (pCand.id === dCand.id) continue;
         const est = routeEstimator(pCand.id, dCand.id);
-        if (est !== null && est >= 110) {
+        if (est !== null && Number.isFinite(est) && est >= 110) {
           pickup = pCand;
           dropoff = dCand;
           routeDistM = est;
@@ -362,13 +375,10 @@ export class DispatchController {
         }
       }
     } else {
-      routeDistM = routeEstimator(pickup.id, dropoff.id) ?? 220;
+      routeDistM = routeEstimator(pickup.id, dropoff.id) ?? 0;
     }
 
-    if (!pickup || !dropoff) return null;
-    if (routeDistM <= 0) {
-      routeDistM = routeEstimator(pickup.id, dropoff.id) ?? 220;
-    }
+    if (!pickup || !dropoff || !Number.isFinite(routeDistM) || routeDistM <= 0) return null;
 
     const spec = PASSENGER_TIERS[tier];
     const isExpressHotspot = pickup.district === 'highway' || dropoff.district === 'highway';
@@ -422,11 +432,12 @@ export class DispatchController {
     this.offer = null;
 
     this.phase = 'to_pickup';
-    this.rideElapsedSec = 0;
+    this.rideTicks = 0;
     this.satisfaction = 100;
     this.riskCombo = 0;
     this.peakCombo = 0;
-    this.driftSeconds = 0;
+    this.driftTicks = 0;
+    this.comboDriftTicks = 0;
     this.peakSpeedMs = 0;
     this.nearMisses = 0;
     this.collisionsDuringRide = 0;
@@ -439,7 +450,6 @@ export class DispatchController {
     this.smartDetourPending = false;
     this.smartDetourAwarded = false;
     this.detourTroubleEdgeSet.clear();
-    this.enteredTroubleEdgeDuringRide = false;
 
     callbacks.onTargetAnchorChanged(this.activePickup.id);
     this.eventBus.emitCallUpdate(tick, simTimeSec, 'to_pickup', this.activeCallId, this.activeTier);
@@ -492,12 +502,9 @@ export class DispatchController {
       }
     }
 
-    // Track whether player entered any trouble edge marked during this ride
-    if (
-      (this.phase === 'to_dropoff' || this.phase === 'to_pickup') &&
-      this.detourTroubleEdgeSet.has(input.currentEdgeIndex)
-    ) {
-      this.enteredTroubleEdgeDuringRide = true;
+    // Entering one blockage disqualifies that edge, not subsequent detours.
+    if (this.smartDetourPending && this.detourTroubleEdgeSet.delete(input.currentEdgeIndex)) {
+      this.smartDetourPending = this.detourTroubleEdgeSet.size > 0;
     }
 
     // Update active automated curb-stop sequence
@@ -553,7 +560,7 @@ export class DispatchController {
         break;
 
       case 'to_dropoff':
-        this.rideElapsedSec += input.dt;
+        this.rideTicks += input.dt / FIXED_DT;
         this.peakSpeedMs = Math.max(this.peakSpeedMs, input.speedMs);
         this.accumulateRideStyleMetrics(input);
 
@@ -591,36 +598,37 @@ export class DispatchController {
     return this.kinematicCmd;
   }
 
+  private readonly inactiveZone: CurbZoneVisual = {
+    active: false,
+    purpose: null,
+    x: 0,
+    z: 0,
+    yawRad: 0,
+    widthM: 0,
+    lengthM: 0,
+  };
+  private zoneAnchor: CurbAnchor | null = null;
+  private zone: CurbZoneVisual = this.inactiveZone;
+
   getCurbZoneVisual(): CurbZoneVisual {
-    if (this.phase === 'to_pickup' || this.phase === 'pickup_stop') {
-      const a = this.activePickup;
-      if (a) {
-        return {
-          active: true,
-          purpose: 'pickup',
-          x: a.pos.x,
-          z: a.pos.z,
-          yawRad: a.yawRad,
-          widthM: a.widthM,
-          lengthM: a.lengthM,
-        };
-      }
+    const pickup = this.phase === 'to_pickup' || this.phase === 'pickup_stop';
+    const dropoff = this.phase === 'to_dropoff' || this.phase === 'dropoff_stop';
+    const a = pickup ? this.activePickup : dropoff ? this.activeDropoff : null;
+    if (!a) return this.inactiveZone;
+    const purpose = pickup ? 'pickup' : 'dropoff';
+    if (a !== this.zoneAnchor || purpose !== this.zone.purpose) {
+      this.zoneAnchor = a;
+      this.zone = {
+        active: true,
+        purpose,
+        x: a.pos.x,
+        z: a.pos.z,
+        yawRad: a.yawRad,
+        widthM: a.widthM,
+        lengthM: a.lengthM,
+      };
     }
-    if (this.phase === 'to_dropoff' || this.phase === 'dropoff_stop') {
-      const a = this.activeDropoff;
-      if (a) {
-        return {
-          active: true,
-          purpose: 'dropoff',
-          x: a.pos.x,
-          z: a.pos.z,
-          yawRad: a.yawRad,
-          widthM: a.widthM,
-          lengthM: a.lengthM,
-        };
-      }
-    }
-    return { active: false, purpose: null, x: 0, z: 0, yawRad: 0, widthM: 0, lengthM: 0 };
+    return this.zone;
   }
 
   getSnapshot(): DispatchSnapshot {
@@ -639,6 +647,7 @@ export class DispatchController {
       dialogue: this.curbPhase !== 'idle' ? this.dialogue : null,
     };
 
+    const rideElapsedSec = this.rideTicks * FIXED_DT;
     return {
       phase: this.phase,
       wallet: this.wallet,
@@ -655,13 +664,13 @@ export class DispatchController {
       activeDropoffAnchorId: this.activeDropoff?.id ?? null,
       etaRemainingSec:
         this.phase === 'to_dropoff' || this.phase === 'dropoff_stop'
-          ? Number(Math.max(0, this.activeEtaSec - this.rideElapsedSec).toFixed(1))
+          ? Math.max(0, this.activeEtaSec - rideElapsedSec)
           : this.activeEtaSec,
-      rideElapsedSec: Number(this.rideElapsedSec.toFixed(1)),
+      rideElapsedSec,
       satisfaction: Math.round(this.satisfaction),
       riskCombo: this.riskCombo,
-      riskMultiplier: Number(this.computeCurrentRiskMultiplier().toFixed(2)),
-      driftSeconds: Number(this.driftSeconds.toFixed(2)),
+      riskMultiplier: Number(this.computeCurrentRiskMultiplier(this.readDrivingMode()).toFixed(2)),
+      driftSeconds: Number((this.driftTicks * FIXED_DT).toFixed(2)),
       nearMisses: this.nearMisses,
       collisionsDuringRide: this.collisionsDuringRide,
       exemptCollisionsDuringRide: this.exemptCollisionsDuringRide,
@@ -694,6 +703,13 @@ export class DispatchController {
     this.curbStartY = input.carY;
     this.curbStartZ = input.carZ;
     this.curbStartYaw = input.carYawRad;
+    // Match the component moving toward the curb, without snapping to three
+    // times the average alignment speed or rotating a quarter-turn in one tick.
+    const dx = anchor.pos.x - input.carX;
+    const dz = anchor.pos.z - input.carZ;
+    const along = dx * input.carFwdX + dz * input.carFwdZ;
+    this.curbApproachSlope =
+      (input.speedMs * along * CURB_STOP_ALIGN_SEC) / Math.max(0.01, dx * dx + dz * dz);
     this.curbWaitEmitted = false;
     this.hazardLightsOn = true;
     this.hazardReleaseCooldownSec = 0;
@@ -742,12 +758,17 @@ export class DispatchController {
     const style = this.curbStyle ?? 'Smooth';
 
     this.curbElapsedSec += input.dt;
-    const alignT = easeAlignT(this.curbElapsedSec / CURB_STOP_ALIGN_SEC);
+    const progress = this.curbElapsedSec / CURB_STOP_ALIGN_SEC;
+    const alignT = easeAlignT(progress, this.curbApproachSlope);
     this.kinematicCmd.active = true;
     this.kinematicCmd.x = this.curbStartX + (anchor.pos.x - this.curbStartX) * alignT;
     this.kinematicCmd.y = this.curbStartY;
     this.kinematicCmd.z = this.curbStartZ + (anchor.pos.z - this.curbStartZ) * alignT;
-    this.kinematicCmd.yawRad = lerpAngleShortest(this.curbStartYaw, anchor.yawRad, alignT);
+    this.kinematicCmd.yawRad = lerpAngleShortest(
+      this.curbStartYaw,
+      anchor.yawRad,
+      easeAlignT(progress),
+    );
 
     if (this.curbElapsedSec >= CURB_STOP_ALIGN_SEC && !this.curbWaitEmitted) {
       this.curbPhase = 'waiting';
@@ -804,7 +825,7 @@ export class DispatchController {
 
     if (purpose === 'pickup' && this.activeDropoff) {
       this.phase = 'to_dropoff';
-      this.rideElapsedSec = 0;
+      this.rideTicks = 0;
       callbacks.onTargetAnchorChanged(this.activeDropoff.id);
       this.eventBus.emitCallUpdate(
         input.tick,
@@ -814,10 +835,10 @@ export class DispatchController {
         this.activeTier ?? 'standard_vip',
       );
     } else if (purpose === 'dropoff' && this.activeTier !== null) {
-      // Award Smart Detour if a trouble sat on route and driver avoided driving through it
-      if (this.smartDetourPending && !this.enteredTroubleEdgeDuringRide) {
-        this.smartDetourAwarded = true;
-      }
+      // One reward per ride for bypassing at least one blockage and beating the quoted ETA.
+      const durationSec = this.rideTicks * FIXED_DT;
+      this.smartDetourAwarded = this.smartDetourPending && durationSec < this.activeEtaSec;
+      this.smartDetourPending = false;
 
       const report = computeSettlementReport({
         callId: this.activeCallId,
@@ -826,7 +847,7 @@ export class DispatchController {
         baseFare: this.activeBaseFare,
         surgeMultiplier: this.activeSurge,
         etaSec: this.activeEtaSec,
-        durationSec: this.rideElapsedSec,
+        durationSec,
         pickupStyle: this.pickupStyle,
         dropoffStyle: this.dropoffStyle,
         satisfaction: this.satisfaction,
@@ -836,7 +857,7 @@ export class DispatchController {
         nearMisses: this.nearMisses,
         peakCombo: this.peakCombo,
         riskMultiplier: this.computeCurrentRiskMultiplier(input.drivingMode),
-        driftSeconds: this.driftSeconds,
+        driftSeconds: this.driftTicks * FIXED_DT,
         peakSpeedMs: this.peakSpeedMs,
         smartDetourAwarded: this.smartDetourAwarded,
         vehiclePrestigeMultiplier: this.vehiclePrestigeMultiplier,
@@ -878,7 +899,8 @@ export class DispatchController {
           ? this.brakingHarshnessMult
           : 1.0;
 
-    if (this.comfortPenaltyCooldownSec <= 0) {
+    // Collisions and potholes can already have lowered the score below the comfort floor.
+    if (this.satisfaction > 10 && this.comfortPenaltyCooldownSec <= 0) {
       if (absLong > spec.comfortLongGThreshold || absLat > spec.comfortLatGThreshold) {
         const base = this.activeTier === 'standard_vip' ? 2.6 : 0.8;
         this.satisfaction = clamp(this.satisfaction - base * harshScale, 10, 100);
@@ -900,18 +922,18 @@ export class DispatchController {
     }
 
     if (input.speedMs > 6.5 && Math.abs(input.slipAngleDeg) >= 9.0) {
-      this.driftSeconds += input.dt;
+      this.driftTicks += input.dt / FIXED_DT;
       if (this.activeTier === 'thrill') {
-        this.riskCombo = Math.min(
-          12,
-          Math.max(this.riskCombo, Math.floor(this.driftSeconds * 1.6) + 1),
-        );
+        // Settlement keeps total drift time. Only drift since the last impact builds this combo.
+        this.comboDriftTicks += input.dt / FIXED_DT;
+        const driftCombo = Math.min(12, Math.floor(this.comboDriftTicks * FIXED_DT * 1.6) + 1);
+        this.riskCombo = Math.max(this.riskCombo, driftCombo);
         this.peakCombo = Math.max(this.peakCombo, this.riskCombo);
       }
     }
   }
 
-  private computeCurrentRiskMultiplier(mode: DrivingMode = 'Comfort'): number {
+  private computeCurrentRiskMultiplier(mode: DrivingMode): number {
     const modeBonus = DRIVING_MODES[mode].riskBonusMultiplier;
     return modeBonus + Math.min(1.75, this.riskCombo * 0.2);
   }

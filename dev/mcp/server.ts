@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { McpHeadlessSession } from './tools';
+import metadata from '../../package.json' with { type: 'json' };
 
 const vehicleIdSchema = z.enum([
   'ff_compact',
@@ -23,7 +24,7 @@ async function main(): Promise<void> {
   const session = new McpHeadlessSession();
   const server = new McpServer({
     name: 'philly-fare-headless',
-    version: '0.4.0',
+    version: metadata.version,
   });
 
   server.tool(
@@ -66,7 +67,7 @@ async function main(): Promise<void> {
 
   server.tool(
     'get_snapshot',
-    'Return the full snapshot (vehicle + nav + dispatch + traffic in mini_city, or vehicle snapshot in whitebox).',
+    'Return the full snapshot (vehicle + nav + dispatch + traffic in philly or mini_city, or vehicle snapshot in whitebox).',
     {},
     async () => {
       const snapshot = await session.getSnapshot();
@@ -133,7 +134,7 @@ async function main(): Promise<void> {
 
   server.tool(
     'spawn_call',
-    'Spawn a passenger call on the mini_city road graph (tier: standard_vip | late | thrill).',
+    'Spawn a passenger call on the philly or mini_city road graph (tier: standard_vip | late | thrill).',
     {
       tier: tierSchema.optional(),
       pickupAnchorId: z.string().optional(),

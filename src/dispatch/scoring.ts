@@ -98,25 +98,25 @@ export function computeSettlementReport(input: RideMetricsInput): SettlementRepo
     input.collisionsDuringRide * 6 + input.totalCollisionImpulseNs * 0.0022,
   );
 
-  const totalPayout = Math.max(
-    5,
+  const netFare =
     baseFare +
-      vehiclePrestigeBonus +
-      tipBonus +
-      timeBonus +
-      thrillBonus +
-      detourBonus +
-      nearMissBonus -
-      repairDeduction,
-  );
+    vehiclePrestigeBonus +
+    tipBonus +
+    timeBonus +
+    thrillBonus +
+    detourBonus +
+    nearMissBonus -
+    repairDeduction;
+  const totalPayout = Math.max(5, netFare);
 
   return {
     callId: input.callId,
     tier: input.tier,
     passengerName: input.passengerName,
     arrivedInTime,
-    durationSec: Number(input.durationSec.toFixed(1)),
-    etaSec: Number(input.etaSec.toFixed(1)),
+    // Keep the same precision as the arrival check, including the last tick.
+    durationSec: input.durationSec,
+    etaSec: input.etaSec,
     pickupStyle: input.pickupStyle,
     dropoffStyle: input.dropoffStyle,
     satisfaction: Math.round(satisfaction),
@@ -128,6 +128,7 @@ export function computeSettlementReport(input: RideMetricsInput): SettlementRepo
     detourBonus,
     nearMissBonus,
     repairDeduction,
+    minimumFareTopUp: totalPayout - netFare,
     totalPayout,
     collisionsDuringRide: input.collisionsDuringRide,
     exemptCollisionsDuringRide: input.exemptCollisionsDuringRide,

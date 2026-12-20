@@ -112,6 +112,7 @@ export class RendererController {
   }
 
   applyPresetVisuals(preset: Readonly<VehiclePreset>): void {
+    this.built.vehicle.applyDimensions(preset);
     this.built.vehicle.bodyMat.color.setHex(preset.bodyColorHex);
     this.skidMarks.clear();
   }
@@ -183,7 +184,10 @@ export class RendererController {
       if (wSnap.grounded) {
         pivot.position.set(wSnap.worldPos.x, wSnap.worldPos.y, wSnap.worldPos.z);
       } else {
-        pivot.position.set(this.interpPos.x, this.interpPos.y - 0.35, this.interpPos.z);
+        pivot.position
+          .copy(veh.wheelOffsets[i]!)
+          .applyQuaternion(this.interpQuat)
+          .add(this.interpPos);
       }
       this.wheelSteerQuat.setFromAxisAngle(this.yAxis, wSnap.steerAngleRad);
       pivot.quaternion.multiplyQuaternions(this.interpQuat, this.wheelSteerQuat);

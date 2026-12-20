@@ -16,7 +16,7 @@ const ISOLATED_MODULES = new Set([
   'hud',
 ]);
 const CORE_FORBIDDEN_IMPORTS = new Set(['renderer', 'audio', 'hud', 'input', 'debug']);
-const DEV_ONLY_PACKAGES = ['@modelcontextprotocol/sdk', 'zod', 'vitest', 'tsx'];
+const DEV_ONLY_PACKAGES = ['@modelcontextprotocol/sdk', 'playwright', 'zod', 'vitest', 'tsx'];
 const COOP_COEP_APIS = ['SharedArrayBuffer', 'Atomics.'];
 const DIST_FORBIDDEN_MARKERS = [
   '@modelcontextprotocol',
@@ -26,6 +26,13 @@ const DIST_FORBIDDEN_MARKERS = [
   'list_scenarios',
   'spawn_call',
   'trigger_trouble',
+  'Physics Tuning (T)',
+  'lil-gui-root',
+  'KeyT',
+  'dev/browser',
+  'readDriveBudget',
+  'replayKeys',
+  'playwright-core',
   'dev/headless',
   'dev/mcp',
 ];

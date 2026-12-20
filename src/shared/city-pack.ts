@@ -129,6 +129,15 @@ export interface CityDataPack {
   readonly chunks: readonly CityChunkDef[];
 }
 
+export function chunkAxis(
+  value: number,
+  halfExtentM: number,
+  chunkSizeM: number,
+  gridCount: number,
+): number {
+  return Math.max(0, Math.min(gridCount - 1, Math.floor((value + halfExtentM) / chunkSizeM)));
+}
+
 export function worldToChunkCoord(
   x: number,
   z: number,
@@ -136,8 +145,8 @@ export function worldToChunkCoord(
   chunkSizeM: number,
   gridCount: number,
 ): { cx: number; cz: number } {
-  const cx = Math.max(0, Math.min(gridCount - 1, Math.floor((x + halfExtentM) / chunkSizeM)));
-  const cz = Math.max(0, Math.min(gridCount - 1, Math.floor((z + halfExtentM) / chunkSizeM)));
+  const cx = chunkAxis(x, halfExtentM, chunkSizeM, gridCount);
+  const cz = chunkAxis(z, halfExtentM, chunkSizeM, gridCount);
   return { cx, cz };
 }
 
@@ -158,7 +167,9 @@ export function fillActiveChunkIndices3x3(
   out: number[],
 ): number {
   out.length = 0;
-  const { cx, cz } = worldToChunkCoord(x, z, halfExtentM, chunkSizeM, gridCount);
+  const cx = chunkAxis(x, halfExtentM, chunkSizeM, gridCount);
+  const cz = chunkAxis(z, halfExtentM, chunkSizeM, gridCount);
+
   for (let dz = -1; dz <= 1; dz += 1) {
     const nz = cz + dz;
     if (nz < 0 || nz >= gridCount) continue;

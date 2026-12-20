@@ -1,6 +1,6 @@
 # AGENTS.md — Philly Fare (`redline-fare`)
 
-웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). 현재 저장소는 **Phase 3 구현 완료 (`v0.4.0`, Feature Freeze)** 단계로 2×2km 필라델피아 4대 구역·6종 랜드마크·200m 청크·8종 차량/성장·4단계 시간대 순환·헤드리스 소크 스위프 및 MCP 9종 서버가 구현되어 있다. **v1.0까지 신규 기능 추가 금지.** Phase 4 진입 판정은 보류 중이다. [로드맵](docs/roadmap.md)에서 기존 실행 결과와 검증 보완안을 구분한다.
+웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). 현재 저장소는 **Phase 3 구현 완료 및 검증 보완(`v0.4.1`, Feature Freeze)** 단계다. **v1.0까지 신규 기능 추가 금지.** [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)을 함께 확인한다. 원격 Pages 배포와 사람 판정이 남아 Phase 4 진입은 보류 중이다.
 
 ## SSOT 문서
 
@@ -20,12 +20,17 @@
 - **스코프 가드:** 현재 Phase의 Pass Gate를 통과한 뒤 다음 단계로 진행한다. Phase 3 종료 시점부터 v1.0까지 Feature Freeze.
 - **기본 규칙:** 들여쓰기 **2스페이스**. 코드베이스·런타임 행동 변화가 없는 문서/설정 작업에서는 테스트·CI를 실행하지 않고 `CHANGELOG.md` 버전도 올리지 않는다.
 
+## 브라우저 검증 순서
+
+주 대상은 데스크톱 Google Chrome이다. Chrome 기본 동작과 WebGL2 폴백을 우선 검증하고 Safari·Firefox·WebKit 호환성 검사 및 보강은 별도 작업으로 남긴다. [출시 전 호환성 조건](docs/roadmap.md)은 유지한다.
+
 ## 명령어
 
 패키지 관리자: **`npm`** (`package-lock.json` 고정).
 
 - `npm run dev` — Vite 개발 서버 실행
-- `npm run build` — `typecheck` + 프로덕션 `vite build` + 모듈 경계/번들 격리 검사(`check:boundaries`)
+- `npm run build` — `typecheck` + 프로덕션 `vite build` + 지도·라이선스 동봉 + 모듈 경계/번들 격리 검사(`check:boundaries`)
+- `npm run package:qa` — 빌드 후 Python 3 표준 라이브러리로 파일 목록과 내용을 대조한 QA용 ZIP과 SHA-256 파일 생성
 - `npm run typecheck` — 프로덕션(`tsconfig.json`) 및 개발/테스트(`tsconfig.dev.json`) 타입 체크
 - `npm run lint` — ESLint 검사
 - `npm run format` / `npm run format:check` — Prettier 포맷 / 검사
@@ -35,8 +40,18 @@
 - `npm run headless:smoke` — Phase 0 헤드리스 120Hz 스모크 러너 (`dev/headless/smoke.ts`)
 - `npm run playtest` — Phase 1 화이트박스 + Phase 2 미니 시티 AI 테스트 플레이어 스위프 (`dev/headless/playtest.ts`, `--phase=1|2|all`)
 - `npm run soak` — Phase 3 필라델피아 2×2km 구역·시간대 16개 표본(8차종 분산)·청크(3×3)·모의 경제·트레이드오프 검사 (`dev/headless/soak.ts`)
+- `npm run test:driving` — `test:handling`(8차종×9설정×3노면·VIP 감점), `test:journeys`(연속 운송·구매·저장), `test:matrix`(256회), `test:anchors`(44회). 기존 위치 보정·모의 수입 검사와 분리한다.
+- `npm run test:anchors -- --all` — 필라델피아 44개 앵커의 서로 다른 순서쌍 1,892개를 실제 입력으로 주행한다. 첫 배치 이후 보정·리셋·시간 초과를 실패로 기록한다.
+- `npm run test:anchors -- --mixed` — 1,892개 경로에 차종·시간대·모드·승객 티어·부품의 864조건을 분산한다.
+- `npm run test:long-journeys` — 기본 시작점·자연 배차로 8차종×3시드에서 각 2시간 이상 연속 주행한다.
+- `npm run test:browser -- chrome fallback` / `npm run test:browser:rides` — 프로덕션 빌드와 `test:journeys`의 저장 파일로 UI·입력·정산을 확인한다. 개발 서버 `/dev/browser/blind.html`은 사람의 차종 비교 전용이다.
+- `npm run test:browser:visibility` — Chrome 두 렌더링 경로의 네 시간대 화면과 명암을 대조한다.
+- `npm run test:browser:budget` — 임시 빌드에서 퇴근길 3분씩 두 렌더러의 실제 프레임 간격과 드로우 콜을 기록한다.
+- `npm run test:browser:endurance -- chrome` — 다른 출처의 iframe에서 Chrome으로 30분 이상 같은 키 입력을 재생한다. `npm run test:browser:endurance -- chrome --fast`로 실제 대기 시간을 생략할 수 있다. 브라우저 이름을 생략하면 세 엔진이 모두 실행된다.
+- `npm run test:browser:local` — 별도 호환성 검사에서 Safari 등 설치된 브라우저의 새 비공개 창에서 임시 로컬 주소를 열어 동일한 정산·재접속을 확인한다.
+- `npm run test:mcp` — 실제 stdio 연결로 MCP 도구 9종 확인
 - `npm run mcp:server` — 개발 전용 `stdio` MCP 서버 기동 (`dev/mcp/server.ts`)
-- `npm run verify` — `format:check` + `lint` + `typecheck` + `test` + `build` 일괄 검증
+- `npm run verify` — `format:check` + `lint` + `typecheck` + `test` + `build:dist` 일괄 검증(`build`와 동일한 번들·경계 검사)
 - `cd tools/osm-pipeline && uv run --no-sync python generate_source_geojson.py && uv run --no-sync python convert_osm.py` — 오프라인 OSM GeoJSON → `src/data/generated/philly-pack.json` 재생성 (`uv` 관리)
 
 ## 조건부 문서

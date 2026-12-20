@@ -1,5 +1,6 @@
 import { VEHICLE_PRESET_ORDER, VEHICLE_PRESETS, type VehicleId } from '../shared/presets';
 import { VEHICLE_ECONOMY_CATALOG } from '../shared/progression';
+import { HudDialog } from './HudDialog';
 import {
   UPGRADE_CATALOG,
   UPGRADE_SLOTS,
@@ -60,11 +61,11 @@ export function GarageModal(props: GarageModalProps) {
   );
 
   return (
-    <div class="hud-modal-backdrop hud-interactive" role="dialog" aria-modal="true">
+    <HudDialog titleId="garage-title" onDismiss={props.onClose}>
       <div class="hud-garage-modal">
         <div class="hud-garage-header">
           <div>
-            <h2>Garage & Tuning</h2>
+            <h2 id="garage-title">Garage & Tuning</h2>
             <p class="hud-garage-sub">
               Balance performance gains against passenger comfort &amp; wet trolley-rail grip.
             </p>
@@ -175,6 +176,6 @@ export function GarageModal(props: GarageModalProps) {
           </section>
         </div>
       </div>
-    </div>
+    </HudDialog>
   );
 }

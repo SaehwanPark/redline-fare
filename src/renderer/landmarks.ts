@@ -123,17 +123,23 @@ export function buildLandmarks(landmarks: readonly LandmarkDef[]): BuiltLandmark
       const houseGeom = registerGeom(new THREE.BoxGeometry(w * 0.82, h * 0.68, houseLen));
       const roofGeom = registerGeom(new THREE.ConeGeometry(w * 0.6, h * 0.42, 4));
       const trimGeom = registerGeom(new THREE.BoxGeometry(w * 0.88, 0.55, houseLen * 1.02));
+      // Each row repeats the same geometry and material. Keep the trim separate
+      // so all six rooflines still respond to the time-of-day glow together.
+      const houses = new THREE.InstancedMesh(houseGeom, primary, count);
+      const roofs = new THREE.InstancedMesh(roofGeom, accent, count);
+      const trims = new THREE.InstancedMesh(trimGeom, glow, count);
+      const transform = new THREE.Matrix4();
       for (let i = 0; i < count; i += 1) {
         const zOff = -span * 0.5 + ((i + 0.5) / count) * span;
-        const house = new THREE.Mesh(houseGeom, primary);
-        house.position.set(0, h * 0.34, zOff);
-        const roof = new THREE.Mesh(roofGeom, accent);
-        roof.rotation.y = Math.PI * 0.25;
-        roof.position.set(0, h * 0.82, zOff);
-        const trim = new THREE.Mesh(trimGeom, glow);
-        trim.position.set(0, h * 0.66, zOff);
-        root.add(house, roof, trim);
+        houses.setMatrixAt(i, transform.makeTranslation(0, h * 0.34, zOff));
+        roofs.setMatrixAt(
+          i,
+          transform.makeRotationY(Math.PI * 0.25).setPosition(0, h * 0.82, zOff),
+        );
+        trims.setMatrixAt(i, transform.makeTranslation(0, h * 0.66, zOff));
       }
+      root.add(houses, roofs, trims);
+      disposables.push(houses, roofs, trims);
     } else if (lm.kind === 'station_30th') {
       // Monumental limestone box + illuminated arched window colonnade band
       const body = new THREE.Mesh(registerGeom(new THREE.BoxGeometry(w, h * 0.88, l)), primary);

@@ -33,7 +33,7 @@ export class InputAdapter {
   private mouseSteerExponent = 1.65;
   private freelookYaw = 0;
   private freelookPitch = 0;
-  private freelookActive = false;
+  private draggingCanvas = false;
   private pendingShift: -1 | 0 | 1 = 0;
   private pointerLocked = false;
   private lastGamepadConnected = false;
@@ -45,6 +45,7 @@ export class InputAdapter {
   }
 
   setElement(element: HTMLElement): void {
+    this.draggingCanvas = false;
     this.element = element;
   }
 
@@ -57,7 +58,7 @@ export class InputAdapter {
     this.mouseSteerAccum = 0;
     this.freelookYaw = 0;
     this.freelookPitch = 0;
-    this.freelookActive = false;
+    this.draggingCanvas = false;
     if (scheme !== 'mouse_steer' && document.pointerLockElement === this.element) {
       document.exitPointerLock();
     }
@@ -87,10 +88,20 @@ export class InputAdapter {
     }
   }
 
+  /** Release the cursor for a modal without treating it as a lost lock. */
+  suspend(): void {
+    this.clearKeys();
+    if (document.pointerLockElement === this.element) {
+      this.pointerLocked = false;
+      document.exitPointerLock();
+    }
+  }
+
   clearKeys(): void {
     this.keysDown.clear();
+    this.mouseSteerAccum = 0;
     this.pendingShift = 0;
-    this.freelookActive = false;
+    this.draggingCanvas = false;
   }
 
   /** Zero-allocation read of current inputs into `out`. */
@@ -136,7 +147,7 @@ export class InputAdapter {
     }
 
     // Smoothly return freelook to center when mouse button isn't actively held
-    if (!this.freelookActive) {
+    if (!this.draggingCanvas) {
       this.freelookYaw = expDamp(this.freelookYaw, 0, 7.5, dt);
       this.freelookPitch = expDamp(this.freelookPitch, 0, 7.5, dt);
     }
@@ -163,6 +174,7 @@ export class InputAdapter {
     window.removeEventListener('mousemove', this.handleMouseMove);
     window.removeEventListener('mousedown', this.handleMouseDown);
     window.removeEventListener('mouseup', this.handleMouseUp);
+    window.removeEventListener('contextmenu', this.handleContextMenu);
     window.removeEventListener('blur', this.handleWindowBlur);
     document.removeEventListener('pointerlockchange', this.handlePointerLockChange);
   }
@@ -173,13 +185,20 @@ export class InputAdapter {
     window.addEventListener('mousemove', this.handleMouseMove);
     window.addEventListener('mousedown', this.handleMouseDown);
     window.addEventListener('mouseup', this.handleMouseUp);
+    window.addEventListener('contextmenu', this.handleContextMenu);
     window.addEventListener('blur', this.handleWindowBlur);
     document.addEventListener('pointerlockchange', this.handlePointerLockChange);
   }
 
   private readActiveGamepad(): Gamepad | null {
     if (typeof navigator.getGamepads !== 'function') return null;
-    const pads = navigator.getGamepads();
+    // A cross-origin embed may deny Gamepad API access while keyboard input remains valid.
+    let pads;
+    try {
+      pads = navigator.getGamepads();
+    } catch {
+      return null;
+    }
     for (let i = 0; i < pads.length; i += 1) {
       const pad = pads[i];
       if (pad && pad.connected) return pad;
@@ -188,11 +207,23 @@ export class InputAdapter {
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    // Browser shortcuts such as Find must never accept a ride or change the scene.
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey
+    )
+      return;
     // Do not steal typing keys from HUD inputs or tuning sliders
     const target = event.target as HTMLElement | null;
     if (
       target &&
-      (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')
+      (target.isContentEditable ||
+        target.tagName === 'INPUT' ||
+        target.tagName === 'SELECT' ||
+        target.tagName === 'TEXTAREA')
     ) {
       return;
     }
@@ -211,6 +242,7 @@ export class InputAdapter {
     this.keysDown.add(event.code);
     if (event.repeat) return;
 
+    if (import.meta.env.DEV && event.code === 'KeyT') this.callbacks.onToggleTuningPanel?.();
     switch (event.code) {
       case 'KeyR':
         this.callbacks.onReset?.();
@@ -237,9 +269,7 @@ export class InputAdapter {
       case 'KeyC':
         this.callbacks.onCycleInputScheme?.();
         break;
-      case 'KeyT':
-        this.callbacks.onToggleTuningPanel?.();
-        break;
+
       case 'KeyM':
         this.callbacks.onToggleAudioMute?.();
         break;
@@ -266,28 +296,29 @@ export class InputAdapter {
 
   private readonly handleMouseDown = (event: MouseEvent): void => {
     this.callbacks.onUserGesture?.();
-    const target = event.target as HTMLElement | null;
-    if (target && target.closest('.hud-interactive, .lil-gui')) {
-      return;
-    }
-    if (this.scheme === 'mouse_steer' && event.button === 0) {
-      this.requestPointerLockIfNeeded();
-    }
-    if (this.scheme === 'mouse_freelook' || event.button === 2) {
-      this.freelookActive = true;
-    }
+    // Keep the drag origin even if the mouse crosses the HUD or lock is denied.
+    const steer = this.scheme === 'mouse_steer' && event.button === 0;
+    const look = this.scheme === 'mouse_freelook' && (event.button === 0 || event.button === 2);
+    this.draggingCanvas = event.target === this.element && (steer || look);
+    if (this.draggingCanvas && steer) this.requestPointerLockIfNeeded();
+  };
+
+  private readonly handleContextMenu = (event: MouseEvent): void => {
+    if (this.scheme === 'mouse_freelook' && event.target === this.element && event.button === 2)
+      event.preventDefault();
   };
 
   private readonly handleMouseUp = (): void => {
-    this.freelookActive = false;
+    this.draggingCanvas = false;
   };
 
   private readonly handleMouseMove = (event: MouseEvent): void => {
-    if (this.scheme === 'mouse_steer' && (this.pointerLocked || event.buttons === 1)) {
+    if (!event.buttons) this.draggingCanvas = false;
+    if (this.scheme === 'mouse_steer' && (this.pointerLocked || this.draggingCanvas)) {
       this.mouseSteerAccum = clamp(this.mouseSteerAccum + event.movementX * 0.0024, -1, 1);
       return;
     }
-    if (this.scheme === 'mouse_freelook' && (this.freelookActive || event.buttons !== 0)) {
+    if (this.scheme === 'mouse_freelook' && this.draggingCanvas) {
       this.freelookYaw = clamp(this.freelookYaw - event.movementX * 0.0045, -1.65, 1.65);
       this.freelookPitch = clamp(this.freelookPitch - event.movementY * 0.003, -0.35, 0.55);
     }
