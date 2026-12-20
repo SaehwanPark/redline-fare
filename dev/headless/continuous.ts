@@ -30,9 +30,10 @@ export class ContinuousRun {
 
   constructor(
     private readonly city: CitySimulation,
-    firstPickup: string,
+    firstPickup?: string,
+    private readonly getInput: typeof drive = drive,
   ) {
-    stageApproach(city, firstPickup);
+    if (firstPickup) stageApproach(city, firstPickup);
     this.revision = city.sim.getPoseRevision();
     this.tick = city.getVehicleSnapshot().tick;
     this.unsubscribe = city.sim.eventBus.subscribe((event) => {
@@ -70,7 +71,7 @@ export class ContinuousRun {
     const v = c.getVehicleSnapshot();
     const cx = v.currentChunkCx,
       cz = v.currentChunkCz;
-    const u = wait ? makeInput(0, 0, 0, 0, false) : drive(c);
+    const u = wait ? makeInput(0, 0, 0, 0, false) : this.getInput(c);
     const last = this.inputs.at(-1);
     if (!last || last[1] !== u.throttle || last[2] !== u.brake || last[3] !== u.steer)
       this.inputs.push([this.tick, u.throttle, u.brake, u.steer]);
@@ -93,7 +94,7 @@ export class ContinuousRun {
     }
   }
 
-  ride(trip: Trip, budget = 28800, inject?: TroubleKind) {
+  ride(trip?: Trip, budget = 28800, inject?: TroubleKind) {
     const c = this.city;
     const before = c.getProgression();
     const start = this.tick;
@@ -105,11 +106,13 @@ export class ContinuousRun {
       resolved: this.resolved,
     };
     const offer = c.spawnCall({ ...trip, autoAccept: true });
-    this.calls.push(trip);
+    const expected = trip ?? offer;
+    if (expected) this.calls.push(expected);
     if (
       !offer ||
-      offer.pickupAnchorId !== trip.pickupAnchorId ||
-      offer.dropoffAnchorId !== trip.dropoffAnchorId ||
+      !expected ||
+      offer.pickupAnchorId !== expected.pickupAnchorId ||
+      offer.dropoffAnchorId !== expected.dropoffAnchorId ||
       c.dispatch.getPhase() !== 'to_pickup'
     )
       this.fail('invalid offer');
@@ -150,7 +153,7 @@ export class ContinuousRun {
     if (
       !report ||
       report.callId !== offer?.callId ||
-      report.tier !== trip.tier ||
+      report.tier !== expected?.tier ||
       this.reports.length !== priorReports + 1 ||
       after.completedCalls !== before.completedCalls + 1 ||
       after.wallet !== before.wallet + report.totalPayout ||
@@ -167,7 +170,7 @@ export class ContinuousRun {
     )
       this.fail('missing timely detour bonus');
     return {
-      ...trip,
+      ...expected,
       detour,
       callId: offer?.callId,
       elapsedTicks,
