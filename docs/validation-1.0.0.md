@@ -28,7 +28,7 @@
 | `playtest -- --phase=all`, `soak` | 화이트박스 30/30, 미니 시티 8/8, 필라델피아 7/7. 소크의 위치 보정 16건과 모의 수입은 아래 운행 집계에서 제외 |
 | `test:handling` | 8차종 × 9설정 × 3노면 216건, VIP 감점 비교 72건 |
 | `test:journeys` | 미니 시티 27건, 실제 배차 20건으로 두 번째 차량 구매, 복원 뒤 1건 더 정산 |
-| `test:matrix` | 순정 128건 순수입 합계 $23,844, 부품 모두 2단계 128건 $22,453. 교착 412건 전부 해소 |
+| `test:matrix` | 순정 128건 순수입 합계 23,844달러, 부품 모두 2단계 128건 22,453달러. 교착 412건 전부 해소 |
 | `test:anchors` | 기본 44개 경로 44/44, 교착 54건 전부 해소 |
 | `test:long-journeys` | 8차종 × 3시드로 기본 위치에서 자연 배차. 각 2시간 이상, 총 21,253,928틱, 684건 정산. 교착 1,800건 전부 해소, 운전자 후진 1회 |
 
@@ -50,11 +50,100 @@
 | 항목 | 확인한 결과 |
 | --- | --- |
 | 타이틀·첫 호출 | 26초 기다린 뒤에도 $133 제안과 초기 상태 유지. 시작 후 안내, 즉시 수락과 차고 복귀 확인 |
-| 정산과 저장 | 각 렌더러에서 미니 시티 3건과 필라델피아 3건 연속 정산. 잔액 $87, $766. 최대 57콜, 76콜 |
+| 정산과 저장 | 각 렌더러에서 미니 시티 3건과 필라델피아 3건 연속 정산. 잔액 87달러와 766달러. 최대 57콜, 76콜 |
 | 입력·설정·복귀 | 마우스와 키보드 감도, 화면 배율과 HUD 크기, 음량 저장, 일시정지와 리스폰. 다른 출처의 iframe에서 포인터 잠금 해제 및 거부, 입력과 소리 복귀 확인 |
 | 정지 화면 | 동작 줄이기 타이틀과 일시정지는 각각 120회 표시 주기 동안 추가 그리기 0회. 복귀 후 60/60회 갱신 |
-| 백업·복원 | 20건, $27, 보유 차량 2대. 두 경로 각각 잘못된 입력 5종을 거부하고 취소·되돌리기·저장 공간 부족·다른 탭의 변경·손상된 기존 저장을 확인 |
+| 백업·복원 | 20건, 27달러, 보유 차량 2대. 두 경로 각각 잘못된 입력 5종을 거부하고 취소·되돌리기·저장 공간 부족·다른 탭의 변경·손상된 기존 저장을 확인 |
 | 크레딧 | 에셋 25개와 라이선스 6건, 지도·고지문 다운로드 대조 |
 | 네 시간대 | 낮·노을·심야·아침의 도로, 차체, 보도와 벽 밝기 기록. 8개 장면에서 최대 70콜 |
 
 [첫 화면과 운행 안내](phase-5.md), [개발 중 관찰한 결함·수정과 당시 측정](phase-4.md), [v0.4.1 기준선](validation-0.4.1.md)을 함께 참고할 수 있다.
+
+## 퇴근길 실시간 성능
+
+[계측용 빌드](../dev/browser/budget.ts)로 1280×720, DPR 1, 시드 20261219에서 8초를 예열하고 180초간 실제 주행했다. 프레임 간격은 500ms를 넘는 표본도 제외하지 않고 브라우저 표시 시각으로 집계했다. 네 번 모두 위치 보정 없이 청크를 10번 전환하고 한 건씩 정산했다.
+
+| 렌더러와 조건 | 프레임 | 평균 FPS | p95 / p99 | 최대 간격 | 최대 드로우 | 80% 프레임 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| WebGPU 기본 | 10,801 | 60.00 | 16.7 / 16.8ms | 16.8ms | 73 | 0 |
+| WebGL2 기본 | 10,801 | 60.00 | 16.7 / 16.8ms | 16.8ms | 73 | 0 |
+| WebGPU 해상도 조절 | 10,801 | 60.00 | 16.7 / 16.8ms | 16.8ms | 73 | 8,660 |
+| WebGL2 해상도 조절 | 10,801 | 60.00 | 16.7 / 16.8ms | 16.8ms | 73 | 8,661 |
+
+[해상도 조절 검사](../dev/browser/budget-observer.ts)는 주행 6~150초 사이에 조절기에 제공하는 신호만 최소 30ms로 높였다. 실제 렌더링·물리와 프레임 간격은 그대로 계측했다. 두 경로에서 모두 100 → 95 → 90 → 85 → 80%로 내려간 뒤 역순으로 복귀했다. 80% 구간의 p95와 p99도 16.7ms와 16.8ms였다. 이 실험은 부하 신호에 대한 반응과 해상도별 실제 프레임 비용을 확인한다. GPU가 실제로 포화되는 상황의 성능은 미판정이다.
+
+총 43,204프레임에서 17ms 초과는 없었다. 각 주행에서 가장 긴 프레임이 나온 위치는 표 순서대로 `(298.56, -619.29)`, `(300.20, -619.29)`, `(294.83, -619.29)`, `(290.62, -619.29)`m다. [로드맵](roadmap.md)의 60Hz 목표(p95 ≤17ms, p99 ≤33.4ms, 최대 100콜)를 충족했다.
+
+## 시야·음향·힙 할당
+
+아래 항목에는 계측용 사본을 사용했다. 개발용 관측 코드는 배포하지 않는다.
+
+- [시야](../dev/browser/streets.ts) — 두 렌더러에서 네 장면을 재현했다. 브로드·I-676 합류·파크웨이·올드 시티의 기준 위치 오차가 1cm 이내이고 해당 프레임의 드로우 콜은 차례로 69·63·66·64회였다. 3D 배율 100%와 80%에서 속도계·회전 안내·미니맵의 전경을 따로 비교했다. DPR 1과 2에서 배경 흐림 효과를 제외한 48쌍이 바이트 단위로 일치했다.
+- [카메라](../dev/browser/camera-compare.ts) — 장면 네 곳 × 설정 네 가지 × 시점 25개로 400개 표본을 검사했다. 기본 카메라로 I-676에 합류할 때 25/25개 시점에서 안내점이 하나 이상 보였다. 올드 시티는 승차 구역 중앙이 차량에 가리는 시점이 4/25개 있었다. [연석 옆 승객 표식과 비교 장면](phase-4.md#카메라를-바꿔-확인한-합류-안내)을 함께 확인한다.
+- [음향](../dev/browser/audio.ts) — 최대 동시 음원 16개. 좌회전 안내의 좌·우 RMS는 0.0738·0.0514, 우회전은 0.0450·0.0709였다. 미끄러짐이 커질 때 타이어 대역 신호가 0.0158에서 0.0310으로 증가했다. 음소거·일시정지에서 신호는 0이었다. 실제 운전 중 안내가 편하게 들리는지는 미판정이다.
+- [할당](../dev/browser/allocations.ts) — 프로덕션과 자바스크립트 바이트가 일치하는 빌드에서 1,001~3,399번째 재생 프레임을 표집했다. CDP 표집 간격은 4,096바이트다. 물리 6틱을 진행하는 재생 프레임당 추정 할당은 WebGPU 97,781바이트, WebGL2 112,779바이트였다. Three.js와 Rapier 및 [차량 물리](../src/physics/vehicle-rig.ts#L595)·[교통](../src/traffic/traffic-manager.ts#L388)에서 할당이 관측됐다. **제로 할당 목표는 미달성이다.** 회수된 객체를 포함하므로 누수 여부는 이 표본으로 판정할 수 없다.
+
+## 재현 순서
+
+[저장소](https://github.com/SaehwanPark/redline-fare)에서 v1.0.0 소스를 받아 Node.js 22.24.0 또는 26.15.1, Python 3, 데스크톱 Google Chrome으로 확인한다. 아래 명령은 저장소 루트에서 순서대로 실행한다. `test:driving`이 만들어 둔 저장 파일을 Chrome 구매·복구 검사에 사용한다.
+
+```bash
+npm ci
+npm run verify
+npm run package:release
+npm run package:qa
+npm run headless:smoke
+npm run playtest -- --phase=all
+npm run soak
+npm run test:mcp
+npm run test:driving
+npm run test:anchors -- --all
+npm run test:anchors -- --mixed
+npm run test:long-journeys
+
+python3 -m zipfile -e artifacts/philly-fare-1.0.0.zip artifacts/extracted
+export PHILLY_BUILD_DIR="$PWD/artifacts/extracted"
+npm run check:boundaries -- --dist="$PHILLY_BUILD_DIR"
+npm run test:browser -- chrome fallback
+npm run test:browser:rides
+npm run test:browser:rides -- --webgl2
+npm run test:browser:first
+npm run test:browser:settings
+npm run test:browser:backups
+npm run test:browser:credits
+npm run test:browser:idle
+npm run test:browser:visibility
+npm run test:browser:cold
+npm run test:browser:endurance -- chrome
+npm run test:browser:endurance -- chrome --webgl2
+```
+
+다음 검사는 같은 소스의 임시 빌드에서 진행한다. 프레임과 힙을 측정하는 동안 다른 장시간 검사를 함께 실행하지 않는다.
+
+```bash
+npm run test:browser:streets
+npm run test:browser:streets -- --camera
+npm run test:browser:streets -- --drs
+npm run test:browser:streets -- --drs --hidpi
+npm run test:browser:audio
+npm run test:browser:allocations
+npm run test:browser:budget
+npm run test:browser:budget -- --drs
+```
+
+배포 뒤에는 [공개 파일 대조](../scripts/check-pages.mjs)로 루트 주소와 파일을 확인한다. 공개 사이트는 이후 `main`에 반영된 변경에 따라 달라질 수 있다. 로컬과 공개 주소의 결과를 모두 보관하려면 다시 실행하기 전에 `artifacts/browser`를 따로 복사한다.
+
+```bash
+export PHILLY_URL=https://saehwanpark.github.io/redline-fare/
+npm run check:pages
+npm run test:browser:cold
+npm run test:browser:first
+npm run test:browser:settings
+npm run test:browser:backups
+npm run test:browser:credits
+npm run test:browser:idle
+npm run test:browser -- chrome fallback
+npm run test:browser:rides
+npm run test:browser:rides -- --webgl2
+unset PHILLY_URL PHILLY_BUILD_DIR
+```
