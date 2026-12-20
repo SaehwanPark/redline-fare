@@ -43,8 +43,6 @@ function model(bus: boolean) {
   }
   const dy = bus ? 0.144 : 0.217;
   for (const side of [-1, 1]) {
-    details.box(0xbf242d, [0.183, 0.09, 0.018], [side * 0.33, -0.058, 0.498]);
-    details.box(0xfff8d9, [0.198, 0.093, 0.024], [side * 0.32, -0.055, -0.495]);
     for (const axle of [-0.312, 0.3]) {
       const radiusZ = dy * (bus ? 0.33 : 0.34);
       for (const [r, x, col] of [
@@ -63,6 +61,15 @@ function model(bus: boolean) {
   }
   details.box(dark, [0.897, 0.077, 1.002], [0, -0.315, 0]);
   return { shell: shell.build(), details: details.build() };
+}
+
+function runningLights() {
+  const bulbs = new MeshBatch();
+  for (const side of [-1, 1]) {
+    bulbs.box(0xa52318, [0.183, 0.09, 0.011], [side * 0.33, -0.058, 0.498]);
+    bulbs.box(0xfff8d9, [0.198, 0.093, 0.024], [side * 0.32, -0.055, -0.495]);
+  }
+  return bulbs.build();
 }
 
 function instances(geo: THREE.BufferGeometry, mat: THREE.Material, slots = capacity) {
@@ -91,6 +98,8 @@ function fleet(bus: boolean) {
 export class TrafficModels {
   private readonly cars = fleet(false);
   private readonly buses = fleet(true);
+  private readonly lenses = new THREE.MeshBasicMaterial({ vertexColors: true });
+  private readonly lamps = instances(runningLights(), this.lenses);
   private readonly blob = createBlobShadowTexture();
   private readonly shadows = instances(
     new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
@@ -116,6 +125,7 @@ export class TrafficModels {
     this.cars.trim,
     this.buses.paint,
     this.buses.trim,
+    this.lamps,
     this.shadows,
     this.signals,
     this.brakes,
@@ -126,7 +136,8 @@ export class TrafficModels {
     group.add(...this.meshes);
   }
 
-  update(npcs: Readonly<NpcRenderBuffer>, blinkOn: boolean) {
+  update(npcs: Readonly<NpcRenderBuffer>, blinkOn: boolean, night: number) {
+    this.lenses.color.setScalar(0.659 + 1.417 * night);
     const t = this.transform;
     for (let i = 0; i < this.meshes.length; i++) this.meshes[i]!.count = 0;
     const count = Math.min(capacity, npcs.count);
@@ -146,6 +157,7 @@ export class TrafficModels {
       fleet.paint.setColorAt(fleet.paint.count, this.color.setHex(npcs.colorHex[i]!));
       fleet.paint.setMatrixAt(fleet.paint.count++, t.matrix);
       fleet.trim.setMatrixAt(fleet.trim.count++, t.matrix);
+      this.lamps.setMatrixAt(this.lamps.count++, t.matrix);
       t.rotation.set(0, yaw, 0, 'YXZ');
       t.position.set(x, 0.032, z);
       t.scale.set(w * 1.38, 1, l * 1.21);

@@ -260,7 +260,7 @@ export class CityOverlays {
     this.builtLandmarks?.setNightGlow(nightGlowFactor);
 
     this.signals.update(x, z, simTimeSec);
-    this.traffic.update(npcs, blinkOn);
+    this.traffic.update(npcs, blinkOn, nightGlowFactor);
 
     // 3D Floor Navigation Chevrons
     const chevCount = nav3dEnabled ? Math.min(guidePoints.length, MAX_CHEVRONS) : 0;
