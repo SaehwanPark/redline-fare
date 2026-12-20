@@ -35,7 +35,11 @@ function crossingOccupied(
     if (!npc || npc.speedMs < 2) continue;
     const dx = end.x - npc.worldX,
       dz = end.z - npc.worldZ;
-    if (dx * dx + dz * dz > 40 * 40) continue;
+    const distanceSq = dx * dx + dz * dz;
+    if (distanceSq > 40 * 40) continue;
+    // A turning bus can align with our road while its tail still sweeps
+    // through the junction. Wait for the body to clear before pulling away.
+    if (npc.lengthM > 6 && v.speedMs < 2 && distanceSq < (npc.lengthM / 2 + 1.5) ** 2) return true;
     const fx = -Math.sin(npc.yawRad),
       fz = -Math.cos(npc.yawRad);
     if (Math.abs(fx * edge.dirX + fz * edge.dirZ) > 0.75) continue;
@@ -140,21 +144,51 @@ function followRoute(
     const start = end;
     tx = start.x + lane.dirX * s + lane.rightX * 0.7;
     tz = start.z + lane.dirZ * s + lane.rightZ * 0.7;
-    // A stopped vehicle can remain in sight indefinitely. Pass on the
-    // clear side of a multi-lane road instead of pushing it into the queue.
-    if (yieldToCrossTraffic && lane.laneCount >= 2 && !waiting) {
+    // Follow moving vehicles through turns before trying to pass a stopped
+    // car. Its nose or tail may still cross our path after the centre clears.
+    if (yieldToCrossTraffic && !waiting) {
       let nearest = Infinity,
         offset = 0;
       for (let i = 0; i < city.traffic.npcCapacity; i++) {
         const car = city.traffic.readNpcMotion(i);
-        if (!car || car.speedMs > 1.5) continue;
+        if (!car) continue;
+        const long = car.lengthM > 6;
+        const wreck = car.physicsMode === 'dynamic';
+        const moving = car.speedMs > 1.5;
+        if (!long && !wreck && !moving && lane.laneCount < 2) continue;
         const along = (car.worldX - x) * lane.dirX + (car.worldZ - z) * lane.dirZ;
-        if (along < 0 || along > look + 8 || along >= nearest) continue;
+        if (along < 0 || along > look + (long ? 14 : 8) || along >= nearest) continue;
         const side = (car.worldX - tx) * lane.rightX + (car.worldZ - tz) * lane.rightZ;
-        const clearance = car.widthM / 2 + city.sim.getPreset().halfWidthM + 0.6;
+        const preset = city.sim.getPreset();
+        let clearance = car.widthM / 2 + preset.halfWidthM + 0.6;
+        if (long || wreck || moving) {
+          const alignment = -Math.sin(car.yawRad) * lane.dirX - Math.cos(car.yawRad) * lane.dirZ;
+          if (!wreck && Math.abs(alignment) < 0.7) continue;
+          // Project the whole vehicle onto our lane, including broadside wrecks.
+          clearance =
+            0.5 *
+              (car.lengthM * Math.sqrt(Math.max(0, 1 - alignment ** 2)) +
+                car.widthM * Math.abs(alignment)) +
+            preset.halfWidthM +
+            0.6;
+          if (Math.abs(side) >= clearance) continue;
+          const gap = along - car.lengthM / 2 - preset.halfLengthM;
+          if (alignment > 0 && moving) {
+            // Allow 0.4 s for any lead car to slow down before a turn.
+            // Reopen a four-metre gap when its tail swings across our lane.
+            const margin = gap - 4 - v.speedMs * 0.4;
+            const closing = margin < 0 ? margin : Math.sqrt(7 * margin);
+            speed = Math.min(speed, Math.max(0, car.speedMs * alignment + closing));
+            continue;
+          }
+          if (moving) continue;
+          speed = Math.min(speed, 5 + Math.sqrt(6 * Math.max(0, gap - 8)));
+        }
         if (Math.abs(side) >= clearance) continue;
-        const shift = side >= 0 ? side - clearance : side + clearance;
-        if (Math.abs(shift + 0.7) > lane.roadHalfWidthM - 1.3) continue;
+        let shift = side >= 0 ? side - clearance : side + clearance;
+        const limit = lane.roadHalfWidthM - 1.3;
+        if (long || wreck) shift = clamp(shift + 0.7, -limit, limit) - 0.7;
+        else if (Math.abs(shift + 0.7) > limit) continue;
         nearest = along;
         offset = shift;
       }

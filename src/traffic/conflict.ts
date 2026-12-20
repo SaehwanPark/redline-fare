@@ -1,6 +1,8 @@
 import { clamp } from '../shared/math';
 import type { NpcArchetype } from '../shared/phase2-types';
 
+export const CONFLICT_RANGE_SQ = 120 ** 2;
+
 /** Intersect time intervals on both NPC axes. Infinity means the two
  * footprints never occupy the crossing at the same time. */
 export function timeToContact(
@@ -54,7 +56,7 @@ export function anticipatePlayer(
   npc.contactSec = Infinity;
   npc.holdSec = Math.max(0, npc.holdSec - dt);
   let target = npc.holdSec > 0 ? npc.dodgeM : 0;
-  if (dx * dx + dz * dz < 120 ** 2) {
+  if (dx * dx + dz * dz < CONFLICT_RANGE_SQ) {
     const long = dx * fx + dz * fz,
       side = -dx * fz + dz * fx;
     const forward = vx * fx + vz * fz,

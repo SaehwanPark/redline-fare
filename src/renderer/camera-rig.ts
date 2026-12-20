@@ -137,7 +137,15 @@ export class ChaseCameraRig {
         : 0;
     this.shakePhase += dt * (24 + snapshot.speedMs * 1.6);
     const shakeX = Math.sin(this.shakePhase * 1.3) * shakeAmp;
-    const shakeY = Math.cos(this.shakePhase * 2.1) * shakeAmp * 0.85;
+    let shakeY = Math.cos(this.shakePhase * 2.1) * shakeAmp * 0.85;
+    // One short pulse for both the plinth and shaft, sampled in simulation time.
+    const poles = snapshot.poles;
+    if (poles && poles.hitAt >= 0) {
+      const phase = (snapshot.simTimeSec - poles.hitAt) / 0.22;
+      if (phase >= 0 && phase < 1)
+        shakeY +=
+          0.14 * clamp01(poles.impulse / 14000) * (1 - phase) ** 2 * Math.sin(phase * Math.PI * 3);
+    }
 
     this.camera.position.set(
       this.currentPos.x + shakeX,

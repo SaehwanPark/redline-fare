@@ -4,6 +4,8 @@ import type { Disposable } from './mesh-batch';
 import type { StreetLamp } from '../shared/street-layout';
 import type { BuildingBlockDef } from '../shared/road-graph';
 import type { CurbDef } from '../shared/world-layout';
+import type { PoleSnapshot } from '../shared/types';
+import { fallenPole } from './fallen-pole';
 import { sidewalkLight } from './sidewalk-light';
 import { NearbyInstances } from './nearby-instances';
 
@@ -49,10 +51,14 @@ export function buildLamps(
   const sharp = falloff(37);
   const lightColor = 0xffb668;
   const pool = lightMaterial(soft, lightColor);
+  const starts: number[] = [];
   const spill = new THREE.Mesh(
-    sidewalkLight(entries, curbs, blocks),
+    sidewalkLight(entries, curbs, blocks, starts),
     lightMaterial(soft, lightColor),
   );
+  const indices = spill.geometry.index!;
+  const intact = indices.array.slice();
+  let revision = -1;
   group.add(spill);
   disposables.push(spill.geometry, spill.material);
   const glow = lightMaterial(sharp, 0xffda81);
@@ -86,7 +92,19 @@ export function buildLamps(
   disposables.push(soft, sharp);
   return {
     layers,
-    update(night: number) {
+    update(night: number, poles?: PoleSnapshot) {
+      if (revision !== (poles?.revision ?? 0)) {
+        // Collapse just the affected triangles of the shared kerb and shop light.
+        revision = poles?.revision ?? 0;
+        indices.array.set(intact);
+        if (poles?.fallen.length) {
+          for (let i = 0; i < entries.length; i++) {
+            if (fallenPole(poles, entries[i]!.poleId!))
+              indices.array.fill(0, starts[i], starts[i + 1]);
+          }
+        }
+        indices.needsUpdate = true;
+      }
       const strength = night * night;
       glass.color.setHex(0xffddab).multiplyScalar(0.39 + strength * 4.88);
       pool.opacity = strength * 0.308;

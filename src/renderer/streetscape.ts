@@ -47,8 +47,12 @@ function parkSeat() {
 function pole() {
   const solid = new MeshBatch();
   const dark = 0x233042;
-  solid.box(dark, [0.141, 7.632, 0.141], [0, 3.816, 0]);
-  solid.box(0x364354, [fixture.poleWidth, fixture.poleHeight, fixture.poleWidth], [0, 0.465, 0]);
+  solid.box(dark, [fixture.lampShaft, 7.632, fixture.lampShaft], [0, 3.816, 0]);
+  solid.box(
+    0x364354,
+    [fixture.poleWidth, fixture.poleHeight, fixture.poleWidth],
+    [0, fixture.poleHeight / 2, 0],
+  );
   solid.box(dark, [3.384, 0.101, 0.138], [-1.601, 7.585, 0]);
   solid.box(dark, [0.165, 0.37, 0.165], [0, 7.685, 0]);
   solid.box(dark, [0.997, 0.209, 0.591], [-3.27, 7.511, 0]);
@@ -98,7 +102,7 @@ export function buildStreetscape(
       roughness: 0.86,
     }),
   ) {
-    const objects = new NearbyInstances(entries, geo, material, range);
+    const objects = new NearbyInstances(entries, geo, material, range, entries === details.lamps);
     objects.mesh.receiveShadow = true;
     objects.mesh.castShadow = shadow;
     group.add(objects.mesh);

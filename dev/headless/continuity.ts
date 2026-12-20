@@ -5,11 +5,14 @@ import { SimEventBus } from '../../src/shared/events';
 import { SeededRng } from '../../src/shared/math';
 import { createNpcRenderBuffer } from '../../src/shared/phase2-types';
 import { TrafficManager } from '../../src/traffic';
+import { behindBuilding } from '../blocked-car';
+import { checkInitialTraffic } from './traffic-starts';
 
 const measure = process.argv.includes('--measure-only');
 function observe(night: boolean) {
   const x = 2.4,
     z = 160;
+  const eye = { x, y: 3.5, z: z + 7.3 };
   const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
   const rng = new SeededRng(1);
   traffic.reset(rng, 'evening_rush', x, z);
@@ -39,7 +42,8 @@ function observe(night: boolean) {
         const inView =
           z - pos.worldZ + 7.3 >
           Math.abs(pos.worldX - x) / ((Math.tan((55 * Math.PI) / 360) * 16) / 9);
-        if (inView) visible++;
+        const blocked = inView && behindBuilding(eye, pos.worldX, pos.worldZ);
+        if (inView && !blocked) visible++;
         const reason = added
           ? 'spawn'
           : (n.retiredFor ??
@@ -59,6 +63,7 @@ function observe(night: boolean) {
           z: pos.worldZ,
           distance,
           inView,
+          blocked,
         });
       } else if (p.active && n.active) {
         assert(Math.hypot(n.worldX - p.worldX, n.worldZ - p.worldZ) < 0.5);
@@ -71,6 +76,7 @@ function observe(night: boolean) {
     night,
     peak,
     visible,
+    screened: events.filter((e) => e.blocked).length,
     recovered,
     count: buffer.count,
     p95Ms: timings[3420],
@@ -88,10 +94,14 @@ function observe(night: boolean) {
     'artifacts/continuity-' + (night ? 'night' : 'rush') + '.json',
     JSON.stringify({ summary, events }, null, 2),
   );
-  if (!measure) assert.equal(visible, 0);
+  if (!measure) {
+    assert.equal(visible, 0);
+    if (night) assert(recovered > 0 && buffer.count === 14);
+  }
 }
 observe(false);
 observe(true);
+checkInitialTraffic(measure);
 
 function transition(type: 'wreck' | 'distance' | 'deadlock') {
   const rng = new SeededRng(1);

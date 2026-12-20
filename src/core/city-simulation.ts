@@ -48,6 +48,7 @@ import {
   type UpgradeLoadout,
   type UpgradeSlot,
 } from '../shared/upgrades';
+import { overlapsNpc } from '../shared/vehicle-clearance';
 import type { WorldLayout } from '../shared/world-layout';
 import { TrafficManager } from '../traffic';
 import { HeadlessSimulation } from './simulation';
@@ -131,6 +132,7 @@ export class CitySimulation {
   private readonly chunkEdgeScratch: number[] = [];
   private readonly activeChunkIdxScratch: number[] = [];
   private navRefreshCounter = 0;
+  private curbBlocked = false;
 
   private readonly timeScratch = advanceTimeCycle('midday', 0, 0, false);
   private readonly forwardScratch = { x: 0, z: -1 };
@@ -306,7 +308,11 @@ export class CitySimulation {
     }
 
     // 2. Sync hybrid NPC colliders (<=15m kinematic, collided dynamic) before stepping physics
-    const proxies = this.traffic.collectHybridProxies(preSnap.position.x, preSnap.position.z);
+    const proxies = this.traffic.collectHybridProxies(
+      preSnap.position.x,
+      preSnap.position.z,
+      !!preSnap.poles?.fallen.length,
+    );
     this.sim.syncNpcProxies(proxies);
 
     // 3. Step physics (120Hz)
@@ -409,9 +415,17 @@ export class CitySimulation {
     const cmd = this.dispatch.step(frame, this.dispatchCallbacks);
 
     if (cmd.justStarted) {
+      this.curbBlocked = false;
       this.sim.beginKinematicPose(cmd.x, cmd.y, cmd.z, cmd.yawRad);
     } else if (cmd.active) {
-      this.sim.setKinematicPose(cmd.x, cmd.y, cmd.z, cmd.yawRad);
+      // The car is already in the pickup zone. Hold the last safe pose
+      // for this stop so a departing NPC cannot cause a jump to the anchor.
+      for (let i = 0; i < proxies.length && !this.curbBlocked; i++) {
+        const n = proxies[i]!;
+        if (n.active)
+          this.curbBlocked = overlapsNpc(cmd.x, cmd.z, cmd.yawRad, this.sim.getPreset(), n, 0.2);
+      }
+      if (!this.curbBlocked) this.sim.setKinematicPose(cmd.x, cmd.y, cmd.z, cmd.yawRad);
     } else if (cmd.justEnded) {
       this.sim.endKinematicPose();
     }

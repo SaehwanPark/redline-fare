@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { HeadlessSimulation } from '../../src/core';
 import { PHILLY_WORLD_LAYOUT as layout, PHILLY_GRAPH } from '../../src/data/philly-city';
 import { buildSpatialChunks } from '../../src/shared/city-pack';
+import { poles } from './pole-contacts';
+import { sweepPoles } from './pole-sweep';
 import { makeInput } from './scenarios';
 
 const seed = 20261219;
@@ -55,6 +57,7 @@ try {
     const [x, , z] = list[0]!.center;
     const r = approach(sim, x, z, 8, 360);
     console.log(r);
+    assert.equal(r.collisions, 1);
     assert(r.peak > 1000 && r.minZ > 2 && r.minZ < 3 && r.speed < 1 && r.minUpright > 0.98);
   }
   const curb = layout.curbs.find(
@@ -143,3 +146,6 @@ console.log({
   transitions,
 });
 assert(p99 < 1000 / 120);
+
+await poles();
+if (process.argv.includes('--all-poles')) await sweepPoles();

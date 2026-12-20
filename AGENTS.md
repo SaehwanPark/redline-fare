@@ -2,7 +2,7 @@
 
 웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Chrome v1.0.0 · Phase 5 완료**. [검증 기록](docs/validation-1.0.0.md), [로드맵](docs/roadmap.md), [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)를 함께 확인한다. Phase 3 기능 동결을 유지한 채 Phase 4의 시청각 개선과 Phase 5의 출시 작업을 마쳤다.
 
-출시 이후 #20~#28의 동작과 재현 조건은 [주행·설정·언어 개선 검증](docs/quality.md), [화면·성능 비교](docs/visual-comparison.md), [1.9.1 통합 검증](docs/validation-1.9.1.md)을 확인한다.
+출시 이후 #20~#28의 동작과 재현 조건은 [주행·설정·언어 개선 검증](docs/quality.md), [화면·성능 비교](docs/visual-comparison.md), [1.9.1 통합 검증](docs/validation-1.9.1.md)을 확인한다. #40~#43의 키보드 조향·교통·기둥 충돌과 1.13.0 통합 결과는 [도심 주행 검증](docs/road-tests.md)에 있다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
@@ -48,10 +48,13 @@
 - `npm run test:cornering` — 50km/h 좌우 조향·도심 코너와 70/90/120km/h 원호·차선 변경·역조향 28건을 확인한다.
 - `npm run test:browser:turns` — [키보드 코너링](docs/road-tests.md)을 Chrome 두 경로에서 검증한다. `test:cornering`은 디지털 좌우 10건과 전 차종·모드의 유턴·S자·반전도 확인한다.
 - `npm run test:conflicts` / `npm run test:browser:conflicts` — [NPC 위험 접근](docs/road-tests.md) 88건과 차로 변경 예고·제동등을 재생한다.
-- `npm run test:continuity` / `npm run test:browser:continuity` — [시드 1의 교통 연속성](docs/road-tests.md), 시야 밖 복구와 밀도 전환을 검증한다.
+- `npm run test:continuity` / `npm run test:browser:continuity` — [시드 1의 교통 연속성](docs/road-tests.md), 시야 밖 복구와 밀도 전환을 검증한다. 초기 배치 2,000회에서 차체 겹침도 검사한다. 브라우저 검사에 `-- --routes`를 추가하면 8차종 × 8시드의 16:9·21:9 카메라 투영과 건물 뒤 생성·제거 전후 픽셀을 대조한다.
+- `npm run test:queues` — 첫 호출을 받은 뒤 75초간 조작하지 않는 192회와 교통 단독 128시드에서 대기 행렬의 차간거리·재출발을 확인한다.
+- `npm run test:density` — 시간대를 고정한 192회 주행에서 100m·350m 안의 차량과 전방 화면에 투영되는 대수를 4Hz로 기록한다.
 - `npm run test:assists` — 8차종과 세 주행 모드에서 개인 보조 설정의 응답 변화를 검사한다.
 - `npm run test:variety` / `npm run test:browser:distribution` — 8차종의 구간별 중복률과 두 Chrome 경로의 첫 호출 분포를 검사한다. `test:variety`에 `-- --seed=0`처럼 0~4294967295 사이의 정수를 지정할 수 있다.
-- `npm run test:contacts` — 도시 소품·연석, 후방 추돌과 청크 경계 고속 접근을 확인한다.
+- `npm run test:contacts` — 도시 소품·연석, 후방 추돌과 청크 경계 고속 접근, 기둥의 접촉·파손·복구와 8차종 파손 경계를 확인한다. `-- --all-poles`를 더하면 실제 지도에 표시되는 모든 신호등·가로등에 저속·고속으로 접근한다.
+- `npm run test:browser:poles` — Chrome 두 렌더링 경로의 주간·심야에서 신호등과 가로등의 파손·복구 영상, 등화·조명·효과음·카메라 반응을 대조한다.
 - `npm run test:driving` — `test:handling`(8차종×9설정×3노면·VIP 감점), `test:journeys`(연속 운송·구매·저장), `test:matrix`(256회), `test:anchors`(44회). 기존 위치 보정·모의 수입 검사와 분리한다.
 - `npm run test:anchors -- --all` — 필라델피아 44개 앵커의 서로 다른 순서쌍 1,892개를 실제 입력으로 주행한다. 첫 배치 이후 보정·리셋·시간 초과를 실패로 기록한다.
 - `npm run test:anchors -- --mixed` — 1,892개 경로에 차종·시간대·모드·승객 티어·부품의 864조건을 분산한다.

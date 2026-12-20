@@ -1,6 +1,7 @@
 import type { RoadEdge, RoadGraph } from './road-graph';
 import type { CurbDef } from './world-layout';
 export interface Placement {
+  readonly poleId?: string;
   readonly center: readonly [number, number, number];
   readonly size: readonly [number, number, number];
   readonly yaw: number;

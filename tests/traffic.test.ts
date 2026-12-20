@@ -1,3 +1,4 @@
+import { isolatedTraffic } from '../dev/headless/traffic-fixture';
 import { describe, expect, it } from 'vitest';
 import { PHILLY_GRAPH } from '../src/data/philly-city';
 import { MINI_CITY_GRAPH } from '../src/data/mini-city';
@@ -82,6 +83,26 @@ describe('Traffic IDM, archetypes, and deadlock contracts', () => {
     expect(maxStepM).toBeLessThan(0.5);
   });
 
+  it('enters a junction from the new lane when the change ends on the stop line', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    const { place, lane } = isolatedTraffic(traffic, PHILLY_GRAPH, 'logan_0');
+    const edge = PHILLY_GRAPH.edges[lane.edgeIndex]!;
+    const source = edge.lanes[1]!;
+    const npc = place(0, 'commuter', source.lengthM - 0.02, 7.5, 1);
+    npc.plannedExit = PHILLY_GRAPH.edgeById.get('logan_tie_n_0_r')!.index;
+    npc.targetLaneIndex = 0;
+    npc.laneChangeProgress = 0.9985;
+    npc.lateralOffsetFromLane =
+      (lane.lateralOffsetM - source.lateralOffsetM) * npc.laneChangeProgress;
+    npc.worldX += source.rightX * npc.lateralOffsetFromLane;
+    npc.worldZ += source.rightZ * npc.lateralOffsetFromLane;
+    const { worldX, worldZ } = npc;
+    traffic.step(1 / 120, 1, 1 / 120, new SeededRng(99999), 0, 0, 0, -1, 0, false);
+    expect(npc.edgeIndex).not.toBe(edge.index);
+    expect(npc.s).toBeLessThan(0);
+    expect(Math.hypot(npc.worldX - worldX, npc.worldZ - worldZ)).toBeLessThan(0.1);
+  });
+
   it('defers visible retirements while parked and restores night density after looking away', () => {
     const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
     const rng = new SeededRng(20261219);
@@ -99,6 +120,127 @@ describe('Traffic IDM, archetypes, and deadlock contracts', () => {
     expect(traffic.getSummary().activeNpcCount).toBe(
       TIME_OF_DAY_PROFILES.late_night.targetNpcCount,
     );
+  });
+
+  it.each([0, 3.5])(
+    'holds a real queue through two timeouts, even with %s s of override',
+    (override) => {
+      const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+      const rng = new SeededRng(0);
+      const { place, lane } = isolatedTraffic(traffic, PHILLY_GRAPH, 'ns_4_5_0_r');
+      const front = place(0, 'commuter', 7.9, 0);
+      const rear = place(1, 'commuter', 0.8, 0);
+      rear.yieldOverrideSec = override;
+      const holdTicks = (2 * DEADLOCK_TIMEOUT_SEC + 1) * 120;
+      let minGap = Infinity;
+      for (let tick = 0; tick < holdTicks + 360; tick++) {
+        const distance = tick < holdTicks ? 15 : 60;
+        traffic.step(
+          1 / 120,
+          tick,
+          tick / 120,
+          rng,
+          lane.startX + lane.dirX * distance,
+          lane.startZ + lane.dirZ * distance,
+          lane.dirX,
+          lane.dirZ,
+          0,
+          false,
+        );
+        minGap = Math.min(minGap, front.s - rear.s - (front.lengthM + rear.lengthM) / 2);
+        if (tick === holdTicks - 1) {
+          expect(rear.stuckTimerSec).toBe(0);
+          expect(rear.s).toBeCloseTo(0.8);
+        }
+      }
+      expect(minGap).toBeCloseTo(2.8);
+      expect(rear.speedMs).toBeGreaterThan(1);
+      expect(rear.s).toBeGreaterThan(2);
+    },
+  );
+
+  it('keeps the junction clear until the outgoing queue moves', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    const rng = new SeededRng(0);
+    const incoming = isolatedTraffic(traffic, PHILLY_GRAPH, 'ns_4_5_1_r');
+    const outgoing = isolatedTraffic(traffic, PHILLY_GRAPH, 'ns_4_5_0_r');
+    const lane = outgoing.lane;
+    outgoing.place(0, 'commuter', 7.9, 0);
+    outgoing.place(1, 'commuter', 0.8, 0);
+    const car = incoming.place(2, 'commuter', incoming.lane.lengthM - 26, 10);
+    const wait = 20 * 120;
+    for (let tick = 0; tick < wait + 8 * 120; tick++) {
+      const distance = tick < wait ? 15 : 78;
+      traffic.step(
+        1 / 120,
+        tick,
+        tick / 120,
+        rng,
+        lane.startX + lane.dirX * distance,
+        lane.startZ + lane.dirZ * distance,
+        lane.dirX,
+        lane.dirZ,
+        0,
+        false,
+      );
+      if (tick === wait - 1) {
+        expect(car.edgeIndex).toBe(incoming.lane.edgeIndex);
+        expect(car.s + car.lengthM / 2).toBeLessThan(incoming.lane.lengthM);
+        expect(car.stuckTimerSec).toBe(0);
+        expect(car.speedMs).toBeLessThan(0.1);
+      }
+    }
+    expect(car.edgeIndex).toBe(lane.edgeIndex);
+    expect(car.s).toBeGreaterThan(0);
+  });
+
+  it('never launches a waiting vehicle into the coasting window of an oncoming car', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    const rng = new SeededRng(1337);
+    const { place, lane } = isolatedTraffic(traffic, PHILLY_GRAPH, 'ew_0_0_0_f');
+    const npc = place(0, 'commuter', 15, 0.285);
+    npc.stuckTimerSec = DEADLOCK_TIMEOUT_SEC - 0.004;
+    const x = lane.startX + lane.dirX * 57,
+      z = lane.startZ + lane.dirZ * 57;
+    traffic.step(1 / 120, 1, 1 / 120, rng, x, z, -lane.dirX, -lane.dirZ, 15, false);
+    expect(npc.accelerationLimit).toBe(0);
+    expect(npc.speedMs).toBeLessThan(0.4);
+    expect(traffic.getSummary().deadlockResolvedCount).toBe(0);
+    for (let tick = 2; tick < 120; tick++)
+      traffic.step(1 / 120, tick, tick / 120, rng, x, z, lane.dirX, lane.dirZ, 15, false);
+    expect(npc.s).toBeGreaterThan(16);
+    expect(traffic.getSummary().deadlockResolvedCount).toBe(0);
+  });
+
+  it('releases the braking cap and finishes returning to the lane beyond prediction range', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    const rng = new SeededRng(20261219);
+    const { place, lane } = isolatedTraffic(traffic, PHILLY_GRAPH, 'ew_0_0_0_f');
+    const npc = place(0, 'commuter', 15, 10);
+    const step = (tick: number, distance: number) =>
+      traffic.step(
+        1 / 120,
+        tick,
+        tick / 120,
+        rng,
+        lane.startX + lane.dirX * distance,
+        lane.startZ + lane.dirZ * distance,
+        -lane.dirX,
+        -lane.dirZ,
+        20,
+        false,
+      );
+    step(1, 50);
+    expect(npc.accelerationLimit).toBeLessThan(0);
+    expect(npc.contactSec).toBeLessThan(1.1);
+    expect(npc.dodgeM).not.toBe(0);
+    step(2, 200);
+    expect(npc.accelerationLimit).toBe(Infinity);
+    expect(npc.contactSec).toBe(Infinity);
+    expect(npc.dodgeM).not.toBe(0);
+    for (let i = 3; i <= 120; i++) step(i, 200);
+    expect(npc.dodgeM).toBe(0);
+    expect(npc.speedMs).toBeGreaterThan(10);
   });
 
   it('updates shared edge congestion weights on trouble spawn and resolves stalled deadlocks', () => {

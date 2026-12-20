@@ -305,6 +305,7 @@ export class RendererController {
         city.curbZone,
         city.troubles,
         this.glow,
+        snapshot.poles,
       );
     }
 

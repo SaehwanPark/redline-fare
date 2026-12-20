@@ -36,6 +36,8 @@ export class ContinuousRun {
   private readonly pending = new Map<number, { x: number; z: number; tick: number }>();
   private failure: { tick: number; reason: string } | null = null;
   private readonly reports: SettlementReport[] = [];
+  private impacts = 0;
+  private exemptImpacts = 0;
   private troubles = 0;
   private deadlocks = 0;
   private resolved = 0;
@@ -55,6 +57,13 @@ export class ContinuousRun {
       switch (event.type) {
         case 'reset':
           this.fail('reset');
+          break;
+        case 'collision':
+          if (event.targetKind !== 'cone' && city.dispatch.getPhase() === 'to_dropoff')
+            this.impacts++;
+          break;
+        case 'collision_exempt':
+          if (city.dispatch.getPhase() === 'dropoff_stop') this.exemptImpacts++;
           break;
         case 'settlement':
           this.reports.push(event.report);
@@ -114,6 +123,8 @@ export class ContinuousRun {
     const before = c.getProgression();
     const start = this.tick;
     const priorReports = this.reports.length;
+    this.impacts = 0;
+    this.exemptImpacts = 0;
     const previous = {
       chunks: this.chunks,
       troubles: this.troubles,
@@ -165,6 +176,13 @@ export class ContinuousRun {
     while (!this.failure && this.pending.size) this.step(true);
     const report = this.reports[priorReports];
     const after = c.getProgression();
+    // A duplicated charge can still produce a perfectly balanced payout.
+    if (
+      report &&
+      (report.collisionsDuringRide !== this.impacts ||
+        report.exemptCollisionsDuringRide !== this.exemptImpacts)
+    )
+      this.fail('collision count mismatch');
     if (
       !report ||
       !isBalanced(report) ||

@@ -37,3 +37,10 @@ await checkChrome('continuity', async (page, url, backend, base) => {
     if (!process.argv.includes('--measure-only')) assert.equal(visible.length, 0);
   }
 });
+
+if (process.argv.includes('--routes')) {
+  const { checkRoutes } = await import('./route-continuity');
+  await checkRoutes();
+  const { checkOcclusion } = await import('./occlusion');
+  await checkOcclusion();
+}

@@ -228,6 +228,10 @@ export class NavigationController {
         const lane = edge.lanes[0];
         if (!lane) continue;
         const proj = projectPointOntoLane(lane, playerX, playerZ, this.projection);
+        // A route can loop back to this junction via a diagonal street.
+        // Never skip intervening turns just because the far end of that
+        // street is closer than the next exit. Match it after entering it.
+        if (i > 1 && (proj.s <= 0.5 || proj.s >= lane.lengthM - 0.5)) continue;
         // Check distance against full road corridor width by projecting centerline too
         const cx = playerX - edge.startX;
         const cz = playerZ - edge.startZ;
