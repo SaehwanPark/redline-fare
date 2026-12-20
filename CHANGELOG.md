@@ -3,6 +3,31 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [0.4.1] - 2026-12-19
+
+### Fixed
+
+- Cleared two buildings from the I-676 approaches and corrected route distances through junctions. NPCs follow the turn through intersections. Separate impacts now transfer each vehicle to physics, and the player’s suspension ignores other cars.
+- Prevented a heading wrap at a junction from catapulting the player or inflating repairs. Applied the same correction during curb alignment and added a check for impacts that hit the physics speed cap.
+- Moved turn signals to the rear surface of traffic vehicles so a bus no longer hides its hazard lights from drivers behind it.
+- Kept guidance to the current curb when an impact rotates the car while it still moves along the planned street. Driving in the opposite direction still triggers a new route.
+- Corrected curb alignment, rerouting and detour eligibility, collision exemptions and repair charges. Restored per-car upgrades and prestige on vehicle changes. Preserved existing saves, backed up unreadable data before overwriting it and kept rating history across sessions.
+- Rejected unknown, identical and unreachable named stops. Fixed the live risk multiplier, prevented a crash from restoring the previous drift streak, and prevented comfort penalties from raising passenger satisfaction. The existing $5 minimum now appears in the payout breakdown when it applies.
+- Counted ride time and drift intervals in simulation ticks. Arrival at the exact ETA earns on-time credit. A detour requires a strictly earlier arrival. Settlement reports retain the timing precision used for those decisions.
+- Kept route instructions clear of the controls, restored keyboard focus in the garage and pause dialogs, and prevented browser shortcuts from accepting rides. Fixed pointer-lock recovery, audio resumption and keyboard play when an iframe denies gamepad access.
+- Restored evening and night visibility in shadows. Batching repeated walls, road surfaces, rooflines and vehicle lights reduced the peak from 112 to 76 draws in the 21:9 replay. Dynamic resolution now responds to recurring missed refreshes and recovers at 60 Hz.
+- Avoided scanning the whole physics world after each rigid-body step and reused traffic and navigation buffers. In a 36,000-tick Node replay, median allocation fell from 190,841 to 16,144 bytes per tick.
+- Removed the second typecheck from the verification command. The standalone build and the verification command both check the production and development TypeScript configurations before bundling.
+- Added map attribution to the pause dialog and fixed tab icon requests on subdirectory deployments. Packaging now compares the built files and bundled licenses against the extracted QA archive.
+- Kept developer tuning UI and automation out of the production build. Scoped the HTML parser override to the Vite prerendering dependency and verified the same game files on Node 22 and 26.
+
+### Verification
+
+- Added separate tests for continuous driving and assisted scenarios. Finished all 1,892 ordered curb routes twice, first with a stock FF and then with 864 combinations of vehicle, time, mode, passenger and parts distributed across the routes. Completed 256 setup trials and 684 rides across 24 sessions lasting at least two hours each. Verified the starter-to-RR purchase sequence with actual payouts, then reloaded the garage and earned another fare.
+- Compared 768 fares across 128 conditions, three passenger tiers and two pedal input policies. Three missed the 240-second cutoff on one route. All three settled after 265.12 seconds in a diagnostic replay.
+- Added controlled handling and passenger-rating comparisons, nine MCP tool checks, browser keyboard replays, embedded input tests with pointer lock enabled and denied, lighting and frame measurements, and a development-only blind comparison page.
+- [Validation details and remaining gates](docs/validation-0.4.1.md) cover the local QA build. The Phase 3 feature freeze remains in effect pending public deployment and human driving checks.
+
 ## [0.4.0] - 2026-12-19
 
 ### Added (Phase 3 — Philadelphia 2×2km Compressed Map, Progression & Feature Freeze)

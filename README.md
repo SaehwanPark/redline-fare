@@ -2,7 +2,31 @@
 
 웹 브라우저에서 즐기는 **2×2km 압축 필라델피아 오픈월드 심케이드(Simcade) 라이드셰어 드라이빙 게임**입니다. *Forza*–*Gran Turismo*–*NFS: Porsche Unleashed* 사이의 묵직한 주행 감각과 실제 대도시 기반의 라이드셰어 루프를 Three.js + Rapier WASM으로 구현하는 1인 개발 오픈소스 프로젝트입니다.
 
-> **현재 상태 (`v0.4.0`, Feature Freeze):** Phase 0~3(화이트박스 트랙, 4×4 미니 시티, **2×2km 압축 필라델피아 4대 구역·6종 랜드마크·200m 청크·8종 차량/성장·성능 대 승차감 튜닝·4단계 시간대 순환·랜덤 트러블·전 구역 소크 스위프** + 개발 전용 헤드리스 MCP 9종 서버) 로컬 구현 완료. 기존 소크는 16개 구역·시간대 표본과 모의 수입을 사용합니다. [Phase 4 진입 전 검증](docs/roadmap.md#phase-23-검증-보완-순서)에는 위치 보정 없는 연속 운송과 실제 정산 기반 성장이 남아 있습니다. 주관적 손맛·외부 3회 연속 호출 피드백·원격 Pages 배포 확인은 사람 검증 대기 중입니다. **v1.0까지 신규 기능 추가 동결(Feature Freeze).**
+> **v0.4.1 · Phase 3 기능 동결**
+> 필라델피아 4개 구역에서 호출을 수락하고 승객을 태워 정산한 뒤 차량과 부품을 구매할 수 있습니다. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)에 자동 검사와 사람 판정을 구분했습니다. 원격 배포, 10분 직접 주행, 외부 참가자의 연속 호출과 차량 비교가 남아 있어 Phase 4 진입을 보류합니다. v1.0까지 신규 기능을 추가하지 않습니다.
+
+## 바로 주행하기
+
+Node.js 22.24.0과 26.15.1에서 같은 게임 빌드를 확인했습니다.
+
+```bash
+npm ci
+npm run dev
+```
+
+표시된 로컬 주소를 엽니다. 기본 맵은 필라델피아입니다. 첫 호출을 `F`로 수락한 뒤 미니맵과 안내선을 따라 승차 지점까지 이동합니다. 도로와 같은 방향으로 커브 존에 진입해 감속하면 자동 정차합니다. 하차 지점도 같은 방법으로 접근하면 정산됩니다. 필라델피아 진행 상황은 브라우저의 해당 주소에 저장됩니다.
+
+| 조작 | 키 |
+| --- | --- |
+| 가속·제동·조향, 핸드브레이크 | WASD 또는 방향키, Space |
+| 호출 수락·요청, 3D 안내, 차고, 시간대 | F, N, G, L |
+| 주행 모드, 입력 방식, 음소거 | 1~3, C, M |
+| 일시정지, 시작점 복귀와 현재 운송 종료 | P, R |
+| 물리 튜닝 패널 | 개발 서버에서 T |
+
+`C`로 `Mouse Steer`를 고르고 도로 화면을 클릭하면 마우스 좌우 이동으로 조향합니다. 브라우저에서 포인터 잠금을 허용하지 않으면 도로 위에서 왼쪽 버튼을 누른 채 좌우로 끌어 조향하세요. 키보드로 돌아가려면 `P`를 누르고 `Use Keyboard`를 선택하세요.
+
+`/?track=mini_city`는 무료 차량·튜닝을 쓰는 미니 시티이고 `/?track=whitebox`는 회색 테스트 트랙입니다. 차명과 점수 없이 같은 구동 방식의 두 차량을 비교하려면 개발 서버의 `/dev/browser/blind.html`을 엽니다.
 
 ## 핵심 특징 (기획 요약)
 
@@ -11,7 +35,7 @@
 - **승객 티어별 라이드셰어 루프:** 일반/VIP(부드러운 주행), 지각 임박(ETA 단축), 스릴/심야 특수(드리프트·위험 배율)로 안전 운전과 위험 운전의 재미를 분리.
 - **압축 필라델피아 2×2km & 동적 도시:** 센터 시티/브로드 스트리트, 파크웨이/켈리 드라이브, 올드 시티/사우스 필리, I-676/I-76 일부 등 4대 구역과 자갈길(`cobblestone`)·트롤리 선로(`trolley_rail`) 노면 물리, 시간대별 교통 AI 및 랜덤 트러블·스마트 우회.
 
-## 예정 기술 스택 및 핵심 불변식
+## 기술 스택 및 핵심 불변식
 
 - **스택:** Vite + TypeScript(`strict`) + Three.js(`WebGPURenderer` + WebGL2 폴백, TSL) + 싱글스레드 Rapier WASM + 분리형 DOM HUD + Web Audio API
 - **구조 원칙:** `Physics`, `Traffic`, `Navigation`, `Audio`, `Renderer`, `HUD` 모듈 간 직접 참조 금지(이벤트 버스·읽기 전용 스냅샷 통신), 도시 데이터는 City Data Pack으로 분리
@@ -30,24 +54,51 @@
 ## 문서 안내
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
+- [docs/validation-0.4.1.md](docs/validation-0.4.1.md) — 주행 조건, 회귀 결과, 재현 명령과 사람 판정 항목
+- [docs/human-playtest.md](docs/human-playtest.md) — 첫 방문, 10분 주행, 차명 비공개 비교와 속도감 확인을 위한 기록지
 - [docs/roadmap.md](docs/roadmap.md) — 6단계 마일스톤, Pass Gate, AI 협업 전략, 리스크 대응
 - [docs/technological-considerations.md](docs/technological-considerations.md) — 기술 스택, 공유 그래프/AI 구조, 렌더링·오디오 최적화, 에셋 파이프라인, itch.io 기준
 - [docs/guides/engineering.md](docs/guides/engineering.md) — 코드·타입·함수형·테스트·도구·TS/Rust 기준
 - [docs/guides/interface-design.md](docs/guides/interface-design.md) — 엔드유저 UI·HUD·내비게이션 UX 원칙
 - [AGENTS.md](AGENTS.md) — AI 에이전트 작업 진입점 및 `.agents/skills/` 재사용 스킬 목록
 
-## 로컬 실행
+## 로컬 검증
 
 ```bash
-npm install
-npm run dev        # Vite 개발 서버 (기본: 2×2km 필라델피아, ?track=mini_city | ?track=whitebox)
-npm run verify     # format:check + lint + typecheck + vitest + vite build + check:boundaries
-npm run playtest   # Phase 1(8차종×3모드 포함) + Phase 2 AI 헤드리스 시나리오 스위프
-npm run soak       # Phase 3 필라델피아 2×2km 전 구역·청크·트레이드오프·경제 소크 스위프
-npm run mcp:server # 개발 전용 stdio MCP 서버 (도구 9종, scene: philly | mini_city | whitebox)
+npm run verify               # 포맷, 린트, 타입, 단위 테스트, 빌드, 경계·용량
+npm run package:qa           # Python 3로 라이선스를 동봉한 빌드와 ZIP 대조
+npm run headless:smoke
+npm run playtest -- 20261219 # 트랙과 미니 시티 시나리오
+npm run soak                 # 그래프·청크·정차·모의 수입 등 분리 검사
+npm run test:driving         # 부품, 연속 호출, 실제 정산, 256조건, 앵커 44개
+npm run test:anchors -- --all   # 주간 순정 FF로 1,892개 경로 주행
+npm run test:anchors -- --mixed # 같은 경로에 864개 조건을 분산해 주행
+npm run test:long-journeys   # 8차종, 3시드, 각 2시간 이상 자연 배차
+npm run test:mcp             # stdio 도구 9종 계약 확인
+npm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
 ```
+
+`npm run package:qa`는 `artifacts/`에 게임 ZIP과 SHA-256 파일을 만듭니다. 압축을 풀면 루트에 `index.html`이 있습니다. 로컬에서 빌드 결과를 실행하려면 `npm run preview`로 HTTP 서버를 열어 표시된 주소를 사용하세요.
+
+브라우저 회귀는 `npm run verify`로 만든 `dist/`와 `npm run test:journeys`가 생성한 저장 파일을 사용합니다. `test:driving`에는 `test:journeys`가 포함됩니다. Google Chrome이 설치된 환경에서 실행합니다.
+
+```bash
+npx playwright install firefox webkit
+npm run test:browser -- chrome fallback firefox webkit
+npm run test:browser:rides                # 미니 시티와 필라델피아 연속 3건, 초광폭 드로우 콜
+npm run test:browser:rides -- --webgl2     # WebGL2 강제 폴백
+npm run test:browser:visibility            # 네 시간대의 도로·차체·벽 시인성
+npm run test:browser:budget                # 임시 빌드에서 WebGPU·WebGL2 각각 3분 주행
+npm run test:browser:endurance -- --fast  # 세 브라우저에서 6건 가속 재생
+npm run test:browser:endurance            # 같은 입력을 30분 이상 실제 시간 간격으로 재생
+npm run test:browser:local                # macOS Safari 등에서 직접 열 수 있는 로컬 검사
+```
+
+Safari에서는 `npm run build` 후 `npm run test:browser:local`을 실행하고 표시된 주소를 새 비공개 창에서 여세요. 게임을 조작하지 않고 창을 앞에 두면 여섯 번의 정산과 새로고침 후 저장값을 대조합니다. 완료 시 화면에 `PASS`가 나타납니다. 기존 저장값이 있으면 검사를 중단합니다. 확인 후 창을 닫고 터미널에서 Ctrl+C를 누르세요. 이 검사는 Safari의 원격 자동화를 사용하지 않습니다.
+
+Playwright 검사에서 생성한 화면과 수치, 정산별 저장 비교 결과는 `artifacts/browser/`에 남습니다. 원격 배포와 사람의 평가 조건은 [검증 기록](docs/validation-0.4.1.md#사람-판정과-배포-확인)을 참고하세요.
 
 ## 배포 및 라이선스 계획
 
 - **배포:** GitHub Pages 자동 배포(개발 중 검증) 및 itch.io 무료 배포(완성본)
-- **라이선스:** 소스 코드는 **MIT** (`LICENSE`), 외부 에셋은 **CC0 / CC-BY / ODbL** (`ASSETS_LICENSE.md`, `assets-manifest.json` 기반 자동 생성)로 분리할 예정입니다.
+- **라이선스:** 소스 코드는 **MIT** (`LICENSE`), 외부 에셋은 **CC0 / CC-BY / ODbL** ([ASSETS_LICENSE.md](ASSETS_LICENSE.md), `assets-manifest.json` 기반 자동 생성)로 구분합니다.
