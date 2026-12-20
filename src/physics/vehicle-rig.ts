@@ -1,5 +1,5 @@
 import RAPIER from '@dimforge/rapier3d-compat';
-import { clamp, isFiniteNumber, radToDeg, sign } from '../shared/math';
+import { clamp, isFiniteNumber, radToDeg, sign, smoothstep } from '../shared/math';
 import {
   DRIVING_MODES,
   cloneVehiclePreset,
@@ -973,7 +973,11 @@ export class VehiclePhysicsRig {
         // so apply a restoring negative yaw torque (right) to realign the nose with travel.
         const yawCorrection =
           -sign(lateralSpeed) * Math.min(Math.abs(chassisSlipRad), 0.9) * stabil * 5200;
-        const rateDamp = -yawRate * stabil * 1350;
+        const recovery =
+          smoothstep(14, 23, forwardSpeed) *
+          (1 - smoothstep(0, 0.03, yawRate * processed.steerAngleRad)) *
+          6500;
+        const rateDamp = -yawRate * stabil * (1350 + recovery);
         const totalYawTorque = clamp(yawCorrection + rateDamp, -6200, 6200);
         this.scratchTorqueImpulse.x = this.scratchUp.x * totalYawTorque * dt;
         this.scratchTorqueImpulse.y = this.scratchUp.y * totalYawTorque * dt;
