@@ -90,7 +90,7 @@ export function buildLamps(
       const strength = night * night;
       glass.color.setHex(0xffddab).multiplyScalar(0.39 + strength * 4.88);
       pool.opacity = strength * 0.308;
-      spill.material.opacity = strength * 0.236;
+      spill.material.opacity = strength * 0.187;
       glow.opacity = strength * 0.52;
       spill.visible = layers[1]!.mesh.visible = layers[2]!.mesh.visible = strength > 0.009;
     },

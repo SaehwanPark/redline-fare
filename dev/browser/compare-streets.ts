@@ -49,7 +49,45 @@ function measure(rgb: Buffer, [x, y, width, height]: Rect) {
     }
   }
   values.sort((a, b) => a - b);
-  return [0.1, 0.5, 0.9].map((p) => values[Math.floor(values.length * p)]!.toFixed(1)).join('/');
+  const percentile = (p: number) => values[Math.floor(values.length * p)]!;
+  return {
+    median: percentile(0.5),
+    range: [0.1, 0.5, 0.9].map((p) => percentile(p).toFixed(1)).join('/'),
+  };
+}
+
+// Projected at z=53.62 m (near lamp) and z=67.62 m (halfway to the next).
+// Sample the same 7 by 3 pixel patch around each centre on both builds.
+function compareNight(a: Buffer, b: Buffer) {
+  const samples: Record<string, readonly [number, number, number, number]> = {
+    road: [543, 364, 568, 336],
+    kerb: [490, 361, 532, 334],
+    sidewalk: [453, 362, 508, 335],
+    shopBase: [145, 361, 304, 334],
+    wall: [91, 339, 269, 319],
+  };
+  for (const [label, [x, y, u, v]] of Object.entries(samples)) {
+    const near: Rect = [x - 3, y - 1, 7, 3];
+    const between: Rect = [u - 3, v - 1, 7, 3];
+    unchanged(a, b, between, label + ' between lights');
+    if (label === 'road') unchanged(a, b, near, 'Road pool');
+    const before = measure(a, near),
+      after = measure(b, near);
+    if (label !== 'road') assert(after.median > before.median, label + ' stayed dark');
+    console.log(
+      label,
+      'p10/50/90',
+      before.range,
+      '→',
+      after.range,
+      'between',
+      measure(a, between).range,
+    );
+  }
+  unchanged(a, b, [619, 355, 63, 23], 'Stop pad');
+  unchanged(a, b, [563, 554, 33, 5], 'Left brake light');
+  unchanged(a, b, [668, 554, 33, 5], 'Right brake light');
+  unchanged(a, b, [614, 486, 35, 2], 'Centre brake light');
 }
 
 // Only these two replay poses put the roof and rear window inside the same rectangles.
@@ -86,6 +124,10 @@ for (const backend of ['webgpu', 'webgl2']) {
       'changed pixels',
       changed,
     );
+    if (process.argv.includes('--light')) {
+      if (id === 'broad') assert.equal(changed, 0, 'Unexpected daylight glow');
+      if (id === 'old-city') compareNight(a.pixels, b.pixels);
+    }
     if (process.argv.includes('--markers')) {
       if (id === 'broad') {
         unchanged(a.pixels, b.pixels, [723, 231, 9, 28], 'Signal');
@@ -96,7 +138,13 @@ for (const backend of ['webgpu', 'webgl2']) {
     }
     if (id === 'broad' || id === 'parkway') {
       for (const [name, rect] of Object.entries(panels))
-        console.log(name, 'p10/50/90', measure(a.pixels, rect), '→', measure(b.pixels, rect));
+        console.log(
+          name,
+          'p10/50/90',
+          measure(a.pixels, rect).range,
+          '→',
+          measure(b.pixels, rect).range,
+        );
     }
   }
 }

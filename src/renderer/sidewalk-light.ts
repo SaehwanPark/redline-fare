@@ -5,14 +5,14 @@ import type { StreetLamp } from '../shared/street-layout';
 import type { CurbDef } from '../shared/world-layout';
 import { plinth } from './block-design';
 
-const span = 10;
+const span = 11;
 const reach = 20;
 const lift = 0.007;
 const outside = sidewalk.offset + sidewalk.width / 2 - sidewalk.poleOffset;
 
 // Preserve some spill across the Old City setback and taper to zero by 20 m.
 function radialOffset(x: number) {
-  return Math.max(x / 26, (x - reach / 2) / (reach / 2));
+  return Math.max(x / 32, (x - 12) / (reach - 12));
 }
 
 // Local +X points away from the carriageway and local Z follows the kerb.
@@ -95,10 +95,10 @@ export function sidewalkLight(
       if (previous >= 0) indices.push(previous, previous + 1, i + 1, previous, i + 1, i);
       previous = i;
     }
-    fold(walk.front - lift, 0);
-    fold(walk.front - lift, walk.height + lift);
-    fold(walk.back, walk.height + lift);
-    fold(walk.back, sidewalk.height + lift);
+    fold(walk.front - lift, 0, 0.32);
+    fold(walk.front - lift, walk.height + lift, 0.28);
+    fold(walk.back, walk.height + lift, 0.22);
+    fold(walk.back, sidewalk.height + lift, 0.16);
     if (!shop) {
       fold(outside * 0.6, sidewalk.height + lift);
       fold(outside, sidewalk.height + lift, 1);
@@ -118,7 +118,7 @@ export function sidewalkLight(
     start = Math.max(walk.start, shop.start);
     end = Math.min(walk.end, shop.end);
     fold(d - lift, plinth.height + lift);
-    fold(d - lift, 1.27, Math.min(1, radialOffset(d) + 0.04));
+    fold(d - lift, 1.34, Math.min(1, radialOffset(d) + 0.02));
     fold(d - lift, 3.1, 1);
   }
   const geometry = new THREE.BufferGeometry();
