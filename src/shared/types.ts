@@ -220,6 +220,7 @@ export interface RenderPerfStats {
 }
 
 export interface HudSnapshot {
+  onTitle: boolean;
   speedKmh: number;
   gear: number;
   engineRpm: number;

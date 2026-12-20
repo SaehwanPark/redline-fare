@@ -1,0 +1,67 @@
+import type { HudSnapshot } from '../shared/types';
+import type { HudActions } from './App';
+import './title.css';
+
+export function TitleScreen({
+  snapshot,
+  actions,
+}: {
+  snapshot: Readonly<HudSnapshot>;
+  actions: HudActions;
+}) {
+  const rides = snapshot.phase2?.dispatch.completedCalls ?? 0;
+  return (
+    <main class="title-screen hud-interactive" aria-label="Main menu">
+      <div class="title-content">
+        <h1>
+          <img src="./philly-fare.svg" alt="Philly Fare" width="439" height="220" />
+        </h1>
+        <nav class="title-menu" aria-label="Drive">
+          <button
+            type="button"
+            class="title-drive"
+            onClick={actions.onStart}
+            aria-keyshortcuts="Enter"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 4h5l7 8-7 8H3l7-8zm8 0h5l7 8-7 8h-5l7-8z" fill="currentColor" />
+            </svg>
+            Start shift
+            <kbd aria-hidden="true">Enter</kbd>
+          </button>
+          <button
+            type="button"
+            class="title-link"
+            onClick={actions.onToggleGarage}
+            aria-keyshortcuts="G"
+          >
+            Garage <kbd aria-hidden="true">G</kbd>
+          </button>
+        </nav>
+      </div>
+      <footer class="title-bottom">
+        <div class="title-car">
+          <svg viewBox="0 0 26 20" aria-hidden="true">
+            <path
+              d="m4 8 2-5q.5-1 2-1h10q1.5 0 2 1l2 5M3 8h20l1 3v5H2v-5zm0 8v2m19-2v2M6 12h2m10 0h2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <b>{snapshot.presetName}</b>
+          {rides > 0 && (
+            <span>
+              {rides} {rides === 1 ? 'trip' : 'trips'} · ${snapshot.phase2?.dispatch.wallet}
+            </span>
+          )}
+        </div>
+        <div class="title-location">
+          <span>Broad Street</span> <i /> Center City
+        </div>
+      </footer>
+    </main>
+  );
+}

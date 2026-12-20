@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 439 220" fill-rule="evenodd" role="img" aria-label="Philly Fare">
+  <g transform="translate(45 2) skewX(-11)">
+    <g fill="#fff9e9">
+      <path d="M0 0H58L71 13V50L58 63H26V94H0ZM26 21V42H45V21Z"/>
+      <path d="M78 0H104V35H124V0H150V94H124V57H104V94H78Z"/>
+      <path d="M158 0H184V94H158Z"/>
+      <path d="M192 0H218V72H251V94H192Z"/>
+      <path d="M258 0H284V72H317V94H258Z"/>
+      <path d="M310 0H338L351 34L365 0H392L364 57V94H338V57Z"/>
+    </g>
+    <g fill="#ffce36">
+      <path d="M0 103H91V129H34V150H76L69 176H34V215H0Z"/>
+      <path d="M115 103H162L189 215H153L150 198H120L115 215H81ZM136 129L125 173H145Z"/>
+      <path d="M196 103H272L287 118V160L273 174L293 215H256L239 178H230V215H196ZM230 129V153H254V129Z"/>
+      <path d="M301 103H390V129H335V146H382V171H335V189H391V215H301Z"/>
+    </g>
+  </g>
+</svg>

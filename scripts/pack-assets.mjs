@@ -88,7 +88,10 @@ for (const asset of entries.values()) {
 }
 for (const name of readdirSync(folder, { recursive: true })) {
   const path = 'public/' + name.split(sep).join('/');
-  if (/\.(gltf|glb|ktx2|png|jpe?g|webp|ogg|wav|m4a|webm|svg)$/i.test(name) && !entries.has(path))
+  if (
+    /\.(gltf|glb|ktx2|png|jpe?g|webp|ogg|wav|m4a|webm|svg|woff2)$/i.test(name) &&
+    !entries.has(path)
+  )
     throw Error('Asset missing from assets-manifest.json: ' + path);
 }
 console.log(check ? 'Distribution media' : 'Packed media', counts);

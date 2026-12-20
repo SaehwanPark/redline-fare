@@ -3,14 +3,41 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a1322" />
     <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      name="description"
+      content="Drive the streets of Philadelphia, meet riders and build your garage in a browser driving game."
     />
-    <title>Philly Fare — Simcade Prototype</title>
+    <title>Philly Fare · Drive Philadelphia</title>
+    <style>
+      body {
+        margin: 0;
+        background: #0a1322;
+      }
+      #loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        gap: 24px;
+        color: #fff9e9;
+        text-align: center;
+        font:
+          600 16px system-ui,
+          sans-serif;
+      }
+      #canvas-root:not(:empty) ~ #loading {
+        display: none;
+      }
+    </style>
   </head>
   <body>
     <div id="canvas-root" aria-label="3D driving viewport"></div>
+    <div id="loading" role="status">
+      <img src="/philly-fare.svg" alt="Philly Fare" width="220" height="110" />
+      Loading Philadelphia…
+    </div>
     <div id="hud-root"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

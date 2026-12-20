@@ -1,7 +1,7 @@
 import { FixedTimestepLoop } from './core/fixed-loop';
 import { SimEventBus } from './shared/events';
 import { SeededRng } from './shared/math';
-import { createNpcRenderBuffer } from './shared/phase2-types';
+import { createNpcRenderBuffer, type NpcRenderBuffer } from './shared/phase2-types';
 import type { RoadGraph } from './shared/road-graph';
 import { TrafficManager } from './traffic';
 
@@ -39,11 +39,11 @@ export class TitleTraffic {
     );
   };
 
-  update(dt: number) {
+  update(dt: number): Readonly<NpcRenderBuffer> {
     if (dt > 0) {
       this.loop.advance(dt, this.advance);
       this.traffic.writeRenderBuffer(this.cars);
     }
-    return this.cars as Readonly<typeof this.cars>;
+    return this.cars;
   }
 }

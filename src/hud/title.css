@@ -1,0 +1,148 @@
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/fonts/figtree-latin-wght-normal.woff2') format('woff2');
+}
+.title-screen {
+  --gutter: clamp(28px, 6vw, 128px);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--gutter);
+  color: #fff9e9;
+  background:
+    linear-gradient(90deg, rgba(5, 14, 28, 0.88), rgba(6, 13, 28, 0.46) 34%, transparent 65%),
+    linear-gradient(0deg, rgba(7, 12, 24, 0.86), transparent 25%);
+}
+.title-content {
+  width: min(39vw, 69vh, 650px);
+  margin-bottom: 3vh;
+}
+.title-content h1 {
+  margin: 0 0 clamp(24px, 7vh, 80px);
+  line-height: 0;
+}
+.title-content img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0.045em 0 #11182c) drop-shadow(0 0.16em 0.34em #07142a4d);
+}
+.title-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.title-menu button {
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  line-height: 1;
+  cursor: pointer;
+  border: 0;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.title-drive {
+  color: #111b2a;
+  background: #ffce36;
+  border-radius: 8px;
+  width: min(100%, clamp(246px, 38vh, 320px));
+  white-space: nowrap;
+  height: clamp(50px, 8vh, 75px);
+  padding: 0 18px;
+  box-shadow:
+    0 4px 0 #ce8418,
+    0 12px 32px #0004;
+  font-size: clamp(19px, 2.8vh, 28px);
+}
+.title-drive:hover,
+.title-drive:focus-visible {
+  background: #ffdf71;
+}
+.title-drive:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #ce8418;
+}
+.title-drive svg {
+  width: 24px;
+}
+.title-menu kbd {
+  margin-left: auto;
+  font:
+    700 13px/1 Figtree,
+    sans-serif;
+  border: 1px solid currentColor;
+  padding: 5px 7px;
+  border-radius: 5px;
+  opacity: 0.8;
+}
+.title-link {
+  color: #fff9e9;
+  padding: 15px 4px;
+  background: transparent;
+  font-size: clamp(17px, 2.4vh, 24px);
+}
+.title-link:hover,
+.title-link:focus-visible {
+  color: #ffce36;
+}
+.title-menu button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 6px;
+}
+.title-bottom {
+  position: absolute;
+  bottom: 5vh;
+  left: var(--gutter);
+  right: var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.title-car,
+.title-location {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(14px, 1.25vw, 20px);
+  text-shadow: 0 2px 4px #0008;
+}
+.title-car svg {
+  width: 26px;
+  color: #ffce36;
+}
+.title-car span {
+  opacity: 0.84;
+  font-weight: 600;
+}
+.title-location {
+  font-weight: 700;
+  font-size: clamp(12px, 1vw, 16px);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.title-location i {
+  width: 22px;
+  background: #ffce36;
+  height: 2px;
+}
+@media (max-width: 800px) {
+  .title-drive {
+    width: 100%;
+    padding: 0 14px;
+  }
+  .title-drive kbd {
+    display: none;
+  }
+  .title-location {
+    display: none;
+  }
+  .title-content {
+    width: min(54vw, 65vh);
+  }
+}

@@ -208,6 +208,24 @@
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": true
+    },
+    {
+      "path": "public/fonts/figtree-latin-wght-normal.woff2",
+      "purpose": "Figtree variable Latin type for menus and the driving HUD, Fontsource 5.3.1",
+      "sourceUrl": "https://fontsource.org/fonts/figtree",
+      "author": "The Figtree Project Authors",
+      "license": "OFL-1.1",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/philly-fare.svg",
+      "purpose": "Hand-lettered Philly Fare title wordmark",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
     }
   ]
 }

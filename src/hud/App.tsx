@@ -10,11 +10,13 @@ import { SURFACES } from '../shared/surfaces';
 import type { HudSnapshot, InputScheme } from '../shared/types';
 import type { UpgradeSlot } from '../shared/upgrades';
 import { DispatchSidePanel, DispatchTopBanner } from './DispatchHud';
+import { TitleScreen } from './TitleScreen';
 import { GarageModal } from './GarageModal';
 import { HudDialog } from './HudDialog';
 import { Minimap, type MinimapData } from './Minimap';
 
 export interface HudActions {
+  onStart(): void;
   onSelectPreset(id: VehicleId): void;
   onSelectDrivetrainQuick(dt: DrivetrainType): void;
   onBuyUpgrade(slot: UpgradeSlot): void;
@@ -61,6 +63,26 @@ export function HudApp(props: {
   actions: HudActions;
 }) {
   const { snapshot, minimap, showPerf, showGarage, actions } = props;
+  const garage =
+    showGarage && snapshot.phase2?.progression ? (
+      <GarageModal
+        wallet={snapshot.phase2.progression.wallet}
+        ownedVehicleIds={snapshot.phase2.progression.ownedVehicleIds}
+        activeVehicleId={snapshot.phase2.progression.activeVehicleId}
+        upgradesByVehicle={snapshot.phase2.progression.upgradesByVehicle}
+        freeVehicleMode={snapshot.phase2.sceneId === 'mini_city'}
+        onSelectOrBuyVehicle={actions.onSelectPreset}
+        onBuyUpgrade={actions.onBuyUpgrade}
+        onClose={actions.onToggleGarage}
+      />
+    ) : null;
+  if (snapshot.onTitle)
+    return (
+      <>
+        <TitleScreen snapshot={snapshot} actions={actions} />
+        {garage}
+      </>
+    );
   const inCity = snapshot.phase2 && snapshot.phase2.sceneId !== 'whitebox';
   const surf = SURFACES[snapshot.surface];
   const rpmPct = Math.min(
@@ -358,18 +380,7 @@ export function HudApp(props: {
         </div>
       </div>
 
-      {showGarage && snapshot.phase2?.progression ? (
-        <GarageModal
-          wallet={snapshot.phase2.progression.wallet}
-          ownedVehicleIds={snapshot.phase2.progression.ownedVehicleIds}
-          activeVehicleId={snapshot.phase2.progression.activeVehicleId}
-          upgradesByVehicle={snapshot.phase2.progression.upgradesByVehicle}
-          freeVehicleMode={snapshot.phase2.sceneId === 'mini_city'}
-          onSelectOrBuyVehicle={actions.onSelectPreset}
-          onBuyUpgrade={actions.onBuyUpgrade}
-          onClose={actions.onToggleGarage}
-        />
-      ) : null}
+      {garage}
 
       {snapshot.paused && !showGarage ? (
         <HudDialog titleId="pause-title" onDismiss={actions.onResume}>
