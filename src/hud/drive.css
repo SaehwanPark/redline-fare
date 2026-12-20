@@ -213,6 +213,10 @@ select:focus-visible {
   height: 13px;
   flex-shrink: 0;
 }
+.hud-street time {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .hud-street span {
   font-size: 12px;
   white-space: nowrap;

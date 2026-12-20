@@ -85,7 +85,7 @@ export function HudApp(props: {
                   (p2.sceneId === 'philly' ? 'Philadelphia' : t('Mini City'))}
               </span>
               <Icon name="clock" />
-              {p2.clockLabel}
+              <time>{p2.clockLabel}</time>
             </button>
           </div>
         )}
