@@ -3,6 +3,7 @@ import { HeadlessSimulation } from '../../src/core';
 import { PHILLY_WORLD_LAYOUT as layout, PHILLY_GRAPH } from '../../src/data/philly-city';
 import { buildSpatialChunks } from '../../src/shared/city-pack';
 import { poles } from './pole-contacts';
+import { sweepPoles } from './pole-sweep';
 import { makeInput } from './scenarios';
 
 const seed = 20261219;
@@ -146,3 +147,4 @@ console.log({
 assert(p99 < 1000 / 120);
 
 await poles();
+if (process.argv.includes('--all-poles')) await sweepPoles();
