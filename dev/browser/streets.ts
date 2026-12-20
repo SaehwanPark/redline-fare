@@ -69,6 +69,7 @@ async function captureView(
     await page.addInitScript(installClock, 1000 / 60);
     await page.goto(url + '?view=' + view.id + (floor ? '&floor=1' : ''));
     await page.locator('.hud-speed').waitFor({ state: 'attached' });
+    await page.evaluate(() => document.fonts.ready);
     for (let i = 0; i < view.frame - 1; i += 15) {
       await page.evaluate(
         (n) => window.replayKeys(Array(n).fill('')),

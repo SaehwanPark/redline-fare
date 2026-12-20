@@ -255,7 +255,7 @@ select:focus-visible {
   justify-content: flex-end;
   gap: 12px;
   margin: 6px 0 9px;
-  transform: skew(-9deg);
+  font-style: oblique 9deg;
 }
 .hud-speed {
   font-size: clamp(66px, 10.6vh, 108px);
