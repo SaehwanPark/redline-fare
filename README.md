@@ -66,7 +66,9 @@ npm run dev
 
 **마우스 조향**은 `C`로 선택한 뒤 도로를 클릭해 시작하세요. 포인터 잠금이 차단되면 도로에서 왼쪽 버튼을 누른 채 좌우로 끌어 조향하세요. 화면 하단 흰 원은 마우스 위치, 노란 마름모는 보정 후 앞바퀴 각도입니다. 새 기기의 기본 감도는 75%입니다. 저장한 값은 유지됩니다. `P`를 누르고 **키보드로 전환**을 선택하면 키보드로 돌아갑니다.
 
-가로수와 가로등, 벤치에 부딪히면 차가 멈추거나 튕길 수 있습니다. 낮은 연석은 넘어갈 수 있고 정차 구역은 비워 두었습니다.
+**키보드로 코너를 돌 때** 가속과 방향키를 함께 길게 누르면 앞바퀴가 밀리는 정도에 따라 차가 출력을 조절합니다. `Comfort`에서 가장 적극적으로 돕고 `Sport`에서는 약하게 개입합니다. `Drift`에서는 이 기능이 출력을 줄이지 않습니다. 짧게 방향키를 눌러 차선을 맞추는 조작은 그대로입니다.
+
+**교차로에서는** 주변 차가 접근 속도와 방향을 보고 제동하거나 차로 안에서 비켜 줍니다. 정면으로 빠르게 다가가면 상대가 멈춰도 충돌할 수 있습니다. 신호등과 가로등 기둥은 저속에서 차를 막고, 큰 충격을 받으면 꺾이면서 차의 속도를 줄입니다. 가로수와 벤치에 부딪히면 차가 멈추거나 튕길 수 있습니다. 낮은 연석은 넘어갈 수 있습니다.
 
 차명과 점수 없이 같은 구동 방식의 두 차량을 비교하려면 개발 서버의 `/dev/browser/blind.html`을 엽니다.
 
@@ -97,6 +99,7 @@ npm run dev
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
 - [주행·설정·언어 개선 검증](docs/quality.md) · [차체·거리·야간 조명 비교](docs/visual-comparison.md)
+- [1.13.0 도심 주행 검증](docs/road-tests.md) — 키보드 회전, 교통과 충돌 전후 영상, 1,892개 경로를 순정과 혼합 조건으로 각각 달려 1.9.1과 비교한 운송 3,784건
 - [1.9.1 통합 검증](docs/validation-1.9.1.md) — 기존 기록 이전, 다섯 시드의 배차 비교와 두 Chrome 렌더러의 장시간 주행
 - [docs/validation-1.0.0.md](docs/validation-1.0.0.md) — Chrome 양쪽 렌더러, 전체 경로, 장시간 주행과 패키지 대조
 - [docs/phase-5.md](docs/phase-5.md) — 타이틀부터 첫 정산, 설정·복귀, 진행 기록 옮기기와 크레딧
@@ -119,8 +122,13 @@ npm run package:qa           # Python 3로 라이선스를 동봉한 빌드와 Z
 npm run headless:smoke
 npm run playtest -- 20261219 # 트랙과 미니 시티 시나리오
 npm run soak                 # 그래프·청크·정차·모의 수입 등 분리 검사
-npm run test:cornering       # 50~120km/h 좌우 조향, 코너링과 역조향
-npm run test:contacts        # 가로수·등주·벤치, 연석과 청크 경계 충돌
+npm run test:cornering       # 키보드 가속 회전과 탭, 기존 원호와 역조향
+npm run test:conflicts       # 위험 접근 시 제동·회피와 평행 통과
+npm run test:continuity      # 교착 해제, 시야 내 차량 유지와 초기 배치 겹침
+npm run test:queues          # 호출 뒤 무입력 75초 및 정차 행렬의 재출발
+npm run test:density         # 네 시간대의 근거리 차량과 카메라 안의 교통량
+npm run test:contacts        # 거리 소품·연석, 기둥 파손과 청크 복귀
+npm run test:contacts -- --all-poles   # 전체 기둥 1,547개에 각각 두 속도로 접근
 npm run test:assists         # 8차종의 개인 주행 보조와 모드별 응답
 npm run test:variety         # 최근 세 운송과 겹치는 도로의 비율
 npm run test:variety -- --seed=0  # 지정한 시드의 8차종 × 16회 자연 배차
@@ -147,6 +155,10 @@ npm run test:browser:credits                       # 크레딧과 지도·저작
 npm run test:browser:backups                       # 실제 파일 왕복과 복원 취소·저장 실패·다중 탭
 npm run test:browser:settings                      # 해상도·감도·음량, 복귀와 저장 차단
 npm run test:browser -- chrome fallback            # 기본 경로와 WebGL2 폴백
+npm run test:browser:turns                        # 실제 방향키와 WASD로 좌회전
+npm run test:browser:conflicts                    # 제동등과 방향지시등
+npm run test:browser:continuity -- --routes       # 교통 화면과 64회 주행 중 카메라 투영
+npm run test:browser:poles                        # 주간·심야의 기둥 파손과 복구
 npm run test:browser:rides                         # 두 도시의 연속 3건, 초광폭 드로우 콜
 npm run test:browser:rides -- --webgl2              # 각 경로에 --ko를 추가하면 한국어로 정산
 npm run test:browser:streets                       # 같은 위치에서 네 장면 재촬영

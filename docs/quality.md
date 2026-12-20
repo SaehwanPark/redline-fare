@@ -2,7 +2,7 @@
 
 데스크톱 Chrome의 WebGPU와 WebGL2 폴백을 구분한다. 아래는 각 변경 직전과 직후의 측정값이다. 자동 측정은 실제 운전자의 체감 평가와 별개다.
 
-[1.9.1 통합 검증](validation-1.9.1.md) · [버전별 전후 화면과 프레임 간격](visual-comparison.md) · 지도 데이터 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+[1.10.0~1.13.0 도심 주행 검증](road-tests.md) · [1.9.1 통합 검증](validation-1.9.1.md) · [버전별 전후 화면과 프레임 간격](visual-comparison.md) · 지도 데이터 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
 
 |버전|변경|이슈|PR|
 |---|---|---|---|
@@ -16,6 +16,10 @@
 |1.8.0|점포·창틀·가로수|[#27](https://github.com/SaehwanPark/redline-fare/issues/27)|[#37](https://github.com/SaehwanPark/redline-fare/pull/37)|
 |1.9.0|야간 보도와 점포의 빛|[#28](https://github.com/SaehwanPark/redline-fare/issues/28)|[#38](https://github.com/SaehwanPark/redline-fare/pull/38)|
 |1.9.1|접근성 이름과 배차·화면 회귀 검사|[#25](https://github.com/SaehwanPark/redline-fare/issues/25) · [#23](https://github.com/SaehwanPark/redline-fare/issues/23)|[#39](https://github.com/SaehwanPark/redline-fare/pull/39)|
+|1.10.0|[가속을 유지한 키보드 코너링](road-tests.md)|[#40](https://github.com/SaehwanPark/redline-fare/issues/40)|[#44](https://github.com/SaehwanPark/redline-fare/pull/44)|
+|1.11.0|[위험 접근 예측과 차로 내 감속·회피](road-tests.md)|[#41](https://github.com/SaehwanPark/redline-fare/issues/41)|[#45](https://github.com/SaehwanPark/redline-fare/pull/45)|
+|1.12.0|[시야 내 차량 유지와 사고차 정리](road-tests.md)|[#42](https://github.com/SaehwanPark/redline-fare/issues/42)|[#46](https://github.com/SaehwanPark/redline-fare/pull/46)|
+|1.13.0|[신호등·가로등의 충돌·파손·복구와 교통 밀도](road-tests.md)|[#43](https://github.com/SaehwanPark/redline-fare/issues/43)|[#47](https://github.com/SaehwanPark/redline-fare/pull/47)|
 
 ## #20 · 마우스 조향
 
