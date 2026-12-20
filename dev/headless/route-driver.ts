@@ -150,6 +150,7 @@ export function makePilot(reversals: number[]) {
   let waiting = 0;
   let blocked = 0;
   let reverseUntil = -1;
+  let rejoinLane = false;
   let cooldownUntil = 0;
   return (city: CitySimulation) => {
     const v = city.getVehicleSnapshot();
@@ -157,7 +158,7 @@ export function makePilot(reversals: number[]) {
       city,
       true,
       waiting >= 8 * 120,
-      reverseUntil >= 0 && v.tick >= reverseUntil && v.tick < reverseUntil + 3 * 120,
+      rejoinLane && reverseUntil >= 0 && v.tick >= reverseUntil && v.tick < reverseUntil + 3 * 120,
     );
     if (city.dispatch.isAutoStopping()) {
       waiting = 0;
@@ -175,6 +176,11 @@ export function makePilot(reversals: number[]) {
         ? blocked + 1
         : 0;
     if (blocked >= 6 * 120) {
+      // A car pointing across the verge is already aimed at the lane.
+      // Shorten the approach only when the car faces along the road.
+      const edge = city.roadGraph.edges[city.navigation.getCurrentEdgeIndex()];
+      const yaw = yawFromQuat(v.rotation);
+      rejoinLane = !!edge && -Math.sin(yaw) * edge.dirX - Math.cos(yaw) * edge.dirZ > Math.SQRT1_2;
       reversals.push(v.tick);
       reverseUntil = v.tick + 160;
       cooldownUntil = v.tick + 30 * 120;
