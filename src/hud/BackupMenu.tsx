@@ -63,10 +63,12 @@ function Summary({ title, value }: { title: string; value: Readonly<ProgressionS
 
 export function BackupMenu({
   state,
+  unreadable,
   issue,
   actions,
 }: {
   state: NonNullable<HudSnapshot['backup']>;
+  unreadable: boolean;
   issue: SaveIssue;
   actions: HudActions;
 }) {
@@ -149,10 +151,7 @@ export function BackupMenu({
             <Icon name="close" />
           </button>
         </header>
-        <p>
-          Save your earnings, garage and ratings. Settings and unfinished rides stay out of the
-          file.
-        </p>
+        <p>Includes earnings, garage and ratings. Excludes settings and unfinished rides.</p>
         <div class="backup-comparison">
           <Summary title="This tab" value={state.current} />
           {candidate && <Summary title={candidate.source} value={candidate.progress} />}
@@ -166,7 +165,7 @@ export function BackupMenu({
             Local saving failed. Download a copy before freeing space or enabling site storage.
           </p>
         ) : (
-          state.unreadable && (
+          unreadable && (
             <p role="alert">
               Your local save is unreadable. We’ll keep a recovery copy when saving again.
             </p>
@@ -180,8 +179,8 @@ export function BackupMenu({
               <p role="alert">Older file without a checksum. Check these details carefully.</p>
             )}
             <p>
-              Replacing ends any current ride and returns you to the start. You can review the last
-              saved record after replacing it.
+              This ends your current ride and returns you to the start. Your last valid local save
+              will be kept.
             </p>
             <footer>
               <button type="button" class="hud-btn-secondary" onClick={() => preview(null)}>

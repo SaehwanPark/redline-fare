@@ -247,8 +247,8 @@ export interface HudSnapshot {
   backup: {
     readonly current: Readonly<ProgressionState>;
     readonly previous: Readonly<ProgressionState> | null;
-    readonly unreadable: boolean;
   } | null;
+  unreadableSave: boolean;
   pointerLockLost: boolean;
   settings: DriverSettings;
   settingsTemporary: boolean;

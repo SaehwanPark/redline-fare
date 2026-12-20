@@ -218,6 +218,7 @@ async function bootstrap(): Promise<void> {
     tcsActive: false,
     handbrakeActive: false,
     backup: null,
+    unreadableSave: store.unreadable,
     settings: settings.current,
     settingsTemporary: settings.temporary,
     panel,
@@ -540,10 +541,9 @@ async function bootstrap(): Promise<void> {
     hudSnapshot.settings = settings.current;
     hudSnapshot.settingsTemporary = settings.temporary;
     hudSnapshot.panel = panel;
+    hudSnapshot.unreadableSave = store.unreadable;
     hudSnapshot.backup =
-      panel === 'backup'
-        ? { current: savedProgression, previous: store.previous(), unreadable: store.unreadable }
-        : null;
+      panel === 'backup' ? { current: savedProgression, previous: store.previous() } : null;
     hudSnapshot.pointerLockLost = pointerLockLost;
     hudSnapshot.collisions = snap.totalCollisions;
     hudSnapshot.destructiblesHit = snap.destructiblesHit;

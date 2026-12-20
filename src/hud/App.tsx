@@ -109,6 +109,7 @@ function ActiveMenu({
         snapshot.backup && (
           <BackupMenu
             state={snapshot.backup}
+            unreadable={snapshot.unreadableSave}
             issue={snapshot.phase2?.progression?.saveIssue ?? null}
             actions={actions}
           />

@@ -9,6 +9,7 @@ export function TitleScreen({
   snapshot: Readonly<HudSnapshot>;
   actions: HudActions;
 }) {
+  const issue = snapshot.phase2?.progression?.saveIssue;
   const rides = snapshot.phase2?.dispatch.completedCalls ?? 0;
   return (
     <main class="title-screen hud-interactive" aria-label="Main menu">
@@ -47,11 +48,13 @@ export function TitleScreen({
           </div>
         </nav>
       </div>
-      {snapshot.phase2?.progression?.saveIssue && (
+      {(issue || snapshot.unreadableSave) && (
         <div class="title-warning" role="status">
-          {snapshot.phase2.progression.saveIssue === 'changed'
-            ? 'Newer save in another tab · Reload before driving'
-            : 'Local saving unavailable · Export from Backups'}
+          {issue === 'changed'
+            ? 'Save changed in another tab · Reload before driving'
+            : issue === 'unavailable'
+              ? 'Local saving unavailable · Export from Backups'
+              : 'Local save unreadable · Restore from Backups'}
         </div>
       )}
       <footer class="title-bottom">
