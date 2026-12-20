@@ -39,6 +39,8 @@ import {
 } from './suspension';
 import { computeTireForces, type TireForceOutput } from './tire-model';
 import { stepRigidWorld } from './rigid-step';
+import { fixture } from '../shared/street-layout';
+import { PoleContact, PoleContacts } from './pole-contacts';
 import { ChunkColliderManager } from './chunk-collider-manager';
 
 const AIR_DENSITY = 1.225;
@@ -56,6 +58,7 @@ interface ColliderMeta {
   kind: 'ground' | 'wall' | 'curb' | 'cone' | 'chassis' | 'test_box' | 'npc';
   surface: SurfaceTag;
   npcSlot?: number;
+  pole?: PoleContact;
 }
 
 interface NpcProxyBody {
@@ -114,6 +117,10 @@ export class VehiclePhysicsRig {
   private readonly cones: ConeBodyEntry[] = [];
   private readonly coneByCollider = new Map<number, ConeBodyEntry>();
   private readonly npcProxies: NpcProxyBody[] = [];
+  private readonly poles: PoleContacts;
+  private readonly poleList: PoleContact[] = [];
+  private breakLoss = 0;
+  private solidImpact = false;
   private readonly chunkManager: ChunkColliderManager;
   private readonly potholeCooldowns: Float64Array;
   private potholesHit = 0;
@@ -261,6 +268,7 @@ export class VehiclePhysicsRig {
       layout.chunks,
       staticBodies,
     );
+    this.poles = new PoleContacts(this.chunkManager, this.poleList);
     this.chunkManager.update(layout.spawnPos.x, layout.spawnPos.z, true);
     this.potholeCooldowns = new Float64Array(layout.potholes?.length ?? 0);
     this.createNpcProxyPool();
@@ -567,6 +575,7 @@ export class VehiclePhysicsRig {
     this.lastImpulseNs = 0;
     this.totalCollisions = 0;
     this.destructiblesHit = 0;
+    this.poles.reset();
     this.potholesHit = 0;
     this.potholeCooldowns.fill(0);
     this.antiFlipActive = false;
@@ -675,6 +684,15 @@ export class VehiclePhysicsRig {
       this.snapshot.yawRateRadS,
     );
 
+    this.poles.update(
+      pos.x,
+      pos.z,
+      this.scratchForward.x,
+      this.scratchForward.z,
+      processed.freelookYaw,
+      this.simTimeSec,
+      dt,
+    );
     const driveOut = stepDrivetrain(
       this.drivetrainState,
       this.preset.drivetrain,
@@ -1238,7 +1256,23 @@ export class VehiclePhysicsRig {
 
   private drainCollisionEvents(): void {
     this.lastImpulseNs = 0;
+    this.breakLoss = 0;
+    this.solidImpact = false;
     this.eventQueue.drainContactForceEvents(this.handleContactForce);
+    // Rapier solved a rigid stop. A sheared mast absorbs only a fraction of
+    // that momentum. Keep the pre-impact heading and suspension motion.
+    if (this.breakLoss > 0 && !this.solidImpact) {
+      const v = this.snapshot.linearVelocity;
+      const retained = Math.max(
+        0,
+        1 - this.breakLoss / (this.preset.massKg * Math.max(1, this.snapshot.speedMs)),
+      );
+      this.scratchVecB.x = v.x * retained;
+      this.scratchVecB.y = v.y;
+      this.scratchVecB.z = v.z * retained;
+      this.chassisBody.setLinvel(this.scratchVecB, true);
+      this.chassisBody.setAngvel(this.snapshot.angularVelocity, true);
+    }
   }
 
   private readonly handleContactForce = (ev: RAPIER.TempContactForceEvent): void => {
@@ -1251,6 +1285,49 @@ export class VehiclePhysicsRig {
     if (!meta || meta.kind === 'ground') return;
 
     const impulse = ev.totalForceMagnitude() * FIXED_DT;
+    if (
+      impulse > 220 &&
+      !meta.pole &&
+      (meta.kind === 'wall' || meta.kind === 'npc' || meta.kind === 'test_box')
+    )
+      this.solidImpact = true;
+    if (meta.pole) {
+      const p = meta.pole;
+      if (p.at >= 0 || this.kinematicOverride) return;
+      if (p.touching) {
+        if (impulse > 220) this.solidImpact = true;
+        return;
+      }
+      // At the seam between the plinth and shaft the solver can report a
+      // vertical or sideways normal first. Use incident radial momentum
+      // at the confirmed contact, independent of manifold ordering.
+      const v = this.snapshot.linearVelocity;
+      const dx = p.wall.centerX - this.snapshot.position.x,
+        dz = p.wall.centerZ - this.snapshot.position.z;
+      const approach = (dx * v.x + dz * v.z) / Math.max(0.01, Math.hypot(dx, dz));
+      const hit = Math.max(0, approach) * this.preset.massKg;
+      if (hit < 220) return;
+      const broken = this.poles.impact(p, this.simTimeSec, hit, v.x, v.z);
+      if (broken) {
+        this.destructiblesHit++;
+        this.breakLoss += Math.min(hit * 0.32, 7200);
+      } else this.solidImpact = true;
+      this.totalCollisions++;
+      this.lastImpulseNs = Math.max(this.lastImpulseNs, hit);
+      this.collisionCooldownSec = 0.08;
+      this.eventBus.emitCollision(
+        this.tick,
+        this.simTimeSec,
+        hit,
+        p.wall.centerX,
+        p.wall.heightM,
+        p.wall.centerZ,
+        'wall',
+        this.lastDominantSurface,
+        p.id,
+      );
+      return;
+    }
     if (meta.kind === 'cone') {
       const cone = this.coneByCollider.get(otherHandle);
       if (cone && !cone.hitCounted && impulse > 15) {
@@ -1668,7 +1745,23 @@ export class VehiclePhysicsRig {
           .setRestitution(0.15),
         body,
       );
-      this.colliderMeta.set(col.handle, { kind: 'wall', surface: this.layout.baseSurface });
+      const meta: ColliderMeta = { kind: 'wall', surface: this.layout.baseSurface };
+      if (wall.fixture === 'signal' || wall.fixture === 'lamp') {
+        const pole = new PoleContact(wall, wallBodies.length);
+        meta.pole = pole;
+        this.poleList.push(pole);
+        const halfWidth =
+          (wall.fixture === 'signal' ? fixture.signalShaft : fixture.lampShaft) * 0.5;
+        const shaft = this.world.createCollider(
+          RAPIER.ColliderDesc.cuboid(halfWidth, 1.4, halfWidth)
+            .setTranslation(0, wall.heightM / 2 + 1.4, 0)
+            .setFriction(0.35)
+            .setRestitution(0.12),
+          body,
+        );
+        this.colliderMeta.set(shaft.handle, meta);
+      }
+      this.colliderMeta.set(col.handle, meta);
       wallBodies.push(body);
     }
 
@@ -1891,6 +1984,7 @@ export class VehiclePhysicsRig {
       lastImpulseNs: 0,
       totalCollisions: 0,
       destructiblesHit: 0,
+      poles: this.poles.snapshot,
       potholesHit: 0,
       currentChunkCx: 0,
       currentChunkCz: 0,

@@ -38,7 +38,9 @@ it('keeps street furniture clear of every drive lane, stop rectangle and river',
 
 it('indexes each physical street fixture once per overlapping chunk, excluding flags and pass-through landmarks', () => {
   const { trees, lamps, benches, obstacles } = layout.street!;
-  expect(obstacles.length).toBe(trees.length + lamps.length + benches.length);
+  expect(obstacles.length).toBe(
+    trees.length + lamps.length + benches.length + layout.street!.signals.length,
+  );
   const fixtures = new Set(layout.walls.filter((w) => w.fixture));
   expect(obstacles.every((item) => fixtures.has(item))).toBe(true);
   const walls = new Set<number>(),

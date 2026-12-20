@@ -37,6 +37,7 @@ export class ChunkColliderManager {
   private readonly totalStaticColliders: number;
 
   private readonly buildingDesired: Uint8Array;
+  private readonly broken: Uint8Array;
   private readonly wallDesired: Uint8Array;
   private readonly curbDesired: Uint8Array;
   private readonly landmarkDesired: Uint8Array;
@@ -71,6 +72,7 @@ export class ChunkColliderManager {
       bodies.buildings.length + bodies.walls.length + bodies.curbs.length + landmarkSolidCount;
 
     this.buildingDesired = new Uint8Array(bodies.buildings.length);
+    this.broken = new Uint8Array(bodies.walls.length);
     this.wallDesired = new Uint8Array(bodies.walls.length);
     this.curbDesired = new Uint8Array(bodies.curbs.length);
     this.landmarkDesired = new Uint8Array(bodies.landmarks.length);
@@ -83,6 +85,7 @@ export class ChunkColliderManager {
       // Non-chunked legacy layout (Phase 1 whitebox / Phase 2 mini city): keep everything enabled.
       this.buildingState.fill(1);
       this.wallState.fill(1);
+      this.wallDesired.fill(1);
       this.curbState.fill(1);
       this.landmarkState.fill(1);
       this.activeChunkCount = 1;
@@ -162,7 +165,7 @@ export class ChunkColliderManager {
 
     let enabledTotal = 0;
     enabledTotal += applyToggle(this.bodies.buildings, this.buildingDesired, this.buildingState);
-    enabledTotal += applyToggle(this.bodies.walls, this.wallDesired, this.wallState);
+    enabledTotal += applyToggle(this.bodies.walls, this.wallDesired, this.wallState, this.broken);
     enabledTotal += applyToggle(this.bodies.curbs, this.curbDesired, this.curbState);
     enabledTotal += applyToggleNullable(
       this.bodies.landmarks,
@@ -179,6 +182,16 @@ export class ChunkColliderManager {
     return this.stats;
   }
 
+  setBroken(i: number, broken: boolean) {
+    this.broken[i] = Number(broken);
+    const enabled = !broken && this.wallDesired[i] === 1;
+    if (this.wallState[i] === Number(enabled)) return;
+    this.wallState[i] = Number(enabled);
+    this.bodies.walls[i]!.setEnabled(enabled);
+    this.activeStaticColliders += enabled ? 1 : -1;
+    this.stats.activeStaticColliders = this.activeStaticColliders;
+  }
+
   /** Exposes active chunk indices (read-only scratch) for local pothole & road queries. */
   getActiveChunkIndices(): readonly number[] {
     return this.activeScratch;
@@ -189,10 +202,11 @@ function applyToggle(
   bodies: readonly RAPIER.RigidBody[],
   desired: Uint8Array,
   state: Uint8Array,
+  broken?: Uint8Array,
 ): number {
   let count = 0;
   for (let i = 0; i < bodies.length; i += 1) {
-    const want = desired[i] ?? 0;
+    const want = broken?.[i] ? 0 : (desired[i] ?? 0);
     if (want !== state[i]) {
       bodies[i]?.setEnabled(want === 1);
       state[i] = want;

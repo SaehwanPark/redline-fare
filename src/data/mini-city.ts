@@ -1,3 +1,4 @@
+import { signalMasts } from '../shared/street-layout';
 import {
   buildRoadGraph,
   type BuildingBlockDef,
@@ -535,6 +536,7 @@ function buildWorldLayoutFromGraph(graph: RoadGraph): WorldLayout {
   const thick = 2.0;
   const wallH = 3.2;
   const walls: WallDef[] = [
+    ...signalMasts(graph),
     {
       id: 'city_wall_n',
       centerX: 0,

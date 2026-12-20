@@ -123,7 +123,21 @@ export interface WeightTransferSnapshot {
   latG: number;
 }
 
+export interface FallenPole {
+  readonly id: string;
+  readonly at: number;
+  readonly dirX: number;
+  readonly dirZ: number;
+}
+export interface PoleSnapshot {
+  readonly fallen: readonly FallenPole[];
+  readonly revision: number;
+  readonly hitAt: number;
+  readonly impulse: number;
+}
+
 export interface VehicleSnapshot {
+  readonly poles?: PoleSnapshot;
   tick: number;
   simTimeSec: number;
   position: Vec3;
@@ -184,6 +198,7 @@ export interface CollisionEvent {
   simTimeSec: number;
   impulseNs: number;
   worldPos: Vec3;
+  targetId?: string | null;
   targetKind: 'wall' | 'curb' | 'cone' | 'ground' | 'npc';
   surface: SurfaceTag;
 }

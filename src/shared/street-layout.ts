@@ -7,12 +7,42 @@ export type StreetLamp = Placement & { readonly district: DistrictTag };
 export const fixture = {
   treeRadius: 0.246,
   treeHeight: 5.538,
+  signalWidth: 0.347,
+  signalHeight: 0.57,
+  signalShaft: 0.184,
+  lampShaft: 0.141,
   poleWidth: 0.325,
   poleHeight: 0.93,
   benchLength: 2.1,
   benchDepth: 0.72,
   benchHeight: 1.13,
 };
+
+export type SignalMast = WallDef & { readonly edgeIndex: number };
+
+/** Stop-line masts. Keep the overhead arm clear of road traffic. */
+export function signalMasts(graph: RoadGraph) {
+  const masts: SignalMast[] = [];
+  for (const node of graph.nodes) {
+    if (!node.hasSignal) continue;
+    for (const index of node.incomingEdgeIndices) {
+      const edge = graph.edges[index]!;
+      const offset = edge.roadHalfWidthM + 1.2;
+      masts.push({
+        edgeIndex: index,
+        id: 'signal_' + edge.id,
+        fixture: 'signal',
+        centerX: edge.endX + edge.rightX * offset,
+        centerZ: edge.endZ + edge.rightZ * offset,
+        yawRad: edge.yawRad,
+        halfWidthX: fixture.signalWidth / 2,
+        halfLengthZ: fixture.signalWidth / 2,
+        heightM: fixture.signalHeight,
+      });
+    }
+  }
+  return masts;
+}
 
 const foliage = [
   0x547946, 0x6c8b3c, 0x406844, 0x317156, 0xaeb24a, 0x72984b, 0x487251, 0x96ad44, 0xa86731,
@@ -102,7 +132,9 @@ export function streetLayout(
         const lx = e.startX + e.dirX * d + e.rightX * lateral;
         const lz = e.startZ + e.dirZ * d + e.rightZ * lateral;
         if (clear(lx, lz, 0.65)) {
+          const poleId = 'lamp_' + lamps.length;
           lamps.push({
+            poleId,
             district: e.district,
             center: [lx, 0, lz],
             size: [1, 1, 1],
@@ -111,6 +143,7 @@ export function streetLayout(
           });
           if (park || (!highway && e.isMajor && seed % 2 === 0)) {
             flags.push({
+              poleId,
               center: [lx, 0, lz],
               size: [1, 1, 1],
               yaw,
@@ -156,7 +189,7 @@ export function streetLayout(
   ) {
     for (const [i, entry] of entries.entries()) {
       obstacles.push({
-        id: kind + '_' + i,
+        id: entry.poleId ?? kind + '_' + i,
         fixture: kind,
         centerX: entry.center[0],
         centerZ: entry.center[2],
@@ -170,5 +203,7 @@ export function streetLayout(
   add(trees, 'tree', 2 * fixture.treeRadius, fixture.treeHeight, 2 * fixture.treeRadius);
   add(lamps, 'lamp', fixture.poleWidth, fixture.poleHeight, fixture.poleWidth);
   add(benches, 'bench', fixture.benchDepth, fixture.benchHeight, fixture.benchLength);
-  return { trees, benches, flags, lamps, obstacles, borders: streetBorder(graph) };
+  const signals = signalMasts(graph);
+  obstacles.push(...signals);
+  return { signals, trees, benches, flags, lamps, obstacles, borders: streetBorder(graph) };
 }

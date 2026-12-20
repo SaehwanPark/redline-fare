@@ -67,6 +67,7 @@ export class SimEventBus {
     z: number,
     targetKind: CollisionEvent['targetKind'],
     surface: SurfaceTag,
+    targetId: string | null = null,
   ): void {
     const slot = this.nextSlot();
     const event = this.ensureCollisionSlot(slot);
@@ -77,6 +78,7 @@ export class SimEventBus {
     event.worldPos.y = y;
     event.worldPos.z = z;
     event.targetKind = targetKind;
+    event.targetId = targetId;
     event.surface = surface;
     this.notify(event);
   }
@@ -415,6 +417,7 @@ function cloneSimEvent(ev: Readonly<SimEvent>): SimEvent {
         impulseNs: ev.impulseNs,
         worldPos: { x: ev.worldPos.x, y: ev.worldPos.y, z: ev.worldPos.z },
         targetKind: ev.targetKind,
+        targetId: ev.targetId ?? null,
         surface: ev.surface,
       };
     case 'surface_change':
