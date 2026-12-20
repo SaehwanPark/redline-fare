@@ -152,6 +152,7 @@ async function check(browser: Browser, url: string, engine: string) {
   assert(fresh && fresh.completedCalls === 0 && fresh.activeVehicleId === 'ff_compact');
   assert.deepEqual(errors, []);
   console.log(engine, browser.version(), stats.slice(0, 7));
+  await page.close();
 }
 const server = await preview({ preview: { port: 4187, host: '127.0.0.1' } });
 try {
@@ -166,7 +167,8 @@ try {
           : await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
     try {
       await check(browser, url, engine);
-      if (engine === 'chrome') await checkEmbed(browser, url);
+      if (engine === 'chrome' || engine === 'firefox') await checkEmbed(browser, url, true);
+      if (engine !== 'fallback') await checkEmbed(browser, url, false);
     } catch (error) {
       console.error(engine, error);
       process.exitCode = 1;

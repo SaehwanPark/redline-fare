@@ -9,7 +9,7 @@ declare global {
 }
 
 // Cross-origin embed with the same browser restrictions that can affect a hosted game.
-export async function checkEmbed(browser: Browser, url: string) {
+export async function checkEmbed(browser: Browser, url: string, allowLock: boolean) {
   const page = await browser.newPage({ viewport: { width: 1000, height: 620 } });
   await page.addInitScript(() => {
     const createGain = AudioContext.prototype.createGain;
@@ -21,10 +21,11 @@ export async function checkEmbed(browser: Browser, url: string) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.setDefaultTimeout(10000);
+  const lockPermission = allowLock ? ' allow-pointer-lock' : '';
   const host = createServer((_, response) => {
     response.writeHead(200, { 'Content-Type': 'text/html' });
     response.end(
-      `<link rel="icon" href="data:,"><iframe src="${url}" width="960" height="540" sandbox="allow-scripts allow-same-origin allow-pointer-lock" allow="gamepad 'none'; autoplay"></iframe>`,
+      `<link rel="icon" href="data:,"><iframe src="${url}" width="960" height="540" sandbox="allow-scripts allow-same-origin${lockPermission}" allow="gamepad 'none'; autoplay"></iframe>`,
     );
   });
   await new Promise<void>((resolve, reject) =>
@@ -44,48 +45,66 @@ export async function checkEmbed(browser: Browser, url: string) {
     document.addEventListener('pointerlockchange', () => {
       document.body.dataset.lockState = document.pointerLockElement ? 'held' : 'released';
     });
+    document.addEventListener('pointerlockerror', () => {
+      document.body.dataset.lockState = 'denied';
+    });
   });
+  const expectLock = async () =>
+    frame.waitForFunction(
+      (allowed) =>
+        allowed
+          ? !!document.pointerLockElement && document.body.dataset.lockState === 'held'
+          : !document.pointerLockElement && document.body.dataset.lockState === 'denied',
+      allowLock,
+    );
+  const expectReleased = async () =>
+    frame.waitForFunction(
+      (allowed) =>
+        !document.pointerLockElement &&
+        (!allowed || document.body.dataset.lockState === 'released'),
+      allowLock,
+    );
   await frame.getByRole('button', { name: 'KB', exact: true }).click();
   await frame.locator('#canvas-root canvas').click({ position: { x: 480, y: 285 } });
   await frame.waitForFunction(() => window.observedAudioContext?.state === 'running');
-  await frame.waitForFunction(
-    () => !!document.pointerLockElement && document.body.dataset.lockState === 'held',
-  );
+  await expectLock();
   await page.keyboard.press('g');
   await frame.getByRole('dialog').waitFor();
-  await frame.waitForFunction(
-    () => !document.pointerLockElement && document.body.dataset.lockState === 'released',
-  );
+  await expectReleased();
   await frame.getByRole('button', { name: 'Close (G)', exact: true }).click();
-  await frame.waitForFunction(
-    () => !!document.pointerLockElement && document.body.dataset.lockState === 'held',
-  );
+  await frame.getByRole('dialog').waitFor({ state: 'hidden' });
+  await expectLock();
   await page.keyboard.press('p');
-  await frame.waitForFunction(
-    () => !document.pointerLockElement && document.body.dataset.lockState === 'released',
-  );
+  await frame.getByRole('button', { name: 'Resume' }).waitFor();
+  await expectReleased();
   await frame.evaluate(() => window.observedAudioContext?.suspend());
   await frame.waitForFunction(() => window.observedAudioContext?.state === 'suspended');
   await frame.getByRole('button', { name: 'Resume' }).click();
   await frame.waitForFunction(() => window.observedAudioContext?.state === 'running');
-  await frame.waitForFunction(
-    () => !!document.pointerLockElement && document.body.dataset.lockState === 'held',
-  );
-  await frame.evaluate(() => document.exitPointerLock());
-  await frame.getByText('Pointer Lock Released').waitFor();
-  await frame.getByRole('button', { name: 'Resume' }).click();
-  await frame.waitForFunction(
-    () => !!document.pointerLockElement && document.body.dataset.lockState === 'held',
-  );
+  await expectLock();
+  if (allowLock) {
+    await frame.evaluate(() => document.exitPointerLock());
+    await frame.getByText('Pointer Lock Released').waitFor();
+    await frame.getByRole('button', { name: 'Resume' }).click();
+    await expectLock();
+  }
   await page.keyboard.down('w');
   await frame.waitForFunction(() => Number(document.querySelector('.hud-speed')?.textContent) > 5);
   await page.keyboard.up('w');
-  await frame.evaluate(() => document.exitPointerLock());
+  if (allowLock) await frame.evaluate(() => document.exitPointerLock());
+  else await page.keyboard.press('p');
   await frame.getByRole('button', { name: 'Use Keyboard' }).click();
   await frame.getByRole('button', { name: 'KB', exact: true }).waitFor();
+  await page.keyboard.press('f');
+  await frame.locator('.hud-ride-card').waitFor();
+  await page.keyboard.down('w');
+  await frame.waitForFunction(() => Number(document.querySelector('.hud-speed')?.textContent) > 20);
+  await page.keyboard.up('w');
   assert.deepEqual(errors, []);
   console.log(
-    'Cross-origin iframe: lock, release, pause, audio resume, input and keyboard fallback passed',
+    'Cross-origin iframe:',
+    allowLock ? 'lock and release,' : 'lock denied,',
+    'pause, audio resume, input and keyboard fallback passed',
   );
   await page.close();
 }

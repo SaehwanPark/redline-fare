@@ -127,7 +127,7 @@ export class VehiclePhysicsRig {
     latG: 0,
   };
 
-  // Pre-allocated wheel states & scratch structs (zero alloc in step)
+  // Wheel state and scratch buffers are reused across physics ticks.
   private readonly wheelPrevLengths = new Float64Array(WHEEL_COUNT);
   private readonly wheelCurrLengths = new Float64Array(WHEEL_COUNT);
   private readonly wheelCompressions = new Float64Array(WHEEL_COUNT);
@@ -593,7 +593,7 @@ export class VehiclePhysicsRig {
     this.eventBus.emitReset(this.tick, this.simTimeSec, reason);
   }
 
-  /** Executes exactly one 120Hz physics tick with zero heap allocation. */
+  /** Advances one 120 Hz tick. Rapier queries can still allocate JS wrappers. */
   step(rawInput: Readonly<RawInputFrame>, dt = FIXED_DT): void {
     // Store previous pose for smooth render interpolation
     const prevPos = this.snapshot.prevPosition;
