@@ -1,5 +1,4 @@
 import { DispatchController, type DispatchCallbacks, type DispatchStepInput } from '../dispatch';
-import { curbPoseOccupied } from './curb-clearance';
 import { RecentRoads } from './recent-roads';
 import { NavigationController } from '../navigation';
 import {
@@ -49,6 +48,7 @@ import {
   type UpgradeLoadout,
   type UpgradeSlot,
 } from '../shared/upgrades';
+import { overlapsNpc } from '../shared/vehicle-clearance';
 import type { WorldLayout } from '../shared/world-layout';
 import { TrafficManager } from '../traffic';
 import { HeadlessSimulation } from './simulation';
@@ -416,7 +416,11 @@ export class CitySimulation {
     } else if (cmd.active) {
       // The car is already in the pickup zone. Hold the last safe pose
       // for this stop so a departing NPC cannot cause a jump to the anchor.
-      this.curbBlocked ||= curbPoseOccupied(cmd, this.sim.getPreset(), proxies);
+      for (let i = 0; i < proxies.length && !this.curbBlocked; i++) {
+        const n = proxies[i]!;
+        if (n.active)
+          this.curbBlocked = overlapsNpc(cmd.x, cmd.z, cmd.yawRad, this.sim.getPreset(), n, 0.2);
+      }
       if (!this.curbBlocked) this.sim.setKinematicPose(cmd.x, cmd.y, cmd.z, cmd.yawRad);
     } else if (cmd.justEnded) {
       this.sim.endKinematicPose();

@@ -1,5 +1,5 @@
 import RAPIER from '@dimforge/rapier3d-compat';
-import { clamp, isFiniteNumber, radToDeg, sign, smoothstep } from '../shared/math';
+import { clamp, isFiniteNumber, radToDeg, sign, smoothstep, yawFromQuat } from '../shared/math';
 import {
   DRIVING_MODES,
   cloneVehiclePreset,
@@ -20,6 +20,7 @@ import {
   type WheelIndex,
   type WheelSnapshot,
 } from '../shared/types';
+import { overlapsNpc } from '../shared/vehicle-clearance';
 import type { WorldLayout } from '../shared/world-layout';
 import type { SimEventBus } from '../shared/events';
 import { MAX_NPC_SLOTS, type NpcProxyTransform } from '../shared/phase2-types';
@@ -436,13 +437,13 @@ export class VehiclePhysicsRig {
       }
 
       if (slot.npcId !== p.id || slot.mode !== p.mode) {
-        // Avoid spawning a kinematic collider directly inside the player chassis (prevents depenetration spikes)
-        const playerPos = this.chassisBody.translation();
-        const minSep = Math.max(p.halfLengthM, p.halfWidthM) + this.preset.halfLengthM * 0.65;
-        const dx = p.x - playerPos.x;
-        const dz = p.z - playerPos.z;
-        if (p.mode === 'kinematic' && dx * dx + dz * dz < minSep * minSep) {
-          // Leave the collider disabled until the chassis is clear.
+        // A respawn can place the two cars on top of each other. Wait
+        // for actual clearance only when first enabling this proxy.
+        const { position, rotation } = this.snapshot;
+        if (
+          p.mode === 'kinematic' &&
+          overlapsNpc(position.x, position.z, yawFromQuat(rotation), this.preset, p, 0.02)
+        ) {
           slot.body.setEnabled(false);
           slot.mode = 'inactive';
           slot.npcId = -1;

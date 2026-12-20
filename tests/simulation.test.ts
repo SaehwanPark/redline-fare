@@ -24,6 +24,44 @@ describe('headless simulation & MCP session contracts', () => {
     sim.dispose();
   });
 
+  it('waits for both bumpers to clear on activation, then reports a real re-contact', async () => {
+    const layout = WHITEBOX_TEST_TRACK;
+    const sim = await HeadlessSimulation.create({ layout, presetId: 'ff_exec' });
+    try {
+      const car: NpcProxyTransform = {
+        id: 0,
+        active: true,
+        mode: 'kinematic',
+        x: layout.spawnPos.x,
+        y: 0.74,
+        z: layout.spawnPos.z - 2.9,
+        yawRad: 0,
+        halfWidthM: 0.925,
+        halfHeightM: 0.74,
+        halfLengthM: 2.15,
+      };
+      const v = sim.getSnapshot();
+      const proxies = [car];
+      const idle = makeInput();
+      const launch = makeInput(0.85, 0, 0, 0, false);
+      for (let i = 0; i < 80; i++) {
+        sim.syncNpcProxies(proxies);
+        sim.step(launch);
+        car.z -= 0.064;
+      }
+      expect(v.totalCollisions).toBe(0);
+      expect(v.speedMs).toBeGreaterThan(1);
+      for (let i = 0; i < 80 && v.totalCollisions === 0; i++) {
+        car.z += 0.064;
+        sim.syncNpcProxies(proxies);
+        sim.step(idle);
+      }
+      expect(v.totalCollisions).toBe(1);
+    } finally {
+      sim.dispose();
+    }
+  });
+
   it('releases both NPC colliders on consecutive impacts without launching the chassis', async () => {
     const layout = WHITEBOX_TEST_TRACK;
     const sim = await HeadlessSimulation.create({ layout, seed: 42, presetId: 'ff_compact' });
