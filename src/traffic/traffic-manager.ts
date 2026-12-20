@@ -32,6 +32,15 @@ export const DEADLOCK_TIMEOUT_SEC = 8.5; // 8 - 10s 교착 방지 타이머
 const AI_TIME_SLICE_GROUPS = 6; // ~10Hz decision rate at 60fps
 const OFFSCREEN_SEC = 0.65;
 const SPAWN_CHECK_SEC = 0.85;
+const QUEUE_GAP_M = 6;
+const LANE_CHANGE_ENTRY_M = 8;
+// Leave room to start a signalled bypass after stopping behind a parked car.
+const PARKING_ENTRY_M = Math.ceil(
+  LANE_CHANGE_ENTRY_M +
+    (NPC_ARCHETYPES.heavy.lengthM + NPC_ARCHETYPES.double_parked.lengthM) / 2 +
+    NPC_ARCHETYPES.heavy.minHeadwayM +
+    1,
+);
 const SPAWN_BUBBLE_MIN_M = 45;
 const SPAWN_BUBBLE_MAX_M = 340;
 const DESPAWN_RADIUS_M = 395;
@@ -675,6 +684,10 @@ export class TrafficManager {
         leaderSpeedMs = leader.speedMs;
       }
 
+      // A real queue can outlast several deadlock timeouts. Only a virtual
+      // obstruction can be waived, never the headway to the vehicle ahead.
+      let queued = leaderGapM < QUEUE_GAP_M;
+
       // Check virtual obstacle: trouble zone blocking lane 0
       for (let j = 0; j < this.troubles.length; j++) {
         const tr = this.troubles[j]!;
@@ -685,6 +698,7 @@ export class TrafficManager {
           tr.kind !== 'congestion'
         ) {
           const gap = tr.sAlongEdge - 4.5 - (npc.s + npc.lengthM * 0.5);
+          if (npc.yieldOverrideSec > 0 && gap < QUEUE_GAP_M) continue;
           if (gap < leaderGapM) {
             leaderGapM = gap;
             leaderSpeedMs = 0;
@@ -723,12 +737,20 @@ export class TrafficManager {
         }
       }
 
+      // The next lane also holds cars crossing the junction (negative s).
+      // Stop at the line when a slow queue leaves no space on the far side.
+      const distToStop = approachM - npc.lengthM * 0.5;
+      if (exit && distToStop >= -0.5 && distToStop < leaderGapM && this.exitBlocked(npc, exit)) {
+        queued = true;
+        leaderGapM = distToStop;
+        leaderSpeedMs = 0;
+      }
+
       // Virtual obstacle: red/yellow traffic light stop bar
       const toNode = this.graph.nodes[edge.toNodeIndex];
       npc.stoppedForRed = false;
-      if (toNode && toNode.hasSignal && npc.yieldOverrideSec <= 0) {
+      if (toNode && toNode.hasSignal) {
         const aspect = evaluateSignalAspect(toNode, edge, simTimeSec);
-        const distToStop = lane.lengthM - (npc.s + npc.lengthM * 0.5);
         if ((aspect === 'red' || (aspect === 'yellow' && distToStop > 8)) && distToStop >= -0.5) {
           if (distToStop < leaderGapM) {
             leaderGapM = distToStop;
@@ -764,12 +786,6 @@ export class TrafficManager {
 
       if (npc.busStopCooldownSec > 0) {
         npc.busStopCooldownSec = Math.max(0, npc.busStopCooldownSec - dt);
-      }
-
-      // Yield-override gently bypasses prolonged deadlocks
-      if (!playerLeads && npc.yieldOverrideSec > 0 && leaderGapM < 6) {
-        leaderGapM = 12;
-        leaderSpeedMs = 6;
       }
 
       if (npc.forcedStallForTest) {
@@ -822,7 +838,11 @@ export class TrafficManager {
       // A zero acceleration cap means deliberate coasting before braking.
       // Do not launch a slowly yielding car into the approaching player.
       const intentionallyStopped =
-        npc.stoppedForRed || npc.busStopTimerSec > 0 || playerLeads || npc.accelerationLimit <= 0;
+        queued ||
+        npc.stoppedForRed ||
+        npc.busStopTimerSec > 0 ||
+        playerLeads ||
+        npc.accelerationLimit <= 0;
       if (npc.speedMs < 0.4 && !intentionallyStopped) {
         npc.stuckTimerSec += dt;
         if (npc.stuckTimerSec >= DEADLOCK_TIMEOUT_SEC) {
@@ -1000,7 +1020,7 @@ export class TrafficManager {
       edge.laneCount >= 2 &&
       npc.telegraphTimerSec <= 0 &&
       npc.laneChangeProgress === 0 &&
-      npc.s > 8 &&
+      npc.s > LANE_CHANGE_ENTRY_M &&
       npc.s < edge.lengthM - Math.max(16, npc.speedMs * (TELEGRAPH_DURATION_SEC + 1.1))
     ) {
       const wantBypass = this.isLaneBlockedAhead(npc, edge.index);
@@ -1061,6 +1081,20 @@ export class TrafficManager {
       }
     }
     return true;
+  }
+
+  private exitBlocked(npc: NpcEntity, exit: RoadEdge): boolean {
+    const laneIndex = Math.min(npc.laneIndex, exit.laneCount - 1);
+    const bucket = this.laneBuckets[exit.index]?.[laneIndex];
+    if (!bucket?.count) return false;
+    const tail = this.npcs[bucket.ids[0]!]!;
+    return (
+      tail.active &&
+      tail.edgeIndex === exit.index &&
+      tail.laneIndex === laneIndex &&
+      tail.speedMs < 2 &&
+      tail.s - tail.lengthM * 0.5 < npc.lengthM + NPC_ARCHETYPES[npc.archetype].minHeadwayM
+    );
   }
 
   private chooseExit(edge: RoadEdge, rng: SeededRng): number {
@@ -1229,7 +1263,10 @@ export class TrafficManager {
       const spec = NPC_ARCHETYPES[archetype];
       const clear =
         (!parked ||
-          (d >= minDistM && d <= SPAWN_BUBBLE_MAX_M && !this.nearPickup(edgeIdx, wx, wz))) &&
+          (s >= PARKING_ENTRY_M &&
+            d >= minDistM &&
+            d <= SPAWN_BUBBLE_MAX_M &&
+            !this.nearPickup(edgeIdx, wx, wz))) &&
         spawnClear(this.npcs, edgeIdx, laneIdx, s, wx, wz, spec);
       if (!clear && !initial) continue;
       // Preserve the original three vehicle draws per initial candidate. Extra

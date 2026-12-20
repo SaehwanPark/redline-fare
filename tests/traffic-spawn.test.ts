@@ -84,6 +84,21 @@ describe('Traffic placement', () => {
     expect(separation).toBeGreaterThan(0);
   });
 
+  it('leaves a truck room to stop and signal past double-parked cars at a lane entrance', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    const truck = NPC_ARCHETYPES.heavy;
+    let minimum = Infinity;
+    for (let seed = 0; seed < 32; seed++) {
+      traffic.reset(new SeededRng(seed), 'evening_rush', 2.4, 160);
+      for (const npc of traffic['npcs']) {
+        if (!npc.active || npc.archetype !== 'double_parked') continue;
+        minimum = Math.min(minimum, npc.s - (npc.lengthM + truck.lengthM) / 2 - truck.minHeadwayM);
+      }
+    }
+    expect(Number.isFinite(minimum)).toBe(true);
+    expect(minimum).toBeGreaterThan(8);
+  });
+
   it('includes distant footprints for a fallen post without enabling distant colliders', () => {
     const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
     traffic.reset(new SeededRng(1), 'evening_rush', 2.4, 160);

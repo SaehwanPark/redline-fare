@@ -122,6 +122,78 @@ describe('Traffic IDM, archetypes, and deadlock contracts', () => {
     );
   });
 
+  it.each([0, 3.5])(
+    'holds a real queue through two timeouts, even with %s s of override',
+    (override) => {
+      const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+      const rng = new SeededRng(0);
+      const { place, lane } = isolatedTraffic(traffic, PHILLY_GRAPH, 'ns_4_5_0_r');
+      const front = place(0, 'commuter', 7.9, 0);
+      const rear = place(1, 'commuter', 0.8, 0);
+      rear.yieldOverrideSec = override;
+      const holdTicks = (2 * DEADLOCK_TIMEOUT_SEC + 1) * 120;
+      let minGap = Infinity;
+      for (let tick = 0; tick < holdTicks + 360; tick++) {
+        const distance = tick < holdTicks ? 15 : 60;
+        traffic.step(
+          1 / 120,
+          tick,
+          tick / 120,
+          rng,
+          lane.startX + lane.dirX * distance,
+          lane.startZ + lane.dirZ * distance,
+          lane.dirX,
+          lane.dirZ,
+          0,
+          false,
+        );
+        minGap = Math.min(minGap, front.s - rear.s - (front.lengthM + rear.lengthM) / 2);
+        if (tick === holdTicks - 1) {
+          expect(rear.stuckTimerSec).toBe(0);
+          expect(rear.s).toBeCloseTo(0.8);
+        }
+      }
+      expect(minGap).toBeCloseTo(2.8);
+      expect(rear.speedMs).toBeGreaterThan(1);
+      expect(rear.s).toBeGreaterThan(2);
+    },
+  );
+
+  it('keeps the junction clear until the outgoing queue moves', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    const rng = new SeededRng(0);
+    const incoming = isolatedTraffic(traffic, PHILLY_GRAPH, 'ns_4_5_1_r');
+    const outgoing = isolatedTraffic(traffic, PHILLY_GRAPH, 'ns_4_5_0_r');
+    const lane = outgoing.lane;
+    outgoing.place(0, 'commuter', 7.9, 0);
+    outgoing.place(1, 'commuter', 0.8, 0);
+    const car = incoming.place(2, 'commuter', incoming.lane.lengthM - 26, 10);
+    const wait = 20 * 120;
+    for (let tick = 0; tick < wait + 8 * 120; tick++) {
+      const distance = tick < wait ? 15 : 78;
+      traffic.step(
+        1 / 120,
+        tick,
+        tick / 120,
+        rng,
+        lane.startX + lane.dirX * distance,
+        lane.startZ + lane.dirZ * distance,
+        lane.dirX,
+        lane.dirZ,
+        0,
+        false,
+      );
+      if (tick === wait - 1) {
+        expect(car.edgeIndex).toBe(incoming.lane.edgeIndex);
+        expect(car.s + car.lengthM / 2).toBeLessThan(incoming.lane.lengthM);
+        expect(car.stuckTimerSec).toBe(0);
+        expect(car.speedMs).toBeLessThan(0.1);
+      }
+    }
+    expect(car.edgeIndex).toBe(lane.edgeIndex);
+    expect(car.s).toBeGreaterThan(0);
+  });
+
   it('never launches a waiting vehicle into the coasting window of an oncoming car', () => {
     const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
     const rng = new SeededRng(1337);
