@@ -671,6 +671,10 @@ export class VehiclePhysicsRig {
       this.maxLockSlipRatio,
       dt,
       this.scratchProcessedInput,
+      (Math.abs(this.snapshot.wheels[0].slipAngleRad) +
+        Math.abs(this.snapshot.wheels[1].slipAngleRad)) *
+        0.5,
+      this.snapshot.yawRateRadS,
     );
 
     const driveOut = stepDrivetrain(
@@ -967,7 +971,17 @@ export class VehiclePhysicsRig {
     // Step 5: Driving mode yaw stability damping + lift-off oversteer cue
     const yawRate = dot3(angvel, this.scratchUp);
     if (groundedCount >= 2 && forwardSpeed > 3.5) {
-      const stabil = modeParams.stabilityStrength * ((rawInput.assists?.stability ?? 100) / 100);
+      // Damp large digital slides, intervening earlier once the driver centres the wheel.
+      const recoveryAssist =
+        rawInput.isDigitalSteer && !rawInput.handbrake
+          ? Math.max(
+              rawInput.steer === 0 ? smoothstep(0.12, 0.35, Math.abs(chassisSlipRad)) : 0,
+              smoothstep(0.28, 0.57, Math.abs(chassisSlipRad)),
+            )
+          : 0;
+      const stabil =
+        Math.max(modeParams.stabilityStrength, recoveryAssist * 1.6) *
+        ((rawInput.assists?.stability ?? 100) / 100);
       if (stabil > 0.01 && (Math.abs(chassisSlipRad) > 0.04 || Math.abs(yawRate) > 0.8)) {
         // When velocity points right of nose (+lateralSpeed), rear is sliding right (oversteer left),
         // so apply a restoring negative yaw torque (right) to realign the nose with travel.
