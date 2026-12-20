@@ -20,6 +20,10 @@
 - **스코프 가드:** 현재 Phase의 Pass Gate를 통과한 뒤 다음 단계로 진행한다. Phase 3 종료 시점부터 v1.0까지 Feature Freeze.
 - **기본 규칙:** 들여쓰기 **2스페이스**. 코드베이스·런타임 행동 변화가 없는 문서/설정 작업에서는 테스트·CI를 실행하지 않고 `CHANGELOG.md` 버전도 올리지 않는다.
 
+## 브라우저 검증 순서
+
+주 대상은 데스크톱 Google Chrome이다. Chrome 기본 동작과 WebGL2 폴백을 우선 검증하고 Safari·Firefox·WebKit 호환성 검사 및 보강은 별도 작업으로 남긴다. [출시 전 호환성 조건](docs/roadmap.md)은 유지한다.
+
 ## 명령어
 
 패키지 관리자: **`npm`** (`package-lock.json` 고정).
@@ -40,11 +44,11 @@
 - `npm run test:anchors -- --all` — 필라델피아 44개 앵커의 서로 다른 순서쌍 1,892개를 실제 입력으로 주행한다. 첫 배치 이후 보정·리셋·시간 초과를 실패로 기록한다.
 - `npm run test:anchors -- --mixed` — 1,892개 경로에 차종·시간대·모드·승객 티어·부품의 864조건을 분산한다.
 - `npm run test:long-journeys` — 기본 시작점·자연 배차로 8차종×3시드에서 각 2시간 이상 연속 주행한다.
-- `npm run test:browser -- chrome fallback firefox webkit` / `npm run test:browser:rides` — 프로덕션 빌드와 `test:journeys`의 저장 파일로 UI·입력·정산을 확인한다. 개발 서버 `/dev/browser/blind.html`은 사람의 차종 비교 전용이다.
+- `npm run test:browser -- chrome fallback` / `npm run test:browser:rides` — 프로덕션 빌드와 `test:journeys`의 저장 파일로 UI·입력·정산을 확인한다. 개발 서버 `/dev/browser/blind.html`은 사람의 차종 비교 전용이다.
 - `npm run test:browser:visibility` — Chrome 두 렌더링 경로의 네 시간대 화면과 명암을 대조한다.
 - `npm run test:browser:budget` — 임시 빌드에서 퇴근길 3분씩 두 렌더러의 실제 프레임 간격과 드로우 콜을 기록한다.
-- `npm run test:browser:endurance` — 다른 출처의 iframe에서 Chrome·Firefox·WebKit으로 30분 이상 같은 키 입력을 재생한다. `-- --fast`로 실제 대기 시간을 생략할 수 있다.
-- `npm run test:browser:local` — Safari 등 설치된 브라우저의 새 비공개 창에서 임시 로컬 주소를 열어 동일한 정산·재접속을 확인한다.
+- `npm run test:browser:endurance -- chrome` — 다른 출처의 iframe에서 Chrome으로 30분 이상 같은 키 입력을 재생한다. `npm run test:browser:endurance -- chrome --fast`로 실제 대기 시간을 생략할 수 있다. 브라우저 이름을 생략하면 세 엔진이 모두 실행된다.
+- `npm run test:browser:local` — 별도 호환성 검사에서 Safari 등 설치된 브라우저의 새 비공개 창에서 임시 로컬 주소를 열어 동일한 정산·재접속을 확인한다.
 - `npm run test:mcp` — 실제 stdio 연결로 MCP 도구 9종 확인
 - `npm run mcp:server` — 개발 전용 `stdio` MCP 서버 기동 (`dev/mcp/server.ts`)
 - `npm run verify` — `format:check` + `lint` + `typecheck` + `test` + `build:dist` 일괄 검증(`build`와 동일한 번들·경계 검사)

@@ -14,7 +14,9 @@ npm ci
 npm run dev
 ```
 
-표시된 로컬 주소를 엽니다. 기본 맵은 필라델피아입니다. 첫 호출을 `F`로 수락한 뒤 미니맵과 안내선을 따라 승차 지점까지 이동합니다. 도로와 같은 방향으로 커브 존에 진입해 감속하면 자동 정차합니다. 하차 지점도 같은 방법으로 접근하면 정산됩니다. 필라델피아 진행 상황은 브라우저의 해당 주소에 저장됩니다.
+표시된 로컬 주소를 엽니다. 기본 맵은 필라델피아입니다. 첫 호출을 `F`로 수락한 뒤 미니맵과 안내선을 따라 승차 지점까지 이동합니다. 도로와 같은 방향으로 커브 존에 진입해 감속하면 자동 정차합니다. 하차 지점도 같은 방법으로 접근하면 정산됩니다. 필라델피아에서 정산하거나 차고에서 차량과 부품을 고르면 이 브라우저에 진행 상황을 저장합니다.
+
+지갑에 **Not saving**이 보이면 현재 창의 진행이 저장되지 않습니다. 다른 탭에서 기록이 바뀌었다면 최신 기록이 있는 탭에서 계속하거나 이전 탭을 새로고침하세요. 새로고침하면 그 탭에서 저장하지 못한 내용은 사라집니다. **Check browser storage**가 보이면 브라우저의 사이트 저장 권한과 여유 공간을 확인하세요. 다음 정산이나 차고 변경 때 저장을 다시 시도합니다.
 
 | 조작 | 키 |
 | --- | --- |
@@ -80,18 +82,28 @@ npm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
 
 `npm run package:qa`는 `artifacts/`에 게임 ZIP과 SHA-256 파일을 만듭니다. 압축을 풀면 루트에 `index.html`이 있습니다. 로컬에서 빌드 결과를 실행하려면 `npm run preview`로 HTTP 서버를 열어 표시된 주소를 사용하세요.
 
-브라우저 회귀는 `npm run verify`로 만든 `dist/`와 `npm run test:journeys`가 생성한 저장 파일을 사용합니다. `test:driving`에는 `test:journeys`가 포함됩니다. Google Chrome이 설치된 환경에서 실행합니다.
+### Chrome에서 확인하기
+
+주 대상은 데스크톱 Google Chrome입니다. 설치된 Chrome으로 `npm run verify`의 `dist/`와 `npm run test:journeys`가 만든 저장 파일을 검사합니다. `test:driving`에는 `test:journeys`가 포함됩니다.
+
+```bash
+npm run test:browser -- chrome fallback            # 기본 경로와 WebGL2 폴백
+npm run test:browser:rides                         # 두 도시의 연속 3건, 초광폭 드로우 콜
+npm run test:browser:rides -- --webgl2
+npm run test:browser:visibility                    # 네 시간대의 도로·차체·벽 시인성
+npm run test:browser:budget                        # WebGPU·WebGL2 각각 3분 주행
+npm run test:browser:endurance -- chrome --fast    # 6건 가속 재생
+npm run test:browser:endurance -- chrome           # 같은 입력을 실제 시간 간격으로 재생
+```
+
+### 별도 호환성 검사
+
+Firefox·WebKit과 실제 Safari의 추가 확인 및 보강은 Chrome 개발 이후에 진행합니다. `test:browser:endurance`에 브라우저를 지정하지 않으면 세 엔진이 모두 실행됩니다.
 
 ```bash
 npx playwright install firefox webkit
-npm run test:browser -- chrome fallback firefox webkit
-npm run test:browser:rides                # 미니 시티와 필라델피아 연속 3건, 초광폭 드로우 콜
-npm run test:browser:rides -- --webgl2     # WebGL2 강제 폴백
-npm run test:browser:visibility            # 네 시간대의 도로·차체·벽 시인성
-npm run test:browser:budget                # 임시 빌드에서 WebGPU·WebGL2 각각 3분 주행
-npm run test:browser:endurance -- --fast  # 세 브라우저에서 6건 가속 재생
-npm run test:browser:endurance            # 같은 입력을 30분 이상 실제 시간 간격으로 재생
-npm run test:browser:local                # macOS Safari 등에서 직접 열 수 있는 로컬 검사
+npm run test:browser -- firefox webkit
+npm run test:browser:endurance -- firefox webkit
 ```
 
 Safari에서는 `npm run build` 후 `npm run test:browser:local`을 실행하고 표시된 주소를 새 비공개 창에서 여세요. 게임을 조작하지 않고 창을 앞에 두면 여섯 번의 정산과 새로고침 후 저장값을 대조합니다. 완료 시 화면에 `PASS`가 나타납니다. 기존 저장값이 있으면 검사를 중단합니다. 확인 후 창을 닫고 터미널에서 Ctrl+C를 누르세요. 이 검사는 Safari의 원격 자동화를 사용하지 않습니다.
