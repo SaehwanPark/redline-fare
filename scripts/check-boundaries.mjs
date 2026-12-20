@@ -3,7 +3,8 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC_DIR = path.join(ROOT, 'src');
-const DIST_DIR = path.join(ROOT, 'dist');
+const unpacked = process.argv.find((arg) => arg.startsWith('--dist='))?.slice(7);
+const DIST_DIR = unpacked ? path.resolve(ROOT, unpacked) : path.join(ROOT, 'dist');
 
 const INITIAL_BUNDLE_BUDGET_BYTES = 20 * 1024 * 1024;
 const ISOLATED_MODULES = new Set([
@@ -137,6 +138,10 @@ function checkSourceBoundaries(errors) {
 }
 
 function checkDistBundle(errors) {
+  if (unpacked && !fs.existsSync(path.join(DIST_DIR, 'index.html'))) {
+    errors.push('Missing index.html in the unpacked build');
+    return;
+  }
   if (!fs.existsSync(DIST_DIR)) {
     return;
   }
