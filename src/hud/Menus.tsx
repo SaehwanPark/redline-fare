@@ -264,12 +264,45 @@ function AudioSettings({ value, change }: PreferencesProps) {
   );
 }
 
-const PANES = { Display: DisplaySettings, Controls: ControlSettings, Audio: AudioSettings };
-const TABS = ['Display', 'Controls', 'Audio'] as const;
+function AssistSettings({ value, change }: PreferencesProps) {
+  const { assists } = value;
+  return (
+    <>
+      <p class="scheme-help">
+        Applies to every car after its driving mode. 100% uses the stock response. The spin limit
+        stays active.
+      </p>
+      <Slider
+        label="Steering response"
+        value={assists.response}
+        control
+        onValue={(response) => change({ assists: { ...assists, response } })}
+      />
+      <Slider
+        label="Countersteering"
+        value={assists.countersteer}
+        onValue={(countersteer) => change({ assists: { ...assists, countersteer } })}
+      />
+      <Slider
+        label="Stability assist"
+        value={assists.stability}
+        onValue={(stability) => change({ assists: { ...assists, stability } })}
+      />
+    </>
+  );
+}
+const PANES = {
+  Display: DisplaySettings,
+  Controls: ControlSettings,
+  Assists: AssistSettings,
+  Audio: AudioSettings,
+};
+const TABS = ['Display', 'Controls', 'Assists', 'Audio'] as const;
 const { graphics, guide, scheme, keyboard, mouse, freelook, muted, mix } = DEFAULT_SETTINGS;
 const RESET = {
   Display: { graphics, guide },
   Controls: { scheme, keyboard, mouse, freelook },
+  Assists: { assists: DEFAULT_SETTINGS.assists },
   Audio: { muted, mix },
 };
 

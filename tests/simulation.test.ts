@@ -158,11 +158,18 @@ describe('headless simulation & MCP session contracts', () => {
     for (let i = 0; i < 240; i += 1) {
       const steer = i > 100 && i < 190 ? 0.5 : 0;
       const input = makeInput(0.85, 0, steer, 0, true);
+      if (i >= 110 && i < 140) input.assists = { response: 50, countersteer: 0, stability: 10 };
       if (i >= 108 && i < 124) input.keyboardResponse = 60;
       sim.step(input, FIXED_DT);
     }
     const refPos = { ...sim.getSnapshot().position };
     const replay = sim.captureReplay();
+    expect(replay.samples.find((s) => s.tick === 110)?.assists).toEqual({
+      response: 50,
+      countersteer: 0,
+      stability: 10,
+    });
+    expect(replay.samples.find((s) => s.tick === 140)).not.toHaveProperty('assists');
     expect(replay.samples.find((s) => s.tick === 108)?.keyboardResponse).toBe(60);
     expect(replay.samples.find((s) => s.tick === 124)).not.toHaveProperty('keyboardResponse');
 
@@ -174,6 +181,7 @@ describe('headless simulation & MCP session contracts', () => {
       if (s && s.tick === t) {
         active = makeInput(s.throttle, s.brake, s.steer, s.handbrake, s.isDigitalSteer);
         active.keyboardResponse = s.keyboardResponse ?? 100;
+        if (s.assists) active.assists = s.assists;
         idx += 1;
       }
       sim.step(active, replay.dtSec);

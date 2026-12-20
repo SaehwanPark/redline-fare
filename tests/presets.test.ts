@@ -47,5 +47,17 @@ describe('preset & replay schema guards', () => {
     expect(response(70)?.samples[0]?.keyboardResponse).toBe(70);
     expect(response(151)).toBeNull();
     expect(response('100')).toBeNull();
+    const levels = { response: 120, countersteer: 50, stability: 0 };
+    const withAssists = (assists: unknown) =>
+      parseReplayDocument({ ...valid, samples: [{ ...valid?.samples[0], assists }] });
+    expect(withAssists(levels)?.samples[0]?.assists).toEqual(levels);
+    for (const invalid of [
+      {},
+      null,
+      { ...levels, response: 49 },
+      { ...levels, countersteer: 1.5 },
+      { ...levels, stability: 101 },
+    ])
+      expect(withAssists(invalid)).toBeNull();
   });
 });

@@ -341,6 +341,7 @@ async function bootstrap(): Promise<void> {
   };
 
   function applyControls(value: DriverSettings) {
+    rawInput.assists = value.assists;
     if (input?.getScheme() !== value.scheme) input?.setScheme(value.scheme);
     input?.setControlResponse(value.keyboard, value.mouse, value.freelook);
   }

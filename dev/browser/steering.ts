@@ -11,6 +11,7 @@ async function sample(
   fallback: boolean,
   scheme: 'keyboard' | 'mouse_steer',
   rate: number,
+  response = 100,
 ) {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   try {
@@ -18,14 +19,20 @@ async function sample(
     page.on('pageerror', (err) => errors.push(err.message));
     await page.addInitScript(installClock, frameMs);
     await page.addInitScript(
-      ({ key, scheme, rate, fallback }) => {
+      ({ key, scheme, rate, fallback, response }) => {
         if (fallback) Object.defineProperty(navigator, 'gpu', { value: undefined });
         localStorage.setItem(
           key,
-          JSON.stringify({ scheme, muted: true, keyboard: rate, mouse: rate }),
+          JSON.stringify({
+            scheme,
+            muted: true,
+            keyboard: rate,
+            mouse: rate,
+            assists: { response },
+          }),
         );
       },
-      { key: SETTINGS_KEY, scheme, rate, fallback },
+      { key: SETTINGS_KEY, scheme, rate, fallback, response },
     );
     await page.goto(new URL('?track=whitebox', url).href);
     await page.locator('.hud-speed').waitFor({ state: 'attached' });
@@ -71,7 +78,13 @@ export async function checkSteering(browser: Browser, url: string, fallback: boo
     // at 350 ms. Check sustained lateral force here and full lock at rest below.
     assert(slow.held > 0 && fast.held > 0);
     if (scheme === 'mouse_steer') assert(fast.held > slow.held);
-    checks.push({ scheme, slow, fast });
+    const gentle = await sample(browser, url, fallback, scheme, 100, 50);
+    const sharp = await sample(browser, url, fallback, scheme, 100, 150);
+    assert(
+      sharp.initial > gentle.initial && gentle.initial > 0,
+      JSON.stringify({ scheme, gentle, sharp }),
+    );
+    checks.push({ scheme, slow, fast, gentle, sharp });
   }
   return checks;
 }

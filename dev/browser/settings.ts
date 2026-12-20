@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Page } from 'playwright';
 import { SETTINGS_KEY } from '../../src/settings-store';
+import { createInitialProgression } from '../../src/shared/progression';
 import { SAVE_KEY } from '../../src/progression-store';
 import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
 import { installDrawCounter } from './draw-calls';
@@ -117,6 +118,12 @@ await chromeBuild(async (browser, url, fallback) => {
     await slider('Free look speed').press('ArrowLeft');
     await radio('Free look').check();
     await page.screenshot({ path: prefix + '-controls.png' });
+    await button('Assists').click();
+    await fits();
+    await slider('Steering response').press('End');
+    await slider('Countersteering').press('Home');
+    await slider('Stability assist').press('ArrowLeft');
+    await page.screenshot({ path: prefix + '-assists.png' });
     await button('Audio').click();
     await fits();
     await slider('Master').press('ArrowRight');
@@ -129,6 +136,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await page.screenshot({ path: prefix + '-audio.png' });
     await button('Done').click();
     const saved = {
+      assists: { response: 150, countersteer: 0, stability: 99 },
       graphics: 'performance',
       guide: false,
       scheme: 'mouse_freelook',
@@ -144,6 +152,10 @@ await chromeBuild(async (browser, url, fallback) => {
     assert.deepEqual(await sample(page), { ...performance, drawCalls: 0 });
     await button('Settings').click();
     assert(await radio('Performance').isChecked());
+    await button('Assists').click();
+    assert.equal(await slider('Countersteering').inputValue(), '0');
+    assert.equal(await slider('Stability assist').inputValue(), '99');
+    assert.equal(await slider('Steering response').inputValue(), '150');
     await button('Controls').click();
     assert(await radio('Free look').isChecked());
     assert.equal(await slider('Keyboard steering').inputValue(), '150');
@@ -176,6 +188,9 @@ await chromeBuild(async (browser, url, fallback) => {
     await button('Reset display').click();
     await button('Controls').click();
     await button('Reset controls').click();
+    await button('Assists').click();
+    assert.equal(await slider('Steering response').inputValue(), '150');
+    await button('Reset assists').click();
     await button('Audio').click();
     await button('Reset audio').click();
     assert.deepEqual(await read(), DEFAULT_SETTINGS);
@@ -191,6 +206,42 @@ await chromeBuild(async (browser, url, fallback) => {
     assert(Number(await page.locator('.hud-speed').textContent()) < 2);
     assert.equal(await page.evaluate((k) => localStorage.getItem(k), SAVE_KEY), null);
     await page.waitForFunction(() => window.radioElement?.paused === false);
+
+    // Change to a second owned car through the actual garage. Personal
+    // preferences and the car's bought parts use separate storage keys.
+    const initial = createInitialProgression();
+    const fleet = {
+      ...initial,
+      ownedVehicleIds: ['ff_compact', 'fr_coupe'],
+      upgradesByVehicle: {
+        ...initial.upgradesByVehicle,
+        fr_coupe: { ...initial.upgradesByVehicle.fr_coupe, tires: 1 },
+      },
+    };
+    await page.evaluate(({ key, fleet }) => localStorage.setItem(key, JSON.stringify(fleet)), {
+      key: SAVE_KEY,
+      fleet,
+    });
+    await page.reload();
+    await waitForTitle(page);
+    await button('Settings').click();
+    await button('Assists').click();
+    await slider('Countersteering').press('Home');
+    await button('Done').click();
+    await button('Start shift').click();
+    await button('Garage').click();
+    await page.locator('.hud-vehicle-card').nth(2).click();
+    await page.keyboard.press('Escape');
+    await button('Pause').click();
+    await button('Settings').click();
+    await button('Assists').click();
+    assert.equal(await slider('Countersteering').inputValue(), '0');
+    await button('Reset assists').click();
+    const progress = await page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key)!) as unknown,
+      SAVE_KEY,
+    );
+    assert.deepEqual(progress, { ...fleet, activeVehicleId: 'fr_coupe' });
 
     await page.addInitScript((key) => {
       const put = Storage.prototype.setItem;
