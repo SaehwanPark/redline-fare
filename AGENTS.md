@@ -48,6 +48,7 @@
 - `npm run test:cornering` — 50km/h 좌우 조향·도심 코너와 70/90/120km/h 원호·차선 변경·역조향 28건을 확인한다.
 - `npm run test:browser:turns` — [키보드 코너링](docs/road-tests.md)을 Chrome 두 경로에서 검증한다. `test:cornering`은 디지털 좌우 10건과 전 차종·모드의 유턴·S자·반전도 확인한다.
 - `npm run test:conflicts` / `npm run test:browser:conflicts` — [NPC 위험 접근](docs/road-tests.md) 88건과 차로 변경 예고·제동등을 재생한다.
+- `npm run test:continuity` / `npm run test:browser:continuity` — [시드 1의 교통 연속성](docs/road-tests.md), 시야 밖 복구와 밀도 전환을 검증한다.
 - `npm run test:assists` — 8차종과 세 주행 모드에서 개인 보조 설정의 응답 변화를 검사한다.
 - `npm run test:variety` / `npm run test:browser:distribution` — 8차종의 구간별 중복률과 두 Chrome 경로의 첫 호출 분포를 검사한다. `test:variety`에 `-- --seed=0`처럼 0~4294967295 사이의 정수를 지정할 수 있다.
 - `npm run test:contacts` — 도시 소품·연석, 후방 추돌과 청크 경계 고속 접근을 확인한다.

@@ -245,6 +245,8 @@ export class TrafficManager {
       npc.dynamicTimerSec = 0;
     }
 
+    // Discard the previous session’s lane buckets before selecting slots.
+    this.rebuildLaneBucketsAndWeights();
     const profile = TIME_OF_DAY_PROFILES[this.timeOfDay];
     const desired = Math.min(profile.targetNpcCount, MAX_NPC_SLOTS - 2);
     for (let i = 0; i < desired; i += 1) {
@@ -1195,9 +1197,10 @@ export class TrafficManager {
       slot.stoppedForRed = false;
       slot.physicsMode = d <= HYBRID_PHYSICS_RADIUS_M ? 'kinematic' : 'math';
       slot.dynamicTimerSec = 0;
-      slot.worldX = wx;
+      const curbOffset = archetype === 'double_parked' ? 0.45 : 0;
+      slot.worldX = wx + lane.rightX * curbOffset;
       slot.worldY = spec.heightM * 0.5;
-      slot.worldZ = wz;
+      slot.worldZ = wz + lane.rightZ * curbOffset;
       slot.yawRad = lane.yawRad;
       slot.nearMissCooldownSec = 0;
       slot.dodgeM = slot.holdSec = 0;

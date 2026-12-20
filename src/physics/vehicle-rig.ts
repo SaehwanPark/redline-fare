@@ -1758,6 +1758,8 @@ export class VehiclePhysicsRig {
       const collider = this.world.createCollider(
         RAPIER.ColliderDesc.cuboid(0.92, 0.74, 2.15)
           .setMass(1150)
+          // Wrecks stay physical in view. Let their wheels roll when pushed
+          // instead of pinning a car against a high-friction road surface.
           .setFriction(0.16)
           .setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min)
           .setRestitution(0.18),
