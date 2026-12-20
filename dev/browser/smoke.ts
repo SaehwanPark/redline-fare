@@ -99,6 +99,28 @@ async function check(browser: Browser, url: string, engine: string) {
     .waitFor();
   await page.getByText(tripLabel, { exact: true }).waitFor();
   assert.deepEqual(await read(), restored);
+  // A v0.4.0 save has no rating history. It must keep its assets without
+  // inventing ratings when the player selects the same car again.
+  const legacy = JSON.parse(JSON.stringify(restored));
+  delete legacy.totalStars;
+  delete legacy.ratedCalls;
+  await page.evaluate(
+    ([k, value]) => localStorage.setItem(k!, value!),
+    [key, JSON.stringify(legacy)],
+  );
+  await page.reload();
+  await page.getByText(tripLabel, { exact: true }).waitFor();
+  await page.locator('.hud-wallet-bar').getByText('★ —', { exact: true }).waitFor();
+  await button('RR').click();
+  assert.deepEqual(await read(), { ...legacy, totalStars: 0, ratedCalls: 0 });
+  // Verify that an unreadable value survives the first fresh save.
+  const damaged = '{"wallet":12,';
+  await page.evaluate(([k, value]) => localStorage.setItem(k!, value!), [key, damaged]);
+  await page.reload();
+  await button('FF').click();
+  assert.equal(await page.evaluate((k) => localStorage.getItem(k + ':recovery'), key), damaged);
+  const fresh = parseProgressionState(await read());
+  assert(fresh && fresh.completedCalls === 0 && fresh.activeVehicleId === 'ff_compact');
   assert.deepEqual(errors, []);
   console.log(engine, browser.version(), stats.slice(0, 7));
 }

@@ -36,9 +36,17 @@ export function drive(city: CitySimulation): RawInputFrame {
     const next = g.edges[route[1] ?? -1];
     if (next && e.dirX * next.dirX + e.dirZ * next.dirZ < 0.95) {
       speed = Math.min(speed, Math.sqrt(30 + 7 * Math.max(0, left - 12)));
-      // Before turning, leave the intersection clear for approaching cross traffic.
-      // A car can still cross the stop line with its brake lights on.
-      if (left > 4 && left < 19) {
+      // At a narrow two-way bend the opposing vehicle has to turn onto our
+      // approach. Give long vehicles space to swing wide, even while braking.
+      // A through junction has other exits, so heading alone cannot tell us this.
+      if (
+        left > 4 &&
+        left < 19 &&
+        end.outgoingEdgeIndices.length === 2 &&
+        end.incomingEdgeIndices.length === 2 &&
+        end.outgoingEdgeIndices.some((i) => g.edges[i]!.toNodeIndex === e.fromNodeIndex) &&
+        end.incomingEdgeIndices.some((i) => g.edges[i]!.fromNodeIndex === next.toNodeIndex)
+      ) {
         for (let i = 0; i < city.traffic.npcCapacity; i++) {
           const npc = city.traffic.readNpcMotion(i);
           if (!npc || npc.speedMs < 1.5) continue;
@@ -48,7 +56,8 @@ export function drive(city: CitySimulation): RawInputFrame {
           const fx = -Math.sin(npc.yawRad),
             fz = -Math.cos(npc.yawRad);
           if (Math.abs(fx * e.dirX + fz * e.dirZ) > 0.85) continue;
-          if (dx * fx + dz * fz > 0 && Math.abs(dx * fz - dz * fx) < 4) {
+          const along = dx * fx + dz * fz;
+          if (along > 0 && Math.abs(dx * fz - dz * fx) < 4) {
             speed = Math.min(speed, Math.sqrt(10 * Math.max(0, left - 11)));
             break;
           }
