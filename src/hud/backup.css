@@ -1,0 +1,87 @@
+.backup-comparison {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+}
+.backup-summary {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  background: #1a2a40;
+  border: 1px solid #374866;
+  border-radius: 12px;
+}
+.backup-summary + .backup-summary {
+  border-color: var(--accent);
+}
+.backup-summary h3 {
+  margin: 0 0 6px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 13px;
+}
+.backup-summary b {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+.backup-summary dl {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 0;
+  justify-content: space-between;
+}
+.backup-summary dt {
+  font-size: 14px;
+  color: var(--quiet);
+}
+.backup-summary dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.backup-comparison:has(article + article) dl {
+  display: grid;
+  justify-content: stretch;
+  gap: 3px;
+}
+.backup-comparison:has(article + article) dl div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.backup-comparison:has(article + article) dd {
+  font-size: 15px;
+  margin: 0;
+}
+.backup-menu footer {
+  flex-wrap: wrap;
+}
+.backup-menu .hud-btn-secondary {
+  padding: 10px 16px;
+  font-size: 16px;
+}
+.backup-menu [role='alert'] {
+  color: #ffcf97;
+}
+.backup-menu [role='status'] {
+  color: #91f1d1;
+}
+.backup-menu button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-height: 610px) {
+  .backup-comparison {
+    margin: 10px 0;
+  }
+  .backup-summary {
+    padding: 10px 14px;
+  }
+  .backup-summary dl {
+    margin-top: 8px;
+  }
+}

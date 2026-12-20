@@ -41,9 +41,19 @@ export function TitleScreen({
             <button type="button" class="title-link" onClick={actions.onOpenSettings}>
               Settings
             </button>
+            <button type="button" class="title-link" onClick={actions.onOpenBackup}>
+              Backups
+            </button>
           </div>
         </nav>
       </div>
+      {snapshot.phase2?.progression?.saveIssue && (
+        <div class="title-warning" role="status">
+          {snapshot.phase2.progression.saveIssue === 'changed'
+            ? 'Newer save in another tab · Reload before driving'
+            : 'Local saving unavailable · Export from Backups'}
+        </div>
+      )}
       <footer class="title-bottom">
         <div class="title-car">
           <svg viewBox="0 0 26 20" aria-hidden="true">

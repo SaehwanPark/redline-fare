@@ -100,6 +100,16 @@
   outline: 3px solid white;
   outline-offset: 6px;
 }
+.title-warning {
+  position: absolute;
+  right: var(--gutter);
+  top: 4vh;
+  background: #0e1a2df2;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 750;
+  color: #ffcf97;
+}
 .title-bottom {
   position: absolute;
   bottom: 5vh;
