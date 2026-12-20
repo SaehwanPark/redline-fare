@@ -29,7 +29,30 @@ export class ChaseCameraRig {
     this.camera.updateProjectionMatrix();
   }
 
+  /** Low, offset view over the rear quarter. The parked spawn and chase
+   * smoothing are untouched, including when the title runs for minutes. */
+  titleView(position: THREE.Vector3, rotation: THREE.Quaternion, seconds: number) {
+    const camera = this.camera;
+    const margin = Math.min(1, camera.aspect / 1.62);
+    const drift = Math.sin(seconds * 0.22);
+    const offset = (1.33 + drift * 0.32) * margin;
+    const distance = (8.26 + 0.52 * Math.cos(seconds * 0.19)) / margin;
+    const framing = Math.min(9, 3.65 * camera.aspect);
+    camera.position
+      .set(-offset, 0.92 + 0.12 * Math.cos(seconds * 0.13), distance)
+      .applyQuaternion(rotation)
+      .add(position);
+    this.targetLook.set(-framing, 0.52, -32).applyQuaternion(rotation).add(position);
+    camera.lookAt(this.targetLook);
+    if (camera.fov !== 40) {
+      camera.fov = 40;
+      camera.updateProjectionMatrix();
+    }
+  }
+
   resetToSnapshot(snapshot: Readonly<VehicleSnapshot>): void {
+    this.camera.fov = chaseProfile.lowFov;
+    this.camera.updateProjectionMatrix();
     this.tempQuat.set(
       snapshot.rotation.x,
       snapshot.rotation.y,

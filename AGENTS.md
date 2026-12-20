@@ -1,6 +1,6 @@
 # AGENTS.md — Philly Fare (`redline-fare`)
 
-웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Phase 5 진행(`v0.8.1`, Feature Freeze)**. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)을 함께 확인한다. v1.0까지 신규 게임 시스템 추가 금지. Phase 4~5에 명시된 폴리싱·출시 준비만 진행한다.
+웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Phase 5 진행(`v0.9.0`, Feature Freeze)**. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)을 함께 확인한다. v1.0까지 신규 게임 시스템 추가 금지. Phase 4~5에 명시된 폴리싱·출시 준비만 진행한다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
@@ -46,6 +46,7 @@
 - `npm run test:anchors -- --all` — 필라델피아 44개 앵커의 서로 다른 순서쌍 1,892개를 실제 입력으로 주행한다. 첫 배치 이후 보정·리셋·시간 초과를 실패로 기록한다.
 - `npm run test:anchors -- --mixed` — 1,892개 경로에 차종·시간대·모드·승객 티어·부품의 864조건을 분산한다.
 - `npm run test:long-journeys` — 기본 시작점·자연 배차로 8차종×3시드에서 각 2시간 이상 연속 주행한다.
+- `npm run test:browser:first` — Chrome 두 경로에서 시작 전 26초 대기, 모션 줄이기, 조작 안내와 첫 호출을 확인한다. [첫 운송 검증](docs/phase-5.md)에 근거 화면을 남긴다.
 - `npm run test:browser -- chrome fallback` / `npm run test:browser:rides` — 프로덕션 빌드와 `test:journeys`의 저장 파일로 UI·입력·정산을 확인한다. 개발 서버 `/dev/browser/blind.html`은 사람의 차종 비교 전용이다.
 - `npm run test:browser:streets` — [Phase 4](docs/phase-4.md)의 네 장면을 Chrome 두 렌더링 경로에서 같은 입력으로 재현한다.
 - `npm run test:browser:streets -- --camera` — 4개 장면의 기본·시야각·추적 거리·방향 추종별 안내 가림을 대조한다.

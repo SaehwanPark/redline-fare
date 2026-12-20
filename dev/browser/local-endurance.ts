@@ -31,7 +31,7 @@ async function replay(
       throw Error(
         'Use a fresh private window or restart the test server. Existing save protected.',
       );
-    const ready = reload ? input.trips.length + ' trips' : 'Accept (F)';
+    const ready = reload ? input.trips.length + ' trips' : 'Start shift';
     const boot = performance.now();
     while (!document.body?.innerText.includes(ready)) {
       if (fault) return;
@@ -44,6 +44,7 @@ async function replay(
       notify('Reload OK');
       return;
     }
+    document.querySelector<HTMLButtonElement>('.title-drive')!.click();
     const start = performance.now();
     let index = 0;
     for (const { frame, progression } of input.trips) {

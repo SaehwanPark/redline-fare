@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { clamp01, lerp } from '../shared/math';
 import type { LandmarkDef, ParkZoneDef, WaterZoneDef } from '../shared/city-pack';
 import type { ActiveTrouble, NpcRenderBuffer } from '../shared/phase2-types';
@@ -29,6 +29,18 @@ const SIZE_PX = 166;
 export function Minimap(props: { data: MinimapData }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { data } = props;
+  const size = useRef(SIZE_PX);
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const measure = () => {
+      size.current = canvas.clientWidth || SIZE_PX;
+    };
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(canvas);
+    return () => resize.disconnect();
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -37,17 +49,18 @@ export function Minimap(props: { data: MinimapData }) {
     if (!ctx) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const backing = Math.round(SIZE_PX * dpr);
+    const backing = Math.round(size.current * dpr);
     if (canvas.width !== backing || canvas.height !== backing) {
       canvas.width = backing;
       canvas.height = backing;
     }
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const ratio = backing / SIZE_PX;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, SIZE_PX, SIZE_PX);
 
     // Background circle/rounded box
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
+    ctx.fillStyle = '#132033';
     ctx.fillRect(0, 0, SIZE_PX, SIZE_PX);
 
     // Auto-zoom out smoothly as vehicle speeds up (scaled naturally for 2x2km vs 4x4 city)
@@ -107,8 +120,8 @@ export function Minimap(props: { data: MinimapData }) {
         edge.surface === 'cobblestone'
           ? '#785f4b'
           : edge.surface === 'trolley_rail'
-            ? '#475569'
-            : '#334155';
+            ? '#637991'
+            : '#475c74';
       ctx.lineCap = 'round';
       ctx.stroke();
     }
@@ -133,7 +146,7 @@ export function Minimap(props: { data: MinimapData }) {
         ctx.lineTo(ex, ey);
       }
       ctx.strokeStyle = data.targetPurpose === 'dropoff' ? '#34d399' : '#38bdf8';
-      ctx.lineWidth = 3.2;
+      ctx.lineWidth = 4;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
       ctx.stroke();
@@ -209,14 +222,14 @@ export function Minimap(props: { data: MinimapData }) {
     ctx.translate(cx, cz);
     // In screen space (+X right, +Y down == +Z south), yaw=0 faces North (-Y)
     ctx.rotate(-data.playerYawRad);
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = '#ffce36';
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(0, -7.5);
-    ctx.lineTo(5.2, 5.5);
+    ctx.moveTo(0, -10);
+    ctx.lineTo(7, 7);
     ctx.lineTo(0, 2.8);
-    ctx.lineTo(-5.2, 5.5);
+    ctx.lineTo(-7, 7);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -224,8 +237,8 @@ export function Minimap(props: { data: MinimapData }) {
   }, [data]);
 
   return (
-    <div class="hud-card hud-minimap" aria-label="Auto-zoom minimap">
-      <canvas ref={canvasRef} style={{ width: `${SIZE_PX}px`, height: `${SIZE_PX}px` }} />
+    <div class="hud-minimap" aria-label="Auto-zoom minimap">
+      <canvas ref={canvasRef} />
       <span class="hud-minimap-compass" aria-hidden="true">
         N
       </span>

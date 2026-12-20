@@ -2,6 +2,8 @@ import type { DistrictTag } from './road-graph';
 import type { UpgradeLoadout } from './upgrades';
 import type { SurfaceTag, VehicleId, Vec3 } from './types';
 
+export const CURB_STOP_MAX_SPEED_KMH = 30;
+
 export type SceneId = 'whitebox' | 'mini_city' | 'philly';
 export type SaveIssue = 'changed' | 'unavailable' | null;
 
@@ -256,6 +258,7 @@ export interface Phase2HudSnapshot {
     readonly completedCalls: number;
     readonly avgStars: number;
     readonly activeTier: PassengerTier | null;
+    readonly destination: string;
     readonly passengerName: string | null;
     readonly etaRemainingSec: number;
     readonly satisfaction: number;

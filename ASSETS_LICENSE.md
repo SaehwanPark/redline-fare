@@ -28,3 +28,5 @@ Source code is licensed separately under the MIT License in [`LICENSE`](LICENSE)
 | `src/audio/cues.ts` | Directional navigation, curb stop, fare, shift, relay and impact cues | Philly Fare contributors | MIT (first-party procedural audio) | No | No | https://github.com/SaehwanPark/redline-fare |
 | `scripts/render-radio.mjs` | Original instrumental score and synthesizer for After Hours | Philly Fare contributors | MIT (first-party procedural audio) | No | No | https://github.com/SaehwanPark/redline-fare |
 | `public/audio/after-hours.ogg` | After Hours, an original stereo instrumental rendered with scripts/render-radio.mjs | Philly Fare contributors | MIT (first-party procedural audio) | No | Yes | https://github.com/SaehwanPark/redline-fare |
+| `public/fonts/figtree-latin-wght-normal.woff2` | Figtree variable Latin type for menus and the driving HUD, Fontsource 5.3.1 | The Figtree Project Authors | OFL-1.1 | No | No | https://fontsource.org/fonts/figtree |
+| `public/philly-fare.svg` | Hand-lettered Philly Fare title wordmark | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |

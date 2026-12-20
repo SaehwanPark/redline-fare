@@ -27,6 +27,7 @@ export interface CityRenderInput {
   readonly curbZone: Readonly<CurbZoneVisual>;
   readonly troubles: readonly ActiveTrouble[];
   readonly timeOfDay?: TimeOfDay;
+  readonly titleTime?: number;
 }
 
 /**
@@ -290,7 +291,7 @@ export class RendererController {
       this.cityOverlays.update(
         this.interpPos.x,
         this.interpPos.z,
-        snapshot.simTimeSec,
+        city.titleTime ?? snapshot.simTimeSec,
         city.npcs,
         city.guidePoints,
         city.nav3dEnabled,
@@ -309,7 +310,9 @@ export class RendererController {
     this.built.sunLight.target.position.set(this.interpPos.x, 0, this.interpPos.z);
 
     // Camera follow
-    this.cameraRig.update(snapshot, this.interpPos, this.interpQuat, frameDtSec);
+    if (city?.titleTime !== undefined)
+      this.cameraRig.titleView(this.interpPos, this.interpQuat, city.titleTime);
+    else this.cameraRig.update(snapshot, this.interpPos, this.interpQuat, frameDtSec);
 
     this.sky?.update(timeOfDay, blend, this.currentSkyColor, this.sunlight, this.cameraRig.camera);
 

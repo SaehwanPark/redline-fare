@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { startShift, quickControls } from './start-shift';
 import assert from 'node:assert/strict';
 import type { Browser, Frame, Page } from 'playwright';
 import { frameMs, installClock } from './keyboard';
@@ -41,7 +42,8 @@ export async function checkEmbed(browser: Browser, url: string, allowLock: boole
   }
   const frame = page.frames().find((f) => f !== page.mainFrame());
   assert(frame);
-  await frame.locator('.hud-pill').first().waitFor();
+  await startShift(frame);
+  await quickControls(frame);
   await frame.evaluate(() => {
     document.addEventListener('pointerlockchange', () => {
       document.body.dataset.lockState = document.pointerLockElement ? 'held' : 'released';
@@ -96,6 +98,7 @@ export async function checkEmbed(browser: Browser, url: string, allowLock: boole
   else await page.keyboard.press('p');
   await frame.getByRole('button', { name: 'Use Keyboard' }).click();
   await frame.getByRole('button', { name: 'KB', exact: true }).waitFor();
+  await quickControls(frame);
   await page.keyboard.press('f');
   await frame.locator('.hud-ride-card').waitFor();
   await page.keyboard.down('w');
@@ -116,6 +119,8 @@ async function checkDragOrigin(page: Page, frame: Frame, url: string) {
   await page.addInitScript(installClock, frameMs);
   await frame.goto(new URL('?track=whitebox', url).href);
   const control = (name: string) => frame.getByRole('button', { name, exact: true });
+  await control('Quick controls').press('Enter');
+  await control('Perf').press('Enter');
   await control('KB').waitFor();
   const kb = await control('KB').boundingBox();
   assert(kb);

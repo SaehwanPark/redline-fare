@@ -1,3 +1,4 @@
+import { startShift } from './start-shift';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { SourceMap } from 'node:module';
@@ -42,8 +43,7 @@ async function sample(
     if (fallback)
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
     await page.goto(url);
-    await page.waitForFunction(() => !!document.querySelector('.hud-speed'), null, { polling: 50 });
-    await page.mouse.click(640, 360);
+    await startShift(page);
     const client = await page.context().newCDPSession(page);
     await client.send('HeapProfiler.enable');
     const drive = async (from: number, end: number) => {

@@ -1,3 +1,4 @@
+import { startShift } from './start-shift';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, type Browser } from 'playwright';
@@ -22,25 +23,69 @@ async function replay(browser: Browser, url: string, philly: boolean) {
     await page.addInitScript(installClock, frameMs);
     await page.addInitScript(installDrawCounter, fallback);
     await page.goto(url + '?track=' + scene);
-    await page.waitForFunction(() => document.body.innerText.includes('Accept (F)'), null, {
-      polling: 50,
-      timeout: 20000,
-    });
+    if (philly) await startShift(page);
+    else await page.locator('.hud-call-card').waitFor({ state: 'attached' });
+    const checkpoints = Object.entries(recording.milestones);
+    const prefix = 'artifacts/browser/' + scene + '-' + (fallback ? 'webgl2' : 'webgpu');
+    if (philly) {
+      assert.deepEqual(
+        checkpoints.map(([name]) => name),
+        ['to_pickup', 'pickup_stop_aligning', 'to_dropoff', 'dropoff_stop_aligning'],
+      );
+      // The reference driver holds W through both stops. Release it on a
+      // separate approach to observe the wait prompt without altering the
+      // six-tick keyboard recording used by settlement and endurance tests.
+      const pickup = recording.milestones.pickup_stop_aligning!;
+      for (let i = 0; i < pickup; i += 20) {
+        await page.evaluate(
+          (keys) => window.replayKeys(keys),
+          recording.frames.slice(i, Math.min(pickup, i + 20)),
+        );
+      }
+      await page.evaluate(() => window.replayKeys(Array<string>(12).fill('')));
+      await page.waitForTimeout(45);
+      await page.evaluate(() => window.replayKeys(['']));
+      const hint = page.locator('.hud-ride-hint');
+      assert.match(await hint.innerText({ timeout: 2000 }), /Pull away/);
+      await page.screenshot({ path: prefix + '-waiting.png' });
+      await page.waitForTimeout(45);
+      await page.evaluate(() => window.replayKeys(['W']));
+      assert(!(await hint.isVisible()));
+      assert(await page.getByRole('region', { name: 'Dropoff' }).isVisible());
+      assert.equal(await page.evaluate((k) => localStorage.getItem(k), saveKey), null);
+      await page.reload();
+      await startShift(page);
+    }
     let start = 0;
     for (const { frame, report, progression } of recording.trips) {
       while (start < frame) {
         // Let the normal HUD throttle expire just before the last physics
         // frame. No extra simulation ticks are allowed between calls.
-        const end = start === frame - 1 ? frame : Math.min(frame - 1, start + 20);
-        if (end === frame)
+        const limit = checkpoints[0]?.[1] ?? frame;
+        const end = start === limit - 1 ? limit : Math.min(limit - 1, start + 20);
+        if (end === limit)
           await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 45)));
         draws.push(...(await page.evaluate(measureDraws, recording.frames.slice(start, end))));
         start = end;
+        if (checkpoints[0]?.[1] === end) {
+          const [stage] = checkpoints.shift()!;
+          const prompt = await page.locator('.hud-ride-hint').innerText({ timeout: 2000 });
+          const expected = stage.endsWith('_aligning') ? 'Pulling in' : '30 km/h';
+          assert(prompt.includes(expected), stage + ' showed ' + prompt);
+          if (stage === 'to_dropoff') {
+            const ride = page.locator('.hud-ride-card');
+            assert((await ride.innerText()).includes(recording.trips[0]!.offer.dropoffName));
+            assert(await ride.getByRole('meter').isVisible());
+          }
+          await page.screenshot({ path: prefix + '-' + stage + '.png' });
+        }
       }
       const amount = await page
         .locator('.hud-settlement-card .hud-call-header strong')
         .textContent({ timeout: 3000 });
       assert.equal(amount, '+$' + report.totalPayout);
+      if (progression.completedCalls === 1)
+        await page.screenshot({ path: prefix + '-settled.png' });
       const items = await page.locator('.hud-settlement-breakdown span').allTextContents();
       const total = items.reduce((sum, item) => {
         const match = /([+-]?)\$(\d+)$/.exec(item);

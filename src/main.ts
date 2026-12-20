@@ -1,3 +1,4 @@
+import { TitleTraffic } from './title-traffic';
 import { ProceduralAudioEngine } from './audio';
 import { CitySimulation, HeadlessSimulation } from './core';
 import { MINI_CITY_GRAPH, MINI_CITY_WORLD_LAYOUT } from './data/mini-city';
@@ -161,6 +162,21 @@ async function bootstrap(): Promise<void> {
 
   await attachScene(activeScene);
 
+  const hasOffer = (city: CitySimulation | null) => city?.dispatch.getPhase() === 'offered';
+  let title = activeScene === 'philly' && hasOffer(citySim) ? new TitleTraffic(PHILLY_GRAPH) : null;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const startShift = () => {
+    if (!title || switching || hud.isGarageVisible()) return;
+    title = null;
+    cityInput = undefined;
+    input?.clearKeys();
+    audio.unlock();
+    input?.requestPointerLockIfNeeded();
+    renderer?.resetVisuals(getSim().getSnapshot());
+    lastTimestamp = performance.now();
+    refreshHud(true);
+  };
+
   const rawInput: RawInputFrame = {
     throttle: 0,
     brake: 0,
@@ -179,6 +195,7 @@ async function bootstrap(): Promise<void> {
   let lastPhysicsMs = 0;
 
   const hudSnapshot: HudSnapshot = {
+    onTitle: !!title,
     speedKmh: 0,
     gear: 1,
     engineRpm: getSim().getPreset().drivetrain.idleRpm,
@@ -273,7 +290,7 @@ async function bootstrap(): Promise<void> {
     else {
       pointerLockLost = false;
       input?.clearKeys();
-      input?.requestPointerLockIfNeeded();
+      if (!title) input?.requestPointerLockIfNeeded();
     }
     refreshHud(true);
   };
@@ -371,14 +388,28 @@ async function bootstrap(): Promise<void> {
     },
     onToggleGarage: toggleGarage,
     onCycleTimeOfDay: cycleTimeOfDay,
+    onMenuKey: (event) => {
+      if (!title) return false;
+      if (event.repeat) return true;
+      if (event.code === 'KeyG') toggleGarage();
+      else if (!hud.isGarageVisible()) {
+        if (event.code === 'KeyF') {
+          startShift();
+          acceptOrRequestCall();
+        } else if (event.code === 'Enter' && !(event.target instanceof HTMLButtonElement))
+          startShift();
+      }
+      return true;
+    },
     onUserGesture: () => {
-      audio.unlock();
+      if (!title && !paused) audio.unlock();
     },
   });
   input = inputAdapter;
   syncMouseParams();
 
   const hud = new HudController(hudRoot, {
+    onStart: startShift,
     onSelectPreset: selectOrBuyPreset,
     onSelectDrivetrainQuick: selectDrivetrainQuick,
     onBuyUpgrade: buyUpgrade,
@@ -413,10 +444,7 @@ async function bootstrap(): Promise<void> {
       citySim?.declineOffer();
       refreshHud(true);
     },
-    onRequestCall: () => {
-      citySim?.spawnCall({ autoAccept: false });
-      refreshHud(true);
-    },
+    onRequestCall: acceptOrRequestCall,
     onReset: resetVehicle,
     onResume: resume,
     onTogglePause: togglePause,
@@ -455,6 +483,7 @@ async function bootstrap(): Promise<void> {
     const snap = getSim().getSnapshot();
     const surf = SURFACES[snap.dominantSurface];
     const preset = VEHICLE_PRESETS[snap.presetId];
+    hudSnapshot.onTitle = !!title;
     hudSnapshot.speedKmh = snap.speedKmh;
     hudSnapshot.gear = snap.gear;
     hudSnapshot.engineRpm = snap.engineRpm;
@@ -487,6 +516,10 @@ async function bootstrap(): Promise<void> {
       const traf = citySim.traffic.getSummary();
       const tc = citySim.getTimeCycleSnapshot();
       const prog = citySim.getProgression();
+      const targetId =
+        disp.phase === 'to_pickup' || disp.phase === 'pickup_stop'
+          ? disp.activePickupAnchorId
+          : disp.activeDropoffAnchorId;
       const comf = citySim.getComfortMetrics();
       const nextUnlock = getNextUnlockTarget(prog);
       const currEdge = citySim.roadGraph.edges[nav.currentEdgeIndex];
@@ -537,6 +570,7 @@ async function bootstrap(): Promise<void> {
           completedCalls: prog.completedCalls,
           avgStars: prog.ratedCalls ? prog.totalStars / prog.ratedCalls : 0,
           activeTier: disp.activeTier,
+          destination: targetId ? (citySim.roadGraph.anchorById.get(targetId)?.name ?? '') : '',
           passengerName: disp.passengerName,
           etaRemainingSec: disp.etaRemainingSec,
           satisfaction: disp.satisfaction,
@@ -609,6 +643,7 @@ async function bootstrap(): Promise<void> {
           completedCalls: 0,
           avgStars: 0,
           activeTier: null,
+          destination: '',
           passengerName: null,
           etaRemainingSec: 0,
           satisfaction: 100,
@@ -644,7 +679,7 @@ async function bootstrap(): Promise<void> {
 
     let alpha = 1;
     const sim = getSim();
-    if (!paused && renderer) {
+    if (!title && !paused && renderer) {
       input.readInto(rawInput, frameDtSec);
       const t0 = performance.now();
       alpha = sim.loop.advance(frameDtSec, stepPhysics);
@@ -654,11 +689,13 @@ async function bootstrap(): Promise<void> {
 
     if (renderer) {
       if (citySim) {
-        const npcs = citySim.syncNpcRenderBuffer();
+        const npcs = title
+          ? title.update(reducedMotion.matches || paused ? 0 : frameDtSec)
+          : citySim.syncNpcRenderBuffer();
         const guidePoints = citySim.navigation.getGuidePoints();
         const curbZone = citySim.getCurbZoneVisual();
         const troubles = citySim.traffic.getActiveTroubles();
-        const timeOfDay = citySim.traffic.getTimeOfDay();
+        const timeOfDay = title ? 'evening_rush' : citySim.traffic.getTimeOfDay();
         if (!cityInput)
           cityInput = { npcs, guidePoints, curbZone, troubles, timeOfDay, nav3dEnabled };
         else {
@@ -669,6 +706,7 @@ async function bootstrap(): Promise<void> {
           cityInput.timeOfDay = timeOfDay;
           cityInput.nav3dEnabled = nav3dEnabled;
         }
+        if (title) cityInput.titleTime = title.seconds;
       } else cityInput = undefined;
 
       const perf = renderer.renderFrame(
@@ -685,8 +723,10 @@ async function bootstrap(): Promise<void> {
       hudSnapshot.perf = perf;
     }
 
-    audio.update(sim.getSnapshot(), paused, cityInput?.npcs);
-    refreshHud(false);
+    if (!title) {
+      audio.update(sim.getSnapshot(), paused, cityInput?.npcs);
+      refreshHud(false);
+    }
 
     requestAnimationFrame(frame);
   };

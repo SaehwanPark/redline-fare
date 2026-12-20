@@ -3,12 +3,13 @@ import type { HudSnapshot } from '../shared/types';
 import { HudApp, type HudActions } from './App';
 import type { MinimapData } from './Minimap';
 import './styles.css';
+import './drive.css';
 
 /** Manages the decoupled Preact DOM HUD overlay outside the WebGPU/WebGL2 render resolution. */
 export class HudController {
   private readonly root: HTMLElement;
   private readonly actions: HudActions;
-  private showPerf = import.meta.env.DEV;
+  private showPerf = false;
   private showGarage = false;
   private lastRenderMs = 0;
 

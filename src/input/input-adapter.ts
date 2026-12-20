@@ -15,6 +15,7 @@ export interface InputAdapterCallbacks {
   onToggleGarage?: () => void;
   onCycleTimeOfDay?: () => void;
   onUserGesture?: () => void;
+  onMenuKey?: (key: KeyboardEvent) => boolean;
 }
 
 /**
@@ -228,6 +229,7 @@ export class InputAdapter {
       return;
     }
 
+    if (this.callbacks.onMenuKey?.(event)) return;
     this.callbacks.onUserGesture?.();
     if (
       event.code === 'ArrowUp' ||

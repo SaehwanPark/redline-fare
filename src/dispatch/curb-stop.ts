@@ -1,10 +1,9 @@
-import type { CurbStopStyle } from '../shared/phase2-types';
+import { CURB_STOP_MAX_SPEED_KMH, type CurbStopStyle } from '../shared/phase2-types';
 import type { CurbAnchor } from '../shared/road-graph';
 
 export const CURB_STOP_ALIGN_SEC = 0.6; // SSOT: 0.5 - 0.7s kinematic alignment
 export const CURB_STOP_WAIT_SEC = 1.4; // Total sequence: 2.0s (SSOT: 1.5 - 2.5s)
 export const CURB_STOP_TOTAL_SEC = CURB_STOP_ALIGN_SEC + CURB_STOP_WAIT_SEC;
-export const CURB_STOP_MAX_SPEED_KMH = 30.0; // SSOT: <= 25 - 30 km/h
 export const CURB_STOP_BRAKE_MAX_SPEED_KMH = 36.0;
 export const CURB_STOP_THROTTLE_CANCEL_THRESHOLD = 0.15;
 
