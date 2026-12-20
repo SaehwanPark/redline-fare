@@ -7,6 +7,7 @@
  * - Braking nose-dive: negative pitch (around local +X)
  * - Left-turn body lean right: negative roll (around local +Z)
  */
+import type { DriverSettings } from './driver-settings';
 import type { Phase2HudSnapshot, Phase2SimEvent } from './phase2-types';
 
 export const FIXED_DT = 1 / 120;
@@ -63,6 +64,8 @@ export interface RawInputFrame {
   freelookPitch: number;
   /** True when the active input came from keyboard (enables speed-sensitive steering). */
   isDigitalSteer: boolean;
+  /** Keyboard steering rate as a percentage. Omitted by stock v1 replays. */
+  keyboardResponse?: number;
   /** Shift override: 0 = auto, -1 = down, +1 = up. */
   gearShiftRequest: -1 | 0 | 1;
 }
@@ -239,10 +242,10 @@ export interface HudSnapshot {
   absActive: boolean;
   tcsActive: boolean;
   handbrakeActive: boolean;
-  inputScheme: InputScheme;
-  paused: boolean;
+  panel: 'garage' | 'pause' | 'settings' | null;
   pointerLockLost: boolean;
-  audioMuted: boolean;
+  settings: DriverSettings;
+  settingsTemporary: boolean;
   collisions: number;
   destructiblesHit: number;
   perf: RenderPerfStats;

@@ -1,3 +1,5 @@
+import { SettingsStore } from './settings-store';
+import { CONTROL_SCHEMES, type DriverSettings } from './shared/driver-settings';
 import { TitleTraffic } from './title-traffic';
 import { ProceduralAudioEngine } from './audio';
 import { CitySimulation, HeadlessSimulation } from './core';
@@ -23,7 +25,7 @@ import { getNextUnlockTarget } from './shared/progression';
 import { yawFromQuat } from './shared/math';
 import { SURFACES } from './shared/surfaces';
 import { nextTimeOfDay, TIME_STAGE_META } from './shared/time-cycle';
-import type { HudSnapshot, InputScheme, RawInputFrame } from './shared/types';
+import type { HudSnapshot, RawInputFrame } from './shared/types';
 import type { UpgradeSlot } from './shared/upgrades';
 
 async function bootstrap(): Promise<void> {
@@ -37,7 +39,7 @@ async function bootstrap(): Promise<void> {
   const trackParam = params.get('track');
   let activeScene: SceneId =
     trackParam === 'whitebox' ? 'whitebox' : trackParam === 'mini_city' ? 'mini_city' : 'philly';
-  let nav3dEnabled = true;
+  const settings = new SettingsStore(() => window.localStorage);
   let lastRerouteFlashTick = -99999;
   const store = new ProgressionStore(() => window.localStorage);
   let savedProgression = store.load();
@@ -46,6 +48,8 @@ async function bootstrap(): Promise<void> {
   });
 
   const audio = new ProceduralAudioEngine();
+  audio.setMuted(settings.current.muted);
+  audio.setMix(settings.current.mix);
   let citySim: CitySimulation | null = null;
   let whiteboxSim: HeadlessSimulation | null = null;
   let renderer: RendererController | null = null;
@@ -155,6 +159,7 @@ async function bootstrap(): Promise<void> {
     coneRotations = new Float32Array(coneCount * 4);
     getSim().syncConePoses(conePositions, coneRotations);
     renderer.resetVisuals(getSim().getSnapshot());
+    renderer.setGraphics(settings.current.graphics);
     input?.setElement(renderer.getDomElement());
     syncMouseParams();
     tuningPanel?.syncFromSource();
@@ -166,7 +171,7 @@ async function bootstrap(): Promise<void> {
   let title = activeScene === 'philly' && hasOffer(citySim) ? new TitleTraffic(PHILLY_GRAPH) : null;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const startShift = () => {
-    if (!title || switching || hud.isGarageVisible()) return;
+    if (!title || switching || panel) return;
     title = null;
     cityInput = undefined;
     input?.clearKeys();
@@ -189,7 +194,8 @@ async function bootstrap(): Promise<void> {
     gearShiftRequest: 0,
   };
 
-  let paused = false;
+  let panel: HudSnapshot['panel'] = null;
+  let returnToPause = false;
   let pointerLockLost = false;
   let lastTimestamp = performance.now();
   let lastPhysicsMs = 0;
@@ -214,10 +220,10 @@ async function bootstrap(): Promise<void> {
     absActive: false,
     tcsActive: false,
     handbrakeActive: false,
-    inputScheme: 'keyboard',
-    paused: false,
+    settings: settings.current,
+    settingsTemporary: settings.temporary,
+    panel,
     pointerLockLost: false,
-    audioMuted: false,
     collisions: 0,
     destructiblesHit: 0,
     perf: {
@@ -262,10 +268,7 @@ async function bootstrap(): Promise<void> {
     if (match) {
       selectOrBuyPreset(match);
     } else if (citySim) {
-      input?.suspend();
-      hud.setGarageVisible(true);
-      paused = true;
-      refreshHud(true);
+      openPanel('garage');
     }
   };
 
@@ -281,19 +284,60 @@ async function bootstrap(): Promise<void> {
     }
   };
 
-  const toggleGarage = (): void => {
-    if (!citySim) return;
-    const next = !hud.isGarageVisible();
-    hud.setGarageVisible(next);
-    paused = next;
-    if (next) input?.suspend();
-    else {
+  const openPanel = (next: NonNullable<HudSnapshot['panel']>): void => {
+    if (switching) return;
+    returnToPause = panel === 'pause' && next !== 'pause';
+    panel = next;
+    if (!title) audio.setPaused(true);
+    input?.suspend();
+    refreshHud(true);
+  };
+
+  const closePanel = (): void => {
+    if (switching) return;
+    panel = returnToPause ? 'pause' : null;
+    returnToPause = false;
+    input?.clearKeys();
+    if (!title && !panel) {
       pointerLockLost = false;
-      input?.clearKeys();
-      if (!title) input?.requestPointerLockIfNeeded();
+      lastTimestamp = performance.now();
+      audio.unlock();
+      audio.setPaused(false);
+      input?.requestPointerLockIfNeeded();
     }
     refreshHud(true);
   };
+
+  const toggleGarage = (): void => {
+    if (!citySim) return;
+    if (panel === 'garage') closePanel();
+    else if (!panel || panel === 'pause') openPanel('garage');
+  };
+
+  function applyControls(value: DriverSettings) {
+    if (input?.getScheme() !== value.scheme) input?.setScheme(value.scheme);
+    input?.setControlResponse(value.keyboard, value.mouse, value.freelook);
+  }
+
+  const changeSettings = (changes: Partial<DriverSettings>): void => {
+    const prior = settings.current;
+    const next = { ...prior, ...changes };
+    settings.save(next);
+    if (prior.graphics !== next.graphics) renderer?.setGraphics(next.graphics);
+    if (prior.mix !== next.mix) audio.setMix(next.mix);
+    if (prior.muted !== next.muted) audio.setMuted(next.muted);
+    applyControls(next);
+    refreshHud(true);
+  };
+  const toggleMute = () => changeSettings({ muted: !settings.current.muted });
+  const toggleGuide = () => changeSettings({ guide: !settings.current.guide });
+  const cycleControls = () =>
+    changeSettings({
+      scheme:
+        CONTROL_SCHEMES[
+          (CONTROL_SCHEMES.indexOf(settings.current.scheme) + 1) % CONTROL_SCHEMES.length
+        ] ?? 'keyboard',
+    });
 
   const cycleTimeOfDay = (): void => {
     if (!citySim) return;
@@ -319,15 +363,13 @@ async function bootstrap(): Promise<void> {
     } else {
       whiteboxSim?.reset();
     }
-    paused = false;
-    pointerLockLost = false;
-    hud.setGarageVisible(false);
+    returnToPause = false;
     renderer?.resetVisuals(getSim().getSnapshot());
-    refreshHud(true);
+    closePanel();
   };
 
   const acceptOrRequestCall = (): void => {
-    if (!citySim || paused || switching) return;
+    if (!citySim || panel || switching) return;
     const phase = citySim.dispatch.getPhase();
     if (phase === 'offered') {
       citySim.acceptOffer();
@@ -337,94 +379,73 @@ async function bootstrap(): Promise<void> {
     refreshHud(true);
   };
 
-  const resume = (): void => {
-    if (switching) return;
-    audio.unlock();
-    paused = false;
-    pointerLockLost = false;
-    hud.setGarageVisible(false);
-    input?.clearKeys();
-    input?.requestPointerLockIfNeeded();
-    refreshHud(true);
-  };
   const togglePause = (): void => {
-    if (switching) return;
-    if (paused) return resume();
-    paused = true;
-    input?.suspend();
-    refreshHud(true);
+    if (panel) closePanel();
+    else openPanel('pause');
   };
 
   const inputAdapter = new InputAdapter(renderer!.getDomElement(), {
     onReset: resetVehicle,
     onPauseToggle: togglePause,
     onPointerLockLost: () => {
-      paused = true;
+      if (title || panel) return;
       pointerLockLost = true;
-      refreshHud(true);
+      openPanel('pause');
     },
     onDrivingModeKey: (modeIdx) => {
       const mode = DRIVING_MODE_ORDER[modeIdx];
       if (mode) setDrivingMode(mode);
     },
-    onCycleInputScheme: () => {
-      const order: readonly InputScheme[] = ['keyboard', 'mouse_steer', 'mouse_freelook'];
-      const next =
-        order[(order.indexOf(inputAdapter.getScheme()) + 1) % order.length] ?? 'keyboard';
-      inputAdapter.setScheme(next);
-      refreshHud(true);
-    },
+    onCycleInputScheme: cycleControls,
     onToggleTuningPanel: () => {
       tuningPanel?.toggle();
     },
-    onToggleAudioMute: () => {
-      audio.setMuted(!audio.isMuted());
-      refreshHud(true);
-    },
+    onToggleAudioMute: toggleMute,
     onAcceptOrRequestCall: acceptOrRequestCall,
-    onToggleNav3d: () => {
-      nav3dEnabled = !nav3dEnabled;
-      refreshHud(true);
-    },
+    onToggleNav3d: toggleGuide,
     onToggleGarage: toggleGarage,
     onCycleTimeOfDay: cycleTimeOfDay,
     onMenuKey: (event) => {
-      if (!title) return false;
+      if (switching) return true;
+      if (!title && !panel) return false;
       if (event.repeat) return true;
       if (event.code === 'KeyG') toggleGarage();
-      else if (!hud.isGarageVisible()) {
-        if (event.code === 'KeyF') {
-          startShift();
-          acceptOrRequestCall();
-        } else if (event.code === 'Enter' && !(event.target instanceof HTMLButtonElement))
-          startShift();
-      }
+      else if (panel) {
+        if (event.code === 'KeyP') closePanel();
+        else if (panel === 'pause' && event.code === 'KeyR') resetVehicle();
+        else if (panel === 'pause' && event.code === 'KeyM') toggleMute();
+      } else if (event.code === 'KeyF') {
+        startShift();
+        acceptOrRequestCall();
+      } else if (event.code === 'Enter' && !(event.target instanceof HTMLButtonElement))
+        startShift();
       return true;
     },
     onUserGesture: () => {
-      if (!title && !paused) audio.unlock();
+      if (!title && !panel) audio.unlock();
     },
   });
   input = inputAdapter;
+  applyControls(settings.current);
   syncMouseParams();
 
   const hud = new HudController(hudRoot, {
     onStart: startShift,
+    onOpenSettings: () => openPanel('settings'),
+    onChangeSettings: changeSettings,
+    onClosePanel: closePanel,
     onSelectPreset: selectOrBuyPreset,
     onSelectDrivetrainQuick: selectDrivetrainQuick,
     onBuyUpgrade: buyUpgrade,
     onToggleGarage: toggleGarage,
     onSelectMode: setDrivingMode,
-    onSelectInputScheme: (scheme) => {
-      input.setScheme(scheme);
-      refreshHud(true);
-    },
+    onCycleInputScheme: cycleControls,
     onSelectScene: (scene) => {
       if (switching || scene === activeScene) return;
       switching = true;
       input.clearKeys();
-      hud.setGarageVisible(false);
-      paused = false;
+      panel = null;
+      returnToPause = false;
       void attachScene(scene).then(() => {
         switching = false;
         lastTimestamp = performance.now();
@@ -432,10 +453,7 @@ async function bootstrap(): Promise<void> {
       });
     },
     onCycleTimeOfDay: cycleTimeOfDay,
-    onToggleNav3d: () => {
-      nav3dEnabled = !nav3dEnabled;
-      refreshHud(true);
-    },
+    onToggleNav3d: toggleGuide,
     onAcceptOffer: () => {
       citySim?.acceptOffer();
       refreshHud(true);
@@ -446,13 +464,8 @@ async function bootstrap(): Promise<void> {
     },
     onRequestCall: acceptOrRequestCall,
     onReset: resetVehicle,
-    onResume: resume,
     onTogglePause: togglePause,
-    onToggleMute: () => {
-      audio.unlock();
-      audio.setMuted(!audio.isMuted());
-      refreshHud(true);
-    },
+    onToggleMute: toggleMute,
     onTogglePerf: () => {
       hud.togglePerf();
       refreshHud(true);
@@ -502,10 +515,10 @@ async function bootstrap(): Promise<void> {
     hudSnapshot.absActive = snap.absActive;
     hudSnapshot.tcsActive = snap.tcsActive;
     hudSnapshot.handbrakeActive = snap.handbrakeActive;
-    hudSnapshot.inputScheme = inputAdapter.getScheme();
-    hudSnapshot.paused = paused;
+    hudSnapshot.settings = settings.current;
+    hudSnapshot.settingsTemporary = settings.temporary;
+    hudSnapshot.panel = panel;
     hudSnapshot.pointerLockLost = pointerLockLost;
-    hudSnapshot.audioMuted = audio.isMuted();
     hudSnapshot.collisions = snap.totalCollisions;
     hudSnapshot.destructiblesHit = snap.destructiblesHit;
 
@@ -527,7 +540,7 @@ async function bootstrap(): Promise<void> {
         traf.activeTroubles.find((t) => nav.routeEdgeIndices.includes(t.edgeIndex))?.kind ?? null;
       hudSnapshot.phase2 = {
         sceneId: activeScene,
-        nav3dEnabled,
+        nav3dEnabled: settings.current.guide,
         hazardLightsOn: snap.hazardLightsOn,
         autoStopActive: snap.autoStopActive,
         autoStopPhase: disp.curbStop.phase,
@@ -611,7 +624,7 @@ async function bootstrap(): Promise<void> {
     } else {
       hudSnapshot.phase2 = {
         sceneId: activeScene,
-        nav3dEnabled,
+        nav3dEnabled: settings.current.guide,
         hazardLightsOn: false,
         autoStopActive: false,
         autoStopPhase: 'idle',
@@ -679,6 +692,7 @@ async function bootstrap(): Promise<void> {
 
     let alpha = 1;
     const sim = getSim();
+    const paused = panel !== null;
     if (!title && !paused && renderer) {
       input.readInto(rawInput, frameDtSec);
       const t0 = performance.now();
@@ -695,6 +709,7 @@ async function bootstrap(): Promise<void> {
         const guidePoints = citySim.navigation.getGuidePoints();
         const curbZone = citySim.getCurbZoneVisual();
         const troubles = citySim.traffic.getActiveTroubles();
+        const nav3dEnabled = settings.current.guide;
         const timeOfDay = title ? 'evening_rush' : citySim.traffic.getTimeOfDay();
         if (!cityInput)
           cityInput = { npcs, guidePoints, curbZone, troubles, timeOfDay, nav3dEnabled };

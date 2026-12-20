@@ -56,7 +56,9 @@ export function stepInputAssist(
       sign(rawSteer) !== sign(state.smoothedSteerNorm)
         ? config.steerReturnRate
         : config.steerRiseRate;
-    const maxDelta = rate * dt;
+    // The driver can alter the response time without changing steering
+    // lock, the speed curve or a vehicle's stock assist values.
+    const maxDelta = rate * dt * ((raw.keyboardResponse ?? 100) / 100);
     const delta = rawSteer - state.smoothedSteerNorm;
     state.smoothedSteerNorm += clamp(delta, -maxDelta, maxDelta);
   } else {

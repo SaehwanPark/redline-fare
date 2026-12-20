@@ -39,5 +39,13 @@ describe('preset & replay schema guards', () => {
       samples: [{ tick: 0, throttle: 1, brake: 0, steer: 0, handbrake: 0, isDigitalSteer: true }],
     });
     expect(valid?.samples).toHaveLength(1);
+    const response = (keyboardResponse: unknown) =>
+      parseReplayDocument({
+        ...valid,
+        samples: [{ ...valid?.samples[0], keyboardResponse }],
+      });
+    expect(response(70)?.samples[0]?.keyboardResponse).toBe(70);
+    expect(response(151)).toBeNull();
+    expect(response('100')).toBeNull();
   });
 });

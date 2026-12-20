@@ -1,0 +1,225 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import type { Page } from 'playwright';
+import { SETTINGS_KEY } from '../../src/settings-store';
+import { SAVE_KEY } from '../../src/progression-store';
+import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
+import { installDrawCounter } from './draw-calls';
+import { chromeBuild } from './production';
+import { checkSteering } from './steering';
+
+const dir = process.env.PHILLY_SETTINGS_DIR ?? 'artifacts/browser/settings';
+mkdirSync(dir, { recursive: true });
+
+declare global {
+  interface Window {
+    radioElement?: HTMLMediaElement;
+  }
+}
+
+// Observe browser APIs, without adding any bridge or debug branch to dist.
+function observeTrack() {
+  const source = AudioContext.prototype.createMediaElementSource;
+  AudioContext.prototype.createMediaElementSource = function (media) {
+    window.radioElement = media;
+    return source.call(this, media);
+  };
+}
+
+async function sample(page: Page) {
+  return await page.evaluate(async () => {
+    const canvas = document.querySelector<HTMLCanvasElement>('#canvas-root canvas')!;
+    const hud = document.querySelector<HTMLElement>('#hud-root')!;
+    const draws = [];
+    let last = 0;
+    for (let i = 0; i < 8; i++) {
+      await new Promise(requestAnimationFrame);
+      const total = window.drawCount.webgpu + window.drawCount.webgl2;
+      if (i > 1) draws.push(total - last);
+      last = total;
+    }
+    return {
+      width: canvas.width,
+      height: canvas.height,
+      hudWidth: hud.clientWidth,
+      hudHeight: hud.clientHeight,
+      drawCalls: Math.max(...draws),
+    };
+  });
+}
+
+await chromeBuild(async (browser, url, fallback) => {
+  const page = await browser.newPage({
+    viewport: { width: 960, height: 540 },
+    reducedMotion: 'reduce',
+  });
+  const prefix = dir + '/' + (fallback ? 'webgl2' : 'webgpu');
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' || /validation error|shader error/i.test(msg.text()))
+      errors.push(msg.text());
+  });
+  page.setDefaultTimeout(10000);
+  await page.addInitScript(installDrawCounter, fallback);
+  await page.addInitScript(observeTrack);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const slider = (name: string) => page.getByRole('slider', { name, exact: true });
+  const radio = (name: string) => page.getByRole('radio', { name, exact: true });
+  const read = async () =>
+    page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key) ?? 'null') as unknown,
+      SETTINGS_KEY,
+    );
+  const fits = async () => {
+    const card = page.locator('dialog[open] > .menu-card');
+    assert(
+      await card.evaluate(
+        (node) => node.scrollHeight <= node.clientHeight && node.scrollWidth <= node.clientWidth,
+      ),
+      'Clipped menu',
+    );
+  };
+  try {
+    await page.goto(url);
+    await button('Settings').click();
+    await fits();
+    await page.screenshot({ path: prefix + '-display.png' });
+    await radio('Quality').check();
+    const quality = await sample(page);
+    await radio('Performance').check();
+    const performance = await sample(page);
+    await radio('Quality').check();
+    const restored = await sample(page);
+    console.log(prefix, { quality, performance, restored });
+    assert.deepEqual(quality, restored);
+    assert.equal(quality.width, 960);
+    assert.equal(quality.height, 540);
+    assert.equal(performance.width, 768);
+    assert.equal(performance.height, 432);
+    assert(
+      quality.drawCalls <= 100 &&
+        performance.drawCalls > 0 &&
+        performance.drawCalls < quality.drawCalls,
+    );
+    assert.equal(performance.hudWidth, quality.hudWidth);
+    assert.equal(performance.hudHeight, quality.hudHeight);
+    await radio('Performance').check();
+    await page.keyboard.press('n');
+    assert(!(await page.getByRole('checkbox').isChecked()));
+
+    await button('Controls').click();
+    await fits();
+    await slider('Keyboard steering').press('End');
+    await slider('Mouse sensitivity').press('Home');
+    await slider('Free look speed').press('ArrowLeft');
+    await radio('Free look').check();
+    await page.screenshot({ path: prefix + '-controls.png' });
+    await button('Audio').click();
+    await fits();
+    await slider('Master').press('ArrowRight');
+    await slider('Engine & tires').press('Home');
+    await slider('Traffic').press('End');
+    await slider('Directions & alerts').press('ArrowLeft');
+    await slider('Radio').press('Home');
+    await page.keyboard.press('m');
+    assert(await page.getByRole('checkbox').isChecked());
+    await page.screenshot({ path: prefix + '-audio.png' });
+    await button('Done').click();
+    const saved = {
+      graphics: 'performance',
+      guide: false,
+      scheme: 'mouse_freelook',
+      keyboard: 150,
+      mouse: 50,
+      freelook: 95,
+      muted: true,
+      mix: { master: 0.66, drive: 0, traffic: 1, guidance: 0.87, radio: 0 },
+    };
+    assert.deepEqual(await read(), saved);
+    await page.reload();
+    await button('Start shift').waitFor();
+    assert.deepEqual(await sample(page), performance);
+    await button('Settings').click();
+    assert(await radio('Performance').isChecked());
+    await button('Controls').click();
+    assert(await radio('Free look').isChecked());
+    assert.equal(await slider('Keyboard steering').inputValue(), '150');
+    await button('Audio').click();
+    assert(await page.getByRole('checkbox').isChecked());
+    assert.equal(await slider('Radio').inputValue(), '0');
+    await page.keyboard.press('Escape');
+    await button('Start shift').click();
+    await button('Accept (F)').click();
+    await button('Unmute').click();
+    assert(
+      await page.evaluate(() => window.radioElement?.src === ''),
+      'Music loaded despite zero volume',
+    );
+    await page.keyboard.down('w');
+    await page.waitForFunction(
+      () => Number(document.querySelector('.hud-speed')?.textContent) > 10,
+    );
+    await page.keyboard.press('p');
+    await page.keyboard.up('w');
+    await button('Resume').waitFor();
+    const speed = await page.locator('.hud-speed').textContent();
+    assert(Number(speed) > 0);
+    await fits();
+    await page.screenshot({ path: prefix + '-pause.png' });
+    await page.getByRole('dialog').getByRole('button', { name: 'Garage', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await button('Resume').waitFor();
+    await button('Settings').click();
+    await button('Reset display').click();
+    await button('Controls').click();
+    await button('Reset controls').click();
+    await button('Audio').click();
+    await button('Reset audio').click();
+    assert.deepEqual(await read(), DEFAULT_SETTINGS);
+    await button('Done').click();
+    await button('Resume').waitFor();
+    assert.equal(await page.locator('.hud-speed').textContent(), speed);
+    await button('Resume').click();
+    await page.waitForFunction(() => window.radioElement?.paused === false);
+    await page.keyboard.press('p');
+    await page.waitForFunction(() => window.radioElement?.paused === true);
+    await button('Respawn').click();
+    await button('Accept (F)').waitFor();
+    assert(Number(await page.locator('.hud-speed').textContent()) < 2);
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), SAVE_KEY), null);
+    await page.waitForFunction(() => window.radioElement?.paused === false);
+
+    await page.addInitScript((key) => {
+      const put = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (k === key) throw new DOMException('Disabled', 'QuotaExceededError');
+        put.call(this, k, v);
+      };
+    }, SETTINGS_KEY);
+    await page.reload();
+    await button('Settings').click();
+    await radio('Quality').check();
+    await page.getByText(/Session only/).waitFor();
+    assert.deepEqual(await read(), DEFAULT_SETTINGS);
+    await button('Done').click();
+    await button('Settings').click();
+    assert(await radio('Quality').isChecked());
+    assert.deepEqual(errors, []);
+    await page.close();
+    const steering = await checkSteering(browser, url, fallback);
+    const result = {
+      browser: browser.version(),
+      steering,
+      quality,
+      performance,
+      restored,
+      pausedSpeed: Number(speed),
+      errors,
+    };
+    writeFileSync(prefix + '.json', JSON.stringify(result, null, 2));
+    console.log(prefix, 'PASS');
+  } finally {
+    if (!page.isClosed()) await page.close();
+  }
+});

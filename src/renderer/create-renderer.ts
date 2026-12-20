@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { GraphicsPreset } from '../shared/driver-settings';
 import { WebGPURenderer, PMREMGenerator } from 'three/webgpu';
 
 export interface ActiveRenderer {
@@ -122,10 +123,25 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
  */
 export class DrsController {
   // Integer steps keep an exact 85% from being floored to 1087×611 at 720p.
+  private preset: GraphicsPreset = 'adaptive';
   private scalePercent = 100;
   private smoothedFrameMs = 1000 / 60;
   private overBudgetTimer = 0;
   private underBudgetTimer = 0;
+
+  setPreset(
+    preset: GraphicsPreset,
+    renderer: Pick<ActiveRenderer, 'setPixelRatio'>,
+    nativeDpr = Math.min(window.devicePixelRatio || 1, 2),
+  ): void {
+    if (this.preset === preset) return;
+    this.preset = preset;
+    this.scalePercent = preset === 'performance' ? 80 : 100;
+    this.smoothedFrameMs = 1000 / 60;
+    this.overBudgetTimer = 0;
+    this.underBudgetTimer = 0;
+    renderer.setPixelRatio(nativeDpr * this.getScale());
+  }
 
   getScale(): number {
     return this.scalePercent / 100;
@@ -137,6 +153,7 @@ export class DrsController {
     renderer: Pick<ActiveRenderer, 'setPixelRatio'>,
     nativeDpr = Math.min(window.devicePixelRatio || 1, 2),
   ): number {
+    if (this.preset !== 'adaptive') return this.getScale();
     // Interleaved 16.7 / 33.3 ms frames can miss the budget indefinitely
     // without any uninterrupted run of slow frames. Bound a single long stall
     // so a backgrounded tab does not lower resolution when focus returns.

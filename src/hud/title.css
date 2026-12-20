@@ -81,6 +81,11 @@
   border-radius: 5px;
   opacity: 0.8;
 }
+.title-links {
+  display: flex;
+  gap: clamp(18px, 2vw, 38px);
+  align-items: center;
+}
 .title-link {
   color: #fff9e9;
   padding: 15px 4px;

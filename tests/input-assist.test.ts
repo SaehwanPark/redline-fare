@@ -82,3 +82,29 @@ describe('input-assist contracts', () => {
     expect(out.brake).toBeLessThan(1.0);
   });
 });
+
+it('changes keyboard rate without changing full lock or analog response', () => {
+  const sample = (keyboardResponse: number, ticks: number, isDigitalSteer = true) => {
+    const state = createInputAssistState();
+    const frame = makeRaw({ steer: 1, keyboardResponse, isDigitalSteer });
+    const result = makeProcessed();
+    for (let i = 0; i < ticks; i++)
+      stepInputAssist(
+        state,
+        frame,
+        VEHICLE_PRESETS.ff_compact.assist,
+        DRIVING_MODES.Comfort,
+        12,
+        0,
+        0,
+        0,
+        1 / 120,
+        result,
+      );
+    return result.steerAngleRad;
+  };
+  expect(sample(50, 5)).toBeCloseTo(sample(100, 5) * 0.5);
+  expect(sample(150, 5)).toBeCloseTo(sample(100, 5) * 1.5);
+  expect(sample(50, 60)).toBeCloseTo(sample(150, 60));
+  expect(sample(50, 5, false)).toEqual(sample(150, 5, false));
+});

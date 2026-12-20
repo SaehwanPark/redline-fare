@@ -4,7 +4,7 @@
 
 **[Chrome에서 바로 플레이](https://saehwanpark.github.io/redline-fare/)** · [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city) · [회색 주행 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)
 
-> **v0.9.0 · [Phase 5 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
+> **v0.10.0 · [Phase 5 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
 > [교차로와 거리의 변화](docs/phase-4.md)를 같은 위치에서 확인할 수 있습니다. 필라델피아 4개 구역에서 호출을 수락하고 승객을 태워 정산한 뒤 차량과 부품을 구매할 수 있습니다. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)에 자동 검사와 사람 판정을 구분했습니다. **사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행·외부 평가·차명 비공개 비교 없이도 개발과 배포를 진행합니다. 게임 시스템은 동결하고 로드맵에 있는 시청각 개선과 출시 준비에 집중합니다.
 
 ## 로컬에서 실행하기
@@ -26,8 +26,10 @@ npm run dev
 | 가속·제동·조향, 핸드브레이크 | WASD 또는 방향키, Space |
 | 호출 수락·요청, 3D 안내, 차고, 시간대 | F, N, G, L |
 | 주행 모드, 입력 방식, 음소거 | 1~3, C, M |
-| 일시정지, 시작점 복귀와 현재 운송 종료 | P, R |
+| 일시정지, 시작점 복귀와 현재 운송 종료 | P 또는 Esc, R |
 | 물리 튜닝 패널 | 개발 서버에서 T |
+
+타이틀과 일시정지 화면의 **Settings**에서 그래픽, 조작 감도와 음량을 조절하세요. 값은 현재 브라우저에 바로 저장됩니다. **Reset**은 선택한 설정 탭만 초기화합니다. **Respawn**은 진행 중인 운행을 종료하고 시작점으로 복귀합니다. [설정 및 복귀 예시](docs/phase-5.md#settings)를 참고하세요.
 
 우측 상단 **Quick controls**에서 맵·구동계·모드를 바꾸고 **Perf**로 성능과 노면·가속도를 확인합니다. `C`로 `Mouse Steer`를 고르고 도로 화면을 클릭하면 마우스 좌우 이동으로 조향합니다. 브라우저에서 포인터 잠금을 허용하지 않으면 도로 위에서 왼쪽 버튼을 누른 채 좌우로 끌어 조향하세요. 키보드로 돌아가려면 `P`를 누르고 `Use Keyboard`를 선택하세요.
 
@@ -92,6 +94,7 @@ npm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
 
 ```bash
 npm run test:browser:first                         # 시작 전 대기와 타이틀, 조작 안내
+npm run test:browser:settings                      # 해상도·감도·음량, 복귀와 저장 차단
 npm run test:browser -- chrome fallback            # 기본 경로와 WebGL2 폴백
 npm run test:browser:rides                         # 두 도시의 연속 3건, 초광폭 드로우 콜
 npm run test:browser:rides -- --webgl2
