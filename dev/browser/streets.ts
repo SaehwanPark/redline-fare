@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
+import { compareCameras } from './camera-compare';
 import { installClock } from './keyboard';
 import { views } from './streets-observer';
 
@@ -12,10 +13,12 @@ const dir = process.env.PHILLY_VIEWS_DIR ?? 'artifacts/browser/streets';
 mkdirSync(dir, { recursive: true });
 const viewport = { width: 1280, height: 720 };
 const requested = process.argv.slice(2);
+const compare = requested.includes('--camera');
 
 async function capture(url: string) {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
+    if (compare) return await compareCameras(browser, url, join(dir, 'camera'));
     for (const backend of ['WebGPU', 'WebGL2']) {
       if (requested.includes('--primary') && backend !== 'WebGPU') continue;
       for (const view of views) {
@@ -84,6 +87,11 @@ try {
     plugins: [
       {
         name: 'philly-reference-views',
+        enforce: 'pre',
+        resolveId(id, importer) {
+          if (compare && id === './chase-profile' && importer?.endsWith('/camera-rig.ts'))
+            return resolve('dev/browser/camera-profile.ts');
+        },
         transformIndexHtml: {
           order: 'pre',
           handler: () => [

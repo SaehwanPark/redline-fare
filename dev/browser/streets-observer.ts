@@ -1,6 +1,7 @@
 import { CitySimulation } from '../../src/core';
 import { PerfStatsTracker } from '../../src/renderer/perf-stats';
 import { yawFromQuat, type RenderPerfStats, type TimeOfDay } from '../../src/shared';
+import { installCameraProbe } from './camera-probe';
 import { drive } from '../headless/route-driver';
 
 interface View {
@@ -59,6 +60,7 @@ export const views: readonly View[] = [
 ];
 
 function observe(view: View) {
+  const measure = new URLSearchParams(location.search).has('camera') ? installCameraProbe() : null;
   const spawn = CitySimulation.prototype.spawnCall;
   const step = CitySimulation.prototype.step;
   const record = PerfStatsTracker.prototype.record;
@@ -106,6 +108,7 @@ function observe(view: View) {
     if (city.sim.getPoseRevision() !== revision) throw Error('Unexpected pose change');
     const v = city.getVehicleSnapshot();
     return {
+      projection: measure?.(city),
       frame,
       tick: v.tick,
       x: v.position.x,
