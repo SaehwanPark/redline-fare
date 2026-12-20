@@ -48,7 +48,7 @@
 - `npm run playtest` — Phase 1 화이트박스 + Phase 2 미니 시티 AI 테스트 플레이어 스위프 (`dev/headless/playtest.ts`, `--phase=1|2|all`)
 - `npm run soak` — Phase 3 필라델피아 2×2km 구역·시간대 16개 표본(8차종 분산)·청크(3×3)·모의 경제·트레이드오프 검사 (`dev/headless/soak.ts`)
 - `npm run test:grip` — [순정 시빅 접지 측정과 재생](docs/driving-center.md). 개발 서버에서는 `/dev/browser/grip.html`을 연다.
-- `npm run test:low-speed` — 순정과 전 부품 2단계에서 차종·모드·노면·조작·좌우 576조건의 바퀴별 슬립률·슬립각·회전과 경고를 검사한다. `-- --stress`로 계기판 65km/h 경계, 연속 전타·후진·핸드브레이크를 추가한다.
+- `npm run test:low-speed` — 순정과 전 부품 2단계에서 차종·모드·노면·조작·좌우 576조건의 바퀴별 슬립률·슬립각·회전과 경고를 검사한다. `-- --stress`로 계기판 65km/h 경계, 연속 전타·후진·핸드브레이크와 고속 미끄러짐 후 저속 복귀를 추가한다.
 - `npm run test:skills` / `npm run test:browser:center` — [기능 시험과 연습](docs/driving-center.md)의 관문·정차·재시작과 보유 차량·저장 격리를 확인한다.
 - `npm run test:road` / `npm run test:browser:road` — [도로주행](docs/driving-center.md)의 경유지·재시작·자동 정차와 정산 격리를 확인한다.
 - `npm run test:courses` — [시험장 72조건](docs/driving-center.md)의 120Hz 입력과 계측을 저장하고 재생한다. `-- --compare=artifacts/courses`로 기존 입력을 다시 비교한다.

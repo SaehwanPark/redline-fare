@@ -1,4 +1,4 @@
-import { clamp, degToRad, lerp } from '../shared/math';
+import { clamp, degToRad, lerp, smoothstep } from '../shared/math';
 import type { TireConfig, VehiclePreset } from '../shared/presets';
 
 // Aim each front tire along its own path through the turn. At parking speeds
@@ -50,7 +50,12 @@ export function constrainRollingAxle(
   const inside = speed - Math.abs(yawRate + out.yaw) * preset.halfTrackM;
   const limit = Math.max(1.35, inside) * 0.09;
   const rear = lateral + (preset.rearAxleZM - preset.comOffsetZM) * out.yaw;
-  out.side = clamp((clamp(rear, -limit, limit) - rear) * grip, -dt * 10, dt * 10);
+  // When the car is broadside, an extra lateral impulse would scrub off
+  // speed before the wheels can align with travel. Let yaw recover first
+  // during the transition. Keep full damping once in the low-speed band.
+  const alignment =
+    grip === 1 ? 1 : lerp(1, smoothstep(0.9, 1, grip), smoothstep(2, 8, Math.abs(rear)));
+  out.side = alignment * clamp((clamp(rear, -limit, limit) - rear) * grip, -dt * 10, dt * 10);
 }
 
 // Damp real rear slip, keeping the normal side velocity of the nose on a
@@ -67,17 +72,17 @@ export function rollingYawAcceleration(
   const edge = forward < 0 ? 0.045 : 0.07;
   const excess = rearSlip - clamp(rearSlip, -edge, edge);
   // Recover a slide already underway as the car slows into the protected
-  // band. Pick the closer direction of travel after 100 ms of existing yaw
+  // band. Pick the closer direction of travel after 125 ms of existing yaw
   // so a backwards slide does not cause a sudden 180-degree turn.
   if (
     (Math.abs(rearSlip) > 0.1 && Math.hypot(forward, lateral) > 12) ||
     (forward < -12 && Math.abs(lateral) > -forward * Math.tan(0.06))
   ) {
     let angle = Math.atan2(lateral, forward);
-    const predicted = angle + yawRate * 0.1;
+    const predicted = angle + yawRate * 0.125;
     angle -= Math.round(predicted / Math.PI) * Math.PI;
-    const desired = -clamp(angle * 8, -4, 4);
-    return clamp((desired - yawRate) * 30, -22, 22) * Math.min(1, grip * 32);
+    const desired = -clamp(angle * 8, -4.5, 4.5);
+    return clamp((desired - yawRate) * 30, -32, 32) * Math.min(1, grip * 48);
   }
   if (forward < 0) {
     const target = (forward * Math.tan(steer)) / wheelbase;

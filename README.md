@@ -160,7 +160,7 @@ npm run test:browser:languages                     # 언어 전환·저장과 �
 npm run test:browser:distribution                  # 새 접속과 고정 시드의 첫 호출
 npm run test:grip                                  # 시빅 접지 측정·동일 입력 재생
 npm run test:low-speed                             # 8차종의 순정·2단계 부품 저속 접지 576조건
-npm run test:low-speed -- --stress                 # 65km/h 경계·연속 전타·후진과 핸드브레이크
+npm run test:low-speed -- --stress                 # 65km/h 경계·연속 전타·후진과 고속 미끄러짐 후 복귀
 npm run test:skills && npm run test:road           # 기능·도로주행 시험과 구간 재시작
 npm run test:courses                               # 순정 8차종 × 3모드 × 3노면과 동일 입력 재생
 npm run test:courses -- --compare=artifacts/courses # 이전 입력과 결과의 차이

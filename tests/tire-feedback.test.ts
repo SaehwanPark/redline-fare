@@ -4,7 +4,19 @@ import { WHITEBOX_TEST_TRACK } from '../src/data/whitebox-track';
 import { makeInput } from '../dev/headless/scenarios';
 import { rollingError } from '../dev/headless/rolling-check';
 import { SkidMarkPool } from '../src/renderer/skid-marks';
+import { VEHICLE_PRESETS } from '../src/shared/presets';
+import { applyUpgradeLoadout } from '../src/shared/upgrades';
 import { isRollingSpeed, rollingGrip, tireCue } from '../src/shared/tire-feedback';
+
+const track = {
+  ...WHITEBOX_TEST_TRACK,
+  halfExtentM: 1000,
+  testBoxSpawnPos: { x: 800, y: 5.5, z: 800 },
+  walls: [],
+  curbs: [],
+  cones: [],
+  surfacePads: [],
+};
 
 it('protects the whole displayed 65 km/h band and fades continuously to unassisted tires', () => {
   expect(isRollingSpeed(65.49 / 3.6)).toBe(true);
@@ -18,16 +30,54 @@ it('protects the whole displayed 65 km/h band and fades continuously to unassist
   }
 });
 
+it('recovers tuned cars already spinning as they decelerate across 65 km/h', async ({
+  onTestFinished,
+}) => {
+  const sim = await HeadlessSimulation.create({
+    seed: 20261219,
+    layout: track,
+  });
+  onTestFinished(() => sim.dispose());
+  // Recorded launch, then full left with handbrake, then service brake.
+  for (const [id, mode, turnTick, brakeTick, digital, response, countersteer] of [
+    ['awd_rally', 'Drift', 1199, 1380, true, 50, 100],
+    ['rr_classic', 'Comfort', 1320, 1740, false, 150, 0],
+  ] as const) {
+    const { preset } = applyUpgradeLoadout(VEHICLE_PRESETS[id], {
+      turbo: 2,
+      brakes: 2,
+      tires: 2,
+      suspension: 2,
+    });
+    sim.loadPreset(preset);
+    sim.setDrivingMode(mode);
+    sim.reset(20261219);
+    const v = sim.getSnapshot();
+    const input = makeInput(0, 0, 0, 0, digital);
+    input.keyboardResponse = 150;
+    input.assists = { response, stability: 0, countersteer };
+    let sideways = false;
+    for (let i = 0; i < 2200; i++) {
+      input.throttle = Number(i >= 120 && i < turnTick);
+      input.steer = Number(i >= turnTick);
+      input.handbrake = Number(i >= turnTick && i < brakeTick);
+      input.brake = Number(i >= brakeTick);
+      sim.step(input);
+      if (i < turnTick) continue;
+      if (v.speedKmh >= 85 && Math.abs(v.slipAngleDeg) > 45) sideways = true;
+      const issue = rollingError(v, preset.tire.slipRatioPlateauStart);
+      if (issue) throw Error('tick ' + v.tick + ' ' + issue);
+      if (v.speedKmh < 20) break;
+    }
+    expect(sideways).toBe(true);
+    expect(v.speedKmh).toBeLessThan(20);
+    expect(v.totalCollisions).toBe(0);
+  }
+});
+
 it('keeps the skills course quiet and leaves real high-speed slides and locking visible', async () => {
   const sim = await HeadlessSimulation.create({
-    layout: {
-      ...WHITEBOX_TEST_TRACK,
-      halfExtentM: 1000,
-      walls: [],
-      curbs: [],
-      cones: [],
-      surfacePads: [],
-    },
+    layout: track,
   });
   const marks = new SkidMarkPool();
   try {

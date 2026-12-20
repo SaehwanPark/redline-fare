@@ -12,6 +12,7 @@ import {
 import { isRollingSpeed, ROLLING_LIMIT_KMH } from '../../src/shared/tire-feedback';
 import { applyUpgradeLoadout, DEFAULT_UPGRADE_LOADOUT } from '../../src/shared/upgrades';
 import { rollingError } from './rolling-check';
+import { checkRecovery } from './rolling-recovery';
 import { SURFACE_TAGS } from '../../src/shared/surfaces';
 import { makeInput, detectSnapshotAnomalies } from './scenarios';
 import { sourceRevision } from './revision';
@@ -131,7 +132,8 @@ for (const baseSurface of SURFACE_TAGS) {
             for (const dir of [-1, 1]) {
               const row = exercise(sim, digital, dir);
               assert.equal(row.surface, baseSurface);
-              rows.push({ ...row, tuned: parts === tuned });
+              const recovery = stress ? checkRecovery(sim, digital, dir) : null;
+              rows.push({ ...row, tuned: parts === tuned, recovery });
             }
           }
         }
@@ -147,7 +149,7 @@ writeFileSync(
   folder + (stress ? '/stress.json' : '/results.json'),
   JSON.stringify({ commit: sourceRevision(), seed: CENTER_SEED, rows }, null, 2) + '\n',
 );
-const failed = rows.filter((r) => r.firstError);
+const failed = rows.filter((r) => r.firstError || r.recovery?.firstError);
 console.log(
   rows.length,
   'runs,',
@@ -159,5 +161,11 @@ console.log(
 for (const key of ['peakDrive', 'peakBrake', 'front', 'rear', 'peakSpeed'] as const) {
   console.log(key, Math.max(...rows.map((r) => r[key])).toFixed(4));
 }
+if (stress)
+  console.log(
+    'After high-speed skids:',
+    rows.reduce((n, r) => n + r.recovery!.checked, 0),
+    'ticks',
+  );
 if (!process.argv.includes('--measure-only'))
   assert.equal(failed.length, 0, JSON.stringify(failed[0]));
