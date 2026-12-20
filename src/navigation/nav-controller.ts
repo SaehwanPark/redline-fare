@@ -506,6 +506,27 @@ export class NavigationController {
       const toT = i === this.routeEdges.length - 1 ? anchor.tAlongEdge : 0.96;
       if (toT <= fromT) continue;
 
+      // The stop lines are set back on both roads. Keep a guide on the
+      // outgoing lane inside the junction, before its normally spaced arrows.
+      // Do this even when the entire inbound lane is already behind the car.
+      if (i > 0) {
+        const previous = this.graph.edges[this.routeEdges[i - 1]!]!;
+        const turn = classifyTurnManeuver(previous, edge);
+        if (turn === 'left' || turn === 'right') {
+          const offset = Math.min(4.5, edge.setbackM * 0.43);
+          const x = lane.startX - lane.dirX * offset;
+          const z = lane.startZ - lane.dirZ * offset;
+          const last = this.guidePoints[used - 1];
+          if (!last || (last.x - x) ** 2 + (last.z - z) ** 2 > 25) {
+            const slot = this.guidePool[used]!;
+            slot.x = x;
+            slot.z = z;
+            slot.yawRad = lane.yawRad;
+            slot.brakingHint = i === 1 && this.brakingHint;
+            this.guidePoints[used++] = slot;
+          }
+        }
+      }
       const nextEdge =
         i < this.routeEdges.length - 1 ? this.graph.edges[this.routeEdges[i + 1]!] : null;
       const isUpcomingTurn = nextEdge ? classifyTurnManeuver(edge, nextEdge) !== 'straight' : false;

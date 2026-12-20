@@ -95,6 +95,26 @@ describe('Dynamic A* navigation contracts', () => {
     expect(nav.getSnapshot().rerouteCount).toBe(0);
   });
 
+  it('shows the exit inside the I-676 junction after the last ramp arrow has passed', () => {
+    const nav = new NavigationController(PHILLY_GRAPH, new SimEventBus(64));
+    const weights = new Float32Array(PHILLY_GRAPH.edges.length).fill(1);
+    expect(nav.setTargetAnchor('anc_cc_city_hall_s', -754, -390, 0.49, -0.87, weights, 0, 0)).toBe(
+      true,
+    );
+    const route = [...nav.getRouteEdgeIndices()];
+    const s = nav.update(-741.52, -415.4, 0.55, -0.84, 6, weights, 100, 100 / 120);
+    const exit = PHILLY_GRAPH.edges[route[1]!]!;
+    const lane = exit.lanes[0]!;
+    const first = s.guidePoints[0]!;
+    const d = (lane.startX - first.x) * lane.dirX + (lane.startZ - first.z) * lane.dirZ;
+    expect(d).toBeGreaterThan(0);
+    expect(d).toBeLessThan(exit.setbackM);
+    expect(first.yawRad).toBeCloseTo(lane.yawRad);
+    expect(s.guidePoints.length).toBeLessThanOrEqual(64);
+    expect(s.routeEdgeIndices).toEqual(route);
+    expect(s.nextTurn).toBe('right');
+  });
+
   it('keeps the Logan Square turn through the junction but detects taking a wrong exit', () => {
     const nav = new NavigationController(PHILLY_GRAPH, new SimEventBus(64));
     const weights = new Float32Array(PHILLY_GRAPH.edges.length).fill(1);

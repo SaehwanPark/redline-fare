@@ -60,6 +60,7 @@ function summarize(samples: Frame[]) {
   return {
     fov: projections[12]!.fov.toFixed(1),
     roofY: projections[12]!.roofY.toFixed(1),
+    visibleSamples: projections.filter((p) => p.markers.some((m) => m.status === 'clear')).length,
     markers: markers.length,
     turns: markers.filter((m) => m.corner).length,
     brake: markers.filter((m) => m.braking).length,
@@ -84,7 +85,14 @@ export async function compareCameras(browser: Browser, url: string, dir: string)
       }
       if (variant === 'wide')
         assert(Math.abs(samples[0]!.projection!.fov - original[0]!.projection!.fov - 5) < 0.01);
-      summary.push({ scene: view.id, variant, ...summarize(samples) });
+      const result = summarize(samples);
+      if (view.id === 'merge' && variant === 'default')
+        assert.equal(
+          result.visibleSamples,
+          samples.length,
+          'No turn marker ahead at an I-676 sample',
+        );
+      summary.push({ scene: view.id, variant, ...result });
       console.log('Compared', view.id, variant);
     }
   }
