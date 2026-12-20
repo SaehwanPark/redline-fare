@@ -3,6 +3,11 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.9.1] - 2026-12-20
+
+- Expose the driving view, pickup and drop-off, minimap markers, gear and speed to assistive technology in the selected language.
+- Reproduce the route overlap check with a chosen seed. The test driver now checks predicted gaps in cross traffic and brakes correctly when rolling backwards.
+
 ## [1.9.0] - 2026-12-20
 
 - Carry warm street light across the kerb and pavement to nearby shop windows after dark. Follow the existing lamp positions and building setbacks in a single extra draw.

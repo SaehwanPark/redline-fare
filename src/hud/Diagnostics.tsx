@@ -75,7 +75,7 @@ export function Diagnostics({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
           </div>
         </div>
       </div>
-      <div class="hud-card hud-gforce-card" aria-label={t('G-force meter')}>
+      <div class="hud-card hud-gforce-card" role="group" aria-label={t('G-force meter')}>
         <div class="hud-g-ring">
           <div class="hud-g-cross-x" />
           <div class="hud-g-cross-y" />

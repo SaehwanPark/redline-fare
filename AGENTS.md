@@ -2,7 +2,7 @@
 
 웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Chrome v1.0.0 · Phase 5 완료**. [검증 기록](docs/validation-1.0.0.md), [로드맵](docs/roadmap.md), [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)를 함께 확인한다. Phase 3 기능 동결을 유지한 채 Phase 4의 시청각 개선과 Phase 5의 출시 작업을 마쳤다.
 
-출시 이후 #20~#28의 동작과 재현 조건은 [주행·설정·언어 개선 검증](docs/quality.md)과 [화면·성능 비교](docs/visual-comparison.md)를 확인한다.
+출시 이후 #20~#28의 동작과 재현 조건은 [주행·설정·언어 개선 검증](docs/quality.md), [화면·성능 비교](docs/visual-comparison.md), [1.9.1 통합 검증](docs/validation-1.9.1.md)을 확인한다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
@@ -47,7 +47,7 @@
 - `npm run soak` — Phase 3 필라델피아 2×2km 구역·시간대 16개 표본(8차종 분산)·청크(3×3)·모의 경제·트레이드오프 검사 (`dev/headless/soak.ts`)
 - `npm run test:cornering` — 50km/h 좌우 조향·도심 코너와 70/90/120km/h 원호·차선 변경·역조향 28건을 확인한다.
 - `npm run test:assists` — 8차종과 세 주행 모드에서 개인 보조 설정의 응답 변화를 검사한다.
-- `npm run test:variety` / `npm run test:browser:distribution` — 8차종의 구간별 중복률과 두 Chrome 경로의 첫 호출 분포를 검사한다.
+- `npm run test:variety` / `npm run test:browser:distribution` — 8차종의 구간별 중복률과 두 Chrome 경로의 첫 호출 분포를 검사한다. `test:variety`에 `-- --seed=0`처럼 0~4294967295 사이의 정수를 지정할 수 있다.
 - `npm run test:contacts` — 도시 소품·연석, 후방 추돌과 청크 경계 고속 접근을 확인한다.
 - `npm run test:driving` — `test:handling`(8차종×9설정×3노면·VIP 감점), `test:journeys`(연속 운송·구매·저장), `test:matrix`(256회), `test:anchors`(44회). 기존 위치 보정·모의 수입 검사와 분리한다.
 - `npm run test:anchors -- --all` — 필라델피아 44개 앵커의 서로 다른 순서쌍 1,892개를 실제 입력으로 주행한다. 첫 배치 이후 보정·리셋·시간 초과를 실패로 기록한다.

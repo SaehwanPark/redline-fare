@@ -188,8 +188,12 @@ export function DispatchSidePanel({
           {offer.passengerName} · {t(TIER_META[offer.tier].preference)}
         </div>
         <div class="hud-call-route">
-          <div aria-label={t('Pickup')}>{offer.pickupName}</div>
-          <div aria-label={t('Dropoff')}>{offer.dropoffName}</div>
+          <div role="group" aria-label={t('Pickup')}>
+            {offer.pickupName}
+          </div>
+          <div role="group" aria-label={t('Dropoff')}>
+            {offer.dropoffName}
+          </div>
         </div>
         <div class="hud-route-length">
           {offer.routeDistanceM} {t('m · ETA')} {offer.estimatedEtaSec}

@@ -27,10 +27,16 @@ async function hudPixels(page: Page, base: string, scale: number) {
     return [surface.width, surface.height];
   });
   assert.deepEqual(buffer, [viewport.width * dpr * scale, viewport.height * dpr * scale]);
-  // Chrome can round a backdrop-blurred card corner differently by a
-  // single RGB unit. Keep the box model but isolate foreground content.
+  // Chrome rounds the blurred shadow by up to one RGB unit between
+  // identical captures. Check the live typography and shadow separately
+  // before comparing the foreground pixel for pixel.
+  const typography = await page.locator('.hud-speed').evaluate((el) => {
+    const css = getComputedStyle(el);
+    return [css.font, css.letterSpacing, css.lineHeight, css.textShadow, css.color];
+  });
   await page.addStyleTag({
     content: `
+    .hud-tacho { text-shadow: none !important; }
     .hud-card, .hud-nav-banner, .hud-minimap {
       border-color: transparent !important;
       box-shadow: none !important;
@@ -46,7 +52,7 @@ async function hudPixels(page: Page, base: string, scale: number) {
     const path = base + '-' + selector.split(' ')[0]!.slice(1) + '.png';
     pieces.push(await page.screenshot({ clip, path }));
   }
-  return pieces;
+  return { typography, pieces };
 }
 
 async function captureView(
@@ -119,7 +125,7 @@ async function captureView(
     assert.equal(result.impacts, 0);
     assert(result.calls > 0 && result.peakCalls <= 100);
     assert(Math.hypot(result.x - view.x, result.z - view.z) < 0.01, JSON.stringify(report));
-    return checkDrs ? await hudPixels(page, base, result.scale) : [];
+    return checkDrs ? await hudPixels(page, base, result.scale) : undefined;
   } finally {
     await page.close();
   }
@@ -137,9 +143,11 @@ async function capture(url: string) {
         const native = await captureView(browser, url, backend, view);
         if (!checkDrs) continue;
         const reduced = await captureView(browser, url, backend, view, true);
-        for (const [index, image] of reduced.entries())
+        assert(native && reduced);
+        assert.deepEqual(reduced.typography, native.typography);
+        for (const [index, image] of reduced.pieces.entries())
           assert(
-            image.equals(native[index]!),
+            image.equals(native.pieces[index]!),
             view.id + ' HUD region ' + index + ' changed under DRS',
           );
       }

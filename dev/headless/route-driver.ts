@@ -24,8 +24,12 @@ function crossingOccupied(
   city: CitySimulation,
   edge: RoadEdge,
   end: RoadNode,
-  timeToEntry: number,
+  next: RoadEdge,
+  left: number,
+  waiting: boolean,
 ): boolean {
+  const v = city.getVehicleSnapshot();
+  const timeToEntry = (left - 8) / Math.max(5, v.speedMs);
   for (let i = 0; i < city.traffic.npcCapacity; i++) {
     const npc = city.traffic.readNpcMotion(i);
     if (!npc || npc.speedMs < 2) continue;
@@ -37,7 +41,19 @@ function crossingOccupied(
     if (Math.abs(fx * edge.dirX + fz * edge.dirZ) > 0.75) continue;
     const along = dx * fx + dz * fz;
     if (Math.abs(dx * fz - dz * fx) > 7 || along < -2 || along > 2.3 * npc.speedMs + 3) continue;
-    if ((along + 4) / npc.speedMs >= timeToEntry) return true;
+    if (!waiting) {
+      if ((along + 4) / npc.speedMs >= timeToEntry) return true;
+      continue;
+    }
+    // From rest, project a 4 m/s² launch along our route and constant
+    // cross-traffic velocity. Keep a car length between the two centers.
+    for (let t = 0.25; t <= 3; t += 0.25) {
+      const ahead = t * (v.speedMs + 2 * t) - left;
+      const lane = ahead < 0 ? edge : next;
+      const x = dx + ahead * lane.dirX + lane.rightX * 0.7 - fx * t * npc.speedMs;
+      const z = dz + ahead * lane.dirZ + lane.rightZ * 0.7 - fz * t * npc.speedMs;
+      if (x * x + z * z < 4.5 ** 2) return true;
+    }
   }
   return false;
 }
@@ -84,14 +100,7 @@ function followRoute(
       left >= 6 &&
       left <= 29 &&
       end.incomingEdgeIndices.length >= 3 &&
-      // From rest allow for acceleration to the conflict zone, not instantaneous
-      // travel at 5 m/s. A turning queue can clear while we are rolling up.
-      crossingOccupied(
-        city,
-        e,
-        end,
-        waiting ? Math.sqrt((2 * (left - 4)) / 5) : (left - 8) / Math.max(5, v.speedMs),
-      )
+      crossingOccupied(city, e, end, next, left, waiting)
     ) {
       // Brake toward the near edge. Once committed, keep clearing the junction.
       speed = Math.min(speed, Math.sqrt(10 * Math.max(0, left - 11)));
@@ -157,7 +166,7 @@ export function makePilot(reversals: number[]) {
     const u = followRoute(
       city,
       true,
-      waiting >= 8 * 120,
+      waiting >= 4 * 120,
       rejoinLane && reverseUntil >= 0 && v.tick >= reverseUntil && v.tick < reverseUntil + 3 * 120,
     );
     if (city.dispatch.isAutoStopping()) {
@@ -176,11 +185,11 @@ export function makePilot(reversals: number[]) {
         ? blocked + 1
         : 0;
     if (blocked >= 6 * 120) {
-      // A car pointing across the verge is already aimed at the lane.
-      // Shorten the approach only when the car faces along the road.
+      // If the car points within 60 degrees of the road, use the nearer
+      // lane target when pulling forward again to clear the verge.
       const edge = city.roadGraph.edges[city.navigation.getCurrentEdgeIndex()];
       const yaw = yawFromQuat(v.rotation);
-      rejoinLane = !!edge && -Math.sin(yaw) * edge.dirX - Math.cos(yaw) * edge.dirZ > Math.SQRT1_2;
+      rejoinLane = !!edge && -Math.sin(yaw) * edge.dirX - Math.cos(yaw) * edge.dirZ > 0.5;
       reversals.push(v.tick);
       reverseUntil = v.tick + 160;
       cooldownUntil = v.tick + 30 * 120;
@@ -190,6 +199,11 @@ export function makePilot(reversals: number[]) {
       u.throttle = 0;
       u.brake = 0.7;
       u.steer = -u.steer;
+    } else if (v.forwardSpeedMs < 0 && u.brake > 0) {
+      // After a rearward impact the brake pedal can select reverse.
+      // Apply the forward pedal to stop backing up and regain the lane.
+      u.brake = 0;
+      u.throttle = 0.85;
     }
     return u;
   };

@@ -54,10 +54,7 @@ await chromeBuild(async (browser, url, fallback) => {
   async function checkLanguage(ko: boolean) {
     await button(ko ? '운행 시작' : 'Start shift').waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), ko ? 'ko' : 'en');
-    assert.equal(
-      await page.locator('#canvas-root').getAttribute('aria-label'),
-      ko ? '3D 주행 화면' : '3D driving viewport',
-    );
+    await page.getByRole('img', { name: ko ? '3D 주행 화면' : '3D driving viewport' }).waitFor();
     assert.equal(await button(ko ? '한국어' : 'English').getAttribute('aria-pressed'), 'true');
     await clearLayout(page, ['.language-picker', '.title-content', '.title-bottom']);
   }
@@ -117,10 +114,22 @@ await chromeBuild(async (browser, url, fallback) => {
     await button('백업 닫기').click();
     await button('운행 시작').click();
     await button('수락 (F)').waitFor();
+    const offer = page.getByRole('region', { name: '운송 요청' });
+    assert.equal(
+      await offer.getByRole('group', { name: '승차 지점' }).innerText(),
+      'City Hall North Plaza',
+    );
+    assert.equal(
+      await offer.getByRole('group', { name: '하차 지점' }).innerText(),
+      'I-676 Old City Exit',
+    );
+    await page.getByRole('img', { name: '자동 확대·축소 미니맵', exact: true }).waitFor();
     await clearLayout(page, ['.hud-call-card', '.hud-map', '.hud-tacho', '.hud-tools']);
     await snap('offer');
     await button('수락 (F)').click();
     await page.getByRole('region', { name: '승차 지점' }).waitFor();
+    await page.getByRole('img', { name: '자동 확대·축소 미니맵 · P 승차 지점' }).waitFor();
+    await page.getByRole('img', { name: '0 km/h · 기어 1' }).waitFor();
     await clearLayout(page, [
       '.hud-ride-card',
       '.hud-nav-banner',
@@ -135,6 +144,8 @@ await chromeBuild(async (browser, url, fallback) => {
     await button('Done').click();
     await button('Resume').click();
     await page.getByRole('region', { name: 'Pickup' }).waitFor();
+    await page.getByRole('img', { name: 'Auto-zoom minimap · P Pickup' }).waitFor();
+    await page.getByRole('img', { name: '0 km/h · Gear 1' }).waitFor();
     await clearLayout(page, [
       '.hud-ride-card',
       '.hud-nav-banner',

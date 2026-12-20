@@ -12,13 +12,17 @@ import { ContinuousRun } from './continuous';
 import { makePilot } from './route-driver';
 import { sweep, sweepId } from './shards';
 
-const dir = 'artifacts/variety';
+const seedArg = process.argv.slice(2).find((arg) => arg.startsWith('--seed'));
+if (seedArg && !/^--seed=\d{1,10}$/.test(seedArg)) throw Error('Use --seed=<uint32>');
+const seed = seedArg ? Number(seedArg.slice('--seed='.length)) : 20261219;
+assert(seed <= 0xffffffff, 'Use --seed=<uint32>');
+const dir = seedArg ? 'artifacts/variety-' + seed : 'artifacts/variety';
 mkdirSync(dir, { recursive: true });
 const metric = () => ({ metres: 0, shared: 0, turns: 0 });
 async function sample(id: number) {
   const presetId = VEHICLE_PRESET_ORDER[id]!;
   const city = await CitySimulation.create({
-    seed: 20261219,
+    seed,
     presetId,
     roadGraph: graph,
     layout,
@@ -88,16 +92,21 @@ async function sample(id: number) {
 }
 async function shard(count: number, index: number) {
   for (let i = index; i < VEHICLE_PRESET_ORDER.length; i += count) {
-    writeFileSync(dir + '/' + i + '.json', JSON.stringify({ sweepId, rows: await sample(i) }));
+    writeFileSync(
+      dir + '/' + i + '.json',
+      JSON.stringify({ sweepId, seed, rows: await sample(i) }),
+    );
   }
 }
 function summary() {
   const rows = VEHICLE_PRESET_ORDER.flatMap((_, i) => {
     const record = JSON.parse(readFileSync(dir + '/' + i + '.json', 'utf8')) as {
       sweepId: string;
+      seed: number;
       rows: Awaited<ReturnType<typeof sample>>;
     };
     assert.equal(record.sweepId, sweepId);
+    assert.equal(record.seed, seed);
     return record.rows.slice(1);
   });
   console.log(rows.length, 'rides', new Set(rows.map((r) => r.pair)).size, 'unique pairs');

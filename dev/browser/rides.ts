@@ -86,6 +86,10 @@ async function replay(browser: Browser, url: string, philly: boolean) {
             const ride = page.locator('.hud-ride-card');
             assert((await ride.innerText()).includes(recording.trips[0]!.offer.dropoffName));
             assert(await ride.getByRole('meter').isVisible());
+            const name = korean
+              ? '자동 확대·축소 미니맵 · D 하차 지점'
+              : 'Auto-zoom minimap · D Dropoff';
+            assert(await page.getByRole('img', { name, exact: true }).isVisible());
           }
           await page.screenshot({ path: prefix + '-' + stage + '.png' });
         }
