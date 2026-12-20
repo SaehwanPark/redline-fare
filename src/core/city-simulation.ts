@@ -1,4 +1,5 @@
 import { DispatchController, type DispatchCallbacks, type DispatchStepInput } from '../dispatch';
+import { curbPoseOccupied } from './curb-clearance';
 import { RecentRoads } from './recent-roads';
 import { NavigationController } from '../navigation';
 import {
@@ -131,6 +132,7 @@ export class CitySimulation {
   private readonly chunkEdgeScratch: number[] = [];
   private readonly activeChunkIdxScratch: number[] = [];
   private navRefreshCounter = 0;
+  private curbBlocked = false;
 
   private readonly timeScratch = advanceTimeCycle('midday', 0, 0, false);
   private readonly forwardScratch = { x: 0, z: -1 };
@@ -409,9 +411,13 @@ export class CitySimulation {
     const cmd = this.dispatch.step(frame, this.dispatchCallbacks);
 
     if (cmd.justStarted) {
+      this.curbBlocked = false;
       this.sim.beginKinematicPose(cmd.x, cmd.y, cmd.z, cmd.yawRad);
     } else if (cmd.active) {
-      this.sim.setKinematicPose(cmd.x, cmd.y, cmd.z, cmd.yawRad);
+      // The car is already in the pickup zone. Hold the last safe pose
+      // for this stop so a departing NPC cannot cause a jump to the anchor.
+      this.curbBlocked ||= curbPoseOccupied(cmd, this.sim.getPreset(), proxies);
+      if (!this.curbBlocked) this.sim.setKinematicPose(cmd.x, cmd.y, cmd.z, cmd.yawRad);
     } else if (cmd.justEnded) {
       this.sim.endKinematicPose();
     }

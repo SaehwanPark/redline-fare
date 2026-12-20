@@ -6,6 +6,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 ## [1.13.0] - 2026-12-20
 
 - Stop at signal posts and lamp posts or knock them down on stronger impacts. Switch their lights and signs off until the street is clear and out of sight. Keep the intended turn where a route loops back through a diagonal junction.
+- Stop short when a passenger stop is already occupied and keep yielding while another driver is still in the way.
 
 ## [1.12.0] - 2026-12-20
 

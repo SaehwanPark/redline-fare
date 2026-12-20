@@ -4,6 +4,8 @@ import { MINI_CITY_GRAPH, MINI_CITY_WORLD_LAYOUT } from '../src/data/mini-city';
 import { PHILLY_GRAPH, PHILLY_CITY_PACK, PHILLY_WORLD_LAYOUT } from '../src/data/philly-city';
 import { ContinuousRun, type Trip } from '../dev/headless/continuous';
 import { drive, driveInTraffic, stageApproach } from '../dev/headless/route-driver';
+import { isolatedTraffic } from '../dev/headless/traffic-fixture';
+import { makeInput } from '../dev/headless/scenarios';
 
 const trip: Trip = {
   tier: 'standard_vip',
@@ -101,6 +103,54 @@ describe('continuous rides', () => {
       run.dispose();
     }
   });
+  it.each([true, false])(
+    'keeps a safe curb pose with a slow car at the stop (%s)',
+    async (occupied) => {
+      const city = await CitySimulation.create({
+        layout: PHILLY_WORLD_LAYOUT,
+        roadGraph: PHILLY_GRAPH,
+        cityPack: PHILLY_CITY_PACK,
+        seed: 20261219,
+        presetId: 'ff_compact',
+      });
+      try {
+        const a = PHILLY_GRAPH.anchorById.get('anc_oc_3rd_south')!;
+        const { place, lane } = isolatedTraffic(city.traffic, PHILLY_GRAPH, a.edgeId);
+        const npc = place(
+          13,
+          'lane_changer',
+          lane.lengthM * a.tAlongEdge + (occupied ? 0 : 8),
+          1.5,
+        );
+        city.sim.teleportToPose(a.pos.x, a.pos.z + 4.7, a.yawRad);
+        expect(
+          city.spawnCall({
+            pickupAnchorId: a.id,
+            dropoffAnchorId: 'anc_hw_vine_c',
+            autoAccept: true,
+          }),
+        ).not.toBeNull();
+        const v = city.getVehicleSnapshot();
+        const clearance = city.sim.getPreset().halfLengthM + npc.lengthM / 2;
+        let gap = Infinity;
+        let peak = 0;
+        for (let tick = 0; tick < 120; tick++) {
+          city.step(makeInput(1));
+          gap = Math.min(gap, v.position.z - npc.worldZ - clearance);
+          peak = Math.max(peak, v.position.y);
+          if (tick === 72 && !occupied) expect(v.position.z).toBeCloseTo(a.pos.z, 2);
+        }
+        expect(gap).toBeGreaterThan(0);
+        expect(peak).toBeLessThan(1.2);
+        expect(city.dispatch.getPhase()).toBe('to_dropoff');
+        expect(v.totalCollisions).toBe(0);
+        expect(v.speedMs).toBeGreaterThan(0.5);
+      } finally {
+        city.dispose();
+      }
+    },
+  );
+
   it('prevents a second call during auto-stop and clears hazards when resetting', async () => {
     const { city, run } = await create();
     try {
