@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { chromium } from 'playwright';
+import { chromium, type Browser, type Page } from 'playwright';
 import { build, preview } from 'vite';
 import { compareCameras } from './camera-compare';
 import { installClock } from './keyboard';
@@ -15,6 +15,103 @@ const viewport = { width: 1280, height: 720 };
 const requested = process.argv.slice(2);
 const compare = requested.includes('--camera');
 
+const checkDrs = requested.includes('--drs');
+const dpr = requested.includes('--hidpi') ? 2 : 1;
+
+// Hide only the 3D layer after recording the actual view. A uniform background
+// lets us compare glyphs and minimap pixels without sampling the road below.
+async function hudPixels(page: Page, base: string, scale: number) {
+  const buffer = await page.evaluate(() => {
+    const surface = document.querySelector<HTMLCanvasElement>('#canvas-root canvas')!;
+    surface.style.visibility = 'hidden';
+    return [surface.width, surface.height];
+  });
+  assert.deepEqual(buffer, [viewport.width * dpr * scale, viewport.height * dpr * scale]);
+  // Chrome can round a backdrop-blurred card corner differently by a
+  // single RGB unit. Keep the box model but isolate foreground content.
+  await page.addStyleTag({
+    content: `
+    .hud-card, .hud-nav-banner, .hud-minimap {
+      border-color: transparent !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+    }
+  `,
+  });
+  const pieces = [];
+  for (const selector of ['.hud-speed', '.hud-nav-banner', '.hud-minimap canvas']) {
+    const clip = await page.locator(selector).boundingBox();
+    assert(clip && clip.width > 0 && clip.height > 0);
+    const path = base + '-' + selector.split(' ')[0]!.slice(1) + '.png';
+    pieces.push(await page.screenshot({ clip, path }));
+  }
+  return pieces;
+}
+
+async function captureView(
+  browser: Browser,
+  url: string,
+  backend: string,
+  view: (typeof views)[number],
+  floor = false,
+) {
+  const page = await browser.newPage({ viewport, deviceScaleFactor: dpr });
+  try {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' || /validation error|shader error/i.test(msg.text()))
+        errors.push(msg.text());
+    });
+    if (backend === 'WebGL2')
+      await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+    await page.addInitScript(installClock, 1000 / 60);
+    await page.goto(url + '?view=' + view.id + (floor ? '&floor=1' : ''));
+    await page.locator('.hud-speed').waitFor({ state: 'attached' });
+    for (let i = 0; i < view.frame - 1; i += 15) {
+      await page.evaluate(
+        (n) => window.replayKeys(Array(n).fill('')),
+        Math.min(view.frame - i - 1, 15),
+      );
+    }
+    // Allow the regular DOM throttle to expire before the exact target tick.
+    await page.waitForTimeout(100);
+    await page.evaluate(() => window.replayKeys(['']));
+    await page.waitForTimeout(160);
+    const result = await page.evaluate(() => window.readStreetView());
+    const folder = checkDrs ? join(dir, 'drs-' + dpr) : dir;
+    mkdirSync(folder, { recursive: true });
+    const base = join(folder, view.id + '-' + backend.toLowerCase() + (floor ? '-80' : ''));
+    await page.screenshot({ path: base + '.png' });
+    const report = {
+      view,
+      seed: 20261219,
+      vehicle: 'ff_compact',
+      mode: 'Comfort',
+      camera: 'default chase',
+      viewport,
+      dpr,
+      chrome: browser.version(),
+      result,
+      errors,
+    };
+    writeFileSync(base + '.json', JSON.stringify(report, null, 2) + '\n');
+    console.log(view.id, result.backend, result.tick, result.calls, result.peakCalls);
+    assert.deepEqual(errors, []);
+    assert.equal(result.frame, view.frame);
+    assert.equal(result.stage, view.stage);
+    assert(result.backend.includes(backend));
+    assert.equal(result.scale, floor ? 0.8 : 1);
+    assert.equal(result.impacts, 0);
+    assert(result.calls > 0 && result.peakCalls <= 100);
+    assert(Math.hypot(result.x - view.x, result.z - view.z) < 0.01, JSON.stringify(report));
+    return checkDrs ? await hudPixels(page, base, result.scale) : [];
+  } finally {
+    await page.close();
+  }
+}
+
 async function capture(url: string) {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
@@ -24,56 +121,14 @@ async function capture(url: string) {
       for (const view of views) {
         if (requested.some((arg) => !arg.startsWith('--')) && !requested.includes(view.id))
           continue;
-        const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
-        const errors: string[] = [];
-        page.on('pageerror', (err) => errors.push(err.message));
-        page.on('console', (msg) => {
-          if (msg.type() === 'error' || /validation error|shader error/i.test(msg.text()))
-            errors.push(msg.text());
-        });
-        if (backend === 'WebGL2')
-          await page.addInitScript(() =>
-            Object.defineProperty(navigator, 'gpu', { value: undefined }),
+        const native = await captureView(browser, url, backend, view);
+        if (!checkDrs) continue;
+        const reduced = await captureView(browser, url, backend, view, true);
+        for (const [index, image] of reduced.entries())
+          assert(
+            image.equals(native[index]!),
+            view.id + ' HUD region ' + index + ' changed under DRS',
           );
-        await page.addInitScript(installClock, 1000 / 60);
-        await page.goto(url + '?view=' + view.id);
-        await page.locator('.hud-speed').waitFor({ state: 'attached' });
-        for (let i = 0; i < view.frame - 1; i += 15) {
-          await page.evaluate(
-            (n) => window.replayKeys(Array(n).fill('')),
-            Math.min(view.frame - i - 1, 15),
-          );
-        }
-        // Allow the regular DOM throttle to expire before the exact target tick.
-        await page.waitForTimeout(100);
-        await page.evaluate(() => window.replayKeys(['']));
-        await page.waitForTimeout(160);
-        const result = await page.evaluate(() => window.readStreetView());
-        const base = join(dir, view.id + '-' + backend.toLowerCase());
-        await page.screenshot({ path: base + '.png' });
-        const report = {
-          view,
-          seed: 20261219,
-          vehicle: 'ff_compact',
-          mode: 'Comfort',
-          camera: 'default chase',
-          viewport,
-          dpr: 1,
-          chrome: browser.version(),
-          result,
-          errors,
-        };
-        writeFileSync(base + '.json', JSON.stringify(report, null, 2) + '\n');
-        console.log(view.id, result.backend, result.tick, result.calls, result.peakCalls);
-        assert.deepEqual(errors, []);
-        assert.equal(result.frame, view.frame);
-        assert.equal(result.stage, view.stage);
-        assert(result.backend.includes(backend));
-        assert.equal(result.scale, 1);
-        assert.equal(result.impacts, 0);
-        assert(result.calls > 0 && result.peakCalls <= 100);
-        assert(Math.hypot(result.x - view.x, result.z - view.z) < 0.01, JSON.stringify(report));
-        await page.close();
       }
     }
   } finally {

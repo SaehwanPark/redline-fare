@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { SourceMap } from 'node:module';
+import { tmpdir } from 'node:os';
+import { basename, join } from 'node:path';
+import { chromium, type Browser } from 'playwright';
+import { build, preview } from 'vite';
+import { frameMs, installClock, record, saveKey } from './keyboard';
+
+const interval = 4096;
+const startFrame = 1000;
+const outDir = mkdtempSync(join(tmpdir(), 'philly-memory-'));
+const maps = new Map<string, SourceMap>();
+const output = 'artifacts/browser/allocations';
+mkdirSync(output, { recursive: true });
+
+function location(url: string, line: number, column: number) {
+  const entry = maps.get(basename(url))?.findEntry(line, column);
+  if (!entry || !('originalSource' in entry)) return null;
+  const fromDependency = entry.originalSource.includes('node_modules/');
+  const path = fromDependency
+    ? entry.originalSource.split('node_modules/').at(-1)!
+    : entry.originalSource.split('/src/').at(-1)!;
+  const key = path.split('/')[0]!;
+  return { key, where: path + ':' + (entry.originalLine + 1) };
+}
+
+async function sample(
+  browser: Browser,
+  url: string,
+  recording: Awaited<ReturnType<typeof record>>,
+  fallback: boolean,
+) {
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 720 },
+    deviceScaleFactor: 1,
+  });
+  try {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(installClock, frameMs);
+    if (fallback)
+      await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+    await page.goto(url);
+    await page.waitForFunction(() => !!document.querySelector('.hud-speed'), null, { polling: 50 });
+    await page.mouse.click(640, 360);
+    const client = await page.context().newCDPSession(page);
+    await client.send('HeapProfiler.enable');
+    const drive = async (from: number, end: number) => {
+      for (let i = from; i < end; i += 20)
+        await page.evaluate(
+          (frames) => window.replayKeys(frames),
+          recording.frames.slice(i, Math.min(end, i + 20)),
+        );
+    };
+    await drive(0, startFrame);
+    await client.send('HeapProfiler.startSampling', {
+      samplingInterval: interval,
+      includeObjectsCollectedByMajorGC: true,
+      includeObjectsCollectedByMinorGC: true,
+    });
+    const trip = recording.trips[0]!;
+    await drive(startFrame, trip.frame);
+    const { profile } = await client.send('HeapProfiler.stopSampling');
+    assert.deepEqual(errors, []);
+    assert.deepEqual(
+      await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), saveKey),
+      trip.progression,
+    );
+    const groups: Record<string, number> = {};
+    const lines: Record<string, number> = {};
+    const frames = trip.frame - startFrame;
+    let total = 0;
+    function visit(node: typeof profile.head, caller: ReturnType<typeof location>) {
+      const f = node.callFrame;
+      const origin = location(f.url, f.lineNumber, f.columnNumber) ?? caller;
+      const group = origin?.key ?? 'other';
+      const line = origin?.where ?? 'other';
+      const perFrame = node.selfSize / frames;
+      total += perFrame;
+      groups[group] = (groups[group] ?? 0) + perFrame;
+      lines[line] = (lines[line] ?? 0) + perFrame;
+      for (const child of node.children ?? []) visit(child, origin);
+    }
+    visit(profile.head, null);
+    const sort = (obj: Record<string, number>) =>
+      Object.fromEntries(
+        Object.entries(obj)
+          .sort((a, b) => b[1] - a[1])
+          .map(([name, v]) => [name, Math.round(v)]),
+      );
+    const backend = await page.evaluate(() =>
+      document.querySelector<HTMLCanvasElement>('#canvas-root canvas')!.getContext('webgpu')
+        ? 'webgpu'
+        : 'webgl2',
+    );
+    assert.equal(backend, fallback ? 'webgl2' : 'webgpu');
+    const report = {
+      backend,
+      chrome: browser.version(),
+      frames,
+      interval,
+      startFrame,
+      bytesPerFrame: Math.round(total),
+      categories: sort(groups),
+      sites: sort(lines),
+    };
+    writeFileSync(join(output, backend + '.json'), JSON.stringify(report, null, 2) + '\n');
+    console.log(
+      backend,
+      frames,
+      'frames,',
+      report.bytesPerFrame,
+      'estimated bytes/frame',
+      report.categories,
+    );
+  } finally {
+    await page.close();
+  }
+}
+
+try {
+  await build({ build: { outDir, sourcemap: 'hidden' } });
+  const files = readdirSync(join(outDir, 'assets')).filter((f) => f.endsWith('.js'));
+  assert(files.length > 0);
+  for (const file of files) {
+    const asset = join(outDir, 'assets', file);
+    assert(
+      readFileSync(asset).equals(readFileSync(join('dist', 'assets', file))),
+      'Build production before profiling',
+    );
+    maps.set(file, new SourceMap(JSON.parse(readFileSync(asset + '.map', 'utf8'))));
+  }
+  const recording = await record(true);
+  const server = await preview({ build: { outDir }, preview: { host: '127.0.0.1', port: 0 } });
+  try {
+    const url = server.resolvedUrls?.local[0];
+    assert(url);
+    const browser = await chromium.launch({ channel: 'chrome' });
+    try {
+      for (const fallback of [false, true]) await sample(browser, url, recording, fallback);
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    await server.close();
+  }
+} finally {
+  rmSync(outDir, { force: true, recursive: true });
+}

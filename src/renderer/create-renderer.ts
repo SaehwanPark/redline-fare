@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { WebGPURenderer, PMREMGenerator } from 'three/webgpu';
-import { clamp } from '../shared/math';
 
 export interface ActiveRenderer {
   readonly domElement: HTMLCanvasElement;
@@ -122,13 +121,14 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
  * when sustained frame time rises past 16.6ms. DOM HUD always renders at native resolution.
  */
 export class DrsController {
-  private scale = 1.0;
+  // Integer steps keep an exact 85% from being floored to 1087×611 at 720p.
+  private scalePercent = 100;
   private smoothedFrameMs = 1000 / 60;
   private overBudgetTimer = 0;
   private underBudgetTimer = 0;
 
   getScale(): number {
-    return this.scale;
+    return this.scalePercent / 100;
   }
 
   update(
@@ -144,24 +144,24 @@ export class DrsController {
     if (this.smoothedFrameMs > 18.2) {
       this.overBudgetTimer += dt;
       this.underBudgetTimer = 0;
-      if (this.overBudgetTimer > 0.6 && this.scale > 0.8) {
-        this.scale = clamp(this.scale - 0.05, 0.8, 1.0);
-        renderer.setPixelRatio(nativeDpr * this.scale);
+      if (this.overBudgetTimer > 0.6 && this.scalePercent > 80) {
+        this.scalePercent -= 5;
+        renderer.setPixelRatio(nativeDpr * this.getScale());
         this.overBudgetTimer = 0;
       }
     } else if (this.smoothedFrameMs <= 17) {
       // A 60 Hz display cannot sustain frame intervals below 13.5 ms.
       this.underBudgetTimer += dt;
       this.overBudgetTimer = 0;
-      if (this.underBudgetTimer > 1.8 && this.scale < 1.0) {
-        this.scale = clamp(this.scale + 0.05, 0.8, 1.0);
-        renderer.setPixelRatio(nativeDpr * this.scale);
+      if (this.underBudgetTimer > 1.8 && this.scalePercent < 100) {
+        this.scalePercent += 5;
+        renderer.setPixelRatio(nativeDpr * this.getScale());
         this.underBudgetTimer = 0;
       }
     } else {
       this.overBudgetTimer = Math.max(0, this.overBudgetTimer - dt * 0.5);
       this.underBudgetTimer = Math.max(0, this.underBudgetTimer - dt * 0.5);
     }
-    return this.scale;
+    return this.getScale();
   }
 }

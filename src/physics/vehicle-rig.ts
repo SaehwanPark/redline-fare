@@ -879,7 +879,10 @@ export class VehiclePhysicsRig {
       }
 
       // Scale lateral force cleanly near standstill so parked cars don't buzz laterally
-      const lowSpeedLatScale = clamp(Math.hypot(vLong, vLat) / 1.1, 0, 1);
+      const lowSpeedLatScale =
+        Math.abs(vLong) >= 1.1 || Math.abs(vLat) >= 1.1
+          ? 1
+          : clamp(Math.hypot(vLong, vLat) / 1.1, 0, 1);
       const finalLatN = tireOut.lateralForceN * lowSpeedLatScale;
 
       this.scratchImpulse.x =
@@ -1005,7 +1008,7 @@ export class VehiclePhysicsRig {
 
     // Post-step hard safety clamps guard against Rapier depenetration spikes from dynamic collisions
     let postLinvel = this.chassisBody.linvel();
-    const postSpeedMag = Math.hypot(postLinvel.x, postLinvel.y, postLinvel.z);
+    let postSpeedMag = Math.hypot(postLinvel.x, postLinvel.y, postLinvel.z);
     // Pileups can launch a chassis vertically at less than the horizontal cap.
     if (postSpeedMag > MAX_PHYSICS_SPEED_MS || postLinvel.y < -12 || postLinvel.y > 8) {
       const s = postSpeedMag > MAX_PHYSICS_SPEED_MS ? MAX_PHYSICS_SPEED_MS / postSpeedMag : 1;
@@ -1014,6 +1017,7 @@ export class VehiclePhysicsRig {
       this.scratchVecB.z = postLinvel.z * s;
       this.chassisBody.setLinvel(this.scratchVecB, true);
       postLinvel = this.chassisBody.linvel();
+      postSpeedMag = Math.hypot(postLinvel.x, postLinvel.y, postLinvel.z);
     }
     let postAngvel = this.chassisBody.angvel();
     const postAngMag = Math.hypot(postAngvel.x, postAngvel.y, postAngvel.z);
@@ -1044,7 +1048,7 @@ export class VehiclePhysicsRig {
 
     this.tick += 1;
     this.simTimeSec += dt;
-    this.syncSnapshot(dt, postLinvel, postAngvel);
+    this.syncSnapshot(dt, postLinvel, postAngvel, postSpeedMag);
   }
 
   dispose(): void {
@@ -1287,6 +1291,7 @@ export class VehiclePhysicsRig {
     dt: number,
     linvel = this.chassisBody.linvel(),
     angvel = this.chassisBody.angvel(),
+    speedMs = Math.hypot(linvel.x, linvel.y, linvel.z),
   ): void {
     const pos = this.chassisBody.translation();
     const rot = this.chassisBody.rotation();
@@ -1307,7 +1312,6 @@ export class VehiclePhysicsRig {
     this.computeChassisBasis(rot);
     const forwardSpeed = dot3(linvel, this.scratchForward);
     const lateralSpeed = dot3(linvel, this.scratchRight);
-    const speedMs = Math.hypot(linvel.x, linvel.y, linvel.z);
 
     let groundedCount = 0;
     let maxGripUtil = 0;

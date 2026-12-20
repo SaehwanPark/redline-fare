@@ -11,6 +11,9 @@ it('reduces 3D resolution under load and restores it at a stable 60 Hz', () => {
   expect(drs.getScale()).toBe(1);
   expect(Math.min(...ratios)).toBe(1.6);
   expect(ratios.at(-1)).toBe(2);
+  expect(ratios.map((r) => Math.floor((720 * r) / 2))).toEqual([
+    684, 648, 612, 576, 612, 648, 684, 720,
+  ]);
 });
 
 it('responds to recurring missed refreshes but ignores an isolated long stall', () => {

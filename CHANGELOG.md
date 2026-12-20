@@ -3,6 +3,12 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [0.8.1] - 2026-12-20
+
+- Reuse lane projection and navigation buffers and avoid redundant speed calculations. Correct one-pixel DRS errors at intermediate scales.
+- Enforce Chrome frame-time limits and record cold transfers, sampled allocations, native HUD pixels and resolution recovery separately.
+- Add optional Meshopt and KTX2 batch packing and validate shipped media against the asset manifest.
+
 ## [0.8.0] - 2026-12-20
 
 - Mix four RPM loops with two tire cues, surface noise and the three nearest moving traffic sources. A stereo bed covers the other vehicles.
