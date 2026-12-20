@@ -13,7 +13,7 @@ OUT = ROOT / "artifacts"
 MAX_BYTES = 50 * 1024 * 1024
 REQUIRED = {
   "index.html",
-  "favicon.svg",
+  "licenses/figtree/OFL.txt",
   "LICENSE",
   "ASSETS_LICENSE.md",
   "assets-manifest.json",
@@ -25,11 +25,21 @@ REQUIRED = {
 }
 
 
+def public_assets():
+  manifest = json.loads((ROOT / "assets-manifest.json").read_text(encoding="utf-8"))
+  return {
+    entry["path"].removeprefix("public/"): ROOT / entry["path"]
+    for entry in manifest["assets"] if entry["path"].startswith("public/")
+  }
+
+
 def package():
   version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
   if not re.fullmatch(r"\d+\.\d+\.\d+", version):
     raise ValueError("Expected an a.b.c version in package.json")
 
+  assets = public_assets()
+  required = REQUIRED.union(assets)
   files = {}
   for path in sorted(DIST.rglob("*")):
     name = path.relative_to(DIST).as_posix()
@@ -37,20 +47,27 @@ def package():
       raise ValueError(f"Unexpected symbolic link in dist/{name}")
     if not path.is_file():
       continue
-    if name not in REQUIRED and not (
+    if name not in required and not (
       name.startswith("assets/") and path.suffix in {".js", ".css", ".wasm"}
     ):
       raise ValueError(f"Review unexpected production file dist/{name}")
     files[name] = path
 
-  missing = REQUIRED.difference(files)
+  missing = required.difference(files)
   if missing:
     raise ValueError(f"Missing production files {sorted(missing)}")
+  for name, original in assets.items():
+    if files[name].read_bytes() != original.read_bytes():
+      raise ValueError(f"Packaged asset differs from its registered file {name}")
+
   html = files["index.html"].read_text(encoding="utf-8")
   refs = re.findall(r'(?:src|href)="([^"]+)"', html)
   if not refs or any(not ref.startswith("./") or ref[2:] not in files for ref in refs):
     raise ValueError("index.html must load packaged assets through relative paths")
 
+  for name in files.keys() - required:
+    if f"./{name}" not in refs:
+      raise ValueError(f"Unreferenced production file {name}")
   OUT.mkdir(exist_ok=True)
   output = OUT / f"philly-fare-{version}-qa.zip"
   with TemporaryDirectory(dir=OUT) as temp:
