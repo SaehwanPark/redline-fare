@@ -73,3 +73,76 @@ export async function checkSteering(browser: Browser, url: string, fallback: boo
   }
   return checks;
 }
+
+/** Use trusted clicks to obtain the real browser lock. Replay exact deltas on both paths. */
+export async function checkMouseGauge(
+  browser: Browser,
+  url: string,
+  fallback: boolean,
+  prefix: string,
+) {
+  for (const drag of [false, true]) {
+    const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
+    page.setDefaultTimeout(5000);
+    try {
+      await page.addInitScript(
+        ({ key, fallback, drag }) => {
+          if (fallback) Object.defineProperty(navigator, 'gpu', { value: undefined });
+          if (drag)
+            Element.prototype.requestPointerLock = () => Promise.reject(new Error('Denied'));
+          localStorage.setItem(key, JSON.stringify({ scheme: 'mouse_steer', muted: true }));
+        },
+        { key: SETTINGS_KEY, fallback, drag },
+      );
+      await page.goto(url);
+      await page.locator('.title-drive').click();
+      const gauge = page.locator('.hud-steering');
+      await gauge.waitFor();
+      if (drag) {
+        await page.mouse.move(400, 240);
+        await page.mouse.down();
+      } else await page.waitForFunction(() => document.pointerLockElement !== null);
+      const move = (movementX: number) =>
+        page.evaluate((movementX) => {
+          window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, movementX }));
+        }, movementX);
+      const wait = (mouse: string, wheel: string) =>
+        page.waitForFunction(
+          ([m, w]) => {
+            const rows = document.querySelectorAll('.hud-steering > div');
+            return rows[0]?.textContent?.includes(m!) && rows[1]?.textContent?.includes(w!);
+          },
+          [mouse, wheel],
+        );
+      await move(600);
+      await wait('→ 100%', '→ 35.0°');
+      await page.keyboard.down('a');
+      await wait('→ 100%', '← 35.0°');
+      await page.screenshot({ path: prefix + (drag ? '-drag' : '-lock') + '.png' });
+      assert(
+        await gauge.evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          return Array.from(document.querySelectorAll('.hud-tacho,.hud-map,.hud-top-row')).every(
+            (other) => {
+              const b = other.getBoundingClientRect();
+              return b.right <= box.left || b.left >= box.right || b.bottom <= box.top;
+            },
+          );
+        }),
+      );
+      await page.keyboard.up('a');
+      await move(-1200);
+      await wait('← 100%', '← 35.0°');
+      if (drag) {
+        await page.mouse.up();
+        await move(600);
+        await page.keyboard.press('p');
+      } else await page.evaluate(() => document.exitPointerLock());
+      await page.getByRole('button', { name: 'Resume', exact: true }).click();
+      if (!drag) await page.waitForFunction(() => document.pointerLockElement !== null);
+      await wait('· 0%', '· 0.0°');
+    } finally {
+      await page.close();
+    }
+  }
+}

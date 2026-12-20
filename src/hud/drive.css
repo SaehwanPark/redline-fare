@@ -390,3 +390,10 @@ select:focus-visible {
     padding-bottom: 62px;
   }
 }
+@media (max-height: 600px) {
+  .hud-steering {
+    bottom: -6px;
+    padding-block: 2px;
+    line-height: 1.35;
+  }
+}

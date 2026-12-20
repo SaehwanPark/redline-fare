@@ -3,6 +3,10 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.1.0] - 2026-12-20
+
+- Show the mouse position and the actual front wheel angle separately during mouse steering. Start new drivers at 75% sensitivity and preserve saved values.
+
 ## [1.0.0] - 2026-12-20
 
 - Ship Philly Fare for desktop Chrome with a live Philadelphia title, eight cars, the complete fare and garage loop, driver settings, backups, credits and an original soundtrack.
