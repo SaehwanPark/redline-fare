@@ -158,7 +158,11 @@ npm run test:browser:languages                     # 언어 전환·저장과 �
 npm run test:browser:distribution                  # 새 접속과 고정 시드의 첫 호출
 npm run test:grip                                  # 시빅 접지 측정·동일 입력 재생
 npm run test:skills && npm run test:road           # 기능·도로주행 시험과 구간 재시작
+npm run test:courses                               # 순정 8차종 × 3모드 × 3노면과 동일 입력 재생
+npm run test:courses -- --compare=artifacts/courses # 이전 입력과 결과의 차이
+npm run test:license                               # 두 시험 재응시·면허 백업 복원·첫 정산
 npm run test:browser:center && npm run test:browser:road
+npm run test:browser:license-mouse                 # 마우스 조향으로 두 시험과 첫 정산
 npm run test:browser:license -- --full             # 신규 운전자, 두 렌더러와 한영 첫 정산
 npm run test:browser:license -- --quota            # 진행 저장 불가 시 같은 탭에서 발급·첫 호출
 npm run test:browser:first                         # 시작 전 대기와 타이틀, 조작 안내

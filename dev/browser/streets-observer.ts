@@ -16,7 +16,7 @@ interface View {
   z: number;
 }
 
-// Revisit the four 1.2.0 reference positions, down to the physics tick.
+// Revisit all four reference scenes at the original physics ticks.
 export const views: readonly View[] = [
   {
     id: 'broad',
@@ -55,8 +55,9 @@ export const views: readonly View[] = [
     drop: 'anc_cc_city_hall_s',
     approach: 39,
     frame: 203,
-    x: 618.9512,
-    z: 34.0665,
+    // Comfort limits drive force on cobblestones from 1.15.0. See docs/driving-center.md.
+    x: 618.9403,
+    z: 34.1772,
   },
 ];
 

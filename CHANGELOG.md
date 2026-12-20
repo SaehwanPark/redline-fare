@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.18.1] - 2026-12-20
+
+- Compare 72 stock driving course conditions and replay their recorded inputs with per-car handling limits.
+- Check license retries, backup recovery and the first fare in Node, and replay both exams with mouse steering in Chrome.
+- Show mouse steering instructions when selected and identify the road test checkpoint where a retry starts.
+
 ## [1.18.0] - 2026-12-20
 
 - Earn a license in the Civic before accepting the first fare. Practice or retake tests from the main menu and pause menu without losing an active shift.

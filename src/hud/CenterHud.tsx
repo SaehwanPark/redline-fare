@@ -193,10 +193,15 @@ export function CenterHud({
             </h1>
             {intro && (
               <p>
-                {t(
-                  'W로 가속하고 S로 제동하세요. A와 D로 조향합니다. 시간 제한은 없습니다.',
-                  'Use W to accelerate, S to brake and A/D to steer. No time limit.',
-                )}
+                {settings.scheme === 'mouse_steer'
+                  ? t(
+                      'W로 가속하고 S로 제동하세요. 마우스를 움직이거나 도로를 드래그해 조향합니다. 시간 제한은 없습니다.',
+                      'Use W to accelerate and S to brake. Move the mouse or drag on the road to steer. No time limit.',
+                    )
+                  : t(
+                      'W로 가속하고 S로 제동하세요. A와 D로 조향합니다. 시간 제한은 없습니다.',
+                      'Use W to accelerate, S to brake and A/D to steer. No time limit.',
+                    )}
               </p>
             )}
             {intro && !practice && (

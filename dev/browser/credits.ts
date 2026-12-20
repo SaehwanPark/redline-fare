@@ -1,3 +1,4 @@
+import { useLicense } from './licensed';
 import { useEnglish } from './language';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -67,6 +68,7 @@ await chromeBuild(async (browser, url, fallback) => {
   };
   try {
     await useEnglish(page);
+    await useLicense(page);
     await page.goto(url);
     await button('Credits').click();
     await card.waitFor();
