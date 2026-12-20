@@ -34,6 +34,11 @@ const NEAR_MISS_CLEARANCE_M = 1.55;
 const NEAR_MISS_MIN_SPEED_MS = 9.5;
 const NEAR_MISS_COOLDOWN_SEC = 1.25;
 
+interface LaneBucket {
+  readonly ids: Uint8Array;
+  count: number;
+}
+
 interface MutableTrouble extends ActiveTrouble {
   remainingSec: number;
 }
@@ -141,7 +146,16 @@ export class TrafficManager {
   private readonly graph: RoadGraph;
   private readonly eventBus: SimEventBus;
   private readonly npcs: NpcEntity[] = [];
-  private readonly laneBuckets: number[][][]; // [edgeIdx][laneIdx] -> npc indices sorted ascending by s
+  private readonly laneBuckets: LaneBucket[][];
+  private readonly occupied: LaneBucket[] = new Array(MAX_NPC_SLOTS);
+  private occupiedCount = 0;
+  private readonly idm = {
+    desiredSpeedMs: 0,
+    maxAccelMs2: 0,
+    comfortDecelMs2: 0,
+    minGapM: 0,
+    timeHeadwaySec: 0,
+  };
   readonly edgeWeights: Float32Array;
   private readonly troubles: MutableTrouble[] = [];
   private readonly proxyScratch: NpcProxyTransform[] = [];
@@ -163,7 +177,9 @@ export class TrafficManager {
     this.eventBus = eventBus;
     this.edgeWeights = new Float32Array(graph.edges.length);
     this.edgeWeights.fill(1.0);
-    this.laneBuckets = graph.edges.map((e) => e.lanes.map(() => []));
+    this.laneBuckets = graph.edges.map((e) =>
+      e.lanes.map(() => ({ ids: new Uint8Array(MAX_NPC_SLOTS), count: 0 })),
+    );
     for (let i = 0; i < MAX_NPC_SLOTS; i += 1) {
       this.npcs.push(createEmptyNpc(i));
     }
@@ -552,7 +568,8 @@ export class TrafficManager {
       }
 
       // Check virtual obstacle: trouble zone blocking lane 0
-      for (const tr of this.troubles) {
+      for (let j = 0; j < this.troubles.length; j++) {
+        const tr = this.troubles[j]!;
         if (
           tr.edgeIndex === npc.edgeIndex &&
           tr.blockedLaneIndex === npc.laneIndex &&
@@ -640,13 +657,12 @@ export class TrafficManager {
         npc.speedMs = 0;
         npc.brakeOn = true;
       } else {
-        const accel = computeIdmAcceleration(npc.speedMs, leaderGapM, leaderSpeedMs, {
-          desiredSpeedMs: Math.max(0.5, targetSpeed),
-          maxAccelMs2: spec.maxAccelMs2,
-          comfortDecelMs2: spec.comfortDecelMs2,
-          minGapM: spec.minHeadwayM,
-          timeHeadwaySec: spec.desiredTimeHeadwaySec,
-        });
+        this.idm.desiredSpeedMs = Math.max(0.5, targetSpeed);
+        this.idm.maxAccelMs2 = spec.maxAccelMs2;
+        this.idm.comfortDecelMs2 = spec.comfortDecelMs2;
+        this.idm.minGapM = spec.minHeadwayM;
+        this.idm.timeHeadwaySec = spec.desiredTimeHeadwaySec;
+        const accel = computeIdmAcceleration(npc.speedMs, leaderGapM, leaderSpeedMs, this.idm);
 
         npc.speedMs = clamp(npc.speedMs + accel * dt, 0, Math.max(2, edge.speedLimitMs * 1.15));
         npc.brakeOn = accel < -0.65 || npc.speedMs < 0.3 || npc.hesitantPauseTimerSec > 0;
@@ -862,26 +878,29 @@ export class TrafficManager {
   private isLaneBlockedAhead(npc: NpcEntity, edgeIndex: number): boolean {
     const bucket = this.laneBuckets[edgeIndex]?.[npc.laneIndex];
     if (bucket) {
-      const myPos = bucket.indexOf(npc.id);
-      if (myPos >= 0 && myPos + 1 < bucket.length) {
-        const leader = this.npcs[bucket[myPos + 1]!];
+      for (let i = 0; i + 1 < bucket.count; i++) {
+        if (bucket.ids[i] !== npc.id) continue;
+        const leader = this.npcs[bucket.ids[i + 1]!]!;
         if (
-          leader &&
           leader.active &&
           (leader.archetype === 'double_parked' || leader.speedMs < 0.5) &&
           leader.s - npc.s < 22
-        ) {
+        )
           return true;
-        }
+        break;
       }
     }
-    return this.troubles.some(
-      (t) =>
+    for (let i = 0; i < this.troubles.length; i++) {
+      const t = this.troubles[i]!;
+      if (
         t.edgeIndex === edgeIndex &&
         t.blockedLaneIndex === npc.laneIndex &&
         t.sAlongEdge > npc.s &&
-        t.sAlongEdge - npc.s < 28,
-    );
+        t.sAlongEdge - npc.s < 28
+      )
+        return true;
+    }
+    return false;
   }
 
   private isTargetLaneClear(
@@ -892,8 +911,8 @@ export class TrafficManager {
   ): boolean {
     const bucket = this.laneBuckets[edgeIndex]?.[targetLane];
     if (!bucket) return true;
-    for (const otherId of bucket) {
-      const other = this.npcs[otherId];
+    for (let i = 0; i < bucket.count; i++) {
+      const other = this.npcs[bucket.ids[i]!];
       if (!other || !other.active) continue;
       if (Math.abs(other.s - myS) < (other.lengthM + myLen) * 0.5 + 4.5) {
         return false;
@@ -1067,44 +1086,44 @@ export class TrafficManager {
     return false;
   }
 
-  private readonly compareProgress = (a: number, b: number) => this.npcs[a]!.s - this.npcs[b]!.s;
-
   private rebuildLaneBucketsAndWeights(): void {
-    for (let e = 0; e < this.laneBuckets.length; e += 1) {
-      const lanes = this.laneBuckets[e]!;
-      for (let l = 0; l < lanes.length; l += 1) {
-        lanes[l]!.length = 0;
-      }
-      this.edgeWeights[e] = 1.0;
-    }
+    for (let i = 0; i < this.occupiedCount; i++) this.occupied[i]!.count = 0;
+    this.occupiedCount = 0;
+    this.edgeWeights.fill(1);
 
     for (let i = 0; i < this.npcs.length; i += 1) {
       const npc = this.npcs[i]!;
       if (!npc.active || npc.physicsMode === 'dynamic') continue;
-      this.laneBuckets[npc.edgeIndex]?.[npc.laneIndex]?.push(npc.id);
+      const bucket = this.laneBuckets[npc.edgeIndex]?.[npc.laneIndex];
+      if (bucket) {
+        if (bucket.count === 0) this.occupied[this.occupiedCount++] = bucket;
+        // Short queues stay sorted on insertion. Equal positions retain slot order.
+        let j = bucket.count;
+        while (j > 0 && this.npcs[bucket.ids[j - 1]!]!.s > npc.s) {
+          bucket.ids[j] = bucket.ids[j - 1]!;
+          j--;
+        }
+        bucket.ids[j] = npc.id;
+        bucket.count++;
+      }
       // Congestion bump for slow/double-parked cars
       const add = npc.archetype === 'double_parked' ? 0.35 : npc.speedMs < 2 ? 0.25 : 0.08;
       this.edgeWeights[npc.edgeIndex] = (this.edgeWeights[npc.edgeIndex] ?? 1.0) + add;
     }
 
     // Apply active trouble congestion weights on top
-    for (const t of this.troubles) {
+    for (let j = 0; j < this.troubles.length; j++) {
+      const t = this.troubles[j]!;
       this.edgeWeights[t.edgeIndex] = Math.max(
         this.edgeWeights[t.edgeIndex] ?? 1.0,
         t.congestionMultiplier,
       );
     }
 
-    for (let e = 0; e < this.laneBuckets.length; e += 1) {
-      const lanes = this.laneBuckets[e]!;
-      for (let l = 0; l < lanes.length; l += 1) {
-        const bucket = lanes[l]!;
-        if (bucket.length > 1) {
-          bucket.sort(this.compareProgress);
-        }
-        for (let i = 0; i < bucket.length; i++)
-          this.npcs[bucket[i]!]!.leaderId = bucket[i + 1] ?? -1;
-      }
+    for (let i = 0; i < this.occupiedCount; i++) {
+      const { ids, count } = this.occupied[i]!;
+      for (let j = 0; j < count; j++)
+        this.npcs[ids[j]!]!.leaderId = j + 1 < count ? ids[j + 1]! : -1;
     }
   }
 

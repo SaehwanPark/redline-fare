@@ -2,6 +2,8 @@ import { DispatchController, type DispatchCallbacks, type DispatchStepInput } fr
 import { computeAnchorRoute, NavigationController } from '../navigation';
 import {
   DEFAULT_CHUNK_SIZE_M,
+  chunkAxis,
+  chunkIndexFromCoord,
   fillActiveChunkIndices3x3,
   type CityDataPack,
 } from '../shared/city-pack';
@@ -115,6 +117,7 @@ export class CitySimulation {
       );
     },
   };
+  private cachedChunkIndex = -1;
   private readonly chunkEdgeScratch: number[] = [];
   private readonly activeChunkIdxScratch: number[] = [];
   private navRefreshCounter = 0;
@@ -632,23 +635,32 @@ export class CitySimulation {
   private collectLocalChunkEdges(x: number, z: number): readonly number[] | undefined {
     const pack = this.cityPack;
     if (!pack) return undefined;
+    // The pack is immutable. Rebuild candidates only after crossing a chunk boundary.
+    const size = pack.chunkSizeM || DEFAULT_CHUNK_SIZE_M;
+    const cx = chunkAxis(x, pack.halfExtentM, size, pack.gridCount);
+    const cz = chunkAxis(z, pack.halfExtentM, size, pack.gridCount);
+    const index = chunkIndexFromCoord(cx, cz, pack.gridCount);
+    if (index === this.cachedChunkIndex)
+      return this.chunkEdgeScratch.length ? this.chunkEdgeScratch : undefined;
+    this.cachedChunkIndex = index;
     const count = fillActiveChunkIndices3x3(
       x,
       z,
       pack.halfExtentM,
-      pack.chunkSizeM || DEFAULT_CHUNK_SIZE_M,
+      size,
       pack.gridCount,
       this.activeChunkIdxScratch,
     );
-    this.chunkEdgeScratch.length = 0;
+    let cursor = 0;
     for (let i = 0; i < count; i += 1) {
       const ch = pack.chunks[this.activeChunkIdxScratch[i]!];
       if (!ch) continue;
       for (let j = 0; j < ch.edgeIndices.length; j += 1) {
-        this.chunkEdgeScratch.push(ch.edgeIndices[j]!);
+        this.chunkEdgeScratch[cursor++] = ch.edgeIndices[j]!;
       }
     }
-    return this.chunkEdgeScratch.length > 0 ? this.chunkEdgeScratch : undefined;
+    this.chunkEdgeScratch.length = cursor;
+    return cursor ? this.chunkEdgeScratch : undefined;
   }
 }
 

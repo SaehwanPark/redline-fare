@@ -482,15 +482,14 @@ export class NavigationController {
   }
 
   private buildGuidePoints(startFrac: number): void {
-    this.guidePoints.length = 0;
+    let used = 0;
     const anchor = this.targetAnchor;
-    if (!anchor || this.routeEdges.length === 0) return;
+    if (!anchor || this.routeEdges.length === 0) {
+      this.guidePoints.length = 0;
+      return;
+    }
 
-    for (
-      let i = 0;
-      i < this.routeEdges.length && this.guidePoints.length < MAX_GUIDE_POINTS;
-      i += 1
-    ) {
+    for (let i = 0; i < this.routeEdges.length && used < MAX_GUIDE_POINTS; i += 1) {
       const edge = this.graph.edges[this.routeEdges[i]!];
       if (!edge) continue;
       const lane = edge.lanes[0]!;
@@ -504,10 +503,10 @@ export class NavigationController {
       const segLen = (toT - fromT) * lane.lengthM;
       const count = Math.max(1, Math.floor(segLen / CHEVRON_SPACING_M));
 
-      for (let k = 0; k < count && this.guidePoints.length < MAX_GUIDE_POINTS; k += 1) {
+      for (let k = 0; k < count && used < MAX_GUIDE_POINTS; k += 1) {
         const t = fromT + ((k + 0.5) / count) * (toT - fromT);
         const remainingOnEdge = (1 - t) * lane.lengthM;
-        const slot = this.guidePool[this.guidePoints.length];
+        const slot = this.guidePool[used];
         if (!slot) break;
         slot.x = lane.startX + lane.dirX * lane.lengthM * t;
         slot.z = lane.startZ + lane.dirZ * lane.lengthM * t;
@@ -515,9 +514,10 @@ export class NavigationController {
         slot.brakingHint =
           (isUpcomingTurn && remainingOnEdge < 28 && this.brakingHint) ||
           (i === this.routeEdges.length - 1 && (toT - t) * lane.lengthM < 18);
-        this.guidePoints.push(slot);
+        this.guidePoints[used++] = slot;
       }
     }
+    this.guidePoints.length = used;
   }
 
   private rebuildRouteSet(): void {
