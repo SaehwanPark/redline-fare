@@ -147,6 +147,7 @@ function followRoute(
 // Ordinary driving inputs only. If accelerating against an obstacle, make one
 // reversing attempt. Never restart the independent 10-second stationary timer.
 export function makePilot(reversals: number[]) {
+  const reassessTicks = 3 * 120;
   let waiting = 0;
   let blocked = 0;
   let reverseUntil = -1;
@@ -157,7 +158,7 @@ export function makePilot(reversals: number[]) {
     const u = followRoute(
       city,
       true,
-      waiting >= 8 * 120,
+      waiting >= reassessTicks,
       rejoinLane && reverseUntil >= 0 && v.tick >= reverseUntil && v.tick < reverseUntil + 3 * 120,
     );
     if (city.dispatch.isAutoStopping()) {
@@ -172,15 +173,15 @@ export function makePilot(reversals: number[]) {
     // After three seconds pushing against a vehicle, a new crossing queue
     // can suppress throttle even while the bumper remains pinned.
     blocked =
-      v.speedMs < 0.4 && (u.throttle > 0.6 || blocked >= 3 * 120) && v.tick >= cooldownUntil
+      v.speedMs < 0.4 && (u.throttle > 0.6 || blocked >= reassessTicks) && v.tick >= cooldownUntil
         ? blocked + 1
         : 0;
     if (blocked >= 6 * 120) {
-      // A car pointing across the verge is already aimed at the lane.
-      // Shorten the approach only when the car faces along the road.
+      // If the car points within 60 degrees of the road, use the nearer
+      // lane target when pulling forward again to clear the verge.
       const edge = city.roadGraph.edges[city.navigation.getCurrentEdgeIndex()];
       const yaw = yawFromQuat(v.rotation);
-      rejoinLane = !!edge && -Math.sin(yaw) * edge.dirX - Math.cos(yaw) * edge.dirZ > Math.SQRT1_2;
+      rejoinLane = !!edge && -Math.sin(yaw) * edge.dirX - Math.cos(yaw) * edge.dirZ > 0.5;
       reversals.push(v.tick);
       reverseUntil = v.tick + 160;
       cooldownUntil = v.tick + 30 * 120;
