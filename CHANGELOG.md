@@ -3,6 +3,10 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.7.0] - 2026-12-20
+
+- Curve the player car's roof, glazing and rear shoulders. Give glass and clear-coated paint distinct highlights. Reuse a single outward-facing wheel mesh across both axles.
+
 ## [1.6.0] - 2026-12-20
 
 - Start in Korean and switch instantly between 한국어 and English on the title screen or in settings. Keep your language on this device, including directions, rider dialogue, garage upgrades and backup messages.
