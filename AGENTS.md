@@ -44,6 +44,7 @@
 - `npm run playtest` — Phase 1 화이트박스 + Phase 2 미니 시티 AI 테스트 플레이어 스위프 (`dev/headless/playtest.ts`, `--phase=1|2|all`)
 - `npm run soak` — Phase 3 필라델피아 2×2km 구역·시간대 16개 표본(8차종 분산)·청크(3×3)·모의 경제·트레이드오프 검사 (`dev/headless/soak.ts`)
 - `npm run test:cornering` — 50km/h 좌우 조향·도심 코너와 70/90/120km/h 원호·차선 변경·역조향 28건을 확인한다.
+- `npm run test:contacts` — 도시 소품·연석, 후방 추돌과 청크 경계 고속 접근을 확인한다.
 - `npm run test:driving` — `test:handling`(8차종×9설정×3노면·VIP 감점), `test:journeys`(연속 운송·구매·저장), `test:matrix`(256회), `test:anchors`(44회). 기존 위치 보정·모의 수입 검사와 분리한다.
 - `npm run test:anchors -- --all` — 필라델피아 44개 앵커의 서로 다른 순서쌍 1,892개를 실제 입력으로 주행한다. 첫 배치 이후 보정·리셋·시간 초과를 실패로 기록한다.
 - `npm run test:anchors -- --mixed` — 1,892개 경로에 차종·시간대·모드·승객 티어·부품의 864조건을 분산한다.

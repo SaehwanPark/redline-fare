@@ -51,7 +51,11 @@ export function driveInTraffic(city: CitySimulation): RawInputFrame {
 }
 
 // Pursue the active route through intersections, then merge toward the curb.
-function followRoute(city: CitySimulation, yieldToCrossTraffic: boolean): RawInputFrame {
+function followRoute(
+  city: CitySimulation,
+  yieldToCrossTraffic: boolean,
+  waiting = false,
+): RawInputFrame {
   const d = city.dispatch;
   if (d.isAutoStopping()) return makeInput(1, 0, 0, 0, false);
   const a = d.getPhase() === 'to_pickup' ? d.getActivePickupAnchor() : d.getActiveDropoffAnchor();
@@ -78,7 +82,14 @@ function followRoute(city: CitySimulation, yieldToCrossTraffic: boolean): RawInp
       left >= 6 &&
       left <= 29 &&
       end.incomingEdgeIndices.length >= 3 &&
-      crossingOccupied(city, e, end, (left - 8) / Math.max(5, v.speedMs))
+      // From rest allow for acceleration to the conflict zone, not instantaneous
+      // travel at 5 m/s. A turning queue can clear while we are rolling up.
+      crossingOccupied(
+        city,
+        e,
+        end,
+        waiting ? Math.sqrt((2 * (left - 4)) / 5) : (left - 8) / Math.max(5, v.speedMs),
+      )
     ) {
       // Brake toward the near edge. Once committed, keep clearing the junction.
       speed = Math.min(speed, Math.sqrt(10 * Math.max(0, left - 11)));
@@ -129,4 +140,39 @@ function followRoute(city: CitySimulation, yieldToCrossTraffic: boolean): RawInp
   if (Math.abs(error) > 0.38) speed = Math.min(speed, 5.5);
   const u = (speed - v.speedMs) * 0.5 + 0.1;
   return makeInput(clamp(u, 0, 0.85), clamp(-u, 0, 0.9), steer, 0, false);
+}
+
+// Ordinary driving inputs only. If accelerating against an obstacle, make one
+// reversing attempt. Never restart the independent 10-second stationary timer.
+export function makePilot(reversals: number[]) {
+  let waiting = 0;
+  let blocked = 0;
+  let reverseUntil = -1;
+  let cooldownUntil = 0;
+  return (city: CitySimulation) => {
+    const u = followRoute(city, true, waiting >= 8 * 120);
+    const v = city.getVehicleSnapshot();
+    if (city.dispatch.isAutoStopping()) {
+      waiting = 0;
+      blocked = 0;
+      reverseUntil = -1;
+      return u;
+    }
+    // Re-evaluate the gap after a sustained wait. Ordinary short stops
+    // keep a conservative margin for buses and following traffic.
+    waiting = v.speedMs > 2 ? 0 : v.speedMs < 0.5 && u.throttle < 0.2 ? waiting + 1 : waiting;
+    blocked = v.speedMs < 0.4 && u.throttle > 0.6 && v.tick >= cooldownUntil ? blocked + 1 : 0;
+    if (blocked >= 6 * 120) {
+      reversals.push(v.tick);
+      reverseUntil = v.tick + 160;
+      cooldownUntil = v.tick + 30 * 120;
+      blocked = 0;
+    }
+    if (v.tick < reverseUntil) {
+      u.throttle = 0;
+      u.brake = 0.7;
+      u.steer = -u.steer;
+    }
+    return u;
+  };
 }

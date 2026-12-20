@@ -1,9 +1,8 @@
 import { expect, it } from 'vitest';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/data/philly-city';
-import { streetLayout } from '../src/renderer/street-layout';
 
 it('keeps street furniture clear of every drive lane, stop rectangle and river', () => {
-  const { trees, benches, lamps, flags } = streetLayout(graph, layout);
+  const { trees, benches, lamps, flags } = layout.street!;
   for (const list of [trees, benches, lamps, flags]) expect(list.length).toBeGreaterThan(0);
   const conflicts: string[] = [];
   for (const {
@@ -35,4 +34,27 @@ it('keeps street furniture clear of every drive lane, stop rectangle and river',
     }
   }
   expect(conflicts).toEqual([]);
+});
+
+it('indexes each physical street fixture once per overlapping chunk, excluding flags and pass-through landmarks', () => {
+  const { trees, lamps, benches, obstacles } = layout.street!;
+  expect(obstacles.length).toBe(trees.length + lamps.length + benches.length);
+  const fixtures = new Set(layout.walls.filter((w) => w.fixture));
+  expect(obstacles.every((item) => fixtures.has(item))).toBe(true);
+  const walls = new Set<number>(),
+    curbs = new Set<number>();
+  for (const chunk of layout.chunks!) {
+    expect(new Set(chunk.wallIndices).size).toBe(chunk.wallIndices.length);
+    expect(new Set(chunk.curbIndices).size).toBe(chunk.curbIndices.length);
+    for (const i of chunk.wallIndices) walls.add(i);
+    for (const i of chunk.curbIndices) curbs.add(i);
+  }
+  expect(walls.size).toBe(layout.walls.length);
+  expect(curbs.size).toBe(layout.curbs.length);
+  expect(
+    layout
+      .landmarks!.filter((l) => !l.hasCollider)
+      .map((l) => l.kind)
+      .sort(),
+  ).toEqual(['boathouse_row', 'chinatown_gate']);
 });

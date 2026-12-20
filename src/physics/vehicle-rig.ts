@@ -1648,7 +1648,10 @@ export class VehiclePhysicsRig {
           .setRotation({ x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) }),
       );
       const col = this.world.createCollider(
-        RAPIER.ColliderDesc.cuboid(wall.halfWidthX, wall.heightM * 0.5, wall.halfLengthZ)
+        (wall.fixture === 'tree'
+          ? RAPIER.ColliderDesc.cylinder(wall.heightM / 2, wall.halfWidthX)
+          : RAPIER.ColliderDesc.cuboid(wall.halfWidthX, wall.heightM * 0.5, wall.halfLengthZ)
+        )
           .setFriction(0.35)
           .setRestitution(0.15),
         body,
