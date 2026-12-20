@@ -55,6 +55,10 @@ await chromeBuild(async (browser, url, fallback) => {
   await page.keyboard.press('r');
   const failure = await play(impact);
   assert.equal(failure, fallback ? 'Heavy collision' : '강한 충돌');
+  assert.match(
+    await page.locator('.dc-panel').innerText(),
+    fallback ? /Retry from checkpoint 2/ : /2번째 경유지/,
+  );
   await page.screenshot({ path: path + '-collision.png' });
   await page.keyboard.press('r');
   const recovered = await play(retry);

@@ -53,6 +53,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await ready('[data-license=learner]');
     await press('.title-center');
     await ready('.dc-grid');
+    await page.evaluate(() => window.replayKeys(['']));
     assert.match(
       await page.locator('.dc-panel').innerText(),
       fallback ? /drag on the road/ : /도로를 드래그/,

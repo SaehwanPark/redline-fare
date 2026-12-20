@@ -43,6 +43,37 @@ export async function openRoad(
   };
   const en = settings.language === 'en';
   const t = (ko: string, english: string) => (en ? english : ko);
+  function instructions() {
+    if (exam.passed)
+      return t(
+        '시험관 하차 완료 · 영업 기록은 유지됩니다.',
+        'Examiner dropped off. Your shift record is unchanged.',
+      );
+    if (exam.fault === 'score')
+      return t(
+        '재도전하면 시험관 승차부터 다시 시작합니다.',
+        'Retry the full route, starting with the examiner pickup.',
+      );
+    if (!exam.onboard)
+      return t(
+        '파란 구역에서 시험관을 태우세요. 신호와 차간거리를 지키며 안내를 따라가세요. 대기 시간은 감점하지 않습니다.',
+        'Pick up the examiner in the blue zone. Follow the route, obey signals and leave space. Waiting costs no points.',
+      );
+    if (exam.fault)
+      return exam.count
+        ? t(
+            `시험관은 탑승 중입니다. 재도전하면 ${exam.count}번째 경유지에서 이어집니다.`,
+            `Retry from checkpoint ${exam.count} with the examiner on board.`,
+          )
+        : t(
+            '재도전하면 시험관을 태운 채 승차 지점에서 이어집니다.',
+            'Retry from the pickup point with the examiner on board.',
+          );
+    return t(
+      '시험관이 탑승했습니다. 경유지를 순서대로 지나 목적지에 정차하세요.',
+      'The examiner is on board. Follow the checkpoints in order and stop at the destination.',
+    );
+  }
   function accept() {
     exam.accept();
     session.input.clearKeys();
@@ -138,17 +169,7 @@ export async function openRoad(
                       : t('일시정지', 'Paused')}
               </h1>
               <p>Kimmel Center → Market West Towers</p>
-              <p>
-                {exam.passed
-                  ? t(
-                      '시험관 하차 완료 · 영업 기록은 유지됩니다.',
-                      'Examiner dropped off. Your shift record is unchanged.',
-                    )
-                  : t(
-                      '파란 구역에서 시험관을 태우세요. 신호와 차간거리를 지키며 안내를 따라가세요. 대기 시간은 감점하지 않습니다.',
-                      'Pick up the examiner in the blue zone. Follow the route, obey signals and leave space. Waiting costs no points.',
-                    )}
-              </p>
+              <p>{instructions()}</p>
               {exam.passed && (
                 <>
                   <h2>

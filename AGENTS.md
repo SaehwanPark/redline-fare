@@ -50,6 +50,8 @@
 - `npm run test:grip` — [순정 시빅 접지 측정과 재생](docs/driving-center.md). 개발 서버에서는 `/dev/browser/grip.html`을 연다.
 - `npm run test:skills` / `npm run test:browser:center` — [기능 시험과 연습](docs/driving-center.md)의 관문·정차·재시작과 보유 차량·저장 격리를 확인한다.
 - `npm run test:road` / `npm run test:browser:road` — [도로주행](docs/driving-center.md)의 경유지·재시작·자동 정차와 정산 격리를 확인한다.
+- `npm run test:courses` — [시험장 72조건](docs/driving-center.md)의 120Hz 입력과 계측을 저장하고 재생한다. `-- --compare=artifacts/courses`로 기존 입력을 다시 비교한다.
+- `npm run test:license` — 순정 시빅으로 두 시험에서 실패 후 다시 응시하고, 발급한 면허를 백업에서 복원해 첫 운송과 정산을 확인한다.
 - `npm run test:cornering` — 50km/h 좌우 조향·도심 코너와 70/90/120km/h 원호·차선 변경·역조향 28건을 확인한다.
 - `npm run test:browser:turns` — [키보드 코너링](docs/road-tests.md)을 Chrome 두 경로에서 검증한다. `test:cornering`은 디지털 좌우 10건과 전 차종·모드의 유턴·S자·반전도 확인한다.
 - `npm run test:conflicts` / `npm run test:browser:conflicts` — [NPC 위험 접근](docs/road-tests.md) 88건과 차로 변경 예고·제동등을 재생한다.
@@ -66,6 +68,7 @@
 - `npm run test:long-journeys` — 기본 시작점·자연 배차로 8차종×3시드에서 각 2시간 이상 연속 주행한다.
 - `npm run test:browser:languages` — 두 Chrome 경로의 한국어 기본값, 영어 전환·저장, 800×500의 차고·설정·백업·호출을 확인한다. `test:browser:rides -- --ko`로 한국어 정산을 확인한다.
 - `npm run test:browser:license -- --full` — 신규 운전자로 800×500 한영 화면에서 기능·도로주행·발급·첫 정산을 확인한다. `--full` 대신 `--quota`로 저장 실패 시 같은 탭의 진행을 확인한다.
+- `npm run test:browser:license-mouse` — Chrome 두 경로에서 마우스 드래그와 W·S로 두 시험의 점수, 발급과 첫 정산을 확인한다.
 - `npm run test:browser:first` — 기취득 상태에서 Chrome 두 경로의 시작 전 26초 대기, 모션 줄이기, 조작 안내와 첫 호출을 확인한다. [첫 운송 검증](docs/phase-5.md)에 근거 화면을 남긴다.
 - `npm run test:browser:idle` — 동작 줄이기, 창 크기 변경, 일시정지·메뉴와 복귀 시 그리기와 정지 화면을 검사한다.
 - `npm run test:browser:credits` — Chrome 두 경로에서 에셋별 출처, 고지문과 지도 다운로드를 원본과 대조한다. `REDLINE_BUILD_DIR`로 압축 해제 경로를 지정할 수 있다.

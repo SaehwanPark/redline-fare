@@ -24,6 +24,7 @@ AI 에이전트가 브라우저 기동 비용 없이 반복 주행·회귀·밸�
 
 * **엔진–프레젠테이션 분리:** `Physics`, `Traffic`, `Navigation`, 호출/정산 로직은 DOM·WebGPU/WebGL2·Web Audio 없이 Node.js에서 동일한 120Hz 고정 타임스텝과 싱글스레드 Rapier WASM으로 실행 가능해야 한다. 렌더·오디오·HUD 어댑터는 생략하거나 Null 어댑터로 대체한다.
 * **결정론적 시드 & 리플레이:** 호출 생성, 교통 스폰, 랜덤 트러블은 시드 기반 PRNG로 구동하고 프레임 단위 입력 로그(JSON)의 내보내기/재생을 지원한다. AI가 발견한 이상 현상을 사람과 개발자가 동일한 시나리오로 즉시 재현할 수 있게 한다.
+* **시험장 비교**는 [개발용 러너](../dev/headless/course-matrix.ts)로 순정 8차종 × 3모드 × 3노면을 주행하고, 입력이 바뀐 틱과 부품·보조 설정을 저장한다. 같은 빌드에서는 매 틱 궤적의 해시와 관문 통과 시각까지 대조한다. 버전 간에는 [조건별 기준값과 허용 오차](driving-center.md)를 적용한다. 영업 면허의 합격 판정은 순정 시빅 시험에서 따로 확인한다.
 * **MCP 브리지 인터페이스(`stdio`, 개발 전용):** Phase 1부터 최소 도구 집합(`reset`, `step`, `get_snapshot`, `get_events`, `load_preset`, `capture_replay`)으로 시작해 Phase 2에서 코어 루프 도구(`list_scenarios`, `spawn_call`, `trigger_trouble`)를 확장한다. 에이전트 컨텍스트 폭발을 막기 위해 매 틱 원시 덤프 대신 **시나리오 단위 스텝 + 요약 텔레메트리/이벤트 JSON**을 반환한다.
 * **실브라우저 어댑터(선택):** 쉐이더·드로우 콜·DRS·HUD 명도 대비·Pointer Lock/iframe 복구·오디오 재개처럼 헤드리스 Node 환경에서 판별할 수 없는 항목은 Playwright/CDP 등 개발 전용 브라우저 브리지로 별도 점검한다.
 * **프로덕션 격리 및 경계 불변식:** MCP 서버·헤드리스 CLI·브라우저 브리지는 `devDependencies` 또는 별도 엔트리포인트(`import.meta.env.DEV` 가드)로 완전히 격리해 최종 Vite 번들 및 배포 ZIP(≤50MB)에 포함하지 않는다. `Physics`, `Traffic`, `Navigation`, `Audio`, `Renderer`, `HUD` 모듈은 MCP/테스트 코드를 역참조할 수 없다.
