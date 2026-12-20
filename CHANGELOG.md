@@ -31,6 +31,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 - Added controlled handling and passenger-rating comparisons, nine MCP tool checks, browser keyboard replays, embedded input tests with pointer lock enabled and denied, lighting and frame measurements, and a development-only blind comparison page.
 - Published the [development build](https://saehwanpark.github.io/redline-fare/) to GitHub Pages. Chrome accepted a ride 42.8 seconds after the merge and reached 21 km/h at 46.6 seconds. All 15 deployed files matched the QA ZIP.
 - Started with empty Chrome storage on the live build. Nine FF trips paid $2,018. After a turbo and RR purchase, a reload and a tenth trip, the wallet held $169. A fresh tab recovered the car and earnings.
+- Confirmed that a Chrome save from v0.4.0 kept its purchases, wallet and trip count after upgrading. A separate 34-minute Chrome replay of the local QA build retained six rides and $1,563 after a reload.
 - [Validation results and remaining gates](docs/validation-0.4.1.md) cover the build and deployment. Phase 3 remains under feature freeze pending human driving checks. Further cross-browser testing is a separate task.
 
 ## [0.4.0] - 2026-12-19
