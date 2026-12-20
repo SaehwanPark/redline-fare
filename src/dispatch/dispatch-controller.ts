@@ -172,7 +172,12 @@ export class DispatchController {
     cancelledByThrottle: false,
   };
 
-  constructor(graph: RoadGraph, eventBus: SimEventBus, readDrivingMode: () => DrivingMode) {
+  constructor(
+    graph: RoadGraph,
+    eventBus: SimEventBus,
+    readDrivingMode: () => DrivingMode,
+    private readonly examination = false,
+  ) {
     this.graph = graph;
     this.eventBus = eventBus;
     this.readDrivingMode = readDrivingMode;
@@ -490,6 +495,13 @@ export class DispatchController {
     return true;
   }
 
+  resumeExamRide(callbacks: DispatchCallbacks): void {
+    if (!this.examination || this.phase !== 'to_pickup' || !this.activeDropoff)
+      throw Error('Invalid exam checkpoint');
+    this.phase = 'to_dropoff';
+    callbacks.onTargetAnchorChanged(this.activeDropoff.id);
+  }
+
   declineOffer(tick: number, simTimeSec: number, callbacks: DispatchCallbacks): void {
     if (this.phase !== 'offered' || !this.offer) return;
     const oldId = this.offer.callId;
@@ -550,6 +562,7 @@ export class DispatchController {
     // Advance dispatch phases outside curb stop
     switch (this.phase) {
       case 'idle':
+        if (this.examination) break;
         this.idleOfferCooldownSec -= input.dt;
         if (this.idleOfferCooldownSec <= 0) {
           this.spawnCall(
@@ -565,6 +578,7 @@ export class DispatchController {
         break;
 
       case 'offered':
+        if (this.examination) break;
         if (this.offer) {
           const nextExp = this.offer.offerExpiresInSec - input.dt;
           if (nextExp <= 0) {
@@ -869,6 +883,19 @@ export class DispatchController {
         this.activeTier ?? 'standard_vip',
       );
     } else if (purpose === 'dropoff' && this.activeTier !== null) {
+      if (this.examination) {
+        this.phase = 'settled';
+        this.activePickup = this.activeDropoff = null;
+        callbacks.onTargetAnchorChanged(null);
+        this.eventBus.emitCallUpdate(
+          input.tick,
+          input.simTimeSec,
+          'settled',
+          this.activeCallId,
+          this.activeTier,
+        );
+        return;
+      }
       // One reward per ride for bypassing at least one blockage and beating the quoted ETA.
       const durationSec = this.rideTicks * FIXED_DT;
       this.smartDetourAwarded = this.smartDetourPending && durationSec < this.activeEtaSec;

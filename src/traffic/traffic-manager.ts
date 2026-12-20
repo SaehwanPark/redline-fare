@@ -203,7 +203,11 @@ export class TrafficManager {
   private readonly view = new DrivingView();
   private readonly placementRetry = new SeededRng(0);
 
-  constructor(graph: RoadGraph, eventBus: SimEventBus) {
+  constructor(
+    graph: RoadGraph,
+    eventBus: SimEventBus,
+    private readonly populationLimit = MAX_NPC_SLOTS - 2,
+  ) {
     this.graph = graph;
     this.eventBus = eventBus;
     this.edgeWeights = new Float32Array(graph.edges.length);
@@ -261,7 +265,7 @@ export class TrafficManager {
     // Discard the previous session’s lane buckets before selecting slots.
     this.rebuildLaneBucketsAndWeights();
     const profile = TIME_OF_DAY_PROFILES[this.timeOfDay];
-    const desired = Math.min(profile.targetNpcCount, MAX_NPC_SLOTS - 2);
+    const desired = Math.min(profile.targetNpcCount, this.populationLimit, MAX_NPC_SLOTS - 2);
     for (let i = 0; i < desired; i += 1) {
       this.trySpawnNpc(rng, playerX, playerZ, true);
     }
@@ -486,7 +490,7 @@ export class TrafficManager {
       const protectedView = this.view.protects(playerDx, playerDz);
       const screened =
         protectedView &&
-        this.activeNpcCount > profile.targetNpcCount &&
+        this.activeNpcCount > Math.min(profile.targetNpcCount, this.populationLimit) &&
         npc.physicsMode === 'math' &&
         playerDistSq > 100 ** 2 &&
         screenedByBuilding(this.graph.buildings, playerX, playerZ, playerDx, playerDz);
@@ -882,11 +886,14 @@ export class TrafficManager {
     const previousCount = this.activeNpcCount;
     this.refreshCounts();
     this.spawnCheckAccumSec += dt;
-    if (this.activeNpcCount < previousCount && this.activeNpcCount < profile.targetNpcCount) {
+    if (
+      this.activeNpcCount < previousCount &&
+      this.activeNpcCount < Math.min(profile.targetNpcCount, this.populationLimit)
+    ) {
       this.spawnCheckAccumSec = SPAWN_CHECK_SEC;
     } else if (this.spawnCheckAccumSec >= SPAWN_CHECK_SEC) {
       this.spawnCheckAccumSec = 0;
-      const missing = profile.targetNpcCount - this.activeNpcCount;
+      const missing = Math.min(profile.targetNpcCount, this.populationLimit) - this.activeNpcCount;
       // When rush hour ends, retire distant cars gradually. Keep all nearby
       // traffic and active collision bodies in place.
       let surplus = Math.min(3, -missing);
