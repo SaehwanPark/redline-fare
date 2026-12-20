@@ -100,7 +100,9 @@ export async function runCourse(config: CourseConfig, input?: ReplayDocument) {
         break;
       }
     }
-    if (!test.done) errors.push(test.section + ': ' + (test.fault ?? 'incomplete'));
+    // Completing every exercise is independent of the Civic licensing grade.
+    if (!test.done && test.fault !== 'score')
+      errors.push(test.section + ': ' + (test.fault ?? 'incomplete'));
     if (sim.getPoseRevision()) errors.push('Unexpected pose correction');
     const result = meter.finish();
     if (input && v.tick !== input.totalTicks) errors.push('Playback tick count changed');

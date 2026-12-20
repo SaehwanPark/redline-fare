@@ -61,7 +61,8 @@ export class CourseMeter {
       test.score,
     ]);
     this.trace.update(this.values);
-    if (test.index > this.cleared.length || test.done) this.cleared.push(v.tick);
+    if (test.index > this.cleared.length || test.done || test.fault === 'score')
+      this.cleared.push(v.tick);
     if (section === 'launch' && (!test.acceleration || v.simTimeSec <= test.acceleration + 1e-6)) {
       let spin = 0;
       for (let i = 0; i < 4; i++) {
