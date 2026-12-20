@@ -98,7 +98,7 @@ function facadeShader() {
   const ground = step(1, units.y).oneMinus();
   const windows = max(style.y, ground);
   // Group adjacent bays into narrow sashes, paired casements and wide transoms.
-  const group = floor(units.x.div(3));
+  const group = floor(units.x.div(float(2).add(style.w)));
   const pattern = fract(
     group
       .add(style.w)
@@ -106,6 +106,8 @@ function facadeShader() {
       .add(0.12),
   );
   const narrow = step(0.3, pattern).oneMinus().mul(windows.oneMinus());
+  const column = style.y.mul(ground.oneMinus()).mul(step(0.65, pattern));
+
   const wide = step(0.65, pattern).mul(windows.oneMinus());
   const width = mix(float(0.287).add(wide.mul(0.061)).sub(narrow.mul(0.039)), 0.459, windows);
   const height = mix(float(0.316).add(narrow.mul(0.044)), 0.394, windows);
@@ -115,10 +117,20 @@ function facadeShader() {
   const fade = smoothstep(265, 500, distance).oneMinus();
   const frame = smoothstep(float(1.136).sub(aa), float(1.136).add(aa), edge).oneMinus().mul(fade);
   const aperture = smoothstep(float(1).sub(aa), float(1).add(aa), edge).oneMinus().mul(fade);
-  const vertical = point.x.abs().sub(wide.mul(0.43)).abs().mul(1.6).add(narrow);
+  const vertical = point.x.abs().sub(wide.mul(0.43)).abs().mul(1.6).add(narrow).add(column);
   const horizontal = point.y.sub(float(0.318).sub(narrow.mul(0.29)).add(wide.mul(0.18))).abs();
   const mullion = mix(0.345, 1, smoothstep(0.021, aa.add(0.076), min(vertical, horizontal)));
-  const pane = aperture.mul(mullion);
+  // Metal fins separate runs of continuous office glazing.
+  const rib = smoothstep(
+    0.013,
+    aa.mul(0.2).add(0.043),
+    fract(units.x.div(4).add(0.5)).sub(0.5).abs(),
+  )
+    .oneMinus()
+    .mul(style.y)
+    .mul(ground.oneMinus())
+    .mul(fade);
+  const pane = aperture.mul(mullion).mul(rib.oneMinus());
 
   const ray = vec3(slope, 1);
   const nearFace = step(vec3(0), ray).mul(2).sub(1);
@@ -158,7 +170,8 @@ function facadeShader() {
     .mul(frame);
   const trim = mix(stone, stone.mul(float(1.37).add(narrow.mul(0.22)).sub(wide.mul(0.43))), frame)
     .add(lintel.mul(0.086))
-    .add(sill.mul(0.074));
+    .add(sill.mul(0.074))
+    .add(rib.mul(0.174));
   const glow = mix(vec3(0.85, 0.66, 0.38), vec3(0.58, 0.775, 1), step(0.885, variation));
 
   material.colorNode = mix(trim, glass, pane);

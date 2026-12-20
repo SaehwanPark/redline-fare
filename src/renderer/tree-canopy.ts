@@ -44,7 +44,7 @@ export function crown(form: Form) {
     const normals = geo.getAttribute('normal');
     for (let k = 0; k < p.count; k++) {
       v.fromBufferAttribute(p, k);
-      n.fromBufferAttribute(normals, k).lerp(v, 0.56).normalize();
+      n.fromBufferAttribute(normals, k).lerp(v, 0.74).normalize();
       normals.setXYZ(k, n.x, n.y, n.z);
     }
     geo
@@ -53,7 +53,7 @@ export function crown(form: Form) {
       .rotateY(-theta)
       .translate(x, y, z);
     leaves.add(geo, tints[i]!);
-    if (i < 6) {
+    if (i % 2 === 0 && i < 6) {
       const twig = new THREE.OctahedronGeometry(size * 0.6)
         .scale(0.95, rng.range(0.78, 1.28), 1.13)
         .rotateX(0.6)

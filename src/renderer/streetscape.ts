@@ -5,7 +5,7 @@ import { buildLamps } from './light-pools';
 import { MeshBatch, type Disposable } from './mesh-batch';
 import { NearbyInstances, type Placement } from './nearby-instances';
 import { fixture, streetLayout } from '../shared/street-layout';
-
+import { leafTexture, leafSprays } from './foliage';
 import { crown, canopyForm } from './tree-canopy';
 
 function trunk() {
@@ -20,14 +20,14 @@ function trunk() {
   );
   for (let i = 0; i < 3; i++) {
     wood.add(
-      new THREE.CylinderGeometry(0.069, 0.123, 2.982, 5)
+      new THREE.CylinderGeometry(0.069, 0.123, 2.982, 5, 1, true)
         .rotateZ(0.535)
         .translate(-0.728, 4.246 + i * 0.287, 0)
         .rotateY(i * 2.33),
       0x674b39,
     );
   }
-  wood.add(new THREE.CylinderGeometry(0.983, 0.988, 0.178, 12).translate(0, 0.094, 0), 0x443b38);
+  wood.add(new THREE.CylinderGeometry(0.983, 0.988, 0.142, 10).translate(0, 0.081, 0), 0x443b38);
   return wood.build();
 }
 function parkSeat() {
@@ -88,8 +88,16 @@ export function buildStreetscape(
 ) {
   const details = layout.street ?? streetLayout(graph, layout);
   const layers: NearbyInstances[] = [];
-  function layer(entries: Placement[], geo: THREE.BufferGeometry, range: number, shadow = false) {
-    const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 });
+  function layer(
+    entries: Placement[],
+    geo: THREE.BufferGeometry,
+    range: number,
+    shadow = false,
+    material: THREE.Material = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.86,
+    }),
+  ) {
     const objects = new NearbyInstances(entries, geo, material, range);
     objects.mesh.receiveShadow = true;
     objects.mesh.castShadow = shadow;
@@ -106,7 +114,25 @@ export function buildStreetscape(
     if (group) group.push(tree);
     else crowns.set(form, [tree]);
   }
-  for (const [form, trees] of crowns) layer(trees, crown(form), 4, true);
+  const map = leafTexture();
+  disposables.push(map);
+  for (const [form, trees] of crowns) {
+    const core = crown(form);
+    layer(trees, core, 4, true);
+    layer(
+      trees,
+      leafSprays(core),
+      2,
+      false,
+      new THREE.MeshLambertMaterial({
+        alphaMap: map,
+        side: THREE.DoubleSide,
+        alphaTest: 0.42,
+        alphaToCoverage: true,
+        vertexColors: true,
+      }),
+    );
+  }
   layer(details.benches, parkSeat(), 2);
   layer(details.lamps, pole(), 4);
   layer(details.flags, flag(), 3);

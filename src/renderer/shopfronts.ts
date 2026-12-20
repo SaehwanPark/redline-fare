@@ -38,15 +38,23 @@ class SignBatch {
       [1, 1],
       [-1, 1],
     ] as const) {
-      this.points.push(center[0] + x * u, center[1] + v * 0.381, center[2] + z * u);
+      this.points.push(
+        center[0] + x * u,
+        center[1] + v * (awning ? 0.4 : 0.292),
+        center[2] + z * u,
+      );
       this.uvs.push(0.5 + u * 0.494, 1 - (id + 0.5 - v * 0.466) / signs.length);
     }
-    const reach = awning ? 1.4 : 0.21;
+    if (!awning) {
+      this.indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
+      return;
+    }
+    const reach = 1.61;
     // Close the top and ends all the way to the wall at distant LOD.
     for (const u of [-1, 1]) {
       this.points.push(
         center[0] + x * u - Math.sin(yaw) * reach,
-        center[1] + (awning ? 0.783 : 0.4),
+        center[1] + 0.944,
         center[2] + z * u - Math.cos(yaw) * reach,
       );
       this.uvs.push(0.5 + u * 0.494, 1 - (id + 0.066) / signs.length);
@@ -111,17 +119,17 @@ function shopRow(b: BlockDesign, side: number, trim: Placement[], labels: SignBa
     const post = b.district === 'old_city' ? 0.32 : awning ? 0.45 : 0.58;
     piece(edge + post / 2, 2.19, 0.091, [post, 4.332, 0.344], cornice);
     const shopColor = Number.parseInt(signs[sign]![1].slice(1), 16);
-    const span = Math.min(width - post - 0.32, awning ? 9.3 : 7.8);
-    const y = awning ? 3.43 : 3.62;
+    const span = Math.min(width - post - 0.32, awning ? 8.34 : 5.92);
+    const y = awning ? 3.24 : 3.67;
     const center = offset + post / 2;
     if (awning) {
-      piece(center, y, 0.635, [span, 0.29, 1.422], shopColor);
-      piece(center, y - 0.402, 1.31, [span, 0.075, 0.114], 0xf9ead1);
+      piece(center, y, 0.721, [span, 0.29, 1.59], shopColor);
+      piece(center, y - 0.412, 1.536, [span, 0.091, 0.133], 0xf9ead1);
     } else {
       piece(center, y, 0.07, [width - post, 1.04, 0.195], sign % 2 === 0 ? 0x283840 : 0x564a44);
       piece(center, y - 0.52, 0.16, [width - post, 0.11, 0.36], cornice);
     }
-    labels.add(at(center, y, awning ? 1.36 : 0.19), yaw, span, sign, awning);
+    labels.add(at(center, y, awning ? 1.556 : 0.19), yaw, span, sign, awning);
     const entry = offset + door;
     const doorWidth = width < 9 ? 1.34 : 1.76;
     piece(entry, 1.635, 0.041, [doorWidth, 2.92, 0.135], 0x222c36);
@@ -166,9 +174,12 @@ export function buildShopfronts(
   group.add(roof);
   disposables.push(roof.geometry, roof.material);
   labels.build(group, disposables);
+  const moulding = new THREE.BoxGeometry();
+  // Every box faces local +Z, with its back against the wall or another piece.
+  moulding.setDrawRange(0, 30);
   const fronts = new NearbyInstances(
     trim,
-    new THREE.BoxGeometry(),
+    moulding,
     new THREE.MeshStandardMaterial({ roughness: 0.78 }),
     3,
   );
