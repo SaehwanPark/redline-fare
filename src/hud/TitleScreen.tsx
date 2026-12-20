@@ -33,6 +33,13 @@ export function TitleScreen({
             </svg>
             {t('Start shift')} <kbd aria-hidden="true">Enter</kbd>
           </button>
+          <button
+            type="button"
+            class="title-link title-center"
+            onClick={() => location.assign('?center=practice')}
+          >
+            {snapshot.settings.language === 'ko' ? '드라이빙 센터' : 'Driving center'}
+          </button>
           <div class="title-links">
             <button
               type="button"

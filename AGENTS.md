@@ -46,6 +46,7 @@
 - `npm run playtest` — Phase 1 화이트박스 + Phase 2 미니 시티 AI 테스트 플레이어 스위프 (`dev/headless/playtest.ts`, `--phase=1|2|all`)
 - `npm run soak` — Phase 3 필라델피아 2×2km 구역·시간대 16개 표본(8차종 분산)·청크(3×3)·모의 경제·트레이드오프 검사 (`dev/headless/soak.ts`)
 - `npm run test:grip` — [순정 시빅 접지 측정과 재생](docs/driving-center.md). 개발 서버에서는 `/dev/browser/grip.html`을 연다.
+- `npm run test:skills` / `npm run test:browser:center` — [기능 시험과 연습](docs/driving-center.md)의 관문·정차·재시작과 보유 차량·저장 격리를 확인한다.
 - `npm run test:cornering` — 50km/h 좌우 조향·도심 코너와 70/90/120km/h 원호·차선 변경·역조향 28건을 확인한다.
 - `npm run test:browser:turns` — [키보드 코너링](docs/road-tests.md)을 Chrome 두 경로에서 검증한다. `test:cornering`은 디지털 좌우 10건과 전 차종·모드의 유턴·S자·반전도 확인한다.
 - `npm run test:conflicts` / `npm run test:browser:conflicts` — [NPC 위험 접근](docs/road-tests.md) 88건과 차로 변경 예고·제동등을 재생한다.
