@@ -20,6 +20,13 @@
 |1.11.0|[위험 접근 예측과 차로 내 감속·회피](road-tests.md)|[#41](https://github.com/SaehwanPark/redline-fare/issues/41)|[#45](https://github.com/SaehwanPark/redline-fare/pull/45)|
 |1.12.0|[시야 내 차량 유지와 사고차 정리](road-tests.md)|[#42](https://github.com/SaehwanPark/redline-fare/issues/42)|[#46](https://github.com/SaehwanPark/redline-fare/pull/46)|
 |1.13.0|[신호등·가로등의 충돌·파손·복구와 교통 밀도](road-tests.md)|[#43](https://github.com/SaehwanPark/redline-fare/issues/43)|[#47](https://github.com/SaehwanPark/redline-fare/pull/47)|
+|1.14.0|Redline Fare 명칭 전환과 기존 저장·백업 호환|[#48](https://github.com/SaehwanPark/redline-fare/issues/48)|[#49](https://github.com/SaehwanPark/redline-fare/pull/49)|
+
+## #48 · 게임 이름 변경과 저장 이전
+
+Chrome WebGPU와 WebGL2에서 1.13.0의 진행도와 설정을 저장한 뒤 같은 주소에서 1.14.0으로 교체했다. 새로고침 후 14건 정산, 잔액 $112, RR Classic 선택, FF Compact 터보 1단계와 조작 설정이 유지됐다. 전환 전후에 내려받은 백업은 형식 이름을 제외한 내용이 일치했다.
+
+[저장 이전](../src/migrate-storage.ts)은 새 키가 비어 있을 때만 이전 키를 읽는다. [백업 검사](../tests/save-backup.test.ts)는 두 이름의 백업을 지원하며 구버전 파일에서 잔액만 수정한 경우에도 체크섬 불일치를 감지한다.
 
 ## #20 · 마우스 조향
 
