@@ -54,7 +54,10 @@ await chromeBuild(async (browser, url, fallback) => {
     const resized = await observe(page, 24);
     await page.setViewportSize({ width: 960, height: 540 });
     await observe(page, 12);
-    assert(still.equals(await page.screenshot()), 'Static title differs after resizing twice');
+    assert(
+      still.equals(await page.screenshot({ path: prefix + '-resized.png' })),
+      'Static title differs after resizing twice',
+    );
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const animated = await observe(page, 30);
     await button('Credits').click();
@@ -68,6 +71,8 @@ await chromeBuild(async (browser, url, fallback) => {
     await page.keyboard.up('w');
     await page.keyboard.press('p');
     await button('Resume').waitFor();
+    // Compare identical focus and hover states on both sides of the panel change.
+    await page.mouse.move(5, 5);
     const pause = await observe(page);
     const frozen = await page.screenshot({ path: prefix + '-pause.png' });
     await button('Settings').click();
@@ -76,8 +81,9 @@ await chromeBuild(async (browser, url, fallback) => {
     const controls = await observe(page, 30);
     await page.keyboard.press('Escape');
     await button('Resume').waitFor();
+    await page.mouse.move(5, 5);
     await observe(page, 12);
-    const unchanged = frozen.equals(await page.screenshot());
+    const unchanged = frozen.equals(await page.screenshot({ path: prefix + '-back.png' }));
     await button('Resume').click();
     const resumed = await observe(page, 60);
     const count = await page.evaluate(() => window.drawCount);

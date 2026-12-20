@@ -175,7 +175,8 @@ async function bootstrap(): Promise<void> {
     audio.unlock();
     input?.requestPointerLockIfNeeded();
     renderer?.resetVisuals(getSim().getSnapshot());
-    lastTimestamp = performance.now();
+    dirty = true;
+    resumeFrames();
     refreshHud(true);
   };
 
@@ -196,6 +197,27 @@ async function bootstrap(): Promise<void> {
   let pointerLockLost = false;
   let lastTimestamp = performance.now();
   let lastPhysicsMs = 0;
+  let alpha = 1;
+  let framePending = false;
+  let dirty = true;
+  let firstFrame = true;
+
+  function scheduleFrame() {
+    if (framePending) return;
+    framePending = true;
+    requestAnimationFrame(frame);
+  }
+
+  // A static view only needs a new GPU submission when the scene or canvas changes.
+  function redraw() {
+    dirty = true;
+    scheduleFrame();
+  }
+
+  function resumeFrames() {
+    lastTimestamp = performance.now();
+    scheduleFrame();
+  }
 
   const hudSnapshot: HudSnapshot = {
     onTitle: !!title,
@@ -255,6 +277,7 @@ async function bootstrap(): Promise<void> {
     }
     syncMouseParams();
     tuningPanel?.syncFromSource();
+    redraw();
     refreshHud(true);
   };
 
@@ -297,9 +320,9 @@ async function bootstrap(): Promise<void> {
     panel = returnToPause ? 'pause' : null;
     returnToPause = false;
     input?.clearKeys();
+    if (!panel) resumeFrames();
     if (!title && !panel) {
       pointerLockLost = false;
-      lastTimestamp = performance.now();
       audio.unlock();
       audio.setPaused(false);
       input?.requestPointerLockIfNeeded();
@@ -323,6 +346,7 @@ async function bootstrap(): Promise<void> {
     const next = { ...prior, ...changes };
     settings.save(next);
     if (prior.graphics !== next.graphics) renderer?.setGraphics(next.graphics);
+    if (prior.graphics !== next.graphics || (!title && prior.guide !== next.guide)) redraw();
     if (prior.mix !== next.mix) audio.setMix(next.mix);
     if (prior.muted !== next.muted) audio.setMuted(next.muted);
     applyControls(next);
@@ -362,6 +386,8 @@ async function bootstrap(): Promise<void> {
       whiteboxSim?.reset();
     }
     renderer?.resetVisuals(getSim().getSnapshot());
+    alpha = 1;
+    redraw();
   }
 
   const resetVehicle = (): void => {
@@ -472,7 +498,10 @@ async function bootstrap(): Promise<void> {
       returnToPause = false;
       void attachScene(scene).then(() => {
         switching = false;
-        lastTimestamp = performance.now();
+        alpha = 1;
+        dirty = true;
+        firstFrame = true;
+        resumeFrames();
         refreshHud(true);
       });
     },
@@ -715,20 +744,20 @@ async function bootstrap(): Promise<void> {
     else whiteboxSim?.step(rawInput, dt);
   };
   let cityInput: { -readonly [K in keyof CityRenderInput]: CityRenderInput[K] } | undefined;
-  const frame = (now: number): void => {
-    if (switching) {
-      requestAnimationFrame(frame);
-      return;
-    }
-    const frameMs = Math.max(0.1, now - lastTimestamp);
+  function frame(now: number): void {
+    framePending = false;
+    if (switching) return;
+    const paused = panel !== null;
+    const still = paused || (!!title && reducedMotion.matches);
+    if (still && !dirty) return;
+    dirty = false;
+    const frameMs = still ? 0 : Math.max(0.1, now - lastTimestamp);
     lastTimestamp = now;
     const frameDtSec = Math.min(frameMs / 1000, 0.05);
 
-    let alpha = 1;
     const sim = getSim();
-    const paused = panel !== null;
     if (!title && !paused && renderer) {
-      input.readInto(rawInput, frameDtSec);
+      inputAdapter.readInto(rawInput, frameDtSec);
       const t0 = performance.now();
       alpha = sim.loop.advance(frameDtSec, stepPhysics);
       lastPhysicsMs = performance.now() - t0;
@@ -737,9 +766,7 @@ async function bootstrap(): Promise<void> {
 
     if (renderer) {
       if (citySim) {
-        const npcs = title
-          ? title.update(reducedMotion.matches || paused ? 0 : frameDtSec)
-          : citySim.syncNpcRenderBuffer();
+        const npcs = title ? title.update(frameDtSec) : citySim.syncNpcRenderBuffer();
         const guidePoints = citySim.navigation.getGuidePoints();
         const curbZone = citySim.getCurbZoneVisual();
         const troubles = citySim.traffic.getActiveTroubles();
@@ -772,15 +799,33 @@ async function bootstrap(): Promise<void> {
       hudSnapshot.perf = perf;
     }
 
-    if (!title) {
-      audio.update(sim.getSnapshot(), paused, cityInput?.npcs);
-      if (!paused) refreshHud(false);
+    if (!title && !paused) {
+      audio.update(sim.getSnapshot(), false, cityInput?.npcs);
+      refreshHud(false);
     }
+    // The first WebGPU submission can still be in flight at the next RAF.
+    // Settle a still title once when it finishes, without blocking a live drive.
+    if (firstFrame && still && renderer) {
+      const initial = renderer;
+      void initial.afterSubmission()?.then(
+        () => {
+          if (renderer === initial && (panel || (title && reducedMotion.matches))) redraw();
+        },
+        () => {
+          /* The device was lost or disposed. */
+        },
+      );
+    }
+    if (!still) scheduleFrame();
+    firstFrame = false;
+  }
 
-    requestAnimationFrame(frame);
-  };
-
-  requestAnimationFrame(frame);
+  window.addEventListener('resize', redraw);
+  window.addEventListener('pageshow', redraw);
+  reducedMotion.addEventListener('change', () => {
+    if (title) resumeFrames();
+  });
+  scheduleFrame();
 }
 
 void bootstrap();

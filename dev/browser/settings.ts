@@ -26,26 +26,22 @@ function observeTrack() {
   };
 }
 
-async function sample(page: Page) {
-  return await page.evaluate(async () => {
+async function sample(page: Page, preset?: string) {
+  const before = await page.evaluate(() => window.drawCount.webgpu + window.drawCount.webgl2);
+  if (preset) await page.getByRole('radio', { name: preset, exact: true }).check();
+  return await page.evaluate(async (start) => {
     const canvas = document.querySelector<HTMLCanvasElement>('#canvas-root canvas')!;
     const hud = document.querySelector<HTMLElement>('#hud-root')!;
-    const draws = [];
-    let last = 0;
-    for (let i = 0; i < 8; i++) {
-      await new Promise(requestAnimationFrame);
-      const total = window.drawCount.webgpu + window.drawCount.webgl2;
-      if (i > 1) draws.push(total - last);
-      last = total;
-    }
+    // An open settings menu now redraws only once for a graphics change.
+    for (let i = 0; i < 8; i++) await new Promise(requestAnimationFrame);
     return {
       width: canvas.width,
       height: canvas.height,
       hudWidth: hud.clientWidth,
       hudHeight: hud.clientHeight,
-      drawCalls: Math.max(...draws),
+      drawCalls: window.drawCount.webgpu + window.drawCount.webgl2 - start,
     };
-  });
+  }, before);
 }
 
 await chromeBuild(async (browser, url, fallback) => {
@@ -85,12 +81,9 @@ await chromeBuild(async (browser, url, fallback) => {
     await button('Settings').click();
     await fits();
     await page.screenshot({ path: prefix + '-display.png' });
-    await radio('Quality').check();
-    const quality = await sample(page);
-    await radio('Performance').check();
-    const performance = await sample(page);
-    await radio('Quality').check();
-    const restored = await sample(page);
+    const quality = await sample(page, 'Quality');
+    const performance = await sample(page, 'Performance');
+    const restored = await sample(page, 'Quality');
     console.log(prefix, { quality, performance, restored });
     assert.deepEqual(quality, restored);
     assert.equal(quality.width, 960);
@@ -139,7 +132,8 @@ await chromeBuild(async (browser, url, fallback) => {
     assert.deepEqual(await read(), saved);
     await page.reload();
     await button('Start shift').waitFor();
-    assert.deepEqual(await sample(page), performance);
+    await page.waitForFunction(() => window.drawCount.webgpu + window.drawCount.webgl2 > 0);
+    assert.deepEqual(await sample(page), { ...performance, drawCalls: 0 });
     await button('Settings').click();
     assert(await radio('Performance').isChecked());
     await button('Controls').click();
