@@ -115,7 +115,7 @@ export class NavigationController {
   }
 
   setTargetAnchor(
-    anchorId: string | null,
+    anchorId: string | CurbAnchor | null,
     playerX: number,
     playerZ: number,
     fwdX: number,
@@ -135,7 +135,7 @@ export class NavigationController {
       this.brakingHint = false;
       return true;
     }
-    const anchor = this.graph.anchorById.get(anchorId);
+    const anchor = typeof anchorId === 'string' ? this.graph.anchorById.get(anchorId) : anchorId;
     if (!anchor) return false;
     this.targetAnchor = anchor;
     this.lastCueEdgeIndex = -1;

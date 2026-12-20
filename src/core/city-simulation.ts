@@ -65,6 +65,7 @@ export interface CitySimulationOptions {
   readonly autoTroubles?: boolean | undefined;
   readonly upgrades?: UpgradeLoadout | undefined;
   readonly startingProgression?: ProgressionState | undefined;
+  readonly examination?: boolean;
   readonly freeVehicleMode?: boolean | undefined;
 }
 
@@ -181,8 +182,17 @@ export class CitySimulation {
     this.roadGraph = roadGraph;
     this.cityPack = options.cityPack ?? null;
     this.navigation = new NavigationController(roadGraph, sim.eventBus);
-    this.traffic = new TrafficManager(roadGraph, sim.eventBus);
-    this.dispatch = new DispatchController(roadGraph, sim.eventBus, () => sim.getDrivingMode());
+    this.traffic = new TrafficManager(
+      roadGraph,
+      sim.eventBus,
+      options.examination ? 12 : undefined,
+    );
+    this.dispatch = new DispatchController(
+      roadGraph,
+      sim.eventBus,
+      () => sim.getDrivingMode(),
+      options.examination,
+    );
     this.npcRenderBuffer = createNpcRenderBuffer(MAX_NPC_SLOTS);
 
     this.autoCycleTime = options.autoCycleTime ?? this.cityPack !== null;
@@ -455,6 +465,10 @@ export class CitySimulation {
   acceptOffer(): boolean {
     const snap = this.sim.getSnapshot();
     return this.dispatch.acceptOffer(snap.tick, snap.simTimeSec, this.dispatchCallbacks);
+  }
+
+  resumeExamRide(): void {
+    this.dispatch.resumeExamRide(this.dispatchCallbacks);
   }
 
   declineOffer(): void {
