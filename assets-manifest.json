@@ -91,6 +91,51 @@
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
+    },
+    {
+      "path": "src/renderer/landmarks.ts",
+      "purpose": "Architectural silhouettes and clock faces of six city landmarks",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/facades.ts",
+      "purpose": "TSL stone, brick and curtain wall facades with window parallax and room lighting",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/shopfronts.ts",
+      "purpose": "Original shopfront lettering, canopies and roof detail",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/streetscape.ts",
+      "purpose": "Procedural trees, street lamps, benches and clock tower banners",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/street-names.ts",
+      "purpose": "Directional signs using street names from the Philadelphia map (ODbL)",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
     }
   ]
 }

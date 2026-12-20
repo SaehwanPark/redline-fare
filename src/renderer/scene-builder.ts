@@ -63,10 +63,14 @@ export function buildWhiteboxScene(
   floorGeom.rotateX(-Math.PI * 0.5);
   const floorMat = new THREE.MeshStandardMaterial({
     map: asphaltTex,
-    color: layout.landmarks && layout.landmarks.length > 0 ? 0x94a3b8 : 0xffffff,
+    color: 0xffffff,
     roughness: 0.9,
     metalness: 0.04,
   });
+  if (layout.landmarks?.length) {
+    floorMat.color.setRGB(1.965, 1.586, 1.281);
+    asphaltTex.repeat.set(rep * 1.68, rep * 1.68);
+  }
   const floorMesh = new THREE.Mesh(floorGeom, floorMat);
   floorMesh.receiveShadow = true;
   scene.add(floorMesh);

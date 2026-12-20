@@ -7,8 +7,11 @@ import type {
 } from '../shared/phase2-types';
 import type { RoadGraph } from '../shared/road-graph';
 import type { WorldLayout } from '../shared/world-layout';
+import { buildFacades } from './facades';
 import { buildLandmarks, type BuiltLandmarks } from './landmarks';
 import type { NearbyInstances } from './nearby-instances';
+import { buildStreetscape } from './streetscape';
+import { buildShopfronts } from './shopfronts';
 import { buildRoadway } from './roadway';
 import { TrafficSignals } from './traffic-signals';
 import { TrafficModels } from './traffic-models';
@@ -42,6 +45,7 @@ export class CityOverlays {
   private readonly curbMat: THREE.MeshBasicMaterial;
   private readonly curbRingMat: THREE.MeshBasicMaterial;
 
+  private readonly facades: ReturnType<typeof buildFacades>;
   private readonly builtLandmarks: BuiltLandmarks | null;
 
   private readonly dummyPos = new THREE.Vector3();
@@ -56,8 +60,11 @@ export class CityOverlays {
   private readonly colorAmber = new THREE.Color(0xf59e0b);
   private readonly colorOff = new THREE.Color(0x334155);
 
-  constructor(graph: RoadGraph, layout?: WorldLayout) {
-    this.signals = new TrafficSignals(graph, this.group);
+  constructor(graph: RoadGraph, layout?: WorldLayout, useNodes = true) {
+    this.facades = buildFacades(graph.buildings, useNodes);
+    this.group.add(this.facades.walls);
+    this.disposables.push(this.facades);
+    this.signals = new TrafficSignals(graph, this.group, !!layout?.landmarks?.length);
 
     // 0. World Water (Schuylkill River), Parks, Road Deck (clean bridges & curves), & Potholes
     if (layout?.waterZones && layout.waterZones.length > 0) {
@@ -136,23 +143,18 @@ export class CityOverlays {
       this.builtLandmarks = null;
     }
 
-    // 1. Buildings + raised sidewalks (3 draw calls total!)
+    if (layout?.landmarks?.length) {
+      this.nearby.push(buildShopfronts(graph.buildings, this.group, this.disposables));
+      this.nearby.push(...buildStreetscape(graph, layout, this.group, this.disposables));
+    }
+
+    // Raised sidewalks and cornices.
     const blockCount = graph.buildings.length;
     if (blockCount > 0) {
       const sidewalkGeom = new THREE.BoxGeometry(1, 0.24, 1);
-      const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.92 });
+      const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x9f9c97, roughness: 0.92 });
       const sidewalkMesh = new THREE.InstancedMesh(sidewalkGeom, sidewalkMat, blockCount);
       sidewalkMesh.receiveShadow = true;
-
-      const bldgGeom = new THREE.BoxGeometry(1, 1, 1);
-      const bldgMat = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        roughness: 0.72,
-        metalness: 0.14,
-      });
-      const bldgMesh = new THREE.InstancedMesh(bldgGeom, bldgMat, blockCount);
-      bldgMesh.castShadow = true;
-      bldgMesh.receiveShadow = true;
 
       const trimGeom = new THREE.BoxGeometry(1, 0.55, 1);
       const trimMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
@@ -168,13 +170,6 @@ export class CityOverlays {
         this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
         sidewalkMesh.setMatrixAt(i, this.dummyMat);
 
-        this.dummyPos.set(b.centerX, b.heightM * 0.5, b.centerZ);
-        this.dummyScale.set(b.halfWidthX * 2, b.heightM, b.halfLengthZ * 2);
-        this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
-        bldgMesh.setMatrixAt(i, this.dummyMat);
-        this.dummyColor.setHex(b.colorHex);
-        bldgMesh.setColorAt(i, this.dummyColor);
-
         this.dummyPos.set(b.centerX, b.heightM + 0.25, b.centerZ);
         this.dummyScale.set(b.halfWidthX * 2 + 0.8, 1, b.halfLengthZ * 2 + 0.8);
         this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
@@ -183,22 +178,10 @@ export class CityOverlays {
         trimMesh.setColorAt(i, this.dummyColor);
       }
       sidewalkMesh.instanceMatrix.needsUpdate = true;
-      bldgMesh.instanceMatrix.needsUpdate = true;
-      if (bldgMesh.instanceColor) bldgMesh.instanceColor.needsUpdate = true;
       trimMesh.instanceMatrix.needsUpdate = true;
       if (trimMesh.instanceColor) trimMesh.instanceColor.needsUpdate = true;
-      this.group.add(sidewalkMesh, bldgMesh, trimMesh);
-      this.disposables.push(
-        sidewalkMesh,
-        bldgMesh,
-        trimMesh,
-        sidewalkGeom,
-        sidewalkMat,
-        bldgGeom,
-        bldgMat,
-        trimGeom,
-        trimMat,
-      );
+      this.group.add(sidewalkMesh, trimMesh);
+      this.disposables.push(sidewalkMesh, trimMesh, sidewalkGeom, sidewalkMat, trimGeom, trimMat);
     }
 
     // 4. 3D Floor Navigation Chevrons (1 draw call!)
@@ -293,6 +276,7 @@ export class CityOverlays {
   ): void {
     for (let i = 0; i < this.nearby.length; i++) this.nearby[i]!.update(x, z);
     const blinkOn = Math.floor(simTimeSec * 4.8) % 2 === 0;
+    this.facades.update(nightGlowFactor);
     this.builtLandmarks?.setNightGlow(nightGlowFactor);
 
     this.signals.update(x, z, simTimeSec);

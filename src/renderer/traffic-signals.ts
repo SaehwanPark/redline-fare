@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { evaluateSignalAspect, type RoadEdge, type RoadGraph } from '../shared/road-graph';
+import { StreetNames } from './street-names';
 import { MeshBatch } from './mesh-batch';
 
 function mast() {
@@ -10,8 +11,8 @@ function mast() {
   body.box(metal, [4.55, 0.137, 0.134], [-2.08, 6.35, 0]);
   body.box(0xe2a741, [0.703, 1.75, 0.328], [-4.05, 5.463, 0]);
   body.box(0x191d27, [0.614, 1.655, 0.34], [-4.05, 5.463, 0.012]);
-  body.box(0x27665c, [2.32, 0.493, 0.118], [-1.6, 5.87, 0.005]);
-  body.box(0xdedccb, [2.22, 0.034, 0.126], [-1.6, 5.657, 0.005]);
+  body.box(0x27665c, [3.16, 0.678, 0.118], [-1.87, 5.821, 0.005]);
+  body.box(0xdedccb, [3.12, 0.034, 0.126], [-1.87, 5.515, 0.005]);
   for (let i = -1; i <= 1; i++) {
     body.add(
       new THREE.CylinderGeometry(0.227, 0.227, 0.109, 10)
@@ -25,6 +26,7 @@ function mast() {
 
 type Signal = { edge: RoadEdge; transform: THREE.Matrix4 };
 export class TrafficSignals {
+  private readonly names?: StreetNames;
   private readonly poles;
   private readonly lights;
   private readonly signals: Signal[] = [];
@@ -37,6 +39,7 @@ export class TrafficSignals {
   constructor(
     private readonly graph: RoadGraph,
     group: THREE.Group,
+    showNames = false,
   ) {
     for (const node of graph.nodes) {
       if (!node.hasSignal) continue;
@@ -49,6 +52,7 @@ export class TrafficSignals {
         this.signals.push({ edge, transform });
       }
     }
+    if (showNames && this.signals.length) this.names = new StreetNames(graph, this.signals, group);
     const count = Math.max(1, this.signals.length);
     this.poles = new THREE.InstancedMesh(
       mast(),
@@ -81,14 +85,17 @@ export class TrafficSignals {
       this.poles.setMatrixAt(visible, transform);
       this.lights.setMatrixAt(visible, this.circle);
       this.lights.setColorAt(visible, slot === 1 ? this.red : slot === 0 ? this.amber : this.green);
+      this.names?.show(i, visible);
       visible++;
     }
+    this.names?.draw(visible);
     this.poles.count = this.lights.count = visible;
     this.poles.instanceMatrix.needsUpdate = this.lights.instanceMatrix.needsUpdate = true;
     if (this.lights.instanceColor) this.lights.instanceColor.needsUpdate = true;
   }
 
   dispose() {
+    this.names?.dispose();
     for (const obj of [this.poles, this.lights]) {
       obj.geometry.dispose();
       obj.material.dispose();
