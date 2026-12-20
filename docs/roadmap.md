@@ -8,6 +8,8 @@
 
 **v1.0.0 · 데스크톱 Chrome** — [Phase 4](phase-4.md)와 [Phase 5](phase-5.md)를 마쳤다. [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에서 실행할 수 있다. [출시 검증](validation-1.0.0.md)은 WebGPU·WebGL2의 주행과 정산, [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)는 배포 파일과 공개 주소의 대조 결과를 담는다.
 
+**출시 이후 변경 사항**은 [주행·설정·언어 개선 검증](quality.md)과 [차체·거리·야간 조명 전후 비교](visual-comparison.md)에 기록했다. 버전별 측정과 공개 당시의 검증을 구분한다.
+
 **v0.4.1 당시 판정** — Phase 3에서 게임 시스템을 동결했다. 미니 시티 27건, 필라델피아 256조건과 전체 1,892쌍의 순정 FF·혼합 조건 주행, 자연 배차 24회에서 684건 정산, 실제 정산 기반 최종 차량 구매와 재접속을 확인했다. [검증 기록](validation-0.4.1.md)에 조건·수치·반례·재현 명령을 남겼다. 아래 버전별 수치는 각 버전 당시의 기록이다.
 
 **Chrome v1.0 범위** — [개발 기록과 PR](https://github.com/SaehwanPark/redline-fare/issues/6)을 공개했다. 데스크톱 Google Chrome의 WebGPU 기본 경로와 WebGL2 폴백, GitHub Pages 및 동일한 정적 ZIP을 대상으로 한다. Safari·Firefox는 별도 호환성 작업이다. itch.io 배포·스토어 자료·플랫폼 QA는 제품이 충분히 성숙한 뒤 별도로 검토한다.

@@ -136,7 +136,13 @@ export function buildStreetscape(
   layer(details.benches, parkSeat(), 2);
   layer(details.lamps, pole(), 4);
   layer(details.flags, flag(), 3);
-  const lamps = buildLamps(details.lamps, group, disposables);
+  const lamps = buildLamps(
+    details.lamps,
+    details.borders.curbs,
+    graph.buildings,
+    group,
+    disposables,
+  );
   layers.push(...lamps.layers);
   return { layers, update: lamps.update };
 }

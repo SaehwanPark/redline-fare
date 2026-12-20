@@ -7,6 +7,8 @@ import {
 } from '../shared/road-graph';
 import { Color } from 'three';
 
+export const plinth = { depth: 2.8, height: 0.24 };
+
 export interface BlockDesign extends BuildingBlockDef {
   readonly district: DistrictTag;
   readonly seed: number;

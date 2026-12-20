@@ -1,6 +1,8 @@
 import { findNearestEdge, type DistrictTag, type RoadGraph } from './road-graph';
 import type { WorldLayout, WallDef } from './world-layout';
-import { inRoad, streets, streetBorder, type Placement } from './street-border';
+import { inRoad, streets, streetBorder, sidewalk, type Placement } from './street-border';
+
+export type StreetLamp = Placement & { readonly district: DistrictTag };
 
 export const fixture = {
   treeRadius: 0.246,
@@ -26,7 +28,7 @@ export function streetLayout(
   const trees: (Placement & { readonly district: DistrictTag; readonly seed: number })[] = [],
     benches: Placement[] = [],
     flags: Placement[] = [],
-    lamps: Placement[] = [];
+    lamps: StreetLamp[] = [];
   const edges = streets(graph);
   const occupied: [number, number][] = [];
   function clear(x: number, z: number, margin: number) {
@@ -96,11 +98,17 @@ export function streetLayout(
       for (let j = 0; j < sections; j++) {
         const seed = i * 71 + j * 13 + (side + 1) * 4;
         const d = (j + 0.54) * step;
-        const lateral = side * (e.roadHalfWidthM + 1.16);
+        const lateral = side * (e.roadHalfWidthM + sidewalk.poleOffset);
         const lx = e.startX + e.dirX * d + e.rightX * lateral;
         const lz = e.startZ + e.dirZ * d + e.rightZ * lateral;
         if (clear(lx, lz, 0.65)) {
-          lamps.push({ center: [lx, 0, lz], size: [1, 1, 1], yaw, color: 0xffffff });
+          lamps.push({
+            district: e.district,
+            center: [lx, 0, lz],
+            size: [1, 1, 1],
+            yaw,
+            color: 0xffffff,
+          });
           if (park || (!highway && e.isMajor && seed % 2 === 0)) {
             flags.push({
               center: [lx, 0, lz],

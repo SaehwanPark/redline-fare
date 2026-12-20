@@ -2,17 +2,19 @@
 
 필라델피아에서 첫 호출을 받고 차고를 채워 보세요. 2×2km로 압축한 네 구역을 달리며 승객을 태우고, 운임과 팁으로 차량 8종과 부품을 구입하는 오픈월드 심케이드 드라이빙 게임입니다.
 
-**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [v1.0.0 다운로드](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0) · [첫 운행과 저장 안내](docs/phase-5.md) · [검증 기록](docs/validation-1.0.0.md) · [작업 이력과 PR](https://github.com/SaehwanPark/redline-fare/issues/6)
+**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [v1.0.0 다운로드](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0) · [첫 운행과 저장 안내](#첫-운행과-저장) · [출시 후 개선 기록](docs/quality.md) · [작업 이력과 PR](https://github.com/SaehwanPark/redline-fare/issues/6)
 
-[![브로드 스트리트의 노을과 시청을 배경으로 출발을 기다리는 파란 소형차](docs/images/phase-5/menu.webp)](https://saehwanpark.github.io/redline-fare/)
+[![브로드 스트리트의 노을과 시청을 배경으로 출발을 기다리는 파란 소형차와 한국어 시작 화면](docs/images/quality/menu-ko.webp)](https://saehwanpark.github.io/redline-fare/)
 
-[미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [거리와 시간대별 화면](docs/phase-4.md)에서 도시를 미리 둘러보세요.
+[미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [같은 거리의 전후 화면](docs/visual-comparison.md)에서 바뀐 차체와 상점, 가로수와 야간 조명을 볼 수 있습니다.
 
 **사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행, 외부 평가, 차명 비공개 비교는 원할 때 별도로 진행합니다. [로드맵](docs/roadmap.md)에서 단계별 통과 조건을 확인할 수 있습니다.
 
 ## 로컬에서 실행하기
 
-[게임 ZIP](https://github.com/SaehwanPark/redline-fare/releases/download/v1.0.0/philly-fare-1.0.0.zip)을 내려받은 폴더에서 Python 3으로 압축을 풀고 로컬 서버를 실행하세요. Chrome에서 [로컬 게임](http://127.0.0.1:8751/philly-fare-1.0.0/)을 여세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 진행 상황을 옮길 때는 **Backups**를 사용하세요.
+최신 개선 사항은 [웹 버전](https://saehwanpark.github.io/redline-fare/)이나 아래 소스 빌드에서 이용할 수 있습니다.
+
+영어로 출시한 [v1.0.0 ZIP](https://github.com/SaehwanPark/redline-fare/releases/download/v1.0.0/philly-fare-1.0.0.zip)을 내려받은 폴더에서 Python 3으로 압축을 풀고 로컬 서버를 실행하세요. Chrome에서 [로컬 게임](http://127.0.0.1:8751/philly-fare-1.0.0/)을 여세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 기록을 옮길 때는 **백업**(영어판 **Backups**)을 사용하세요.
 
 ```bash
 python3 -m zipfile -e philly-fare-1.0.0.zip game/philly-fare-1.0.0
@@ -38,11 +40,16 @@ npm run dev
 
 일반 접속은 새 시드로 시작합니다. [고정 시드로 시작](https://saehwanpark.github.io/redline-fare/?seed=20261219)하면 같은 첫 호출을 재현할 수 있습니다. 최근 세 운송에서 달린 길이 덜 겹치는 호출이 더 자주 나옵니다. [변경 사항과 측정값](docs/quality.md)을 참고하세요.
 
-[첫 화면과 운송 과정](docs/phase-5.md)에서 화면별 조작을 볼 수 있습니다. `Enter` 또는 **운행 시작**로 시작해 첫 호출을 `F`로 수락하세요. 타이틀에서 `F`를 누르면 바로 수락합니다. 미니맵과 화살표를 따라 승차 지점으로 이동하세요. 도로와 같은 방향으로 표시 구역에 시속 30km 이하로 진입하면 자동으로 정차합니다. 승객을 태운 뒤 초록색 하차 지점까지 같은 방법으로 가면 정산됩니다. 필라델피아에서 정산하거나 차고에서 차량과 부품을 고르면 이 브라우저에 진행 상황을 저장합니다.
+1. `Enter`를 누르거나 **운행 시작**을 선택하고 첫 호출을 `F`로 수락하세요. 첫 화면에서 바로 `F`를 눌러도 됩니다.
+2. 미니맵과 화살표를 따라 파란 승차 지점으로 가세요. 도로 방향에 맞춰 표시 구역에 시속 30km 이하로 들어가면 자동으로 정차합니다.
+3. 승객을 태우고 초록색 하차 지점까지 같은 방법으로 이동하면 정산됩니다. 필라델피아에서 운송을 정산하거나 차량과 부품을 고르면 이 브라우저에 기록이 저장됩니다.
 
-다른 컴퓨터로 옮기려면 타이틀이나 `P` 화면의 **백업 → 백업 다운로드**에서 JSON을 저장하세요. 다른 기기에서는 **파일 선택**로 파일을 고른 뒤 기록을 비교하고 **기록 교체**를 누르세요. 진행 중이던 운송은 종료됩니다. 직전 기록을 다시 불러오려면 **이전 기록 보기**를 선택하세요. [백업·복원 안내](docs/phase-5.md#backups)에서 포함 항목과 복구 방법을 확인할 수 있습니다.
+**기록 이동과 복원**은 첫 화면이나 일시정지 메뉴의 **백업**에서 할 수 있습니다. **백업 다운로드**로 JSON을 저장하세요. 다른 기기에서는 **파일 선택**을 눌러 기록을 비교한 뒤 **기록 교체**를 선택하세요. 진행 중이던 운송은 종료됩니다. 직전 기록으로 돌아가려면 **이전 기록 보기**를 누르세요. [백업·복원 안내](docs/phase-5.md#backups)에서 포함 항목을 확인할 수 있습니다.
 
-지갑에 **저장 중지**이 보이면 현재 창의 진행이 저장되지 않습니다. 다른 탭에서 기록이 바뀌었다면 최신 기록이 있는 탭에서 계속하거나 이전 탭을 새로고침하세요. 새로고침하면 그 탭에서 저장하지 못한 내용은 사라집니다. 먼저 **백업 다운로드**으로 보관할 수 있습니다. **저장 공간 확인**가 보이면 브라우저의 사이트 저장 권한과 여유 공간을 확인하세요. 다음 정산이나 차고 변경 때 저장을 다시 시도합니다.
+지갑에 **저장 중지**가 보이면 먼저 **백업 다운로드**로 현재 진행 상황을 보관하세요.
+
+- **새로고침 필요**가 보이면 다른 탭에서 기록을 바꾼 상태입니다. 최신 기록이 있는 탭에서 계속하거나 이전 탭을 새로고침하세요. 새로고침하면 그 탭에서 저장하지 못한 내용은 사라집니다.
+- **저장 공간 확인**이 보이면 브라우저의 사이트 저장 권한과 여유 공간을 확인하세요. 다음 정산이나 차고 변경 때 저장을 다시 시도합니다.
 
 | 조작 | 키 |
 | --- | --- |
@@ -53,9 +60,13 @@ npm run dev
 | 일시정지, 시작점 복귀와 현재 운송 종료 | P 또는 Esc, R |
 | 물리 튜닝 패널 | 개발 서버에서 T |
 
-타이틀과 일시정지 화면의 **설정**에서 그래픽, 조작 감도와 음량을 조절하세요. **주행 보조**에서 조향 반응, 자동 역조향과 자세 안정화를 조절할 수 있습니다. 이 값은 모든 차종에 적용되며 차고 부품과 별도로 저장됩니다. **초기화**는 선택한 설정 탭만 초기화합니다. **시작점으로 복귀**는 진행 중인 운행을 종료하고 시작점으로 복귀합니다. [설정 및 복귀 예시](docs/phase-5.md#settings)를 참고하세요.
+타이틀과 일시정지 화면의 **설정**에서 그래픽, 조작 감도와 음량을 조절하세요. **주행 보조**에서 조향 반응, 자동 역조향과 자세 안정화를 조절할 수 있습니다. 이 값은 모든 차종에 적용되며 차고 부품과 별도로 저장됩니다. **초기화**는 선택한 설정 탭만 초기화합니다. **시작점으로 복귀**를 누르면 진행 중인 운행이 종료됩니다. [설정 및 복귀 예시](docs/phase-5.md#settings)를 참고하세요.
 
-우측 상단 **빠른 조작**에서 맵·구동계·모드를 바꾸고 **성능 정보**로 성능과 노면·가속도를 확인합니다. `C`로 `마우스 조향`를 고르고 도로 화면을 클릭하면 마우스 좌우 이동으로 조향합니다. 브라우저에서 포인터 잠금을 허용하지 않으면 도로 위에서 왼쪽 버튼을 누른 채 좌우로 끌어 조향하세요. 키보드로 돌아가려면 `P`를 누르고 `키보드로 전환`를 선택하세요.
+오른쪽 위 **빠른 조작**에서 지도·구동 방식·주행 모드를 바꾸고 **성능 정보**로 렌더링 상태와 노면·가속도를 확인합니다.
+
+**마우스 조향**은 `C`로 선택한 뒤 도로를 클릭해 시작하세요. 포인터 잠금이 차단되면 도로에서 왼쪽 버튼을 누른 채 좌우로 끌어 조향하세요. 화면 하단 흰 원은 마우스 위치, 노란 마름모는 보정 후 앞바퀴 각도입니다. 새 기기의 기본 감도는 75%입니다. 저장한 값은 유지됩니다. `P`를 누르고 **키보드로 전환**을 선택하면 키보드로 돌아갑니다.
+
+가로수와 가로등, 벤치에 부딪히면 차가 멈추거나 튕길 수 있습니다. 낮은 연석은 넘어갈 수 있고 정차 구역은 비워 두었습니다.
 
 차명과 점수 없이 같은 구동 방식의 두 차량을 비교하려면 개발 서버의 `/dev/browser/blind.html`을 엽니다.
 
@@ -85,6 +96,7 @@ npm run dev
 ## 문서 안내
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
+- [주행·설정·언어 개선 검증](docs/quality.md) · [차체·거리·야간 조명 비교](docs/visual-comparison.md)
 - [docs/validation-1.0.0.md](docs/validation-1.0.0.md) — Chrome 양쪽 렌더러, 전체 경로, 장시간 주행과 패키지 대조
 - [docs/phase-5.md](docs/phase-5.md) — 타이틀부터 첫 정산, 설정·복귀, 진행 기록 옮기기와 크레딧
 - [docs/phase-4.md](docs/phase-4.md) — 같은 위치에서 재생한 주행 화면과 드로우 콜 비교
@@ -106,6 +118,10 @@ npm run package:qa           # Python 3로 라이선스를 동봉한 빌드와 Z
 npm run headless:smoke
 npm run playtest -- 20261219 # 트랙과 미니 시티 시나리오
 npm run soak                 # 그래프·청크·정차·모의 수입 등 분리 검사
+npm run test:cornering       # 50~120km/h 좌우 조향, 코너링과 역조향
+npm run test:contacts        # 가로수·등주·벤치, 연석과 청크 경계 충돌
+npm run test:assists         # 8차종의 개인 주행 보조와 모드별 응답
+npm run test:variety         # 최근 세 운송과 겹치는 도로의 비율
 npm run test:driving         # 부품, 연속 호출, 실제 정산, 256조건, 앵커 44개
 npm run test:anchors -- --all   # 주간 순정 FF로 1,892개 경로 주행
 npm run test:anchors -- --mixed # 같은 경로에 864개 조건을 분산해 주행
@@ -121,6 +137,8 @@ npm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
 주 대상은 데스크톱 Google Chrome입니다. 설치된 Chrome으로 `npm run verify`의 `dist/`와 `npm run test:journeys`가 만든 저장 파일을 검사합니다. `test:driving`에는 `test:journeys`가 포함됩니다.
 
 ```bash
+npm run test:browser:languages                     # 언어 전환·저장과 작은 창 배치
+npm run test:browser:distribution                  # 새 접속과 고정 시드의 첫 호출
 npm run test:browser:first                         # 시작 전 대기와 타이틀, 조작 안내
 npm run test:browser:idle                          # 정지 상태와 재개 후 실제 그리기 횟수·창 크기 복원
 npm run test:browser:credits                       # 크레딧과 지도·저작권 고지 다운로드 대조
@@ -128,9 +146,10 @@ npm run test:browser:backups                       # 실제 파일 왕복과 복
 npm run test:browser:settings                      # 해상도·감도·음량, 복귀와 저장 차단
 npm run test:browser -- chrome fallback            # 기본 경로와 WebGL2 폴백
 npm run test:browser:rides                         # 두 도시의 연속 3건, 초광폭 드로우 콜
-npm run test:browser:rides -- --webgl2
+npm run test:browser:rides -- --webgl2              # 각 경로에 --ko를 추가하면 한국어로 정산
 npm run test:browser:streets                       # 같은 위치에서 네 장면 재촬영
 npm run test:browser:streets -- --camera           # 시야각·추적 거리·이동 방향 추종 비교
+npm run compare:streets -- 이전폴더 이후폴더          # PHILLY_VIEWS_DIR에 담은 장면 대조
 npm run test:browser:pace                          # FFmpeg로 속도별 60fps 영상 녹화
 npm run test:browser:audio                         # 실제 Chrome에서 채널 방향·음량·재생·음원 수 검사
 npm run radio:render                               # 선택 사항. FFmpeg와 libopus로 원곡 다시 합성
@@ -163,4 +182,4 @@ Playwright 검사에서 생성한 화면과 수치, 정산별 저장 비교 결�
 ## 배포 및 라이선스
 
 - [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에는 [배포 워크플로](.github/workflows/deploy-pages.yml)가 `main`의 게임을 게시합니다. itch.io 배포는 제품이 충분히 성숙한 다음 별도로 검토합니다.
-- 게임 코드와 자체 제작 에셋은 [MIT](LICENSE), 필라델피아 지도는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Figtree는 [OFL 1.1](public/licenses/figtree/OFL.txt)입니다. 타이틀과 일시정지의 [Credits](docs/phase-5.md#credits)에서 지도·고지문을 내려받을 수 있습니다. [에셋별 출처](ASSETS_LICENSE.md)는 [매니페스트](assets-manifest.json)에서 자동 생성합니다.
+- 게임 코드와 자체 제작 에셋은 [MIT](LICENSE), 필라델피아 지도는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Figtree는 [OFL 1.1](public/licenses/figtree/OFL.txt)입니다. 타이틀과 일시정지의 [제작 정보](docs/phase-5.md#credits)에서 지도·고지문을 내려받을 수 있습니다. [에셋별 출처](ASSETS_LICENSE.md)는 [매니페스트](assets-manifest.json)에서 자동 생성합니다.

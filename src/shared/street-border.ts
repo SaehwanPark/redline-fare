@@ -6,6 +6,7 @@ export interface Placement {
   readonly yaw: number;
   readonly color: number;
 }
+export const sidewalk = { offset: 1.965, width: 3.26, height: 0.132, poleOffset: 1.16 };
 const kerb = { width: 0.34, height: 0.164, inset: 0.004, gap: 0.022 };
 export function streets(graph: RoadGraph) {
   return graph.edges.filter((e) => e.oppositeEdgeIndex < 0 || e.index < e.oppositeEdgeIndex);
@@ -113,11 +114,11 @@ function border(
         add(
           props,
           d,
-          side * (half + 1.965),
-          3.26,
-          0.132,
+          side * (half + sidewalk.offset),
+          sidewalk.width,
+          sidewalk.height,
           step - 0.018,
-          0.066,
+          sidewalk.height / 2,
           i % 3 === 0 ? 0x938d85 : 0x9a948c,
         );
       }

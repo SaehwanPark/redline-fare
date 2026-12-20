@@ -8,7 +8,7 @@ import type {
 import type { RoadGraph } from '../shared/road-graph';
 import type { WorldLayout } from '../shared/world-layout';
 import { CurbMarker } from './curb-marker';
-import { designBlocks } from './block-design';
+import { designBlocks, plinth } from './block-design';
 import { buildFacades } from './facades';
 import { buildLandmarks, type BuiltLandmarks } from './landmarks';
 import type { NearbyInstances } from './nearby-instances';
@@ -158,7 +158,7 @@ export class CityOverlays {
     // Raised sidewalks and cornices.
     const blockCount = graph.buildings.length;
     if (blockCount > 0) {
-      const sidewalkGeom = new THREE.BoxGeometry(1, 0.24, 1);
+      const sidewalkGeom = new THREE.BoxGeometry(1, plinth.height, 1);
       const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x9f9c97, roughness: 0.92 });
       const sidewalkMesh = new THREE.InstancedMesh(sidewalkGeom, sidewalkMat, blockCount);
       sidewalkMesh.receiveShadow = true;
@@ -170,10 +170,14 @@ export class CityOverlays {
       for (let i = 0; i < blockCount; i += 1) {
         const b = graph.buildings[i]!;
         // Sidewalk plinth slightly wider than building footprint
-        this.dummyPos.set(b.centerX, 0.12, b.centerZ);
+        this.dummyPos.set(b.centerX, plinth.height / 2, b.centerZ);
         this.dummyEuler.set(0, b.yawRad ?? 0, 0);
         this.dummyQuat.setFromEuler(this.dummyEuler);
-        this.dummyScale.set(b.halfWidthX * 2 + 5.6, 1, b.halfLengthZ * 2 + 5.6);
+        this.dummyScale.set(
+          (b.halfWidthX + plinth.depth) * 2,
+          1,
+          (b.halfLengthZ + plinth.depth) * 2,
+        );
         this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
         sidewalkMesh.setMatrixAt(i, this.dummyMat);
 
