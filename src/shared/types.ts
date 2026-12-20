@@ -243,7 +243,7 @@ export interface HudSnapshot {
   absActive: boolean;
   tcsActive: boolean;
   handbrakeActive: boolean;
-  panel: 'garage' | 'pause' | 'settings' | 'backup' | null;
+  panel: 'garage' | 'pause' | 'settings' | 'backup' | 'credits' | null;
   backup: {
     readonly current: Readonly<ProgressionState>;
     readonly previous: Readonly<ProgressionState> | null;

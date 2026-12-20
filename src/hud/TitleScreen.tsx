@@ -45,6 +45,9 @@ export function TitleScreen({
             <button type="button" class="title-link" onClick={actions.onOpenBackup}>
               Backups
             </button>
+            <button type="button" class="title-link" onClick={actions.onOpenCredits}>
+              Credits
+            </button>
           </div>
         </nav>
       </div>

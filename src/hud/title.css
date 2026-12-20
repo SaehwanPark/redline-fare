@@ -83,7 +83,7 @@
 }
 .title-links {
   display: flex;
-  gap: clamp(18px, 2vw, 38px);
+  gap: clamp(12px, 1.5vw, 32px);
   align-items: center;
 }
 .title-link {

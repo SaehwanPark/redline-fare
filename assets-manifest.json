@@ -5,6 +5,7 @@
     {
       "name": "Philly Fare",
       "package": "philly-fare",
+      "author": "Saehwan Park and Philly Fare contributors",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "license": "MIT",
       "notice": "LICENSE"

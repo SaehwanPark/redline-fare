@@ -75,13 +75,16 @@ export function PauseMenu({ snapshot, actions }: MenuProps) {
           Respawn returns you to the start
           {snapshot.phase2?.progression ? ' and ends your current ride' : ''}.
         </p>
-        {snapshot.phase2?.sceneId === 'philly' && (
-          <div class="pause-links">
+        <div class="pause-links">
+          {snapshot.phase2?.sceneId === 'philly' && (
             <button type="button" onClick={actions.onOpenBackup}>
               Backups
             </button>
-          </div>
-        )}
+          )}
+          <button type="button" onClick={actions.onOpenCredits}>
+            Credits
+          </button>
+        </div>
         {snapshot.phase2?.sceneId === 'philly' && (
           <small class="hud-map-credit">
             Map data ©{' '}
