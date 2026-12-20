@@ -491,7 +491,7 @@ export class TrafficManager {
       }
 
       const edge = this.graph.edges[npc.edgeIndex];
-      const lane = edge?.lanes[npc.laneIndex];
+      let lane = edge?.lanes[npc.laneIndex];
       if (!edge || !lane) {
         this.retire(npc, 'invalid');
         continue;
@@ -589,7 +589,6 @@ export class TrafficManager {
         }
       } else if (npc.laneChangeProgress > 0) {
         npc.laneChangeProgress += dt * 0.95;
-        const targetLane = edge.lanes[npc.targetLaneIndex];
         if (targetLane) {
           const totalShift = targetLane.lateralOffsetM - lane.lateralOffsetM;
           npc.lateralOffsetFromLane = totalShift * Math.min(1, npc.laneChangeProgress);
@@ -597,7 +596,12 @@ export class TrafficManager {
             Math.sign(totalShift) * 0.035 * Math.sin(npc.laneChangeProgress * Math.PI);
         }
         if (npc.laneChangeProgress >= 1) {
-          npc.laneIndex = npc.targetLaneIndex;
+          // Headway and a same-tick junction entry must use the new
+          // lane as soon as the lateral offset is cleared.
+          if (targetLane) {
+            npc.laneIndex = npc.targetLaneIndex;
+            lane = targetLane;
+          }
           npc.lateralOffsetFromLane = 0;
           npc.laneChangeProgress = 0;
           npc.blinker = 'none';

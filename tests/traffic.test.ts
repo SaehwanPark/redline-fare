@@ -83,6 +83,26 @@ describe('Traffic IDM, archetypes, and deadlock contracts', () => {
     expect(maxStepM).toBeLessThan(0.5);
   });
 
+  it('enters a junction from the new lane when the change ends on the stop line', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    const { place, lane } = isolatedTraffic(traffic, PHILLY_GRAPH, 'logan_0');
+    const edge = PHILLY_GRAPH.edges[lane.edgeIndex]!;
+    const source = edge.lanes[1]!;
+    const npc = place(0, 'commuter', source.lengthM - 0.02, 7.5, 1);
+    npc.plannedExit = PHILLY_GRAPH.edgeById.get('logan_tie_n_0_r')!.index;
+    npc.targetLaneIndex = 0;
+    npc.laneChangeProgress = 0.9985;
+    npc.lateralOffsetFromLane =
+      (lane.lateralOffsetM - source.lateralOffsetM) * npc.laneChangeProgress;
+    npc.worldX += source.rightX * npc.lateralOffsetFromLane;
+    npc.worldZ += source.rightZ * npc.lateralOffsetFromLane;
+    const { worldX, worldZ } = npc;
+    traffic.step(1 / 120, 1, 1 / 120, new SeededRng(99999), 0, 0, 0, -1, 0, false);
+    expect(npc.edgeIndex).not.toBe(edge.index);
+    expect(npc.s).toBeLessThan(0);
+    expect(Math.hypot(npc.worldX - worldX, npc.worldZ - worldZ)).toBeLessThan(0.1);
+  });
+
   it('defers visible retirements while parked and restores night density after looking away', () => {
     const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
     const rng = new SeededRng(20261219);
