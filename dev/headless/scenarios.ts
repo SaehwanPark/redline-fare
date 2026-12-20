@@ -3,6 +3,7 @@ import { WHITEBOX_TEST_TRACK } from '../../src/data/whitebox-track';
 import {
   DRIVING_MODE_ORDER,
   FIXED_DT,
+  MAX_PHYSICS_SPEED_MS,
   VEHICLE_PRESET_ORDER,
   type DrivingMode,
   type RawInputFrame,
@@ -94,7 +95,12 @@ export function detectSnapshotAnomalies(snap: Readonly<VehicleSnapshot>): Anomal
       detail: `Chassis tilted/inverted uprightDot=${snap.uprightDot.toFixed(3)}`,
     });
   }
-  if (snap.speedKmh > 320) {
+  // Rapier returns f32 velocities. A launch clipped by the post-step safety
+  // clamp never reaches 320 km/h, but still invalidates a driving result.
+  if (
+    snap.speedKmh > 320 ||
+    (snap.lastImpulseNs > 0 && snap.speedMs >= MAX_PHYSICS_SPEED_MS - 1e-4)
+  ) {
     anomalies.push({
       tick: snap.tick,
       kind: 'speed_runaway',

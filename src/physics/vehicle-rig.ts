@@ -9,8 +9,10 @@ import {
 import { SURFACES } from '../shared/surfaces';
 import {
   FIXED_DT,
+  MAX_PHYSICS_SPEED_MS,
   WHEEL_COUNT,
   type ProcessedInputFrame,
+  type Quat,
   type RawInputFrame,
   type SurfaceTag,
   type Vec3,
@@ -57,6 +59,7 @@ interface ColliderMeta {
 }
 
 interface NpcProxyBody {
+  readonly targetRotation: Quat;
   body: RAPIER.RigidBody;
   collider: RAPIER.Collider;
   npcId: number;
@@ -64,6 +67,19 @@ interface NpcProxyBody {
 }
 
 const MAX_NPC_PROXIES = 16;
+
+// q and -q describe one pose, but a sign flip across a lane's yaw seam can
+// make Rapier infer a violent kinematic spin. Keep the nearer representative.
+// The previous target can alias out. A new occupant starts without history.
+function writeYaw(out: Quat, yawRad: number, previous?: Readonly<Quat>): void {
+  const y = Math.sin(yawRad * 0.5);
+  const w = Math.cos(yawRad * 0.5);
+  const flip = previous && y * previous.y + w * previous.w < 0;
+  out.x = 0;
+  out.y = flip ? -y : y;
+  out.z = 0;
+  out.w = flip ? -w : w;
+}
 
 function createZeroWheelSnapshot(index: WheelIndex): WheelSnapshot {
   return {
@@ -327,11 +343,7 @@ export class VehiclePhysicsRig {
 
   setKinematicPose(x: number, y: number, z: number, yawRad: number): void {
     if (!this.kinematicOverride) return;
-    const halfYaw = yawRad * 0.5;
-    this.scratchRotQuat.x = 0;
-    this.scratchRotQuat.y = Math.sin(halfYaw);
-    this.scratchRotQuat.z = 0;
-    this.scratchRotQuat.w = Math.cos(halfYaw);
+    writeYaw(this.scratchRotQuat, yawRad, this.snapshot.rotation);
     this.chassisBody.setNextKinematicTranslation({ x, y, z });
     this.chassisBody.setNextKinematicRotation(this.scratchRotQuat);
   }
@@ -361,11 +373,7 @@ export class VehiclePhysicsRig {
     this.autoStopActive = false;
     this.hazardLightsOn = false;
     const eqY = this.computeEquilibriumChassisY();
-    const halfYaw = yawRad * 0.5;
-    this.scratchRotQuat.x = 0;
-    this.scratchRotQuat.y = Math.sin(halfYaw);
-    this.scratchRotQuat.z = 0;
-    this.scratchRotQuat.w = Math.cos(halfYaw);
+    writeYaw(this.scratchRotQuat, yawRad);
     this.chassisBody.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
     this.chassisBody.setTranslation({ x, y: eqY, z }, true);
     this.chassisBody.setRotation(this.scratchRotQuat, true);
@@ -435,11 +443,7 @@ export class VehiclePhysicsRig {
         slot.npcId = p.id;
         slot.body.setEnabled(true);
         slot.collider.setHalfExtents({ x: p.halfWidthM, y: p.halfHeightM, z: p.halfLengthM });
-        const halfYaw = p.yawRad * 0.5;
-        this.scratchRotQuat.x = 0;
-        this.scratchRotQuat.y = Math.sin(halfYaw);
-        this.scratchRotQuat.z = 0;
-        this.scratchRotQuat.w = Math.cos(halfYaw);
+        writeYaw(slot.targetRotation, p.yawRad);
         slot.body.setBodyType(
           p.mode === 'dynamic'
             ? RAPIER.RigidBodyType.Dynamic
@@ -447,7 +451,7 @@ export class VehiclePhysicsRig {
           true,
         );
         slot.body.setTranslation(p, true);
-        slot.body.setRotation(this.scratchRotQuat, true);
+        slot.body.setRotation(slot.targetRotation, true);
         slot.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
         slot.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
         slot.mode = p.mode === 'dynamic' ? 'dynamic' : 'kinematic';
@@ -455,13 +459,9 @@ export class VehiclePhysicsRig {
       }
 
       if (slot.mode === 'kinematic' && p.mode === 'kinematic') {
-        const halfYaw = p.yawRad * 0.5;
-        this.scratchRotQuat.x = 0;
-        this.scratchRotQuat.y = Math.sin(halfYaw);
-        this.scratchRotQuat.z = 0;
-        this.scratchRotQuat.w = Math.cos(halfYaw);
+        writeYaw(slot.targetRotation, p.yawRad, slot.targetRotation);
         slot.body.setNextKinematicTranslation(p);
-        slot.body.setNextKinematicRotation(this.scratchRotQuat);
+        slot.body.setNextKinematicRotation(slot.targetRotation);
       } else if (slot.mode === 'dynamic') {
         const pos = slot.body.translation();
         const rot = slot.body.rotation();
@@ -524,11 +524,7 @@ export class VehiclePhysicsRig {
       slot.body.setEnabled(false);
     }
     const { spawnPos, spawnYawRad, testBoxSpawnPos } = this.layout;
-    const halfYaw = spawnYawRad * 0.5;
-    this.scratchRotQuat.x = 0;
-    this.scratchRotQuat.y = Math.sin(halfYaw);
-    this.scratchRotQuat.z = 0;
-    this.scratchRotQuat.w = Math.cos(halfYaw);
+    writeYaw(this.scratchRotQuat, spawnYawRad);
 
     const eqY = this.computeEquilibriumChassisY();
     this.chassisBody.setTranslation({ x: spawnPos.x, y: eqY, z: spawnPos.z }, true);
@@ -1004,11 +1000,10 @@ export class VehiclePhysicsRig {
 
     // Post-step hard safety clamps guard against Rapier depenetration spikes from dynamic collisions
     let postLinvel = this.chassisBody.linvel();
-    const maxPhysSpeedMs = 68; // ~245 km/h hard safety cap
     const postSpeedMag = Math.hypot(postLinvel.x, postLinvel.y, postLinvel.z);
     // Pileups can launch a chassis vertically at less than the horizontal cap.
-    if (postSpeedMag > maxPhysSpeedMs || postLinvel.y < -12 || postLinvel.y > 8) {
-      const s = postSpeedMag > maxPhysSpeedMs ? maxPhysSpeedMs / postSpeedMag : 1;
+    if (postSpeedMag > MAX_PHYSICS_SPEED_MS || postLinvel.y < -12 || postLinvel.y > 8) {
+      const s = postSpeedMag > MAX_PHYSICS_SPEED_MS ? MAX_PHYSICS_SPEED_MS / postSpeedMag : 1;
       this.scratchVecB.x = postLinvel.x * s;
       this.scratchVecB.y = clamp(postLinvel.y * s, -12, 8);
       this.scratchVecB.z = postLinvel.z * s;
@@ -1743,6 +1738,7 @@ export class VehiclePhysicsRig {
         npcSlot: i,
       });
       this.npcProxies.push({
+        targetRotation: { x: 0, y: 0, z: 0, w: 1 },
         body,
         collider,
         npcId: -1,
