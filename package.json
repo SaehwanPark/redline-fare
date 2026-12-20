@@ -41,7 +41,9 @@
     "test:browser:streets": "tsx dev/browser/streets.ts",
     "test:browser:pace": "tsx dev/browser/pace.ts",
     "radio:render": "node scripts/render-radio.mjs",
-    "test:browser:audio": "tsx dev/browser/audio.ts"
+    "test:browser:audio": "tsx dev/browser/audio.ts",
+    "test:browser:cold": "tsx dev/browser/cold.ts",
+    "test:browser:allocations": "tsx dev/browser/allocations.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

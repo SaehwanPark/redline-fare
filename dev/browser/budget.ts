@@ -6,7 +6,8 @@ import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 
 const outDir = mkdtempSync(join(tmpdir(), 'philly-local-budget-'));
-const dir = 'artifacts/browser/budget';
+const exercise = process.argv.includes('--drs');
+const dir = exercise ? 'artifacts/browser/budget/drs' : 'artifacts/browser/budget';
 mkdirSync(dir, { recursive: true });
 
 async function measure(url: string, fallback: boolean) {
@@ -27,7 +28,8 @@ async function measure(url: string, fallback: boolean) {
     });
     if (fallback)
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
-    await page.goto(url);
+    await page.goto(url + (exercise ? '#drs' : ''));
+    await page.locator('.hud-speed').waitFor();
     // Use a trusted gesture to unlock audio, then leave the page alone.
     await page.locator('#canvas-root canvas').waitFor();
     await page.mouse.click(640, 360);
@@ -44,6 +46,8 @@ async function measure(url: string, fallback: boolean) {
     const column = (field: string) => rows.map((row) => row[fields.indexOf(field)]!);
     const times = column('frameMs');
     const ordered = [...times].sort((a, b) => a - b);
+    const scale = column('drs');
+    const floor = times.filter((_, i) => Math.round(scale[i]! * 100) === 80).sort((a, b) => a - b);
     const percentile = (fraction: number) => ordered[Math.ceil(fraction * ordered.length) - 1]!;
     const peak = (field: string) => column(field).reduce((a, b) => Math.max(a, b));
     const elapsedSec = times.reduce((s, n) => s + n, 0) / 1000;
@@ -53,6 +57,9 @@ async function measure(url: string, fallback: boolean) {
       frames: rows.length,
       elapsedSec,
       meanFps: rows.length / elapsedSec,
+      floorFrames: floor.length,
+      floorP95Ms: floor[Math.ceil(floor.length * 0.95) - 1] ?? null,
+      floorP99Ms: floor[Math.ceil(floor.length * 0.99) - 1] ?? null,
       over17Ms: times.filter((t) => t > 17).length,
       over33Ms: times.filter((t) => t > 33.4).length,
       p50Ms: percentile(0.5),
@@ -66,7 +73,7 @@ async function measure(url: string, fallback: boolean) {
       fields,
       errors,
     };
-    console.log(report);
+    console.log({ ...report, sizes: report.sizes.map((r) => r.scale) });
     const file = dir + (fallback ? '/webgl2' : '/default');
     writeFileSync(file + '.json', JSON.stringify(report, null, 2));
     writeFileSync(
@@ -74,6 +81,31 @@ async function measure(url: string, fallback: boolean) {
       [fields.join(','), ...rows.map((r) => r.join(','))].join('\n') + '\n',
     );
     assert.deepEqual(errors, []);
+    assert.equal(report.exercise, exercise);
+    if (exercise) {
+      assert(report.floorFrames >= 7000);
+      assert(
+        report.floorP95Ms !== null &&
+          report.floorP99Ms !== null &&
+          report.floorP95Ms <= 17 &&
+          report.floorP99Ms <= 33.4,
+      );
+      const initial = report.sizes[0]!;
+      assert.equal(initial.scale, 100);
+      assert.equal(report.sizes.at(-1)?.scale, 100);
+      assert(report.sizes.some((r) => r.scale === 80));
+      for (const r of report.sizes) {
+        assert(
+          Math.abs(r.width - (1280 * r.dpr * r.scale) / 100) <= 1 &&
+            Math.abs(r.height - (720 * r.dpr * r.scale) / 100) <= 1,
+        );
+        assert(
+          r.cssWidth === 1280 && r.cssHeight === 720 && r.hudWidth === 1280 && r.hudHeight === 720,
+        );
+        assert(r.speedFont === initial.speedFont && parseFloat(r.speedFont) > 10);
+        assert(r.mapBox > 0 && r.mapWidth === r.mapHeight && r.mapWidth === r.mapBox * r.dpr);
+      }
+    }
     assert.equal(report.stage, 'evening_rush');
     assert.equal(report.poseChanges, 0);
     assert(fallback ? report.backend.includes('WebGL2') : report.backend === 'WebGPU');

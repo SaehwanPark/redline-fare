@@ -1,4 +1,5 @@
 import { CitySimulation } from '../../src/core';
+import { DrsController } from '../../src/renderer/create-renderer';
 import { PerfStatsTracker } from '../../src/renderer/perf-stats';
 import { drive } from '../headless/route-driver';
 
@@ -14,6 +15,42 @@ let chunks = 0;
 let city: CitySimulation | undefined;
 let backend = '';
 let done = false;
+
+// Only the DRS controller receives the extra load signal. Physics, rendering
+// and every frame-time sample still use the actual animation timestamps.
+const exercise = location.hash === '#drs';
+if (exercise) {
+  const update = DrsController.prototype.update;
+  DrsController.prototype.update = function (ms, dt, renderer, dpr) {
+    const tick = city?.getVehicleSnapshot().tick ?? 0;
+    const loaded = tick > warmup + 6 * 120 && tick <= warmup + 150 * 120;
+    return update.call(this, loaded ? Math.max(ms, 30) : ms, dt, renderer, dpr);
+  };
+}
+
+function dimensions(scale: number) {
+  const surface = document.querySelector<HTMLCanvasElement>('#canvas-root canvas')!;
+  const hud = document.querySelector<HTMLElement>('#hud-root')!;
+  const speed = hud.querySelector<HTMLElement>('.hud-speed')!;
+  const map = hud.querySelector<HTMLCanvasElement>('.hud-minimap canvas')!;
+  return {
+    scale: Math.round(100 * scale),
+    dpr: devicePixelRatio,
+    width: surface.width,
+    height: surface.height,
+    cssWidth: surface.clientWidth,
+    cssHeight: surface.clientHeight,
+    hudWidth: hud.clientWidth,
+    hudHeight: hud.clientHeight,
+    speedFont: getComputedStyle(speed).fontSize,
+    mapWidth: map.width,
+    mapHeight: map.height,
+    mapBox: map.clientWidth,
+  };
+}
+
+const sizes: ReturnType<typeof dimensions>[] = [];
+let previousScale = 0;
 
 function startRun(simulation: CitySimulation) {
   city = simulation;
@@ -40,6 +77,10 @@ PerfStatsTracker.prototype.record = function (ms, physics, calls, triangles, drs
   const v = city?.getVehicleSnapshot();
   if (!v || v.tick <= warmup || done) return stats;
   if (offset + fields.length > data.length) throw Error('Frame buffer exhausted');
+  if (exercise && previousScale !== drs) {
+    sizes.push(dimensions(drs));
+    previousScale = drs;
+  }
   data[offset++] = v.tick;
   data[offset++] = ms;
   data[offset++] = calls;
@@ -57,6 +98,8 @@ function readDriveBudget() {
   if (!done || !city) return null;
   return {
     fields,
+    exercise,
+    sizes,
     data: Array.from(data.subarray(0, offset)),
     backend,
     chunks,
