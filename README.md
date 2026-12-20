@@ -4,7 +4,7 @@
 
 **[Chrome에서 바로 플레이](https://saehwanpark.github.io/redline-fare/)** · [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city) · [회색 주행 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)
 
-> **v0.10.0 · [Phase 5 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
+> **v0.11.0 · [Phase 5 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
 > [교차로와 거리의 변화](docs/phase-4.md)를 같은 위치에서 확인할 수 있습니다. 필라델피아 4개 구역에서 호출을 수락하고 승객을 태워 정산한 뒤 차량과 부품을 구매할 수 있습니다. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)에 자동 검사와 사람 판정을 구분했습니다. **사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행·외부 평가·차명 비공개 비교 없이도 개발과 배포를 진행합니다. 게임 시스템은 동결하고 로드맵에 있는 시청각 개선과 출시 준비에 집중합니다.
 
 ## 로컬에서 실행하기
@@ -18,7 +18,9 @@ npm run dev
 
 표시된 로컬 주소를 엽니다. 기본 맵은 필라델피아입니다. [첫 화면과 운송 과정](docs/phase-5.md)에서 화면별 조작을 볼 수 있습니다. `Enter` 또는 **Start shift**로 시작해 첫 호출을 `F`로 수락하세요. 타이틀에서 `F`를 누르면 바로 수락합니다. 미니맵과 화살표를 따라 승차 지점으로 이동하세요. 도로와 같은 방향으로 표시 구역에 시속 30km 이하로 진입하면 자동으로 정차합니다. 승객을 태운 뒤 초록색 하차 지점까지 같은 방법으로 가면 정산됩니다. 필라델피아에서 정산하거나 차고에서 차량과 부품을 고르면 이 브라우저에 진행 상황을 저장합니다.
 
-지갑에 **Not saving**이 보이면 현재 창의 진행이 저장되지 않습니다. 다른 탭에서 기록이 바뀌었다면 최신 기록이 있는 탭에서 계속하거나 이전 탭을 새로고침하세요. 새로고침하면 그 탭에서 저장하지 못한 내용은 사라집니다. **Check browser storage**가 보이면 브라우저의 사이트 저장 권한과 여유 공간을 확인하세요. 다음 정산이나 차고 변경 때 저장을 다시 시도합니다.
+다른 컴퓨터로 옮기려면 타이틀이나 `P` 화면의 **Backups → Download backup**에서 JSON을 저장하세요. 다른 기기에서는 **Choose file**로 파일을 고른 뒤 기록을 비교하고 **Replace progress**를 누르세요. 진행 중이던 운송은 종료됩니다. 직전 기록을 다시 불러오려면 **Review previous**를 선택하세요. [백업·복원 안내](docs/phase-5.md#backups)에서 포함 항목과 복구 방법을 확인할 수 있습니다.
+
+지갑에 **Not saving**이 보이면 현재 창의 진행이 저장되지 않습니다. 다른 탭에서 기록이 바뀌었다면 최신 기록이 있는 탭에서 계속하거나 이전 탭을 새로고침하세요. 새로고침하면 그 탭에서 저장하지 못한 내용은 사라집니다. 먼저 **Download backup**으로 보관할 수 있습니다. **Check browser storage**가 보이면 브라우저의 사이트 저장 권한과 여유 공간을 확인하세요. 다음 정산이나 차고 변경 때 저장을 다시 시도합니다.
 
 | 조작 | 키 |
 | --- | --- |
@@ -94,6 +96,7 @@ npm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
 
 ```bash
 npm run test:browser:first                         # 시작 전 대기와 타이틀, 조작 안내
+npm run test:browser:backups                       # 실제 파일 왕복과 복원 취소·저장 실패·다중 탭
 npm run test:browser:settings                      # 해상도·감도·음량, 복귀와 저장 차단
 npm run test:browser -- chrome fallback            # 기본 경로와 WebGL2 폴백
 npm run test:browser:rides                         # 두 도시의 연속 3건, 초광폭 드로우 콜
