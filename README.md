@@ -97,6 +97,7 @@ npm run dev
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
 - [주행·설정·언어 개선 검증](docs/quality.md) · [차체·거리·야간 조명 비교](docs/visual-comparison.md)
+- [1.9.1 통합 검증](docs/validation-1.9.1.md) — 기존 기록 이전, 다섯 시드의 배차 비교와 두 Chrome 렌더러의 장시간 주행
 - [docs/validation-1.0.0.md](docs/validation-1.0.0.md) — Chrome 양쪽 렌더러, 전체 경로, 장시간 주행과 패키지 대조
 - [docs/phase-5.md](docs/phase-5.md) — 타이틀부터 첫 정산, 설정·복귀, 진행 기록 옮기기와 크레딧
 - [docs/phase-4.md](docs/phase-4.md) — 같은 위치에서 재생한 주행 화면과 드로우 콜 비교
@@ -122,6 +123,7 @@ npm run test:cornering       # 50~120km/h 좌우 조향, 코너링과 역조향
 npm run test:contacts        # 가로수·등주·벤치, 연석과 청크 경계 충돌
 npm run test:assists         # 8차종의 개인 주행 보조와 모드별 응답
 npm run test:variety         # 최근 세 운송과 겹치는 도로의 비율
+npm run test:variety -- --seed=0  # 지정한 시드의 8차종 × 16회 자연 배차
 npm run test:driving         # 부품, 연속 호출, 실제 정산, 256조건, 앵커 44개
 npm run test:anchors -- --all   # 주간 순정 FF로 1,892개 경로 주행
 npm run test:anchors -- --mixed # 같은 경로에 864개 조건을 분산해 주행
