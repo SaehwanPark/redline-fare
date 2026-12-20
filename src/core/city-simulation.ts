@@ -10,6 +10,7 @@ import {
 } from '../shared/city-pack';
 import {
   createNpcRenderBuffer,
+  MAX_NPC_SLOTS,
   type ActiveTrouble,
   type CallOffer,
   type CurbZoneVisual,
@@ -180,7 +181,7 @@ export class CitySimulation {
     this.navigation = new NavigationController(roadGraph, sim.eventBus);
     this.traffic = new TrafficManager(roadGraph, sim.eventBus);
     this.dispatch = new DispatchController(roadGraph, sim.eventBus, () => sim.getDrivingMode());
-    this.npcRenderBuffer = createNpcRenderBuffer(48);
+    this.npcRenderBuffer = createNpcRenderBuffer(MAX_NPC_SLOTS);
 
     this.autoCycleTime = options.autoCycleTime ?? this.cityPack !== null;
     this.autoTroubles = options.autoTroubles ?? this.cityPack !== null;
@@ -339,6 +340,7 @@ export class CitySimulation {
       snap.linearVelocity.z,
       this.sim.getPreset().halfLengthM,
       this.sim.getPreset().halfWidthM,
+      snap.freelookYaw,
     );
 
     // 5. Refresh navigation guidance (~30Hz, chunk-local edge scan when CityDataPack present)

@@ -3,6 +3,10 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.12.0] - 2026-12-20
+
+- Keep traffic and wrecks in view through turns and freelook. Delay replacement until out of sight, keeping each car paired with its physical body.
+
 ## [1.11.0] - 2026-12-20
 
 - Brake for crossing, reversing and oncoming traffic using relative motion, leave room within the lane and recheck gaps during the turn signal.

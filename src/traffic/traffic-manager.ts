@@ -1,7 +1,9 @@
+import { DrivingView } from '../shared/driving-view';
 import type { SimEventBus } from '../shared/events';
 import { clamp, wrapAngleRad, type SeededRng } from '../shared/math';
 import {
   NPC_ARCHETYPE_CODES,
+  MAX_NPC_SLOTS,
   NPC_BLINKER_CODES,
   type ActiveTrouble,
   type NpcArchetype,
@@ -27,7 +29,7 @@ export const HYBRID_PHYSICS_RADIUS_M = 15.0;
 export const TELEGRAPH_DURATION_SEC = 1.75; // 1.5 - 2.0s mandatory 사전 예고
 export const DEADLOCK_TIMEOUT_SEC = 8.5; // 8 - 10s 교착 방지 타이머
 const AI_TIME_SLICE_GROUPS = 6; // ~10Hz decision rate at 60fps
-const MAX_NPC_SLOTS = 48;
+const OFFSCREEN_SEC = 0.65;
 const SPAWN_BUBBLE_MIN_M = 45;
 const SPAWN_BUBBLE_MAX_M = 340;
 const DESPAWN_RADIUS_M = 395;
@@ -44,7 +46,11 @@ interface MutableTrouble extends ActiveTrouble {
   remainingSec: number;
 }
 
+type Removal = 'density' | 'distance' | 'collision' | 'deadlock' | 'invalid';
 interface NpcEntity {
+  generation: number;
+  retiredFor: Removal | null;
+  unseenSec: number;
   id: number;
   active: boolean;
   archetype: NpcArchetype;
@@ -95,6 +101,9 @@ interface NpcEntity {
 function createEmptyNpc(id: number): NpcEntity {
   return {
     id,
+    generation: 0,
+    retiredFor: null,
+    unseenSec: 0,
     active: false,
     archetype: 'commuter',
     group: id % AI_TIME_SLICE_GROUPS,
@@ -180,6 +189,7 @@ export class TrafficManager {
   private mathCount = 0;
   private kinematicCount = 0;
   private dynamicCount = 0;
+  private readonly view = new DrivingView();
 
   constructor(graph: RoadGraph, eventBus: SimEventBus) {
     this.graph = graph;
@@ -192,7 +202,7 @@ export class TrafficManager {
     for (let i = 0; i < MAX_NPC_SLOTS; i += 1) {
       this.npcs.push(createEmptyNpc(i));
     }
-    for (let i = 0; i < 16; i += 1) {
+    for (let i = 0; i < MAX_NPC_SLOTS; i += 1) {
       this.proxyScratch.push({
         id: -1,
         active: false,
@@ -210,6 +220,7 @@ export class TrafficManager {
 
   reset(rng: SeededRng, timeOfDay: TimeOfDay = 'midday', playerX = 0, playerZ = 0): void {
     this.timeOfDay = timeOfDay;
+    this.view.reset();
     this.troubles.length = 0;
     this.edgeWeights.fill(1.0);
     this.nextTroubleNum = 1;
@@ -220,6 +231,7 @@ export class TrafficManager {
     this.spawnCheckAccumSec = 0;
 
     for (const npc of this.npcs) {
+      npc.generation = 0;
       npc.active = false;
       npc.physicsMode = 'math';
       npc.stuckTimerSec = 0;
@@ -233,10 +245,12 @@ export class TrafficManager {
       npc.dynamicTimerSec = 0;
     }
 
+    // Discard the previous session’s lane buckets before selecting slots.
+    this.rebuildLaneBucketsAndWeights();
     const profile = TIME_OF_DAY_PROFILES[this.timeOfDay];
     const desired = Math.min(profile.targetNpcCount, MAX_NPC_SLOTS - 2);
     for (let i = 0; i < desired; i += 1) {
-      this.trySpawnNpc(rng, playerX, playerZ, 26, SPAWN_BUBBLE_MAX_M);
+      this.trySpawnNpc(rng, playerX, playerZ, 26, SPAWN_BUBBLE_MAX_M, true);
     }
     this.rebuildLaneBucketsAndWeights();
     this.refreshCounts();
@@ -355,42 +369,43 @@ export class TrafficManager {
     npc.yawRad = yawRad;
   }
 
-  /** Packs up to 16 nearest NPCs within 15m radius for hybrid Rapier Kinematic/Dynamic proxies. */
+  /** Stable slot ownership keeps moving wrecks attached to their own rigid
+   * bodies even when another vehicle leaves the physics bubble. */
   collectHybridProxies(playerX: number, playerZ: number): readonly NpcProxyTransform[] {
-    let slotIdx = 0;
-    const radiusSq = HYBRID_PHYSICS_RADIUS_M ** 2;
-    for (let i = 0; i < this.npcs.length && slotIdx < this.proxyScratch.length; i += 1) {
-      const npc = this.npcs[i]!;
-      if (!npc.active) continue;
-      const dx = npc.worldX - playerX;
-      const dz = npc.worldZ - playerZ;
-      const d2 = dx * dx + dz * dz;
-      if (npc.physicsMode === 'dynamic' || d2 <= radiusSq) {
-        if (npc.physicsMode === 'math' && d2 <= HYBRID_PHYSICS_RADIUS_M * HYBRID_PHYSICS_RADIUS_M) {
-          npc.physicsMode = 'kinematic';
-        }
-        const slot = this.proxyScratch[slotIdx]!;
-        slot.id = npc.id;
-        slot.active = true;
-        slot.mode = npc.physicsMode;
-        slot.x = npc.worldX;
-        slot.y = npc.worldY;
-        slot.z = npc.worldZ;
-        slot.yawRad = npc.yawRad;
-        slot.halfWidthM = npc.widthM * 0.5;
-        slot.halfHeightM = npc.heightM * 0.5;
-        slot.halfLengthM = npc.lengthM * 0.5;
-        slotIdx += 1;
-      } else if (npc.physicsMode === 'kinematic') {
-        npc.physicsMode = 'math';
-      }
-    }
-    for (let i = slotIdx; i < this.proxyScratch.length; i += 1) {
-      const slot = this.proxyScratch[i]!;
+    for (let i = 0; i < this.npcs.length; i++) {
+      const npc = this.npcs[i]!,
+        slot = this.proxyScratch[i]!;
       slot.active = false;
       slot.id = -1;
+      if (!npc.active) continue;
+      const dx = npc.worldX - playerX,
+        dz = npc.worldZ - playerZ;
+      if (npc.physicsMode !== 'dynamic') {
+        if (dx * dx + dz * dz > HYBRID_PHYSICS_RADIUS_M ** 2) {
+          npc.physicsMode = 'math';
+          continue;
+        }
+        npc.physicsMode = 'kinematic';
+      }
+      slot.id = i;
+      slot.active = true;
+      slot.mode = npc.physicsMode;
+      slot.x = npc.worldX;
+      slot.y = npc.worldY;
+      slot.z = npc.worldZ;
+      slot.yawRad = npc.yawRad;
+      slot.halfWidthM = npc.widthM / 2;
+      slot.halfHeightM = npc.heightM / 2;
+      slot.halfLengthM = npc.lengthM / 2;
     }
     return this.proxyScratch;
+  }
+
+  private retire(npc: NpcEntity, reason: Removal) {
+    npc.retiredFor = reason;
+    npc.active = false;
+    npc.physicsMode = 'math';
+    this.proxyScratch[npc.id]!.active = false;
   }
 
   /** Advances traffic motion every tick; executes AI decisions in 6 time-sliced groups (~10Hz). */
@@ -409,7 +424,9 @@ export class TrafficManager {
     velocityZ = playerFwdZ * playerSpeedMs,
     halfLength = 2.3,
     halfWidth = 0.92,
+    lookYaw = 0,
   ): void {
+    this.view.update(playerFwdX, playerFwdZ, lookYaw, dt);
     // 1. Update trouble lifetimes
     for (let i = this.troubles.length - 1; i >= 0; i -= 1) {
       const t = this.troubles[i]!;
@@ -448,20 +465,19 @@ export class TrafficManager {
       const playerDz = npc.worldZ - playerZ;
       const playerDistSq = playerDx * playerDx + playerDz * playerDz;
 
-      // Dynamic post-collision recovery/despawn (always clears after grace window so wrecks never pin players)
+      npc.unseenSec = this.view.protects(playerDx, playerDz) ? 0 : npc.unseenSec + dt;
+      const canRetire = npc.unseenSec >= OFFSCREEN_SEC;
+      // Wrecks remain physical while the driver watches or is still nearby.
       if (npc.physicsMode === 'dynamic') {
         npc.dynamicTimerSec -= dt;
-        if ((npc.dynamicTimerSec <= 0 && playerDistSq > 18 ** 2) || npc.dynamicTimerSec <= -2.5) {
-          npc.active = false;
-          npc.physicsMode = 'math';
-        }
+        if (npc.dynamicTimerSec <= 0 && playerDistSq > 18 ** 2 && canRetire)
+          this.retire(npc, 'collision');
         continue;
       }
 
       // Hybrid radius transition (math <-> kinematic) & 300-350m bubble despawn on large cities
-      if (this.graph.halfExtentM > 320 && playerDistSq > DESPAWN_RADIUS_M ** 2) {
-        npc.active = false;
-        npc.physicsMode = 'math';
+      if (canRetire && this.graph.halfExtentM > 320 && playerDistSq > DESPAWN_RADIUS_M ** 2) {
+        this.retire(npc, 'distance');
         continue;
       }
       if (npc.physicsMode === 'math' && playerDistSq <= HYBRID_PHYSICS_RADIUS_M ** 2) {
@@ -476,7 +492,7 @@ export class TrafficManager {
       const edge = this.graph.edges[npc.edgeIndex];
       const lane = edge?.lanes[npc.laneIndex];
       if (!edge || !lane) {
-        npc.active = false;
+        this.retire(npc, 'invalid');
         continue;
       }
 
@@ -786,9 +802,8 @@ export class TrafficManager {
           npc.stuckTimerSec = 0;
           npc.forcedStallForTest = false;
           this.deadlockResolvedCount += 1;
-          if (playerDistSq > 65 ** 2) {
-            npc.active = false;
-            npc.physicsMode = 'math';
+          if (canRetire && playerDistSq > 65 ** 2) {
+            this.retire(npc, 'deadlock');
             this.eventBus.emitDeadlockResolved(tick, simTimeSec, npc.id, 'despawn', waited);
             continue;
           } else {
@@ -827,9 +842,10 @@ export class TrafficManager {
         if (
           npc.active &&
           npc.physicsMode === 'math' &&
+          npc.unseenSec >= OFFSCREEN_SEC &&
           Math.hypot(npc.worldX - playerX, npc.worldZ - playerZ) > 100
         ) {
-          npc.active = false;
+          this.retire(npc, 'density');
           surplus--;
         }
       }
@@ -874,7 +890,9 @@ export class TrafficManager {
   /** Borrow only until the next traffic tick. */
   readNpcMotion(
     id: number,
-  ): Readonly<Pick<NpcEntity, 'worldX' | 'worldZ' | 'yawRad' | 'speedMs'>> | null {
+  ): Readonly<
+    Pick<NpcEntity, 'worldX' | 'worldZ' | 'yawRad' | 'speedMs' | 'widthM' | 'lengthM'>
+  > | null {
     const npc = this.npcs[id];
     return npc?.active ? npc : null;
   }
@@ -1028,7 +1046,7 @@ export class TrafficManager {
     const exit =
       this.graph.edges[npc.plannedExit < 0 ? this.chooseExit(edge, rng) : npc.plannedExit];
     if (!exit) {
-      npc.active = false;
+      this.retire(npc, 'invalid');
       return;
     }
     npc.edgeIndex = exit.index;
@@ -1072,14 +1090,29 @@ export class TrafficManager {
     npc.yawRad = yaw + wrapAngleRad(lane.yawRad - yaw) * t;
   }
 
+  private nearPickup(edge: number, x: number, z: number) {
+    for (let i = 0; i < this.graph.curbAnchors.length; i++) {
+      const a = this.graph.curbAnchors[i]!;
+      if (a.edgeIndex === edge && Math.hypot(a.pos.x - x, a.pos.z - z) < 22) return true;
+    }
+    return false;
+  }
+
   private trySpawnNpc(
     rng: SeededRng,
     playerX: number,
     playerZ: number,
     minDistM: number,
     maxDistM: number,
+    initial = false,
   ): boolean {
-    const slot = this.npcs.find((n) => !n.active);
+    let slot: NpcEntity | undefined;
+    for (let i = 0; i < this.npcs.length; i++) {
+      if (!this.npcs[i]!.active) {
+        slot = this.npcs[i];
+        break;
+      }
+    }
     if (!slot) return false;
     const profile = TIME_OF_DAY_PROFILES[this.timeOfDay];
 
@@ -1121,19 +1154,18 @@ export class TrafficManager {
       const wx = lane.startX + lane.dirX * s;
       const wz = lane.startZ + lane.dirZ * s;
       // Keep pickup/dropoff curb zones clear of permanently double-parked vehicles
-      if (
-        archetype === 'double_parked' &&
-        this.graph.curbAnchors.some(
-          (a) => a.edgeIndex === edgeIdx && Math.hypot(a.pos.x - wx, a.pos.z - wz) < 22,
-        )
-      ) {
+      if (archetype === 'double_parked' && this.nearPickup(edgeIdx, wx, wz)) {
         continue;
       }
       const d = Math.hypot(wx - playerX, wz - playerZ);
       if (d < minDistM || d > maxDistM) continue;
+      if (!initial && this.view.protects(wx - playerX, wz - playerZ)) continue;
       if (!this.isTargetLaneClear(edgeIdx, laneIdx, s, 6.0)) continue;
 
       const spec = NPC_ARCHETYPES[archetype];
+      slot.generation++;
+      slot.unseenSec = 0;
+      slot.retiredFor = null;
       slot.active = true;
       slot.archetype = archetype;
       slot.edgeIndex = edgeIdx;
@@ -1165,9 +1197,10 @@ export class TrafficManager {
       slot.stoppedForRed = false;
       slot.physicsMode = d <= HYBRID_PHYSICS_RADIUS_M ? 'kinematic' : 'math';
       slot.dynamicTimerSec = 0;
-      slot.worldX = wx;
+      const curbOffset = archetype === 'double_parked' ? 0.45 : 0;
+      slot.worldX = wx + lane.rightX * curbOffset;
       slot.worldY = spec.heightM * 0.5;
-      slot.worldZ = wz;
+      slot.worldZ = wz + lane.rightZ * curbOffset;
       slot.yawRad = lane.yawRad;
       slot.nearMissCooldownSec = 0;
       slot.dodgeM = slot.holdSec = 0;

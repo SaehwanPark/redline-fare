@@ -22,7 +22,7 @@ import {
 } from '../shared/types';
 import type { WorldLayout } from '../shared/world-layout';
 import type { SimEventBus } from '../shared/events';
-import type { NpcProxyTransform } from '../shared/phase2-types';
+import { MAX_NPC_SLOTS, type NpcProxyTransform } from '../shared/phase2-types';
 import {
   createDrivetrainState,
   stepDrivetrain,
@@ -65,8 +65,6 @@ interface NpcProxyBody {
   npcId: number;
   mode: 'inactive' | 'kinematic' | 'dynamic';
 }
-
-const MAX_NPC_PROXIES = 16;
 
 // q and -q describe one pose, but a sign flip across a lane's yaw seam can
 // make Rapier infer a violent kinematic spin. Keep the nearer representative.
@@ -436,7 +434,7 @@ export class VehiclePhysicsRig {
         const dx = p.x - playerPos.x;
         const dz = p.z - playerPos.z;
         if (p.mode === 'kinematic' && dx * dx + dz * dz < minSep * minSep) {
-          // A packed slot may still hold the previous NPC's collider.
+          // Leave the collider disabled until the chassis is clear.
           slot.body.setEnabled(false);
           slot.mode = 'inactive';
           slot.npcId = -1;
@@ -1748,18 +1746,22 @@ export class VehiclePhysicsRig {
   }
 
   private createNpcProxyPool(): void {
-    for (let i = 0; i < MAX_NPC_PROXIES; i += 1) {
+    for (let i = 0; i < MAX_NPC_SLOTS; i += 1) {
       const body = this.world.createRigidBody(
         RAPIER.RigidBodyDesc.kinematicPositionBased()
           .setTranslation(0, -100, 0)
           .setLinearDamping(1.1)
+          .enabledRotations(false, true, false)
           .setAngularDamping(1.4)
           .setEnabled(false),
       );
       const collider = this.world.createCollider(
         RAPIER.ColliderDesc.cuboid(0.92, 0.74, 2.15)
           .setMass(1150)
-          .setFriction(0.6)
+          // Wrecks stay physical in view. Let their wheels roll when pushed
+          // instead of pinning a car against a high-friction road surface.
+          .setFriction(0.16)
+          .setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min)
           .setRestitution(0.18),
         body,
       );

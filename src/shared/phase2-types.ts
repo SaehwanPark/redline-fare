@@ -2,6 +2,7 @@ import type { DistrictTag } from './road-graph';
 import type { UpgradeLoadout } from './upgrades';
 import type { SurfaceTag, VehicleId, Vec3 } from './types';
 
+export const MAX_NPC_SLOTS = 48;
 export const CURB_STOP_MAX_SPEED_KMH = 30;
 
 export type SceneId = 'whitebox' | 'mini_city' | 'philly';
