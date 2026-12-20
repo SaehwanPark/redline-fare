@@ -80,6 +80,18 @@ async function captureView(
     await page.waitForTimeout(100);
     await page.evaluate(() => window.replayKeys(['']));
     await page.waitForTimeout(160);
+    // Long road names must yield to a single-line clock, including at 80% DRS.
+    assert(
+      await page.locator('.hud-street time').evaluate((clock) => {
+        const range = document.createRange();
+        range.selectNodeContents(clock);
+        const rect = clock.getBoundingClientRect();
+        return (
+          range.getClientRects().length === 1 &&
+          rect.right <= clock.parentElement!.getBoundingClientRect().right
+        );
+      }),
+    );
     const result = await page.evaluate(() => window.readStreetView());
     const folder = checkDrs ? join(dir, 'drs-' + dpr) : dir;
     mkdirSync(folder, { recursive: true });

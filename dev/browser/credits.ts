@@ -1,3 +1,4 @@
+import { useEnglish } from './language';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { assets, software } from '../../assets-manifest.json';
@@ -65,6 +66,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await button('Back').click();
   };
   try {
+    await useEnglish(page);
     await page.goto(url);
     await button('Credits').click();
     await card.waitFor();

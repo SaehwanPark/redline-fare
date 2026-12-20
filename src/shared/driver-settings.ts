@@ -11,7 +11,9 @@ export interface DriverAssists {
 }
 export const STOCK_ASSISTS: DriverAssists = { response: 100, countersteer: 100, stability: 100 };
 
+export type Language = 'ko' | 'en';
 export interface DriverSettings {
+  readonly language: Language;
   readonly assists: DriverAssists;
   readonly graphics: GraphicsPreset;
   readonly guide: boolean;
@@ -25,6 +27,7 @@ export interface DriverSettings {
 }
 
 export const DEFAULT_SETTINGS: DriverSettings = {
+  language: 'ko',
   assists: STOCK_ASSISTS,
   graphics: 'adaptive',
   guide: true,
@@ -66,6 +69,7 @@ export function parseDriverSettings(data: unknown): DriverSettings {
   const { graphics, guide, scheme, keyboard, mouse, freelook, muted, mix } = data;
   const assists = isRecord(data.assists) ? data.assists : undefined;
   return {
+    language: data.language === 'en' ? 'en' : 'ko',
     assists: {
       response: isResponsePercent(assists?.response) ? assists.response : STOCK_ASSISTS.response,
       countersteer: isAssistLevel(assists?.countersteer)

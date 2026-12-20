@@ -24,6 +24,7 @@ async function sample(
         localStorage.setItem(
           key,
           JSON.stringify({
+            language: 'en',
             scheme,
             muted: true,
             keyboard: rate,
@@ -107,7 +108,12 @@ export async function checkMouseGauge(
             Element.prototype.requestPointerLock = () => Promise.reject(new Error('Denied'));
           localStorage.setItem(
             key,
-            JSON.stringify({ scheme: 'mouse_steer', keyboard: drag ? 50 : 150, muted: true }),
+            JSON.stringify({
+              language: 'en',
+              scheme: 'mouse_steer',
+              keyboard: drag ? 50 : 150,
+              muted: true,
+            }),
           );
         },
         { key: SETTINGS_KEY, fallback, drag },

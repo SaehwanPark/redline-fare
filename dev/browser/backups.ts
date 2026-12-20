@@ -1,3 +1,4 @@
+import { useEnglish } from './language';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { SAVE_KEY, PREVIOUS_SAVE_KEY } from '../../src/progression-store';
@@ -13,7 +14,7 @@ mkdirSync(dir, { recursive: true });
 const after = readFileSync('artifacts/progression.json', 'utf8');
 const before = readFileSync('artifacts/before-rr.json', 'utf8');
 const progress: ProgressionState = JSON.parse(after);
-const settings = JSON.stringify({ ...DEFAULT_SETTINGS, muted: true, keyboard: 70 });
+const settings = JSON.stringify({ ...DEFAULT_SETTINGS, language: 'en', muted: true, keyboard: 70 });
 assert.equal(progress.activeVehicleId, 'rr_classic');
 assert.equal(progress.upgradesByVehicle.ff_compact.turbo, 1);
 
@@ -83,6 +84,7 @@ await chromeBuild(async (browser, url, fallback) => {
     assert.equal(await read(SETTINGS_KEY), settings);
   };
   try {
+    await useEnglish(page);
     await page.goto(url);
     await page.evaluate(({ key, value }) => localStorage.setItem(key, value), {
       key: SETTINGS_KEY,

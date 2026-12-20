@@ -1,3 +1,4 @@
+import { useEnglish } from './language';
 import { startShift, quickControls } from './start-shift';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -68,6 +69,7 @@ try {
         await page.addInitScript(() =>
           Object.defineProperty(navigator, 'gpu', { value: undefined }),
         );
+      await useEnglish(page);
       await page.goto(url + '?seed=20261219');
       await startShift(page);
       await page.keyboard.press('f');

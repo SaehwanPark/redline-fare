@@ -3,6 +3,10 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.6.0] - 2026-12-20
+
+- Start in Korean and switch instantly between 한국어 and English on the title screen or in settings. Keep your language on this device, including directions, rider dialogue, garage upgrades and backup messages.
+
 ## [1.5.0] - 2026-12-20
 
 - Adjust steering response, automatic countersteering and stability assistance from the title or pause menu. Keep them across cars, separately from purchased parts. Preserve non-default settings in driving replays.
