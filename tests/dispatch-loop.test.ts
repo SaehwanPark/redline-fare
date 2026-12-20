@@ -148,4 +148,51 @@ describe('passenger call constraints and scoring during a trip', () => {
     step({ speedMs: 12, speedKmh: 43.2, slipAngleDeg: 12 });
     expect(dispatch.getSnapshot().riskCombo).toBe(14);
   });
+
+  it.each([120, 255])('distinguishes arrival one tick before, at and after a %is ETA', (eta) => {
+    for (const offset of [0, -1, 1]) {
+      const { dispatch, spawn, step } = setup();
+      const offer = spawn({ ...trip, tier: 'late', autoAccept: true }, () => (eta - 12) * 11.2);
+      expect(offer?.estimatedEtaSec).toBe(eta);
+      for (let i = 0; i < 250 && dispatch.getPhase() !== 'to_dropoff'; i++) step();
+      expect(dispatch.getPhase()).toBe('to_dropoff');
+      dispatch.notifyTroubleOnRoute(
+        (MINI_CITY_GRAPH.spawnEdgeIndex + 1) % MINI_CITY_GRAPH.edges.length,
+      );
+      const ticks = eta / FIXED_DT + offset;
+      step({}, ticks - 1);
+      const target = {
+        carX: dropoff.pos.x,
+        carZ: dropoff.pos.z,
+        carFwdX: dropoff.dirX,
+        carFwdZ: dropoff.dirZ,
+      };
+      step(target);
+      expect(dispatch.getPhase()).toBe('dropoff_stop');
+      const remaining = dispatch.getSnapshot().etaRemainingSec;
+      step(target, 250);
+      const report = dispatch.getSnapshot().lastSettlement;
+      expect(report?.arrivedInTime).toBe(offset <= 0);
+      expect(report?.timeBonus).toBe(offset <= 0 ? 12 : 0);
+      expect(report?.detourBonus).toBe(offset < 0 ? 18 : 0);
+      expect(report?.durationSec).toBeCloseTo(ticks * FIXED_DT, 6);
+      expect(remaining).toBeCloseTo(Math.max(0, -offset * FIXED_DT), 6);
+    }
+  });
+
+  it('counts each completed 75-tick drift interval, including a new streak after impact', () => {
+    const { board, dispatch, step, collide } = setup();
+    board();
+    const drift = { speedMs: 12, speedKmh: 43.2, slipAngleDeg: 12 };
+    for (let streak = 0; streak < 2; streak++) {
+      for (let i = 1; i <= 11; i++) {
+        step(drift, 74);
+        expect(dispatch.getSnapshot().riskCombo).toBe(i);
+        step(drift);
+        expect(dispatch.getSnapshot().riskCombo).toBe(i + 1);
+      }
+      expect(collide()).toBe(false);
+    }
+    expect(dispatch.getSnapshot().driftSeconds).toBe(13.75);
+  });
 });

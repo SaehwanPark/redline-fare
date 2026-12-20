@@ -13,7 +13,7 @@ import type {
 } from '../shared/phase2-types';
 import type { CurbAnchor, DistrictTag, RoadGraph } from '../shared/road-graph';
 import { DRIVING_MODES, type DrivingMode } from '../shared/presets';
-import type { SurfaceTag } from '../shared/types';
+import { FIXED_DT, type SurfaceTag } from '../shared/types';
 import type { ComfortTradeoffMetrics } from '../shared/upgrades';
 import { TIME_STAGE_META } from '../shared/time-cycle';
 import type { TimeOfDay } from '../shared/phase2-types';
@@ -103,12 +103,14 @@ export class DispatchController {
   private activeBaseFare = 0;
   private activeSurge = 1.0;
   private activeEtaSec = 0;
-  private rideElapsedSec = 0;
+  // Fixed steps add exactly one tick. Adding 1/120 seconds repeatedly can turn
+  // an exact ETA into either a late arrival or an undeserved detour bonus.
+  private rideTicks = 0;
   private satisfaction = 100;
   private riskCombo = 0;
   private peakCombo = 0;
-  private driftSeconds = 0;
-  private comboDriftSeconds = 0;
+  private driftTicks = 0;
+  private comboDriftTicks = 0;
   private peakSpeedMs = 0;
   private nearMisses = 0;
   private collisionsDuringRide = 0;
@@ -189,12 +191,12 @@ export class DispatchController {
     this.activeBaseFare = 0;
     this.activeSurge = 1.0;
     this.activeEtaSec = 0;
-    this.rideElapsedSec = 0;
+    this.rideTicks = 0;
     this.satisfaction = 100;
     this.riskCombo = 0;
     this.peakCombo = 0;
-    this.driftSeconds = 0;
-    this.comboDriftSeconds = 0;
+    this.driftTicks = 0;
+    this.comboDriftTicks = 0;
     this.peakSpeedMs = 0;
     this.nearMisses = 0;
     this.collisionsDuringRide = 0;
@@ -288,7 +290,7 @@ export class DispatchController {
       const scale = clamp(impulseNs / 4000, 0.4, 1.8);
       this.satisfaction = clamp(this.satisfaction - spec.collisionPenalty * scale, 5, 100);
       this.riskCombo = 0;
-      this.comboDriftSeconds = 0;
+      this.comboDriftTicks = 0;
     }
     return false;
   }
@@ -430,12 +432,12 @@ export class DispatchController {
     this.offer = null;
 
     this.phase = 'to_pickup';
-    this.rideElapsedSec = 0;
+    this.rideTicks = 0;
     this.satisfaction = 100;
     this.riskCombo = 0;
     this.peakCombo = 0;
-    this.driftSeconds = 0;
-    this.comboDriftSeconds = 0;
+    this.driftTicks = 0;
+    this.comboDriftTicks = 0;
     this.peakSpeedMs = 0;
     this.nearMisses = 0;
     this.collisionsDuringRide = 0;
@@ -558,7 +560,7 @@ export class DispatchController {
         break;
 
       case 'to_dropoff':
-        this.rideElapsedSec += input.dt;
+        this.rideTicks += input.dt / FIXED_DT;
         this.peakSpeedMs = Math.max(this.peakSpeedMs, input.speedMs);
         this.accumulateRideStyleMetrics(input);
 
@@ -645,6 +647,7 @@ export class DispatchController {
       dialogue: this.curbPhase !== 'idle' ? this.dialogue : null,
     };
 
+    const rideElapsedSec = this.rideTicks * FIXED_DT;
     return {
       phase: this.phase,
       wallet: this.wallet,
@@ -661,13 +664,13 @@ export class DispatchController {
       activeDropoffAnchorId: this.activeDropoff?.id ?? null,
       etaRemainingSec:
         this.phase === 'to_dropoff' || this.phase === 'dropoff_stop'
-          ? Number(Math.max(0, this.activeEtaSec - this.rideElapsedSec).toFixed(1))
+          ? Math.max(0, this.activeEtaSec - rideElapsedSec)
           : this.activeEtaSec,
-      rideElapsedSec: Number(this.rideElapsedSec.toFixed(1)),
+      rideElapsedSec,
       satisfaction: Math.round(this.satisfaction),
       riskCombo: this.riskCombo,
       riskMultiplier: Number(this.computeCurrentRiskMultiplier(this.readDrivingMode()).toFixed(2)),
-      driftSeconds: Number(this.driftSeconds.toFixed(2)),
+      driftSeconds: Number((this.driftTicks * FIXED_DT).toFixed(2)),
       nearMisses: this.nearMisses,
       collisionsDuringRide: this.collisionsDuringRide,
       exemptCollisionsDuringRide: this.exemptCollisionsDuringRide,
@@ -822,7 +825,7 @@ export class DispatchController {
 
     if (purpose === 'pickup' && this.activeDropoff) {
       this.phase = 'to_dropoff';
-      this.rideElapsedSec = 0;
+      this.rideTicks = 0;
       callbacks.onTargetAnchorChanged(this.activeDropoff.id);
       this.eventBus.emitCallUpdate(
         input.tick,
@@ -833,7 +836,8 @@ export class DispatchController {
       );
     } else if (purpose === 'dropoff' && this.activeTier !== null) {
       // One reward per ride for bypassing at least one blockage and beating the quoted ETA.
-      this.smartDetourAwarded = this.smartDetourPending && this.rideElapsedSec < this.activeEtaSec;
+      const durationSec = this.rideTicks * FIXED_DT;
+      this.smartDetourAwarded = this.smartDetourPending && durationSec < this.activeEtaSec;
       this.smartDetourPending = false;
 
       const report = computeSettlementReport({
@@ -843,7 +847,7 @@ export class DispatchController {
         baseFare: this.activeBaseFare,
         surgeMultiplier: this.activeSurge,
         etaSec: this.activeEtaSec,
-        durationSec: this.rideElapsedSec,
+        durationSec,
         pickupStyle: this.pickupStyle,
         dropoffStyle: this.dropoffStyle,
         satisfaction: this.satisfaction,
@@ -853,7 +857,7 @@ export class DispatchController {
         nearMisses: this.nearMisses,
         peakCombo: this.peakCombo,
         riskMultiplier: this.computeCurrentRiskMultiplier(input.drivingMode),
-        driftSeconds: this.driftSeconds,
+        driftSeconds: this.driftTicks * FIXED_DT,
         peakSpeedMs: this.peakSpeedMs,
         smartDetourAwarded: this.smartDetourAwarded,
         vehiclePrestigeMultiplier: this.vehiclePrestigeMultiplier,
@@ -918,11 +922,11 @@ export class DispatchController {
     }
 
     if (input.speedMs > 6.5 && Math.abs(input.slipAngleDeg) >= 9.0) {
-      this.driftSeconds += input.dt;
+      this.driftTicks += input.dt / FIXED_DT;
       if (this.activeTier === 'thrill') {
         // Settlement keeps total drift time. Only drift since the last impact builds this combo.
-        this.comboDriftSeconds += input.dt;
-        const driftCombo = Math.min(12, Math.floor(this.comboDriftSeconds * 1.6) + 1);
+        this.comboDriftTicks += input.dt / FIXED_DT;
+        const driftCombo = Math.min(12, Math.floor(this.comboDriftTicks * FIXED_DT * 1.6) + 1);
         this.riskCombo = Math.max(this.riskCombo, driftCombo);
         this.peakCombo = Math.max(this.peakCombo, this.riskCombo);
       }

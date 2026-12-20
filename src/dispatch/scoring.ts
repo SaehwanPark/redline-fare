@@ -114,8 +114,9 @@ export function computeSettlementReport(input: RideMetricsInput): SettlementRepo
     tier: input.tier,
     passengerName: input.passengerName,
     arrivedInTime,
-    durationSec: Number(input.durationSec.toFixed(1)),
-    etaSec: Number(input.etaSec.toFixed(1)),
+    // Keep the same precision as the arrival check, including the last tick.
+    durationSec: input.durationSec,
+    etaSec: input.etaSec,
     pickupStyle: input.pickupStyle,
     dropoffStyle: input.dropoffStyle,
     satisfaction: Math.round(satisfaction),

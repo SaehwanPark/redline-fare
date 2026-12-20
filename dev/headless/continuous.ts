@@ -168,6 +168,9 @@ export class ContinuousRun {
     if (
       !report ||
       !isBalanced(report) ||
+      report.arrivedInTime !== report.durationSec <= report.etaSec ||
+      (report.smartDetourAwarded && report.durationSec >= report.etaSec) ||
+      report.timeBonus > 0 !== (report.tier === 'late' && report.arrivedInTime) ||
       report.callId !== offer?.callId ||
       report.tier !== expected?.tier ||
       this.reports.length !== priorReports + 1 ||
