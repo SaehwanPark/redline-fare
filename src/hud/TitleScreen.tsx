@@ -1,4 +1,4 @@
-import { useText } from './messages';
+import { tripCount, useText } from './messages';
 import { LanguagePicker } from './LanguagePicker';
 import type { HudSnapshot } from '../shared/types';
 import type { HudActions } from './App';
@@ -21,7 +21,7 @@ export function TitleScreen({
         <h1>
           <img src="./philly-fare.svg" alt="Philly Fare" width="439" height="220" />
         </h1>
-        <nav class="title-menu" aria-label={t('Drive')}>
+        <nav class="title-menu" aria-label={t('Driving menu')}>
           <button
             type="button"
             class="title-drive"
@@ -78,7 +78,7 @@ export function TitleScreen({
           <b>{snapshot.presetName}</b>
           {rides > 0 && (
             <span>
-              {rides} {rides === 1 ? t('trip') : t('trips')} · ${snapshot.phase2?.dispatch.wallet}
+              {tripCount(t, rides)} · ${snapshot.phase2?.dispatch.wallet}
             </span>
           )}
         </div>

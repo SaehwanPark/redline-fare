@@ -14,7 +14,7 @@ mkdirSync(dir, { recursive: true });
 const after = readFileSync('artifacts/progression.json', 'utf8');
 const before = readFileSync('artifacts/before-rr.json', 'utf8');
 const progress: ProgressionState = JSON.parse(after);
-const settings = JSON.stringify({ ...DEFAULT_SETTINGS, muted: true, keyboard: 70 });
+const settings = JSON.stringify({ ...DEFAULT_SETTINGS, language: 'en', muted: true, keyboard: 70 });
 assert.equal(progress.activeVehicleId, 'rr_classic');
 assert.equal(progress.upgradesByVehicle.ff_compact.turbo, 1);
 

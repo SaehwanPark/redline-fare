@@ -131,7 +131,7 @@ export function GarageModal(props: GarageModalProps) {
                         {active
                           ? t('Active')
                           : owned
-                            ? t('Drive')
+                            ? t('Select car')
                             : canBuy
                               ? t('Buy ${price}').replace('{price}', String(eco.price))
                               : `$${eco.price}`}
@@ -158,7 +158,7 @@ export function GarageModal(props: GarageModalProps) {
               </div>
               <div>
                 <span>
-                  {t('Comfort')} {activeComfort}
+                  {t('Ride comfort')} {activeComfort}
                 </span>
                 <div class="hud-meter-bar">
                   <div class="hud-meter-fill is-comfort" style={{ width: `${activeComfort}%` }} />

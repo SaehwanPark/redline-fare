@@ -31,7 +31,7 @@ async function replay(
       throw Error(
         'Use a fresh private window or restart the test server. Existing save protected.',
       );
-    const ready = reload ? input.trips.length + ' 건' : '운행 시작';
+    const ready = reload ? input.trips.length + '건' : '운행 시작';
     const boot = performance.now();
     while (!document.body?.innerText.includes(ready)) {
       if (fault) return;

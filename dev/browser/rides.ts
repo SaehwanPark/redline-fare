@@ -110,7 +110,7 @@ async function replay(browser: Browser, url: string, philly: boolean) {
       if (report.minimumFareTopUp)
         assert(items.includes((korean ? '최저 운임 +$' : 'Min fare +$') + report.minimumFareTopUp));
       const tripLabel = korean
-        ? progression.completedCalls + ' 건'
+        ? progression.completedCalls + '건'
         : progression.completedCalls === 1
           ? '1 trip'
           : progression.completedCalls + ' trips';
@@ -153,7 +153,7 @@ async function replay(browser: Browser, url: string, philly: boolean) {
       await page.reload();
       await page.waitForFunction(
         (label) => document.body.innerText.includes(label),
-        korean ? '3 건' : '3 trips',
+        korean ? '3건' : '3 trips',
         {
           polling: 50,
         },

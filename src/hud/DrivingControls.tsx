@@ -1,4 +1,4 @@
-import { useText, type Message } from './messages';
+import { tripCount, useText, type Message } from './messages';
 import { useState } from 'preact/hooks';
 import { DRIVING_MODE_ORDER, type DrivetrainType } from '../shared/presets';
 import type { InputScheme, HudSnapshot } from '../shared/types';
@@ -37,10 +37,7 @@ export function DrivingControls({
             <strong>
               <Icon name="wallet" />${p2.dispatch.wallet}
             </strong>
-            <span>
-              {p2.dispatch.completedCalls}{' '}
-              {p2.dispatch.completedCalls === 1 ? t('trip') : t('trips')}
-            </span>
+            <span>{tripCount(t, p2.dispatch.completedCalls)}</span>
             <span class="hud-stars">
               ★ {p2.dispatch.avgStars ? p2.dispatch.avgStars.toFixed(1) : '—'}
             </span>

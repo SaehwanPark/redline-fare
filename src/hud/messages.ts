@@ -15,7 +15,9 @@ export const messages = {
   'Loading Philadelphia…': '필라델피아를 불러오는 중…',
   Language: '언어',
   'Main menu': '메인 메뉴',
-  Drive: '운전',
+  Drive: '가속',
+  'Driving menu': '운행 메뉴',
+  'Select car': '선택',
   'Start shift': '운행 시작',
   Garage: '차고',
   Settings: '설정',
@@ -27,8 +29,8 @@ export const messages = {
     '저장할 수 없습니다. 백업에서 기록을 내려받으세요.',
   'Local save unreadable · Restore from Backups':
     '저장 기록을 읽을 수 없습니다. 백업에서 복원하세요.',
-  trip: '건',
-  trips: '건',
+  '{count} trip': '{count}건',
+  '{count} trips': '{count}건',
   'Pointer Lock Released': '마우스 잠금 해제됨',
   Paused: '일시정지',
   'Resume to lock the pointer. If your browser blocks it, drag on the road to steer.':
@@ -120,7 +122,8 @@ export const messages = {
   'Driving mode': '주행 모드',
   'Input and tools': '입력 및 도구',
   'Switch control scheme (C)': '조작 방식 전환 (C)',
-  Comfort: '편안함',
+  Comfort: '컴포트',
+  'Ride comfort': '승차감',
   Sport: '스포츠',
   Drift: '드리프트',
   Perf: '성능 정보',
@@ -286,7 +289,7 @@ export const messages = {
   'Fare ×': '운임 ×',
   '· Perf': '· 성능',
   '· Comf': '· 승차감',
-  Active: '운전 중',
+  Active: '선택됨',
   'Buy ${price}': '${price} 구매',
   'Performance vs Comfort Tuning': '성능과 승차감 조절',
   'Tuning ·': '튜닝 ·',
@@ -309,4 +312,8 @@ export function useText() {
 }
 export function fromCatalog(t: Translate, line: string) {
   return Object.hasOwn(messages, line) ? t(line as Message) : line;
+}
+
+export function tripCount(t: Translate, count: number) {
+  return t(count === 1 ? '{count} trip' : '{count} trips').replace('{count}', String(count));
 }
