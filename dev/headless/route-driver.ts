@@ -51,7 +51,11 @@ export function driveInTraffic(city: CitySimulation): RawInputFrame {
 }
 
 // Pursue the active route through intersections, then merge toward the curb.
-function followRoute(city: CitySimulation, yieldToCrossTraffic: boolean): RawInputFrame {
+function followRoute(
+  city: CitySimulation,
+  yieldToCrossTraffic: boolean,
+  waiting = false,
+): RawInputFrame {
   const d = city.dispatch;
   if (d.isAutoStopping()) return makeInput(1, 0, 0, 0, false);
   const a = d.getPhase() === 'to_pickup' ? d.getActivePickupAnchor() : d.getActiveDropoffAnchor();
@@ -84,7 +88,7 @@ function followRoute(city: CitySimulation, yieldToCrossTraffic: boolean): RawInp
         city,
         e,
         end,
-        v.speedMs < 0.5 ? Math.sqrt((2 * (left - 4)) / 5) : (left - 8) / Math.max(5, v.speedMs),
+        waiting ? Math.sqrt((2 * (left - 4)) / 5) : (left - 8) / Math.max(5, v.speedMs),
       )
     ) {
       // Brake toward the near edge. Once committed, keep clearing the junction.
@@ -141,17 +145,22 @@ function followRoute(city: CitySimulation, yieldToCrossTraffic: boolean): RawInp
 // Ordinary driving inputs only. If accelerating against an obstacle, make one
 // reversing attempt. Never restart the independent 10-second stationary timer.
 export function makePilot(reversals: number[]) {
+  let waiting = 0;
   let blocked = 0;
   let reverseUntil = -1;
   let cooldownUntil = 0;
   return (city: CitySimulation) => {
-    const u = driveInTraffic(city);
+    const u = followRoute(city, true, waiting >= 5 * 120);
     const v = city.getVehicleSnapshot();
     if (city.dispatch.isAutoStopping()) {
+      waiting = 0;
       blocked = 0;
       reverseUntil = -1;
       return u;
     }
+    // Re-evaluate the gap after a sustained wait. Ordinary short stops
+    // keep a conservative margin for buses and following traffic.
+    waiting = v.speedMs > 2 ? 0 : v.speedMs < 0.5 && u.throttle < 0.2 ? waiting + 1 : waiting;
     blocked = v.speedMs < 0.4 && u.throttle > 0.6 && v.tick >= cooldownUntil ? blocked + 1 : 0;
     if (blocked >= 6 * 120) {
       reversals.push(v.tick);
