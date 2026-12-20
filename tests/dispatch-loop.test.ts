@@ -94,10 +94,35 @@ describe('passenger call constraints and scoring during a trip', () => {
     expect(offer?.pickupAnchorId).not.toBe(id);
   });
 
+  it.each([
+    [-0.2, 'Smooth'],
+    [-0.8, 'Skid'],
+  ] as const)(
+    'does not reward a rolling U-turn as a drift or ignore braking at %s G',
+    (longG, expected) => {
+      const { board, dispatch, step } = setup();
+      board();
+      step(
+        { speedMs: 12, speedKmh: 43.2, slipAngleDeg: 14, handbrake: 1, maxGripUtilization: 1 },
+        120,
+      );
+      expect(dispatch.getSnapshot()).toMatchObject({ riskCombo: 0, driftSeconds: 0 });
+      step({
+        carX: dropoff.pos.x,
+        carZ: dropoff.pos.z,
+        carFwdX: dropoff.dirX,
+        carFwdZ: dropoff.dirZ,
+        longG,
+        maxGripUtilization: 1,
+      });
+      expect(dispatch.getSnapshot().curbStop.style).toBe(expected);
+    },
+  );
+
   it('reports the current mode even between steps and restarts the combo after an impact', () => {
     const { board, dispatch, step, collide, changeMode } = setup();
     board();
-    const drift = { speedMs: 12, speedKmh: 43.2, slipAngleDeg: 12 };
+    const drift = { speedMs: 25, speedKmh: 90, slipAngleDeg: 12 };
     step(drift, 240);
     expect(dispatch.getSnapshot()).toMatchObject({ riskCombo: 4, riskMultiplier: 2.55 });
     changeMode('Sport');
@@ -137,7 +162,12 @@ describe('passenger call constraints and scoring during a trip', () => {
       repairDeduction: 84,
     });
     expect(report?.thrillBonus).toBe(
-      Math.round((241 * FIXED_DT * 11 + (report?.dropoffStyle === 'Stylish' ? 26 : 0)) * 1.95),
+      Math.round(
+        (241 * FIXED_DT * 11 +
+          (drift.speedMs - 16) * 1.2 +
+          (report?.dropoffStyle === 'Stylish' ? 26 : 0)) *
+          1.95,
+      ),
     );
   });
 
@@ -145,7 +175,7 @@ describe('passenger call constraints and scoring during a trip', () => {
     const { board, dispatch, step } = setup();
     board();
     for (let i = 0; i < 14; i++) dispatch.notifyNearMiss();
-    step({ speedMs: 12, speedKmh: 43.2, slipAngleDeg: 12 });
+    step({ speedMs: 25, speedKmh: 90, slipAngleDeg: 12 });
     expect(dispatch.getSnapshot().riskCombo).toBe(14);
   });
 
@@ -183,7 +213,7 @@ describe('passenger call constraints and scoring during a trip', () => {
   it('counts each completed 75-tick drift interval, including a new streak after impact', () => {
     const { board, dispatch, step, collide } = setup();
     board();
-    const drift = { speedMs: 12, speedKmh: 43.2, slipAngleDeg: 12 };
+    const drift = { speedMs: 25, speedKmh: 90, slipAngleDeg: 12 };
     for (let streak = 0; streak < 2; streak++) {
       for (let i = 1; i <= 11; i++) {
         step(drift, 74);

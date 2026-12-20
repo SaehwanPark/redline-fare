@@ -1,4 +1,11 @@
-import { tireCue } from '../shared/tire-feedback';
+import { rollingGrip, tireCue } from '../shared/tire-feedback';
+import {
+  rollingDemand,
+  rollingSteer,
+  rollingYawAcceleration,
+  constrainRollingAxle,
+  reverseSteer,
+} from './rolling-grip';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { clamp, isFiniteNumber, radToDeg, sign, smoothstep, yawFromQuat } from '../shared/math';
 import {
@@ -231,6 +238,8 @@ export class VehiclePhysicsRig {
   private readonly scratchPrevLinVel = { x: 0, y: 0, z: 0 };
   private readonly scratchPointVel = { x: 0, y: 0, z: 0 };
   private readonly scratchImpulse = { x: 0, y: 0, z: 0 };
+  private yawInertia = 0;
+  private readonly rollingCorrection = { yaw: 0, side: 0 };
   private readonly scratchTorqueImpulse = { x: 0, y: 0, z: 0 };
   private readonly scratchWheelFwd = { x: 0, y: 0, z: -1 };
   private readonly scratchWheelRight = { x: 1, y: 0, z: 0 };
@@ -667,6 +676,7 @@ export class VehiclePhysicsRig {
     const forwardSpeed = dot3(linvel, this.scratchForward);
     const lateralSpeed = dot3(linvel, this.scratchRight);
     const horizSpeed = Math.hypot(forwardSpeed, lateralSpeed);
+    const grip = rollingGrip(horizSpeed);
     const chassisSlipRad = Math.atan2(lateralSpeed, Math.max(Math.abs(forwardSpeed), 1.5));
 
     this.distanceTraveledM += horizSpeed * dt;
@@ -689,6 +699,16 @@ export class VehiclePhysicsRig {
       this.snapshot.yawRateRadS,
     );
 
+    const wheelbase = Math.max(this.preset.frontAxleZM + this.preset.rearAxleZM, 1.8);
+    if (forwardSpeed < -0.1 && grip > 0) {
+      const surface = this.lastDominantSurface;
+      const mu =
+        SURFACES[surface].gripMultiplier *
+        this.preset.tire.peakMu *
+        (surface === 'trolley_rail' ? this.wetRailGripMult : 1);
+      const angle = reverseSteer(processed.steerAngleRad, -forwardSpeed, wheelbase, mu);
+      processed.steerAngleRad += grip * (angle - processed.steerAngleRad);
+    }
     this.streetContacts.update(
       pos.x,
       pos.z,
@@ -727,6 +747,36 @@ export class VehiclePhysicsRig {
     // Step 1: Raycast all 4 wheels and compute suspension spring/damper forces
     this.castSuspensionRays(pos, dt);
 
+    const yawRate = dot3(angvel, this.scratchUp);
+    const correction = this.rollingCorrection;
+    correction.yaw = correction.side = 0;
+    if (grip > 0.5 && this.wheelGrounded[2] && this.wheelGrounded[3]) {
+      this.computePointVelocity(
+        linvel,
+        angvel,
+        this.scratchComWorld,
+        this.wheelContactPos[2],
+        this.scratchPointVel,
+      );
+      constrainRollingAxle(
+        this.preset,
+        dot3(this.scratchPointVel, this.scratchForward) + yawRate * this.preset.halfTrackM,
+        dot3(this.scratchPointVel, this.scratchRight),
+        yawRate,
+        smoothstep(0.5, 1, grip),
+        dt,
+        correction,
+      );
+      if (correction.yaw) this.applyYawImpulse(correction.yaw * this.yawInertia);
+      if (correction.side) {
+        const impulse = correction.side * this.preset.massKg;
+        this.scratchImpulse.x = this.scratchRight.x * impulse;
+        this.scratchImpulse.y = this.scratchRight.y * impulse;
+        this.scratchImpulse.z = this.scratchRight.z * impulse;
+        this.chassisBody.applyImpulse(this.scratchImpulse, true);
+      }
+    }
+
     // Step 2: Apply anti-roll bars and accumulate final wheel normal loads
     const frontArb = computeAntiRollForce(
       this.preset.suspension.antiRollFrontNm,
@@ -745,6 +795,7 @@ export class VehiclePhysicsRig {
     let drivenSlipAccum = 0;
     let drivenCount = 0;
     let maxLockSlip = 0;
+    let rearSlip = 0;
 
     for (let i = 0; i < WHEEL_COUNT; i += 1) {
       const idx = i as WheelIndex;
@@ -768,7 +819,6 @@ export class VehiclePhysicsRig {
       const arbDelta = i === 0 ? frontArb : i === 1 ? -frontArb : i === 2 ? rearArb : -rearArb;
       // Analytical dynamic weight transfer keeps suspension springs calm while feeding authentic
       // dive/squat/body-roll grip balance directly into the Wide Slip Plateau tire model.
-      const wheelbase = Math.max(this.preset.frontAxleZM + this.preset.rearAxleZM, 1.8);
       const trackWidth = Math.max(this.preset.halfTrackM * 2, 1.2);
       const cgHeightM = 0.56;
       const longTransferN =
@@ -805,7 +855,25 @@ export class VehiclePhysicsRig {
         this.scratchPointVel,
       );
 
-      const wheelSteer = isFront ? processed.steerAngleRad : 0;
+      // The cached chassis velocities predate the rolling impulses.
+      if (correction.yaw || correction.side) {
+        const side = correction.side + correction.yaw * (this.wheelLocalZ[idx]! - com);
+        const along = correction.yaw * this.wheelLocalX[idx]!;
+        this.scratchPointVel.x += side * this.scratchRight.x + along * this.scratchForward.x;
+        this.scratchPointVel.y += side * this.scratchRight.y + along * this.scratchForward.y;
+        this.scratchPointVel.z += side * this.scratchRight.z + along * this.scratchForward.z;
+      }
+
+      let wheelSteer = isFront ? processed.steerAngleRad : 0;
+      if (isFront && grip > 0) {
+        wheelSteer = rollingSteer(
+          wheelSteer,
+          dot3(this.scratchPointVel, this.scratchForward),
+          dot3(this.scratchPointVel, this.scratchRight),
+          this.preset.tire,
+          grip,
+        );
+      }
       const cosD = Math.cos(wheelSteer);
       const sinD = Math.sin(wheelSteer);
       // Wheel forward rotates chassis forward (-Z) CCW toward left (-X) when wheelSteer > 0
@@ -823,6 +891,7 @@ export class VehiclePhysicsRig {
       const vLat = dot3(this.scratchPointVel, this.scratchWheelRight);
       const slipAngleRad = Math.atan2(vLat, Math.max(Math.abs(vLong), 1.35));
 
+      if (!isFront && Math.abs(slipAngleRad) > Math.abs(rearSlip)) rearSlip = slipAngleRad;
       const wheelTorqueNm =
         i === 0
           ? driveOut.frontLeftTorqueNm
@@ -842,11 +911,15 @@ export class VehiclePhysicsRig {
         250,
       );
       const requested = wheelTorqueNm / Math.max(this.preset.wheelRadiusM, 0.1);
+      // Reserve torque for the requested turn, even where a rolling tire
+      // must steer less to stay on the road.
       const driveForceN = availableDriveForce(
         requested,
         peakAvailableN,
         processed.steerNorm,
-        slipAngleRad,
+        isFront
+          ? slipAngleRad + (processed.steerAngleRad - wheelSteer) * sign(vLong)
+          : slipAngleRad,
         modeParams,
       );
       if (requested - driveForceN > peakAvailableN * 0.02) processed.tcsActive = true;
@@ -867,7 +940,12 @@ export class VehiclePhysicsRig {
         Math.abs(vLong) > 0.1
           ? -sign(vLong) * this.preset.rollingResistanceN * 0.25 * surfaceDef.rollingResistance
           : 0;
-      const demandLongN = driveForceN + effectiveBrakeForce + rollingRes;
+      const requestLongN = driveForceN + effectiveBrakeForce + rollingRes;
+      const demandLongN = rollingDemand(requestLongN, peakAvailableN, grip);
+      if (Math.abs(requestLongN - demandLongN) > peakAvailableN * 0.02) {
+        if (Math.abs(effectiveBrakeForce) > Math.abs(driveForceN)) processed.absActive = true;
+        else processed.tcsActive = true;
+      }
 
       const demandRatio = demandLongN / peakAvailableN;
       const absDemand = Math.abs(demandRatio);
@@ -879,8 +957,8 @@ export class VehiclePhysicsRig {
           : sign(demandRatio) * clamp(plateauStart + (absDemand - 0.95) * 0.72, 0, 1.2);
       this.wheelSlipRatios[idx] = slipRatio;
 
-      // Handbrake cuts rear lateral grip slightly to initiate controlled slides
-      const handbrakeMuMult = !isFront && processed.handbrake > 0.25 ? 0.52 : 1.0;
+      // Restore the handbrake slide progressively outside the skills speed range.
+      const handbrakeMuMult = !isFront && processed.handbrake > 0.25 ? 0.52 + 0.48 * grip : 1;
       const tireOut = computeTireForces(
         this.preset.tire,
         effSurfaceGrip * handbrakeMuMult,
@@ -937,7 +1015,10 @@ export class VehiclePhysicsRig {
         Math.abs(driveForceN) > peakAvailableN * 0.85
           ? sign(driveForceN) * 8 * Math.abs(slipRatio)
           : 0;
-      const wheelOmega = !isFront && processed.handbrake > 0.5 ? 0 : spinOmega + extraSpin;
+      const wheelOmega =
+        !isFront && processed.handbrake > 0.5
+          ? spinOmega * grip
+          : spinOmega + extraSpin * (1 - grip);
       this.wheelAngularVels[idx] = wheelOmega;
       this.wheelSpinAngles[idx] = (this.wheelSpinAngles[idx] ?? 0) + wheelOmega * dt;
 
@@ -998,7 +1079,6 @@ export class VehiclePhysicsRig {
     }
 
     // Step 5: Driving mode yaw stability damping + lift-off oversteer cue
-    const yawRate = dot3(angvel, this.scratchUp);
     if (groundedCount >= 2 && forwardSpeed > 3.5) {
       // Damp large digital slides, intervening earlier once the driver centres the wheel.
       const recoveryAssist =
@@ -1022,10 +1102,7 @@ export class VehiclePhysicsRig {
           6500;
         const rateDamp = -yawRate * stabil * (1350 + recovery);
         const totalYawTorque = clamp(yawCorrection + rateDamp, -6200, 6200);
-        this.scratchTorqueImpulse.x = this.scratchUp.x * totalYawTorque * dt;
-        this.scratchTorqueImpulse.y = this.scratchUp.y * totalYawTorque * dt;
-        this.scratchTorqueImpulse.z = this.scratchUp.z * totalYawTorque * dt;
-        this.chassisBody.applyTorqueImpulse(this.scratchTorqueImpulse, true);
+        this.applyYawImpulse(totalYawTorque * dt);
       }
       // Subtle lift-off rotation for RR classic personality when turning off-throttle
       if (
@@ -1039,11 +1116,21 @@ export class VehiclePhysicsRig {
           this.preset.drivetrain.liftOffOversteerFactor *
           Math.min((forwardSpeed - 10) / 18, 1) *
           1150;
-        this.scratchTorqueImpulse.x = this.scratchUp.x * liftTorque * dt;
-        this.scratchTorqueImpulse.y = this.scratchUp.y * liftTorque * dt;
-        this.scratchTorqueImpulse.z = this.scratchUp.z * liftTorque * dt;
-        this.chassisBody.applyTorqueImpulse(this.scratchTorqueImpulse, true);
+        this.applyYawImpulse(liftTorque * dt);
       }
+    }
+
+    if (grip > 0 && groundedCount >= 2) {
+      const acceleration = rollingYawAcceleration(
+        forwardSpeed,
+        lateralSpeed,
+        processed.steerAngleRad,
+        wheelbase,
+        yawRate,
+        rearSlip,
+        grip,
+      );
+      if (acceleration) this.applyYawImpulse(acceleration * this.yawInertia * dt);
     }
 
     // Step 6: Anti-flip pitch/roll damping & restoring torque (prevents unfair curb flips)
@@ -1210,6 +1297,13 @@ export class VehiclePhysicsRig {
       this.wheelCompressions[idx] = suspOut.compression;
       this.wheelSpringForces[idx] = suspOut.springForceN;
     }
+  }
+
+  private applyYawImpulse(impulse: number): void {
+    this.scratchTorqueImpulse.x = this.scratchUp.x * impulse;
+    this.scratchTorqueImpulse.y = this.scratchUp.y * impulse;
+    this.scratchTorqueImpulse.z = this.scratchUp.z * impulse;
+    this.chassisBody.applyTorqueImpulse(this.scratchTorqueImpulse, true);
   }
 
   private applyAntiFlipDamping(angvel: { x: number; y: number; z: number }, dt: number): void {
@@ -1951,12 +2045,12 @@ export class VehiclePhysicsRig {
     const l = p.halfLengthM * 2;
     // Slightly elevated pitch/roll inertia resists jitter while preserving crisp yaw response
     const ixx = (m / 12) * (h * h + l * l) * 1.12;
-    const iyy = (m / 12) * (w * w + l * l) * 0.95;
+    this.yawInertia = (m / 12) * (w * w + l * l) * 0.95;
     const izz = (m / 12) * (w * w + h * h) * 1.2;
     this.chassisBody.setAdditionalMassProperties(
       m,
       { x: 0, y: p.comOffsetYM, z: p.comOffsetZM },
-      { x: ixx, y: iyy, z: izz },
+      { x: ixx, y: this.yawInertia, z: izz },
       this.scratchIdentityQuat,
       true,
     );

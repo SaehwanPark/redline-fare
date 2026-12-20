@@ -2,28 +2,62 @@ import { expect, it } from 'vitest';
 import { HeadlessSimulation } from '../src/core/simulation';
 import { WHITEBOX_TEST_TRACK } from '../src/data/whitebox-track';
 import { makeInput } from '../dev/headless/scenarios';
-import { tireCue } from '../src/shared/tire-feedback';
+import { SkidMarkPool } from '../src/renderer/skid-marks';
+import { isRollingSpeed, rollingGrip, tireCue } from '../src/shared/tire-feedback';
 
-it('separates coasting slides and braking from driven-wheel slip, with distinct release thresholds', async () => {
-  const sim = await HeadlessSimulation.create({ layout: WHITEBOX_TEST_TRACK });
+it('protects the whole displayed 65 km/h band and fades continuously to unassisted tires', () => {
+  expect(isRollingSpeed(65.49 / 3.6)).toBe(true);
+  expect(isRollingSpeed(65.51 / 3.6)).toBe(false);
+  expect(rollingGrip(66 / 3.6)).toBe(1);
+  expect(rollingGrip(85 / 3.6)).toBe(0);
+  for (let i = 66; i < 85; i++) {
+    const delta = rollingGrip(i / 3.6) - rollingGrip((i + 1) / 3.6);
+    expect(delta).toBeGreaterThan(0);
+    expect(delta).toBeLessThan(0.08);
+  }
+});
+
+it('keeps the skills course quiet and leaves real high-speed slides and locking visible', async () => {
+  const sim = await HeadlessSimulation.create({
+    layout: {
+      ...WHITEBOX_TEST_TRACK,
+      halfExtentM: 1000,
+      walls: [],
+      curbs: [],
+      cones: [],
+      surfacePads: [],
+    },
+  });
+  const marks = new SkidMarkPool();
   try {
     for (const [input, expected] of [
       [makeInput(0, 0, 1), 'slide'],
       [makeInput(0, 1), 'lock'],
       [makeInput(0, 0, 0, 1), 'lock'],
     ] as const) {
-      sim.reset();
-      const v = sim.getSnapshot();
-      for (let i = 0; i < 700 && v.speedKmh < 50; i++) sim.step(makeInput(0.55));
-      const cues = new Set<string>();
-      for (let i = 0; i < 120; i++) {
-        sim.step(input);
-        cues.add(v.tireCue);
+      for (const entry of [50, 95]) {
+        sim.reset();
+        const v = sim.getSnapshot();
+        for (let i = 0; i < 1600 && v.speedKmh < entry; i++) sim.step(makeInput(1));
+        expect(v.speedKmh).toBeGreaterThanOrEqual(entry);
+        const cues = new Set<string>();
+        const version = marks.mesh.instanceMatrix.version;
+        for (let i = 0; i < 120; i++) {
+          sim.step(input);
+          cues.add(v.tireCue);
+          marks.update(v);
+        }
+        if (entry === 50) {
+          expect([...cues]).toEqual(['quiet']);
+          expect(marks.mesh.instanceMatrix.version).toBe(version);
+        } else {
+          expect(cues).toContain(expected);
+          expect(marks.mesh.instanceMatrix.version).toBeGreaterThan(version);
+        }
       }
-      expect(cues).toContain(expected);
     }
     const v = { ...structuredClone(sim.getSnapshot()) };
-    v.speedMs = 10;
+    v.speedMs = 25;
     v.engineLoad = 1;
     v.brakingLightsOn = false;
     v.slipAngleDeg = 0;
@@ -38,7 +72,12 @@ it('separates coasting slides and braking from driven-wheel slip, with distinct 
       return (v.tireCue = tireCue(v, 1));
     });
     expect(observed).toEqual(['scrub', 'spin', 'spin', 'spin', 'spin', 'scrub']);
+    v.tireCue = 'slide';
+    v.slipAngleDeg = 21;
+    v.speedMs = 65 / 3.6;
+    expect(tireCue(v, 1)).toBe('quiet');
   } finally {
+    marks.dispose();
     sim.dispose();
   }
 });

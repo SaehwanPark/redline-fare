@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { clamp01 } from '../shared/math';
+import { isSkidding } from '../shared/tire-feedback';
 import type { VehicleSnapshot } from '../shared/types';
 
 const MAX_MARKS = 600;
 
 /**
  * Zero-allocation ring-buffered InstancedMesh pool rendering tire skid marks
- * when wheel grip utilization crosses into scrubbing/skid range (> 0.88).
+ * for loaded tires during a skid. Normal rolling contact never paints marks.
  */
 export class SkidMarkPool {
   readonly mesh: THREE.InstancedMesh;
@@ -46,7 +47,10 @@ export class SkidMarkPool {
   }
 
   update(snapshot: Readonly<VehicleSnapshot>): void {
-    if (snapshot.speedMs < 2.5) return;
+    if (!isSkidding(snapshot.tireCue)) {
+      this.hasLast.fill(0);
+      return;
+    }
     let dirty = false;
     const vx = snapshot.linearVelocity.x;
     const vz = snapshot.linearVelocity.z;
