@@ -31,7 +31,7 @@ function frame(dir: string, id: string, backend: string) {
 type Rect = readonly [x: number, y: number, width: number, height: number];
 
 function measure(rgb: Buffer, [x, y, width, height]: Rect) {
-  const values = [];
+  const values: number[] = [];
   for (let j = y; j < y + height; j++) {
     for (let i = x; i < x + width; i++) {
       const k = (1280 * j + i) * 3;
