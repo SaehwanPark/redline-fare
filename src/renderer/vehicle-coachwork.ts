@@ -149,7 +149,14 @@ export function buildCoachwork(p: VehiclePreset) {
     }
     heads.box(white, [w * 0.43, 0.108, 0.068], [side * w * 0.568, -0.206, -l - 0.01], 0.027);
     trim.box(0x161a21, [0.32, 0.084, 0.066], [side * w * 0.686, -0.56, -l + 0.004], 0.02);
-    brakes.box(white, [w * 0.409, 0.082, 0.056], [side * w * 0.575, -0.18, l + 0.019], 0.018);
+    // Two independently shaped lenses on one circuit. The thin gasket and
+    // the inboard lower edge follow the dark panel behind the main strip.
+    const outer = side * w * 0.682;
+    const inner = side * w * 0.475;
+    brakes.box(white, [w * 0.199, 0.082, 0.056], [outer, -0.18, l + 0.019], 0.018);
+    brakes.box(white, [w * 0.184, 0.057, 0.056], [inner, -0.1675, l + 0.019], 0.015);
+    trim.box(0x962536, [w * 0.177, 0.019, 0.046], [inner, -0.212, l + 0.018]);
+    trim.box(0x536071, [w * 0.615, 0.014, 0.027], [side * w * 0.48, -0.11, l + 0.013]);
     brakes.box(white, [w * 0.195, 0.031, 0.054], [side * w * 0.683, -0.253, l + 0.018], 0.009);
     reverse.box(white, [w * 0.169, 0.032, 0.055], [side * w * 0.455, -0.253, l + 0.018], 0.008);
     trim.box(0x9c202b, [0.235, 0.038, 0.029], [side * w * 0.69, -0.603, l + 0.001]);
@@ -173,6 +180,7 @@ export function buildCoachwork(p: VehiclePreset) {
   trim.box(rubber, [0.57, 0.195, 0.064], [0, -0.477, l + 0.008], 0.03);
   trim.box(alloy, [0.096, 0.042, 0.026], [0, -0.19, l + 0.024], 0.009);
   if (hatch) {
+    trim.box(0x202733, [0.49, 0.047, 0.028], [0, roof - 0.03, lip - 0.009]);
     brakes.box(white, [0.42, 0.029, 0.039], [0, roof - 0.026, lip - 0.005]);
   } else if (rally || p.id === 'rr_targa') {
     for (const side of [-1, 1])

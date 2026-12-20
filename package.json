@@ -45,6 +45,7 @@
     "test:browser:local": "tsx dev/browser/local-endurance.ts",
     "test:long-journeys": "tsx dev/headless/long-journeys.ts",
     "test:browser:streets": "tsx dev/browser/streets.ts",
+    "compare:streets": "tsx dev/browser/compare-streets.ts",
     "test:browser:pace": "tsx dev/browser/pace.ts",
     "radio:render": "node scripts/render-radio.mjs",
     "test:browser:audio": "tsx dev/browser/audio.ts",

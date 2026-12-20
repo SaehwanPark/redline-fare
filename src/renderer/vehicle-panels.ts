@@ -153,7 +153,7 @@ export function buildCabin(
     const start = back ? baseRear : baseFront,
       finish = back ? topRear : topFront;
     const bulge = back && hatch ? 0.046 : 0.031;
-    const sweep = back ? 0.074 : 0.052;
+    const sweep = back ? 0.091 : 0.052;
     const z = start + (finish - start) * v + end * (4 * bulge * v * (1 - v) - sweep * u * u);
     return [u * (span(v) - radius(v)), high(v), z];
   }
@@ -215,6 +215,11 @@ export function buildCabin(
   };
   panel(paint, white, 18, 12, cap);
   for (const side of [0, 1]) {
+    // Shallow drainage channels run alongside the roof, stopping short of the spoiler.
+    panel(trim, 0x52647a, 1, 12, (u, v) => {
+      const [x, y, z] = cap((side ? 0.93 : 0.055) + u * 0.015, 0.085 + v * 0.84);
+      return [x, y + 0.002, z];
+    });
     const edge = (p: Point, t: number): Point => [
       p[0] * (1 + 0.008 * (1 - t)),
       roof - 0.067 + (p[1] - roof + 0.067) * t,

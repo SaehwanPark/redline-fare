@@ -40,10 +40,13 @@ export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposabl
     clearcoatRoughness: 0.18,
     vertexColors: true,
   });
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x34455c,
-    roughness: 0.074,
-    metalness: 0.55,
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x273943,
+    roughness: 0.088,
+    metalness: 0.1,
+    ior: 2.12,
+    clearcoat: 0.52,
+    clearcoatRoughness: 0.07,
   });
   const trimMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
