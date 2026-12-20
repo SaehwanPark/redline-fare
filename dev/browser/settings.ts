@@ -10,7 +10,7 @@ import { installDrawCounter } from './draw-calls';
 import { chromeBuild } from './production';
 import { checkSteering, checkMouseGauge } from './steering';
 
-const dir = process.env.PHILLY_SETTINGS_DIR ?? 'artifacts/browser/settings';
+const dir = process.env.REDLINE_SETTINGS_DIR ?? 'artifacts/browser/settings';
 mkdirSync(dir, { recursive: true });
 
 declare global {

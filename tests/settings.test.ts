@@ -69,3 +69,16 @@ it('restores individual assist defaults from legacy or partially invalid setting
     parseDriverSettings({ assists: { response: 151, countersteer: 0, stability: -1 } }).assists,
   ).toEqual({ response: 100, countersteer: 0, stability: 100 });
 });
+
+it('carries over old preferences and gives current settings priority', () => {
+  const entries = new Map([['philly-fare:settings:v1', '{"muted":true}']]);
+  const storage = () => ({
+    getItem: (key: string) => entries.get(key) ?? null,
+    setItem: (key: string, value: string) => entries.set(key, value),
+  });
+  const settings = new SettingsStore(storage);
+  expect(settings.current.muted).toBe(true);
+  expect(entries.has('redline-fare:settings:v1')).toBe(true);
+  settings.save(DEFAULT_SETTINGS);
+  expect(new SettingsStore(storage).current).toEqual(DEFAULT_SETTINGS);
+});

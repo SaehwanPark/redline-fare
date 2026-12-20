@@ -8,7 +8,7 @@ import { makeInput, detectSnapshotAnomalies } from '../headless/scenarios';
 const seed = 20261219;
 export const frameMs = 50;
 const ticksPerFrame = 6;
-export const saveKey = 'philly-fare:progression:v1';
+export const saveKey = 'redline-fare:progression:v1';
 
 // Record only keys from the actual spawn and default offer, including the trip
 // between each drop-off and the next pickup. No test poses or preset calls.

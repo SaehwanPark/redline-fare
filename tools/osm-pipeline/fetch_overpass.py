@@ -40,7 +40,7 @@ def main() -> None:
   req = urllib.request.Request(
     OVERPASS_URL,
     data=data,
-    headers={"User-Agent": "PhillyFareOsmPipeline/0.1 (MIT; educational game project)"},
+    headers={"User-Agent": "RedlineFareOsmPipeline/0.1 (MIT; educational game project)"},
   )
   with urllib.request.urlopen(req, timeout=90) as resp:
     payload = json.loads(resp.read().decode("utf-8"))

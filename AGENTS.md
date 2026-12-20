@@ -1,4 +1,4 @@
-# AGENTS.md — Philly Fare (`redline-fare`)
+# AGENTS.md — Redline Fare (`redline-fare`)
 
 웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Chrome v1.0.0 · Phase 5 완료**. [검증 기록](docs/validation-1.0.0.md), [로드맵](docs/roadmap.md), [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)를 함께 확인한다. Phase 3 기능 동결을 유지한 채 Phase 4의 시청각 개선과 Phase 5의 출시 작업을 마쳤다.
 
@@ -34,7 +34,7 @@
 
 - `npm run dev` — Vite 개발 서버 실행
 - `npm run build` — `typecheck` + 프로덕션 `vite build` + 지도·라이선스 동봉 + 모듈 경계/번들 격리 검사(`check:boundaries`)
-- `npm run package:release` — 같은 검사를 거쳐 `artifacts/philly-fare-<버전>.zip`과 SHA-256을 생성한다. `PHILLY_BUILD_DIR`에 압축 해제 경로를 지정하고 `npm run check:pages`로 공개 응답과 대조한다.
+- `npm run package:release` — 같은 검사를 거쳐 `artifacts/redline-fare-<버전>.zip`과 SHA-256을 생성한다. `REDLINE_BUILD_DIR`에 압축 해제 경로를 지정하고 `npm run check:pages`로 공개 응답과 대조한다.
 - `npm run package:qa` — 빌드 후 Python 3 표준 라이브러리로 파일 목록과 내용을 대조한 QA용 ZIP과 SHA-256 파일 생성
 - `npm run typecheck` — 프로덕션(`tsconfig.json`) 및 개발/테스트(`tsconfig.dev.json`) 타입 체크
 - `npm run lint` — ESLint 검사
@@ -62,12 +62,12 @@
 - `npm run test:browser:languages` — 두 Chrome 경로의 한국어 기본값, 영어 전환·저장, 800×500의 차고·설정·백업·호출을 확인한다. `test:browser:rides -- --ko`로 한국어 정산을 확인한다.
 - `npm run test:browser:first` — Chrome 두 경로에서 시작 전 26초 대기, 모션 줄이기, 조작 안내와 첫 호출을 확인한다. [첫 운송 검증](docs/phase-5.md)에 근거 화면을 남긴다.
 - `npm run test:browser:idle` — 동작 줄이기, 창 크기 변경, 일시정지·메뉴와 복귀 시 그리기와 정지 화면을 검사한다.
-- `npm run test:browser:credits` — Chrome 두 경로에서 에셋별 출처, 고지문과 지도 다운로드를 원본과 대조한다. `PHILLY_BUILD_DIR`로 압축 해제 경로를 지정할 수 있다.
+- `npm run test:browser:credits` — Chrome 두 경로에서 에셋별 출처, 고지문과 지도 다운로드를 원본과 대조한다. `REDLINE_BUILD_DIR`로 압축 해제 경로를 지정할 수 있다.
 - `npm run test:browser:backups` — `test:journeys`에서 생성한 두 저장 파일을 비교하고 실제 다운로드·불러오기·손상·용량 부족·탭 간 변경·이전 기록 복원을 검사한다.
 - `npm run test:browser:settings` — 프리셋별 캔버스와 HUD, 실측 조향 반응, 음소거·복귀·리스폰·설정 저장을 확인한다.
 - `npm run test:browser -- chrome fallback` / `npm run test:browser:rides` — 프로덕션 빌드와 `test:journeys`의 저장 파일로 UI·입력·정산을 확인한다. 개발 서버 `/dev/browser/blind.html`은 사람의 차종 비교 전용이다.
 - `npm run test:browser:streets` — [Phase 4](docs/phase-4.md)의 네 장면을 Chrome 두 렌더링 경로에서 같은 입력으로 재현한다.
-- `npm run compare:streets -- <이전 폴더> <이후 폴더>` — `PHILLY_VIEWS_DIR`로 남긴 두 빌드의 기본 장면과 차량 위치·카메라를 맞춰 픽셀과 비용을 대조한다. FFmpeg가 필요하다. `--markers`는 신호·거리명·승차 표식, `--light`는 조명 변경 전후의 심야·주간 픽셀을 검사한다.
+- `npm run compare:streets -- <이전 폴더> <이후 폴더>` — `REDLINE_VIEWS_DIR`로 남긴 두 빌드의 기본 장면과 차량 위치·카메라를 맞춰 픽셀과 비용을 대조한다. FFmpeg가 필요하다. `--markers`는 신호·거리명·승차 표식, `--light`는 조명 변경 전후의 심야·주간 픽셀을 검사한다.
 - `npm run test:browser:streets -- --camera` — 4개 장면의 기본·시야각·추적 거리·방향 추종별 안내 가림을 대조한다.
 - `npm run test:browser:pace` — Chrome과 FFmpeg(`ffmpeg`, `ffprobe`)로 거리별 60km/h와 구간별 40·80·120km/h 영상을 만든다.
 - `npm run test:browser:audio` — Chrome 임시 빌드에서 음원 수·좌우 신호·일시정지·재개·라디오 지연 전송을 확인한다. `npm run radio:render`는 FFmpeg와 libopus로 원곡을 다시 합성한다.

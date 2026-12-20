@@ -4,7 +4,7 @@
 
 데스크톱 Chrome 159.0.8154.108, 기본 FF Compact·Comfort, 시드 20261219, 추적 카메라 기본값, 1280×720, DPR 1, DRS 100%에서 같은 입력을 재생했다. HUD가 포함된 실제 프레임을 무손실 WebP로 보관했다. 사진을 열면 원본 크기로 볼 수 있다.
 
-- 각 빌드에서 `PHILLY_VIEWS_DIR=artifacts/quality/이름 npm run test:browser:streets`로 네 장면을 기록한다. 브로드는 554틱, I-676은 1,824틱, 파크웨이는 1,104틱, 올드 시티는 410틱이다.
+- 각 빌드에서 `REDLINE_VIEWS_DIR=artifacts/quality/이름 npm run test:browser:streets`로 네 장면을 기록한다. 브로드는 554틱, I-676은 1,824틱, 파크웨이는 1,104틱, 올드 시티는 410틱이다.
 - `npm run compare:streets -- artifacts/quality/25 artifacts/quality/26`과 같이 두 경로를 지정한다. 카메라와 입력 조건, 차량 위치·방향·속도·시각·운송 상태를 대조하고 FFmpeg로 RGB를 읽는다. 밝기는 8비트 sRGB의 0.2126R + 0.7152G + 0.0722B다.
 - 성능은 `npm run test:browser:budget`에서 각 렌더러로 따로 측정했다. 퇴근 시간에 8초 준비 후 180초 동안 실제 프레임 간격을 수집한다. 기준은 p95 ≤17ms, p99 ≤33.4ms, 최대 100드로우다. 세부 CSV에 틱·간격·드로우·삼각형·배율·물리 시간·위치가 있다.
 

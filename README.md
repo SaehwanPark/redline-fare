@@ -1,4 +1,4 @@
-# Philly Fare (`redline-fare`)
+# Redline Fare (`redline-fare`)
 
 필라델피아에서 첫 호출을 받고 차고를 채워 보세요. 2×2km로 압축한 네 구역을 달리며 승객을 태우고, 운임과 팁으로 차량 8종과 부품을 구입하는 오픈월드 심케이드 드라이빙 게임입니다.
 
@@ -14,10 +14,10 @@
 
 최신 개선 사항은 [웹 버전](https://saehwanpark.github.io/redline-fare/)이나 아래 소스 빌드에서 이용할 수 있습니다.
 
-영어로 출시한 [v1.0.0 ZIP](https://github.com/SaehwanPark/redline-fare/releases/download/v1.0.0/philly-fare-1.0.0.zip)을 내려받은 폴더에서 Python 3으로 압축을 풀고 로컬 서버를 실행하세요. Chrome에서 [로컬 게임](http://127.0.0.1:8751/philly-fare-1.0.0/)을 여세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 기록을 옮길 때는 **백업**(영어판 **Backups**)을 사용하세요.
+이전 타이틀로 출시한 영어판 [v1.0.0 ZIP](https://github.com/SaehwanPark/redline-fare/releases/download/v1.0.0/philly-fare-1.0.0.zip)을 내려받은 폴더에서 Python 3으로 압축을 풀고 로컬 서버를 실행하세요. Chrome에서 [로컬 게임](http://127.0.0.1:8751/redline-fare-1.0.0/)을 여세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 기록을 옮길 때는 **백업**(영어판 **Backups**)을 사용하세요.
 
 ```bash
-python3 -m zipfile -e philly-fare-1.0.0.zip game/philly-fare-1.0.0
+python3 -m zipfile -e philly-fare-1.0.0.zip game/redline-fare-1.0.0
 python3 -m http.server 8751 --bind 127.0.0.1 --directory game
 ```
 
@@ -35,6 +35,8 @@ npm run dev
 개발 서버에 표시된 로컬 주소를 엽니다. 기본 맵은 필라델피아입니다.
 
 ## 첫 운행과 저장
+
+같은 브라우저에서 같은 주소로 Redline Fare를 열면 이전 타이틀로 저장한 운행 기록과 설정을 자동으로 이어받습니다. 예전에 내려받은 JSON 백업도 **백업** 메뉴에서 불러올 수 있습니다.
 
 첫 화면 오른쪽 위나 **설정**에서 한국어와 English를 바꿀 수 있습니다. 언어는 이 기기에 저장됩니다. 지도와 일치하도록 지명과 도로명은 현지 표기를 유지합니다.
 
@@ -163,7 +165,7 @@ npm run test:browser:rides                         # 두 도시의 연속 3건, 
 npm run test:browser:rides -- --webgl2              # 각 경로에 --ko를 추가하면 한국어로 정산
 npm run test:browser:streets                       # 같은 위치에서 네 장면 재촬영
 npm run test:browser:streets -- --camera           # 시야각·추적 거리·이동 방향 추종 비교
-npm run compare:streets -- 이전폴더 이후폴더          # PHILLY_VIEWS_DIR에 담은 장면 대조
+npm run compare:streets -- 이전폴더 이후폴더          # REDLINE_VIEWS_DIR에 담은 장면 대조
 npm run test:browser:pace                          # FFmpeg로 속도별 60fps 영상 녹화
 npm run test:browser:audio                         # 실제 Chrome에서 채널 방향·음량·재생·음원 수 검사
 npm run radio:render                               # 선택 사항. FFmpeg와 libopus로 원곡 다시 합성
@@ -171,7 +173,7 @@ npm run test:browser:visibility                    # 네 시간대의 도로·�
 npm run test:browser:budget                        # WebGPU·WebGL2 각각 3분 주행
 npm run test:browser:budget -- --drs               # DRS 입력을 바꿔 최저 배율과 복귀 프레임 확인
 npm run test:browser:streets -- --drs              # HUD 픽셀 비교. --hidpi로 DPR 2 적용
-npm run test:browser:cold                          # 첫 화면 전송량. PHILLY_URL로 공개 빌드도 지원
+npm run test:browser:cold                          # 첫 화면 전송량. REDLINE_URL로 공개 빌드도 지원
 npm run test:browser:allocations                   # 직전 빌드와 동일한 JS의 Chrome 힙 할당 표본
 npm run assets:pack                                # 등록된 정규화 GLB와 텍스처 압축
 npm run test:browser:endurance -- chrome --fast    # 6건 가속 재생

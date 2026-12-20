@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "project": "Philly Fare",
+  "project": "Redline Fare",
   "software": [
     {
-      "name": "Philly Fare",
-      "package": "philly-fare",
-      "author": "Saehwan Park and Philly Fare contributors",
+      "name": "Redline Fare",
+      "package": "redline-fare",
+      "author": "Saehwan Park and Redline Fare contributors",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "license": "MIT",
       "notice": "LICENSE"
@@ -44,7 +44,7 @@
       "path": "public/favicon.svg",
       "purpose": "Browser tab icon with an F and a dashed lane marking",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party vector graphic)",
       "modified": false,
       "lazy": false
@@ -53,7 +53,7 @@
       "path": "src/data/whitebox-track.ts",
       "purpose": "Phase 0/1 procedural whitebox test track geometry and surface pads",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural data)",
       "modified": false,
       "lazy": false
@@ -62,7 +62,7 @@
       "path": "src/audio/audio-engine.ts",
       "purpose": "Web Audio mix, priority ducking and streamed radio",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": false
@@ -71,7 +71,7 @@
       "path": "src/data/generated/philly-pack.json",
       "purpose": "Phase 3 compressed 2×2km Philadelphia 4-district road graph, landmarks, parks, river, potholes, and curb anchors (bbox 39.941,-75.188 to 39.969,-75.143; generated 2026-12-19 via tools/osm-pipeline/convert_osm.py)",
       "sourceUrl": "https://www.openstreetmap.org/copyright",
-      "author": "OpenStreetMap contributors (compressed & curated for Philly Fare)",
+      "author": "OpenStreetMap contributors (compressed & curated for Redline Fare)",
       "license": "ODbL-1.0",
       "modified": true,
       "lazy": false,
@@ -83,7 +83,7 @@
       "path": "src/renderer/vehicle-coachwork.ts",
       "purpose": "Procedural body panels, wheel rims and lamps fitted to the eight car presets",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -92,7 +92,7 @@
       "path": "src/renderer/vehicle-rig.ts",
       "purpose": "Articulated player car and original PHL 215 license plate",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -101,7 +101,7 @@
       "path": "src/renderer/traffic-models.ts",
       "purpose": "Instanced commuter cars and transit buses",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -110,7 +110,7 @@
       "path": "src/renderer/textures.ts",
       "purpose": "Road surfaces, signs, tire contact shadows, water normals and stop markings",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -119,7 +119,7 @@
       "path": "src/renderer/roadway.ts",
       "purpose": "Street surfaces, crosswalks, kerbs and bridge barriers from the road graph",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -128,7 +128,7 @@
       "path": "src/renderer/traffic-signals.ts",
       "purpose": "Traffic signal masts and independent directional lights",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -137,7 +137,7 @@
       "path": "src/renderer/landmarks.ts",
       "purpose": "Architectural silhouettes and clock faces of six city landmarks",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -146,7 +146,7 @@
       "path": "src/renderer/facades.ts",
       "purpose": "TSL stone, brick and curtain wall facades with window parallax and room lighting",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -155,7 +155,7 @@
       "path": "src/renderer/shopfronts.ts",
       "purpose": "Original shopfront lettering, canopies and roof detail",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -164,7 +164,7 @@
       "path": "src/renderer/streetscape.ts",
       "purpose": "Procedural trees, street lamps, benches and clock tower banners",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -173,7 +173,7 @@
       "path": "src/renderer/street-names.ts",
       "purpose": "Directional signs using street names from the Philadelphia map (ODbL)",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -182,7 +182,7 @@
       "path": "src/renderer/city-sky.ts",
       "purpose": "Procedural HDR city panorama, time-of-day sky and cloud field",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -191,7 +191,7 @@
       "path": "src/renderer/curb-marker.ts",
       "purpose": "Passenger and finish markers with a curb-aligned stop outline",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -200,7 +200,7 @@
       "path": "src/renderer/light-pools.ts",
       "purpose": "Batched light falloff, lamp lenses and vehicle light pools",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -209,7 +209,7 @@
       "path": "src/audio/drive-sound.ts",
       "purpose": "Four RPM layers, two stages of tire friction and rolling surface noise",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": false
@@ -218,7 +218,7 @@
       "path": "src/audio/traffic-sound.ts",
       "purpose": "Three spatial vehicle engines and a stereo traffic bed",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": false
@@ -227,7 +227,7 @@
       "path": "src/audio/cues.ts",
       "purpose": "Directional navigation, curb stop, fare, shift, relay and impact cues",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": false
@@ -236,7 +236,7 @@
       "path": "scripts/render-radio.mjs",
       "purpose": "Original instrumental score and synthesizer for After Hours",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": false
@@ -245,7 +245,7 @@
       "path": "public/audio/after-hours.ogg",
       "purpose": "After Hours, an original stereo instrumental rendered with scripts/render-radio.mjs",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": true
@@ -262,10 +262,10 @@
       "notice": "licenses/figtree/OFL.txt"
     },
     {
-      "path": "public/philly-fare.svg",
-      "purpose": "Hand-lettered Philly Fare title wordmark",
+      "path": "public/redline-fare.svg",
+      "purpose": "Hand-lettered Redline Fare title wordmark",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Philly Fare contributors",
+      "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false

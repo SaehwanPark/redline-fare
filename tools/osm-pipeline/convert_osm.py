@@ -1,4 +1,4 @@
-"""Deterministic offline OSM GeoJSON -> Philly Fare City Data Pack compiler.
+"""Deterministic offline OSM GeoJSON -> Redline Fare City Data Pack compiler.
 
 Validates input GeoJSON strictly, projects WGS84 coordinates to local meters inside a
 2000m x 2000m arena, enforces strong connectivity across all 4 districts, generates

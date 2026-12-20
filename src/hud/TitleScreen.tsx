@@ -19,7 +19,7 @@ export function TitleScreen({
       <LanguagePicker value={snapshot.settings.language} change={actions.onChangeSettings} />
       <div class="title-content">
         <h1>
-          <img src="./philly-fare.svg" alt="Philly Fare" width="439" height="220" />
+          <img src="./redline-fare.svg" alt="Redline Fare" width="439" height="220" />
         </h1>
         <nav class="title-menu" aria-label={t('Driving menu')}>
           <button

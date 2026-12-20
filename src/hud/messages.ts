@@ -213,9 +213,9 @@ export const messages = {
   'Backup file': '백업 파일',
   'Legacy file': '이전 형식 파일',
   'Previous save': '이전 저장 기록',
-  'Choose a valid Philly Fare JSON backup.': '올바른 Philly Fare JSON 백업 파일을 선택하세요.',
-  'This backup needs a different version of Philly Fare.':
-    '이 백업에는 다른 버전의 Philly Fare가 필요합니다.',
+  'Choose a valid Redline Fare JSON backup.': '올바른 Redline Fare JSON 백업 파일을 선택하세요.',
+  'This backup needs a different version of Redline Fare.':
+    '이 백업에는 다른 버전의 Redline Fare가 필요합니다.',
   'That file is too large. Backups can be up to 64 KB.':
     '파일이 너무 큽니다. 최대 64KB까지 불러올 수 있습니다.',
   'This file has changed since it was downloaded. Choose another copy.':

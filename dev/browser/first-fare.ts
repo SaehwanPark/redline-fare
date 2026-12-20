@@ -6,7 +6,7 @@ import { chromeBuild } from './production';
 import { installDrawCounter } from './draw-calls';
 import { saveKey } from './keyboard';
 
-const dir = process.env.PHILLY_FIRST_DIR ?? 'artifacts/browser/first-fare';
+const dir = process.env.REDLINE_FIRST_DIR ?? 'artifacts/browser/first-fare';
 mkdirSync(dir, { recursive: true });
 
 async function checkLayout(page: Page, selectors: string[]) {

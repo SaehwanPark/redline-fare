@@ -16,8 +16,8 @@ interface Candidate {
 }
 
 const FILE_ERRORS = {
-  format: 'Choose a valid Philly Fare JSON backup.',
-  version: 'This backup needs a different version of Philly Fare.',
+  format: 'Choose a valid Redline Fare JSON backup.',
+  version: 'This backup needs a different version of Redline Fare.',
   size: 'That file is too large. Backups can be up to 64 KB.',
   checksum: 'This file has changed since it was downloaded. Choose another copy.',
   unavailable: 'Chrome could not verify this file. Open the game over HTTPS or localhost.',
@@ -97,7 +97,7 @@ export function BackupMenu({
       const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
       window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
       anchor.href = url;
-      anchor.download = `philly-fare-${new Date().toISOString().slice(0, 19).replaceAll(':', '-')}.json`;
+      anchor.download = `redline-fare-${new Date().toISOString().slice(0, 19).replaceAll(':', '-')}.json`;
       anchor.click();
       setMessage('Backup ready. Check your Chrome downloads.');
     } catch {

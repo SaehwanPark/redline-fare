@@ -21,7 +21,7 @@ export function shippingModule(id: string, root: string): boolean {
 export function shipping(): Plugin {
   let root: string;
   return {
-    name: 'philly-fare-distribution',
+    name: 'redline-fare-distribution',
     configResolved(config) {
       root = config.root;
     },

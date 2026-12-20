@@ -7,7 +7,7 @@ import { chromium, firefox, webkit, type Browser } from 'playwright';
 import { productionSite } from './production';
 import { parseProgressionState } from '../../src/shared/progression';
 
-const key = 'philly-fare:progression:v1';
+const key = 'redline-fare:progression:v1';
 const before = readFileSync('artifacts/before-rr.json', 'utf8');
 const restored = parseProgressionState(
   JSON.parse(readFileSync('artifacts/progression.json', 'utf8')),
