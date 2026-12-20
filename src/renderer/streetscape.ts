@@ -6,22 +6,8 @@ import { MeshBatch, type Disposable } from './mesh-batch';
 import { NearbyInstances, type Placement } from './nearby-instances';
 import { fixture, streetLayout } from '../shared/street-layout';
 
-function crown() {
-  const leaves = new MeshBatch();
-  const colors = [0x9fafa6, 0xe3eee7, 0xd3e1d4, 0xc3d0b8, 0xe6e1d3, 0xfff8dc, 0xfffef2];
-  for (let i = 0; i < 7; i++) {
-    const theta = i * 2.4;
-    const size = 1.816 + 0.262 * Math.cos(i * 3.642);
-    const distance = i === 6 ? 0 : 1.258;
-    const geo = new THREE.IcosahedronGeometry(size, 0);
-    geo
-      .scale(1, 0.94 + 0.181 * i, 1)
-      .rotateY(theta)
-      .translate(Math.sin(theta) * distance, 5.047 + 0.51 * i, Math.cos(theta) * distance);
-    leaves.add(geo, colors[i]!);
-  }
-  return leaves.build();
-}
+import { crown, canopyForm } from './tree-canopy';
+
 function trunk() {
   const wood = new MeshBatch();
   wood.add(
@@ -113,7 +99,14 @@ export function buildStreetscape(
   }
   const neutral = details.trees.map((tree) => ({ ...tree, color: 0xffffff }));
   layer(neutral, trunk(), 4);
-  layer(details.trees, crown(), 4, true);
+  const crowns = new Map<ReturnType<typeof canopyForm>, Placement[]>();
+  for (const tree of details.trees) {
+    const form = canopyForm(tree.district, tree.seed);
+    const group = crowns.get(form);
+    if (group) group.push(tree);
+    else crowns.set(form, [tree]);
+  }
+  for (const [form, trees] of crowns) layer(trees, crown(form), 4, true);
   layer(details.benches, parkSeat(), 2);
   layer(details.lamps, pole(), 4);
   layer(details.flags, flag(), 3);

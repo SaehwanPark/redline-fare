@@ -8,6 +8,7 @@ import type {
 import type { RoadGraph } from '../shared/road-graph';
 import type { WorldLayout } from '../shared/world-layout';
 import { CurbMarker } from './curb-marker';
+import { designBlocks } from './block-design';
 import { buildFacades } from './facades';
 import { buildLandmarks, type BuiltLandmarks } from './landmarks';
 import type { NearbyInstances } from './nearby-instances';
@@ -62,7 +63,8 @@ export class CityOverlays {
   private readonly colorOff = new THREE.Color(0x334155);
 
   constructor(graph: RoadGraph, layout?: WorldLayout, useNodes = true) {
-    this.facades = buildFacades(graph.buildings, useNodes);
+    const blocks = designBlocks(graph);
+    this.facades = buildFacades(blocks, useNodes);
     this.group.add(this.facades.walls);
     this.disposables.push(this.facades);
     this.signals = new TrafficSignals(graph, this.group, !!layout?.landmarks?.length);
@@ -148,7 +150,7 @@ export class CityOverlays {
     }
 
     if (layout?.landmarks?.length) {
-      this.nearby.push(buildShopfronts(graph.buildings, this.group, this.disposables));
+      this.nearby.push(buildShopfronts(blocks, this.group, this.disposables));
       this.streetLights = buildStreetscape(graph, layout, this.group, this.disposables);
       this.nearby.push(...this.streetLights.layers);
     }

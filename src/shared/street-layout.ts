@@ -1,4 +1,4 @@
-import type { RoadGraph } from './road-graph';
+import { findNearestEdge, type DistrictTag, type RoadGraph } from './road-graph';
 import type { WorldLayout, WallDef } from './world-layout';
 import { inRoad, streets, streetBorder, type Placement } from './street-border';
 
@@ -23,7 +23,7 @@ export function streetLayout(
   graph: RoadGraph,
   layout: Pick<WorldLayout, 'waterZones' | 'parkZones' | 'landmarks'>,
 ) {
-  const trees: Placement[] = [],
+  const trees: (Placement & { readonly district: DistrictTag; readonly seed: number })[] = [],
     benches: Placement[] = [],
     flags: Placement[] = [],
     lamps: Placement[] = [];
@@ -72,9 +72,11 @@ export function streetLayout(
     occupied.push([x, z]);
     return true;
   }
-  function placeTree(x: number, z: number, seed: number, large: boolean) {
+  function placeTree(x: number, z: number, seed: number, large: boolean, district: DistrictTag) {
     const size = (large ? 1.17 : 0.83) + (0.26 * ((seed * 37) % 11)) / 11;
     trees.push({
+      seed,
+      district,
       center: [x, 0, z],
       size: [size, size, size],
       yaw: seed * 1.137,
@@ -115,7 +117,7 @@ export function streetLayout(
           const across = side * (e.roadHalfWidthM + (park ? 3.94 : 2.45));
           const x = e.startX + e.dirX * along + e.rightX * across;
           const z = e.startZ + e.dirZ * along + e.rightZ * across;
-          if (clear(x, z, 2.18)) placeTree(x, z, seed + k, park);
+          if (clear(x, z, 2.18)) placeTree(x, z, seed + k, park, e.district);
         }
         if (seed % 3 === 0 || park) {
           const along = (j + 0.791) * step;
@@ -128,10 +130,12 @@ export function streetLayout(
     }
   }
   for (const [n, park] of (layout.parkZones ?? []).entries()) {
+    const near = findNearestEdge(graph, park.x, park.z);
+    const district = graph.edges[near.edgeIndex]?.district ?? 'parkway';
     for (let i = 0; i < 86; i++) {
       const x = park.x + park.halfWidthX * Math.sin(7.218 * i);
       const z = park.z + park.halfLengthZ * Math.cos(i * 1.817);
-      if (clear(x, z, 3.35)) placeTree(x, z, i + 115 * n, true);
+      if (clear(x, z, 3.35)) placeTree(x, z, i + 115 * n, true, district);
     }
   }
   const obstacles: WallDef[] = [];

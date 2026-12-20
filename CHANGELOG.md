@@ -3,6 +3,10 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.8.0] - 2026-12-20
+
+- Break up long storefronts with district-specific shop widths, doors, awnings and window frames. Vary the skyline of street trees while keeping their trunks on the same collision shapes.
+
 ## [1.7.0] - 2026-12-20
 
 - Curve the player car's roof, glazing and rear shoulders. Give glass and clear-coated paint distinct highlights. Reuse a single outward-facing wheel mesh across both axles.
