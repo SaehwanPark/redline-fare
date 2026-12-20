@@ -200,6 +200,7 @@ export class McpHeadlessSession {
     await this.ensureInitialized(targetScene);
     if (this.city) {
       this.city.reset(args.seed, args.presetId, args.drivingMode, args.timeOfDay);
+      if (args.presetId) this.city.buyOrSelectVehicle(args.presetId);
     } else if (this.whitebox) {
       this.whitebox.reset(args.seed, args.presetId, args.drivingMode);
     }
@@ -268,7 +269,8 @@ export class McpHeadlessSession {
       }
       sim.loadPreset(parsed, args.resetPose ?? false);
     } else if (args.presetId !== undefined) {
-      sim.setPresetById(args.presetId, args.resetPose ?? false);
+      if (this.city) this.city.buyOrSelectVehicle(args.presetId, args.resetPose ?? false);
+      else sim.setPresetById(args.presetId, args.resetPose ?? false);
     }
     if (args.drivingMode !== undefined) {
       sim.setDrivingMode(args.drivingMode);

@@ -13,6 +13,7 @@ import {
   type SurfaceTag,
 } from '../../src/shared';
 import { makeInput, detectSnapshotAnomalies } from './scenarios';
+import { measureComfort } from './comfort';
 
 const seed = 20261219;
 const sequence = [
@@ -103,17 +104,37 @@ async function measure(presetId: VehicleId, loadout: UpgradeLoadout, baseSurface
   }
 }
 const results = [];
+const deductions: Awaited<ReturnType<typeof measureComfort>>[] = [];
 for (const id of VEHICLE_PRESET_ORDER) {
   const setups = [DEFAULT_UPGRADE_LOADOUT];
   for (const slot of UPGRADE_SLOTS)
     for (const tier of [1, 2] as const) setups.push({ ...DEFAULT_UPGRADE_LOADOUT, [slot]: tier });
   for (const setup of setups) {
+    deductions.push(await measureComfort(id, setup, seed));
     for (const surface of ['asphalt', 'cobblestone', 'trolley_rail'] as const)
       results.push(await measure(id, setup, surface));
   }
+  const rows = deductions.filter((r) => r.presetId === id);
+  const stock = rows[0]!;
+  for (const [slot, metric] of [
+    ['suspension', 'pothole'],
+    ['suspension', 'cobbles'],
+    ['turbo', 'launch'],
+    ['brakes', 'braking'],
+  ] as const) {
+    const one = rows.find((r) => r.upgrades[slot] === 1)!;
+    const two = rows.find((r) => r.upgrades[slot] === 2)!;
+    assert(
+      stock[metric] < one[metric] && one[metric] < two[metric],
+      id + ' ' + metric + ' ' + [stock[metric], one[metric], two[metric]].join(','),
+    );
+  }
 }
 mkdirSync('artifacts', { recursive: true });
-writeFileSync('artifacts/handling.json', JSON.stringify({ seed, sequence, results }, null, 2));
+writeFileSync(
+  'artifacts/handling.json',
+  JSON.stringify({ seed, sequence, results, deductions }, null, 2),
+);
 console.table(
   results
     .filter((r) => r.baseSurface === 'asphalt' && r.loadout === DEFAULT_UPGRADE_LOADOUT)

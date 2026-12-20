@@ -765,9 +765,21 @@ export class TrafficManager {
     return idx;
   }
 
-  getNpcPosition(id: number): Readonly<{ worldX: number; worldZ: number }> | null {
+  get npcCapacity(): number {
+    return this.npcs.length;
+  }
+
+  /** Borrow only until the next traffic tick. */
+  readNpcMotion(
+    id: number,
+  ): Readonly<Pick<NpcEntity, 'worldX' | 'worldZ' | 'yawRad' | 'speedMs'>> | null {
     const npc = this.npcs[id];
-    return npc?.active ? { worldX: npc.worldX, worldZ: npc.worldZ } : null;
+    return npc?.active ? npc : null;
+  }
+
+  getNpcPosition(id: number): Readonly<{ worldX: number; worldZ: number }> | null {
+    const npc = this.readNpcMotion(id);
+    return npc ? { worldX: npc.worldX, worldZ: npc.worldZ } : null;
   }
 
   getSummary(): TrafficSummarySnapshot {

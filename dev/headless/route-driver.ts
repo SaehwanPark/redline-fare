@@ -36,6 +36,24 @@ export function drive(city: CitySimulation): RawInputFrame {
     const next = g.edges[route[1] ?? -1];
     if (next && e.dirX * next.dirX + e.dirZ * next.dirZ < 0.95) {
       speed = Math.min(speed, Math.sqrt(30 + 7 * Math.max(0, left - 12)));
+      // Before turning, leave the intersection clear for approaching cross traffic.
+      // A car can still cross the stop line with its brake lights on.
+      if (left > 4 && left < 19) {
+        for (let i = 0; i < city.traffic.npcCapacity; i++) {
+          const npc = city.traffic.readNpcMotion(i);
+          if (!npc || npc.speedMs < 1.5) continue;
+          const dx = end.x - npc.worldX,
+            dz = end.z - npc.worldZ;
+          if (dx * dx + dz * dz > Math.min(20, 3 + npc.speedMs * 2) ** 2) continue;
+          const fx = -Math.sin(npc.yawRad),
+            fz = -Math.cos(npc.yawRad);
+          if (Math.abs(fx * e.dirX + fz * e.dirZ) > 0.85) continue;
+          if (dx * fx + dz * fz > 0 && Math.abs(dx * fz - dz * fx) < 4) {
+            speed = Math.min(speed, Math.sqrt(10 * Math.max(0, left - 11)));
+            break;
+          }
+        }
+      }
     }
     const lane = left < look && next ? next : e;
     const s = look - left;
