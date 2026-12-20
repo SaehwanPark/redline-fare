@@ -1,0 +1,57 @@
+import { expect, it } from 'vitest';
+import { SettingsStore, SETTINGS_KEY } from '../src/settings-store';
+import { DEFAULT_SETTINGS, parseDriverSettings } from '../src/shared/driver-settings';
+
+it('preserves silence and independent device choices across sessions', () => {
+  const entries = new Map<string, string>();
+  const storage = () => ({
+    getItem: (key: string) => entries.get(key) ?? null,
+    setItem: (key: string, value: string) => entries.set(key, value),
+  });
+  const settings = new SettingsStore(storage);
+  expect(settings.current).toEqual(DEFAULT_SETTINGS);
+  const next = {
+    ...DEFAULT_SETTINGS,
+    graphics: 'performance',
+    muted: true,
+    keyboard: 50,
+    mouse: 150,
+    freelook: 70,
+    scheme: 'mouse_steer',
+    guide: false,
+    mix: { ...DEFAULT_SETTINGS.mix, radio: 0 },
+  } as const;
+  settings.save(next);
+  expect(Array.from(entries.keys())).toEqual([SETTINGS_KEY]);
+  expect(new SettingsStore(storage).current).toEqual(next);
+});
+
+it('rejects invalid slider values without losing valid fields or changing defaults', () => {
+  expect(
+    parseDriverSettings({
+      graphics: 'ultra',
+      scheme: 42,
+      keyboard: 200,
+      mouse: -1,
+      freelook: 50.1,
+      guide: 0,
+      muted: true,
+      mix: { master: 0, drive: '0.5', guidance: -1, traffic: NaN, radio: Infinity },
+    }),
+  ).toEqual({ ...DEFAULT_SETTINGS, muted: true, mix: { ...DEFAULT_SETTINGS.mix, master: 0 } });
+  expect(parseDriverSettings([])).toEqual(DEFAULT_SETTINGS);
+});
+
+it('keeps session settings when browser storage is blocked and retries on a new change', () => {
+  let blocked = true;
+  const store = new SettingsStore(() => {
+    if (blocked) throw new Error('blocked');
+    return { getItem: () => null, setItem: () => {} };
+  });
+  store.save({ ...DEFAULT_SETTINGS, guide: false });
+  expect(store.temporary).toBe(true);
+  expect(store.current.guide).toBe(false);
+  blocked = false;
+  store.save(DEFAULT_SETTINGS);
+  expect(store.temporary).toBe(false);
+});
