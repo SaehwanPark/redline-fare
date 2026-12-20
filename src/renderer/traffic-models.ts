@@ -1,10 +1,9 @@
 import * as THREE from 'three';
-import type { NpcRenderBuffer } from '../shared/phase2-types';
+import { MAX_NPC_SLOTS as capacity, type NpcRenderBuffer } from '../shared/phase2-types';
 import { MeshBatch } from './mesh-batch';
 import { createBlobShadowTexture } from './textures';
 import { loft } from './vehicle-coachwork';
 
-const capacity = 48;
 const glass = 0x30455a,
   dark = 0x191f29;
 

@@ -61,7 +61,8 @@
     "test:browser:idle": "tsx dev/browser/idle.ts",
     "test:browser:turns": "tsx dev/browser/turns.ts",
     "test:conflicts": "tsx dev/headless/conflicts.ts",
-    "test:browser:conflicts": "tsx dev/browser/conflicts.ts"
+    "test:browser:conflicts": "tsx dev/browser/conflicts.ts",
+    "test:continuity": "tsx dev/headless/continuity.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

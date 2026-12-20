@@ -82,7 +82,7 @@ describe('Traffic IDM, archetypes, and deadlock contracts', () => {
     expect(maxStepM).toBeLessThan(0.5);
   });
 
-  it('reduces the traffic bubble when rush hour ends, even with the player parked', () => {
+  it('defers visible retirements while parked and restores night density after looking away', () => {
     const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
     const rng = new SeededRng(20261219);
     traffic.reset(rng, 'evening_rush', 0, 0);
@@ -92,6 +92,10 @@ describe('Traffic IDM, archetypes, and deadlock contracts', () => {
     traffic.setTimeOfDay('late_night');
     for (let tick = 0; tick < 1440; tick++)
       traffic.step(1 / 120, tick, tick / 120, rng, 0, 0, 0, -1, 0, false);
+    expect(traffic.getSummary().activeNpcCount).toBeLessThan(44);
+    expect(traffic.getSummary().activeNpcCount).toBeGreaterThan(14);
+    for (let tick = 1440; tick < 2880; tick++)
+      traffic.step(1 / 120, tick, tick / 120, rng, 0, 0, 0, 1, 0, false);
     expect(traffic.getSummary().activeNpcCount).toBe(
       TIME_OF_DAY_PROFILES.late_night.targetNpcCount,
     );
