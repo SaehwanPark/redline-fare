@@ -215,3 +215,20 @@ it('keeps the only reachable offer even when both legs have been driven recently
   expect(offer?.routeDistanceM).toBe(250);
   expect(offer?.offerExpiresInSec).toBe(25);
 });
+
+it('finds a valid destination after every random draw missed, preserving a fixed pickup', () => {
+  const { dispatch } = setup();
+  const rng = new SeededRng(9);
+  rng.next = () => 0;
+  const start = MINI_CITY_GRAPH.curbAnchors[0]!.id;
+  const end = MINI_CITY_GRAPH.curbAnchors.at(-1)!.id;
+  const offer = dispatch.spawnCall(
+    rng,
+    { tier: 'late', pickupAnchorId: start },
+    0,
+    0,
+    (a, b) => (a === start && b === end ? { distance: 401, weight: 1 } : null),
+    callbacks,
+  );
+  expect(offer).toMatchObject({ pickupAnchorId: start, dropoffAnchorId: end, routeDistanceM: 401 });
+});

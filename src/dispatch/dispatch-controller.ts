@@ -373,9 +373,25 @@ export class DispatchController {
         valid = 0;
       // Weighted reservoir sampling keeps one candidate. The first offer keeps
       // the original seeded draw and explicit requests never enter this lottery.
-      for (let attempt = 0; attempt < 32 && valid < 5; attempt += 1) {
-        const pCand = fixedPickup ?? anchors[Math.floor(rng.next() * anchors.length)]!;
-        const dCand = fixedDropoff ?? allAnchors[Math.floor(rng.next() * allAnchors.length)]!;
+      const destinations = fixedDropoff ? 1 : allAnchors.length;
+      const pairs = (fixedPickup ? 1 : anchors.length) * destinations;
+      for (let attempt = 0; attempt < 32 + pairs && valid < 5; attempt += 1) {
+        // On sparse graphs, exhaust the permitted pairs only if every
+        // random draw failed. Stop at the first feasible route.
+        const fallback = attempt - 32;
+        if (fallback >= 0 && valid) break;
+        const pCand =
+          fixedPickup ??
+          anchors[
+            fallback < 0
+              ? Math.floor(rng.next() * anchors.length)
+              : Math.floor(fallback / destinations)
+          ]!;
+        const dCand =
+          fixedDropoff ??
+          allAnchors[
+            fallback < 0 ? Math.floor(rng.next() * destinations) : fallback % destinations
+          ]!;
         if (pCand.id === dCand.id) continue;
         const estimate = routeEstimator(pCand.id, dCand.id);
         if (estimate === null) continue;

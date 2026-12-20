@@ -161,7 +161,12 @@ export function makePilot(reversals: number[]) {
     // Re-evaluate the gap after a sustained wait. Ordinary short stops
     // keep a conservative margin for buses and following traffic.
     waiting = v.speedMs > 2 ? 0 : v.speedMs < 0.5 && u.throttle < 0.2 ? waiting + 1 : waiting;
-    blocked = v.speedMs < 0.4 && u.throttle > 0.6 && v.tick >= cooldownUntil ? blocked + 1 : 0;
+    // After three seconds pushing against a vehicle, a new crossing queue
+    // can suppress throttle even while the bumper remains pinned.
+    blocked =
+      v.speedMs < 0.4 && (u.throttle > 0.6 || blocked >= 3 * 120) && v.tick >= cooldownUntil
+        ? blocked + 1
+        : 0;
     if (blocked >= 6 * 120) {
       reversals.push(v.tick);
       reverseUntil = v.tick + 160;
