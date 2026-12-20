@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { VehicleSnapshot } from '../shared/types';
 import type { VehiclePreset } from '../shared/presets';
 import { buildCoachwork, buildWheel } from './vehicle-coachwork';
 import type { Disposable } from './mesh-batch';
@@ -31,16 +32,21 @@ export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposabl
   const bodyTiltGroup = new THREE.Group();
   root.add(bodyTiltGroup);
 
-  const bodyMat = new THREE.MeshStandardMaterial({
+  const bodyMat = new THREE.MeshPhysicalMaterial({
     color: preset.bodyColorHex,
-    roughness: 0.253,
-    metalness: 0.32,
+    roughness: 0.32,
+    metalness: 0.36,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.18,
     vertexColors: true,
   });
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x314561,
-    roughness: 0.148,
-    metalness: 0.44,
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x273943,
+    roughness: 0.088,
+    metalness: 0.1,
+    ior: 2.12,
+    clearcoat: 0.52,
+    clearcoatRoughness: 0.07,
   });
   const trimMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -95,7 +101,11 @@ export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposabl
   for (let i = 0; i < 4; i++) {
     const pivot = new THREE.Group();
     const spinner = new THREE.Group();
-    spinner.add(new THREE.Mesh(wheelGeometry, trimMat));
+    const wheel = new THREE.Mesh(wheelGeometry, trimMat);
+    // Turn only the mesh on the left. The pivot steers and the spinner
+    // rotates about the same local X axis on both sides of each axle.
+    if (i % 2 === 0) wheel.rotation.y = Math.PI;
+    spinner.add(wheel);
     pivot.add(spinner);
     wheelPivots.push(pivot);
     wheelSpinners.push(spinner);
@@ -141,3 +151,17 @@ export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposabl
 }
 
 export type BuiltVehicleMeshes = ReturnType<typeof buildVehicleMeshes>;
+
+export function updateSignalLights(
+  veh: BuiltVehicleMeshes,
+  snapshot: Pick<
+    VehicleSnapshot,
+    'brakingLightsOn' | 'reverseLightsOn' | 'hazardLightsOn' | 'simTimeSec'
+  >,
+) {
+  // Brake, reverse, & blinking hazard lights
+  veh.brakeMat.emissiveIntensity = snapshot.brakingLightsOn ? 2.6 : 0.15;
+  veh.reverseMat.emissiveIntensity = snapshot.reverseLightsOn ? 2.2 : 0.0;
+  const hazardBlink = snapshot.hazardLightsOn && Math.floor(snapshot.simTimeSec * 4.8) % 2 === 0;
+  veh.hazardMat.emissiveIntensity = hazardBlink ? 2.8 : 0.0;
+}

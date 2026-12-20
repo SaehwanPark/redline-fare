@@ -19,6 +19,7 @@ import { createActiveRenderer, DrsController, type ActiveRenderer } from './crea
 import { VehicleLights } from './light-pools';
 import { PerfStatsTracker } from './perf-stats';
 import { buildWhiteboxScene, type BuiltWhiteboxScene } from './scene-builder';
+import { updateSignalLights } from './vehicle-rig';
 import { SkidMarkPool } from './skid-marks';
 
 export interface CityRenderInput {
@@ -185,11 +186,7 @@ export class RendererController {
     );
     veh.bodyTiltGroup.rotation.copy(this.tiltEuler);
 
-    // Brake, reverse, & blinking hazard lights
-    veh.brakeMat.emissiveIntensity = snapshot.brakingLightsOn ? 2.6 : 0.15;
-    veh.reverseMat.emissiveIntensity = snapshot.reverseLightsOn ? 2.2 : 0.0;
-    const hazardBlink = snapshot.hazardLightsOn && Math.floor(snapshot.simTimeSec * 4.8) % 2 === 0;
-    veh.hazardMat.emissiveIntensity = hazardBlink ? 2.8 : 0.0;
+    updateSignalLights(veh, snapshot);
 
     // Grounded blob shadow tracks car XZ
     veh.blobShadow.position.set(this.interpPos.x, 0.028, this.interpPos.z);

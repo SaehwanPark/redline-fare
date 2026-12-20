@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { VehiclePreset } from '../shared/presets';
+import { buildCabin, buildShoulder, rearValance } from './vehicle-panels';
 import { MeshBatch, type Point } from './mesh-batch';
 
 const rubber = 0x151a24;
@@ -106,48 +107,19 @@ export function buildCoachwork(p: VehiclePreset) {
     topRear = baseRear - (hatch ? 0.32 : sport ? 0.7 : 0.5);
   const lip = topRear + (hatch ? 0.19 : 0.036);
 
-  loft(
-    paint,
-    white,
-    [-0.285, w, -l + 0.015, l - 0.01, 0.16],
-    [-0.164, w, -l, l, 0.145],
-    [-0.074, w - 0.026, -l + 0.055, l - 0.015, 0.14],
-    [-0.021, w - 0.081, baseFront - 0.06, baseRear + 0.05, 0.12],
-  );
+  buildShoulder(paint, w, l, baseFront, baseRear);
   trim.box(rubber, [2 * w - 0.42, 0.49, 2 * l - 0.17], [0, -0.53, 0], 0.07);
   // Lower valances and inset tail panel.
   for (const end of [-1, 1]) {
     const z = end * (l - 0.26);
-    paint.box(0xd6ddea, [2 * w - 0.034, 0.37, 0.54], [0, -0.485, z], 0.088);
+    if (end > 0) rearValance(paint, w, l);
+    else paint.box(0xd6ddea, [2 * w - 0.034, 0.37, 0.54], [0, -0.485, z], 0.088);
     trim.box(rubber, [2 * w - 0.052, 0.145, 0.53], [0, -0.728, z], 0.056);
     trim.box(0x10151e, [w * 1.87, 0.195, 0.085], [0, -0.215, end * (l - 0.029)], 0.04);
   }
-  loft(
-    glass,
-    white,
-    [-0.026, w - 0.075, baseFront, baseRear, 0.13],
-    [roof - 0.03, w - 0.222, topFront, topRear, 0.105],
-  );
-  loft(
-    paint,
-    white,
-    [roof - 0.039, w - 0.205, topFront - 0.012, lip, 0.09],
-    [roof + 0.02, w - 0.25, topFront + 0.072, lip - 0.035, 0.095],
-  );
+  buildCabin(paint, glass, trim, w, roof, baseFront, baseRear, topFront, topRear, lip, hatch);
   for (const side of [-1, 1]) {
     sill(paint, trim, p, side);
-    for (const [z, zTop, depth] of [
-      [baseFront + 0.106, topFront + 0.092, 0.072],
-      [baseRear - 0.109, topRear - 0.09, 0.135],
-    ] as const) {
-      beam(
-        paint,
-        white,
-        [side * (w - 0.098), -0.025, z],
-        [side * (w - 0.237), roof - 0.022, zTop],
-        depth,
-      );
-    }
     beam(
       trim,
       rubber,
@@ -177,7 +149,14 @@ export function buildCoachwork(p: VehiclePreset) {
     }
     heads.box(white, [w * 0.43, 0.108, 0.068], [side * w * 0.568, -0.206, -l - 0.01], 0.027);
     trim.box(0x161a21, [0.32, 0.084, 0.066], [side * w * 0.686, -0.56, -l + 0.004], 0.02);
-    brakes.box(white, [w * 0.409, 0.082, 0.056], [side * w * 0.575, -0.18, l + 0.019], 0.018);
+    // Two independently shaped lenses on one circuit. The thin gasket and
+    // the inboard lower edge follow the dark panel behind the main strip.
+    const outer = side * w * 0.682;
+    const inner = side * w * 0.475;
+    brakes.box(white, [w * 0.199, 0.082, 0.056], [outer, -0.18, l + 0.019], 0.018);
+    brakes.box(white, [w * 0.184, 0.057, 0.056], [inner, -0.1675, l + 0.019], 0.015);
+    trim.box(0x962536, [w * 0.177, 0.019, 0.046], [inner, -0.212, l + 0.018]);
+    trim.box(0x536071, [w * 0.615, 0.014, 0.027], [side * w * 0.48, -0.11, l + 0.013]);
     brakes.box(white, [w * 0.195, 0.031, 0.054], [side * w * 0.683, -0.253, l + 0.018], 0.009);
     reverse.box(white, [w * 0.169, 0.032, 0.055], [side * w * 0.455, -0.253, l + 0.018], 0.008);
     trim.box(0x9c202b, [0.235, 0.038, 0.029], [side * w * 0.69, -0.603, l + 0.001]);
@@ -201,8 +180,8 @@ export function buildCoachwork(p: VehiclePreset) {
   trim.box(rubber, [0.57, 0.195, 0.064], [0, -0.477, l + 0.008], 0.03);
   trim.box(alloy, [0.096, 0.042, 0.026], [0, -0.19, l + 0.024], 0.009);
   if (hatch) {
+    trim.box(0x202733, [0.49, 0.047, 0.028], [0, roof - 0.03, lip - 0.009]);
     brakes.box(white, [0.42, 0.029, 0.039], [0, roof - 0.026, lip - 0.005]);
-    beam(trim, rubber, [-0.17, 0.009, baseRear - 0.005], [0.368, 0.108, baseRear - 0.069], 0.02);
   } else if (rally || p.id === 'rr_targa') {
     for (const side of [-1, 1])
       trim.box(rubber, [0.068, 0.204, 0.14], [side * w * 0.685, 0.018, l - 0.19]);
@@ -217,26 +196,26 @@ export function buildCoachwork(p: VehiclePreset) {
 export function buildWheel() {
   const batch = new MeshBatch();
   batch.add(new THREE.CylinderGeometry(0.312, 0.312, 0.228, 28).rotateZ(Math.PI / 2), 0x10141d);
-  for (const side of [-1, 1]) {
-    const x = side * 0.114;
+  // Only the outboard face carries the rim, spokes and hub. The closed
+  // inner sidewall remains visible at steering lock.
+  const x = 0.114;
+  batch.add(
+    new THREE.TorusGeometry(0.272, 0.045, 8, 28).rotateY(Math.PI / 2).translate(x * 0.8, 0, 0),
+    rubber,
+  );
+  batch.add(
+    new THREE.TorusGeometry(0.218, 0.019, 6, 24).rotateY(Math.PI / 2).translate(x, 0, 0),
+    alloy,
+  );
+  for (let i = 0; i < 10; i++) {
     batch.add(
-      new THREE.TorusGeometry(0.272, 0.045, 8, 28).rotateY(Math.PI / 2).translate(x * 0.8, 0, 0),
-      rubber,
-    );
-    batch.add(
-      new THREE.TorusGeometry(0.218, 0.019, 6, 24).rotateY(Math.PI / 2).translate(x, 0, 0),
+      new THREE.BoxGeometry(0.022, 0.209, 0.03).translate(x, 0.112, 0).rotateX(Math.PI * 0.2 * i),
       alloy,
     );
-    for (let i = 0; i < 10; i++) {
-      batch.add(
-        new THREE.BoxGeometry(0.022, 0.209, 0.03).translate(x, 0.112, 0).rotateX(Math.PI * 0.2 * i),
-        alloy,
-      );
-    }
-    batch.add(
-      new THREE.CylinderGeometry(0.069, 0.069, 0.035, 12).rotateZ(Math.PI / 2).translate(x, 0, 0),
-      0x535c6e,
-    );
   }
+  batch.add(
+    new THREE.CylinderGeometry(0.069, 0.069, 0.035, 12).rotateZ(Math.PI / 2).translate(x, 0, 0),
+    0x535c6e,
+  );
   return batch.build();
 }

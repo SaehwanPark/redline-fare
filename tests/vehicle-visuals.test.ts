@@ -1,5 +1,6 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { buildCoachwork } from '../src/renderer/vehicle-coachwork';
+import { buildCoachwork, buildWheel } from '../src/renderer/vehicle-coachwork';
 import { VEHICLE_PRESETS } from '../src/shared/presets';
 
 describe('garage body geometry', () => {
@@ -23,4 +24,45 @@ describe('garage body geometry', () => {
       }
     }
   });
+});
+
+// Recorded upper bounds include the former pillar tips and exclude the wheels.
+it('keeps the launch dimensions with finite normals and fewer triangles for each model', () => {
+  const heights = {
+    ff_compact: 0.505,
+    ff_exec: 0.5238,
+    fr_coupe: 0.351,
+    fr_grand: 0.3414,
+    awd_hatch: 0.505,
+    awd_rally: 0.505,
+    rr_targa: 0.3318,
+    rr_classic: 0.3221,
+  };
+  const wheel = buildWheel();
+  const wheelCost = wheel.getAttribute('position').count / 3;
+  wheel.dispose();
+  expect(wheelCost).toBeLessThan(1200);
+  for (const p of Object.values(VEHICLE_PRESETS)) {
+    const box = new THREE.Box3();
+    let total = 4 * wheelCost;
+    for (const [name, batch] of Object.entries(buildCoachwork(p))) {
+      const g = batch.build();
+      g.computeBoundingBox();
+      box.union(g.boundingBox!);
+      const n = g.getAttribute('normal');
+      let error = 0;
+      for (let i = 0; i < n.count; i++)
+        error = Math.max(error, Math.abs(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) - 1));
+      expect(error, name).toBeLessThan(0.001);
+      total += n.count / 3;
+      g.dispose();
+    }
+    expect(total).toBeLessThan(11818);
+    expect(box.min.x).toBeCloseTo(-p.halfWidthM - 0.224, 4);
+    expect(box.max.x).toBeCloseTo(p.halfWidthM + 0.224, 4);
+    expect(box.min.z).toBeCloseTo(-p.halfLengthM - 0.044, 4);
+    expect(box.max.z).toBeCloseTo(p.halfLengthM + 0.047, 4);
+    expect(box.min.y).toBeCloseTo(-0.807, 4);
+    expect(box.max.y).toBeCloseTo(heights[p.id], 4);
+  }
 });
