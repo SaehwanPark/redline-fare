@@ -2,10 +2,12 @@
 
 웹 브라우저에서 즐기는 **2×2km 압축 필라델피아 오픈월드 심케이드(Simcade) 라이드셰어 드라이빙 게임**입니다. *Forza*–*Gran Turismo*–*NFS: Porsche Unleashed* 사이의 묵직한 주행 감각과 실제 대도시 기반의 라이드셰어 루프를 Three.js + Rapier WASM으로 구현하는 1인 개발 오픈소스 프로젝트입니다.
 
-> **v0.4.1 · Phase 3 기능 동결**
-> 필라델피아 4개 구역에서 호출을 수락하고 승객을 태워 정산한 뒤 차량과 부품을 구매할 수 있습니다. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)에 자동 검사와 사람 판정을 구분했습니다. 원격 배포, 10분 직접 주행, 외부 참가자의 연속 호출과 차량 비교가 남아 있어 Phase 4 진입을 보류합니다. v1.0까지 신규 기능을 추가하지 않습니다.
+**[Chrome에서 바로 플레이](https://saehwanpark.github.io/redline-fare/)** · [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city) · [회색 주행 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)
 
-## 바로 주행하기
+> **v0.4.1 · Phase 3 기능 동결**
+> 필라델피아 4개 구역에서 호출을 수락하고 승객을 태워 정산한 뒤 차량과 부품을 구매할 수 있습니다. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)에 자동 검사와 사람 판정을 구분했습니다. 한 차량으로 10분 이상 직접 주행, 외부 참가자의 연속 호출 평가와 차명 비공개 비교가 남아 있어 Phase 4 진입을 보류합니다. v1.0까지 신규 기능을 추가하지 않습니다.
+
+## 로컬에서 실행하기
 
 Node.js 22.24.0과 26.15.1에서 같은 게임 빌드를 확인했습니다.
 
@@ -108,9 +110,9 @@ npm run test:browser:endurance -- firefox webkit
 
 Safari에서는 `npm run build` 후 `npm run test:browser:local`을 실행하고 표시된 주소를 새 비공개 창에서 여세요. 게임을 조작하지 않고 창을 앞에 두면 여섯 번의 정산과 새로고침 후 저장값을 대조합니다. 완료 시 화면에 `PASS`가 나타납니다. 기존 저장값이 있으면 검사를 중단합니다. 확인 후 창을 닫고 터미널에서 Ctrl+C를 누르세요. 이 검사는 Safari의 원격 자동화를 사용하지 않습니다.
 
-Playwright 검사에서 생성한 화면과 수치, 정산별 저장 비교 결과는 `artifacts/browser/`에 남습니다. 원격 배포와 사람의 평가 조건은 [검증 기록](docs/validation-0.4.1.md#사람-판정과-배포-확인)을 참고하세요.
+Playwright 검사에서 생성한 화면과 수치, 정산별 저장 비교 결과는 `artifacts/browser/`에 남습니다. 공개 배포 결과와 사람의 평가 조건은 [검증 기록](docs/validation-0.4.1.md#사람-판정과-배포-확인)을 참고하세요.
 
 ## 배포 및 라이선스 계획
 
-- **배포:** GitHub Pages 자동 배포(개발 중 검증) 및 itch.io 무료 배포(완성본)
+- **배포:** [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에 개발 검증판을 자동 배포합니다. [이번 배포](https://github.com/SaehwanPark/redline-fare/actions/runs/50581419635)에서 `main` 반영 후 Chrome으로 42.8초에 호출을 수락하고 46.6초에 주행했습니다. 완성본의 itch.io 배포는 출시 검증 후 진행합니다.
 - **라이선스:** 소스 코드는 **MIT** (`LICENSE`), 외부 에셋은 **CC0 / CC-BY / ODbL** ([ASSETS_LICENSE.md](ASSETS_LICENSE.md), `assets-manifest.json` 기반 자동 생성)로 구분합니다.
