@@ -3,6 +3,7 @@ import type { UpgradeLoadout } from './upgrades';
 import type { SurfaceTag, VehicleId, Vec3 } from './types';
 
 export type SceneId = 'whitebox' | 'mini_city' | 'philly';
+export type SaveIssue = 'changed' | 'unavailable' | null;
 
 export type TimeOfDay = 'morning_rush' | 'midday' | 'evening_rush' | 'late_night';
 
@@ -226,6 +227,7 @@ export interface Phase2HudSnapshot {
   readonly totalChunkCount: number;
   readonly potholesHit: number;
   readonly progression?: {
+    readonly saveIssue: SaveIssue;
     readonly wallet: number;
     readonly ownedVehicleIds: readonly VehicleId[];
     readonly activeVehicleId: VehicleId;

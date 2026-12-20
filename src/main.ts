@@ -7,6 +7,7 @@ import type { TuningPanel } from './debug/tuning-panel';
 import { HudController } from './hud';
 import type { MinimapData } from './hud/Minimap';
 import { InputAdapter } from './input/input-adapter';
+import { ProgressionStore, SAVE_KEY } from './progression-store';
 import { RendererController, type CityRenderInput } from './renderer';
 import type { SceneId } from './shared/phase2-types';
 import {
@@ -17,50 +18,12 @@ import {
   type DrivetrainType,
   type VehicleId,
 } from './shared/presets';
-import {
-  createInitialProgression,
-  getNextUnlockTarget,
-  parseProgressionState,
-  type ProgressionState,
-} from './shared/progression';
+import { getNextUnlockTarget } from './shared/progression';
 import { yawFromQuat } from './shared/math';
 import { SURFACES } from './shared/surfaces';
 import { nextTimeOfDay, TIME_STAGE_META } from './shared/time-cycle';
 import type { HudSnapshot, InputScheme, RawInputFrame } from './shared/types';
 import type { UpgradeSlot } from './shared/upgrades';
-
-const SAVE_KEY = 'philly-fare:progression:v1';
-
-let unreadableSave: string | null = null;
-
-function loadSavedProgression(): ProgressionState {
-  try {
-    unreadableSave = window.localStorage.getItem(SAVE_KEY);
-    if (unreadableSave !== null) {
-      const parsed = parseProgressionState(JSON.parse(unreadableSave));
-      if (parsed) {
-        unreadableSave = null;
-        return parsed;
-      }
-    }
-  } catch {
-    // The storage API may be unavailable, or the stored JSON may be damaged.
-  }
-  return createInitialProgression('ff_compact', 0);
-}
-
-function saveProgression(state: ProgressionState): void {
-  try {
-    // Preserve the previous bytes before the first write after a parse error.
-    if (unreadableSave !== null) {
-      window.localStorage.setItem(SAVE_KEY + ':recovery', unreadableSave);
-      unreadableSave = null;
-    }
-    window.localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage quota or iframe restrictions safely.
-  }
-}
 
 async function bootstrap(): Promise<void> {
   const canvasRoot = document.getElementById('canvas-root');
@@ -75,7 +38,11 @@ async function bootstrap(): Promise<void> {
     trackParam === 'whitebox' ? 'whitebox' : trackParam === 'mini_city' ? 'mini_city' : 'philly';
   let nav3dEnabled = true;
   let lastRerouteFlashTick = -99999;
-  let savedProgression: ProgressionState = loadSavedProgression();
+  const store = new ProgressionStore(() => window.localStorage);
+  let savedProgression = store.load();
+  window.addEventListener('storage', (event) => {
+    if (event.key === SAVE_KEY || event.key === null) store.checkForChange();
+  });
 
   const audio = new ProceduralAudioEngine();
   let citySim: CitySimulation | null = null;
@@ -128,7 +95,7 @@ async function bootstrap(): Promise<void> {
           lastRerouteFlashTick = event.tick;
         } else if (event.type === 'settlement' && citySim) {
           savedProgression = citySim.getProgression();
-          saveProgression(savedProgression);
+          store.save(savedProgression);
         }
       });
       citySim.spawnCall({ tier: 'standard_vip', autoAccept: false });
@@ -255,7 +222,7 @@ async function bootstrap(): Promise<void> {
       if (!ok) return;
       if (activeScene === 'philly') {
         savedProgression = citySim.getProgression();
-        saveProgression(savedProgression);
+        store.save(savedProgression);
       }
       renderer?.applyPresetVisuals(citySim.sim.getPreset());
     } else {
@@ -290,7 +257,7 @@ async function bootstrap(): Promise<void> {
     if (citySim.buyUpgrade(slot)) {
       if (activeScene === 'philly') {
         savedProgression = citySim.getProgression();
-        saveProgression(savedProgression);
+        store.save(savedProgression);
       }
       tuningPanel?.syncFromSource();
       refreshHud(true);
@@ -543,6 +510,7 @@ async function bootstrap(): Promise<void> {
         totalChunkCount: snap.totalChunkCount,
         potholesHit: snap.potholesHit,
         progression: {
+          saveIssue: activeScene === 'philly' ? store.saveIssue : null,
           wallet: prog.wallet,
           ownedVehicleIds: prog.ownedVehicleIds,
           activeVehicleId: prog.activeVehicleId,

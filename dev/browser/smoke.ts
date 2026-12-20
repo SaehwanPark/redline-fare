@@ -16,12 +16,15 @@ const ratingLabel = '★ ' + (restored.totalStars / restored.ratedCalls).toFixed
 mkdirSync('artifacts/browser', { recursive: true });
 
 async function check(browser: Browser, url: string, engine: string) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await context.newPage();
   page.setDefaultTimeout(15000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   if (engine === 'fallback')
-    await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+    await context.addInitScript(() =>
+      Object.defineProperty(navigator, 'gpu', { value: undefined }),
+    );
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await page.goto(url);
   await button('Accept (F)').waitFor();
@@ -92,6 +95,11 @@ async function check(browser: Browser, url: string, engine: string) {
   await page.screenshot({ path: 'artifacts/browser/' + engine + '.png' });
   await page.evaluate(([k, value]) => localStorage.setItem(k!, value!), [key, before]);
   await page.reload();
+  const older = await context.newPage();
+  older.on('pageerror', (e) => errors.push(e.message));
+  await older.goto(url);
+  await older.getByRole('button', { name: 'Accept (F)' }).waitFor();
+  await page.bringToFront();
   await button('Garage').click();
   const vehicle = page.locator('.hud-vehicle-card').filter({ hasText: '911 Heritage' });
   await vehicle.click();
@@ -102,6 +110,16 @@ async function check(browser: Browser, url: string, engine: string) {
   const read = async () =>
     JSON.parse(await page.evaluate((k) => localStorage.getItem(k) ?? 'null', key)) as unknown;
   assert.deepEqual(await read(), restored);
+  // A tab left on the pre-purchase balance must not undo the purchase.
+  await older.bringToFront();
+  await older.getByText('Not saving · Reload for latest save').waitFor();
+  await older.getByRole('button', { name: 'FF', exact: true }).click();
+  assert.deepEqual(await read(), restored);
+  await older.reload();
+  await older.getByText(tripLabel, { exact: true }).waitFor();
+  assert.equal(await older.locator('.hud-save-warning').count(), 0);
+  await older.close();
+  await page.bringToFront();
   await page.reload();
   await page.getByText(tripLabel, { exact: true }).waitFor();
   await page.locator('.hud-wallet-bar').getByText(ratingLabel, { exact: true }).waitFor();
@@ -152,7 +170,7 @@ async function check(browser: Browser, url: string, engine: string) {
   assert(fresh && fresh.completedCalls === 0 && fresh.activeVehicleId === 'ff_compact');
   assert.deepEqual(errors, []);
   console.log(engine, browser.version(), stats.slice(0, 7));
-  await page.close();
+  await context.close();
 }
 const server = await preview({ preview: { port: 4187, host: '127.0.0.1' } });
 try {

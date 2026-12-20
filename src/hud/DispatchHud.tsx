@@ -96,6 +96,7 @@ export function DispatchSidePanel(props: {
   actions: DispatchHudActions;
 }) {
   const { dispatch, dialogue } = props.p2;
+  const saveIssue = props.p2.progression?.saveIssue;
   const offer = dispatch.offer;
   const settlement = dispatch.lastSettlement;
 
@@ -109,6 +110,13 @@ export function DispatchSidePanel(props: {
           {dispatch.completedCalls} {dispatch.completedCalls === 1 ? 'trip' : 'trips'}
         </span>
         <span>★ {dispatch.avgStars ? dispatch.avgStars.toFixed(1) : '—'}</span>
+        {saveIssue && (
+          <span class="hud-save-warning" role="status">
+            {saveIssue === 'changed'
+              ? 'Not saving · Reload for latest save'
+              : 'Not saving · Check browser storage'}
+          </span>
+        )}
       </div>
 
       {dispatch.phase === 'offered' && offer ? (
