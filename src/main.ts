@@ -1,3 +1,4 @@
+import { openCenter } from './center';
 import { sessionSeed } from './session-seed';
 import { SettingsStore } from './settings-store';
 import { CONTROL_SCHEMES, type DriverSettings } from './shared/driver-settings';
@@ -46,6 +47,16 @@ async function bootstrap(): Promise<void> {
   let lastRerouteFlashTick = -99999;
   const store = new ProgressionStore(() => window.localStorage);
   let savedProgression = store.load();
+  const center = params.get('center');
+  if (center === 'practice' || center === 'skills') {
+    return openCenter(
+      canvasRoot,
+      hudRoot,
+      settings.current,
+      savedProgression,
+      center === 'practice',
+    );
+  }
 
   const audio = new ProceduralAudioEngine();
   audio.setMuted(settings.current.muted);

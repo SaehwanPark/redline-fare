@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.16.0] - 2026-12-20
+
+- Drive the seven-part Civic skills course and retry a section without repeating earlier gates.
+- Practice in owned cars with fitted parts, compare acceleration and braking, and select a mode, surface or exercise without spending money.
+
 ## [1.15.0] - 2026-12-20
 
 - Ease into the accelerator with W or Up and limit Comfort drive force as wheel load and steering change.

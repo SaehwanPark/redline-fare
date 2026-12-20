@@ -90,6 +90,11 @@ export function buildWhiteboxScene(
     metalness: 0.42,
   });
   disposables.push(cobbleTex, railTex, cobbleMat, railMat);
+  if (layout.baseSurface !== 'asphalt') {
+    const map = layout.baseSurface === 'cobblestone' ? cobbleTex : railTex;
+    map.repeat.copy(asphaltTex.repeat);
+    floorMat.map = map;
+  }
 
   const dummy = new THREE.Object3D();
   // City pads share the same UVs. Scale a unit plane per segment and issue

@@ -132,6 +132,7 @@ export class SkillsTest {
           input.throttle >= CURB_STOP_THROTTLE_CANCEL_THRESHOLD)
       ) {
         this.sim.endKinematicPose();
+        this.stopTime = 0;
         this.complete();
       }
       return;
@@ -167,7 +168,7 @@ export class SkillsTest {
         return;
       }
     } else this.overspeed = 0;
-    if (cross > 10 || along < -35) {
+    if (cross > 10 || along < (this.index === 1 ? -35 : -12)) {
       this.fault = 'miss';
       return;
     }
@@ -193,8 +194,9 @@ export class SkillsTest {
       return;
     }
     if (gate.section === 'brake') {
-      if (!this.brakeStart && input.brake > 0 && v.speedKmh > 20) this.brakeStart = z;
-      if (z < 136) this.fault = 'brake';
+      if (input.throttle > 0 && v.speedKmh > 20) this.brakeStart = 0;
+      if (!this.brakeStart && input.brake > 0 && v.speedKmh > 15) this.brakeStart = z;
+      if (z < 136 || (z <= 154 && v.speedKmh < 4 && !this.brakeStart)) this.fault = 'brake';
       else if (v.speedKmh < 4 && z <= 154 && Math.abs(x - 210) <= 3 && this.brakeStart > z) {
         this.braking = this.brakeStart - z;
         this.advance();

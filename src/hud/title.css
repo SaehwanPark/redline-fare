@@ -174,3 +174,18 @@
     padding-inline: 2px;
   }
 }
+.title-menu .title-center {
+  font-size: clamp(16px, 2.2vh, 21px);
+  padding: 10px 14px;
+  border: 1px solid #fff6;
+  background: #0c1729cc;
+  border-radius: 8px;
+}
+@media (max-height: 600px) {
+  .title-menu {
+    gap: 6px;
+  }
+  .title-content h1 {
+    margin-bottom: 16px;
+  }
+}
