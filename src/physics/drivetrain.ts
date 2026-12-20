@@ -171,3 +171,19 @@ export function stepDrivetrain(
 
   return out;
 }
+
+// Resolve the final wheel request against current load, after pedal and turn assist.
+// At 1.15 of peak the Civic's estimated slip is 0.254, inside the wide plateau.
+// Reserve more lateral force near full lock. Never scale down an already smaller request.
+export function availableDriveForce(
+  request: number,
+  peak: number,
+  steer: number,
+  slipAngle: number,
+  mode: DrivingModeParams,
+): number {
+  if (mode.mode !== 'Comfort' || request <= 0) return request;
+  const turning =
+    clamp01((Math.abs(steer) - 0.55) / 0.4) * clamp01((Math.abs(slipAngle) - 0.04) / 0.1);
+  return Math.min(request, peak * (1.15 - 0.55 * turning));
+}

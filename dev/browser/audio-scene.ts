@@ -113,6 +113,7 @@ async function start() {
     },
     grip(value: number) {
       v.maxGripUtilization = value;
+      v.tireCue = value > 1 ? 'slide' : value > 0.75 ? 'scrub' : 'quiet';
     },
     pause(value: boolean) {
       paused = value;

@@ -1,3 +1,4 @@
+import type { TireCue } from './tire-feedback';
 /**
  * Coordinate convention (right-handed Y-up, matching Three.js and Rapier 3D):
  * - +Y: up
@@ -100,7 +101,7 @@ export interface WheelSnapshot {
   angularVelocity: number;
   slipAngleRad: number;
   slipRatio: number;
-  /** Normalized combined tire utilization (0..1.5+). 0.75-0.95 = scrubbing, >0.95 = skid. */
+  /** Normalized combined tire utilization (0..1.5+). Feedback is computed separately. */
   gripUtilization: number;
   normalLoadN: number;
   lateralForceN: number;
@@ -160,6 +161,7 @@ export interface VehicleSnapshot {
   drivingMode: DrivingMode;
   presetId: VehicleId;
   dominantSurface: SurfaceTag;
+  tireCue: TireCue;
   maxGripUtilization: number; // 0..1.5+
   absActive: boolean;
   tcsActive: boolean;
@@ -258,6 +260,7 @@ export interface HudSnapshot {
   longG: number;
   latG: number;
   slipAngleDeg: number;
+  tireCue: TireCue;
   maxGripUtilization: number;
   absActive: boolean;
   tcsActive: boolean;

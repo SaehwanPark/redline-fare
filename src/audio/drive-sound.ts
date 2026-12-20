@@ -1,3 +1,4 @@
+import { isSkidding } from '../shared/tire-feedback';
 import { clamp, clamp01 } from '../shared/math';
 import { SURFACES } from '../shared/surfaces';
 import type { VehicleSnapshot } from '../shared/types';
@@ -112,11 +113,21 @@ export class DriveSound {
     const speed = v.groundedWheels > 0 ? clamp01(v.speedMs / 6) : 0;
     const grip = v.maxGripUtilization;
     this.scrub.frequency.setTargetAtTime(420 + surface.skidPitchScale * 245, now, 0.032);
-    this.scrub.level.setTargetAtTime(0.64 * speed * scrubIntensity(grip), now, 0.027);
+    this.scrub.level.setTargetAtTime(
+      v.tireCue === 'scrub'
+        ? 0.64 * speed * scrubIntensity(Math.min(0.95, Math.max(0.77, grip)))
+        : 0,
+      now,
+      0.027,
+    );
     const squeal =
       (1220 + Math.min(530, v.speedMs * 14) + Math.sin(now * 39) * 42) * surface.skidPitchScale;
     this.skid.frequency.setTargetAtTime(clamp(squeal, 600, 2900), now, 0.025);
-    this.skid.level.setTargetAtTime(0.88 * speed * skidIntensity(grip), now, 0.021);
+    this.skid.level.setTargetAtTime(
+      isSkidding(v.tireCue) ? 0.88 * speed * skidIntensity(Math.max(1.05, grip)) : 0,
+      now,
+      0.021,
+    );
     const rumble = surface.rumbleGain * clamp01(v.speedMs / 18) * speed;
     this.rumble.frequency.setTargetAtTime(
       (v.dominantSurface === 'trolley_rail' ? 261 : 96) + v.speedMs * 4,

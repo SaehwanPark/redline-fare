@@ -1,3 +1,4 @@
+import { keyThrottle } from '../../src/input/key-throttle';
 import assert from 'node:assert/strict';
 import { CitySimulation } from '../../src/core';
 import { PHILLY_GRAPH, PHILLY_CITY_PACK, PHILLY_WORLD_LAYOUT } from '../../src/data/philly-city';
@@ -25,6 +26,7 @@ export async function record(philly: boolean, minimumSeconds = 0) {
     drivingMode: 'Comfort',
     freeVehicleMode: !philly,
   });
+  let ticks = 0;
   const frames: string[] = [];
   const trips = [];
   const milestones: Record<string, number> = {};
@@ -53,7 +55,10 @@ export async function record(philly: boolean, minimumSeconds = 0) {
             (steer > 0 ? 'A' : steer < 0 ? 'D' : '') +
             (frames.length === start ? 'F' : ''),
         );
+        const gas = input.throttle > 0;
         for (let k = 0; k < ticksPerFrame; k++) {
+          ticks = gas ? ticks + 1 : 0;
+          input.throttle = keyThrottle(ticks);
           city.step(input);
           assert.equal(detectSnapshotAnomalies(v).length, 0);
         }
