@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { clamp, clamp01, expDamp, lerp } from '../shared/math';
+import { clamp01, expDamp, lerp } from '../shared/math';
 import { SURFACES } from '../shared/surfaces';
 import type { VehicleSnapshot } from '../shared/types';
+import { chaseProfile } from './chase-profile';
 
 /**
  * Velocity-aligned chase camera with speed-linked FOV (55° -> 68°),
@@ -20,7 +21,7 @@ export class ChaseCameraRig {
   private initialized = false;
 
   constructor(aspect: number) {
-    this.camera = new THREE.PerspectiveCamera(55, aspect, 0.2, 960);
+    this.camera = new THREE.PerspectiveCamera(chaseProfile.lowFov, aspect, 0.2, 960);
   }
 
   setAspect(aspect: number): void {
@@ -70,7 +71,7 @@ export class ChaseCameraRig {
     const horizSpeed = Math.hypot(snapshot.linearVelocity.x, snapshot.linearVelocity.z);
     if (horizSpeed > 4.5 && snapshot.forwardSpeedMs > 1.0) {
       const velYaw = Math.atan2(-snapshot.linearVelocity.x, -snapshot.linearVelocity.z);
-      const blend = clamp01((horizSpeed - 4.5) / 14) * 0.55;
+      const blend = clamp01((horizSpeed - 4.5) / 14) * chaseProfile.velocityWeight;
       desiredYaw = bodyYaw + shortestAngleDelta(bodyYaw, velYaw) * blend;
     }
 
@@ -79,7 +80,7 @@ export class ChaseCameraRig {
 
     const viewYaw = this.smoothedYaw + snapshot.freelookYaw;
     const speedT = clamp01(snapshot.speedKmh / 150);
-    const dist = lerp(7.3, 8.3, speedT);
+    const dist = lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT);
     const height = lerp(2.5, 2.95, speedT) + snapshot.freelookPitch * 2.2;
 
     this.targetPos.set(
@@ -123,7 +124,7 @@ export class ChaseCameraRig {
     this.camera.lookAt(this.currentLook);
 
     // Speed-linked FOV (55° -> 68° per render-perf-budget SSOT)
-    const targetFov = clamp(lerp(55, 68, speedT), 55, 68);
+    const targetFov = lerp(chaseProfile.lowFov, chaseProfile.highFov, speedT);
     if (Math.abs(this.camera.fov - targetFov) > 0.05) {
       this.camera.fov = expDamp(this.camera.fov, targetFov, 6.5, dt);
       this.camera.updateProjectionMatrix();
