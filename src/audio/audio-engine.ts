@@ -91,7 +91,7 @@ class Mixer {
     const now = this.ctx.currentTime;
     const duck =
       (mix.guidance > 0 && now < this.cues.quietUntil) ||
-      (mix.drive > 0 && v.groundedWheels > 0 && v.speedMs > 3 && v.maxGripUtilization > 0.81);
+      (mix.drive > 0 && v.tireCue !== 'quiet' && v.maxGripUtilization > 0.81);
     if (duck !== this.ducked) {
       this.ducked = duck;
       this.balance(mix, now, duck ? 0.016 : 0.24);

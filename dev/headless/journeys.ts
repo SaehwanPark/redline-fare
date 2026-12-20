@@ -1,4 +1,5 @@
 import { makePilot } from './route-driver';
+import { keyThrottle } from '../../src/input/key-throttle';
 import { sourceRevision } from './revision';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -138,7 +139,16 @@ async function compareGarage(beforePurchase: ProgressionState) {
 
 async function economy() {
   const city = await start({ ...createInitialProgression('ff_compact', 0), license: 'issued' });
-  const run = new ContinuousRun(city, loop[0][0], makePilot([]));
+  // Use the same pedal envelope before and after buying the turbo. The
+  // route pilot can always ask for less power to follow traffic or stop.
+  const pilot = makePilot([]);
+  let pedal = 0;
+  const run = new ContinuousRun(city, loop[0][0], (current) => {
+    const input = pilot(current);
+    pedal = Math.min(input.throttle, keyThrottle(pedal, current.getVehicleSnapshot(), input.steer));
+    input.throttle = pedal;
+    return input;
+  });
   let income = 0,
     spent = 0;
   let state: ProgressionState;

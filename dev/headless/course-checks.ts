@@ -73,8 +73,7 @@ export function checkRun(run: Recording) {
     errors.push('Missing or out-of-order gates');
   if (metrics.stopErrorM > 0.02 || metrics.brakeErrorM > gates[1]!.radius)
     errors.push('Stop outside the target');
-  if (run.config.drivingMode === 'Comfort' && metrics.spinSec > 0.1)
-    errors.push('Sustained wheelspin in Comfort');
+  if (metrics.spinSec > 0) errors.push('Wheelspin on launch');
   if (metrics.recoverySec < 0) errors.push('No S-bend recovery before lateral input');
   return errors;
 }

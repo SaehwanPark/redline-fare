@@ -4,7 +4,7 @@
 
 출시 이후 #20~#28의 동작과 재현 조건은 [주행·설정·언어 개선 검증](docs/quality.md), [화면·성능 비교](docs/visual-comparison.md), [1.9.1 통합 검증](docs/validation-1.9.1.md)을 확인한다. #40~#43의 키보드 조향·교통·기둥 충돌과 1.13.0 통합 결과는 [도심 주행 검증](docs/road-tests.md)에 있다.
 
-[드라이빙 센터와 면허 검증](docs/driving-center.md)에 #50~#60의 접지 측정·입력 보조·연습·시험·면허 이전과 첫 운행 조건을 기록한다.
+[드라이빙 센터와 면허 검증](docs/driving-center.md)에 #50~#60의 접지 측정·연습·시험·면허 이전과 첫 운행 조건, 1.19.0의 저속 접지와 키보드 가속 보정을 기록한다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
@@ -48,6 +48,8 @@
 - `npm run playtest` — Phase 1 화이트박스 + Phase 2 미니 시티 AI 테스트 플레이어 스위프 (`dev/headless/playtest.ts`, `--phase=1|2|all`)
 - `npm run soak` — Phase 3 필라델피아 2×2km 구역·시간대 16개 표본(8차종 분산)·청크(3×3)·모의 경제·트레이드오프 검사 (`dev/headless/soak.ts`)
 - `npm run test:grip` — [순정 시빅 접지 측정과 재생](docs/driving-center.md). 개발 서버에서는 `/dev/browser/grip.html`을 연다.
+- `npm run test:low-speed` — 순정과 전 부품 2단계에서 차종·모드·노면·조작·좌우 576조건의 바퀴별 슬립률·슬립각·회전과 경고를 검사한다. `-- --stress`로 계기판 65km/h 경계, 연속 전타·후진·핸드브레이크와 고속 미끄러짐 후 저속 복귀를 추가한다.
+- `npm run test:browser:pedal` — 자유 연습에서 Chrome 두 경로와 화면 갱신 20·30·60·120Hz의 W·↑ 출발·회전·탈출·제동과 저속 경고를 비교한다.
 - `npm run test:skills` / `npm run test:browser:center` — [기능 시험과 연습](docs/driving-center.md)의 관문·정차·재시작과 보유 차량·저장 격리를 확인한다.
 - `npm run test:road` / `npm run test:browser:road` — [도로주행](docs/driving-center.md)의 경유지·재시작·자동 정차와 정산 격리를 확인한다.
 - `npm run test:courses` — [시험장 72조건](docs/driving-center.md)의 120Hz 입력과 계측을 저장하고 재생한다. `-- --compare=artifacts/courses`로 기존 입력을 다시 비교한다.

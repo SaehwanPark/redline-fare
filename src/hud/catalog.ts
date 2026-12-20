@@ -66,7 +66,7 @@ export const catalog = {
   'Sport or Drift mode — surprise me!': '스포츠든 드리프트든 실력 좀 보여 주세요!',
   'Show me what this chassis can do!': '이 차가 어디까지 되는지 보여 주세요!',
   'Clean, maybe a little tame next time.': '깔끔하네요. 조금 얌전하긴 했지만요.',
-  'Nice lock-up into the curb!': '연석 앞에서 바퀴를 딱 잠그시네요!',
+  'Now that’s a hard stop!': '와, 한 번에 확 세우시네요!',
   'WHOA — that slide entry was insane!': '우와, 마지막에 미끄러져 들어오는 거 끝내줬어요!',
   VIP: 'VIP',
 } as const;

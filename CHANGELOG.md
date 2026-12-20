@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.19.0] - 2026-12-20
+
+- Keep all four wheels rolling through 65 km/h in the driving center, both exams and the city. Ease back into high-speed slides by 85 km/h.
+- Meter W and Up like a pedal using driven axle load, road surface, steering and lateral acceleration. Preserve analog trigger input and immediate key release.
+- Stop counting tight low-speed turns as drifts or tire skids. Keep hard braking and collision penalties.
+
 ## [1.18.1] - 2026-12-20
 
 - Compare 72 stock driving course conditions and replay their recorded inputs with per-car handling limits.

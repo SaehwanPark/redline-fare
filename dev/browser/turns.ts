@@ -29,26 +29,43 @@ await checkChrome('turns', async (page, url, backend, base) => {
     rows.push({ gas, entry, exit, outside: Math.abs(exit.z - 211.8) > 1.8 || exit.x >= -7.8 });
     assert(exit.backend.endsWith(backend));
     assert(exit.peak <= 100);
+    assert.equal(exit.lowWarnings, 0);
+    assert(entry.pedal > 0.45 && entry.pedal < 0.85);
   }
   await start(page, url);
-  const changes = await page.evaluate(() => {
-    const transitions = [];
-    let prev = false;
-    for (let i = 0; i < 120; i++) {
-      window.replayKeys([i < 65 ? 'W' : '']);
+  const braking = await page.evaluate(() => {
+    const changes = [];
+    let prev = false,
+      braking = false,
+      samples = 0;
+    for (let i = 0; i < 270; i++) {
+      window.replayKeys([braking ? 'S' : 'W']);
+      const car = window.readTurn();
       const sample = window.readSkid();
-      if (sample.hud !== sample.audio) throw Error(JSON.stringify(sample));
-      if (sample.hud !== prev) transitions.push(sample);
+      if (sample.hud !== sample.audio) throw Error(JSON.stringify({ car, sample }));
+      if (Math.round(car.speed) <= 65) {
+        samples++;
+        if (sample.hud || sample.scrub || car.cue !== 'quiet' || car.lowWarnings)
+          throw Error('Unexpected low-speed feedback ' + JSON.stringify({ car, sample }));
+      }
+      if (sample.hud !== prev) changes.push({ ...sample, speed: car.speed, cue: car.cue });
       prev = sample.hud;
+      if (car.speed >= 95) braking = true;
+      if (braking && car.speed <= 30) return { changes, samples };
     }
-    return transitions;
+    throw Error('Acceleration or braking timed out');
   });
-  console.log('Skid', changes);
-  assert.equal(changes.length, 2);
-  writeFileSync(base + '.json', JSON.stringify(rows, null, 2));
+  console.log('Braking', braking);
+  assert(braking.samples > 65);
+  assert.deepEqual(
+    braking.changes.map((s) => s.hud),
+    [true, false],
+  );
+  assert.equal(braking.changes[0]!.cue, 'lock');
+  writeFileSync(base + '.json', JSON.stringify({ rows, braking }, null, 2));
   if (!process.argv.includes('--measure-only'))
     for (const { entry, exit, outside } of rows) {
-      assert(Math.abs(entry.z - 228.08) < 0.05);
+      assert(Math.abs(entry.z - 227.41) < 0.05);
       assert(!outside && !exit.sidewalk && exit.contacts === 0 && Math.abs(exit.yaw - 90) < 8);
     }
 });

@@ -28,7 +28,7 @@ export async function record(philly: boolean, minimumSeconds = 0) {
     freeVehicleMode: !philly,
     ...(philly ? { startingProgression: issued } : {}),
   });
-  let ticks = 0;
+  let pedal = 0;
   const frames: string[] = [];
   const trips = [];
   const milestones: Record<string, number> = {};
@@ -59,8 +59,8 @@ export async function record(philly: boolean, minimumSeconds = 0) {
         );
         const gas = input.throttle > 0;
         for (let k = 0; k < ticksPerFrame; k++) {
-          ticks = gas ? ticks + 1 : 0;
-          input.throttle = keyThrottle(ticks);
+          pedal = gas && !input.brake ? keyThrottle(pedal, v, steer) : 0;
+          input.throttle = pedal;
           city.step(input);
           assert.equal(detectSnapshotAnomalies(v).length, 0);
         }

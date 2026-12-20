@@ -1,4 +1,16 @@
 import type { VehicleSnapshot } from './types';
+import { smoothstep } from './math';
+
+// Includes the fastest exercise in the skills test. Allow for speedometer rounding
+// and one physics step of acceleration/deceleration at the transition.
+export const ROLLING_LIMIT_KMH = 65;
+export function isRollingSpeed(speedMs: number): boolean {
+  return speedMs * 3.6 < ROLLING_LIMIT_KMH + 0.5;
+}
+
+export function rollingGrip(speedMs: number): number {
+  return 1 - smoothstep(ROLLING_LIMIT_KMH + 1, 85, speedMs * 3.6);
+}
 export type TireCue = 'quiet' | 'scrub' | 'spin' | 'slide' | 'lock';
 export function isSkidding(cue: TireCue) {
   return cue === 'spin' || cue === 'slide' || cue === 'lock';
@@ -6,8 +18,7 @@ export function isSkidding(cue: TireCue) {
 // Hysteresis operates on physics ticks. Passenger scoring still reads raw forces.
 export function tireCue(v: Readonly<VehicleSnapshot>, frontSplit: number): TireCue {
   const prev = v.tireCue;
-  if (!v.groundedWheels || v.autoStopActive || v.speedMs < (isSkidding(prev) ? 1 : 1.5))
-    return 'quiet';
+  if (!v.groundedWheels || v.autoStopActive || isRollingSpeed(v.speedMs)) return 'quiet';
   let spin = 0,
     lock = 0,
     side = 0;

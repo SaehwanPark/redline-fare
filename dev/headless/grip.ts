@@ -26,7 +26,10 @@ for (const surface of ['asphalt', 'cobblestone', 'trolley_rail'] as const) {
 }
 writeFileSync(folder + '/modes.json', JSON.stringify(modes, null, 2));
 for (const row of results) {
-  if (row.exercise === 'W') assert(row.target && row.target <= 3.35 && row.kmh > 73);
+  if (row.exercise === 'W') {
+    assert(row.target && row.target <= 3.35 && row.kmh > 73);
+    assert(row.skid === 0 && row.spin === 0 && row.peak <= 0.1 && row.tcs === 0);
+  }
   if (row.radius) {
     const digital = row.exercise.startsWith('key');
     assert(Math.abs(row.radius - (digital ? 24 : 30)) < 3);
@@ -35,4 +38,4 @@ for (const row of results) {
   }
 }
 assert.equal(results.find((r) => r.exercise === '60%')?.skid, 0);
-assert(results.some((r) => r.exercise === 'W' && r.skid > 0 && r.spin === 0));
+assert(results.some((r) => r.exercise === 'step' && r.tcs > 0));

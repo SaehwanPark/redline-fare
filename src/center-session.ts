@@ -87,7 +87,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     rotations = new Float32Array(count * 4);
   const tick = () => {
     if (hooks.blocked()) return;
-    input.advancePedal(raw);
+    input.advancePedal(raw, sim.getSnapshot());
     hooks.step(raw);
   };
   let stopped = false,

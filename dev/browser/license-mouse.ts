@@ -36,6 +36,8 @@ await chromeBuild(async (browser, url, fallback) => {
             const before = counter.webgpu + counter.webgl2;
             window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, movementX: dx }));
             window.replayKeys([key]);
+            const warning = document.querySelector('.dc-tires b');
+            if (warning) throw Error('Exam tire warning ' + warning.textContent);
             high = Math.max(high, counter.webgpu + counter.webgl2 - before);
           }
           return high;

@@ -15,6 +15,9 @@ const TIER_META = {
   thrill: { label: 'Thrill', preference: 'Build a combo' },
 } as const;
 
+// The internal Skid grade also includes hard stops with all four wheels rolling.
+const STOP_LABEL = { Smooth: 'Smooth stop', Skid: 'Hard stop', Stylish: 'Stylish stop' } as const;
+
 function Tier({ tier }: { tier: PassengerTier }) {
   const t = useText();
   return <span class={`hud-tier-badge is-${tier}`}>{t(TIER_META[tier].label)}</span>;
@@ -80,7 +83,7 @@ export function RideHint({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
           </i>
           {p2.autoStopCanCancel ? (
             <>
-              {p2.autoStopStyle && t(`${p2.autoStopStyle} stop`)} <kbd>W</kbd> {t('Pull away')}
+              {p2.autoStopStyle && t(STOP_LABEL[p2.autoStopStyle])} <kbd>W</kbd> {t('Pull away')}
             </>
           ) : (
             t('Pulling in…')
@@ -220,7 +223,7 @@ export function DispatchSidePanel({
       <section class="hud-card hud-settlement-card hud-interactive" aria-label={t('Ride complete')}>
         <div class="hud-call-header" role="status">
           <strong>+${settlement.totalPayout}</strong>
-          <b>{t(`${settlement.dropoffStyle} stop`)}</b>
+          <b>{t(STOP_LABEL[settlement.dropoffStyle])}</b>
           <b class="hud-stars">★ {settlement.stars.toFixed(1)}</b>
         </div>
         <div class="hud-settlement-breakdown">

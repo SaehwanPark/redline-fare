@@ -26,7 +26,7 @@ function mouse(sim: HeadlessSimulation, step: (input: RawInputFrame) => void) {
   const { mouseSteerSensitivity: s, mouseSteerExponent: e } = sim.getPreset().assist;
   const frames: MouseFrame[] = [];
   let axis = 0,
-    held = 0;
+    pedal = 0;
   const sensitivity = DEFAULT_SETTINGS.mouse / 100;
   const scale = 0.0024 * sensitivity;
   function advance({ turn, gas, brake }: { turn: number; gas: boolean; brake: boolean }) {
@@ -36,8 +36,8 @@ function mouse(sim: HeadlessSimulation, step: (input: RawInputFrame) => void) {
     const input = makeInput(0, Number(brake), applyMouseSteerCurve(-axis, s, e), 0, false);
     frames.push({ dx, key: brake ? 'S' : gas ? 'W' : '' });
     for (let i = 0; i < 6; i++) {
-      held = gas && !brake ? held + 1 : 0;
-      input.throttle = keyThrottle(held);
+      pedal = gas && !brake ? keyThrottle(pedal, sim.getSnapshot(), input.steer) : 0;
+      input.throttle = pedal;
       step(input);
     }
   }

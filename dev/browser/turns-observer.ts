@@ -11,7 +11,9 @@ const step = CitySimulation.prototype.step;
 const record = PerfStatsTracker.prototype.record;
 let peak = 0,
   backend = '',
-  sidewalk = false;
+  sidewalk = false,
+  pedal = 0,
+  lowWarnings = 0;
 
 CitySimulation.prototype.spawnCall = function (options) {
   window.readTurn = () => readTurn(this);
@@ -20,6 +22,9 @@ CitySimulation.prototype.spawnCall = function (options) {
 };
 CitySimulation.prototype.step = function (input, dt) {
   const result = step.call(this, input, dt);
+  pedal = input.throttle;
+  const v = this.getVehicleSnapshot();
+  if (Math.round(v.speedKmh) <= 65 && v.tireCue !== 'quiet') lowWarnings++;
   const { x, z } = this.getVehicleSnapshot().position;
   const yaw = yawFromQuat(this.getVehicleSnapshot().rotation);
   const { halfTrackM, frontAxleZM, rearAxleZM } = this.sim.getPreset();
@@ -41,6 +46,9 @@ function readTurn(city: CitySimulation) {
   const v = city.getVehicleSnapshot();
   return {
     tick: v.tick,
+    pedal,
+    lowWarnings,
+    cue: v.tireCue,
     x: v.position.x,
     z: v.position.z,
     speed: v.speedKmh,
@@ -63,8 +71,10 @@ const soundUpdate = DriveSound.prototype.update;
 const setTarget = AudioParam.prototype.setTargetAtTime;
 let measuring = false;
 let audible = false;
+let scrub = false;
 AudioParam.prototype.setTargetAtTime = function (value, when, tau) {
   if (measuring && tau === 0.021) audible = value > 0;
+  if (measuring && tau === 0.027) scrub = value > 0;
   return setTarget.call(this, value, when, tau);
 };
 DriveSound.prototype.update = function (v, now) {
@@ -77,11 +87,12 @@ DriveSound.prototype.update = function (v, now) {
 };
 window.readSkid = () => ({
   audio: audible,
+  scrub,
   hud: !!document.querySelector('[data-skid]'),
   tick: window.readTurn().tick,
 });
 declare global {
   interface Window {
-    readSkid: () => { audio: boolean; hud: boolean; tick: number };
+    readSkid: () => { audio: boolean; scrub: boolean; hud: boolean; tick: number };
   }
 }

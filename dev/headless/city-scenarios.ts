@@ -502,8 +502,16 @@ export async function runPhase2ScenarioSuite(seed = 20261219): Promise<CityScena
       if (disp.phase === 'settled') break;
     }
 
-    // 4c. Stylish stop (crisp handbrake slide flick straightened right into curb zone)
-    positionCarOnAnchorApproach(city, 'anc_broad_mid_s', 40);
+    // 4c. Start on the preceding straight block. A short approach cannot
+    // produce a real handbrake slide above the skills-course speed range.
+    const anchor = MINI_CITY_GRAPH.anchorById.get('anc_broad_mid_s')!;
+    const lane = MINI_CITY_GRAPH.edges[anchor.edgeIndex]!.lanes[0]!;
+    city.sim.teleportToPose(
+      anchor.pos.x - lane.dirX * 100,
+      anchor.pos.z - lane.dirZ * 100,
+      lane.yawRad,
+    );
+    let highSlide = false;
     city.spawnCall({
       tier: 'thrill',
       pickupAnchorId: 'anc_broad_mid_s',
@@ -514,9 +522,7 @@ export async function runPhase2ScenarioSuite(seed = 20261219): Promise<CityScena
       const disp = city.dispatch.getSnapshot();
       const s = city.getVehicleSnapshot();
       if (disp.curbStop.style) observedStyles.add(disp.curbStop.style);
-      const anchor = MINI_CITY_GRAPH.anchorById.get('anc_broad_mid_s')!;
-      const edge = MINI_CITY_GRAPH.edges[anchor.edgeIndex]!;
-      const lane = edge.lanes[0]!;
+      if (s.speedKmh >= 85 && s.handbrakeActive && Math.abs(s.slipAngleDeg) >= 12) highSlide = true;
       const dx = anchor.pos.x - s.position.x;
       const dz = anchor.pos.z - s.position.z;
       const dist = Math.hypot(dx, dz);
@@ -531,10 +537,10 @@ export async function runPhase2ScenarioSuite(seed = 20261219): Promise<CityScena
       const input =
         disp.curbStop.phase !== 'idle'
           ? makeInput(0, 0, 0)
-          : along > 18
+          : along > 35
             ? makeInput(1, 0, aimSteer, 0, false)
-            : along > 10.5
-              ? makeInput(0.75, 0, 0.9, 1, false)
+            : along > 20
+              ? makeInput(0.75, 0, 1, 1, false)
               : makeInput(
                   s.speedKmh < 16 ? 0.35 : 0,
                   s.speedKmh > 25 ? 0.85 : 0,
@@ -555,6 +561,7 @@ export async function runPhase2ScenarioSuite(seed = 20261219): Promise<CityScena
       cancelledWithThrottle &&
       observedStyles.has('Smooth') &&
       observedStyles.has('Skid') &&
+      highSlide &&
       observedStyles.has('Stylish');
     city.dispose();
     results.push({
@@ -566,6 +573,7 @@ export async function runPhase2ScenarioSuite(seed = 20261219): Promise<CityScena
       passed,
       anomalies,
       metrics: {
+        highSlide,
         stylesObserved: [...observedStyles].join(','),
         hazardSeen,
         cancelledWithThrottle,

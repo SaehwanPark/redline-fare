@@ -1,3 +1,4 @@
+import { isRollingSpeed } from '../shared/tire-feedback';
 import type { SimEventBus } from '../shared/events';
 import { clamp, type SeededRng } from '../shared/math';
 import type {
@@ -533,9 +534,18 @@ export class DispatchController {
     }
 
     const decay = Math.exp(-input.dt * 0.65);
-    this.recentPeakSlipDeg = Math.max(Math.abs(input.slipAngleDeg), this.recentPeakSlipDeg * decay);
+    // Tight rolling turns can use all the grip and turn the nose across the
+    // centre of mass trajectory. Keep real braking G and prior high-speed skids.
+    const rolling = isRollingSpeed(input.speedMs);
+    this.recentPeakSlipDeg = Math.max(
+      rolling ? 0 : Math.abs(input.slipAngleDeg),
+      this.recentPeakSlipDeg * decay,
+    );
     this.recentMinLongG = Math.min(input.longG, this.recentMinLongG * decay);
-    this.recentMaxGripUtil = Math.max(input.maxGripUtilization, this.recentMaxGripUtil * decay);
+    this.recentMaxGripUtil = Math.max(
+      rolling ? 0 : input.maxGripUtilization,
+      this.recentMaxGripUtil * decay,
+    );
 
     if (this.comfortPenaltyCooldownSec > 0) {
       this.comfortPenaltyCooldownSec = Math.max(0, this.comfortPenaltyCooldownSec - input.dt);
@@ -982,7 +992,7 @@ export class DispatchController {
       }
     }
 
-    if (input.speedMs > 6.5 && Math.abs(input.slipAngleDeg) >= 9.0) {
+    if (!isRollingSpeed(input.speedMs) && Math.abs(input.slipAngleDeg) >= 9.0) {
       this.driftTicks += input.dt / FIXED_DT;
       if (this.activeTier === 'thrill') {
         // Settlement keeps total drift time. Only drift since the last impact builds this combo.
