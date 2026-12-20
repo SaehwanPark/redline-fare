@@ -2,7 +2,7 @@
 
 필라델피아에서 첫 호출을 받고 차고를 채워 보세요. 2×2km로 압축한 네 구역을 달리며 승객을 태우고, 운임과 팁으로 차량 8종과 부품을 구입하는 오픈월드 심케이드 드라이빙 게임입니다.
 
-**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [첫 운행과 저장 안내](docs/phase-5.md) · [v1.0.0 검증 기록](docs/validation-1.0.0.md) · [작업 이력과 PR](https://github.com/SaehwanPark/redline-fare/issues/6)
+**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [v1.0.0 다운로드](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0) · [첫 운행과 저장 안내](docs/phase-5.md) · [검증 기록](docs/validation-1.0.0.md) · [작업 이력과 PR](https://github.com/SaehwanPark/redline-fare/issues/6)
 
 [![브로드 스트리트의 노을과 시청을 배경으로 출발을 기다리는 파란 소형차](docs/images/phase-5/menu.webp)](https://saehwanpark.github.io/redline-fare/)
 
@@ -12,6 +12,17 @@
 
 ## 로컬에서 실행하기
 
+[게임 ZIP](https://github.com/SaehwanPark/redline-fare/releases/download/v1.0.0/philly-fare-1.0.0.zip)을 내려받은 폴더에서 Python 3으로 압축을 풀고 로컬 서버를 실행하세요. Chrome에서 [로컬 게임](http://127.0.0.1:8751/philly-fare-1.0.0/)을 여세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 진행 상황을 옮길 때는 **Backups**를 사용하세요.
+
+```bash
+python3 -m zipfile -e philly-fare-1.0.0.zip game/philly-fare-1.0.0
+python3 -m http.server 8751 --bind 127.0.0.1 --directory game
+```
+
+서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요.
+
+### 소스에서 개발하기
+
 Node.js 22.24.0과 26.15.1에서 같은 게임 빌드를 확인했습니다.
 
 ```bash
@@ -19,7 +30,11 @@ npm ci
 npm run dev
 ```
 
-표시된 로컬 주소를 엽니다. 기본 맵은 필라델피아입니다. [첫 화면과 운송 과정](docs/phase-5.md)에서 화면별 조작을 볼 수 있습니다. `Enter` 또는 **Start shift**로 시작해 첫 호출을 `F`로 수락하세요. 타이틀에서 `F`를 누르면 바로 수락합니다. 미니맵과 화살표를 따라 승차 지점으로 이동하세요. 도로와 같은 방향으로 표시 구역에 시속 30km 이하로 진입하면 자동으로 정차합니다. 승객을 태운 뒤 초록색 하차 지점까지 같은 방법으로 가면 정산됩니다. 필라델피아에서 정산하거나 차고에서 차량과 부품을 고르면 이 브라우저에 진행 상황을 저장합니다.
+개발 서버에 표시된 로컬 주소를 엽니다. 기본 맵은 필라델피아입니다.
+
+## 첫 운행과 저장
+
+[첫 화면과 운송 과정](docs/phase-5.md)에서 화면별 조작을 볼 수 있습니다. `Enter` 또는 **Start shift**로 시작해 첫 호출을 `F`로 수락하세요. 타이틀에서 `F`를 누르면 바로 수락합니다. 미니맵과 화살표를 따라 승차 지점으로 이동하세요. 도로와 같은 방향으로 표시 구역에 시속 30km 이하로 진입하면 자동으로 정차합니다. 승객을 태운 뒤 초록색 하차 지점까지 같은 방법으로 가면 정산됩니다. 필라델피아에서 정산하거나 차고에서 차량과 부품을 고르면 이 브라우저에 진행 상황을 저장합니다.
 
 다른 컴퓨터로 옮기려면 타이틀이나 `P` 화면의 **Backups → Download backup**에서 JSON을 저장하세요. 다른 기기에서는 **Choose file**로 파일을 고른 뒤 기록을 비교하고 **Replace progress**를 누르세요. 진행 중이던 운송은 종료됩니다. 직전 기록을 다시 불러오려면 **Review previous**를 선택하세요. [백업·복원 안내](docs/phase-5.md#backups)에서 포함 항목과 복구 방법을 확인할 수 있습니다.
 
@@ -38,7 +53,7 @@ npm run dev
 
 우측 상단 **Quick controls**에서 맵·구동계·모드를 바꾸고 **Perf**로 성능과 노면·가속도를 확인합니다. `C`로 `Mouse Steer`를 고르고 도로 화면을 클릭하면 마우스 좌우 이동으로 조향합니다. 브라우저에서 포인터 잠금을 허용하지 않으면 도로 위에서 왼쪽 버튼을 누른 채 좌우로 끌어 조향하세요. 키보드로 돌아가려면 `P`를 누르고 `Use Keyboard`를 선택하세요.
 
-`/?track=mini_city`는 무료 차량·튜닝을 쓰는 미니 시티이고 `/?track=whitebox`는 회색 테스트 트랙입니다. 차명과 점수 없이 같은 구동 방식의 두 차량을 비교하려면 개발 서버의 `/dev/browser/blind.html`을 엽니다.
+차명과 점수 없이 같은 구동 방식의 두 차량을 비교하려면 개발 서버의 `/dev/browser/blind.html`을 엽니다.
 
 ## 핵심 특징 (기획 요약)
 

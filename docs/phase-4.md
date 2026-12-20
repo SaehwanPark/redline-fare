@@ -82,6 +82,10 @@ Chrome에서 아래 네 자료를 같은 표시 크기로 나란히 놓고 비�
 
 ## 주행 영상과 회전 시야
 
+[브로드와 파크웨이 60km/h 비교](https://github.com/SaehwanPark/redline-fare/releases/download/v1.0.0/broad-parkway-60.mp4) · [브로드 40·80·120km/h 비교](https://github.com/SaehwanPark/redline-fare/releases/download/v1.0.0/broad-40-80-120.mp4)
+
+두 영상은 v0.7.1의 동일 조건 비교용 무음 자료다. [v1.0.0 출시 검사](validation-1.0.0.md)와 구분한다.
+
 ### 같은 차로 다른 풍경을 통과할 때
 
 `npm run test:browser:pace`는 Chrome과 FFmpeg의 `ffmpeg`, `ffprobe`를 사용한다. [운전 입력](../dev/browser/pace-driver.ts)으로 목표 속도에 도달한 뒤 기본 카메라에서 매 두 물리 틱마다 1프레임을 기록한다. 시드 20261219, FF Compact 순정 Comfort, 주간, WebGPU, 1280×720, DPR 1, DRS 1이다. 교통·HUD·음향을 제외하고 아스팔트를 정속 주행했다. 캔버스와 출력 스트림의 해상도, 속도, 프레임 수와 60fps 재생 배속을 검사한다. 실시간 FPS는 별도다. 출력은 `artifacts/browser/pace/`의 MP4·PNG·JSON이다.
