@@ -3,6 +3,12 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [0.7.0] - 2026-12-20
+
+- Grade the sky, atmospheric haze and a filtered HDR panorama by time of day. Added ripples to the Schuylkill and separated warm road highlights from cooler shadows.
+- Light the road under lamps and around nearby cars with pooled decals. The stop outline fits the actual curb. A passenger icon or checkered flag identifies the destination.
+- Added a stop-marker regression test and [side-by-side driving comparisons](docs/phase-4.md) on Chrome WebGPU and WebGL2.
+
 ## [0.6.0] - 2026-12-20
 
 - Rebuilt six landmarks, including the Philadelphia City Hall clock tower. Added brick, glass and stone facades with parallax rooms, shop canopies, district trees, benches and banners.

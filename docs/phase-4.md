@@ -52,3 +52,30 @@ v0.6.0의 원본 사진은 위키미디어 공용의 파일 설명에서 확인�
 네 고정 장면의 드로우 수는 WebGPU와 WebGL2 모두 67·57·61·59회였다. 주간 브로드에서 325,673개 삼각형을 제출했다. 시간대별 도장면과 노면 밝기는 v0.5.0과 같았다. 가속 재생의 렌더링 비용과 실시간 주행의 프레임 간격은 별도로 측정한다.
 
 v0.6.0의 `npm run verify`는 계약 91건과 모듈 경계 검사를 통과했다. 미니 시티와 필라델피아에서 두 경로로 각 3건을 연속 정산했다. 필라델피아의 16,414프레임에서 최대 71드로우, 한도 초과 0회, 최종 잔액 $766이었다.
+
+## 시간대와 정차 표식
+
+Chrome에서 아래 네 자료를 같은 표시 크기로 나란히 놓고 비교했다. 외부 게임은 원본 링크로 대신한다. *Forza Horizon 5*의 주행 화면은 [Tom’s Hardware의 PC 성능 측정](https://www.tomshardware.com/features/forza-horizon-5-pc-performance-benchmarks-tested)과 [BGeek의 실기 리뷰](https://bgeek.eu/reviews/forza-horizon-5-review-bigger-better-faster-xbox-series-x-pc/)에서, *Motor Town*은 [Steam 플레이어 스크린샷](https://steamcommunity.com/app/1369670/screenshots/)에서 골랐다. 홍보용 렌더와 포토 모드 이미지는 제외했다. 마지막 열은 위와 동일한 입력으로 찍은 `e284ba9`의 WebGPU 화면이다.
+
+| 장면 | Forza Horizon 5 | Motor Town | v0.4.1 | v0.7.0 |
+| --- | --- | --- | --- | --- |
+| 주간 브로드 | [시가지 추적 시점](https://cdn.mos.cms.futurecdn.net/QovSbUZPzdwRRuaSq5BfSd-1200-80.jpg) | [교차로와 트레일러](https://steamcommunity.com/sharedfiles/filedetails/?id=3858623127) | ![기존 교차로](images/phase-4/broad-041.webp) | ![시청과 교차로](images/phase-4/broad-070.webp) |
+| 퇴근길 합류 | [경주 중 옆 차선](https://cdn.mos.cms.futurecdn.net/AjQn4FwYqnKrmqJbPtnvQm-1200-80.jpg) | [교량 위 주행](https://steamcommunity.com/sharedfiles/filedetails/?id=3858490214) | ![기존 합류](images/phase-4/merge-041.webp) | ![잔물결과 반사판](images/phase-4/merge-070.webp) |
+| 노을 파크웨이 | [낮게 비치는 햇빛과 원경](https://i0.wp.com/bgeek.eu/wp-content/uploads/2021/11/04_11_2021_13_55_17__8kwFb.jpg?ssl=1) | [노을 곡선](https://steamcommunity.com/sharedfiles/filedetails/?id=3859183991) | ![기존 파크웨이](images/phase-4/parkway-041.webp) | ![노을과 그늘](images/phase-4/parkway-070.webp) |
+| 심야 올드 시티 | [도심 조명](https://cdn.mos.cms.futurecdn.net/HThmkS2YejMUSLtFJ4C8WZ-1200-80.jpg) | [야간 정차 표식](https://steamcommunity.com/sharedfiles/filedetails/?id=3857422851) | ![기존 정차](images/phase-4/old-city-041.webp) | ![승객 표식과 바닥 경계](images/phase-4/old-city-070.webp) |
+
+| 장면 | 읽히는 변화와 남은 차이 | 가독성 우열 | 매력 우열 |
+| --- | --- | --- | --- |
+| 브로드 | 지붕의 하늘 반사와 어두운 뒷유리, 앞쪽 정지선이 구분된다. 실제 주변 건물까지 거울처럼 반사하지는 않는다. 비교작의 교차로에는 트레일러가 가로놓여 있다. | 미판정 | 미판정 |
+| I-676 | 맞은편 타이어 바로 아래가 가장 어둡고 물결과 아스팔트의 방향이 구분된다. 레이스의 차량 밀도나 트럭 카메라의 높이와 차이가 크다. 압축 지도에서는 교차로에 난간이 끊긴다. | 미판정 | 미판정 |
+| 파크웨이 | 건물에 가려진 노면은 푸른색, 햇빛을 받는 중앙은 금색이다. 정지선 너머에서 원경 대비가 줄어든다. 비교작은 설산과 해안에 있어 수평선까지 시야가 열린다. | 미판정 | 미판정 |
+| 올드 시티 | 가로등의 황색과 제동등의 적색이 바닥에 따로 비친다. 기둥이 가리던 연석 옆에 승객 아이콘을 놓고 진입 영역을 따라 선을 그었다. 비교작의 건물 벽에는 국소광이 더 많이 닿는다. | 미판정 | 미판정 |
+
+비교 조건이 달라 게임 간 경쟁력은 결론을 보류한다. 게임명을 가리고 순서를 섞는 첫인상 평가도 비동기·선택 사항이다. 자신의 게임 화면은 동일한 카메라와 차량 좌표로 비교했다. 고정 촬영과 실시간 성능 검사는 분리한다.
+
+### 조명 비용과 검증
+
+- 고정 구도에서 첫 시안은 환경광이 지나치게 강해 보도와 노면이 비슷하게 밝아졌다. 주간 환경 반사 강도를 0.47에서 0.221로 낮췄다. [하늘과 환경맵](../src/renderer/city-sky.ts)은 선형 반정밀도 HDR 도시 파노라마를 초기화 시 PMREM으로 한 번만 필터링하고 시간대에 따라 색과 강도를 보간한다. 노을의 해는 고도 9°, 방위각 220°에 배치했다.
+- 필라델피아의 [가로등과 차량](../src/renderer/light-pools.ts)은 광원의 개수와 무관하게 등기구·광채·노면·차량 반사광의 최대 네 묶음으로 그린다. 차체 제동등과 비상등은 독립적으로 작동한다. 정차 구역을 두 배로 길게 해도 표식은 그대로라는 [회귀 검사](../tests/npc-lights.test.ts)를 추가했다. 표식이 카메라를 향하도록 바뀌면서 비상등 검사에도 실제 카메라를 연결했다.
+- 네 장면의 드로우 수는 69·63·66·64회였다. 두 백엔드에서 일치했고 120Hz 주행의 위치 오차 제한 1cm를 지켰다. 가로등 빛은 바닥 데칼이라 차량 측면과 건물에 실시간으로 투영되지 않는다.
+- 양 경로에서 기본 시작점의 도로·도장면 중앙 밝기는 18시에 57.5~57.6과 76.0, 01시에 34.0~34.2와 51.0이었다. 기존의 5단계 초과 차이 기준을 충족한다. 미니 시티와 필라델피아에서 각각 세 건씩 정산했다. 필라델피아 16,414프레임 최대 76드로우, 초과 0회, 잔액 $766이었다. `npm run verify`는 92건과 경계 검사를 통과했고 dist는 6.09MiB였다.

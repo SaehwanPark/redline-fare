@@ -7,6 +7,7 @@ import type {
 } from '../shared/phase2-types';
 import type { RoadGraph } from '../shared/road-graph';
 import type { WorldLayout } from '../shared/world-layout';
+import { CurbMarker } from './curb-marker';
 import { buildFacades } from './facades';
 import { buildLandmarks, type BuiltLandmarks } from './landmarks';
 import type { NearbyInstances } from './nearby-instances';
@@ -14,6 +15,7 @@ import { buildStreetscape } from './streetscape';
 import { buildShopfronts } from './shopfronts';
 import { buildRoadway } from './roadway';
 import { TrafficSignals } from './traffic-signals';
+import { riverNormals } from './textures';
 import { TrafficModels } from './traffic-models';
 
 const MAX_CHEVRONS = 64;
@@ -25,7 +27,7 @@ const MAX_TROUBLE_PROPS = 8;
  * - Traffic signals driven by deterministic signal phases
  * - 5 NPC vehicle archetypes (sedan/heavy instanced meshes + blob shadows + turn/brake/hazard indicators)
  * - 3D translucent floor guide chevrons (with braking-hint tinting)
- * - Active pickup/dropoff curb zone highlight & corner beacons
+ * - Active pickup/dropoff curb zone and roadside marker
  * - Active trouble barricades / warning lights
  * Zero allocations inside update().
  */
@@ -34,17 +36,16 @@ export class CityOverlays {
   private readonly disposables: Array<{ dispose: () => void }> = [];
   private readonly signals: TrafficSignals;
 
+  private readonly streetLights?: ReturnType<typeof buildStreetscape>;
   private readonly nearby: NearbyInstances[];
+  private readonly waves?: THREE.Texture;
   private readonly traffic = new TrafficModels(this.group);
 
   private readonly chevronMesh: THREE.InstancedMesh;
   private readonly troubleBarricadeMesh: THREE.InstancedMesh;
   private readonly troubleBeaconMesh: THREE.InstancedMesh;
 
-  private readonly curbGroup = new THREE.Group();
-  private readonly curbMat: THREE.MeshBasicMaterial;
-  private readonly curbRingMat: THREE.MeshBasicMaterial;
-
+  private readonly curb = new CurbMarker(this.group);
   private readonly facades: ReturnType<typeof buildFacades>;
   private readonly builtLandmarks: BuiltLandmarks | null;
 
@@ -70,10 +71,13 @@ export class CityOverlays {
     if (layout?.waterZones && layout.waterZones.length > 0) {
       const wGeom = new THREE.PlaneGeometry(1, 1);
       wGeom.rotateX(-Math.PI * 0.5);
+      this.waves = riverNormals();
       const wMat = new THREE.MeshStandardMaterial({
+        normalMap: this.waves,
+        normalScale: new THREE.Vector2(0.21, 0.42),
         color: 0xffffff,
-        roughness: 0.22,
-        metalness: 0.35,
+        roughness: 0.276,
+        metalness: 0.144,
       });
       const wMesh = new THREE.InstancedMesh(wGeom, wMat, layout.waterZones.length);
       for (let i = 0; i < layout.waterZones.length; i += 1) {
@@ -84,13 +88,13 @@ export class CityOverlays {
         this.dummyScale.set(wz.halfWidthX * 2, 1, wz.halfLengthZ * 2);
         this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
         wMesh.setMatrixAt(i, this.dummyMat);
-        this.dummyColor.setHex(wz.colorHex);
+        this.dummyColor.setHex(wz.colorHex).lerp(new THREE.Color(0x326078), 0.92);
         wMesh.setColorAt(i, this.dummyColor);
       }
       wMesh.instanceMatrix.needsUpdate = true;
       if (wMesh.instanceColor) wMesh.instanceColor.needsUpdate = true;
       this.group.add(wMesh);
-      this.disposables.push(wGeom, wMat, wMesh);
+      this.disposables.push(wGeom, wMat, wMesh, this.waves);
     }
 
     if (layout?.parkZones && layout.parkZones.length > 0) {
@@ -106,7 +110,7 @@ export class CityOverlays {
         this.dummyScale.set(pk.halfWidthX * 2, 1, pk.halfLengthZ * 2);
         this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
         pMesh.setMatrixAt(i, this.dummyMat);
-        this.dummyColor.setHex(pk.colorHex);
+        this.dummyColor.setHex(pk.colorHex).lerp(new THREE.Color(0x6c7c3d), 0.85);
         pMesh.setColorAt(i, this.dummyColor);
       }
       pMesh.instanceMatrix.needsUpdate = true;
@@ -145,7 +149,8 @@ export class CityOverlays {
 
     if (layout?.landmarks?.length) {
       this.nearby.push(buildShopfronts(graph.buildings, this.group, this.disposables));
-      this.nearby.push(...buildStreetscape(graph, layout, this.group, this.disposables));
+      this.streetLights = buildStreetscape(graph, layout, this.group, this.disposables);
+      this.nearby.push(...this.streetLights.layers);
     }
 
     // Raised sidewalks and cornices.
@@ -213,33 +218,6 @@ export class CityOverlays {
     this.group.add(this.chevronMesh);
     this.disposables.push(chevGeom, chevMat, this.chevronMesh);
 
-    // 5. Active Pickup / Dropoff Curb Zone Highlight
-    const padGeom = new THREE.PlaneGeometry(1, 1);
-    padGeom.rotateX(-Math.PI * 0.5);
-    this.curbMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.34,
-      depthWrite: false,
-    });
-    const padMesh = new THREE.Mesh(padGeom, this.curbMat);
-    padMesh.position.y = 0.045;
-
-    const beaconGeom = new THREE.CylinderGeometry(0.18, 0.18, 2.2, 8);
-    this.curbRingMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.78,
-    });
-    const b1 = new THREE.Mesh(beaconGeom, this.curbRingMat);
-    b1.position.set(0.48, 1.1, -0.48);
-    const b2 = new THREE.Mesh(beaconGeom, this.curbRingMat);
-    b2.position.set(0.48, 1.1, 0.48);
-    this.curbGroup.add(padMesh, b1, b2);
-    this.curbGroup.visible = false;
-    this.group.add(this.curbGroup);
-    this.disposables.push(padGeom, this.curbMat, beaconGeom, this.curbRingMat);
-
     // 6. Active Trouble Barricades + Flashing Warning Beacons
     const barGeom = new THREE.BoxGeometry(3.2, 0.95, 0.6);
     const barMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.6 });
@@ -275,12 +253,14 @@ export class CityOverlays {
     nightGlowFactor = 0,
   ): void {
     for (let i = 0; i < this.nearby.length; i++) this.nearby[i]!.update(x, z);
+    if (this.waves) this.waves.offset.y = simTimeSec * 0.012;
     const blinkOn = Math.floor(simTimeSec * 4.8) % 2 === 0;
+    this.streetLights?.update(nightGlowFactor);
     this.facades.update(nightGlowFactor);
     this.builtLandmarks?.setNightGlow(nightGlowFactor);
 
     this.signals.update(x, z, simTimeSec);
-    this.traffic.update(npcs, blinkOn);
+    this.traffic.update(npcs, blinkOn, nightGlowFactor);
 
     // 3D Floor Navigation Chevrons
     const chevCount = nav3dEnabled ? Math.min(guidePoints.length, MAX_CHEVRONS) : 0;
@@ -299,18 +279,7 @@ export class CityOverlays {
     this.chevronMesh.instanceMatrix.needsUpdate = true;
     if (this.chevronMesh.instanceColor) this.chevronMesh.instanceColor.needsUpdate = true;
 
-    // Curb zone highlight
-    this.curbGroup.visible = curbZone.active;
-    if (curbZone.active) {
-      this.curbGroup.position.set(curbZone.x, 0, curbZone.z);
-      this.curbGroup.rotation.y = curbZone.yawRad;
-      this.curbGroup.scale.set(curbZone.widthM, 1, curbZone.lengthM);
-      const pulseAlpha = 0.25 + 0.14 * Math.sin(simTimeSec * 4.5);
-      const isPickup = curbZone.purpose === 'pickup';
-      this.curbMat.color.setHex(isPickup ? 0x38bdf8 : 0x10b981);
-      this.curbMat.opacity = pulseAlpha;
-      this.curbRingMat.color.setHex(isPickup ? 0x7dd3fc : 0x34d399);
-    }
+    this.curb.update(curbZone, x, z, simTimeSec);
 
     // Active trouble barricades
     const tCount = Math.min(troubles.length, MAX_TROUBLE_PROPS);
@@ -340,6 +309,7 @@ export class CityOverlays {
   }
 
   dispose(): void {
+    this.curb.dispose();
     this.signals.dispose();
     this.traffic.dispose();
     this.builtLandmarks?.dispose();

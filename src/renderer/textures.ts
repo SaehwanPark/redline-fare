@@ -204,8 +204,8 @@ export function createRoadMaps() {
     const x = 31 + random() * 194,
       y = 31 + random() * 194;
     const gradient = rough.ctx.createRadialGradient(x, y, 0, x, y, random() * 24 + 4);
-    gradient.addColorStop(0, '#666666');
-    gradient.addColorStop(0.7, '#878787a8');
+    gradient.addColorStop(0, '#888888');
+    gradient.addColorStop(0.7, '#ababab95');
     gradient.addColorStop(1, '#99999900');
     rough.ctx.fillStyle = gradient;
     rough.ctx.fillRect(x - 29, y - 29, 58, 58);
@@ -239,5 +239,91 @@ export function createSignTexture(entries: readonly (readonly [string, string])[
   const tex = new THREE.CanvasTexture(canvas);
   tex.anisotropy = 4;
   tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function createStopPad() {
+  const { canvas, ctx } = createCanvas(256);
+  canvas.height = 768;
+  ctx.fillStyle = 'rgba(255,255,255,0.17)';
+  ctx.fillRect(0, 0, 256, 768);
+  ctx.strokeStyle = 'rgba(255,255,255,0.64)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(4, 4, 248, 760);
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 12;
+  for (const x of [6, 250])
+    for (const y of [6, 762]) {
+      const dx = x === 6 ? 1 : -1,
+        dy = y === 6 ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 86 * dy);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + 61 * dx, y);
+      ctx.stroke();
+    }
+  for (let i = 0; i < 10; i++) ctx.fillRect(219, 142 + i * 52, 13, 25);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.anisotropy = 8;
+  return texture;
+}
+
+export function createStopIcon(pickup: boolean) {
+  const { canvas, ctx } = createCanvas(256);
+  ctx.fillStyle = pickup ? '#4acfff' : '#47f7ae';
+  ctx.strokeStyle = '#08182d';
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.moveTo(73, 166);
+  ctx.arc(128, 99, 91, Math.PI * 0.717, Math.PI * 2.283);
+  ctx.lineTo(128, 244);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(128, 99, 68, 0, Math.PI * 2);
+  ctx.fillStyle = '#08182d';
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  if (pickup) {
+    ctx.beginPath();
+    ctx.arc(128, 75, 21, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(128, 141, 38, Math.PI, 2 * Math.PI);
+    ctx.fill();
+  } else {
+    ctx.fillRect(92, 54, 9, 92);
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 3; j++)
+        if ((i + j) % 2 === 0) ctx.fillRect(101 + 17 * i, 54 + 17 * j, 17, 17);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+// Tileable wind ripples for the river. The source is a normal field, not sRGB.
+export function riverNormals() {
+  const n = 128;
+  const data = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) {
+    const u = (2 * Math.PI * (i % n)) / n,
+      v = (2 * Math.PI * Math.floor(i / n)) / n;
+    const swell = Math.sin(u * 3 + v * 9) + Math.cos(u * 5 - v * 13);
+    const detail = Math.sin(u * 14 + v * 21 + 1.8 * swell);
+    data[i * 4] = 128 + 34 * Math.cos(u * 13 + v * 6 + swell) + 15 * detail;
+    data[i * 4 + 1] = 128 + 30 * swell + 47 * detail;
+    data[i * 4 + 2] = 238;
+    data[i * 4 + 3] = 255;
+  }
+  const tex = new THREE.DataTexture(data, n, n);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2.7, 63);
+  tex.generateMipmaps = true;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
   return tex;
 }

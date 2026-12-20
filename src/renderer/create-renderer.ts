@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { WebGPURenderer } from 'three/webgpu';
+import { WebGPURenderer, PMREMGenerator } from 'three/webgpu';
 import { clamp } from '../shared/math';
 
 export interface ActiveRenderer {
@@ -8,6 +8,7 @@ export interface ActiveRenderer {
   render(scene: THREE.Scene, camera: THREE.PerspectiveCamera): void;
   setSize(width: number, height: number): void;
   setPixelRatio(ratio: number): void;
+  filterEnvironment(source: THREE.Texture): THREE.RenderTarget;
   getDrawCalls(): number;
   getTriangles(): number;
   dispose(): void;
@@ -40,6 +41,14 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
 
     return {
       domElement: gpuRenderer.domElement,
+      filterEnvironment(source) {
+        const generator = new PMREMGenerator(gpuRenderer);
+        try {
+          return generator.fromEquirectangular(source);
+        } finally {
+          generator.dispose();
+        }
+      },
       backendName,
       render(scene, camera) {
         gpuRenderer.render(scene, camera);
@@ -76,6 +85,14 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
 
     return {
       domElement: glRenderer.domElement,
+      filterEnvironment(source) {
+        const generator = new THREE.PMREMGenerator(glRenderer);
+        try {
+          return generator.fromEquirectangular(source);
+        } finally {
+          generator.dispose();
+        }
+      },
       backendName: 'WebGL2',
       render(scene, camera) {
         glRenderer.render(scene, camera);

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { RoadGraph } from '../shared/road-graph';
 import type { WorldLayout } from '../shared/world-layout';
+import { buildLamps } from './light-pools';
 import { MeshBatch, type Disposable } from './mesh-batch';
 import { NearbyInstances, type Placement } from './nearby-instances';
 import { streetLayout } from './street-layout';
@@ -109,5 +110,7 @@ export function buildStreetscape(
   layer(details.benches, parkSeat(), 2);
   layer(details.lamps, pole(), 4);
   layer(details.flags, flag(), 3);
-  return layers;
+  const lamps = buildLamps(details.lamps, group, disposables);
+  layers.push(...lamps.layers);
+  return { layers, update: lamps.update };
 }

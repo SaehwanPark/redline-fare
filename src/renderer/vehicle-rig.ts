@@ -27,6 +27,7 @@ function plate() {
 
 export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposable[]) {
   const root = new THREE.Group();
+  const footprint = new THREE.Vector2();
   const bodyTiltGroup = new THREE.Group();
   root.add(bodyTiltGroup);
 
@@ -104,6 +105,7 @@ export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposabl
   // Only rebuild on a garage change. The simulation keeps the same original
   // dimensions, axle centres and steer/spin transforms for every wheel.
   function applyDimensions(next: Readonly<VehiclePreset>) {
+    footprint.set(next.halfWidthM * 2, next.halfLengthM * 2);
     const parts = buildCoachwork(next);
     for (const [key, mesh] of components) {
       mesh.geometry.dispose();
@@ -124,6 +126,7 @@ export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposabl
   return {
     root,
     applyDimensions,
+    footprint,
     wheelOffsets,
     bodyTiltGroup,
     bodyMat,
