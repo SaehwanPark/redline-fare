@@ -8,6 +8,7 @@ import { FIXED_DT, type SurfaceTag } from '../../src/shared/types';
 import { applyUpgradeLoadout, type UpgradeLoadout } from '../../src/shared/upgrades';
 import { detectSnapshotAnomalies, makeInput } from './scenarios';
 import { skillsCommand } from './skills-driver';
+import { rollingError } from './rolling-check';
 import { CourseMeter } from './course-meter';
 
 export interface CourseConfig {
@@ -28,7 +29,7 @@ function recorded(value: number) {
 function pilot(test: SkillsTest) {
   const input = makeInput(0, 0, 0, 0, false);
   let gas = false,
-    held = 0,
+    pedal = 0,
     pulse = -1;
   return (tick: number) => {
     if (tick % 6 === 0) {
@@ -42,8 +43,8 @@ function pilot(test: SkillsTest) {
       // Disturb the line after S-bend recovery. Apply equal and opposite steering for 350 ms.
       input.steer = recorded(elapsed < 42 ? 0.7 : elapsed < 84 ? -0.7 : command.turn);
     }
-    held = gas ? held + 1 : 0;
-    input.throttle = recorded(keyThrottle(held));
+    pedal = gas ? keyThrottle(pedal, test.sim.getSnapshot(), input.steer) : 0;
+    input.throttle = recorded(pedal);
     return input;
   };
 }
@@ -90,6 +91,11 @@ export async function runCourse(config: CourseConfig, input?: ReplayDocument) {
       meter.before(section, frame);
       test.step(frame);
       meter.after(section);
+      const issue = rollingError(v, spec.preset.tire.slipRatioPlateauStart);
+      if (issue) {
+        errors.push(v.tick + ': ' + issue);
+        break;
+      }
       const anomalies = detectSnapshotAnomalies(v);
       if (anomalies.length) {
         for (const a of anomalies) errors.push(a.tick + ': ' + a.kind + ' ' + a.detail);

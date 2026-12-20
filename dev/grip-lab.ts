@@ -70,8 +70,9 @@ export async function measure(
       travel = 0;
     let first: number | null = null,
       target: number | null = null;
+    let pedal = 0;
     for (let i = 1; i <= (steer ? 240 : 600); i++) {
-      const throttle =
+      pedal =
         exercise === 'linear'
           ? Math.min(1, i / 60)
           : exercise === '80%'
@@ -80,8 +81,8 @@ export async function measure(
               ? 0.6
               : exercise === 'step'
                 ? 1
-                : keyThrottle(i);
-      drive(makeInput(throttle, 0, steer, 0, !exercise.startsWith('mouse')));
+                : keyThrottle(pedal, v, steer);
+      drive(makeInput(pedal, 0, steer, 0, !exercise.startsWith('mouse')));
       const slip = Math.max(0, v.wheels[0].slipRatio, v.wheels[1].slipRatio);
       const warning = isSkidding(v.tireCue);
       if (slip > 0.28) {

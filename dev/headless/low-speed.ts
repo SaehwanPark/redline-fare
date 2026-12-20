@@ -19,12 +19,10 @@ function exercise(sim: HeadlessSimulation, digital: boolean, dir: number) {
     rear = 0,
     peakBody = 0,
     peakYaw = 0;
-  let held = 0;
+  let pedal = 0;
   function step(gas: boolean, brake = 0, steer = 0, handbrake = 0) {
-    held = gas ? held + 1 : 0;
-    sim.step(
-      makeInput(gas ? (digital ? keyThrottle(held) : 1) : 0, brake, steer, handbrake, digital),
-    );
+    pedal = gas ? (digital ? keyThrottle(pedal, v, steer) : 1) : 0;
+    sim.step(makeInput(pedal, brake, steer, handbrake, digital));
     assert.equal(detectSnapshotAnomalies(v).length, 0);
     if (v.speedKmh > 65) return;
     counts[v.tireCue]++;

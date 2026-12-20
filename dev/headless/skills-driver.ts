@@ -49,8 +49,8 @@ export function driveSkills(test: SkillsTest, digital = true, frames: string[] =
     const input = makeInput(0, Number(brake), turn, 0, digital);
     frames.push((gas ? 'W' : brake ? 'S' : '') + (turn > 0 ? 'A' : turn < 0 ? 'D' : ''));
     for (let k = 0; k < 6; k++) {
-      pedal = gas ? pedal + 1 : 0;
-      input.throttle = keyThrottle(pedal);
+      pedal = gas ? keyThrottle(pedal, v, input.steer) : 0;
+      input.throttle = pedal;
       test.step(input);
       surfaces.add(v.dominantSurface);
     }

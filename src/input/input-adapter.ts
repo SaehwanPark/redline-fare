@@ -1,7 +1,7 @@
 import { keyThrottle } from './key-throttle';
 import { clamp, clamp01, expDamp } from '../shared/math';
 import { applyMouseSteerCurve } from '../shared/mouse-curve';
-import type { InputScheme, RawInputFrame } from '../shared/types';
+import type { InputScheme, RawInputFrame, VehicleSnapshot } from '../shared/types';
 
 export interface InputAdapterCallbacks {
   onReset?: () => void;
@@ -41,7 +41,7 @@ export class InputAdapter {
   private draggingCanvas = false;
   private pendingShift: -1 | 0 | 1 = 0;
   private pointerLocked = false;
-  private throttleTicks = 0;
+  private pedal = 0;
   private trigger = 0;
   private lastGamepadConnected = false;
 
@@ -112,7 +112,7 @@ export class InputAdapter {
 
   clearKeys(): void {
     this.keysDown.clear();
-    this.throttleTicks = this.trigger = 0;
+    this.pedal = this.trigger = 0;
     this.mouseSteerAccum = 0;
     this.pendingShift = 0;
     this.draggingCanvas = false;
@@ -180,10 +180,10 @@ export class InputAdapter {
   }
 
   // The browser samples gamepads once per frame, but a frame may advance zero or many ticks.
-  advancePedal(out: RawInputFrame): void {
+  advancePedal(out: RawInputFrame, vehicle: Readonly<VehicleSnapshot>): void {
     const held = this.keysDown.has('KeyW') || this.keysDown.has('ArrowUp');
-    this.throttleTicks = held && out.brake === 0 ? Math.min(48, this.throttleTicks + 1) : 0;
-    out.throttle = Math.max(this.trigger, keyThrottle(this.throttleTicks));
+    this.pedal = held && out.brake === 0 ? keyThrottle(this.pedal, vehicle, out.steer) : 0;
+    out.throttle = Math.max(this.trigger, this.pedal);
   }
 
   hasGamepadActive(): boolean {
@@ -263,7 +263,7 @@ export class InputAdapter {
     }
 
     if (event.repeat && !this.keysDown.has(event.code)) return;
-    if (event.code === 'KeyS' || event.code === 'ArrowDown') this.throttleTicks = 0;
+    if (event.code === 'KeyS' || event.code === 'ArrowDown') this.pedal = 0;
     this.keysDown.add(event.code);
     if (event.repeat) return;
 
@@ -317,7 +317,7 @@ export class InputAdapter {
 
   private readonly handleKeyUp = (event: KeyboardEvent): void => {
     this.keysDown.delete(event.code);
-    if (!this.keysDown.has('KeyW') && !this.keysDown.has('ArrowUp')) this.throttleTicks = 0;
+    if (!this.keysDown.has('KeyW') && !this.keysDown.has('ArrowUp')) this.pedal = 0;
   };
 
   private readonly handleMouseDown = (event: MouseEvent): void => {

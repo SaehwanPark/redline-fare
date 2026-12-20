@@ -33,8 +33,8 @@ export function driveRoad(exam: RoadExam, until = Infinity) {
     const frame = makeInput(0, Number(brake), turn);
     frames.push((brake ? 'S' : gas ? 'W' : '') + (turn > 0 ? 'A' : turn < 0 ? 'D' : ''));
     for (let k = 0; k < 6; k++) {
-      pedal = gas && !brake ? pedal + 1 : 0;
-      frame.throttle = keyThrottle(pedal);
+      pedal = gas && !brake ? keyThrottle(pedal, exam.city.getVehicleSnapshot(), turn) : 0;
+      frame.throttle = pedal;
       exam.step(frame);
     }
   }
@@ -46,9 +46,13 @@ export function collisionFrames(exam: RoadExam) {
   const { frames } = driveRoad(exam, 2);
   frames.push('');
   for (let k = 0; k < 6; k++) exam.step(makeInput());
+  let pedal = 0;
   for (let i = 0; i < 150 && !exam.fault; i++) {
     frames.push('WA');
-    for (let k = 0; k < 6; k++) exam.step(makeInput(keyThrottle(i * 6 + k + 1), 0, 1));
+    for (let k = 0; k < 6; k++) {
+      pedal = keyThrottle(pedal, exam.city.getVehicleSnapshot(), 1);
+      exam.step(makeInput(pedal, 0, 1));
+    }
   }
   return frames;
 }

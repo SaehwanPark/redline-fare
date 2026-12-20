@@ -157,6 +157,8 @@ export interface VehicleSnapshot {
   gear: number; // -1 = R, 0 = N, 1..6 = forward
   engineRpm: number;
   engineLoad: number; // 0..1
+  /** Available forward pedal at the current torque, gearing and wheel loads. */
+  tractionThrottle: number;
   maxRpm: number;
   drivetrain: DrivetrainType;
   drivingMode: DrivingMode;

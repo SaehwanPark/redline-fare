@@ -792,6 +792,8 @@ export class VehiclePhysicsRig {
     );
 
     let groundedCount = 0;
+    let frontGripN = 0,
+      rearGripN = 0;
     let drivenSlipAccum = 0;
     let drivenCount = 0;
     let maxLockSlip = 0;
@@ -911,6 +913,8 @@ export class VehiclePhysicsRig {
         250,
       );
       const requested = wheelTorqueNm / Math.max(this.preset.wheelRadiusM, 0.1);
+      if (isFront) frontGripN += peakAvailableN;
+      else rearGripN += peakAvailableN;
       // Reserve torque for the requested turn, even where a rolling tire
       // must steer less to stay on the road.
       const driveForceN = availableDriveForce(
@@ -1056,6 +1060,14 @@ export class VehiclePhysicsRig {
       wheelSnap.contactNormal.z = contactNormal.z;
     }
 
+    // Torque is split equally across each axle. Estimate its pedal budget
+    // from both loads so unloading an inside wheel cannot cut all power.
+    const perWheel = processed.throttle * this.preset.wheelRadiusM * 0.94 * 0.5;
+    this.snapshot.tractionThrottle = Math.min(
+      1,
+      driveOut.frontLeftTorqueNm > 0 ? (perWheel * frontGripN) / driveOut.frontLeftTorqueNm : 1,
+      driveOut.rearLeftTorqueNm > 0 ? (perWheel * rearGripN) / driveOut.rearLeftTorqueNm : 1,
+    );
     this.avgDrivenSlipRatio = drivenCount > 0 ? drivenSlipAccum / drivenCount : 0;
     this.maxLockSlipRatio = maxLockSlip;
 
@@ -1582,6 +1594,7 @@ export class VehiclePhysicsRig {
       this.drivetrainState.gear === -1
         ? this.scratchProcessedInput.brake
         : this.scratchProcessedInput.throttle;
+    if (this.kinematicOverride || this.tick === 0) snap.tractionThrottle = 1;
     snap.maxRpm = this.preset.drivetrain.maxRpm;
     snap.drivetrain = this.preset.drivetrain.type;
     snap.drivingMode = this.drivingMode;
@@ -2080,6 +2093,7 @@ export class VehiclePhysicsRig {
       gear: 1,
       engineRpm: this.preset.drivetrain.idleRpm,
       engineLoad: 0,
+      tractionThrottle: 1,
       maxRpm: this.preset.drivetrain.maxRpm,
       drivetrain: this.preset.drivetrain.type,
       drivingMode: this.drivingMode,
