@@ -118,12 +118,18 @@ export function createTrolleyRailTexture(): THREE.CanvasTexture {
 export function createBlobShadowTexture(): THREE.CanvasTexture {
   const size = 128;
   const { canvas, ctx } = createCanvas(size);
-  const grad = ctx.createRadialGradient(size / 2, size / 2, 8, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, 'rgba(0,0,0,0.58)');
-  grad.addColorStop(0.55, 'rgba(0,0,0,0.28)');
-  grad.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, size, size);
+  // A feathered footprint and four darker contact patches. A radial
+  // falloff alone leaves the corners under the tyres almost transparent.
+  const pixels = ctx.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const x = Math.abs((((i % size) + 0.5) / size) * 2 - 1);
+    const y = Math.abs(((Math.floor(i / size) + 0.5) / size) * 2 - 1);
+    const body = Math.hypot(Math.max(0, x - 0.51) * 0.84, Math.max(0, y - 0.62));
+    const wheel = Math.hypot((x - 0.63) * 1.2, y - 0.49);
+    const shadow = 0.71 * Math.exp(-body * body * 23) + 0.34 * Math.exp(-wheel * wheel * 57);
+    pixels.data[i * 4 + 3] = Math.round(255 * Math.min(0.98, shadow));
+  }
+  ctx.putImageData(pixels, 0, 0);
   const tex = new THREE.CanvasTexture(canvas);
   tex.needsUpdate = true;
   return tex;
@@ -150,4 +156,61 @@ export function createSurfaceLabelTexture(text: string, accentHex: string): THRE
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
+}
+
+/** Patch repairs and coarse aggregate share a tile, with a separate linear
+ * roughness channel to catch grazing light on polished/wet areas. */
+export function createRoadMaps() {
+  const size = 512;
+  const { canvas, ctx } = createCanvas(size);
+  let seed = 107;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const noise = ctx.createImageData(size, size);
+  for (let i = 0; i < noise.data.length; i += 4) {
+    const value = 84 + Math.floor((random() + random() - 1) * 26);
+    noise.data[i] = value;
+    noise.data[i + 1] = value + 5;
+    noise.data[i + 2] = value + 13;
+    noise.data[i + 3] = 255;
+  }
+  ctx.putImageData(noise, 0, 0);
+  for (let i = 0; i < 34; i++) {
+    const x = random() * size,
+      y = random() * size;
+    ctx.fillStyle = i % 2 === 0 ? '#92949812' : '#090c1712';
+    ctx.fillRect(x, y, random() * 71 + 6, random() * 91 + 2);
+  }
+  for (let i = 0; i < 4; i++) {
+    ctx.strokeStyle = '#19202c54';
+    ctx.lineWidth = 1.3;
+    let x = random() * size,
+      y = random() * size;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (let j = 0; j < 12; j++) {
+      x += random() * 17 - 6;
+      y += random() * 12;
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  const rough = createCanvas(256);
+  rough.ctx.fillStyle = '#e4e4e4';
+  rough.ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 34; i++) {
+    const x = 31 + random() * 194,
+      y = 31 + random() * 194;
+    const gradient = rough.ctx.createRadialGradient(x, y, 0, x, y, random() * 24 + 4);
+    gradient.addColorStop(0, '#666666');
+    gradient.addColorStop(0.7, '#878787a8');
+    gradient.addColorStop(1, '#99999900');
+    rough.ctx.fillStyle = gradient;
+    rough.ctx.fillRect(x - 29, y - 29, 58, 58);
+  }
+  const roughnessMap = finalizeRepeatTexture(rough.canvas, 0.63, 0.42);
+  roughnessMap.colorSpace = THREE.NoColorSpace;
+  return { map: finalizeRepeatTexture(canvas, 1, 1), roughnessMap };
 }

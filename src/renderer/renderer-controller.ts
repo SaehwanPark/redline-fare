@@ -267,6 +267,8 @@ export class RendererController {
 
     if (this.cityOverlays && city) {
       this.cityOverlays.update(
+        this.interpPos.x,
+        this.interpPos.z,
         snapshot.simTimeSec,
         city.npcs,
         city.guidePoints,
