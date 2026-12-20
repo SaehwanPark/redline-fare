@@ -3,6 +3,12 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [0.11.0] - 2026-12-20
+
+- Download Philadelphia earnings, cars, upgrades and ratings in a versioned JSON file. Compare progress before replacing it from the title or pause screen and return to the previous local save if needed.
+- Detect malformed, oversized or changed backups. Preserve local data through failed writes, corrupt saves and changes made in another tab. Keep settings independent.
+- Exercise Chrome's file picker, download, cancellation, paused restore and reload on WebGPU and WebGL2.
+
 ## [0.10.0] - 2026-12-20
 
 - Adjust graphics, route arrows, keyboard response, mouse sensitivity, free look and five mix levels from the title or pause screen. Preserve settings independently of saved trips.

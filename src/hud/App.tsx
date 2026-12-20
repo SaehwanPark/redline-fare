@@ -1,5 +1,6 @@
 import type { DrivingMode, DrivetrainType, VehicleId } from '../shared/presets';
-import type { SceneId } from '../shared/phase2-types';
+import type { ProgressionState } from '../shared/progression';
+import type { SceneId, SaveIssue } from '../shared/phase2-types';
 import type { DriverSettings } from '../shared/driver-settings';
 import type { HudSnapshot } from '../shared/types';
 import type { UpgradeSlot } from '../shared/upgrades';
@@ -8,6 +9,7 @@ import { Diagnostics } from './Diagnostics';
 import { DrivingControls } from './DrivingControls';
 import { TitleScreen } from './TitleScreen';
 import { GarageModal } from './GarageModal';
+import { BackupMenu } from './BackupMenu';
 import { PauseMenu, SettingsMenu } from './Menus';
 import { Minimap, type MinimapData } from './Minimap';
 import { Icon } from './Icons';
@@ -15,6 +17,8 @@ import { Icon } from './Icons';
 export interface HudActions {
   onStart(): void;
   onOpenSettings(): void;
+  onOpenBackup(): void;
+  onRestoreProgress(progress: ProgressionState): SaveIssue;
   onChangeSettings(changes: Partial<DriverSettings>): void;
   onClosePanel(): void;
   onSelectPreset(id: VehicleId): void;
@@ -43,23 +47,7 @@ export function HudApp(props: {
   actions: HudActions;
 }) {
   const { snapshot, minimap, showPerf, actions } = props;
-  const modal =
-    snapshot.panel === 'settings' ? (
-      <SettingsMenu snapshot={snapshot} actions={actions} />
-    ) : snapshot.panel === 'pause' ? (
-      <PauseMenu snapshot={snapshot} actions={actions} />
-    ) : snapshot.panel === 'garage' && snapshot.phase2?.progression ? (
-      <GarageModal
-        wallet={snapshot.phase2.progression.wallet}
-        ownedVehicleIds={snapshot.phase2.progression.ownedVehicleIds}
-        activeVehicleId={snapshot.phase2.progression.activeVehicleId}
-        upgradesByVehicle={snapshot.phase2.progression.upgradesByVehicle}
-        freeVehicleMode={snapshot.phase2.sceneId === 'mini_city'}
-        onSelectOrBuyVehicle={actions.onSelectPreset}
-        onBuyUpgrade={actions.onBuyUpgrade}
-        onClose={actions.onToggleGarage}
-      />
-    ) : null;
+  const modal = <ActiveMenu snapshot={snapshot} actions={actions} />;
   if (snapshot.onTitle)
     return (
       <>
@@ -102,6 +90,51 @@ export function HudApp(props: {
       {modal}
     </div>
   );
+}
+
+function ActiveMenu({
+  snapshot,
+  actions,
+}: {
+  snapshot: Readonly<HudSnapshot>;
+  actions: HudActions;
+}) {
+  switch (snapshot.panel) {
+    case 'settings':
+      return <SettingsMenu snapshot={snapshot} actions={actions} />;
+    case 'pause':
+      return <PauseMenu snapshot={snapshot} actions={actions} />;
+    case 'backup':
+      return (
+        snapshot.backup && (
+          <BackupMenu
+            state={snapshot.backup}
+            unreadable={snapshot.unreadableSave}
+            issue={snapshot.phase2?.progression?.saveIssue ?? null}
+            actions={actions}
+          />
+        )
+      );
+    case 'garage': {
+      const p = snapshot.phase2?.progression;
+      return (
+        p && (
+          <GarageModal
+            wallet={p.wallet}
+            ownedVehicleIds={p.ownedVehicleIds}
+            activeVehicleId={p.activeVehicleId}
+            upgradesByVehicle={p.upgradesByVehicle}
+            freeVehicleMode={snapshot.phase2?.sceneId === 'mini_city'}
+            onSelectOrBuyVehicle={actions.onSelectPreset}
+            onBuyUpgrade={actions.onBuyUpgrade}
+            onClose={actions.onToggleGarage}
+          />
+        )
+      );
+    }
+    case null:
+      return null;
+  }
 }
 
 function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {

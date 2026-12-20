@@ -7,6 +7,7 @@
  * - Braking nose-dive: negative pitch (around local +X)
  * - Left-turn body lean right: negative roll (around local +Z)
  */
+import type { ProgressionState } from './progression';
 import type { DriverSettings } from './driver-settings';
 import type { Phase2HudSnapshot, Phase2SimEvent } from './phase2-types';
 
@@ -242,7 +243,12 @@ export interface HudSnapshot {
   absActive: boolean;
   tcsActive: boolean;
   handbrakeActive: boolean;
-  panel: 'garage' | 'pause' | 'settings' | null;
+  panel: 'garage' | 'pause' | 'settings' | 'backup' | null;
+  backup: {
+    readonly current: Readonly<ProgressionState>;
+    readonly previous: Readonly<ProgressionState> | null;
+  } | null;
+  unreadableSave: boolean;
   pointerLockLost: boolean;
   settings: DriverSettings;
   settingsTemporary: boolean;

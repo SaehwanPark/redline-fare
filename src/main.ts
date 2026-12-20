@@ -21,7 +21,7 @@ import {
   type DrivetrainType,
   type VehicleId,
 } from './shared/presets';
-import { getNextUnlockTarget } from './shared/progression';
+import { getNextUnlockTarget, type ProgressionState } from './shared/progression';
 import { yawFromQuat } from './shared/math';
 import { SURFACES } from './shared/surfaces';
 import { nextTimeOfDay, TIME_STAGE_META } from './shared/time-cycle';
@@ -43,9 +43,6 @@ async function bootstrap(): Promise<void> {
   let lastRerouteFlashTick = -99999;
   const store = new ProgressionStore(() => window.localStorage);
   let savedProgression = store.load();
-  window.addEventListener('storage', (event) => {
-    if (event.key === SAVE_KEY || event.key === null) store.checkForChange();
-  });
 
   const audio = new ProceduralAudioEngine();
   audio.setMuted(settings.current.muted);
@@ -220,6 +217,8 @@ async function bootstrap(): Promise<void> {
     absActive: false,
     tcsActive: false,
     handbrakeActive: false,
+    backup: null,
+    unreadableSave: store.unreadable,
     settings: settings.current,
     settingsTemporary: settings.temporary,
     panel,
@@ -353,8 +352,7 @@ async function bootstrap(): Promise<void> {
     refreshHud(true);
   };
 
-  const resetVehicle = (): void => {
-    if (switching) return;
+  function returnToStart() {
     input?.clearKeys();
     lastRerouteFlashTick = -99999;
     if (citySim) {
@@ -363,9 +361,30 @@ async function bootstrap(): Promise<void> {
     } else {
       whiteboxSim?.reset();
     }
-    returnToPause = false;
     renderer?.resetVisuals(getSim().getSnapshot());
+  }
+
+  const resetVehicle = (): void => {
+    if (switching) return;
+    returnToStart();
+    returnToPause = false;
     closePanel();
+  };
+
+  const restoreProgress = (next: ProgressionState) => {
+    if (switching || panel !== 'backup' || !citySim || activeScene !== 'philly')
+      return 'unavailable';
+    const issue = store.restore(next);
+    if (!issue) {
+      savedProgression = next;
+      citySim.setProgression(next);
+      returnToStart();
+      renderer?.applyPresetVisuals(citySim.sim.getPreset());
+      syncMouseParams();
+      tuningPanel?.syncFromSource();
+    }
+    refreshHud(true);
+    return issue;
   };
 
   const acceptOrRequestCall = (): void => {
@@ -432,6 +451,10 @@ async function bootstrap(): Promise<void> {
   const hud = new HudController(hudRoot, {
     onStart: startShift,
     onOpenSettings: () => openPanel('settings'),
+    onOpenBackup: () => {
+      if (activeScene === 'philly') openPanel('backup');
+    },
+    onRestoreProgress: restoreProgress,
     onChangeSettings: changeSettings,
     onClosePanel: closePanel,
     onSelectPreset: selectOrBuyPreset,
@@ -518,6 +541,9 @@ async function bootstrap(): Promise<void> {
     hudSnapshot.settings = settings.current;
     hudSnapshot.settingsTemporary = settings.temporary;
     hudSnapshot.panel = panel;
+    hudSnapshot.unreadableSave = store.unreadable;
+    hudSnapshot.backup =
+      panel === 'backup' ? { current: savedProgression, previous: store.previous() } : null;
     hudSnapshot.pointerLockLost = pointerLockLost;
     hudSnapshot.collisions = snap.totalCollisions;
     hudSnapshot.destructiblesHit = snap.destructiblesHit;
@@ -674,6 +700,13 @@ async function bootstrap(): Promise<void> {
     hud.update(hudSnapshot, minimapData);
   }
 
+  window.addEventListener('storage', (event) => {
+    if (event.key === SAVE_KEY || event.key === null) {
+      store.checkForChange();
+      refreshHud(true);
+    }
+  });
+  store.checkForChange();
   refreshHud(true);
 
   const stepPhysics = (dt: number) => {
@@ -740,7 +773,7 @@ async function bootstrap(): Promise<void> {
 
     if (!title) {
       audio.update(sim.getSnapshot(), paused, cityInput?.npcs);
-      refreshHud(false);
+      if (!paused) refreshHud(false);
     }
 
     requestAnimationFrame(frame);
