@@ -6,12 +6,14 @@ function storageFixture() {
   const data = new Map<string, string>();
   let denied = false;
   let full = false;
+  let rejectMain = false;
   function storage() {
     if (denied) throw new Error('access denied');
     return {
       getItem: (key: string) => data.get(key) ?? null,
+      removeItem: (key: string) => data.delete(key),
       setItem(key: string, value: string) {
-        if (full) throw new Error('storage full');
+        if (full || (rejectMain && key === SAVE_KEY)) throw new Error('storage full');
         data.set(key, value);
       },
     };
@@ -21,6 +23,7 @@ function storageFixture() {
     open: () => new ProgressionStore(storage),
     deny: (value: boolean) => (denied = value),
     fill: (value: boolean) => (full = value),
+    failCommit: (value: boolean) => (rejectMain = value),
   };
 }
 
@@ -95,5 +98,70 @@ describe('Philadelphia browser saves', () => {
     store.save(earned);
     expect(disk.data.get(SAVE_KEY + ':recovery')).toBe(raw);
     expect(disk.open().load()).toEqual(earned);
+  });
+});
+
+describe('confirmed replacement of Philadelphia progress', () => {
+  const start = createInitialProgression();
+  const next = createInitialProgression('fr_coupe', 330);
+
+  it('keeps the prior state across reload, including when switching back', () => {
+    const disk = storageFixture();
+    const store = disk.open();
+    store.load();
+    store.save(start);
+    expect(store.restore(next)).toBeNull();
+    expect(disk.open().load()).toEqual(next);
+    expect(disk.open().previous()).toEqual(start);
+    expect(store.restore(start)).toBeNull();
+    expect(disk.open().previous()).toEqual(next);
+    store.save(next);
+    expect(store.saveIssue).toBeNull();
+    expect(disk.open().load()).toEqual(next);
+  });
+
+  it('keeps the original record when a tab writes after preview or the disk is full', () => {
+    const disk = storageFixture();
+    const store = disk.open();
+    store.load();
+    store.save(start);
+    disk.fill(true);
+    expect(store.restore(next)).toBe('unavailable');
+    expect(disk.open().load()).toEqual(start);
+    disk.fill(false);
+    const newer = createInitialProgression('rr_classic', 85);
+    const second = disk.open();
+    second.load();
+    second.save(newer);
+    expect(store.restore(next)).toBe('changed');
+    expect(disk.open().load()).toEqual(newer);
+    expect(store.previous()).toBeNull();
+  });
+
+  it('keeps both current and previous records if only the final write fails', () => {
+    const disk = storageFixture();
+    const store = disk.open();
+    store.load();
+    store.save(start);
+    store.restore(next);
+    disk.failCommit(true);
+    expect(store.restore(start)).toBe('unavailable');
+    expect(disk.open().load()).toEqual(next);
+    expect(store.previous()).toEqual(start);
+  });
+
+  it('preserves invalid original bytes separately from an earlier valid save', () => {
+    const disk = storageFixture();
+    const store = disk.open();
+    store.load();
+    store.save(start);
+    store.restore(next);
+    disk.data.set(SAVE_KEY, '{broken');
+    store.load();
+    expect(store.unreadable).toBe(true);
+    expect(store.restore(next)).toBeNull();
+    expect(store.unreadable).toBe(false);
+    expect(disk.data.get(SAVE_KEY + ':recovery')).toBe('{broken');
+    expect(store.previous()).toEqual(start);
   });
 });
