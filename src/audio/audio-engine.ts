@@ -17,7 +17,8 @@ function bus(ctx: AudioContext, dest: AudioNode) {
 
 class Mixer {
   readonly ctx = new AudioContext();
-  readonly master = bus(this.ctx, this.ctx.destination);
+  private readonly ceiling = this.ctx.createDynamicsCompressor();
+  private readonly master = bus(this.ctx, this.ceiling);
   private readonly drive = bus(this.ctx, this.master);
   private readonly road = bus(this.ctx, this.master);
   private readonly traffic = bus(this.ctx, this.master);
@@ -32,6 +33,12 @@ class Mixer {
   private live = false;
 
   constructor() {
+    this.ceiling.threshold.value = -2;
+    this.ceiling.knee.value = 1;
+    this.ceiling.ratio.value = 18;
+    this.ceiling.attack.value = 0.001;
+    this.ceiling.release.value = 0.12;
+    this.ceiling.connect(this.ctx.destination);
     this.track.loop = true;
     this.track.preload = 'none';
     this.ctx.createMediaElementSource(this.track).connect(this.radio);
@@ -62,9 +69,21 @@ class Mixer {
   }
 
   private balance(mix: Readonly<AudioMix>, now: number, slew: number) {
-    this.drive.gain.setTargetAtTime(mix.drive * (this.ducked ? 0.48 : 1), now, slew);
-    this.traffic.gain.setTargetAtTime(mix.traffic * (this.ducked ? 0.41 : 1), now, slew);
-    this.radio.gain.setTargetAtTime(mix.radio * (this.ducked ? 0.29 : 1), now, slew);
+    this.drive.gain.setTargetAtTime(
+      mix.drive * (this.ducked ? 0.48 : 1),
+      now,
+      mix.drive === 0 ? 0.016 : slew,
+    );
+    this.traffic.gain.setTargetAtTime(
+      mix.traffic * (this.ducked ? 0.41 : 1),
+      now,
+      mix.traffic === 0 ? 0.016 : slew,
+    );
+    this.radio.gain.setTargetAtTime(
+      mix.radio * (this.ducked ? 0.29 : 1),
+      now,
+      mix.radio === 0 ? 0.016 : slew,
+    );
   }
 
   update(v: Readonly<VehicleSnapshot>, mix: Readonly<AudioMix>, cars?: Readonly<NpcRenderBuffer>) {

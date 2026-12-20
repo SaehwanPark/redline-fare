@@ -64,8 +64,8 @@ export class Cues {
     this.pan.setTargetAtTime(left ? -0.76 : right ? 0.76 : 0, now, 0.005);
     if (left || right) {
       // Falling left and rising right are also distinct on a mono speaker.
-      this.nav.note(t, left ? 880 : 587, 0.39, 0.155);
-      this.nav.note(t + 0.16, left ? 587 : 880, 0.42, 0.31);
+      this.nav.note(t, left ? 880 : 587, 0.45, 0.155);
+      this.nav.note(t + 0.16, left ? 587 : 880, 0.48, 0.31);
     } else if (maneuver === 'arrive') {
       this.nav.note(t, 988, 0.32, 0.15);
       this.nav.note(t + 0.16, 1319, 0.36, 0.44);

@@ -112,7 +112,7 @@ export class DriveSound {
     const speed = v.groundedWheels > 0 ? clamp01(v.speedMs / 6) : 0;
     const grip = v.maxGripUtilization;
     this.scrub.frequency.setTargetAtTime(420 + surface.skidPitchScale * 245, now, 0.032);
-    this.scrub.level.setTargetAtTime(0.51 * speed * scrubIntensity(grip), now, 0.027);
+    this.scrub.level.setTargetAtTime(0.64 * speed * scrubIntensity(grip), now, 0.027);
     const squeal =
       (1220 + Math.min(530, v.speedMs * 14) + Math.sin(now * 39) * 42) * surface.skidPitchScale;
     this.skid.frequency.setTargetAtTime(clamp(squeal, 600, 2900), now, 0.025);
