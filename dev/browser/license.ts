@@ -86,7 +86,7 @@ await chromeBuild(async (browser, url, fallback) => {
       console.log(path, 'skills');
       await play(skills);
       const result = await page.locator('.dc').innerText();
-      assert.match(result, en ? /Skills passed/ : /기능 합격/);
+      assert.match(result, en ? /Skills passed.*S 100/ : /기능 합격.*S 100/);
       if (quota) await wait('[role=alert]');
       else assert.equal((await read()).license, 'skills');
       if (quota || !en) {
@@ -102,6 +102,7 @@ await chromeBuild(async (browser, url, fallback) => {
       console.log(path, 'road');
       await play(road);
       await wait('.dc-panel h2');
+      assert((await page.locator('.dc-panel h1').innerText()).endsWith(' ' + exam.score));
       await play(['']);
       await page.screenshot({ path: path + '-issued.png' });
       if (quota) await wait('[role=alert]');

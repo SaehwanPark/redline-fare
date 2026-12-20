@@ -40,3 +40,15 @@ export function driveRoad(exam: RoadExam, until = Infinity) {
   }
   return { frames, waiting };
 }
+
+// Release the keys for one frame, then steer left into the curb after the second checkpoint.
+export function collisionFrames(exam: RoadExam) {
+  const { frames } = driveRoad(exam, 2);
+  frames.push('');
+  for (let k = 0; k < 6; k++) exam.step(makeInput());
+  for (let i = 0; i < 150 && !exam.fault; i++) {
+    frames.push('WA');
+    for (let k = 0; k < 6; k++) exam.step(makeInput(keyThrottle(i * 6 + k + 1), 0, 1));
+  }
+  return frames;
+}

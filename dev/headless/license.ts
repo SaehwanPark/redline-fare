@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { HeadlessSimulation, CitySimulation } from '../../src/core';
+import { HeadlessSimulation } from '../../src/core';
 import { SkillsTest } from '../../src/core/skills-test';
 import { RoadExam, checkpoints } from '../../src/core/road-exam';
-import { PHILLY_CITY_PACK, PHILLY_GRAPH, PHILLY_WORLD_LAYOUT } from '../../src/data/philly-city';
+import { firstRide, newShift } from './first-ride';
 import { CENTER_SEED, skillsLayout } from '../../src/data/skills-course';
 import { ProgressionStore, SAVE_KEY } from '../../src/progression-store';
 import { decodeBackup, encodeBackup } from '../../src/shared/save-backup';
 import { driveSkills } from './skills-driver';
-import { driveRoad } from './road-driver';
+import { collisionFrames, driveRoad } from './road-driver';
 import { makePilot } from './route-driver';
 import { detectSnapshotAnomalies, makeInput } from './scenarios';
 import { sourceRevision } from './revision';
@@ -55,14 +55,13 @@ exam.city.sim.eventBus.subscribe((e) => {
 });
 try {
   exam.accept();
-  driveRoad(exam, 2);
-  const checkpoint = exam.count;
-  for (let i = 0; i < 900 && !exam.fault; i++) exam.step(makeInput(1, 0, 1));
+  collisionFrames(exam);
   assert.equal(exam.fault, 'collision');
+  assert.equal(exam.count, 2);
   assert(!exam.passed);
   assert.deepEqual(open().load(), eligible);
   exam.restart();
-  assert.equal(exam.count, checkpoint);
+  assert.equal(exam.count, 2);
   driveRoad(exam);
   assert(exam.passed);
   assert.equal(exam.count, checkpoints.length);
@@ -81,18 +80,7 @@ restored.load();
 assert.equal(restored.restore(backup.progress), null);
 const issued = restored.load();
 assert.deepEqual(issued, backup.progress);
-const city = await CitySimulation.create({
-  seed: CENTER_SEED,
-  layout: PHILLY_WORLD_LAYOUT,
-  roadGraph: PHILLY_GRAPH,
-  cityPack: PHILLY_CITY_PACK,
-  startingProgression: issued,
-  presetId: issued.activeVehicleId,
-  drivingMode: 'Comfort',
-  timeOfDay: 'midday',
-  autoCycleTime: true,
-  autoTroubles: true,
-});
+const city = await newShift(issued);
 try {
   city.sim.eventBus.subscribe((e) => {
     if (e.type === 'settlement') {
@@ -100,8 +88,7 @@ try {
       restored.save(city.getProgression());
     }
   });
-  const offer = city.spawnCall({ tier: 'standard_vip', autoAccept: false });
-  assert(offer && city.acceptOffer());
+  const offer = firstRide(city);
   const pilot = makePilot([]);
   const v = city.getVehicleSnapshot();
   while (v.tick < 600 * 120 && city.dispatch.getPhase() !== 'settled') {

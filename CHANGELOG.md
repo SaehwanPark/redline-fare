@@ -7,6 +7,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 - Compare 72 stock driving course conditions and replay their recorded inputs with per-car handling limits.
 - Check license retries, backup recovery and the first fare in Node, and replay both exams with mouse steering in Chrome.
+- Explain mouse steering and dragging in the driving center when mouse steering is selected.
 
 ## [1.18.0] - 2026-12-20
 

@@ -6,10 +6,10 @@ import { chromeBuild } from './production';
 import { installClock, saveKey } from './keyboard';
 import { installDrawCounter } from './draw-calls';
 
-const { skills, road } = await mouseRecording();
+const { skills, road, trip } = await mouseRecording();
 const dir = 'artifacts/browser/license-mouse';
 mkdirSync(dir, { recursive: true });
-writeFileSync(dir + '/input.json', JSON.stringify({ skills, road }));
+writeFileSync(dir + '/input.json', JSON.stringify({ skills, road, trip }));
 await chromeBuild(async (browser, url, fallback) => {
   const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
   const errors: string[] = [];
@@ -44,10 +44,21 @@ await chromeBuild(async (browser, url, fallback) => {
       );
       peak = Math.max(peak, draws);
     }
+    // Let the HUD refresh on the release frame after an accelerated recording.
+    if (frames === trip.frames) await page.waitForTimeout(55);
     await page.evaluate(() => window.replayKeys(['']));
   }
   try {
     await page.goto(url + '?seed=20261219');
+    await ready('[data-license=learner]');
+    await press('.title-center');
+    await ready('.dc-grid');
+    assert.match(
+      await page.locator('.dc-panel').innerText(),
+      fallback ? /drag on the road/ : /도로를 드래그/,
+    );
+    await page.screenshot({ path: dir + (fallback ? '/gl' : '/gpu') + '-instructions.png' });
+    await press('.dc-panel .dc-actions button:last-child');
     await ready('[data-license=learner]');
     await press('.title-drive');
     await ready('[data-section=launch]');
@@ -64,6 +75,13 @@ await chromeBuild(async (browser, url, fallback) => {
     await press('.dc-panel .dc-main');
     await ready('.hud-call-card');
     await ready('.hud-steering');
+    const card = await page.locator('.hud-call-card').innerText();
+    assert(card.includes(trip.offer.pickupName) && card.includes(trip.offer.dropoffName));
+    await play(trip.frames);
+    const progress = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), saveKey);
+    assert.deepEqual(progress, trip.progression);
+    await ready('.hud-settlement-card');
+    await page.screenshot({ path: dir + (fallback ? '/gl' : '/gpu') + '-paid.png' });
     assert(peak > 0 && peak <= 100);
     const backend = (await page.evaluate(() => window.drawCount)).webgpu > 0 ? 'WebGPU' : 'WebGL2';
     assert.equal(backend, fallback ? 'WebGL2' : 'WebGPU');
@@ -73,6 +91,8 @@ await chromeBuild(async (browser, url, fallback) => {
       skills: skills.score,
       road: road.score,
       frames: skills.frames.length + road.frames.length,
+      trip: trip.frames.length,
+      payout: trip.report.totalPayout,
       peak,
     });
   } finally {
