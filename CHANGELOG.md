@@ -3,6 +3,12 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [0.5.0] - 2026-12-20
+
+- Fitted car bodies, glass, mirrors and working lamp assemblies to the existing vehicle presets. Traffic now has wheels, contact shadows and bus windows.
+- Added pavement edges, crosswalks, stop lines, traffic signal housings and bridge railings. Road surfaces have separate colour and roughness maps.
+- Added a Chrome replay of [four fixed driving views](docs/phase-4.md) for both graphics backends. Street detail reuses instance buffers around the vehicle.
+
 ## [0.4.1] - 2026-12-19
 
 ### Fixed

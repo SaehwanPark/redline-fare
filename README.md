@@ -4,7 +4,7 @@
 
 **[Chrome에서 바로 플레이](https://saehwanpark.github.io/redline-fare/)** · [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city) · [회색 주행 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)
 
-> **v0.4.1 · [Phase 4 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
+> **v0.5.0 · [Phase 4 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
 > 필라델피아 4개 구역에서 호출을 수락하고 승객을 태워 정산한 뒤 차량과 부품을 구매할 수 있습니다. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)에 자동 검사와 사람 판정을 구분했습니다. **사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행·외부 평가·차명 비공개 비교 없이도 개발과 배포를 진행합니다. 게임 시스템은 동결하고 로드맵에 있는 시청각 개선과 출시 준비에 집중합니다.
 
 ## 로컬에서 실행하기
@@ -58,6 +58,7 @@ npm run dev
 ## 문서 안내
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
+- [docs/phase-4.md](docs/phase-4.md) — 같은 위치에서 재생한 주행 화면과 드로우 콜 비교
 - [docs/validation-0.4.1.md](docs/validation-0.4.1.md) — 주행 조건, 회귀 결과, 재현 명령과 사람 판정 항목
 - [docs/human-playtest.md](docs/human-playtest.md) — 첫 방문, 10분 주행, 차명 비공개 비교와 속도감 확인을 위한 기록지
 - [docs/roadmap.md](docs/roadmap.md) — 6단계 마일스톤, Pass Gate, AI 협업 전략, 리스크 대응
@@ -92,6 +93,7 @@ npm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
 npm run test:browser -- chrome fallback            # 기본 경로와 WebGL2 폴백
 npm run test:browser:rides                         # 두 도시의 연속 3건, 초광폭 드로우 콜
 npm run test:browser:rides -- --webgl2
+npm run test:browser:streets                       # 같은 위치에서 네 장면 재촬영
 npm run test:browser:visibility                    # 네 시간대의 도로·차체·벽 시인성
 npm run test:browser:budget                        # WebGPU·WebGL2 각각 3분 주행
 npm run test:browser:endurance -- chrome --fast    # 6건 가속 재생
