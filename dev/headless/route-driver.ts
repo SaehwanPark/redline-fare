@@ -150,7 +150,7 @@ export function makePilot(reversals: number[]) {
   let reverseUntil = -1;
   let cooldownUntil = 0;
   return (city: CitySimulation) => {
-    const u = followRoute(city, true, waiting >= 5 * 120);
+    const u = followRoute(city, true, waiting >= 8 * 120);
     const v = city.getVehicleSnapshot();
     if (city.dispatch.isAutoStopping()) {
       waiting = 0;
