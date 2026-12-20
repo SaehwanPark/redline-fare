@@ -444,10 +444,7 @@ async function bootstrap(): Promise<void> {
       citySim?.declineOffer();
       refreshHud(true);
     },
-    onRequestCall: () => {
-      citySim?.spawnCall({ autoAccept: false });
-      refreshHud(true);
-    },
+    onRequestCall: acceptOrRequestCall,
     onReset: resetVehicle,
     onResume: resume,
     onTogglePause: togglePause,
@@ -519,6 +516,10 @@ async function bootstrap(): Promise<void> {
       const traf = citySim.traffic.getSummary();
       const tc = citySim.getTimeCycleSnapshot();
       const prog = citySim.getProgression();
+      const targetId =
+        disp.phase === 'to_pickup' || disp.phase === 'pickup_stop'
+          ? disp.activePickupAnchorId
+          : disp.activeDropoffAnchorId;
       const comf = citySim.getComfortMetrics();
       const nextUnlock = getNextUnlockTarget(prog);
       const currEdge = citySim.roadGraph.edges[nav.currentEdgeIndex];
@@ -569,6 +570,7 @@ async function bootstrap(): Promise<void> {
           completedCalls: prog.completedCalls,
           avgStars: prog.ratedCalls ? prog.totalStars / prog.ratedCalls : 0,
           activeTier: disp.activeTier,
+          destination: targetId ? (citySim.roadGraph.anchorById.get(targetId)?.name ?? '') : '',
           passengerName: disp.passengerName,
           etaRemainingSec: disp.etaRemainingSec,
           satisfaction: disp.satisfaction,
@@ -641,6 +643,7 @@ async function bootstrap(): Promise<void> {
           completedCalls: 0,
           avgStars: 0,
           activeTier: null,
+          destination: '',
           passengerName: null,
           etaRemainingSec: 0,
           satisfaction: 100,

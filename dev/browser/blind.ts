@@ -27,10 +27,9 @@ async function prepare(id: VehicleId) {
   };
   const style = doc.createElement('style');
   style.textContent =
-    '.hud-top-right-col,.hud-perf,.hud-hint,.hud-rpm-meta span:first-child,.lil-gui {display:none!important}';
+    '.hud-top-right,.hud-diagnostics,.hud-ride-hint,.hud-rpm-meta span:first-child,.lil-gui {display:none!important}';
   doc.head.append(style);
-  const group = await wait('[aria-label="Drivetrain quick select"]');
-  group.querySelector<HTMLElement>('button:last-child')!.click();
+  (await wait('[aria-label="Garage"]')).click();
   await wait('.hud-vehicle-card');
   const card = Array.from(doc.querySelectorAll<HTMLButtonElement>('.hud-vehicle-card')).find(
     (el) => el.querySelector('strong')?.textContent === VEHICLE_PRESETS[id].name,
@@ -39,12 +38,13 @@ async function prepare(id: VehicleId) {
   card.click();
   await wait('.hud-vehicle-card.is-active');
   (await wait('.hud-garage-header-right button')).click();
-  const name = await wait('.hud-rpm-meta span');
+  const meter = await wait('.hud-tacho');
+  const selected = () =>
+    meter.getAttribute('aria-label') === VEHICLE_PRESETS[id].name + ' instruments';
   // Preact refreshes the gauges on the next render.
-  for (let i = 0; i < 50 && name.textContent !== VEHICLE_PRESETS[id].name; i++)
+  for (let i = 0; i < 50 && !selected(); i++)
     await new Promise((resolve) => setTimeout(resolve, 30));
-  if (name.textContent !== VEHICLE_PRESETS[id].name)
-    throw Error('차량 변경을 확인하지 못했습니다.');
+  if (!selected()) throw Error('차량 변경을 확인하지 못했습니다.');
   const keys = new Set<string>();
   const win = frame.contentWindow!;
   win.addEventListener(
