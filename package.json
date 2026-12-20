@@ -48,7 +48,8 @@
     "test:browser:first": "tsx dev/browser/first-fare.ts",
     "test:browser:settings": "tsx dev/browser/settings.ts",
     "test:browser:backups": "tsx dev/browser/backups.ts",
-    "test:browser:credits": "tsx dev/browser/credits.ts"
+    "test:browser:credits": "tsx dev/browser/credits.ts",
+    "test:browser:idle": "tsx dev/browser/idle.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
