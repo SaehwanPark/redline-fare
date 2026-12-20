@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { CitySimulation } from '../../src/core';
 import { PHILLY_GRAPH, PHILLY_WORLD_LAYOUT as city } from '../../src/data/philly-city';
+import { VEHICLE_PRESET_ORDER } from '../../src/shared';
 import { buildSpatialChunks } from '../../src/shared/city-pack';
 import type { WallDef, WorldLayout } from '../../src/shared/world-layout';
 import { drive, stageApproach } from './route-driver';
@@ -44,6 +45,8 @@ function hit(test: CitySimulation, wall: WallDef, run: number, offset = 0, limit
     v = sim.getSnapshot();
   sim.teleportToPose(wall.centerX + offset, wall.centerZ + run, 0);
   const start = v.position.y;
+  const { halfWidthM, halfLengthM } = sim.getPreset();
+  const outside = Math.abs(offset) > halfWidthM + wall.halfWidthX;
   let before = 0,
     after = 0,
     peak = 0,
@@ -66,7 +69,11 @@ function hit(test: CitySimulation, wall: WallDef, run: number, offset = 0, limit
   for (let i = 0; i < limit; i++) {
     const speed = v.speedKmh;
     sim.step(gas);
-    if (count && first < 0) {
+    // On a miss, sample when the bumper reaches the same longitudinal plane.
+    if (
+      (count || (outside && v.position.z - wall.centerZ <= halfLengthM + wall.halfWidthX)) &&
+      first < 0
+    ) {
       before = speed;
       after = v.speedKmh;
       first = i;
@@ -74,7 +81,7 @@ function hit(test: CitySimulation, wall: WallDef, run: number, offset = 0, limit
     rise = Math.max(rise, v.position.y - start);
     up = Math.min(up, v.uprightDot);
     minZ = Math.min(minZ, v.position.z - wall.centerZ);
-    if ((i - first >= 180 && first >= 0) || minZ < -12) break;
+    if ((count && i - first >= 180 && first >= 0) || minZ < -12) break;
   }
   off();
   const penalties = test.dispatch.getSnapshot().collisionsDuringRide - charges;
@@ -117,6 +124,46 @@ function recovery(test: CitySimulation, wall: WallDef) {
   const restored = hit(test, wall, 8);
   assert(restored.count === 1 && restored.penalties === 1 && !restored.broken && restored.minZ > 2);
   return { second, restored };
+}
+
+function approachDistance(test: CitySimulation, speed: number) {
+  const track = test.sim,
+    v = track.getSnapshot();
+  track.reset(seed);
+  track.teleportToPose(0, 800, 0);
+  for (let t = 0; t < 4000 && v.speedKmh < speed; t++) track.step(gas);
+  assert(v.speedKmh >= speed);
+  return 800 - v.position.z + track.getPreset().halfLengthM;
+}
+
+function thresholds(test: CitySimulation, walls: WallDef[]) {
+  const boundary = [];
+  for (const preset of VEHICLE_PRESET_ORDER) {
+    test.sim.reset(seed, preset);
+    const { massKg, halfWidthM } = test.sim.getPreset();
+    const threshold = (13500 / massKg) * 3.6;
+    for (const delta of [-1, 1]) {
+      const speed = threshold + delta;
+      const run = approachDistance(test, speed);
+      for (const wall of walls) {
+        if (wall.yawRad) continue;
+        for (const offset of delta > 0 ? [0, halfWidthM + 0.04] : [0]) {
+          test.sim.reset(seed);
+          const r = hit(test, wall, run + wall.halfWidthX, offset);
+          boundary.push({ preset, massKg, threshold, speed, offset, ...r });
+          assert.deepEqual(r.impacts, [wall.id]);
+          assert.equal(r.penalties, 1);
+          assert(Math.abs(r.before - speed) < 0.85 && r.up > 0.98);
+          assert.equal(
+            r.broken,
+            Number(delta > 0 && offset === 0),
+            JSON.stringify(boundary.at(-1)),
+          );
+        }
+      }
+    }
+  }
+  return boundary;
 }
 
 export async function poles() {
@@ -174,15 +221,11 @@ export async function poles() {
   const track = test.sim,
     rows = [],
     returns = [];
+  let boundary;
   try {
-    const v = track.getSnapshot();
-    const { halfLengthM, halfWidthM } = track.getPreset();
+    const { halfWidthM } = track.getPreset();
     for (const speed of [10, 25, 70, 120]) {
-      track.reset(seed);
-      track.teleportToPose(0, 800, 0);
-      for (let t = 0; t < 4000 && v.speedKmh < speed; t++) track.step(gas);
-      assert(v.speedKmh >= speed);
-      const run = 800 - v.position.z + halfLengthM;
+      const run = approachDistance(test, speed);
       for (const wall of walls) {
         for (const offset of wall.yawRad
           ? [0]
@@ -196,23 +239,28 @@ export async function poles() {
           assert.equal(r.penalties, Number(contact));
           assert.equal(r.broken, Number(broken));
           assert(r.rise < 0.25 && r.up > 0.98);
-          if (contact)
-            assert(Math.abs(r.before - speed) < 1 && r.after < r.before && r.peak > 1000);
+          assert(Math.abs(r.before - speed) < 1);
+          if (contact) assert(r.after < r.before && r.peak > 1000);
           if (broken || !contact) assert(r.minZ < -12);
           else if (offset === 0) assert(r.minZ > 2);
           if (broken && offset === 0 && !wall.yawRad) returns.push(recovery(test, wall));
         }
       }
     }
+    boundary = thresholds(test, walls);
   } finally {
     test.dispose();
   }
   mkdirSync('artifacts', { recursive: true });
-  writeFileSync('artifacts/poles.json', JSON.stringify({ street, rows, returns }, null, 2));
+  writeFileSync(
+    'artifacts/poles.json',
+    JSON.stringify({ street, rows, returns, boundary }, null, 2),
+  );
   console.log({
     cityPoles: street.length,
     track: rows.length,
     broken: rows.filter((r) => r.broken).length,
     returns: returns.length,
+    boundary: boundary.length,
   });
 }

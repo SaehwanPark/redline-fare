@@ -11,7 +11,7 @@ export function fallenPole(poles: PoleSnapshot | undefined, id: string) {
 
 const axis = new THREE.Vector3();
 const tilted = new THREE.Matrix4();
-export const FALL_SEC = 0.72;
+export const FALL_SEC = 0.51;
 
 /** Rotate the whole casing about its foot in the direction of impact.
  * Stop short of the pavement when the long arm is on the downhill side.
@@ -25,7 +25,9 @@ export function bendPole(base: THREE.Matrix4, p: FallenPole, time: number, signa
     Math.atan2(signal ? 4.44 : 7.22, 0.31 + downhill * (signal ? 4.4 : 3.8)),
   );
   const t = Math.max(0, Math.min(1, (time - p.at) / FALL_SEC));
-  const progress = t < 0.8 ? t * (0.85 + t * 0.5) : 1 - Math.sin((t - 0.8) * 5 * Math.PI) * 0.04;
+  // A sharp kick at contact clears the bonnet before the arm settles.
+  const u = t / 0.8;
+  const progress = t < 0.8 ? u * (1.65 - 0.65 * u) : 1 - Math.sin((t - 0.8) * 5 * Math.PI) * 0.04;
   axis.set(p.dirZ, 0, -p.dirX);
   return tilted
     .makeRotationAxis(axis, limit * progress)

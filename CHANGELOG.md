@@ -3,6 +3,10 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.13.0] - 2026-12-20
+
+- Stop at signal posts and lamp posts or knock them down on stronger impacts. Switch their lights and signs off until the street is clear and out of sight. Keep the intended turn where a route loops back through a diagonal junction.
+
 ## [1.12.0] - 2026-12-20
 
 - Keep traffic and wrecks in view through turns and freelook. Delay replacement until out of sight, keeping each car paired with its physical body.
