@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.17.0] - 2026-12-20
+
+- Take the Philadelphia road test with an examiner, checkpoint retries and automatic pickup and drop-off. Exam trips leave earnings and ratings untouched.
+
 ## [1.16.0] - 2026-12-20
 
 - Drive the seven-part Civic skills course and retry a section without repeating earlier gates.

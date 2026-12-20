@@ -270,6 +270,11 @@ export function CenterHud({
                     : t('재도전 · R', 'Retry · R')}
               </button>
               {paused && <button onClick={retry}>{t('재시작', 'Restart')}</button>}
+              {test.passed && !practice && (
+                <a class="dc-main" href="?center=road">
+                  {t('도로주행', 'Road test')}
+                </a>
+              )}
               <a href={practice ? '?center=skills' : '?center=practice'}>
                 {practice ? t('기능 시험', 'Skills test') : t('연습', 'Practice')}
               </a>

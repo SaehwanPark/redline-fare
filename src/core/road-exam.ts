@@ -200,10 +200,13 @@ export class RoadExam {
     if (point) {
       const edge = graph.edges[point.edgeIndex]!;
       const prev = graph.edges[route.edgeIndices[this.count]!]!;
+      const beyond = (x - prev.endX) * prev.dirX + (z - prev.endZ) * prev.dirZ;
       const cross = Math.abs((x - prev.startX) * prev.rightX + (z - prev.startZ) * prev.rightZ);
       if (
         !this.returning &&
-        ((along > 12 && side < 20) || (side > 19 && cross > 19) || along < -edge.lengthM - 115)
+        ((along > 12 && side < 20) ||
+          (side > 19 && (cross > 19 || beyond > prev.setbackM + 19)) ||
+          along < -edge.lengthM - 115)
       ) {
         this.returning = true;
         this.guide(point);

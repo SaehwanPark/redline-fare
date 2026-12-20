@@ -1,3 +1,4 @@
+import { openRoad } from './road-session';
 import { openCenter } from './center';
 import { sessionSeed } from './session-seed';
 import { SettingsStore } from './settings-store';
@@ -48,6 +49,7 @@ async function bootstrap(): Promise<void> {
   const store = new ProgressionStore(() => window.localStorage);
   let savedProgression = store.load();
   const center = params.get('center');
+  if (center === 'road') return openRoad(canvasRoot, hudRoot, settings.current);
   if (center === 'practice' || center === 'skills') {
     return openCenter(
       canvasRoot,
