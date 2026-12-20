@@ -4,27 +4,32 @@ import { keyThrottle } from '../../src/input/key-throttle';
 import { makeInput } from './scenarios';
 import { evaluateSignalAspect } from '../../src/shared/road-graph';
 
-export function driveRoad(exam: RoadExam, until = Infinity) {
+export function roadCommand(exam: RoadExam, digital = true) {
   const city = exam.city,
     v = city.getVehicleSnapshot();
+  const u = driveInTraffic(city);
+  const error = u.steer - (0.65 * v.wheels[0].steerAngleRad) / 0.46;
+  const edge = city.roadGraph.edges[city.navigation.getCurrentEdgeIndex()]!;
+  const end = city.roadGraph.nodes[edge.toNodeIndex]!;
+  const left = (end.x - v.position.x) * edge.dirX + (end.z - v.position.z) * edge.dirZ;
+  const stop =
+    left > 7 &&
+    left < 20 &&
+    evaluateSignalAspect(end, edge, v.simTimeSec) !== 'green' &&
+    !city.dispatch.isAutoStopping();
+  const gas = !stop && u.throttle > 0.1 && v.speedKmh < 28;
+  const brake = stop ? v.speedKmh > 4 : u.brake > 0.05 || v.speedKmh > 31;
+  const turn = digital ? (Math.abs(error) > 0.075 ? Math.sign(error) : 0) : u.steer;
+  return { gas, brake, turn, stop };
+}
+
+export function driveRoad(exam: RoadExam, until = Infinity) {
   let pedal = 0,
     waiting = 0;
   const frames: string[] = [];
   for (let i = 0; i < 6000 && !exam.passed && !exam.fault && exam.count < until; i++) {
-    const u = driveInTraffic(city);
-    const error = u.steer - (0.65 * v.wheels[0].steerAngleRad) / 0.46;
-    const edge = city.roadGraph.edges[city.navigation.getCurrentEdgeIndex()]!;
-    const end = city.roadGraph.nodes[edge.toNodeIndex]!;
-    const left = (end.x - v.position.x) * edge.dirX + (end.z - v.position.z) * edge.dirZ;
-    const stop =
-      left > 7 &&
-      left < 20 &&
-      evaluateSignalAspect(end, edge, v.simTimeSec) !== 'green' &&
-      !city.dispatch.isAutoStopping();
+    const { gas, brake, turn, stop } = roadCommand(exam);
     if (stop) waiting++;
-    const gas = !stop && u.throttle > 0.1 && v.speedKmh < 28;
-    const brake = stop ? v.speedKmh > 4 : u.brake > 0.05 || v.speedKmh > 31;
-    const turn = Math.abs(error) > 0.075 ? Math.sign(error) : 0;
     const frame = makeInput(0, Number(brake), turn);
     frames.push((brake ? 'S' : gas ? 'W' : '') + (turn > 0 ? 'A' : turn < 0 ? 'D' : ''));
     for (let k = 0; k < 6; k++) {
