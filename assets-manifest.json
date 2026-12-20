@@ -91,6 +91,15 @@
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
+    },
+    {
+      "path": "src/renderer/landmarks.ts",
+      "purpose": "Architectural silhouettes and clock faces of six city landmarks",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
     }
   ]
 }

@@ -15,3 +15,4 @@ Source code is licensed separately under the MIT License in [`LICENSE`](LICENSE)
 | `src/renderer/textures.ts` | Road surfaces, track markings and tyre contact shadows | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
 | `src/renderer/roadway.ts` | Street surfaces, crosswalks, kerbs and bridge barriers from the road graph | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
 | `src/renderer/traffic-signals.ts` | Traffic signal masts and independent directional lights | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
+| `src/renderer/landmarks.ts` | Architectural silhouettes and clock faces of six city landmarks | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
