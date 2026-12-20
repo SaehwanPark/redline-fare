@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { CitySimulation } from '../../src/core';
 import { PHILLY_GRAPH, PHILLY_WORLD_LAYOUT as city } from '../../src/data/philly-city';
-import { VEHICLE_PRESET_ORDER } from '../../src/shared';
+import { VEHICLE_PRESET_ORDER, type NpcProxyTransform } from '../../src/shared';
 import { buildSpatialChunks } from '../../src/shared/city-pack';
 import type { WallDef, WorldLayout } from '../../src/shared/world-layout';
 import { drive, stageApproach } from './route-driver';
@@ -118,12 +118,40 @@ function recovery(test: CitySimulation, wall: WallDef) {
   sim.teleportToPose(x, -4, 0);
   for (let i = 0; i < 200; i++) sim.step(idle);
   assert(fallen(), 'restored beside car');
+  // The driver can leave a wreck at the base. Watch it outside the
+  // view while the chunk is still active, then release the footprint.
+  sim.teleportToPose(x, -42, 0);
+  const blocker: NpcProxyTransform = {
+    active: true,
+    id: 0,
+    mode: 'math',
+    x,
+    y: 0.75,
+    z: wall.centerZ,
+    yawRad: 0.3,
+    halfLengthM: 2.3,
+    halfWidthM: 0.97,
+    halfHeightM: 0.75,
+  };
+  const occupancy = [];
+  for (const mode of ['math', 'kinematic', 'dynamic'] as const) {
+    blocker.mode = mode;
+    for (let i = 0; i < 160; i++) {
+      sim.syncNpcProxies([blocker]);
+      sim.step(idle);
+      assert(fallen(), 'restored inside ' + mode + ' traffic');
+    }
+    const shift = Math.hypot(blocker.x - x, blocker.z - wall.centerZ);
+    assert(shift < 0.1);
+    occupancy.push({ mode, shift });
+  }
+  sim.syncNpcProxies([]);
   sim.teleportToPose(x, -550, 0);
   for (let i = 0; i < 200; i++) sim.step(idle);
   assert(!fallen(), 'failed to restore out of view');
   const restored = hit(test, wall, 8);
   assert(restored.count === 1 && restored.penalties === 1 && !restored.broken && restored.minZ > 2);
-  return { second, restored };
+  return { second, occupancy, restored };
 }
 
 function approachDistance(test: CitySimulation, speed: number) {

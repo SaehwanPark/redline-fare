@@ -64,4 +64,13 @@ describe('Traffic placement', () => {
       }
     expect(separation).toBeGreaterThan(0);
   });
+
+  it('includes distant footprints for a fallen post without enabling distant colliders', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    traffic.reset(new SeededRng(1), 'evening_rush', 2.4, 160);
+    const distant = traffic.collectHybridProxies(2.4, 160, true).filter((p) => p.active);
+    expect(distant).toHaveLength(44);
+    expect(distant.every((p) => p.mode === 'math' && p.halfLengthM > 0)).toBe(true);
+    expect(traffic.collectHybridProxies(2.4, 160).some((p) => p.active)).toBe(false);
+  });
 });

@@ -423,6 +423,7 @@ export class VehiclePhysicsRig {
    * Writes back dynamic poses directly into the proxy transforms so Traffic can stay decoupled from Rapier.
    */
   syncNpcProxies(proxies: readonly NpcProxyTransform[]): void {
+    this.poles.traffic = proxies;
     const count = Math.min(proxies.length, this.npcProxies.length);
     for (let i = 0; i < count; i += 1) {
       const p = proxies[i]!;

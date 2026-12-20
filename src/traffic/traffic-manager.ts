@@ -373,7 +373,11 @@ export class TrafficManager {
 
   /** Stable slot ownership keeps moving wrecks attached to their own rigid
    * bodies even when another vehicle leaves the physics bubble. */
-  collectHybridProxies(playerX: number, playerZ: number): readonly NpcProxyTransform[] {
+  collectHybridProxies(
+    playerX: number,
+    playerZ: number,
+    includeDistant = false,
+  ): readonly NpcProxyTransform[] {
     for (let i = 0; i < this.npcs.length; i++) {
       const npc = this.npcs[i]!,
         slot = this.proxyScratch[i]!;
@@ -385,9 +389,10 @@ export class TrafficManager {
       if (npc.physicsMode !== 'dynamic') {
         if (dx * dx + dz * dz > HYBRID_PHYSICS_RADIUS_M ** 2) {
           npc.physicsMode = 'math';
-          continue;
-        }
-        npc.physicsMode = 'kinematic';
+          // A fallen pole needs occupancy even outside the physics bubble.
+          // Math poses never enable rigid bodies in syncNpcProxies.
+          if (!includeDistant) continue;
+        } else npc.physicsMode = 'kinematic';
       }
       slot.id = i;
       slot.active = true;

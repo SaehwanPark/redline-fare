@@ -1,4 +1,5 @@
 import { DrivingView } from '../shared/driving-view';
+import type { NpcProxyTransform } from '../shared/phase2-types';
 import type { WallDef } from '../shared/world-layout';
 import type { ChunkColliderManager } from './chunk-collider-manager';
 
@@ -21,6 +22,8 @@ export class PoleContact {
 
 /** Only active impacts are visited each tick. The renderer borrows the sparse list. */
 export class PoleContacts {
+  // Borrow the pre-step transforms, including the latest dynamic body poses.
+  traffic: readonly Readonly<NpcProxyTransform>[] = [];
   readonly fallen: PoleContact[] = [];
   readonly snapshot = { fallen: this.fallen, revision: 0, hitAt: -1, impulse: 0 };
   private readonly contacts: PoleContact[] = [];
@@ -31,6 +34,7 @@ export class PoleContacts {
     private readonly poles: readonly PoleContact[],
   ) {}
   reset() {
+    this.traffic = [];
     for (const p of this.poles) {
       if (p.at >= 0) this.chunks.setBroken(p.index, false);
       p.at = -1;
@@ -61,6 +65,20 @@ export class PoleContacts {
     this.snapshot.revision++;
     return true;
   }
+  private occupied(wall: WallDef) {
+    // Only reached once a hidden post is ready to come back. The body
+    // radius also protects the corners of a tilted wreck.
+    const base = Math.hypot(wall.halfWidthX, wall.halfLengthZ);
+    for (let i = 0; i < this.traffic.length; i++) {
+      const n = this.traffic[i]!;
+      if (!n.active) continue;
+      const dx = n.x - wall.centerX;
+      const dz = n.z - wall.centerZ;
+      const reach = base + Math.hypot(n.halfWidthM, n.halfLengthM, n.halfHeightM);
+      if (dx * dx + dz * dz <= reach * reach) return true;
+    }
+    return false;
+  }
   update(x: number, z: number, fx: number, fz: number, look: number, time: number, dt: number) {
     // Solver bounce and continued throttle are one contact until the bumper clears.
     for (let i = this.contacts.length - 1; i >= 0; i--) {
@@ -79,7 +97,7 @@ export class PoleContacts {
       const dx = p.wall.centerX - x,
         dz = p.wall.centerZ - z;
       p.unseen = dx * dx + dz * dz < 30 * 30 || this.view.protects(dx, dz) ? 0 : p.unseen + dt;
-      if (time - p.at < 6 || p.unseen < 0.8) continue;
+      if (time - p.at < 6 || p.unseen < 0.8 || this.occupied(p.wall)) continue;
       this.chunks.setBroken(p.index, false);
       p.at = -1;
       p.touching = false;

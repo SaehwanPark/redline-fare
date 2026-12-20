@@ -308,7 +308,11 @@ export class CitySimulation {
     }
 
     // 2. Sync hybrid NPC colliders (<=15m kinematic, collided dynamic) before stepping physics
-    const proxies = this.traffic.collectHybridProxies(preSnap.position.x, preSnap.position.z);
+    const proxies = this.traffic.collectHybridProxies(
+      preSnap.position.x,
+      preSnap.position.z,
+      !!preSnap.poles?.fallen.length,
+    );
     this.sim.syncNpcProxies(proxies);
 
     // 3. Step physics (120Hz)
