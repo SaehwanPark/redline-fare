@@ -166,6 +166,7 @@ npm run test:courses                               # 순정 8차종 × 3모드 �
 npm run test:courses -- --compare=artifacts/courses # 이전 입력과 결과의 차이
 npm run test:license                               # 두 시험 재응시·면허 백업 복원·첫 정산
 npm run test:browser:center && npm run test:browser:road
+npm run test:browser:pedal                         # 자유 연습에서 W·↑를 유지하고 20~120Hz 비교
 npm run test:browser:license-mouse                 # 마우스 조향으로 두 시험과 첫 정산
 npm run test:browser:license -- --full             # 신규 운전자, 두 렌더러와 한영 첫 정산
 npm run test:browser:license -- --quota            # 진행 저장 불가 시 같은 탭에서 발급·첫 호출
