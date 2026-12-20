@@ -4,7 +4,7 @@
 
 **[Chrome에서 바로 플레이](https://saehwanpark.github.io/redline-fare/)** · [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city) · [회색 주행 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)
 
-> **v0.11.0 · [Phase 5 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
+> **v0.12.0 · [Phase 5 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
 > [교차로와 거리의 변화](docs/phase-4.md)를 같은 위치에서 확인할 수 있습니다. 필라델피아 4개 구역에서 호출을 수락하고 승객을 태워 정산한 뒤 차량과 부품을 구매할 수 있습니다. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)에 자동 검사와 사람 판정을 구분했습니다. **사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행·외부 평가·차명 비공개 비교 없이도 개발과 배포를 진행합니다. 게임 시스템은 동결하고 로드맵에 있는 시청각 개선과 출시 준비에 집중합니다.
 
 ## 로컬에서 실행하기
@@ -96,6 +96,7 @@ npm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
 
 ```bash
 npm run test:browser:first                         # 시작 전 대기와 타이틀, 조작 안내
+npm run test:browser:credits                       # 크레딧과 지도·저작권 고지 다운로드 대조
 npm run test:browser:backups                       # 실제 파일 왕복과 복원 취소·저장 실패·다중 탭
 npm run test:browser:settings                      # 해상도·감도·음량, 복귀와 저장 차단
 npm run test:browser -- chrome fallback            # 기본 경로와 WebGL2 폴백
@@ -134,4 +135,4 @@ Playwright 검사에서 생성한 화면과 수치, 정산별 저장 비교 결�
 ## 배포 및 라이선스 계획
 
 - **배포:** [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에 개발 검증판을 자동 배포합니다. [이번 배포](https://github.com/SaehwanPark/redline-fare/actions/runs/50581419635)에서 `main` 반영 후 Chrome으로 42.8초에 호출을 수락하고 46.6초에 주행했습니다. itch.io 배포는 제품이 충분히 성숙한 다음 별도로 검토합니다.
-- **라이선스:** 소스 코드는 **MIT** (`LICENSE`), 외부 에셋은 **CC0 / CC-BY / ODbL** ([ASSETS_LICENSE.md](ASSETS_LICENSE.md), `assets-manifest.json` 기반 자동 생성)로 구분합니다.
+- 게임 코드와 자체 제작 에셋은 [MIT](LICENSE), 필라델피아 지도는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Figtree는 [OFL 1.1](public/licenses/figtree/OFL.txt)입니다. 타이틀과 일시정지의 [Credits](docs/phase-5.md#credits)에서 지도·고지문을 내려받을 수 있습니다. [에셋별 출처](ASSETS_LICENSE.md)는 [매니페스트](assets-manifest.json)에서 자동 생성합니다.

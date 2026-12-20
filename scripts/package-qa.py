@@ -11,18 +11,24 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 OUT = ROOT / "artifacts"
 MAX_BYTES = 50 * 1024 * 1024
-REQUIRED = {
-  "index.html",
-  "favicon.svg",
-  "LICENSE",
-  "ASSETS_LICENSE.md",
-  "assets-manifest.json",
-  "licenses/philly-pack.json",
-  "licenses/@dimforge/rapier3d-compat/LICENSE",
-  "licenses/three/LICENSE",
-  "licenses/preact/LICENSE",
-  "licenses/vite/LICENSE.md",
-}
+
+
+def registered_files():
+  source = ROOT / "assets-manifest.json"
+  manifest = json.loads(source.read_text(encoding="utf-8"))
+  files = {source.name: source}
+  for entry in manifest["assets"]:
+    name = entry["path"]
+    if name.startswith("public/"):
+      files[name.removeprefix("public/")] = ROOT / name
+    if "notice" in entry:
+      files[entry["notice"]] = ROOT / "public" / entry["notice"]
+    if "download" in entry:
+      files[entry["download"]] = ROOT / name
+  for entry in manifest["software"]:
+    name = entry["notice"]
+    files[name] = ROOT / name.replace("licenses/", "node_modules/", 1)
+  return files
 
 
 def package():
@@ -30,6 +36,8 @@ def package():
   if not re.fullmatch(r"\d+\.\d+\.\d+", version):
     raise ValueError("Expected an a.b.c version in package.json")
 
+  assets = registered_files()
+  required = {"index.html", "ASSETS_LICENSE.md"}.union(assets)
   files = {}
   for path in sorted(DIST.rglob("*")):
     name = path.relative_to(DIST).as_posix()
@@ -37,20 +45,27 @@ def package():
       raise ValueError(f"Unexpected symbolic link in dist/{name}")
     if not path.is_file():
       continue
-    if name not in REQUIRED and not (
+    if name not in required and not (
       name.startswith("assets/") and path.suffix in {".js", ".css", ".wasm"}
     ):
       raise ValueError(f"Review unexpected production file dist/{name}")
     files[name] = path
 
-  missing = REQUIRED.difference(files)
+  missing = required.difference(files)
   if missing:
     raise ValueError(f"Missing production files {sorted(missing)}")
+  for name, original in assets.items():
+    if files[name].read_bytes() != original.read_bytes():
+      raise ValueError(f"Packaged asset differs from its registered file {name}")
+
   html = files["index.html"].read_text(encoding="utf-8")
   refs = re.findall(r'(?:src|href)="([^"]+)"', html)
   if not refs or any(not ref.startswith("./") or ref[2:] not in files for ref in refs):
     raise ValueError("index.html must load packaged assets through relative paths")
 
+  for name in files.keys() - required:
+    if f"./{name}" not in refs:
+      raise ValueError(f"Unreferenced production file {name}")
   OUT.mkdir(exist_ok=True)
   output = OUT / f"philly-fare-{version}-qa.zip"
   with TemporaryDirectory(dir=OUT) as temp:

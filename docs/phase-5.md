@@ -84,3 +84,21 @@
 ### Chrome 검사
 
 `npm run test:journeys` 후 `npm run test:browser:backups`를 실행한다. 두 렌더러에서 20회 운송한 기록을 실제로 내려받고 1,321바이트 파일을 다시 열었다. 잔액 $27, 누적 수입 $2,017, 차량 2대, 비활성 차량의 터보, 별점 합계 37.5와 재접속 뒤의 저장값까지 대조했다. 손상 JSON, 숫자 변경, 다른 버전, 중복 차종, 용량 초과를 각각 거부했다. 교체 취소, 주행 중 일시정지와 복원, 직전 기록 복원, 저장 공간 부족, 다른 탭의 변경, 읽을 수 없는 원본 보관과 기기 설정 유지를 확인했다.
+
+<a id="credits"></a>
+
+## 출처와 배포 파일 · v0.12.0
+
+[PR #17](https://github.com/SaehwanPark/redline-fare/pull/17)에서 타이틀이나 `P` 화면의 **Credits**로 들어가 배포한 자료를 확인할 수 있게 했다. **Overview**는 제작자, [지도](https://www.openstreetmap.org/copyright)와 Figtree, **Assets**는 [매니페스트](../assets-manifest.json)의 에셋 25개, **Software**는 게임과 배포 코드의 고지문을 표시한다. 라이선스 원문은 선택할 때만 읽고 **Download**로 내려받는다. **Download map**은 이 버전에 들어간 [필라델피아 데이터](../src/data/generated/philly-pack.json)를 제공한다.
+
+| 제작자와 지도 | 에셋별 출처 | 소프트웨어 고지 |
+| --- | --- | --- |
+| [![크레딧 첫 화면](images/phase-5/credits-overview.webp)](images/phase-5/credits-overview.webp) | [![매니페스트와 에셋별 정보](images/phase-5/credits-assets.webp)](images/phase-5/credits-assets.webp) | [![Rapier의 Apache 2.0 원문](images/phase-5/credits-license.webp)](images/phase-5/credits-license.webp) |
+
+- `npm run licenses:generate`로 [에셋별 고지](../ASSETS_LICENSE.md)를 만든다. 빌드는 [등록 정보와 패키지 라이선스](../scripts/generate-licenses.mjs)를 대조하고 Vite의 모듈 선로딩 코드에 대한 고지도 포함한다.
+- [프로덕션 모듈 검사](../scripts/shipping.ts)는 출력 모듈 ID를 확인한다. `npm run check:boundaries -- --dist=경로`로 압축을 푼 디렉터리에서 개발 도구와 브리지 표식, 공유 메모리 사용, 전체 크기를 다시 검사할 수 있다.
+- `npm run package:qa`는 [ZIP 검사](../scripts/package-qa.py)에서 등록된 미디어와 지도, 각 패키지의 라이선스를 원본과 대조하고 상대 경로로 참조되는 스크립트와 스타일만 포함한다. `PHILLY_BUILD_DIR=경로 npm run test:browser:credits`는 [브라우저에서 실제로 내려받은 파일](../dev/browser/credits.ts)을 대조한다.
+
+기존 고정 파일 목록은 새 라디오 파일을 거부했다. 수정 후 19개 파일을 두 차례 같은 해시로 압축했다. v0.12.0 기준 4,080,598바이트다. 압축 해제본을 Chrome 양 경로에서 열어 지도, 목록, 매니페스트, Figtree와 소프트웨어 고지 6건을 확인했다. 800×480에서 960×540으로 창 크기를 바꿔 가며 키보드와 클릭 복귀를 확인했다.
+
+별도 사본에 고지 누락, 원문·음원·지도 변경, 불필요한 JS, 개발용 TS, HTML의 루트 기준 절대 경로, 번들의 브리지 코드를 각각 넣어 거부를 확인했다. 개발용 식별 문자열 없이 문서 제목만 바꾸는 모듈도 `dev/`에서 가져오면 Vite가 배포를 거부했다.

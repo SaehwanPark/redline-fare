@@ -451,6 +451,7 @@ async function bootstrap(): Promise<void> {
   const hud = new HudController(hudRoot, {
     onStart: startShift,
     onOpenSettings: () => openPanel('settings'),
+    onOpenCredits: () => openPanel('credits'),
     onOpenBackup: () => {
       if (activeScene === 'philly') openPanel('backup');
     },

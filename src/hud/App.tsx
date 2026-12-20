@@ -10,6 +10,7 @@ import { DrivingControls } from './DrivingControls';
 import { TitleScreen } from './TitleScreen';
 import { GarageModal } from './GarageModal';
 import { BackupMenu } from './BackupMenu';
+import { CreditsMenu } from './CreditsMenu';
 import { PauseMenu, SettingsMenu } from './Menus';
 import { Minimap, type MinimapData } from './Minimap';
 import { Icon } from './Icons';
@@ -18,6 +19,7 @@ export interface HudActions {
   onStart(): void;
   onOpenSettings(): void;
   onOpenBackup(): void;
+  onOpenCredits(): void;
   onRestoreProgress(progress: ProgressionState): SaveIssue;
   onChangeSettings(changes: Partial<DriverSettings>): void;
   onClosePanel(): void;
@@ -104,6 +106,8 @@ function ActiveMenu({
       return <SettingsMenu snapshot={snapshot} actions={actions} />;
     case 'pause':
       return <PauseMenu snapshot={snapshot} actions={actions} />;
+    case 'credits':
+      return <CreditsMenu close={actions.onClosePanel} />;
     case 'backup':
       return (
         snapshot.backup && (

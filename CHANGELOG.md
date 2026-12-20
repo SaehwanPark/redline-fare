@@ -3,6 +3,12 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [0.12.0] - 2026-12-20
+
+- Open Credits from the title and pause screen. Read the bundled notices, inspect each asset and download the published Philadelphia map and credits.
+- Check the runtime dependency licenses and asset manifest against the originals during packaging. Include the radio, wordmark, typeface and font license in the reproducible ZIP.
+- Reject development modules in the production graph before minification. Check unpacked builds and compare Chrome downloads with their sources.
+
 ## [0.11.0] - 2026-12-20
 
 - Download Philadelphia earnings, cars, upgrades and ratings in a versioned JSON file. Compare progress before replacing it from the title or pause screen and return to the previous local save if needed.

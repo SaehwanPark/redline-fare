@@ -122,7 +122,7 @@
 
 ### Phase 5: Chrome v1.0 패키징 및 GitHub Pages 공개
 
-**v0.11.0 · 진행 중** — [첫 운송·설정·복귀와 세이브 백업](phase-5.md)을 Chrome 두 경로에서 검증했다. [이슈 #6](https://github.com/SaehwanPark/redline-fare/issues/6)에서 출처·크레딧, 출시 검증을 이어간다.
+**v0.12.0 · 진행 중** — [크레딧과 배포 파일 대조](phase-5.md#credits)를 포함해 출시 준비 항목을 구현했다. [이슈 #6](https://github.com/SaehwanPark/redline-fare/issues/6)에서 전체 회귀, 실시간 30분 재생과 공개 버전 대조를 진행한다.
 
 > **목표:** 첫인상, 편의성, Chrome 호환성과 출처 표시를 마무리하고 재현 가능한 정적 패키지를 공개한다.
 
