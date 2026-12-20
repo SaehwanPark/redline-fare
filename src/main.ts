@@ -685,7 +685,7 @@ async function bootstrap(): Promise<void> {
       hudSnapshot.perf = perf;
     }
 
-    audio.update(sim.getSnapshot(), paused, frameDtSec);
+    audio.update(sim.getSnapshot(), paused, cityInput?.npcs);
     refreshHud(false);
 
     requestAnimationFrame(frame);

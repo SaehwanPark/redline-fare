@@ -768,6 +768,8 @@ export class TrafficManager {
     for (let i = 0; i < this.npcs.length && idx < out.capacity; i += 1) {
       const npc = this.npcs[i]!;
       if (!npc.active) continue;
+      out.id[idx] = npc.id;
+      out.speedMs[idx] = npc.speedMs;
       out.posX[idx] = npc.worldX;
       out.posY[idx] = npc.worldY;
       out.posZ[idx] = npc.worldZ;

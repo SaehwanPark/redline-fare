@@ -172,6 +172,8 @@ export interface TrafficSummarySnapshot {
 export interface NpcRenderBuffer {
   readonly capacity: number;
   count: number;
+  readonly id: Uint16Array;
+  readonly speedMs: Float32Array;
   readonly posX: Float32Array;
   readonly posY: Float32Array;
   readonly posZ: Float32Array;
@@ -396,6 +398,8 @@ export function createNpcRenderBuffer(capacity: number): NpcRenderBuffer {
   return {
     capacity,
     count: 0,
+    id: new Uint16Array(capacity),
+    speedMs: new Float32Array(capacity),
     posX: new Float32Array(capacity),
     posY: new Float32Array(capacity),
     posZ: new Float32Array(capacity),

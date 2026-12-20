@@ -22,7 +22,7 @@
     },
     {
       "path": "src/audio/audio-engine.ts",
-      "purpose": "Phase 1 procedural Web Audio synthesizer (multi-layer RPM engine, 2-stage tire friction, surface rumble, impulse SFX)",
+      "purpose": "Web Audio mix, priority ducking and streamed radio",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Philly Fare contributors",
       "license": "MIT (first-party procedural audio)",
@@ -163,6 +163,51 @@
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
+    },
+    {
+      "path": "src/audio/drive-sound.ts",
+      "purpose": "Four RPM layers, two stages of tire friction and rolling surface noise",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/audio/traffic-sound.ts",
+      "purpose": "Three spatial vehicle engines and a stereo traffic bed",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/audio/cues.ts",
+      "purpose": "Directional navigation, curb stop, fare, shift, relay and impact cues",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "scripts/render-radio.mjs",
+      "purpose": "Original instrumental score and synthesizer for After Hours",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/audio/after-hours.ogg",
+      "purpose": "After Hours, an original stereo instrumental rendered with scripts/render-radio.mjs",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": false,
+      "lazy": true
     }
   ]
 }

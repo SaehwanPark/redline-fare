@@ -33,6 +33,7 @@ const DIST_FORBIDDEN_MARKERS = [
   'readDriveBudget',
   'readStreetView',
   'capturePace',
+  'measureStreetAudio',
   'replayKeys',
   'playwright-core',
   'dev/headless',

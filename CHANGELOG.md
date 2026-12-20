@@ -3,6 +3,12 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [0.8.0] - 2026-12-20
+
+- Mix four RPM loops with two tire cues, surface noise and the three nearest moving traffic sources. A stereo bed covers the other vehicles.
+- Reserve channels for navigation, curb stops, fares and impacts. Dip engine, traffic and music during important cues, and pause the original streamed instrumental After Hours with the game.
+- Measure stereo output, channel isolation, radio requests and the sixteen-source ceiling in a temporary Chrome scene.
+
 ## [0.7.1] - 2026-12-20
 
 - Kept the exit chevron visible through junctions where the normal spacing left a gap. The A* route, steering and chase camera defaults are unchanged.

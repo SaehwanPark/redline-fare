@@ -1,6 +1,6 @@
 # AGENTS.md — Philly Fare (`redline-fare`)
 
-웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Phase 4 진행(`v0.7.1`, Feature Freeze)**. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)을 함께 확인한다. v1.0까지 신규 게임 시스템 추가 금지. Phase 4~5에 명시된 폴리싱·출시 준비만 진행한다.
+웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Phase 4 진행(`v0.8.0`, Feature Freeze)**. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)을 함께 확인한다. v1.0까지 신규 게임 시스템 추가 금지. Phase 4~5에 명시된 폴리싱·출시 준비만 진행한다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
@@ -50,6 +50,7 @@
 - `npm run test:browser:streets` — [Phase 4](docs/phase-4.md)의 네 장면을 Chrome 두 렌더링 경로에서 같은 입력으로 재현한다.
 - `npm run test:browser:streets -- --camera` — 4개 장면의 기본·시야각·추적 거리·방향 추종별 안내 가림을 대조한다.
 - `npm run test:browser:pace` — Chrome과 FFmpeg(`ffmpeg`, `ffprobe`)로 거리별 60km/h와 구간별 40·80·120km/h 영상을 만든다.
+- `npm run test:browser:audio` — Chrome 임시 빌드에서 음원 수·좌우 신호·일시정지·재개·라디오 지연 전송을 확인한다. `npm run radio:render`는 FFmpeg와 libopus로 원곡을 다시 합성한다.
 - `npm run test:browser:visibility` — Chrome 두 렌더링 경로의 네 시간대 화면과 명암을 대조한다.
 - `npm run test:browser:budget` — 임시 빌드에서 퇴근길 3분씩 두 렌더러의 실제 프레임 간격과 드로우 콜을 기록한다.
 - `npm run test:browser:endurance -- chrome` — 다른 출처의 iframe에서 Chrome으로 30분 이상 같은 키 입력을 재생한다. `npm run test:browser:endurance -- chrome --fast`로 실제 대기 시간을 생략할 수 있다. 브라우저 이름을 생략하면 세 엔진이 모두 실행된다.
