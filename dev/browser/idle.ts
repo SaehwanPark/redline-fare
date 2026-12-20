@@ -1,3 +1,4 @@
+import { useLicense } from './licensed';
 import { useEnglish } from './language';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -45,6 +46,7 @@ await chromeBuild(async (browser, url, fallback) => {
   page.setDefaultTimeout(10_000);
   try {
     await useEnglish(page);
+    await useLicense(page);
     await page.goto(url);
     await button('Start shift').waitFor();
     const reduced = await observe(page);

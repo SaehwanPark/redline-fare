@@ -1,3 +1,4 @@
+import { useLicense } from './licensed';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -53,6 +54,7 @@ export async function checkChrome(
             await page.addInitScript(() =>
               Object.defineProperty(navigator, 'gpu', { value: undefined }),
             );
+          await useLicense(page);
           await page.addInitScript(installClock, 50);
           await run(page, url, backend, join(dir, backend));
           assert.deepEqual(errors, []);

@@ -181,3 +181,59 @@ describe('confirmed replacement of Philadelphia progress', () => {
     expect(store.previous()).toEqual(start);
   });
 });
+
+it('preserves each stage across reloads, backups, restores and failed writes', async () => {
+  const { encodeBackup, decodeBackup } = await import('../src/shared/save-backup');
+  const disk = storageFixture();
+  const store = disk.open();
+  const learner = store.load();
+  expect(learner.license).toBe('learner');
+  expect(store.completeExam(learner, 'road')).toBe(learner);
+  const skills = store.completeExam(learner, 'skills');
+  expect(skills.license).toBe('skills');
+  expect(disk.open().load()).toEqual(skills);
+  disk.fill(true);
+  const issued = store.completeExam(skills, 'road');
+  expect(issued.license).toBe('issued');
+  expect(store.saveIssue).toBe('unavailable');
+  expect(store.completeExam(issued, 'skills')).toBe(issued);
+  disk.fill(false);
+  expect(disk.open().load()).toEqual(skills);
+  const other = disk.open();
+  other.load();
+  other.save(learner);
+  store.save(issued);
+  expect(store.saveIssue).toBe('changed');
+  expect(store.load()).toEqual(learner);
+  for (const stage of [skills, issued, learner]) {
+    const result = await decodeBackup(await encodeBackup(stage));
+    expect(result.ok && result.progress).toEqual(stage);
+    const prev = disk.open().load();
+    expect(store.restore(stage)).toBeNull();
+    expect(store.previous()).toEqual(prev);
+    expect(disk.open().load()).toEqual(stage);
+  }
+});
+
+it('grants existing drivers a license only after validating the old local record', () => {
+  const disk = storageFixture();
+  const { schema, license, ...old } = createInitialProgression('ff_compact', 78);
+  expect([schema, license]).toEqual([2, 'learner']);
+  disk.data.set(SAVE_KEY, JSON.stringify(old));
+  expect(disk.open().load()).toEqual({ ...old, schema: 2, license: 'issued' });
+  const upgradesByVehicle = {
+    ...old.upgradesByVehicle,
+    ff_compact: { ...old.upgradesByVehicle.ff_compact, badPart: 1 },
+  };
+  for (const bad of [
+    { ...old, upgradesByVehicle },
+    { ...old, schema },
+    { ...old, license },
+    { ...old, wallet: -1 },
+  ]) {
+    disk.data.set(SAVE_KEY, JSON.stringify(bad));
+    const store = disk.open();
+    expect(store.load().license).toBe('learner');
+    expect(store.unreadable).toBe(true);
+  }
+});

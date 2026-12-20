@@ -1,3 +1,4 @@
+import { issued, useLicense } from './licensed';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { RoadExam } from '../../src/core/road-exam';
@@ -20,6 +21,7 @@ await chromeBuild(async (browser, url, fallback) => {
   if (fallback) await useEnglish(page);
   await page.addInitScript(installClock, 50);
   await page.addInitScript(installDrawCounter, fallback);
+  await useLicense(page);
   await page.goto(url + '?center=road');
   await page.locator('[data-road=offered]').waitFor({ state: 'attached' });
   await page.evaluate(measureDraws, ['']);
@@ -34,7 +36,10 @@ await chromeBuild(async (browser, url, fallback) => {
   console.log({ fallback, peak, result });
   assert.match(result, fallback ? /Road test passed/ : /도로주행 합격/);
   assert(peak > 0 && peak <= 100);
-  assert.equal(await page.evaluate((k) => localStorage.getItem(k), saveKey), null);
+  assert.equal(
+    await page.evaluate((k) => localStorage.getItem(k), saveKey),
+    JSON.stringify(issued),
+  );
   assert.deepEqual(errors, []);
   await page.close();
 });

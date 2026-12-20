@@ -155,3 +155,12 @@
     font-size: 13px;
   }
 }
+.dc-speed .dc-tires b {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-size: 1em;
+  color: var(--accent);
+}
+.dc-speed .dc-tires b.is-red {
+  color: #ff916e;
+}

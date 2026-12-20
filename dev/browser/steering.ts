@@ -1,3 +1,4 @@
+import { useLicense } from './licensed';
 import assert from 'node:assert/strict';
 import type { Browser } from 'playwright';
 import { SETTINGS_KEY } from '../../src/settings-store';
@@ -35,6 +36,7 @@ async function sample(
       },
       { key: SETTINGS_KEY, scheme, rate, fallback, response },
     );
+    await useLicense(page);
     await page.goto(new URL('?track=whitebox', url).href);
     await page.locator('.hud-speed').waitFor({ state: 'attached' });
     for (const name of ['Quick controls', 'Perf']) {
@@ -118,6 +120,7 @@ export async function checkMouseGauge(
         },
         { key: SETTINGS_KEY, fallback, drag },
       );
+      await useLicense(page);
       await page.goto(url);
       await page.locator('.title-drive').click();
       const gauge = page.locator('.hud-steering');

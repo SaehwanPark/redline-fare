@@ -90,7 +90,8 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     input.advancePedal(raw);
     hooks.step(raw);
   };
-  let stopped = false;
+  let stopped = false,
+    request = 0;
   function frame(now: number) {
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
@@ -125,12 +126,23 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
       }
     }
     stopped = still;
-    requestAnimationFrame(frame);
+    request = requestAnimationFrame(frame);
   }
   window.addEventListener('blur', pause);
-  window.addEventListener('resize', () => {
+  const resize = () => {
     stopped = false;
-  });
-  requestAnimationFrame(frame);
-  return { restart, toggle, input };
+  };
+  window.addEventListener('resize', resize);
+  request = requestAnimationFrame(frame);
+  function dispose() {
+    cancelAnimationFrame(request);
+    window.removeEventListener('resize', resize);
+    window.removeEventListener('blur', pause);
+    input.suspend();
+    input.dispose();
+    audio.dispose();
+    renderer.dispose();
+    sim.dispose();
+  }
+  return { restart, toggle, input, dispose };
 }

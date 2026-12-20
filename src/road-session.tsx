@@ -1,3 +1,7 @@
+import { TireStatus } from './hud/TireStatus';
+import { ExamNotice } from './hud/ExamNotice';
+import type { SchoolActions } from './driving-school';
+import type { SaveIssue } from './shared/phase2-types';
 import { render } from 'preact';
 import { runCenter } from './center-session';
 import { RoadExam, roadDistance, checkpoints, type RoadFault } from './core/road-exam';
@@ -15,7 +19,12 @@ const errors: Record<RoadFault, [string, string]> = {
 };
 const arrows = { left: '←', right: '→', straight: '↑', uturn: '↶', arrive: '◆' };
 
-export async function openRoad(canvas: HTMLElement, hud: HTMLElement, settings: DriverSettings) {
+export async function openRoad(
+  canvas: HTMLElement,
+  hud: HTMLElement,
+  settings: DriverSettings,
+  actions: SchoolActions,
+) {
   const exam = await RoadExam.create();
   const { city } = exam;
   const renderer = await RendererController.create(
@@ -39,7 +48,13 @@ export async function openRoad(canvas: HTMLElement, hud: HTMLElement, settings: 
     session.input.clearKeys();
     session.input.requestPointerLockIfNeeded();
   }
+  let issue: SaveIssue = null;
+  let recorded = false;
   function draw(paused: boolean) {
+    if (exam.passed && !recorded) {
+      recorded = true;
+      issue = actions.complete('road');
+    }
     const v = city.getVehicleSnapshot(),
       nav = city.navigation.getSnapshot();
     const edge = city.roadGraph.edges[nav.currentEdgeIndex]!;
@@ -93,6 +108,9 @@ export async function openRoad(canvas: HTMLElement, hud: HTMLElement, settings: 
             {Math.max(0, exam.score)} / 100
           </div>
           <div class="dc-card dc-speed">
+            <div class="dc-tires">
+              <TireStatus cue={v.tireCue} language={settings.language} />
+            </div>
             <small>{nav.currentStreetName}</small>
             <b class={exam.speeding ? 'dc-warn' : ''}>{Math.round(v.speedKmh)}</b> km/h{' '}
             <span>
@@ -131,7 +149,22 @@ export async function openRoad(canvas: HTMLElement, hud: HTMLElement, settings: 
                       'Pick up the examiner in the blue zone. Follow the route, obey signals and leave space. Waiting costs no points.',
                     )}
               </p>
+              {exam.passed && (
+                <>
+                  <h2>
+                    {actions.license === 'issued'
+                      ? t('영업 면허 유지', 'Driver license retained')
+                      : t('영업 면허 발급 완료', 'Driver license issued')}
+                  </h2>
+                  <ExamNotice issue={issue} en={en} />
+                </>
+              )}
               <div class="dc-actions">
+                {exam.passed && !actions.pausedShift && (
+                  <button class="dc-main" onClick={() => actions.go('shift')}>
+                    {t('운행 시작', 'Start shift')}
+                  </button>
+                )}
                 {!exam.accepted ? (
                   <button class="dc-main" onClick={accept}>
                     {t('수락', 'Accept')} · F
@@ -141,11 +174,13 @@ export async function openRoad(canvas: HTMLElement, hud: HTMLElement, settings: 
                     {t('계속', 'Resume')}
                   </button>
                 ) : (
-                  <button class="dc-main" onClick={session.restart}>
-                    {t('재도전', 'Retry')} · R
-                  </button>
+                  <button onClick={session.restart}>{t('재도전', 'Retry')} · R</button>
                 )}
-                <a href="./">{t('첫 화면', 'Main menu')}</a>
+                <button onClick={() => actions.go('home')}>
+                  {actions.pausedShift
+                    ? t('운행으로 복귀', 'Return to shift')
+                    : t('첫 화면', 'Main menu')}
+                </button>
               </div>
             </section>
           </div>
@@ -174,4 +209,5 @@ export async function openRoad(canvas: HTMLElement, hud: HTMLElement, settings: 
     },
   });
   draw(false);
+  return session.dispose;
 }

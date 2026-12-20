@@ -81,6 +81,11 @@ export function PauseMenu({ snapshot, actions }: MenuProps) {
         </p>
         <div class="pause-links">
           {snapshot.phase2?.sceneId === 'philly' && (
+            <button type="button" onClick={actions.onPractice}>
+              {t('Driving center')}
+            </button>
+          )}
+          {snapshot.phase2?.sceneId === 'philly' && (
             <button type="button" onClick={actions.onOpenBackup}>
               {t('Backups')}
             </button>

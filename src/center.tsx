@@ -1,3 +1,5 @@
+import type { SchoolActions } from './driving-school';
+import type { SaveIssue } from './shared/phase2-types';
 import { render } from 'preact';
 import { HeadlessSimulation } from './core/simulation';
 import { SkillsTest, type CenterSubject } from './core/skills-test';
@@ -23,6 +25,7 @@ export async function openCenter(
   settings: DriverSettings,
   save: ProgressionState,
   practice: boolean,
+  actions: SchoolActions,
 ) {
   const params = new URLSearchParams(location.search);
   const vehicles = import.meta.env.DEV ? VEHICLE_PRESET_ORDER : save.ownedVehicleIds;
@@ -68,7 +71,7 @@ export async function openCenter(
       return;
     }
     params.set('skip', '1');
-    location.replace('?' + params.toString());
+    actions.go('practice', params);
   }
   function start() {
     intro = false;
@@ -76,9 +79,17 @@ export async function openCenter(
     session.input.requestPointerLockIfNeeded();
   }
   const begin = () => apply(start);
+  let issue: SaveIssue = null;
+  let recorded = false;
   function draw(paused: boolean) {
+    if (!practice && test.passed && !recorded) {
+      recorded = true;
+      issue = actions.complete('skills');
+    }
     render(
       <CenterHud
+        actions={actions}
+        issue={issue}
         {...{ practice, vehicles, surface, settings, intro, paused, test, change, begin }}
         v={sim.getSnapshot()}
         retry={() => apply(session.restart)}
@@ -133,4 +144,8 @@ export async function openCenter(
       onExportReplay: () => JSON.stringify(sim.captureReplay()),
     });
   }
+  return () => {
+    tuning?.dispose();
+    session.dispose();
+  };
 }

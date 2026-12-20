@@ -1,3 +1,4 @@
+import { useLicense } from './licensed';
 import assert from 'node:assert/strict';
 import { chromeBuild } from './production';
 import { startShift } from './start-shift';
@@ -10,6 +11,7 @@ await chromeBuild(async (browser, url, fallback) => {
   try {
     if (fallback)
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+    await useLicense(page);
     async function draw(seed = '') {
       await page.goto(url + seed);
       await startShift(page);

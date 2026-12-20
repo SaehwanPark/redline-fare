@@ -1,26 +1,13 @@
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
-import { HeadlessSimulation } from '../../src/core/simulation';
-import { SkillsTest } from '../../src/core/skills-test';
-import { CENTER_SEED, skillsLayout } from '../../src/data/skills-course';
+import { skillsFrames } from '../headless/skills-recording';
 import { createInitialProgression } from '../../src/shared/progression';
-import { driveSkills } from '../headless/skills-driver';
+
 import { chromeBuild } from './production';
 import { useEnglish } from './language';
 import { installClock, saveKey } from './keyboard';
 import { installDrawCounter, measureDraws } from './draw-calls';
 
-export async function skillsFrames() {
-  const sim = await HeadlessSimulation.create({ layout: skillsLayout(), seed: CENTER_SEED });
-  try {
-    const test = new SkillsTest(sim);
-    const { frames } = driveSkills(test);
-    assert(test.passed);
-    return frames;
-  } finally {
-    sim.dispose();
-  }
-}
 const frames = await skillsFrames();
 mkdirSync('artifacts/browser/center', { recursive: true });
 await chromeBuild(async (browser, url, fallback) => {

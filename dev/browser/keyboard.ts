@@ -1,3 +1,4 @@
+import { issued } from './licensed';
 import { keyThrottle } from '../../src/input/key-throttle';
 import assert from 'node:assert/strict';
 import { CitySimulation } from '../../src/core';
@@ -25,6 +26,7 @@ export async function record(philly: boolean, minimumSeconds = 0) {
     timeOfDay: 'midday',
     drivingMode: 'Comfort',
     freeVehicleMode: !philly,
+    ...(philly ? { startingProgression: issued } : {}),
   });
   let ticks = 0;
   const frames: string[] = [];
@@ -80,7 +82,7 @@ export async function record(philly: boolean, minimumSeconds = 0) {
       assert.equal(city.getProgression().completedCalls, n + 1);
       trips.push({ frame: frames.length, offer, report, progression: city.getProgression() });
     }
-    return { seed, frameMs, frames, trips, milestones };
+    return { seed, frameMs, frames, trips, milestones, issued };
   } finally {
     city.dispose();
   }

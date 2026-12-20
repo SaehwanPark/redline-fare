@@ -1,3 +1,4 @@
+import { useLicense } from './licensed';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -74,6 +75,7 @@ async function captureView(
     if (backend === 'WebGL2')
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
     await page.addInitScript(installClock, 1000 / 60);
+    await useLicense(page);
     await page.goto(url + '?view=' + view.id + (floor ? '&floor=1' : ''));
     await page.locator('.hud-speed').waitFor({ state: 'attached' });
     await page.evaluate(() => document.fonts.ready);

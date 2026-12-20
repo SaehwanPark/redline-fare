@@ -1,3 +1,4 @@
+import { useLicense } from './licensed';
 import { useEnglish } from './language';
 import { createServer } from 'node:http';
 import { startShift, quickControls } from './start-shift';
@@ -38,6 +39,7 @@ export async function checkEmbed(browser: Browser, url: string, allowLock: boole
     const addr = host.address();
     assert(addr && typeof addr === 'object');
     await useEnglish(page);
+    await useLicense(page);
     await page.goto('http://127.0.0.1:' + addr.port + '/');
   } finally {
     host.close();

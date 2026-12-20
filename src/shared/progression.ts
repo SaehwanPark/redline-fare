@@ -101,7 +101,10 @@ export const VEHICLE_ECONOMY_CATALOG: Readonly<Record<VehicleId, VehicleEconomyM
   },
 };
 
+export type LicenseStage = 'learner' | 'skills' | 'issued';
 export interface ProgressionState {
+  readonly schema: 2;
+  readonly license: LicenseStage;
   readonly wallet: number;
   readonly totalEarnings: number;
   readonly completedCalls: number;
@@ -122,6 +125,8 @@ export function createInitialProgression(
     upgrades[id] = { ...DEFAULT_UPGRADE_LOADOUT };
   }
   return {
+    schema: 2,
+    license: 'learner',
     wallet: startingWallet,
     totalEarnings: 0,
     completedCalls: 0,
@@ -131,6 +136,12 @@ export function createInitialProgression(
     activeVehicleId: startingVehicleId,
     upgradesByVehicle: upgrades,
   };
+}
+
+export function passExam(state: ProgressionState, exam: 'skills' | 'road'): ProgressionState {
+  if (exam === 'skills' && state.license === 'learner') return { ...state, license: 'skills' };
+  if (exam === 'road' && state.license === 'skills') return { ...state, license: 'issued' };
+  return state;
 }
 
 export function canPurchaseVehicle(state: Readonly<ProgressionState>, id: VehicleId): boolean {
@@ -243,9 +254,26 @@ export function getNextUnlockTarget(
   };
 }
 
+const progressionFields = new Set([
+  'schema',
+  'license',
+  'wallet',
+  'totalEarnings',
+  'completedCalls',
+  'ratedCalls',
+  'totalStars',
+  'ownedVehicleIds',
+  'activeVehicleId',
+  'upgradesByVehicle',
+]);
 export function parseProgressionState(raw: unknown): ProgressionState | null {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
   const r = raw as Record<string, unknown>;
+  const previous = !('schema' in r) && !('license' in r);
+  if (Object.keys(r).some((k) => !progressionFields.has(k)) || (!previous && r.schema !== 2))
+    return null;
+  const license = previous ? 'issued' : r.license;
+  if (license !== 'learner' && license !== 'skills' && license !== 'issued') return null;
   if (
     typeof r.wallet !== 'number' ||
     !Number.isSafeInteger(r.wallet) ||
@@ -284,6 +312,12 @@ export function parseProgressionState(raw: unknown): ProgressionState | null {
     return null;
 
   const rawUpgrades = r.upgradesByVehicle as Record<string, unknown>;
+  if (
+    previous &&
+    (new Set(r.ownedVehicleIds).size !== r.ownedVehicleIds.length ||
+      Object.keys(rawUpgrades).some((id) => !isVehicleId(id)))
+  )
+    return null;
   const upgrades = {} as Record<VehicleId, UpgradeLoadout>;
   for (const id of VEHICLE_PRESET_ORDER) {
     const candidate = rawUpgrades[id];
@@ -291,7 +325,8 @@ export function parseProgressionState(raw: unknown): ProgressionState | null {
       upgrades[id] = { ...DEFAULT_UPGRADE_LOADOUT };
       continue;
     }
-    if (!isUpgradeLoadout(candidate)) return null;
+    if (!isUpgradeLoadout(candidate) || (previous && Object.keys(candidate).length !== 4))
+      return null;
     upgrades[id] = {
       suspension: candidate.suspension,
       turbo: candidate.turbo,
@@ -301,6 +336,8 @@ export function parseProgressionState(raw: unknown): ProgressionState | null {
   }
 
   return {
+    schema: 2,
+    license,
     wallet: r.wallet,
     totalEarnings: r.totalEarnings,
     completedCalls: r.completedCalls,

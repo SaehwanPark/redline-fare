@@ -1,3 +1,4 @@
+import type { LicenseStage } from './progression';
 import type { TireCue } from './tire-feedback';
 /**
  * Coordinate convention (right-handed Y-up, matching Three.js and Rapier 3D):
@@ -243,6 +244,7 @@ export interface RenderPerfStats {
 }
 
 export interface HudSnapshot {
+  license: LicenseStage;
   onTitle: boolean;
   mousePosition: number;
   frontWheelDeg: number;

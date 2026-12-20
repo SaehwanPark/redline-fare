@@ -1,9 +1,10 @@
+import { issued, useLicense } from './licensed';
 import { useEnglish } from './language';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Page } from 'playwright';
 import { SETTINGS_KEY } from '../../src/settings-store';
-import { createInitialProgression } from '../../src/shared/progression';
+
 import { SAVE_KEY } from '../../src/progression-store';
 import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
 import { installDrawCounter } from './draw-calls';
@@ -88,6 +89,7 @@ await chromeBuild(async (browser, url, fallback) => {
   };
   try {
     await useEnglish(page);
+    await useLicense(page);
     await page.goto(url);
     await waitForTitle(page);
     await button('Settings').click();
@@ -207,12 +209,15 @@ await chromeBuild(async (browser, url, fallback) => {
     await button('Respawn').click();
     await button('Accept (F)').waitFor();
     assert(Number(await page.locator('.hud-speed').textContent()) < 2);
-    assert.equal(await page.evaluate((k) => localStorage.getItem(k), SAVE_KEY), null);
+    assert.equal(
+      await page.evaluate((k) => localStorage.getItem(k), SAVE_KEY),
+      JSON.stringify(issued),
+    );
     await page.waitForFunction(() => window.radioElement?.paused === false);
 
     // Change to a second owned car through the actual garage. Personal
     // preferences and the car's bought parts use separate storage keys.
-    const initial = createInitialProgression();
+    const initial = issued;
     const fleet = {
       ...initial,
       ownedVehicleIds: ['ff_compact', 'fr_coupe'],

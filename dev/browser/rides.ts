@@ -1,3 +1,4 @@
+import { issued, useLicense } from './licensed';
 import { useEnglish } from './language';
 import { startShift } from './start-shift';
 import assert from 'node:assert/strict';
@@ -25,6 +26,7 @@ async function replay(browser: Browser, url: string, philly: boolean) {
     await page.addInitScript(installClock, frameMs);
     await page.addInitScript(installDrawCounter, fallback);
     if (!korean) await useEnglish(page);
+    await useLicense(page);
     await page.goto(url + '?track=' + scene);
     if (philly) await startShift(page);
     else await page.locator('.hud-call-card').waitFor({ state: 'attached' });
@@ -58,7 +60,10 @@ async function replay(browser: Browser, url: string, philly: boolean) {
       assert(
         await page.getByRole('region', { name: korean ? '하차 지점' : 'Dropoff' }).isVisible(),
       );
-      assert.equal(await page.evaluate((k) => localStorage.getItem(k), saveKey), null);
+      assert.equal(
+        await page.evaluate((k) => localStorage.getItem(k), saveKey),
+        JSON.stringify(issued),
+      );
       await page.reload();
       await startShift(page);
     }
@@ -126,7 +131,7 @@ async function replay(browser: Browser, url: string, philly: boolean) {
         (key) => JSON.parse(localStorage.getItem(key) ?? 'null'),
         saveKey,
       );
-      assert.deepEqual(save, philly ? progression : null);
+      assert.deepEqual(save, philly ? progression : issued);
       console.log(scene, report.callId, frame, amount, progression.wallet);
     }
     const counter = await page.evaluate(() => window.drawCount);

@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.18.0] - 2026-12-20
+
+- Earn a license in the Civic before accepting the first fare. Practice or retake tests from the main menu and pause menu without losing an active shift.
+- Save each license milestone, keep passing results in memory if storage fills up, and carry valid earlier saves and backups forward as licensed drivers.
+
 ## [1.17.0] - 2026-12-20
 
 - Take the Philadelphia road test with an examiner, checkpoint retries and automatic pickup and drop-off. Exam trips leave earnings and ratings untouched.
