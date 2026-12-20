@@ -37,7 +37,8 @@
     "test:browser:rides": "tsx dev/browser/rides.ts",
     "test:browser:endurance": "tsx dev/browser/endurance.ts",
     "test:browser:local": "tsx dev/browser/local-endurance.ts",
-    "test:long-journeys": "tsx dev/headless/long-journeys.ts"
+    "test:long-journeys": "tsx dev/headless/long-journeys.ts",
+    "test:browser:streets": "tsx dev/browser/streets.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

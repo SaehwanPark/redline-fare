@@ -1,0 +1,135 @@
+import { CitySimulation } from '../../src/core';
+import { PerfStatsTracker } from '../../src/renderer/perf-stats';
+import { yawFromQuat, type RenderPerfStats, type TimeOfDay } from '../../src/shared';
+import { drive } from '../headless/route-driver';
+
+interface View {
+  id: string;
+  stage: TimeOfDay;
+  pickup: string;
+  drop: string;
+  approach: number | null;
+  frame: number;
+  x: number;
+  z: number;
+}
+
+// Revisit the four v0.4.1 reference positions, down to the physics tick.
+export const views: readonly View[] = [
+  {
+    id: 'broad',
+    stage: 'midday',
+    pickup: 'anc_cc_city_hall_n',
+    drop: 'anc_hw_vine_e',
+    approach: null,
+    frame: 275,
+    x: 0.7091,
+    z: 243.58,
+  },
+  {
+    id: 'merge',
+    stage: 'evening_rush',
+    pickup: 'anc_hw_market_ramp',
+    drop: 'anc_cc_city_hall_s',
+    approach: 22,
+    frame: 910,
+    x: -741.5199,
+    z: -415.3996,
+  },
+  {
+    id: 'parkway',
+    stage: 'evening_rush',
+    pickup: 'anc_pk_logan_s',
+    drop: 'anc_pk_art_museum',
+    approach: 22,
+    frame: 550,
+    x: -270.2912,
+    z: -307.4154,
+  },
+  {
+    id: 'old-city',
+    stage: 'late_night',
+    pickup: 'anc_oc_5th_cobble',
+    drop: 'anc_cc_city_hall_s',
+    approach: 39,
+    frame: 203,
+    x: 618.9426,
+    z: 33.7881,
+  },
+];
+
+function observe(view: View) {
+  const spawn = CitySimulation.prototype.spawnCall;
+  const step = CitySimulation.prototype.step;
+  const record = PerfStatsTracker.prototype.record;
+  let city: CitySimulation;
+  let revision = 0;
+  let status: Readonly<RenderPerfStats>;
+  let frame = 0;
+  let peakCalls = 0;
+
+  CitySimulation.prototype.spawnCall = function () {
+    if (city) throw Error('Expected one call');
+    city = this;
+    this.setTimeOfDay(view.stage);
+    this.setAutoCycleTime(false);
+    const anchor = this.roadGraph.anchorById.get(view.pickup);
+    if (!anchor) throw Error(view.pickup);
+    if (view.approach !== null) {
+      this.sim.teleportToPose(
+        anchor.pos.x - anchor.dirX * view.approach,
+        anchor.pos.z - anchor.dirZ * view.approach,
+        Math.atan2(-anchor.dirX, -anchor.dirZ),
+      );
+    }
+    revision = this.sim.getPoseRevision();
+    return spawn.call(this, {
+      tier: 'standard_vip',
+      pickupAnchorId: view.pickup,
+      dropoffAnchorId: view.drop,
+      autoAccept: true,
+    });
+  };
+  CitySimulation.prototype.step = function (_input, dt) {
+    return step.call(this, drive(this), dt);
+  };
+  PerfStatsTracker.prototype.record = function (...args) {
+    frame++;
+    status = record.apply(this, args);
+    peakCalls = Math.max(peakCalls, status.drawCalls);
+    return status;
+  };
+  return () => {
+    if (city.sim.getPoseRevision() !== revision) throw Error('Unexpected pose change');
+    const v = city.getVehicleSnapshot();
+    return {
+      frame,
+      tick: v.tick,
+      x: v.position.x,
+      z: v.position.z,
+      yaw: yawFromQuat(v.rotation),
+      speedKmh: v.speedKmh,
+      stage: city.traffic.getTimeOfDay(),
+      phase: city.dispatch.getPhase(),
+      impacts: v.totalCollisions,
+      backend: status.backendName,
+      scale: status.drsScale,
+      calls: status.drawCalls,
+      peakCalls,
+      triangles: status.triangles,
+    };
+  };
+}
+
+declare global {
+  interface Window {
+    readStreetView: ReturnType<typeof observe>;
+  }
+}
+
+if (typeof window !== 'undefined') {
+  const id = new URLSearchParams(location.search).get('view');
+  const view = views.find((item) => item.id === id);
+  if (!view) throw Error('Unknown reference view');
+  window.readStreetView = observe(view);
+}
