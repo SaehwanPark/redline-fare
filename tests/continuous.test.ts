@@ -120,6 +120,24 @@ describe('continuous rides', () => {
     }
   });
 
+  it('detects an extra passenger charge even when the payout balances', async () => {
+    const { city, run } = await create();
+    const off = city.sim.eventBus.subscribe((event) => {
+      if (event.type === 'call_update' && event.phase === 'to_dropoff') {
+        // Simulate a second dispatch notification without a physical impact.
+        city.dispatch.notifyCollision(1000, event.tick, event.simTimeSec);
+      }
+    });
+    try {
+      const result = run.ride(trip);
+      expect(result.report?.totalPayout).toBeGreaterThan(0);
+      expect(result.failure?.reason).toBe('collision count mismatch');
+    } finally {
+      off();
+      run.dispose();
+    }
+  });
+
   it('rejects a mid-trip teleport even when dispatch subsequently pays out', async () => {
     const { city, run } = await create();
     try {
