@@ -21,6 +21,10 @@ async function measure(url: string, fallback: boolean) {
     });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' || /validation error|shader error/i.test(msg.text()))
+        errors.push(msg.text());
+    });
     if (fallback)
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
     await page.goto(url);
@@ -42,11 +46,15 @@ async function measure(url: string, fallback: boolean) {
     const ordered = [...times].sort((a, b) => a - b);
     const percentile = (fraction: number) => ordered[Math.ceil(fraction * ordered.length) - 1]!;
     const peak = (field: string) => column(field).reduce((a, b) => Math.max(a, b));
+    const elapsedSec = times.reduce((s, n) => s + n, 0) / 1000;
     const report = {
       ...meta,
       browser: browser.version(),
       frames: rows.length,
-      elapsedSec: times.reduce((s, n) => s + n, 0) / 1000,
+      elapsedSec,
+      meanFps: rows.length / elapsedSec,
+      over17Ms: times.filter((t) => t > 17).length,
+      over33Ms: times.filter((t) => t > 33.4).length,
       p50Ms: percentile(0.5),
       p95Ms: percentile(0.95),
       p99Ms: percentile(0.99),
@@ -68,9 +76,19 @@ async function measure(url: string, fallback: boolean) {
     assert.deepEqual(errors, []);
     assert.equal(report.stage, 'evening_rush');
     assert.equal(report.poseChanges, 0);
-    if (fallback) assert(report.backend.includes('WebGL2'));
+    assert(fallback ? report.backend.includes('WebGL2') : report.backend === 'WebGPU');
+    assert(report.elapsedSec >= 179.9, 'Incomplete three-minute sample');
     assert(report.trips > 0 && report.chunks > 0);
     assert(report.peakCalls > 0 && report.peakCalls <= 100);
+    assert(
+      report.p95Ms <= 17 && report.p99Ms <= 33.4,
+      report.backend +
+        ' missed the 60 Hz frame-time budget (' +
+        report.p95Ms +
+        ' ms / ' +
+        report.p99Ms +
+        ' ms)',
+    );
   } finally {
     await browser.close();
   }
@@ -99,7 +117,15 @@ try {
   try {
     const url = server.resolvedUrls?.local[0];
     assert(url);
-    for (const fallback of [false, true]) await measure(url, fallback);
+    const failures: unknown[] = [];
+    for (const fallback of [false, true]) {
+      try {
+        await measure(url, fallback);
+      } catch (e) {
+        failures.push(e);
+      }
+    }
+    if (failures.length) throw new AggregateError(failures, 'Check both frame reports');
   } finally {
     await server.close();
   }
