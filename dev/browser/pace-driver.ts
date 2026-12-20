@@ -6,7 +6,7 @@ import { makeInput } from '../headless/scenarios';
 export const clips = ['broad', 'parkway', '40', '80', '120'] as const;
 export type PaceClip = (typeof clips)[number];
 
-function segment(clip: PaceClip) {
+export function segment(clip: PaceClip) {
   if (clip === 'parkway') {
     const avenue = PHILLY_GRAPH.edges.find(
       (edge) => edge.streetName === 'Benjamin Franklin Pkwy' && edge.startX < -600 && edge.dirX > 0,
@@ -44,11 +44,12 @@ export async function createPaceDriver(clip: PaceClip) {
   const distance = () => -(v.position.x - path.x) * sin - (v.position.z - path.z) * cos;
   const lateral = () => (v.position.x - path.x) * cos - (v.position.z - path.z) * sin;
   let trim = 0.3;
-  const input = makeInput(0, 0, 0, 0, false);
+  const input = { ...makeInput(0, 0, 0, 0, false) };
   function step() {
     const error = path.speed / 3.6 - v.speedMs;
     if (Math.abs(error) < 0.9) trim = Math.min(1, Math.max(0, trim + 0.9 * error * FIXED_DT));
-    sim.step({ ...input, throttle: Math.min(1, Math.max(0, trim + error)) });
+    input.throttle = Math.min(1, Math.max(0, trim + error));
+    sim.step(input);
     if (v.totalCollisions || v.destructiblesHit || revision !== sim.getPoseRevision())
       throw Error('Impact or pose correction');
   }
