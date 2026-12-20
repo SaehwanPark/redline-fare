@@ -3,7 +3,7 @@ import { startShift, quickControls } from './start-shift';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { chromium, firefox, webkit, type Browser } from 'playwright';
-import { preview } from 'vite';
+import { productionSite } from './production';
 import { parseProgressionState } from '../../src/shared/progression';
 
 const key = 'philly-fare:progression:v1';
@@ -200,17 +200,16 @@ async function check(browser: Browser, url: string, engine: string) {
   console.log(engine, browser.version(), stats.slice(0, 7));
   await context.close();
 }
-const server = await preview({ preview: { port: 4187, host: '127.0.0.1' } });
+const server = await productionSite(4187);
 try {
-  const url = server.resolvedUrls?.local[0];
-  assert(url);
+  const { url } = server;
   for (const engine of process.argv.length > 2 ? process.argv.slice(2) : ['chrome', 'fallback']) {
     const browser =
       engine === 'firefox'
         ? await firefox.launch()
         : engine === 'webkit'
           ? await webkit.launch()
-          : await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
+          : await chromium.launch({ channel: 'chrome' });
     try {
       await check(browser, url, engine);
       if (engine === 'chrome' || engine === 'firefox') await checkEmbed(browser, url, true);

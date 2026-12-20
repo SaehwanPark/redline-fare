@@ -1,13 +1,27 @@
 # Philly Fare (`redline-fare`)
 
-웹 브라우저에서 즐기는 **2×2km 압축 필라델피아 오픈월드 심케이드(Simcade) 라이드셰어 드라이빙 게임**입니다. *Forza*–*Gran Turismo*–*NFS: Porsche Unleashed* 사이의 묵직한 주행 감각과 실제 대도시 기반의 라이드셰어 루프를 Three.js + Rapier WASM으로 구현하는 1인 개발 오픈소스 프로젝트입니다.
+필라델피아에서 첫 호출을 받고 차고를 채워 보세요. 2×2km로 압축한 네 구역을 달리며 승객을 태우고, 운임과 팁으로 차량 8종과 부품을 구입하는 오픈월드 심케이드 드라이빙 게임입니다.
 
-**[Chrome에서 바로 플레이](https://saehwanpark.github.io/redline-fare/)** · [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city) · [회색 주행 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)
+**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [v1.0.0 다운로드](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0) · [첫 운행과 저장 안내](docs/phase-5.md) · [검증 기록](docs/validation-1.0.0.md) · [작업 이력과 PR](https://github.com/SaehwanPark/redline-fare/issues/6)
 
-> **v0.12.1 · [Phase 5 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
-> [교차로와 거리의 변화](docs/phase-4.md)를 같은 위치에서 확인할 수 있습니다. 필라델피아 4개 구역에서 호출을 수락하고 승객을 태워 정산한 뒤 차량과 부품을 구매할 수 있습니다. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)에 자동 검사와 사람 판정을 구분했습니다. **사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행·외부 평가·차명 비공개 비교 없이도 개발과 배포를 진행합니다. 게임 시스템은 동결하고 로드맵에 있는 시청각 개선과 출시 준비에 집중합니다.
+[![브로드 스트리트의 노을과 시청을 배경으로 출발을 기다리는 파란 소형차](docs/images/phase-5/menu.webp)](https://saehwanpark.github.io/redline-fare/)
+
+[미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [거리와 시간대별 화면](docs/phase-4.md)에서 도시를 미리 둘러보세요.
+
+**사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행, 외부 평가, 차명 비공개 비교는 원할 때 별도로 진행합니다. [로드맵](docs/roadmap.md)에서 단계별 통과 조건을 확인할 수 있습니다.
 
 ## 로컬에서 실행하기
+
+[게임 ZIP](https://github.com/SaehwanPark/redline-fare/releases/download/v1.0.0/philly-fare-1.0.0.zip)을 내려받은 폴더에서 Python 3으로 압축을 풀고 로컬 서버를 실행하세요. Chrome에서 [로컬 게임](http://127.0.0.1:8751/philly-fare-1.0.0/)을 여세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 진행 상황을 옮길 때는 **Backups**를 사용하세요.
+
+```bash
+python3 -m zipfile -e philly-fare-1.0.0.zip game/philly-fare-1.0.0
+python3 -m http.server 8751 --bind 127.0.0.1 --directory game
+```
+
+서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요.
+
+### 소스에서 개발하기
 
 Node.js 22.24.0과 26.15.1에서 같은 게임 빌드를 확인했습니다.
 
@@ -16,7 +30,11 @@ npm ci
 npm run dev
 ```
 
-표시된 로컬 주소를 엽니다. 기본 맵은 필라델피아입니다. [첫 화면과 운송 과정](docs/phase-5.md)에서 화면별 조작을 볼 수 있습니다. `Enter` 또는 **Start shift**로 시작해 첫 호출을 `F`로 수락하세요. 타이틀에서 `F`를 누르면 바로 수락합니다. 미니맵과 화살표를 따라 승차 지점으로 이동하세요. 도로와 같은 방향으로 표시 구역에 시속 30km 이하로 진입하면 자동으로 정차합니다. 승객을 태운 뒤 초록색 하차 지점까지 같은 방법으로 가면 정산됩니다. 필라델피아에서 정산하거나 차고에서 차량과 부품을 고르면 이 브라우저에 진행 상황을 저장합니다.
+개발 서버에 표시된 로컬 주소를 엽니다. 기본 맵은 필라델피아입니다.
+
+## 첫 운행과 저장
+
+[첫 화면과 운송 과정](docs/phase-5.md)에서 화면별 조작을 볼 수 있습니다. `Enter` 또는 **Start shift**로 시작해 첫 호출을 `F`로 수락하세요. 타이틀에서 `F`를 누르면 바로 수락합니다. 미니맵과 화살표를 따라 승차 지점으로 이동하세요. 도로와 같은 방향으로 표시 구역에 시속 30km 이하로 진입하면 자동으로 정차합니다. 승객을 태운 뒤 초록색 하차 지점까지 같은 방법으로 가면 정산됩니다. 필라델피아에서 정산하거나 차고에서 차량과 부품을 고르면 이 브라우저에 진행 상황을 저장합니다.
 
 다른 컴퓨터로 옮기려면 타이틀이나 `P` 화면의 **Backups → Download backup**에서 JSON을 저장하세요. 다른 기기에서는 **Choose file**로 파일을 고른 뒤 기록을 비교하고 **Replace progress**를 누르세요. 진행 중이던 운송은 종료됩니다. 직전 기록을 다시 불러오려면 **Review previous**를 선택하세요. [백업·복원 안내](docs/phase-5.md#backups)에서 포함 항목과 복구 방법을 확인할 수 있습니다.
 
@@ -35,7 +53,7 @@ npm run dev
 
 우측 상단 **Quick controls**에서 맵·구동계·모드를 바꾸고 **Perf**로 성능과 노면·가속도를 확인합니다. `C`로 `Mouse Steer`를 고르고 도로 화면을 클릭하면 마우스 좌우 이동으로 조향합니다. 브라우저에서 포인터 잠금을 허용하지 않으면 도로 위에서 왼쪽 버튼을 누른 채 좌우로 끌어 조향하세요. 키보드로 돌아가려면 `P`를 누르고 `Use Keyboard`를 선택하세요.
 
-`/?track=mini_city`는 무료 차량·튜닝을 쓰는 미니 시티이고 `/?track=whitebox`는 회색 테스트 트랙입니다. 차명과 점수 없이 같은 구동 방식의 두 차량을 비교하려면 개발 서버의 `/dev/browser/blind.html`을 엽니다.
+차명과 점수 없이 같은 구동 방식의 두 차량을 비교하려면 개발 서버의 `/dev/browser/blind.html`을 엽니다.
 
 ## 핵심 특징 (기획 요약)
 
@@ -54,7 +72,7 @@ npm run dev
 ## 로드맵 개요
 
 1. **Phase 0:** 엔진 스캐폴딩, 120Hz 루프, 헤드리스 시뮬레이션 경계, `LICENSE` / `assets-manifest.json`, GitHub Pages 자동 배포
-2. **Phase 1:** 화이트박스 테스트 트랙에서 차량 물리·입력 어시스트 '손맛' 검증 + 최소 헤드리스 MCP 서버
+2. **Phase 1:** 화이트박스 테스트 트랙에서 차량 물리·입력 어시스트 동작 검증 + 최소 헤드리스 MCP 서버
 3. **Phase 2:** 미니 시티 코어 루프(도로 그래프, 동적 A*, IDM 교통 AI, 자동 정차, 승객 티어 3종) + MCP 시나리오 자동 검증
 4. **Phase 3:** 필라델피아 2×2km 압축 맵·차량 8종·시간대·랜덤 트러블·전 구역 소크 스위프 (**Feature Freeze**)
 5. **Phase 4:** 필라델피아 실경·게임 화면 비교, 속도감과 시야 검증, 시청각 폴리싱·에셋 압축·실브라우저 성능 최적화
@@ -63,6 +81,8 @@ npm run dev
 ## 문서 안내
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
+- [docs/validation-1.0.0.md](docs/validation-1.0.0.md) — Chrome 양쪽 렌더러, 전체 경로, 장시간 주행과 패키지 대조
+- [docs/phase-5.md](docs/phase-5.md) — 타이틀부터 첫 정산, 설정·복귀, 진행 기록 옮기기와 크레딧
 - [docs/phase-4.md](docs/phase-4.md) — 같은 위치에서 재생한 주행 화면과 드로우 콜 비교
 - [docs/validation-0.4.1.md](docs/validation-0.4.1.md) — 주행 조건, 회귀 결과, 재현 명령과 사람 판정 항목
 - [docs/human-playtest.md](docs/human-playtest.md) — 첫 방문, 10분 주행, 차명 비공개 비교와 속도감 확인을 위한 기록지
@@ -76,6 +96,8 @@ npm run dev
 
 ```bash
 npm run verify               # 포맷, 린트, 타입, 단위 테스트, 빌드, 경계·용량
+npm run package:release      # 배포용 정적 ZIP과 SHA-256
+npm run check:pages          # 배포 후 공개 주소와 로컬 빌드의 파일 대조
 npm run package:qa           # Python 3로 라이선스를 동봉한 빌드와 ZIP 대조
 npm run headless:smoke
 npm run playtest -- 20261219 # 트랙과 미니 시티 시나리오
@@ -117,6 +139,7 @@ npm run test:browser:allocations                   # 직전 빌드와 동일한 
 npm run assets:pack                                # 등록된 정규화 GLB와 텍스처 압축
 npm run test:browser:endurance -- chrome --fast    # 6건 가속 재생
 npm run test:browser:endurance -- chrome           # 같은 입력을 실제 시간 간격으로 재생
+npm run test:browser:endurance -- chrome --webgl2  # WebGL2 폴백에서 같은 조건으로 재생
 ```
 
 ### 별도 호환성 검사
@@ -131,9 +154,9 @@ npm run test:browser:endurance -- firefox webkit
 
 Safari에서는 `npm run build` 후 `npm run test:browser:local`을 실행하고 표시된 주소를 새 비공개 창에서 여세요. 게임을 조작하지 않고 창을 앞에 두면 여섯 번의 정산과 새로고침 후 저장값을 대조합니다. 완료 시 화면에 `PASS`가 나타납니다. 기존 저장값이 있으면 검사를 중단합니다. 확인 후 창을 닫고 터미널에서 Ctrl+C를 누르세요. 이 검사는 Safari의 원격 자동화를 사용하지 않습니다.
 
-Playwright 검사에서 생성한 화면과 수치, 정산별 저장 비교 결과는 `artifacts/browser/`에 남습니다. 공개 배포 결과와 사람의 평가 조건은 [검증 기록](docs/validation-0.4.1.md#사람-판정과-배포-확인)을 참고하세요.
+Playwright 검사에서 생성한 화면과 수치, 정산별 저장 비교 결과는 `artifacts/browser/`에 남습니다. [출시 검증 기록](docs/validation-1.0.0.md)과 [선택적 사람 평가](docs/human-playtest.md)를 구분했습니다.
 
-## 배포 및 라이선스 계획
+## 배포 및 라이선스
 
-- **배포:** [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에 개발 검증판을 자동 배포합니다. [이번 배포](https://github.com/SaehwanPark/redline-fare/actions/runs/50581419635)에서 `main` 반영 후 Chrome으로 42.8초에 호출을 수락하고 46.6초에 주행했습니다. itch.io 배포는 제품이 충분히 성숙한 다음 별도로 검토합니다.
+- [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에는 [배포 워크플로](.github/workflows/deploy-pages.yml)가 `main`의 게임을 게시합니다. itch.io 배포는 제품이 충분히 성숙한 다음 별도로 검토합니다.
 - 게임 코드와 자체 제작 에셋은 [MIT](LICENSE), 필라델피아 지도는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Figtree는 [OFL 1.1](public/licenses/figtree/OFL.txt)입니다. 타이틀과 일시정지의 [Credits](docs/phase-5.md#credits)에서 지도·고지문을 내려받을 수 있습니다. [에셋별 출처](ASSETS_LICENSE.md)는 [매니페스트](assets-manifest.json)에서 자동 생성합니다.

@@ -1,5 +1,6 @@
-"""Create a reproducible local QA archive from a verified production build."""
+"""Create a reproducible QA or release archive from a verified production build."""
 
+from argparse import ArgumentParser
 import hashlib
 import json
 from pathlib import Path
@@ -31,7 +32,7 @@ def registered_files():
   return files
 
 
-def package():
+def package(release=False):
   version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
   if not re.fullmatch(r"\d+\.\d+\.\d+", version):
     raise ValueError("Expected an a.b.c version in package.json")
@@ -67,7 +68,8 @@ def package():
     if f"./{name}" not in refs:
       raise ValueError(f"Unreferenced production file {name}")
   OUT.mkdir(exist_ok=True)
-  output = OUT / f"philly-fare-{version}-qa.zip"
+  suffix = "" if release else "-qa"
+  output = OUT / f"philly-fare-{version}{suffix}.zip"
   with TemporaryDirectory(dir=OUT) as temp:
     archive = Path(temp) / output.name
     with ZipFile(archive, "w") as bundle:
@@ -79,7 +81,7 @@ def package():
         bundle.writestr(item, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
     size = archive.stat().st_size
     if size > MAX_BYTES:
-      raise ValueError(f"QA ZIP exceeds 50 MiB ({size} bytes)")
+      raise ValueError(f"Game ZIP exceeds 50 MiB ({size} bytes)")
     with ZipFile(archive) as bundle:
       if bundle.namelist() != list(files):
         raise ValueError("Unexpected ZIP contents")
@@ -94,4 +96,6 @@ def package():
 
 
 if __name__ == "__main__":
-  package()
+  parser = ArgumentParser(description=__doc__)
+  parser.add_argument("--release", action="store_true", help="write the public filename")
+  package(parser.parse_args().release)

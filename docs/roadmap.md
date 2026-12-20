@@ -6,13 +6,15 @@
 
 ## 1. 마일스톤 기반 6단계 로드맵
 
-**v0.4.1 판정** — Phase 3 기능 동결을 유지한다. 미니 시티 27건, 필라델피아 256조건과 전체 1,892쌍의 순정 FF·혼합 조건 주행, 자연 배차 24회에서 684건 정산, 실제 정산 기반 최종 차량 구매와 재접속을 확인했다. [검증 기록](validation-0.4.1.md)에 조건·수치·반례·재현 명령을 남겼다. 아래 버전별 수치는 각 버전 당시의 기록이다.
+**v1.0.0 · 데스크톱 Chrome** — [Phase 4](phase-4.md)와 [Phase 5](phase-5.md)를 마쳤다. [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에서 실행할 수 있다. [출시 검증](validation-1.0.0.md)은 WebGPU·WebGL2의 주행과 정산, [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)는 배포 파일과 공개 주소의 대조 결과를 담는다.
 
-**Chrome v1.0 범위** — [진행 상황과 PR](https://github.com/SaehwanPark/redline-fare/issues/6)을 공개한다. 데스크톱 Google Chrome의 WebGPU 기본 경로와 WebGL2 폴백, GitHub Pages 및 동일한 정적 ZIP을 대상으로 한다. Safari·Firefox는 별도 호환성 작업이다. itch.io 배포·스토어 자료·플랫폼 QA는 제품이 충분히 성숙한 뒤 별도로 검토한다.
+**v0.4.1 당시 판정** — Phase 3에서 게임 시스템을 동결했다. 미니 시티 27건, 필라델피아 256조건과 전체 1,892쌍의 순정 FF·혼합 조건 주행, 자연 배차 24회에서 684건 정산, 실제 정산 기반 최종 차량 구매와 재접속을 확인했다. [검증 기록](validation-0.4.1.md)에 조건·수치·반례·재현 명령을 남겼다. 아래 버전별 수치는 각 버전 당시의 기록이다.
+
+**Chrome v1.0 범위** — [개발 기록과 PR](https://github.com/SaehwanPark/redline-fare/issues/6)을 공개했다. 데스크톱 Google Chrome의 WebGPU 기본 경로와 WebGL2 폴백, GitHub Pages 및 동일한 정적 ZIP을 대상으로 한다. Safari·Firefox는 별도 호환성 작업이다. itch.io 배포·스토어 자료·플랫폼 QA는 제품이 충분히 성숙한 뒤 별도로 검토한다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행, 외부 참가자 평가, 차종·영상 비교와 주관적 손맛·재미·멀미는 [선택 기록지](human-playtest.md)에 따로 남긴다. 미실시 상태로도 다음 Phase 진입·병합·v1.0 배포가 가능하다. 자동 검사를 사람 평가로 집계하지 않는다. 과거 버전의 `Human Check`는 당시 기록이다.
 
-**Phase 4 진입** — 위 범위에서 Phase 0~3 자동 검증과 배포 기준을 충족했다. Phase 3에서 게임 시스템을 동결했다. Phase 4~5에 명시된 시청각 개선, 첫 진입·설정·복구, 패키징과 검증만 진행한다.
+**Phase 4 진입 근거** — 위 범위에서 Phase 0~3의 자동 검증과 배포 기준을 충족했다. 이후에는 시청각 개선, 첫 진입·설정·복구, 패키징과 검증에 집중했다.
 
 ### Phase 0: 엔진 스캐폴딩 및 자동 배포 환경
 > **목표:** 프로젝트의 뼈대, 성능 원칙, 헤드리스 실행 경계, 오픈소스 관리 및 자동 배포 파이프라인을 최초에 확립한다.
@@ -122,7 +124,7 @@
 
 ### Phase 5: Chrome v1.0 패키징 및 GitHub Pages 공개
 
-**v0.12.1 · 진행 중** — [정지 화면의 반복 그리기와 복귀](phase-5.md#idle)를 최적화했다. [이슈 #6](https://github.com/SaehwanPark/redline-fare/issues/6)에서 출시 후보 회귀와 최종 패키지·배포 검증을 이어간다.
+**v1.0.0 · Chrome 통과** — [출시 검증](validation-1.0.0.md) · [PR #19](https://github.com/SaehwanPark/redline-fare/pull/19). 회귀 검사 113개, 기본·혼합 전체 경로 각각 1,892건, 장기 주행 24회와 MCP 9개 도구가 통과했다. 출시 ZIP 4,080,834바이트에서 WebGPU 34분 33.698초, WebGL2 34분 33.424초 동안 실제 시간으로 주행했다. 각각 6건의 정산·저장과 새로고침 후 상태가 일치했다. [측정 기기에서 43,204프레임](validation-1.0.0.md#퇴근길-실시간-성능)의 p99는 16.8ms였다. 힙 할당과 보급형 기기 성능은 별도로 추적한다.
 
 > **목표:** 첫인상, 편의성, Chrome 호환성과 출처 표시를 마무리하고 재현 가능한 정적 패키지를 공개한다.
 

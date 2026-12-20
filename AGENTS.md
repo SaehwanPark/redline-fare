@@ -1,6 +1,6 @@
 # AGENTS.md — Philly Fare (`redline-fare`)
 
-웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Phase 5 진행(`v0.12.1`, Feature Freeze)**. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)을 함께 확인한다. v1.0까지 신규 게임 시스템 추가 금지. Phase 4~5에 명시된 폴리싱·출시 준비만 진행한다.
+웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Chrome v1.0.0 · Phase 5 완료**. [검증 기록](docs/validation-1.0.0.md), [로드맵](docs/roadmap.md), [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)를 함께 확인한다. Phase 3 기능 동결을 유지한 채 Phase 4의 시청각 개선과 Phase 5의 출시 작업을 마쳤다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
@@ -32,6 +32,7 @@
 
 - `npm run dev` — Vite 개발 서버 실행
 - `npm run build` — `typecheck` + 프로덕션 `vite build` + 지도·라이선스 동봉 + 모듈 경계/번들 격리 검사(`check:boundaries`)
+- `npm run package:release` — 같은 검사를 거쳐 `artifacts/philly-fare-<버전>.zip`과 SHA-256을 생성한다. `PHILLY_BUILD_DIR`에 압축 해제 경로를 지정하고 `npm run check:pages`로 공개 응답과 대조한다.
 - `npm run package:qa` — 빌드 후 Python 3 표준 라이브러리로 파일 목록과 내용을 대조한 QA용 ZIP과 SHA-256 파일 생성
 - `npm run typecheck` — 프로덕션(`tsconfig.json`) 및 개발/테스트(`tsconfig.dev.json`) 타입 체크
 - `npm run lint` — ESLint 검사
@@ -62,7 +63,7 @@
 - `npm run test:browser:streets -- --drs` — 같은 장면에서 100%와 80%의 속도계·회전 안내·미니맵 픽셀을 대조한다. `--hidpi`는 DPR 2다.
 - `npm run test:browser:cold` / `npm run test:browser:allocations` — 캐시 없는 첫 화면의 전송량과 첫 정산까지의 힙 할당을 별도로 확인한다.
 - `npm run assets:pack` — `assets/normalized/`에 원본이 있는 경우 매니페스트의 GLB·KTX2를 일괄 압축한다. 게임 빌드는 압축 도구 없이 동봉 매체의 형식과 등록을 검사한다.
-- `npm run test:browser:endurance -- chrome` — 다른 출처의 iframe에서 Chrome으로 30분 이상 같은 키 입력을 재생한다. `npm run test:browser:endurance -- chrome --fast`로 실제 대기 시간을 생략할 수 있다. 브라우저 이름을 생략하면 세 엔진이 모두 실행된다.
+- `npm run test:browser:endurance -- chrome` — 다른 출처의 iframe에서 Chrome으로 30분 이상 같은 키 입력을 재생한다. `--webgl2`를 추가하면 폴백을 검사한다. `--fast`는 별도 사전 검사다. 브라우저 이름을 생략하면 세 엔진이 모두 실행된다.
 - `npm run test:browser:local` — 별도 호환성 검사에서 Safari 등 설치된 브라우저의 새 비공개 창에서 임시 로컬 주소를 열어 동일한 정산·재접속을 확인한다.
 - `npm run test:mcp` — 실제 stdio 연결로 MCP 도구 9종 확인
 - `npm run mcp:server` — 개발 전용 `stdio` MCP 서버 기동 (`dev/mcp/server.ts`)

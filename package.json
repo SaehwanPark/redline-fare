@@ -1,6 +1,6 @@
 {
   "name": "philly-fare",
-  "version": "0.12.1",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Philly Fare — Simcade rideshare driving game built with Three.js (WebGPU/WebGL2) and single-threaded Rapier WASM",
@@ -10,6 +10,8 @@
     "build": "npm run typecheck && npm run build:dist",
     "build:dist": "vite build && node scripts/generate-licenses.mjs --dist && node scripts/pack-assets.mjs --check && npm run check:boundaries",
     "package:qa": "npm run build && python3 scripts/package-qa.py",
+    "package:release": "npm run build && python3 scripts/package-qa.py --release",
+    "check:pages": "node scripts/check-pages.mjs",
     "build:vite": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.dev.json --noEmit",
