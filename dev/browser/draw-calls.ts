@@ -52,6 +52,9 @@ export function measureDraws(keys: string[]) {
   for (const key of keys) {
     const before = counter.webgpu + counter.webgl2;
     window.replayKeys([key]);
+    const warning = document.querySelector('.dc-tires b');
+    if (warning && Number(document.querySelector('.dc-speed > b')?.textContent) <= 65)
+      throw Error('Low-speed tire warning ' + warning.textContent);
     samples.push(counter.webgpu + counter.webgl2 - before);
   }
   return samples;

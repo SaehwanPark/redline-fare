@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { HeadlessSimulation } from '../src/core/simulation';
 import { WHITEBOX_TEST_TRACK } from '../src/data/whitebox-track';
 import { makeInput } from '../dev/headless/scenarios';
+import { rollingError } from '../dev/headless/rolling-check';
 import { SkidMarkPool } from '../src/renderer/skid-marks';
 import { isRollingSpeed, rollingGrip, tireCue } from '../src/shared/tire-feedback';
 
@@ -42,13 +43,26 @@ it('keeps the skills course quiet and leaves real high-speed slides and locking 
         expect(v.speedKmh).toBeGreaterThanOrEqual(entry);
         const cues = new Set<string>();
         const version = marks.mesh.instanceMatrix.version;
+        const { wheelRadiusM, tire } = sim.getPreset();
+        let rollingSpeedError = 0;
         for (let i = 0; i < 120; i++) {
           sim.step(input);
+          if (entry === 50) {
+            const problem = rollingError(v, tire.slipRatioPlateauStart);
+            if (problem) throw Error(problem + ' at tick ' + v.tick);
+            if (input.steer === 0 && v.forwardSpeedMs > 4)
+              for (const w of v.wheels)
+                rollingSpeedError = Math.max(
+                  rollingSpeedError,
+                  Math.abs(w.angularVelocity * wheelRadiusM - v.forwardSpeedMs),
+                );
+          }
           cues.add(v.tireCue);
           marks.update(v);
         }
         if (entry === 50) {
           expect([...cues]).toEqual(['quiet']);
+          expect(rollingSpeedError).toBeLessThan(0.25);
           expect(marks.mesh.instanceMatrix.version).toBe(version);
         } else {
           expect(cues).toContain(expected);

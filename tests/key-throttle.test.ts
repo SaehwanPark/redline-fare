@@ -6,6 +6,43 @@ import { InputAdapter } from '../src/input/input-adapter';
 import { makeInput } from '../dev/headless/scenarios';
 import { CURB_STOP_THROTTLE_CANCEL_THRESHOLD } from '../src/dispatch/curb-stop';
 afterEach(() => vi.unstubAllGlobals());
+
+it('carries a held accelerator through a real corner without a lift or a second keypress', async ({
+  onTestFinished,
+}) => {
+  const sim = await HeadlessSimulation.create({
+    layout: { ...WHITEBOX_TEST_TRACK, curbs: [], cones: [], surfacePads: [] },
+    presetId: 'ff_compact',
+    drivingMode: 'Comfort',
+    seed: 20261219,
+  });
+  onTestFinished(() => sim.dispose());
+  const v = sim.getSnapshot();
+  let pedal = 0;
+  function drive(ticks: number, steer: number) {
+    for (let i = 0; i < ticks; i++) {
+      pedal = keyThrottle(pedal, v, steer);
+      sim.step(makeInput(pedal, 0, steer, 0, true));
+      if (v.tireCue !== 'quiet') throw Error(v.tireCue + ' at tick ' + v.tick);
+    }
+    return pedal;
+  }
+  for (let i = 0; i < 120; i++) sim.step(makeInput());
+  const entry = drive(399, 0);
+  expect(v.speedKmh).toBeGreaterThan(49);
+  expect(entry).toBeGreaterThan(0.5);
+  expect(entry).toBeLessThan(0.75);
+  const turning = drive(12, 1);
+  expect(turning).toBeLessThan(entry - 0.03);
+  expect(turning).toBeGreaterThan(entry * 0.75);
+  drive(138, 1);
+  expect(Math.abs(v.weightTransfer.latG)).toBeGreaterThan(0.7);
+  expect(drive(60, 0)).toBeGreaterThan(entry);
+  expect(drive(48, 0)).toBeGreaterThan(0.95);
+  expect(v.speedKmh).toBeGreaterThan(58);
+  expect(v.totalCollisions).toBe(0);
+});
+
 it('ramps by physics tick and releases immediately across focus and pedal changes', async ({
   onTestFinished,
 }) => {

@@ -214,6 +214,7 @@ export function makePilot(reversals: number[]) {
   let waiting = 0;
   let blocked = 0;
   let reverseUntil = -1;
+  let reverseSteer = 0;
   let rejoinLane = false;
   let cooldownUntil = 0;
   return (city: CitySimulation) => {
@@ -245,6 +246,9 @@ export function makePilot(reversals: number[]) {
       const edge = city.roadGraph.edges[city.navigation.getCurrentEdgeIndex()];
       const yaw = yawFromQuat(v.rotation);
       rejoinLane = !!edge && -Math.sin(yaw) * edge.dirX - Math.cos(yaw) * edge.dirZ > 0.5;
+      // Pick one escape direction. Re-aiming at the forward lane while
+      // backing alternates the lock and leaves the nose against the obstacle.
+      reverseSteer = -Math.sign(u.steer) * 0.7;
       reversals.push(v.tick);
       reverseUntil = v.tick + 160;
       cooldownUntil = v.tick + 30 * 120;
@@ -253,7 +257,7 @@ export function makePilot(reversals: number[]) {
     if (v.tick < reverseUntil) {
       u.throttle = 0;
       u.brake = 0.7;
-      u.steer = -u.steer;
+      u.steer = reverseSteer;
     } else if (v.forwardSpeedMs < 0 && u.brake > 0) {
       // After a rearward impact the brake pedal can select reverse.
       // Apply the forward pedal to stop backing up and regain the lane.

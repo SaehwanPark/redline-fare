@@ -16,7 +16,7 @@ interface View {
   z: number;
 }
 
-// Revisit all four reference scenes at the original physics ticks.
+// Original physics ticks, positions after 1.19.0 rolling grip. See docs/driving-center.md.
 export const views: readonly View[] = [
   {
     id: 'broad',
@@ -25,8 +25,8 @@ export const views: readonly View[] = [
     drop: 'anc_hw_vine_e',
     approach: null,
     frame: 275,
-    x: 0.7075,
-    z: 243.1774,
+    x: 0.7078,
+    z: 243.3474,
   },
   {
     id: 'merge',
@@ -35,8 +35,8 @@ export const views: readonly View[] = [
     drop: 'anc_cc_city_hall_s',
     approach: 22,
     frame: 910,
-    x: -741.3401,
-    z: -415.5777,
+    x: -741.4473,
+    z: -415.472,
   },
   {
     id: 'parkway',
@@ -45,8 +45,8 @@ export const views: readonly View[] = [
     drop: 'anc_pk_art_museum',
     approach: 22,
     frame: 550,
-    x: -270.6023,
-    z: -307.9734,
+    x: -270.4645,
+    z: -307.7319,
   },
   {
     id: 'old-city',
@@ -55,9 +55,8 @@ export const views: readonly View[] = [
     drop: 'anc_cc_city_hall_s',
     approach: 39,
     frame: 203,
-    // Comfort limits drive force on cobblestones from 1.15.0. See docs/driving-center.md.
-    x: 618.9403,
-    z: 34.1772,
+    x: 618.947,
+    z: 34.0973,
   },
 ];
 
