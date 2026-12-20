@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { chromium, type Browser, type Page } from 'playwright';
-import { preview } from 'vite';
+import type { Browser, Page } from 'playwright';
+import { chromeBuild } from './production';
 import { installDrawCounter } from './draw-calls';
 import { saveKey } from './keyboard';
 
@@ -162,18 +162,4 @@ async function firstCall(browser: Browser, url: string, fallback: boolean) {
   }
 }
 
-const server = process.env.PHILLY_URL
-  ? null
-  : await preview({
-      build: { outDir: process.env.PHILLY_BUILD_DIR ?? 'dist' },
-      preview: { host: '127.0.0.1', port: 0 },
-    });
-const browser = await chromium.launch({ channel: 'chrome' });
-try {
-  const url = process.env.PHILLY_URL ?? server?.resolvedUrls?.local[0];
-  assert(url);
-  for (const fallback of [false, true]) await firstCall(browser, url, fallback);
-} finally {
-  await browser.close();
-  await server?.close();
-}
+await chromeBuild(firstCall);

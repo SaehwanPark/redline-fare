@@ -45,7 +45,8 @@
     "test:browser:cold": "tsx dev/browser/cold.ts",
     "test:browser:allocations": "tsx dev/browser/allocations.ts",
     "assets:pack": "node scripts/pack-assets.mjs",
-    "test:browser:first": "tsx dev/browser/first-fare.ts"
+    "test:browser:first": "tsx dev/browser/first-fare.ts",
+    "test:browser:settings": "tsx dev/browser/settings.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
