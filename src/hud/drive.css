@@ -337,3 +337,63 @@ select:focus-visible {
     --panel-width: min(248px, 45vw);
   }
 }
+
+.hud-steering {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(208px, 22vw, 310px);
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+.hud-steering > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 48px 1fr 56px;
+  gap: 6px;
+}
+.hud-steering > div > :last-child {
+  text-align: right;
+}
+.steering-axis {
+  position: relative;
+  height: 2px;
+  background: #ffffff60;
+}
+.steering-axis::before,
+.steering-axis i {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  width: 2px;
+  height: 12px;
+}
+.steering-axis i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #081526;
+}
+.hud-steering > :last-child i {
+  background: var(--accent);
+  border-radius: 1px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+@media (max-width: 680px) {
+  .hud-bottom-row:has(.hud-steering) {
+    padding-bottom: 62px;
+  }
+}
+@media (max-height: 600px) {
+  .hud-steering {
+    bottom: -6px;
+    padding-block: 2px;
+    line-height: 1.35;
+  }
+}

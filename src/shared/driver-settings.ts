@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS: DriverSettings = {
   guide: true,
   scheme: 'keyboard',
   keyboard: 100,
-  mouse: 100,
+  mouse: 75,
   freelook: 100,
   muted: false,
   mix: DEFAULT_MIX,

@@ -221,6 +221,8 @@ async function bootstrap(): Promise<void> {
 
   const hudSnapshot: HudSnapshot = {
     onTitle: !!title,
+    mousePosition: 0,
+    frontWheelDeg: 0,
     speedKmh: 0,
     gear: 1,
     engineRpm: getSim().getPreset().drivetrain.idleRpm,
@@ -550,6 +552,9 @@ async function bootstrap(): Promise<void> {
     const surf = SURFACES[snap.dominantSurface];
     const preset = VEHICLE_PRESETS[snap.presetId];
     hudSnapshot.onTitle = !!title;
+    // Screen coordinates increase to the right. The rig uses positive left yaw.
+    hudSnapshot.mousePosition = rawInput.mouseSteerNorm;
+    hudSnapshot.frontWheelDeg = -snap.wheels[0].steerAngleRad * (180 / Math.PI);
     hudSnapshot.speedKmh = snap.speedKmh;
     hudSnapshot.gear = snap.gear;
     hudSnapshot.engineRpm = snap.engineRpm;

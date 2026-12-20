@@ -55,3 +55,8 @@ it('keeps session settings when browser storage is blocked and retries on a new 
   store.save(DEFAULT_SETTINGS);
   expect(store.temporary).toBe(false);
 });
+
+it('preserves the old mouse gain and leaves more room for precise steering on new devices', () => {
+  expect(parseDriverSettings({ mouse: 100 }).mouse).toBe(100);
+  expect(parseDriverSettings({}).mouse).toBe(75);
+});

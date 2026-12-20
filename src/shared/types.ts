@@ -225,6 +225,8 @@ export interface RenderPerfStats {
 
 export interface HudSnapshot {
   onTitle: boolean;
+  mousePosition: number;
+  frontWheelDeg: number;
   speedKmh: number;
   gear: number;
   engineRpm: number;
