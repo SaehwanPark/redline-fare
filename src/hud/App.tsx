@@ -402,6 +402,19 @@ export function HudApp(props: {
                 Reset Vehicle
               </button>
             </div>
+            {snapshot.phase2?.sceneId === 'philly' ? (
+              <small class="hud-map-credit">
+                Map data ©{' '}
+                <a
+                  href="https://www.openstreetmap.org/copyright"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  OpenStreetMap contributors
+                </a>{' '}
+                · ODbL 1.0
+              </small>
+            ) : null}
           </div>
         </HudDialog>
       ) : null}

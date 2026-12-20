@@ -60,5 +60,33 @@ for (const asset of manifest.assets) {
 }
 
 lines.push('');
-fs.writeFileSync(OUTPUT_PATH, lines.join('\n'), 'utf8');
-console.log(`Generated ASSETS_LICENSE.md (${manifest.assets.length} entries).`);
+const attribution = lines.join('\n');
+if (process.argv.includes('--dist')) {
+  if (fs.readFileSync(OUTPUT_PATH, 'utf8').replaceAll('\r\n', '\n') !== attribution) {
+    throw new Error('ASSETS_LICENSE.md is stale. Run npm run licenses:generate.');
+  }
+  const dist = path.join(ROOT, 'dist');
+  function stage(source, destination) {
+    const file = path.join(dist, destination);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, source), file);
+  }
+  stage('LICENSE', 'LICENSE');
+  stage('assets-manifest.json', 'assets-manifest.json');
+  stage('src/data/generated/philly-pack.json', 'licenses/philly-pack.json');
+  for (const file of [
+    '@dimforge/rapier3d-compat/LICENSE',
+    'three/LICENSE',
+    'preact/LICENSE',
+    'vite/LICENSE.md',
+  ]) {
+    stage('node_modules/' + file, 'licenses/' + file);
+  }
+  const note =
+    '\nThe [Philadelphia map data](licenses/philly-pack.json) is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).\n';
+  fs.writeFileSync(path.join(dist, 'ASSETS_LICENSE.md'), attribution + note, 'utf8');
+  console.log('Staged code and data licenses and the Philadelphia map in dist/.');
+} else {
+  fs.writeFileSync(OUTPUT_PATH, attribution, 'utf8');
+  console.log(`Generated ASSETS_LICENSE.md (${manifest.assets.length} entries).`);
+}

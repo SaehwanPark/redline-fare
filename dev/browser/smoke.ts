@@ -80,6 +80,10 @@ async function check(browser: Browser, url: string, engine: string) {
   await page.keyboard.press('p');
   await button('Resume').waitFor();
   assert(await button('Resume').evaluate((el) => document.activeElement === el));
+  const attribution = page.getByRole('link', { name: 'OpenStreetMap contributors' });
+  assert(await attribution.isVisible());
+  assert.equal(await attribution.getAttribute('href'), 'https://www.openstreetmap.org/copyright');
+  assert.match(await page.getByRole('dialog').innerText(), /ODbL 1\.0/);
   await page.keyboard.press('Space');
   await button('Resume').waitFor({ state: 'hidden' });
   await page.keyboard.press('r');

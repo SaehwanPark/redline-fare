@@ -1,0 +1,81 @@
+"""Create a reproducible local QA archive from a verified production build."""
+
+import hashlib
+import json
+from pathlib import Path
+import re
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+ROOT = Path(__file__).resolve().parent.parent
+DIST = ROOT / "dist"
+OUT = ROOT / "artifacts"
+MAX_BYTES = 50 * 1024 * 1024
+REQUIRED = {
+  "index.html",
+  "LICENSE",
+  "ASSETS_LICENSE.md",
+  "assets-manifest.json",
+  "licenses/philly-pack.json",
+  "licenses/@dimforge/rapier3d-compat/LICENSE",
+  "licenses/three/LICENSE",
+  "licenses/preact/LICENSE",
+  "licenses/vite/LICENSE.md",
+}
+
+
+def package():
+  version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+  if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+    raise ValueError("Expected an a.b.c version in package.json")
+
+  files = {}
+  for path in sorted(DIST.rglob("*")):
+    name = path.relative_to(DIST).as_posix()
+    if path.is_symlink():
+      raise ValueError(f"Unexpected symbolic link in dist/{name}")
+    if not path.is_file():
+      continue
+    if name not in REQUIRED and not (
+      name.startswith("assets/") and path.suffix in {".js", ".css", ".wasm"}
+    ):
+      raise ValueError(f"Review unexpected production file dist/{name}")
+    files[name] = path
+
+  missing = REQUIRED.difference(files)
+  if missing:
+    raise ValueError(f"Missing production files {sorted(missing)}")
+  html = files["index.html"].read_text(encoding="utf-8")
+  refs = re.findall(r'(?:src|href)="([^"]+)"', html)
+  if not refs or any(not ref.startswith("./") or ref[2:] not in files for ref in refs):
+    raise ValueError("index.html must load packaged assets through relative paths")
+
+  OUT.mkdir(exist_ok=True)
+  output = OUT / f"philly-fare-{version}-qa.zip"
+  with TemporaryDirectory(dir=OUT) as temp:
+    archive = Path(temp) / output.name
+    with ZipFile(archive, "w") as bundle:
+      for name, path in files.items():
+        # A fixed timestamp and permissions avoid host-dependent file metadata.
+        item = ZipInfo(name)
+        item.create_system = 3
+        item.external_attr = 0o100644 << 16
+        bundle.writestr(item, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
+    size = archive.stat().st_size
+    if size > MAX_BYTES:
+      raise ValueError(f"QA ZIP exceeds 50 MiB ({size} bytes)")
+    with ZipFile(archive) as bundle:
+      if bundle.namelist() != list(files):
+        raise ValueError("Unexpected ZIP contents")
+      for name, path in files.items():
+        if bundle.read(name) != path.read_bytes():
+          raise ValueError(f"ZIP round trip failed for {name}")
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    archive.replace(output)
+    output.with_suffix(".zip.sha256").write_text(f"{digest}  {output.name}\n", encoding="utf-8")
+  print(f"{output.relative_to(ROOT)} · {len(files)} files · {size:,} bytes")
+  print(f"SHA-256 {digest}")
+
+
+if __name__ == "__main__":
+  package()
