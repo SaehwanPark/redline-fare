@@ -1,6 +1,43 @@
 {
   "schemaVersion": 1,
   "project": "Philly Fare",
+  "software": [
+    {
+      "name": "Philly Fare",
+      "package": "philly-fare",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "license": "MIT",
+      "notice": "LICENSE"
+    },
+    {
+      "name": "Three.js",
+      "package": "three",
+      "sourceUrl": "https://threejs.org/",
+      "license": "MIT",
+      "notice": "licenses/three/LICENSE"
+    },
+    {
+      "name": "Rapier",
+      "package": "@dimforge/rapier3d-compat",
+      "sourceUrl": "https://rapier.rs",
+      "license": "Apache-2.0",
+      "notice": "licenses/@dimforge/rapier3d-compat/LICENSE"
+    },
+    {
+      "name": "Preact",
+      "package": "preact",
+      "sourceUrl": "https://preactjs.com",
+      "license": "MIT",
+      "notice": "licenses/preact/LICENSE"
+    },
+    {
+      "name": "Vite",
+      "package": "vite",
+      "sourceUrl": "https://vite.dev",
+      "license": "MIT",
+      "notice": "licenses/vite/LICENSE.md"
+    }
+  ],
   "assets": [
     {
       "path": "public/favicon.svg",
@@ -36,7 +73,10 @@
       "author": "OpenStreetMap contributors (compressed & curated for Philly Fare)",
       "license": "ODbL-1.0",
       "modified": true,
-      "lazy": false
+      "lazy": false,
+      "name": "Philadelphia street map",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "download": "licenses/philly-pack.json"
     },
     {
       "path": "src/renderer/vehicle-coachwork.ts",
@@ -216,7 +256,9 @@
       "author": "The Figtree Project Authors",
       "license": "OFL-1.1",
       "modified": false,
-      "lazy": false
+      "lazy": false,
+      "name": "Figtree",
+      "notice": "licenses/figtree/OFL.txt"
     },
     {
       "path": "public/philly-fare.svg",

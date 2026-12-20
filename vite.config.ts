@@ -1,9 +1,12 @@
 import preact from '@preact/preset-vite';
 import { defineConfig } from 'vite';
+import project from './package.json' with { type: 'json' };
+import { shipping } from './scripts/shipping.ts';
 
 export default defineConfig({
   base: './',
-  plugins: [preact()],
+  plugins: [preact(), shipping()],
+  define: { __PHILLY_VERSION__: JSON.stringify(project.version) },
   build: {
     target: 'es2022',
     outDir: 'dist',

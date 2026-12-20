@@ -11,26 +11,24 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 OUT = ROOT / "artifacts"
 MAX_BYTES = 50 * 1024 * 1024
-REQUIRED = {
-  "index.html",
-  "licenses/figtree/OFL.txt",
-  "LICENSE",
-  "ASSETS_LICENSE.md",
-  "assets-manifest.json",
-  "licenses/philly-pack.json",
-  "licenses/@dimforge/rapier3d-compat/LICENSE",
-  "licenses/three/LICENSE",
-  "licenses/preact/LICENSE",
-  "licenses/vite/LICENSE.md",
-}
 
 
-def public_assets():
-  manifest = json.loads((ROOT / "assets-manifest.json").read_text(encoding="utf-8"))
-  return {
-    entry["path"].removeprefix("public/"): ROOT / entry["path"]
-    for entry in manifest["assets"] if entry["path"].startswith("public/")
-  }
+def registered_files():
+  source = ROOT / "assets-manifest.json"
+  manifest = json.loads(source.read_text(encoding="utf-8"))
+  files = {source.name: source}
+  for entry in manifest["assets"]:
+    name = entry["path"]
+    if name.startswith("public/"):
+      files[name.removeprefix("public/")] = ROOT / name
+    if "notice" in entry:
+      files[entry["notice"]] = ROOT / "public" / entry["notice"]
+    if "download" in entry:
+      files[entry["download"]] = ROOT / name
+  for entry in manifest["software"]:
+    name = entry["notice"]
+    files[name] = ROOT / name.replace("licenses/", "node_modules/", 1)
+  return files
 
 
 def package():
@@ -38,8 +36,8 @@ def package():
   if not re.fullmatch(r"\d+\.\d+\.\d+", version):
     raise ValueError("Expected an a.b.c version in package.json")
 
-  assets = public_assets()
-  required = REQUIRED.union(assets)
+  assets = registered_files()
+  required = {"index.html", "ASSETS_LICENSE.md"}.union(assets)
   files = {}
   for path in sorted(DIST.rglob("*")):
     name = path.relative_to(DIST).as_posix()
