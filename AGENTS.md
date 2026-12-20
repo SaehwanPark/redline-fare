@@ -2,6 +2,8 @@
 
 웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Chrome v1.0.0 · Phase 5 완료**. [검증 기록](docs/validation-1.0.0.md), [로드맵](docs/roadmap.md), [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)를 함께 확인한다. Phase 3 기능 동결을 유지한 채 Phase 4의 시청각 개선과 Phase 5의 출시 작업을 마쳤다.
 
+출시 이후 #20~#28의 동작과 재현 조건은 [주행·설정·언어 개선 검증](docs/quality.md)과 [화면·성능 비교](docs/visual-comparison.md)를 확인한다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서
@@ -59,7 +61,7 @@
 - `npm run test:browser:settings` — 프리셋별 캔버스와 HUD, 실측 조향 반응, 음소거·복귀·리스폰·설정 저장을 확인한다.
 - `npm run test:browser -- chrome fallback` / `npm run test:browser:rides` — 프로덕션 빌드와 `test:journeys`의 저장 파일로 UI·입력·정산을 확인한다. 개발 서버 `/dev/browser/blind.html`은 사람의 차종 비교 전용이다.
 - `npm run test:browser:streets` — [Phase 4](docs/phase-4.md)의 네 장면을 Chrome 두 렌더링 경로에서 같은 입력으로 재현한다.
-- `npm run compare:streets -- <이전 폴더> <이후 폴더>` — `PHILLY_VIEWS_DIR`로 남긴 두 빌드의 기본 장면과 차량 위치·카메라를 맞춰 픽셀과 비용을 대조한다. FFmpeg가 필요하다.
+- `npm run compare:streets -- <이전 폴더> <이후 폴더>` — `PHILLY_VIEWS_DIR`로 남긴 두 빌드의 기본 장면과 차량 위치·카메라를 맞춰 픽셀과 비용을 대조한다. FFmpeg가 필요하다. `--markers`는 신호·거리명·승차 표식, `--light`는 조명 변경 전후의 심야·주간 픽셀을 검사한다.
 - `npm run test:browser:streets -- --camera` — 4개 장면의 기본·시야각·추적 거리·방향 추종별 안내 가림을 대조한다.
 - `npm run test:browser:pace` — Chrome과 FFmpeg(`ffmpeg`, `ffprobe`)로 거리별 60km/h와 구간별 40·80·120km/h 영상을 만든다.
 - `npm run test:browser:audio` — Chrome 임시 빌드에서 음원 수·좌우 신호·일시정지·재개·라디오 지연 전송을 확인한다. `npm run radio:render`는 FFmpeg와 libopus로 원곡을 다시 합성한다.

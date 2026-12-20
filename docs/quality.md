@@ -1,6 +1,20 @@
 # 출시 후 주행·화면 개선 검증
 
-데스크톱 Chrome의 WebGPU와 WebGL2 폴백을 구분한다. 자동 측정은 실제 운전자의 체감 평가와 별개다.
+데스크톱 Chrome의 WebGPU와 WebGL2 폴백을 구분한다. 아래는 각 변경 직전과 직후의 측정값이다. 자동 측정은 실제 운전자의 체감 평가와 별개다.
+
+[버전별 전후 화면과 프레임 간격](visual-comparison.md) · 지도 데이터 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+
+|버전|변경|이슈|PR|
+|---|---|---|---|
+|1.1.0|마우스 위치·앞바퀴 각도와 감도|[#20](https://github.com/SaehwanPark/redline-fare/issues/20)|[#30](https://github.com/SaehwanPark/redline-fare/pull/30)|
+|1.2.0|도심 조향과 고속 회복|[#21](https://github.com/SaehwanPark/redline-fare/issues/21)|[#31](https://github.com/SaehwanPark/redline-fare/pull/31)|
+|1.3.0|도로변 시설물 충돌과 연석|[#22](https://github.com/SaehwanPark/redline-fare/issues/22)|[#32](https://github.com/SaehwanPark/redline-fare/pull/32)|
+|1.4.0|첫 호출과 최근 운송 경로|[#23](https://github.com/SaehwanPark/redline-fare/issues/23)|[#33](https://github.com/SaehwanPark/redline-fare/pull/33)|
+|1.5.0|주행 보조 설정|[#24](https://github.com/SaehwanPark/redline-fare/issues/24)|[#34](https://github.com/SaehwanPark/redline-fare/pull/34)|
+|1.6.0|한국어 기본과 영어 전환|[#25](https://github.com/SaehwanPark/redline-fare/issues/25)|[#35](https://github.com/SaehwanPark/redline-fare/pull/35)|
+|1.7.0|차량 후면의 곡면과 반사|[#26](https://github.com/SaehwanPark/redline-fare/issues/26)|[#36](https://github.com/SaehwanPark/redline-fare/pull/36)|
+|1.8.0|점포·창틀·가로수|[#27](https://github.com/SaehwanPark/redline-fare/issues/27)|[#37](https://github.com/SaehwanPark/redline-fare/pull/37)|
+|1.9.0|야간 보도와 점포의 빛|[#28](https://github.com/SaehwanPark/redline-fare/issues/28)|[#38](https://github.com/SaehwanPark/redline-fare/pull/38)|
 
 ## #20 · 마우스 조향
 
@@ -154,3 +168,12 @@ Chrome에서 키보드 감도 50%와 150%의 350ms 횡가속은 0.54G와 0.72G�
 
 - `tests/block-design.test.ts`에서 점포 폭 합계·창 칸 맞춤·차양 연속 수, 전 가로수의 줄기와 충돌 중심을 대조했다. `tests/streetscape.test.ts`의 도로·승하차·물가 배제 검사와 `npm run test:contacts`도 통과했다.
 - `npm run compare:streets -- artifacts/quality/26 artifacts/quality/27 --markers`로 신호와 Chestnut St 거리명, 올드 시티 승차 표식 내부의 픽셀이 두 렌더러에서 그대로인지 확인했다.
+
+## #28 · 보도와 점포의 야간 조명
+
+[올드 시티의 같은 픽업 장면](visual-comparison.md#28--심야-올드-시티)에서 등주 아래와 등주 사이의 밝기를 나누어 기록했다. 시뮬레이션이 사용하는 등주·연석과 렌더러가 그리는 보도·건물 받침의 치수를 사용한다. 차도에 쓰던 주황색과 감쇠 텍스처를 공유한다.
+
+- 고속도로를 제외한 등주 1,288곳에서 연석과 보도를 비춘다. 연석이 끝나면 빛도 끊는다. 도로를 따라 양쪽으로 최대 11m만 뻗는다.
+- 이 중 901곳은 등주 뒤로 20m 이내에서 보도를 정면으로 마주 보는 가장 가까운 벽에 닿는다. 차도 쪽부터 받침과 점포 하단을 따라가며 높이 3.1m에서 사라진다. 비스듬한 외벽과 열린 공원에 가상의 벽면을 만들지 않는다.
+- 도시를 준비할 때 하나의 메시를 만들고, 이후 기존 가로등 점등 강도에 맞춰 투명도와 표시 여부만 갱신한다. 등주별 동적 광원이나 전역 반사 패스는 쓰지 않는다. 차체 측면에 움직이는 국소광을 비추는 작업은 별도 범위다.
+- `tests/sidewalk-light.test.ts`에서 접한 벽과 먼 벽, 연석 끝, 시간대별 밝기와 주간 비표시를 확인했다. `npm run compare:streets -- artifacts/quality/27 artifacts/quality/28 --markers --light`로 정차 표식·제동등·차도와 등주 사이의 동일 픽셀, 주간의 전체 프레임 일치를 검사했다.
