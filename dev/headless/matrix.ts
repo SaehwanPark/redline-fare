@@ -1,3 +1,4 @@
+import { makePilot } from './route-driver';
 import { sweep, sweepId } from './shards';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { sourceRevision } from './revision';
@@ -42,9 +43,20 @@ async function runShard(count: number, index: number) {
             upgrades,
             drivingMode: 'Comfort',
           });
-          const run = new ContinuousRun(city, pickupAnchorId);
+          const reversals: number[] = [];
+          const run = new ContinuousRun(city, pickupAnchorId, makePilot(reversals));
           const result = run.ride({ tier, pickupAnchorId, dropoffAnchorId });
-          const row = { id, commit, sweepId, seed, timeOfDay, presetId, upgrades, ...result };
+          const row = {
+            id,
+            reversals,
+            commit,
+            sweepId,
+            seed,
+            timeOfDay,
+            presetId,
+            upgrades,
+            ...result,
+          };
           if (!result.passed) process.exitCode = 1;
           writeFileSync(
             'artifacts/matrix/' + id + '.json',

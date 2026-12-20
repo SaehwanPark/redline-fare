@@ -78,7 +78,14 @@ function followRoute(city: CitySimulation, yieldToCrossTraffic: boolean): RawInp
       left >= 6 &&
       left <= 29 &&
       end.incomingEdgeIndices.length >= 3 &&
-      crossingOccupied(city, e, end, (left - 8) / Math.max(5, v.speedMs))
+      // From rest allow for acceleration to the conflict zone, not instantaneous
+      // travel at 5 m/s. A turning queue can clear while we are rolling up.
+      crossingOccupied(
+        city,
+        e,
+        end,
+        v.speedMs < 0.5 ? Math.sqrt((2 * (left - 4)) / 5) : (left - 8) / Math.max(5, v.speedMs),
+      )
     ) {
       // Brake toward the near edge. Once committed, keep clearing the junction.
       speed = Math.min(speed, Math.sqrt(10 * Math.max(0, left - 11)));
