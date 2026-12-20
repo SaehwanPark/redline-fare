@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import assert from 'node:assert/strict';
-import type { Browser } from 'playwright';
+import type { Browser, Frame, Page } from 'playwright';
+import { frameMs, installClock } from './keyboard';
 
 declare global {
   interface Window {
@@ -100,6 +101,7 @@ export async function checkEmbed(browser: Browser, url: string, allowLock: boole
   await page.keyboard.down('w');
   await frame.waitForFunction(() => Number(document.querySelector('.hud-speed')?.textContent) > 20);
   await page.keyboard.up('w');
+  if (!allowLock) await checkDragOrigin(page, frame, url);
   assert.deepEqual(errors, []);
   console.log(
     'Cross-origin iframe:',
@@ -107,4 +109,43 @@ export async function checkEmbed(browser: Browser, url: string, allowLock: boole
     'pause, audio resume, input and keyboard fallback passed',
   );
   await page.close();
+}
+
+// With pointer lock unavailable, only a drag started on the road should steer.
+async function checkDragOrigin(page: Page, frame: Frame, url: string) {
+  await page.addInitScript(installClock, frameMs);
+  await frame.goto(new URL('?track=whitebox', url).href);
+  const control = (name: string) => frame.getByRole('button', { name, exact: true });
+  await control('KB').waitFor();
+  const kb = await control('KB').boundingBox();
+  assert(kb);
+  await page.mouse.click(kb.x + kb.width / 2, kb.y + kb.height / 2);
+  await control('Mouse Steer').waitFor();
+  const drive = (frames: number) =>
+    frame.evaluate(async (n) => {
+      window.replayKeys(Array<string>(n - 1).fill('W'));
+      // HUD updates are throttled to once every 33 ms of wall time.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      window.replayKeys(['W']);
+      return {
+        kmh: Number(document.querySelector('.hud-speed')?.textContent),
+        lat: parseFloat(document.querySelector('.hud-g-readout strong')?.textContent ?? ''),
+      };
+    }, frames);
+  const dragLeft = async (x: number, y: number) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 228, 260, { steps: 12 });
+    await page.mouse.up();
+  };
+  const start = await drive(42);
+  assert(start.kmh > 40 && Math.abs(start.lat) < 0.05);
+  const button = await control('Perf').boundingBox();
+  assert(button);
+  await dragLeft(button.x + button.width / 2, button.y + button.height / 2);
+  assert(Math.abs((await drive(10)).lat) < 0.05, 'HUD drag steered the car');
+  const road = await frame.locator('#canvas-root canvas').boundingBox();
+  assert(road);
+  await dragLeft(road.x + road.width / 2, road.y + road.height / 2);
+  assert((await drive(10)).lat < -0.1, 'Road drag did not steer the car');
 }
