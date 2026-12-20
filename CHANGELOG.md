@@ -3,6 +3,11 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [0.7.1] - 2026-12-20
+
+- Kept the exit chevron visible through junctions where the normal spacing left a gap. The A* route, steering and chase camera defaults are unchanged.
+- Added [reproducible speed and camera comparisons](docs/phase-4.md) and clarified that subjective driving evaluations are asynchronous and optional in the headless report.
+
 ## [0.7.0] - 2026-12-20
 
 - Grade the sky, atmospheric haze and a filtered HDR panorama by time of day. Added ripples to the Schuylkill and separated warm road highlights from cooler shadows.

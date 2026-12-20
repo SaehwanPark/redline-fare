@@ -72,7 +72,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    '- Human Check: Subjective driving feel and external player feedback (3+ calls without explanation) remain pending human verification.',
+    '- Human driving and external feedback are optional, asynchronous evaluations. This run makes no judgment on driving feel or enjoyment.',
   );
 
   if (anyFailed) {
