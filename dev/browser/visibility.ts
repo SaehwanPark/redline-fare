@@ -1,3 +1,4 @@
+import { startShift, quickControls } from './start-shift';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, type Page } from 'playwright';
@@ -26,7 +27,7 @@ async function measure(page: Page, path: string) {
       // The painted hatch panel is between the rear window and the tail lamps.
       trunk: [593, 586, 100, 10],
       sidewalk: [982, 443, 59, 24],
-      wall: [180, 105, 200, 106],
+      wall: [180, 158, 200, 53],
     } as const;
     const luma = { road: 0, trunk: 0, sidewalk: 0, wall: 0 };
     for (const key of Object.keys(regions) as (keyof typeof regions)[]) {
@@ -68,7 +69,7 @@ try {
           Object.defineProperty(navigator, 'gpu', { value: undefined }),
         );
       await page.goto(url);
-      await page.getByRole('button', { name: 'Accept (F)' }).waitFor();
+      await startShift(page);
       await page.keyboard.press('f');
       await page.locator('.hud-nav-banner').waitFor();
       const prefix = dir + (fallback ? '/webgl2-' : '/default-');
@@ -80,6 +81,7 @@ try {
         // fraction of the sunset light that can hide nighttime black clipping.
         await page.waitForTimeout(time === '12:30' ? 2000 : 5500);
         const luma = await measure(page, prefix + time.replace(':', '') + '.png');
+        await quickControls(page);
         await perf.click();
         await page.locator('.hud-perf').waitFor();
         const stats = await page.locator('.hud-perf strong').allTextContents();
@@ -96,6 +98,7 @@ try {
         }
         await perf.click();
         await page.locator('.hud-perf').waitFor({ state: 'hidden' });
+        await quickControls(page);
       }
       assert.deepEqual(errors, []);
       await page.close();

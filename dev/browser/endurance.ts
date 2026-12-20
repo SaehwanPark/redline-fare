@@ -1,3 +1,4 @@
+import { startShift } from './start-shift';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -40,10 +41,7 @@ async function run(engine: string, launcher: BrowserType, host: string) {
     await page.goto(host);
     const game = page.frames().find((f) => f !== page.mainFrame());
     assert(game);
-    await game.waitForFunction(() => document.body?.innerText.includes('Accept (F)'), null, {
-      polling: 100,
-      timeout: 30000,
-    });
+    await startShift(game);
     const start = Date.now();
     const checks = [];
     const name = dir + '/' + engine;

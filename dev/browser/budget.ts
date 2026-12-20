@@ -1,3 +1,4 @@
+import { startShift } from './start-shift';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -29,10 +30,8 @@ async function measure(url: string, fallback: boolean) {
     if (fallback)
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
     await page.goto(url + (exercise ? '#drs' : ''));
-    await page.locator('.hud-speed').waitFor();
-    // Use a trusted gesture to unlock audio, then leave the page alone.
-    await page.locator('#canvas-root canvas').waitFor();
-    await page.mouse.click(640, 360);
+    // The trusted Enter gesture starts the simulation and unlocks audio.
+    await startShift(page);
     const handle = await page.waitForFunction(() => window.readDriveBudget(), null, {
       timeout: 600000,
       polling: 1000,

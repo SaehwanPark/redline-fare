@@ -1,4 +1,5 @@
 import { checkEmbed } from './iframe';
+import { startShift, quickControls } from './start-shift';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { chromium, firefox, webkit, type Browser } from 'playwright';
@@ -27,6 +28,7 @@ async function check(browser: Browser, url: string, engine: string) {
     );
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await page.goto(url);
+  await startShift(page);
   await button('Accept (F)').waitFor();
   for (const shortcut of ['Control+f', 'Meta+f', 'Alt+f']) {
     await page.keyboard.press(shortcut);
@@ -70,7 +72,9 @@ async function check(browser: Browser, url: string, engine: string) {
       'HUD overlap at ' + width,
     );
   }
+  await quickControls(page);
   await button('Perf').click();
+  await quickControls(page);
   await page.waitForFunction(
     () => Number(document.querySelectorAll('.hud-perf strong')[3]?.textContent) > 0,
   );
@@ -91,13 +95,17 @@ async function check(browser: Browser, url: string, engine: string) {
   await button('Resume').waitFor({ state: 'hidden' });
   await page.keyboard.press('r');
   await button('Accept (F)').waitFor();
+  await quickControls(page);
   await button('Perf').click();
+  await quickControls(page);
   await page.screenshot({ path: 'artifacts/browser/' + engine + '.png' });
   await page.evaluate(([k, value]) => localStorage.setItem(k!, value!), [key, before]);
   await page.reload();
+  await startShift(page);
   const older = await context.newPage();
   older.on('pageerror', (e) => errors.push(e.message));
   await older.goto(url);
+  await startShift(older);
   await older.getByRole('button', { name: 'Accept (F)' }).waitFor();
   await page.bringToFront();
   await button('Garage').click();
@@ -113,14 +121,17 @@ async function check(browser: Browser, url: string, engine: string) {
   // A tab left on the pre-purchase balance must not undo the purchase.
   await older.bringToFront();
   await older.getByText('Not saving · Reload for latest save').waitFor();
+  await quickControls(older);
   await older.getByRole('button', { name: 'FF', exact: true }).click();
   assert.deepEqual(await read(), restored);
   await older.reload();
+  await startShift(older);
   await older.getByText(tripLabel, { exact: true }).waitFor();
   assert.equal(await older.locator('.hud-save-warning').count(), 0);
   await older.close();
   await page.bringToFront();
   await page.reload();
+  await startShift(page);
   await page.getByText(tripLabel, { exact: true }).waitFor();
   await page.locator('.hud-wallet-bar').getByText(ratingLabel, { exact: true }).waitFor();
   await button('Garage').click();
@@ -130,6 +141,7 @@ async function check(browser: Browser, url: string, engine: string) {
   await vehicle.click();
   await button('Close (G)').click();
   assert.deepEqual(await read(), restored);
+  await quickControls(page);
   await button('Mini').click();
   await page
     .locator('.hud-pill.is-active')
@@ -156,14 +168,18 @@ async function check(browser: Browser, url: string, engine: string) {
     [key, JSON.stringify(legacy)],
   );
   await page.reload();
+  await startShift(page);
   await page.getByText(tripLabel, { exact: true }).waitFor();
   await page.locator('.hud-wallet-bar').getByText('★ —', { exact: true }).waitFor();
+  await quickControls(page);
   await button('RR').click();
   assert.deepEqual(await read(), { ...legacy, totalStars: 0, ratedCalls: 0 });
   // Verify that an unreadable value survives the first fresh save.
   const damaged = '{"wallet":12,';
   await page.evaluate(([k, value]) => localStorage.setItem(k!, value!), [key, damaged]);
   await page.reload();
+  await startShift(page);
+  await quickControls(page);
   await button('FF').click();
   assert.equal(await page.evaluate((k) => localStorage.getItem(k + ':recovery'), key), damaged);
   const fresh = parseProgressionState(await read());

@@ -27,6 +27,7 @@ export async function record(philly: boolean, minimumSeconds = 0) {
   });
   const frames: string[] = [];
   const trips = [];
+  const milestones: Record<string, number> = {};
   try {
     const v = city.getVehicleSnapshot();
     for (let n = 0; n < 3 || frames.length * frameMs < minimumSeconds * 1000; n++) {
@@ -56,6 +57,17 @@ export async function record(philly: boolean, minimumSeconds = 0) {
           city.step(input);
           assert.equal(detectSnapshotAnomalies(v).length, 0);
         }
+        if (n === 0 && philly) {
+          const phase = city.dispatch.getPhase();
+          if (phase === 'to_pickup' || phase === 'to_dropoff') {
+            const nav = city.navigation.getSnapshot();
+            if (nav.hasRoute && nav.distanceRemainingM > 0 && nav.distanceRemainingM <= 45)
+              milestones[phase] ??= frames.length;
+          } else if (phase === 'pickup_stop' || phase === 'dropoff_stop') {
+            const curb = city.dispatch.getSnapshot().curbStop;
+            if (curb.elapsedSec > 0.2) milestones[phase + '_' + curb.phase] ??= frames.length;
+          }
+        }
       }
       const report = city.dispatch.getSnapshot().lastSettlement;
       assert(report && report.callId === offer.callId);
@@ -63,7 +75,7 @@ export async function record(philly: boolean, minimumSeconds = 0) {
       assert.equal(city.getProgression().completedCalls, n + 1);
       trips.push({ frame: frames.length, offer, report, progression: city.getProgression() });
     }
-    return { seed, frameMs, frames, trips };
+    return { seed, frameMs, frames, trips, milestones };
   } finally {
     city.dispose();
   }
