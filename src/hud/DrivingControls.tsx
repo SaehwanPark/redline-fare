@@ -1,3 +1,4 @@
+import { useText, type Message } from './messages';
 import { useState } from 'preact/hooks';
 import { DRIVING_MODE_ORDER, type DrivetrainType } from '../shared/presets';
 import type { InputScheme, HudSnapshot } from '../shared/types';
@@ -7,7 +8,7 @@ import { Icon } from './Icons';
 
 const DRIVETRAIN_ORDER: readonly DrivetrainType[] = ['FF', 'FR', 'AWD', 'RR'];
 
-const INPUT_LABELS: Readonly<Record<InputScheme, string>> = {
+const INPUT_LABELS: Readonly<Record<InputScheme, Message>> = {
   keyboard: 'KB',
   mouse_steer: 'Mouse Steer',
   mouse_freelook: 'KB+Freelook',
@@ -23,6 +24,7 @@ export function DrivingControls({
   showPerf: boolean;
   actions: HudActions;
 }) {
+  const t = useText();
   const [open, setOpen] = useState(false);
   const p2 = snapshot.phase2;
   const inCity = p2 && p2.sceneId !== 'whitebox';
@@ -36,7 +38,8 @@ export function DrivingControls({
               <Icon name="wallet" />${p2.dispatch.wallet}
             </strong>
             <span>
-              {p2.dispatch.completedCalls} {p2.dispatch.completedCalls === 1 ? 'trip' : 'trips'}
+              {p2.dispatch.completedCalls}{' '}
+              {p2.dispatch.completedCalls === 1 ? t('trip') : t('trips')}
             </span>
             <span class="hud-stars">
               ★ {p2.dispatch.avgStars ? p2.dispatch.avgStars.toFixed(1) : '—'}
@@ -47,8 +50,8 @@ export function DrivingControls({
           <button
             type="button"
             onClick={actions.onToggleGarage}
-            aria-label="Garage"
-            title="Garage (G)"
+            aria-label={t('Garage')}
+            title={t('Garage (G)')}
           >
             <Icon name="garage" />
           </button>
@@ -57,70 +60,75 @@ export function DrivingControls({
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          aria-label="Quick controls"
-          title="Quick controls"
+          aria-label={t('Quick controls')}
+          title={t('Quick controls')}
         >
           <Icon name={open ? 'close' : 'controls'} />
         </button>
         <button
           type="button"
           onClick={actions.onToggleMute}
-          aria-label={snapshot.settings.muted ? 'Unmute' : 'Mute'}
-          title={snapshot.settings.muted ? 'Unmute (M)' : 'Mute (M)'}
+          aria-label={snapshot.settings.muted ? t('Unmute') : t('Mute')}
+          title={snapshot.settings.muted ? t('Unmute (M)') : t('Mute (M)')}
         >
           <Icon name={snapshot.settings.muted ? 'muted' : 'audio'} />
         </button>
-        <button type="button" onClick={actions.onTogglePause} aria-label="Pause" title="Pause (P)">
+        <button
+          type="button"
+          onClick={actions.onTogglePause}
+          aria-label={t('Pause')}
+          title={t('Pause (P)')}
+        >
           <Icon name="pause" />
         </button>
       </div>
       {issue && (
         <div class="hud-card hud-save-warning" role="status">
           {issue === 'changed'
-            ? 'Not saving · Reload for latest save'
-            : 'Not saving · Check browser storage'}
+            ? t('Not saving · Reload for latest save')
+            : t('Not saving · Check browser storage')}
         </div>
       )}
       {open ? (
         <div class="hud-quick hud-card hud-interactive">
           {snapshot.phase2 ? (
-            <div class="hud-pill-group" role="group" aria-label="World map">
+            <div class="hud-pill-group" role="group" aria-label={t('World map')}>
               <button
                 type="button"
                 class={`hud-pill ${snapshot.phase2.sceneId === 'philly' ? 'is-active' : ''}`}
                 onClick={() => actions.onSelectScene('philly')}
               >
-                Philly
+                {t('Philly')}
               </button>
               <button
                 type="button"
                 class={`hud-pill ${snapshot.phase2.sceneId === 'mini_city' ? 'is-active' : ''}`}
                 onClick={() => actions.onSelectScene('mini_city')}
               >
-                Mini
+                {t('Mini')}
               </button>
               <button
                 type="button"
                 class={`hud-pill ${snapshot.phase2.sceneId === 'whitebox' ? 'is-active' : ''}`}
                 onClick={() => actions.onSelectScene('whitebox')}
               >
-                Track
+                {t('Track')}
               </button>
               {inCity && (
                 <>
                   <button
                     type="button"
                     class={`hud-pill ${snapshot.phase2.nav3dEnabled ? 'is-active' : ''}`}
-                    title="Toggle 3D floor guide chevrons (N)"
+                    title={t('Toggle 3D floor guide chevrons (N)')}
                     onClick={actions.onToggleNav3d}
                   >
-                    Guide
+                    {t('Guide')}
                   </button>
                 </>
               )}
             </div>
           ) : null}
-          <div class="hud-pill-group" role="group" aria-label="Drivetrain quick select">
+          <div class="hud-pill-group" role="group" aria-label={t('Drivetrain quick select')}>
             {DRIVETRAIN_ORDER.map((dt) => {
               const active = snapshot.drivetrain === dt;
               return (
@@ -129,7 +137,10 @@ export function DrivingControls({
                   type="button"
                   class={`hud-pill ${active ? 'is-active' : ''}`}
                   aria-pressed={active}
-                  title={`Switch to best owned ${dt} chassis (or open Garage)`}
+                  title={t('Switch to best owned {type} chassis (or open Garage)').replace(
+                    '{type}',
+                    dt,
+                  )}
                   onClick={() => actions.onSelectDrivetrainQuick(dt)}
                 >
                   {dt}
@@ -138,7 +149,7 @@ export function DrivingControls({
             })}
           </div>
 
-          <div class="hud-pill-group" role="group" aria-label="Driving mode">
+          <div class="hud-pill-group" role="group" aria-label={t('Driving mode')}>
             {DRIVING_MODE_ORDER.map((mode) => {
               const active = snapshot.drivingMode === mode;
               return (
@@ -149,20 +160,20 @@ export function DrivingControls({
                   aria-pressed={active}
                   onClick={() => actions.onSelectMode(mode)}
                 >
-                  {mode}
+                  {t(mode)}
                 </button>
               );
             })}
           </div>
 
-          <div class="hud-pill-group" role="group" aria-label="Input and tools">
+          <div class="hud-pill-group" role="group" aria-label={t('Input and tools')}>
             <button
               type="button"
               class="hud-pill"
-              title="Switch control scheme (C)"
+              title={t('Switch control scheme (C)')}
               onClick={actions.onCycleInputScheme}
             >
-              {INPUT_LABELS[snapshot.settings.scheme]}
+              {t(INPUT_LABELS[snapshot.settings.scheme])}
             </button>
             <button
               type="button"
@@ -170,39 +181,39 @@ export function DrivingControls({
               aria-pressed={showPerf}
               onClick={actions.onTogglePerf}
             >
-              Perf
+              {t('Perf')}
             </button>
             {import.meta.env.DEV && (
               <button type="button" class="hud-pill" onClick={actions.onToggleTuning}>
-                Tune
+                {t('Tune')}
               </button>
             )}
             <button
               type="button"
               class="hud-pill"
-              title="Respawn at the start and end this ride (R)"
+              title={t('Respawn at the start and end this ride (R)')}
               onClick={actions.onReset}
             >
-              Reset
+              {t('Reset')}
             </button>
           </div>
 
           <div class="hud-hint">
-            <span>WASD Drive</span>
-            <span>Space Handbrake</span>
-            <span>Q / E Shift</span>
+            <span>{t('WASD Drive')}</span>
+            <span>{t('Space Handbrake')}</span>
+            <span>{t('Q / E Shift')}</span>
             {inCity && (
               <>
-                <span>F Call</span>
-                <span>G Garage</span>
-                <span>L Time</span>
-                <span>N Guide</span>
+                <span>{t('F Call')}</span>
+                <span>{t('G Garage')}</span>
+                <span>{t('L Time')}</span>
+                <span>{t('N Guide')}</span>
               </>
             )}
-            <span>C Controls</span>
-            <span>P Pause</span>
-            <span>R Reset</span>
-            <span>1–3 Mode</span>
+            <span>{t('C Controls')}</span>
+            <span>{t('P Pause')}</span>
+            <span>{t('R Reset')}</span>
+            <span>{t('1–3 Mode')}</span>
           </div>
         </div>
       ) : (

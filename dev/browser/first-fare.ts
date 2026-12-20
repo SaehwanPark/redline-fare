@@ -1,3 +1,4 @@
+import { useEnglish } from './language';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Browser, Page } from 'playwright';
@@ -50,6 +51,7 @@ async function firstCall(browser: Browser, url: string, fallback: boolean) {
   });
   await page.addInitScript(installDrawCounter, fallback);
   try {
+    await useEnglish(page);
     await page.goto(url + '?seed=20261219');
     const start = page.getByRole('button', { name: 'Start shift' });
     await start.waitFor();

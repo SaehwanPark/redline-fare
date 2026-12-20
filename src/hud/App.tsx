@@ -1,3 +1,4 @@
+import { useText } from './messages';
 import type { DrivingMode, DrivetrainType, VehicleId } from '../shared/presets';
 import type { ProgressionState } from '../shared/progression';
 import type { SceneId, SaveIssue } from '../shared/phase2-types';
@@ -48,6 +49,7 @@ export function HudApp(props: {
   showPerf: boolean;
   actions: HudActions;
 }) {
+  const t = useText();
   const { snapshot, minimap, showPerf, actions } = props;
   const modal = <ActiveMenu snapshot={snapshot} actions={actions} />;
   if (snapshot.onTitle)
@@ -75,12 +77,12 @@ export function HudApp(props: {
             <button
               type="button"
               class="hud-street hud-interactive"
-              title="Advance time of day (L)"
+              title={t('Advance time of day (L)')}
               onClick={actions.onCycleTimeOfDay}
             >
               <span>
                 {p2.nav.currentStreetName ||
-                  (p2.sceneId === 'philly' ? 'Philadelphia' : 'Mini City')}
+                  (p2.sceneId === 'philly' ? 'Philadelphia' : t('Mini City'))}
               </span>
               <Icon name="clock" />
               {p2.clockLabel}
@@ -89,8 +91,13 @@ export function HudApp(props: {
         )}
         {snapshot.settings.scheme === 'mouse_steer' && !snapshot.panel && (
           <div class="hud-steering hud-card">
-            <SteeringRow label="Mouse" value={snapshot.mousePosition * 100} limit={100} unit="%" />
-            <SteeringRow label="Wheels" value={snapshot.frontWheelDeg} limit={40} unit="°" />
+            <SteeringRow
+              label={t('Mouse')}
+              value={snapshot.mousePosition * 100}
+              limit={100}
+              unit="%"
+            />
+            <SteeringRow label={t('Wheels')} value={snapshot.frontWheelDeg} limit={40} unit="°" />
           </div>
         )}
         <Speedometer snapshot={snapshot} />
@@ -174,6 +181,7 @@ function ActiveMenu({
 }
 
 function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
+  const t = useText();
   const rpmPct = Math.min(
     100,
     Math.max(0, (snapshot.engineRpm / Math.max(snapshot.maxRpm, 1)) * 100),
@@ -185,17 +193,17 @@ function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
   const gearLabel = snapshot.gear === -1 ? 'R' : snapshot.gear === 0 ? 'N' : String(snapshot.gear);
 
   return (
-    <section class="hud-tacho" aria-label={`${snapshot.presetName} instruments`}>
+    <section class="hud-tacho" aria-label={`${snapshot.presetName} ${t('instruments')}`}>
       <div class="hud-status-row">
         {snapshot.absActive && <b>ABS</b>}
         {snapshot.tcsActive && <b>TCS</b>}
-        {snapshot.handbrakeActive && <b class="is-red">Handbrake</b>}
-        {skid ? <b class="is-red">Skid</b> : scrub && <b>Scrub</b>}
+        {snapshot.handbrakeActive && <b class="is-red">{t('Handbrake')}</b>}
+        {skid ? <b class="is-red">{t('Skid')}</b> : scrub && <b>{t('Scrub')}</b>}
       </div>
       <div class="hud-speed-row">
         <span class="hud-speed">{Math.round(snapshot.speedKmh)}</span>
         <div class="hud-unit">
-          <span class="hud-gear" aria-label={`Gear ${gearLabel}`}>
+          <span class="hud-gear" aria-label={`${t('Gear')} ${gearLabel}`}>
             {gearLabel}
           </span>
           km/h
@@ -204,7 +212,7 @@ function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
       <div
         class="hud-rpm-track"
         role="progressbar"
-        aria-label="Engine speed"
+        aria-label={t('Engine speed')}
         aria-valuenow={Math.round(rpmPct)}
       >
         <div
@@ -214,7 +222,7 @@ function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
       </div>
       <div class="hud-rpm-meta">
         <span>
-          {snapshot.drivetrain} · {snapshot.drivingMode}
+          {snapshot.drivetrain} · {t(snapshot.drivingMode)}
         </span>
         <span>{Math.round(snapshot.engineRpm)} RPM</span>
       </div>

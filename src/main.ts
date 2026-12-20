@@ -8,7 +8,7 @@ import { MINI_CITY_GRAPH, MINI_CITY_WORLD_LAYOUT } from './data/mini-city';
 import { PHILLY_CITY_PACK, PHILLY_GRAPH, PHILLY_WORLD_LAYOUT } from './data/philly-city';
 import { WHITEBOX_TEST_TRACK } from './data/whitebox-track';
 import type { TuningPanel } from './debug/tuning-panel';
-import { HudController } from './hud';
+import { HudController, setDocumentLanguage } from './hud';
 import type { MinimapData } from './hud/Minimap';
 import { InputAdapter } from './input/input-adapter';
 import { ProgressionStore, SAVE_KEY } from './progression-store';
@@ -42,6 +42,7 @@ async function bootstrap(): Promise<void> {
   let activeScene: SceneId =
     trackParam === 'whitebox' ? 'whitebox' : trackParam === 'mini_city' ? 'mini_city' : 'philly';
   const settings = new SettingsStore(() => window.localStorage);
+  setDocumentLanguage(settings.current.language);
   let lastRerouteFlashTick = -99999;
   const store = new ProgressionStore(() => window.localStorage);
   let savedProgression = store.load();
@@ -350,6 +351,7 @@ async function bootstrap(): Promise<void> {
     const prior = settings.current;
     const next = { ...prior, ...changes };
     settings.save(next);
+    if (next.language !== prior.language) setDocumentLanguage(next.language);
     if (prior.graphics !== next.graphics) renderer?.setGraphics(next.graphics);
     if (prior.graphics !== next.graphics || (!title && prior.guide !== next.guide)) redraw();
     if (prior.mix !== next.mix) audio.setMix(next.mix);

@@ -103,7 +103,8 @@
 .title-warning {
   position: absolute;
   right: var(--gutter);
-  top: 4vh;
+  top: calc(4vh + 52px);
+  max-width: min(44vw, 530px);
   background: #0e1a2df2;
   border-radius: 8px;
   padding: 10px 16px;
@@ -159,5 +160,17 @@
   }
   .title-content {
     width: min(54vw, 65vh);
+  }
+}
+
+@media (max-width: 970px), (max-height: 550px) {
+  .title-links {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .title-links .title-link {
+    font-size: 16px;
+    gap: 6px;
+    padding-inline: 2px;
   }
 }

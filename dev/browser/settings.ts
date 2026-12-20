@@ -1,3 +1,4 @@
+import { useEnglish } from './language';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Page } from 'playwright';
@@ -86,6 +87,7 @@ await chromeBuild(async (browser, url, fallback) => {
     );
   };
   try {
+    await useEnglish(page);
     await page.goto(url);
     await waitForTitle(page);
     await button('Settings').click();
@@ -136,6 +138,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await page.screenshot({ path: prefix + '-audio.png' });
     await button('Done').click();
     const saved = {
+      language: 'en',
       assists: { response: 150, countersteer: 0, stability: 99 },
       graphics: 'performance',
       guide: false,
@@ -193,7 +196,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await button('Reset assists').click();
     await button('Audio').click();
     await button('Reset audio').click();
-    assert.deepEqual(await read(), DEFAULT_SETTINGS);
+    assert.deepEqual(await read(), { ...DEFAULT_SETTINGS, language: 'en' });
     await button('Done').click();
     await button('Resume').waitFor();
     assert.equal(await page.locator('.hud-speed').textContent(), speed);
@@ -254,7 +257,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await button('Settings').click();
     await radio('Quality').check();
     await page.getByText(/Session only/).waitFor();
-    assert.deepEqual(await read(), DEFAULT_SETTINGS);
+    assert.deepEqual(await read(), { ...DEFAULT_SETTINGS, language: 'en' });
     await button('Done').click();
     await button('Settings').click();
     assert(await radio('Quality').isChecked());

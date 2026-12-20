@@ -1,3 +1,4 @@
+import { useEnglish } from './language';
 import { startShift } from './start-shift';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -6,6 +7,7 @@ import { productionSite } from './production';
 import { frameMs, saveKey, record, installClock } from './keyboard';
 import { installDrawCounter, measureDraws } from './draw-calls';
 
+const korean = process.argv.includes('--ko');
 const fallback = process.argv.includes('--webgl2');
 
 async function replay(browser: Browser, url: string, philly: boolean) {
@@ -22,11 +24,13 @@ async function replay(browser: Browser, url: string, philly: boolean) {
   try {
     await page.addInitScript(installClock, frameMs);
     await page.addInitScript(installDrawCounter, fallback);
+    if (!korean) await useEnglish(page);
     await page.goto(url + '?track=' + scene);
     if (philly) await startShift(page);
     else await page.locator('.hud-call-card').waitFor({ state: 'attached' });
     const checkpoints = Object.entries(recording.milestones);
-    const prefix = 'artifacts/browser/' + scene + '-' + (fallback ? 'webgl2' : 'webgpu');
+    const prefix =
+      'artifacts/browser/' + scene + (korean ? '-ko-' : '-') + (fallback ? 'webgl2' : 'webgpu');
     if (philly) {
       assert.deepEqual(
         checkpoints.map(([name]) => name),
@@ -46,12 +50,14 @@ async function replay(browser: Browser, url: string, philly: boolean) {
       await page.waitForTimeout(45);
       await page.evaluate(() => window.replayKeys(['']));
       const hint = page.locator('.hud-ride-hint');
-      assert.match(await hint.innerText({ timeout: 2000 }), /Pull away/);
+      assert.match(await hint.innerText({ timeout: 2000 }), korean ? /출발/ : /Pull away/);
       await page.screenshot({ path: prefix + '-waiting.png' });
       await page.waitForTimeout(45);
       await page.evaluate(() => window.replayKeys(['W']));
       assert(!(await hint.isVisible()));
-      assert(await page.getByRole('region', { name: 'Dropoff' }).isVisible());
+      assert(
+        await page.getByRole('region', { name: korean ? '하차 지점' : 'Dropoff' }).isVisible(),
+      );
       assert.equal(await page.evaluate((k) => localStorage.getItem(k), saveKey), null);
       await page.reload();
       await startShift(page);
@@ -70,7 +76,11 @@ async function replay(browser: Browser, url: string, philly: boolean) {
         if (checkpoints[0]?.[1] === end) {
           const [stage] = checkpoints.shift()!;
           const prompt = await page.locator('.hud-ride-hint').innerText({ timeout: 2000 });
-          const expected = stage.endsWith('_aligning') ? 'Pulling in' : '30 km/h';
+          const expected = stage.endsWith('_aligning')
+            ? korean
+              ? '정차 중'
+              : 'Pulling in'
+            : '30 km/h';
           assert(prompt.includes(expected), stage + ' showed ' + prompt);
           if (stage === 'to_dropoff') {
             const ride = page.locator('.hud-ride-card');
@@ -80,6 +90,10 @@ async function replay(browser: Browser, url: string, philly: boolean) {
           await page.screenshot({ path: prefix + '-' + stage + '.png' });
         }
       }
+      const dialogue = await page
+        .locator('.hud-settlement-card .hud-dialogue')
+        .innerText({ timeout: 3000 });
+      assert.equal(/[가-힣]/.test(dialogue), korean, dialogue);
       const amount = await page
         .locator('.hud-settlement-card .hud-call-header strong')
         .textContent({ timeout: 3000 });
@@ -93,9 +107,13 @@ async function replay(browser: Browser, url: string, philly: boolean) {
         return sum + (match[1] === '-' ? -1 : 1) * Number(match[2]);
       }, 0);
       assert.equal(total, report.totalPayout, items.join(', '));
-      if (report.minimumFareTopUp) assert(items.includes('Min fare +$' + report.minimumFareTopUp));
-      const tripLabel =
-        progression.completedCalls === 1 ? '1 trip' : progression.completedCalls + ' trips';
+      if (report.minimumFareTopUp)
+        assert(items.includes((korean ? '최저 운임 +$' : 'Min fare +$') + report.minimumFareTopUp));
+      const tripLabel = korean
+        ? progression.completedCalls + ' 건'
+        : progression.completedCalls === 1
+          ? '1 trip'
+          : progression.completedCalls + ' trips';
       assert.equal(
         await page.locator('.hud-wallet-bar').getByText(tripLabel, { exact: true }).count(),
         1,
@@ -133,9 +151,13 @@ async function replay(browser: Browser, url: string, philly: boolean) {
     assert.equal(backend, fallback ? 'webgl2' : 'webgpu');
     if (philly) {
       await page.reload();
-      await page.waitForFunction(() => document.body.innerText.includes('3 trips'), null, {
-        polling: 50,
-      });
+      await page.waitForFunction(
+        (label) => document.body.innerText.includes(label),
+        korean ? '3 건' : '3 trips',
+        {
+          polling: 50,
+        },
+      );
     }
     assert.deepEqual(errors, []);
   } finally {

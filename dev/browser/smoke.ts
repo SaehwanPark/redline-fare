@@ -1,3 +1,4 @@
+import { useEnglish } from './language';
 import { checkEmbed } from './iframe';
 import { startShift, quickControls } from './start-shift';
 import assert from 'node:assert/strict';
@@ -27,6 +28,7 @@ async function check(browser: Browser, url: string, engine: string) {
       Object.defineProperty(navigator, 'gpu', { value: undefined }),
     );
   const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await useEnglish(page);
   await page.goto(url);
   await startShift(page);
   await button('Accept (F)').waitFor();

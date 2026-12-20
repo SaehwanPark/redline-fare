@@ -1,3 +1,4 @@
+import { useEnglish } from './language';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { SAVE_KEY, PREVIOUS_SAVE_KEY } from '../../src/progression-store';
@@ -83,6 +84,7 @@ await chromeBuild(async (browser, url, fallback) => {
     assert.equal(await read(SETTINGS_KEY), settings);
   };
   try {
+    await useEnglish(page);
     await page.goto(url);
     await page.evaluate(({ key, value }) => localStorage.setItem(key, value), {
       key: SETTINGS_KEY,

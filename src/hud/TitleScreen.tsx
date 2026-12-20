@@ -1,3 +1,5 @@
+import { useText } from './messages';
+import { LanguagePicker } from './LanguagePicker';
 import type { HudSnapshot } from '../shared/types';
 import type { HudActions } from './App';
 import './title.css';
@@ -9,15 +11,17 @@ export function TitleScreen({
   snapshot: Readonly<HudSnapshot>;
   actions: HudActions;
 }) {
+  const t = useText();
   const issue = snapshot.phase2?.progression?.saveIssue;
   const rides = snapshot.phase2?.dispatch.completedCalls ?? 0;
   return (
-    <main class="title-screen hud-interactive" aria-label="Main menu">
+    <main class="title-screen hud-interactive" aria-label={t('Main menu')}>
+      <LanguagePicker value={snapshot.settings.language} change={actions.onChangeSettings} />
       <div class="title-content">
         <h1>
           <img src="./philly-fare.svg" alt="Philly Fare" width="439" height="220" />
         </h1>
-        <nav class="title-menu" aria-label="Drive">
+        <nav class="title-menu" aria-label={t('Drive')}>
           <button
             type="button"
             class="title-drive"
@@ -27,8 +31,7 @@ export function TitleScreen({
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 4h5l7 8-7 8H3l7-8zm8 0h5l7 8-7 8h-5l7-8z" fill="currentColor" />
             </svg>
-            Start shift
-            <kbd aria-hidden="true">Enter</kbd>
+            {t('Start shift')} <kbd aria-hidden="true">Enter</kbd>
           </button>
           <div class="title-links">
             <button
@@ -37,16 +40,16 @@ export function TitleScreen({
               onClick={actions.onToggleGarage}
               aria-keyshortcuts="G"
             >
-              Garage <kbd aria-hidden="true">G</kbd>
+              {t('Garage')} <kbd aria-hidden="true">G</kbd>
             </button>
             <button type="button" class="title-link" onClick={actions.onOpenSettings}>
-              Settings
+              {t('Settings')}
             </button>
             <button type="button" class="title-link" onClick={actions.onOpenBackup}>
-              Backups
+              {t('Backups')}
             </button>
             <button type="button" class="title-link" onClick={actions.onOpenCredits}>
-              Credits
+              {t('Credits')}
             </button>
           </div>
         </nav>
@@ -54,10 +57,10 @@ export function TitleScreen({
       {(issue || snapshot.unreadableSave) && (
         <div class="title-warning" role="status">
           {issue === 'changed'
-            ? 'Save changed in another tab · Reload before driving'
+            ? t('Save changed in another tab · Reload before driving')
             : issue === 'unavailable'
-              ? 'Local saving unavailable · Export from Backups'
-              : 'Local save unreadable · Restore from Backups'}
+              ? t('Local saving unavailable · Export from Backups')
+              : t('Local save unreadable · Restore from Backups')}
         </div>
       )}
       <footer class="title-bottom">
@@ -75,7 +78,7 @@ export function TitleScreen({
           <b>{snapshot.presetName}</b>
           {rides > 0 && (
             <span>
-              {rides} {rides === 1 ? 'trip' : 'trips'} · ${snapshot.phase2?.dispatch.wallet}
+              {rides} {rides === 1 ? t('trip') : t('trips')} · ${snapshot.phase2?.dispatch.wallet}
             </span>
           )}
         </div>

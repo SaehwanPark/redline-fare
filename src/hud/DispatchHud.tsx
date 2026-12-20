@@ -1,3 +1,4 @@
+import { useText, fromCatalog } from './messages';
 import {
   CURB_STOP_MAX_SPEED_KMH,
   type PassengerTier,
@@ -12,10 +13,11 @@ const TIER_META = {
   standard_vip: { label: 'VIP', preference: 'Smooth ride' },
   late: { label: 'Rush', preference: 'Beat the clock' },
   thrill: { label: 'Thrill', preference: 'Build a combo' },
-};
+} as const;
 
 function Tier({ tier }: { tier: PassengerTier }) {
-  return <span class={`hud-tier-badge is-${tier}`}>{TIER_META[tier].label}</span>;
+  const t = useText();
+  return <span class={`hud-tier-badge is-${tier}`}>{t(TIER_META[tier].label)}</span>;
 }
 
 const TURNS = {
@@ -24,17 +26,18 @@ const TURNS = {
   right: 'Turn right',
   uturn: 'U-turn',
   arrive: 'Arrive',
-};
+} as const;
 
 export function DispatchTopBanner({ p2 }: { p2: Readonly<Phase2HudSnapshot> }) {
+  const t = useText();
   const { nav, dispatch } = p2;
   if (!nav.hasRoute || p2.autoStopActive) return null;
   return (
     <section
       class={`hud-card hud-nav-banner ${nav.brakingHint ? 'is-braking' : ''}`}
-      aria-label="Directions"
+      aria-label={t('Directions')}
     >
-      <div class="hud-turn-arrow" role="img" aria-label={TURNS[nav.nextTurn]}>
+      <div class="hud-turn-arrow" role="img" aria-label={t(TURNS[nav.nextTurn])}>
         <Icon name={nav.nextTurn} />
       </div>
       <div class="hud-nav-meta">
@@ -42,13 +45,15 @@ export function DispatchTopBanner({ p2 }: { p2: Readonly<Phase2HudSnapshot> }) {
         <span>
           {nav.nextTurn === 'arrive'
             ? dispatch.destination
-            : nav.nextStreetName || TURNS[nav.nextTurn]}
+            : nav.nextStreetName || t(TURNS[nav.nextTurn])}
         </span>
       </div>
-      {nav.brakingHint && <b class="hud-brake">Brake</b>}
+      {nav.brakingHint && <b class="hud-brake">{t('Brake')}</b>}
       {(nav.rerouteFlash || nav.troubleAheadKind) && (
         <div class="hud-nav-status" role="status">
-          {nav.rerouteFlash ? 'Rerouted' : `${nav.troubleAheadKind} ahead`}
+          {nav.rerouteFlash
+            ? t('Rerouted')
+            : nav.troubleAheadKind && t(`${nav.troubleAheadKind} ahead`)}
         </div>
       )}
     </section>
@@ -56,6 +61,7 @@ export function DispatchTopBanner({ p2 }: { p2: Readonly<Phase2HudSnapshot> }) {
 }
 
 export function RideHint({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
+  const t = useText();
   const p2 = snapshot.phase2;
   if (!p2) return null;
   const { dispatch, nav } = p2;
@@ -74,28 +80,32 @@ export function RideHint({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
           </i>
           {p2.autoStopCanCancel ? (
             <>
-              {p2.autoStopStyle} stop <kbd>W</kbd> Pull away
+              {p2.autoStopStyle && t(`${p2.autoStopStyle} stop`)} <kbd>W</kbd> {t('Pull away')}
             </>
           ) : (
-            'Pulling in…'
+            t('Pulling in…')
           )}
         </>
       ) : approach ? (
         <>
-          <kbd>S</kbd> Enter the marked curb at ≤ {CURB_STOP_MAX_SPEED_KMH} km/h
+          <kbd>S</kbd>{' '}
+          {t('Enter the marked curb at ≤ {speed} km/h').replace(
+            '{speed}',
+            String(CURB_STOP_MAX_SPEED_KMH),
+          )}
         </>
       ) : (
         <>
-          <kbd>W</kbd> Drive{' '}
+          <kbd>W</kbd> {t('Drive')}{' '}
           {mouse ? (
-            '· Mouse to steer'
+            t('· Mouse to steer')
           ) : (
             <>
               <kbd>A</kbd>
-              <kbd>D</kbd> Steer
+              <kbd>D</kbd> {t('Steer')}
             </>
           )}{' '}
-          <kbd>S</kbd> Brake
+          <kbd>S</kbd> {t('Brake')}
         </>
       )}
     </div>
@@ -103,30 +113,32 @@ export function RideHint({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
 }
 
 function Ride({ p2 }: { p2: Readonly<Phase2HudSnapshot> }) {
+  const t = useText();
   const { dispatch: d, dialogue, nav } = p2;
   if (!d.activeTier) return null;
   const pickup = d.phase === 'to_pickup' || d.phase === 'pickup_stop';
   return (
-    <section class="hud-card hud-ride-card" aria-label={pickup ? 'Pickup' : 'Dropoff'}>
+    <section class="hud-card hud-ride-card" aria-label={pickup ? t('Pickup') : t('Dropoff')}>
       <div class="hud-call-header">
         <Tier tier={d.activeTier} />
         <b>{d.passengerName}</b>
         {!pickup && (
           <span class={d.etaRemainingSec < 15 ? 'hud-time is-urgent' : 'hud-time'}>
-            <Icon name="clock" /> {Math.ceil(d.etaRemainingSec)}s
+            <Icon name="clock" /> {Math.ceil(d.etaRemainingSec)}
+            {t('s')}
           </span>
         )}
       </div>
       <div class={pickup ? 'hud-ride-stage' : 'hud-ride-stage is-dropoff'}>
         <span>
-          {pickup ? 'Pick up' : 'Drop off'} · {Math.round(nav.distanceRemainingM)} m
+          {pickup ? t('Pick up') : t('Drop off')} · {Math.round(nav.distanceRemainingM)} m
         </span>
         <b>{d.destination}</b>
       </div>
       {!pickup && (
         <>
           <div class="hud-ride-metrics">
-            <span>Satisfaction</span>
+            <span>{t('Satisfaction')}</span>
             <meter
               min={0}
               max={100}
@@ -134,18 +146,18 @@ function Ride({ p2 }: { p2: Readonly<Phase2HudSnapshot> }) {
               high={70}
               optimum={100}
               value={d.satisfaction}
-              aria-label="Rider satisfaction"
+              aria-label={t('Rider satisfaction')}
             />
             <b>{d.satisfaction}%</b>
           </div>
           {(d.activeTier === 'thrill' || d.riskCombo > 0) && (
             <strong class="hud-combo-tag">
-              Combo {d.riskCombo} · {d.riskMultiplier}×
+              {t('Combo')} {d.riskCombo} · {d.riskMultiplier}×
             </strong>
           )}
         </>
       )}
-      {dialogue && <div class="hud-dialogue">“{dialogue}”</div>}
+      {dialogue && <div class="hud-dialogue">“{fromCatalog(t, dialogue)}”</div>}
     </section>
   );
 }
@@ -157,78 +169,120 @@ export function DispatchSidePanel({
   p2: Readonly<Phase2HudSnapshot>;
   actions: HudActions;
 }) {
+  const t = useText();
   const { dispatch } = p2;
   const { offer, lastSettlement: settlement } = dispatch;
   if (dispatch.phase === 'offered' && offer)
     return (
-      <section class="hud-card hud-call-card hud-interactive" aria-label="Ride request">
+      <section class="hud-card hud-call-card hud-interactive" aria-label={t('Ride request')}>
         <div class="hud-call-header">
           <strong>${Math.round(offer.baseFare * offer.surgeMultiplier)}</strong>
           <Tier tier={offer.tier} />
           <span class={offer.offerExpiresInSec < 6 ? 'hud-time is-urgent' : 'hud-time'}>
             <Icon name="clock" />
-            {Math.ceil(offer.offerExpiresInSec)}s
+            {Math.ceil(offer.offerExpiresInSec)}
+            {t('s')}
           </span>
         </div>
         <div class="hud-rider">
-          {offer.passengerName} · {TIER_META[offer.tier].preference}
+          {offer.passengerName} · {t(TIER_META[offer.tier].preference)}
         </div>
         <div class="hud-call-route">
-          <div aria-label="Pickup">{offer.pickupName}</div>
-          <div aria-label="Dropoff">{offer.dropoffName}</div>
+          <div aria-label={t('Pickup')}>{offer.pickupName}</div>
+          <div aria-label={t('Dropoff')}>{offer.dropoffName}</div>
         </div>
         <div class="hud-route-length">
-          {offer.routeDistanceM} m · ETA {offer.estimatedEtaSec}s
+          {offer.routeDistanceM} {t('m · ETA')} {offer.estimatedEtaSec}
+          {t('s')}
         </div>
         <div class="hud-call-actions">
           <button
             type="button"
             class="hud-btn-primary"
-            aria-label="Accept (F)"
+            aria-label={t('Accept (F)')}
             aria-keyshortcuts="F"
             onClick={actions.onAcceptOffer}
           >
-            Accept <kbd>F</kbd>
+            {t('Accept')} <kbd>F</kbd>
           </button>
           <button type="button" class="hud-btn-secondary" onClick={actions.onDeclineOffer}>
-            Skip
+            {t('Skip')}
           </button>
         </div>
       </section>
     );
   if (dispatch.phase === 'settled' && settlement)
     return (
-      <section class="hud-card hud-settlement-card hud-interactive" aria-label="Ride complete">
+      <section class="hud-card hud-settlement-card hud-interactive" aria-label={t('Ride complete')}>
         <div class="hud-call-header" role="status">
           <strong>+${settlement.totalPayout}</strong>
-          <b>{settlement.dropoffStyle} stop</b>
+          <b>{t(`${settlement.dropoffStyle} stop`)}</b>
           <b class="hud-stars">★ {settlement.stars.toFixed(1)}</b>
         </div>
         <div class="hud-settlement-breakdown">
-          <span>Base ${settlement.baseFare}</span>
+          <span>
+            {t('Base $')}
+            {settlement.baseFare}
+          </span>
           {(settlement.vehiclePrestigeBonus ?? 0) > 0 && (
-            <span>Car +${settlement.vehiclePrestigeBonus}</span>
+            <span>
+              {t('Car +$')}
+              {settlement.vehiclePrestigeBonus}
+            </span>
           )}
-          {settlement.tipBonus > 0 && <span>Tip +${settlement.tipBonus}</span>}
-          {settlement.timeBonus > 0 && <span>Time +${settlement.timeBonus}</span>}
-          {settlement.thrillBonus > 0 && <span>Thrill +${settlement.thrillBonus}</span>}
-          {settlement.detourBonus > 0 && <span>Detour +${settlement.detourBonus}</span>}
-          {settlement.nearMissBonus > 0 && <span>Pass +${settlement.nearMissBonus}</span>}
+          {settlement.tipBonus > 0 && (
+            <span>
+              {t('Tip +$')}
+              {settlement.tipBonus}
+            </span>
+          )}
+          {settlement.timeBonus > 0 && (
+            <span>
+              {t('Time +$')}
+              {settlement.timeBonus}
+            </span>
+          )}
+          {settlement.thrillBonus > 0 && (
+            <span>
+              {t('Thrill +$')}
+              {settlement.thrillBonus}
+            </span>
+          )}
+          {settlement.detourBonus > 0 && (
+            <span>
+              {t('Detour +$')}
+              {settlement.detourBonus}
+            </span>
+          )}
+          {settlement.nearMissBonus > 0 && (
+            <span>
+              {t('Pass +$')}
+              {settlement.nearMissBonus}
+            </span>
+          )}
           {settlement.repairDeduction > 0 && (
-            <span class="hud-deduct">Repair -${settlement.repairDeduction}</span>
+            <span class="hud-deduct">
+              {t('Repair -$')}
+              {settlement.repairDeduction}
+            </span>
           )}
-          {settlement.minimumFareTopUp > 0 && <span>Min fare +${settlement.minimumFareTopUp}</span>}
+          {settlement.minimumFareTopUp > 0 && (
+            <span>
+              {t('Min fare +$')}
+              {settlement.minimumFareTopUp}
+            </span>
+          )}
         </div>
-        <div class="hud-dialogue">“{settlement.dialogue}”</div>
+        <div class="hud-dialogue">“{fromCatalog(t, settlement.dialogue)}”</div>
         <button type="button" class="hud-btn-secondary" onClick={actions.onRequestCall}>
-          Next rider <kbd>F</kbd>
+          {t('Next rider')} <kbd>F</kbd>
         </button>
       </section>
     );
   if (dispatch.phase === 'idle')
     return (
       <button type="button" class="hud-btn-primary hud-interactive" onClick={actions.onRequestCall}>
-        Take next ride <kbd>F</kbd>
+        {t('Take next ride')} <kbd>F</kbd>
       </button>
     );
   return <Ride p2={p2} />;

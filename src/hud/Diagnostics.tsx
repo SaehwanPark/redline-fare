@@ -1,3 +1,4 @@
+import { useText, fromCatalog } from './messages';
 import type { HudSnapshot } from '../shared/types';
 import type { DistrictTag } from '../shared/road-graph';
 import { SURFACES } from '../shared/surfaces';
@@ -10,6 +11,7 @@ const DISTRICT_LABELS: Readonly<Record<DistrictTag, string>> = {
 };
 
 export function Diagnostics({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
+  const t = useText();
   const surf = SURFACES[snapshot.surface];
   // Map inertial G-force dot to [-1, 1] inside the meter (braking moves up, left turn throws dot right)
   const gX = Math.max(-1, Math.min(1, -snapshot.latG / 1.4));
@@ -17,17 +19,17 @@ export function Diagnostics({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
 
   return (
     <aside class="hud-diagnostics">
-      <section class="hud-card hud-perf" aria-label="Performance debug overlay">
+      <section class="hud-card hud-perf" aria-label={t('Performance debug overlay')}>
         <div class="hud-perf-grid">
           <span>FPS</span>
           <strong>{snapshot.perf.fps}</strong>
-          <span>Frame</span>
+          <span>{t('Frame')}</span>
           <strong>{snapshot.perf.frameMs.toFixed(1)} ms</strong>
-          <span>Phys</span>
+          <span>{t('Phys')}</span>
           <strong>{snapshot.perf.physicsMs.toFixed(2)} ms</strong>
-          <span>Calls</span>
+          <span>{t('Calls')}</span>
           <strong>{snapshot.perf.drawCalls}</strong>
-          <span>Tris</span>
+          <span>{t('Tris')}</span>
           <strong>{snapshot.perf.triangles.toLocaleString()}</strong>
           <span>DRS</span>
           <strong>{Math.round(snapshot.perf.drsScale * 100)}%</strong>
@@ -35,24 +37,24 @@ export function Diagnostics({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
           <strong>{snapshot.perf.backendName}</strong>
           {snapshot.phase2 ? (
             <>
-              <span>Chunk</span>
+              <span>{t('Chunk')}</span>
               <strong>
                 {snapshot.phase2.chunkLabel} ({snapshot.phase2.activeChunkCount}/
                 {snapshot.phase2.totalChunkCount})
               </strong>
               {snapshot.phase2.district ? (
                 <>
-                  <span>Area</span>
+                  <span>{t('Area')}</span>
                   <strong>{DISTRICT_LABELS[snapshot.phase2.district]}</strong>
                 </>
               ) : null}
-              <span>Holes</span>
+              <span>{t('Holes')}</span>
               <strong>{snapshot.phase2.potholesHit}</strong>
             </>
           ) : null}
           {snapshot.perf.jsHeapMb !== null ? (
             <>
-              <span>Heap</span>
+              <span>{t('Heap')}</span>
               <strong>{snapshot.perf.jsHeapMb.toFixed(1)} MB</strong>
             </>
           ) : null}
@@ -65,14 +67,15 @@ export function Diagnostics({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
           aria-hidden="true"
         />
         <div>
-          <div class="hud-surface-name">{snapshot.surfaceLabel}</div>
+          <div class="hud-surface-name">{fromCatalog(t, snapshot.surfaceLabel)}</div>
           <div class="hud-surface-sub">
-            Grip μ×{snapshot.surfaceGrip.toFixed(2)} · Hits {snapshot.collisions} · Cones{' '}
+            {t('Grip μ×')}
+            {snapshot.surfaceGrip.toFixed(2)} {t('· Hits')} {snapshot.collisions} {t('· Cones')}{' '}
             {snapshot.destructiblesHit}
           </div>
         </div>
       </div>
-      <div class="hud-card hud-gforce-card" aria-label="G-force meter">
+      <div class="hud-card hud-gforce-card" aria-label={t('G-force meter')}>
         <div class="hud-g-ring">
           <div class="hud-g-cross-x" />
           <div class="hud-g-cross-y" />
@@ -85,13 +88,13 @@ export function Diagnostics({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
         </div>
         <div class="hud-g-readout">
           <div>
-            <span>LAT</span> <strong>{snapshot.latG.toFixed(2)}G</strong>
+            <span>{t('LAT')}</span> <strong>{snapshot.latG.toFixed(2)}G</strong>
           </div>
           <div>
-            <span>LON</span> <strong>{snapshot.longG.toFixed(2)}G</strong>
+            <span>{t('LON')}</span> <strong>{snapshot.longG.toFixed(2)}G</strong>
           </div>
           <div>
-            <span>SLP</span> <strong>{Math.abs(snapshot.slipAngleDeg).toFixed(1)}°</strong>
+            <span>{t('SLP')}</span> <strong>{Math.abs(snapshot.slipAngleDeg).toFixed(1)}°</strong>
           </div>
         </div>
       </div>

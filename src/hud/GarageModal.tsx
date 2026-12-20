@@ -1,3 +1,4 @@
+import { useText, fromCatalog, type Message } from './messages';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { VEHICLE_PRESET_ORDER, VEHICLE_PRESETS, type VehicleId } from '../shared/presets';
 import { VEHICLE_ECONOMY_CATALOG } from '../shared/progression';
@@ -20,21 +21,22 @@ export interface GarageModalProps {
   onClose(): void;
 }
 
-const SLOT_LABELS: Readonly<Record<UpgradeSlot, string>> = {
+const SLOT_LABELS: Readonly<Record<UpgradeSlot, Message>> = {
   suspension: 'Suspension',
   turbo: 'Turbo / Engine',
   tires: 'Tire Compound',
   brakes: 'Brakes',
 };
 
-const TIER_CLASS_LABELS: Readonly<Record<string, string>> = {
+const TIER_CLASS_LABELS = {
   starter: 'Starter',
   vip_black: 'VIP Black',
   sport: 'Sport',
   endgame: 'Endgame',
-};
+} as const;
 
 export function GarageModal(props: GarageModalProps) {
+  const t = useText();
   const fleet = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const list = fleet.current;
@@ -74,26 +76,28 @@ export function GarageModal(props: GarageModalProps) {
       <div class="hud-garage-modal">
         <div class="hud-garage-header">
           <div>
-            <h2 id="garage-title">Garage & Tuning</h2>
+            <h2 id="garage-title">{t('Garage & Tuning')}</h2>
             <p class="hud-garage-sub">
-              Balance performance gains against passenger comfort &amp; wet trolley-rail grip.
+              {t('Balance performance gains against passenger comfort & wet trolley-rail grip.')}
             </p>
           </div>
           <div class="hud-garage-header-right">
             <span class="hud-garage-wallet">${props.wallet}</span>
             <button type="button" class="hud-btn-secondary" onClick={props.onClose}>
-              Close (G)
+              {t('Close (G)')}
             </button>
           </div>
         </div>
 
         <div class="hud-garage-grid">
-          <section class="hud-garage-section" aria-label="Vehicles">
+          <section class="hud-garage-section" aria-label={t('Vehicles')}>
             <h3>
-              Fleet ·{' '}
+              {t('Fleet ·')}{' '}
               {props.freeVehicleMode
-                ? 'Free selection'
-                : props.ownedVehicleIds.length + ' of ' + VEHICLE_PRESET_ORDER.length + ' owned'}
+                ? t('Free selection')
+                : t('{owned} of {total} owned')
+                    .replace('{owned}', String(props.ownedVehicleIds.length))
+                    .replace('{total}', String(VEHICLE_PRESET_ORDER.length))}
             </h3>
             <div class="hud-vehicle-list" ref={fleet}>
               {VEHICLE_PRESET_ORDER.map((id) => {
@@ -114,21 +118,22 @@ export function GarageModal(props: GarageModalProps) {
                     <div class="hud-vehicle-top">
                       <span class="hud-tier-badge">{preset.drivetrain.type}</span>
                       <strong>{preset.name}</strong>
-                      <span class="hud-vehicle-class">{TIER_CLASS_LABELS[eco.tierClass]}</span>
+                      <span class="hud-vehicle-class">{t(TIER_CLASS_LABELS[eco.tierClass])}</span>
                     </div>
-                    <div class="hud-vehicle-tagline">{eco.tagline}</div>
+                    <div class="hud-vehicle-tagline">{fromCatalog(t, eco.tagline)}</div>
                     <div class="hud-vehicle-foot">
                       <span>
-                        Fare ×{eco.farePrestigeMultiplier.toFixed(2)} · Perf {eco.basePerfScore} ·
-                        Comf {eco.baseComfortScore}
+                        {t('Fare ×')}
+                        {eco.farePrestigeMultiplier.toFixed(2)} {t('· Perf')} {eco.basePerfScore}{' '}
+                        {t('· Comf')} {eco.baseComfortScore}
                       </span>
                       <strong class={owned ? 'hud-owned-tag' : canBuy ? 'hud-buy-tag' : ''}>
                         {active
-                          ? 'Active'
+                          ? t('Active')
                           : owned
-                            ? 'Drive'
+                            ? t('Drive')
                             : canBuy
-                              ? `Buy $${eco.price}`
+                              ? t('Buy ${price}').replace('{price}', String(eco.price))
                               : `$${eco.price}`}
                       </strong>
                     </div>
@@ -138,17 +143,23 @@ export function GarageModal(props: GarageModalProps) {
             </div>
           </section>
 
-          <section class="hud-garage-section" aria-label="Performance vs Comfort Tuning">
-            <h3>Tuning · {activePreset.name}</h3>
+          <section class="hud-garage-section" aria-label={t('Performance vs Comfort Tuning')}>
+            <h3>
+              {t('Tuning ·')} {activePreset.name}
+            </h3>
             <div class="hud-meter-pair">
               <div>
-                <span>Performance {activePerf}</span>
+                <span>
+                  {t('Performance')} {activePerf}
+                </span>
                 <div class="hud-meter-bar">
                   <div class="hud-meter-fill is-perf" style={{ width: `${activePerf}%` }} />
                 </div>
               </div>
               <div>
-                <span>Comfort {activeComfort}</span>
+                <span>
+                  {t('Comfort')} {activeComfort}
+                </span>
                 <div class="hud-meter-bar">
                   <div class="hud-meter-fill is-comfort" style={{ width: `${activeComfort}%` }} />
                 </div>
@@ -166,18 +177,21 @@ export function GarageModal(props: GarageModalProps) {
                 return (
                   <div key={slot} class="hud-upgrade-card">
                     <div class="hud-upgrade-top">
-                      <strong>{SLOT_LABELS[slot]}</strong>
-                      <span class="hud-upgrade-pips">Tier {currentTier}/2</span>
+                      <strong>{t(SLOT_LABELS[slot])}</strong>
+                      <span class="hud-upgrade-pips">
+                        {t('Tier')} {currentTier}/2
+                      </span>
                     </div>
                     <div class="hud-upgrade-cur">
-                      <span>{currentSpec.label}</span> · <em>{currentSpec.comfortNote}</em>
+                      <span>{fromCatalog(t, currentSpec.label)}</span> ·{' '}
+                      <em>{fromCatalog(t, currentSpec.comfortNote)}</em>
                     </div>
                     {nextSpec ? (
                       <div class="hud-upgrade-next">
                         <div class="hud-upgrade-delta">
-                          <strong>{nextSpec.label}</strong>
-                          <span class="hud-perf-txt">▲ {nextSpec.perfNote}</span>
-                          <span class="hud-comf-txt">▼ {nextSpec.comfortNote}</span>
+                          <strong>{fromCatalog(t, nextSpec.label)}</strong>
+                          <span class="hud-perf-txt">▲ {fromCatalog(t, nextSpec.perfNote)}</span>
+                          <span class="hud-comf-txt">▼ {fromCatalog(t, nextSpec.comfortNote)}</span>
                         </div>
                         <button
                           type="button"
@@ -185,16 +199,20 @@ export function GarageModal(props: GarageModalProps) {
                           aria-label={
                             props.freeVehicleMode
                               ? undefined
-                              : `Fit ${nextSpec.label} for $${nextSpec.cost}`
+                              : t('Fit {part} for ${cost}')
+                                  .replace('{part}', fromCatalog(t, nextSpec.label))
+                                  .replace('{cost}', String(nextSpec.cost))
                           }
                           disabled={!canAfford}
                           onClick={() => props.onBuyUpgrade(slot)}
                         >
-                          {props.freeVehicleMode ? `Fit ${nextSpec.label}` : `$${nextSpec.cost}`}
+                          {props.freeVehicleMode
+                            ? t('Fit {part}').replace('{part}', fromCatalog(t, nextSpec.label))
+                            : `$${nextSpec.cost}`}
                         </button>
                       </div>
                     ) : (
-                      <div class="hud-upgrade-max">Maxed</div>
+                      <div class="hud-upgrade-max">{t('Maxed')}</div>
                     )}
                   </div>
                 );

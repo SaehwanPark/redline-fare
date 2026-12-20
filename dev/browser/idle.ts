@@ -1,3 +1,4 @@
+import { useEnglish } from './language';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Page } from 'playwright';
@@ -43,6 +44,7 @@ await chromeBuild(async (browser, url, fallback) => {
   await page.addInitScript(installDrawCounter, fallback);
   page.setDefaultTimeout(10_000);
   try {
+    await useEnglish(page);
     await page.goto(url);
     await button('Start shift').waitFor();
     const reduced = await observe(page);

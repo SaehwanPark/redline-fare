@@ -1,3 +1,4 @@
+import { useEnglish } from './language';
 import { createServer } from 'node:http';
 import { startShift, quickControls } from './start-shift';
 import assert from 'node:assert/strict';
@@ -36,6 +37,7 @@ export async function checkEmbed(browser: Browser, url: string, allowLock: boole
   try {
     const addr = host.address();
     assert(addr && typeof addr === 'object');
+    await useEnglish(page);
     await page.goto('http://127.0.0.1:' + addr.port + '/');
   } finally {
     host.close();
