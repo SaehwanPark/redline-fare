@@ -122,6 +122,10 @@ export class RendererController {
     return this.renderer.domElement;
   }
 
+  afterSubmission() {
+    return this.renderer.afterSubmission?.();
+  }
+
   applyPresetVisuals(preset: Readonly<VehiclePreset>): void {
     this.built.vehicle.applyDimensions(preset);
     this.built.vehicle.bodyMat.color.setHex(preset.bodyColorHex);
@@ -246,7 +250,7 @@ export class RendererController {
     if (count > 0) this.built.coneInstances.instanceMatrix.needsUpdate = true;
 
     // Skid marks pool
-    this.skidMarks.update(snapshot);
+    if (frameDtSec > 0) this.skidMarks.update(snapshot);
 
     // Optional Phase 2/3 city overlays & 4-stage time-of-day lighting cycle
     const timeOfDay: TimeOfDay = city?.timeOfDay ?? 'midday';
@@ -323,7 +327,8 @@ export class RendererController {
     this.sky?.update(timeOfDay, blend, this.currentSkyColor, this.sunlight, this.cameraRig.camera);
 
     // DRS update & render
-    const drsScale = this.drs.update(frameMs, frameDtSec, this.renderer);
+    const drsScale =
+      frameDtSec > 0 ? this.drs.update(frameMs, frameDtSec, this.renderer) : this.drs.getScale();
     this.renderer.render(this.built.scene, this.cameraRig.camera);
 
     return this.perf.record(

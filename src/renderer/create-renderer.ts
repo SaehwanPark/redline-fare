@@ -9,6 +9,7 @@ export interface ActiveRenderer {
   setSize(width: number, height: number): void;
   setPixelRatio(ratio: number): void;
   filterEnvironment(source: THREE.Texture): THREE.RenderTarget;
+  afterSubmission?(): Promise<void> | undefined;
   getDrawCalls(): number;
   getTriangles(): number;
   dispose(): void;
@@ -35,7 +36,12 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
     gpuRenderer.shadowMap.enabled = true;
     await gpuRenderer.init();
 
-    const backendObj = gpuRenderer.backend as { isWebGPUBackend?: boolean } | undefined;
+    const backendObj = gpuRenderer.backend as
+      | {
+          isWebGPUBackend?: boolean;
+          device?: { queue: { onSubmittedWorkDone(): Promise<void> } };
+        }
+      | undefined;
     const backendName = backendObj?.isWebGPUBackend ? 'WebGPU' : 'WebGPU→WebGL2';
     container.appendChild(gpuRenderer.domElement);
 
@@ -50,6 +56,9 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
         }
       },
       backendName,
+      afterSubmission() {
+        return backendObj?.device?.queue.onSubmittedWorkDone();
+      },
       render(scene, camera) {
         gpuRenderer.render(scene, camera);
       },
