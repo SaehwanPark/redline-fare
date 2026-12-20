@@ -22,3 +22,4 @@ Source code is licensed separately under the MIT License in [`LICENSE`](LICENSE)
 | `src/renderer/street-names.ts` | Directional signs using street names from the Philadelphia map (ODbL) | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
 | `src/renderer/city-sky.ts` | Procedural HDR city panorama, time-of-day sky and cloud field | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
 | `src/renderer/curb-marker.ts` | Passenger and finish markers with a curb-aligned stop outline | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
+| `src/renderer/light-pools.ts` | Batched light falloff, lamp lenses and vehicle light pools | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |

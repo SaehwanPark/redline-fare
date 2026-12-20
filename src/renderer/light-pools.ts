@@ -1,0 +1,175 @@
+import * as THREE from 'three';
+import type { NpcRenderBuffer } from '../shared/phase2-types';
+import type { Disposable } from './mesh-batch';
+import { NearbyInstances, type Placement } from './nearby-instances';
+
+function falloff(sharpness: number) {
+  const n = 128;
+  const data = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) {
+    const x = (((i % n) + 0.5) / n) * 2 - 1,
+      y = ((Math.floor(i / n) + 0.5) / n) * 2 - 1;
+    const r2 = x * x + y * y;
+    const a = Math.max(0, 1 - r2);
+    const intensity = 0.58 * a ** (sharpness * 0.267) + 0.42 * a ** sharpness;
+    data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = 255;
+    data[i * 4 + 3] = Math.round(intensity * 255);
+  }
+  const map = new THREE.DataTexture(data, n, n);
+  map.magFilter = map.minFilter = THREE.LinearFilter;
+  map.needsUpdate = true;
+  return map;
+}
+
+function lightMaterial(map: THREE.Texture, color: number) {
+  return new THREE.MeshBasicMaterial({
+    map,
+    color,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    fog: false,
+  });
+}
+
+/** Three batches irrespective of the number of lamps. Only the lamp casing
+ * casts an opaque silhouette, with no per-lamp lights or shadow maps. */
+export function buildLamps(entries: Placement[], group: THREE.Group, disposables: Disposable[]) {
+  const soft = falloff(7);
+  const sharp = falloff(37);
+  const pool = lightMaterial(soft, 0xffb668);
+  const glow = lightMaterial(sharp, 0xffda81);
+  glow.side = THREE.DoubleSide;
+  glow.forceSinglePass = true;
+  const glass = new THREE.MeshBasicMaterial({ color: 0xffefd7 });
+  const layers = [
+    new NearbyInstances(
+      entries,
+      new THREE.BoxGeometry(0.846, 0.109, 0.508).translate(-3.27, 7.38, 0),
+      glass,
+      3,
+    ),
+    new NearbyInstances(
+      entries,
+      new THREE.PlaneGeometry(14, 18).rotateX(-Math.PI / 2).translate(-3.27, 0.037, 0),
+      pool,
+      2,
+    ),
+    new NearbyInstances(
+      entries,
+      new THREE.PlaneGeometry(5.3, 4.11).translate(-3.27, 7.354, 0),
+      glow,
+      3,
+    ),
+  ];
+  for (const layer of layers) {
+    group.add(layer.mesh);
+    disposables.push(layer);
+  }
+  disposables.push(soft, sharp);
+  return {
+    layers,
+    update(night: number) {
+      const strength = night * night;
+      glass.color.setHex(0xffddab).multiplyScalar(0.39 + strength * 4.88);
+      pool.opacity = strength * 0.308;
+      glow.opacity = strength * 0.52;
+      layers[1]!.mesh.visible = layers[2]!.mesh.visible = strength > 0.009;
+    },
+  };
+}
+
+const maxCars = 48;
+
+/** Paired headlight pools and warm brake reflections share a single draw
+ * for the player and nearby traffic. Remain just below the route guide. */
+export class VehicleLights {
+  private readonly map = falloff(6);
+  private readonly mesh = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+    lightMaterial(this.map, 0xffffff),
+    (maxCars + 1) * 4,
+  );
+  private readonly matrix = new THREE.Object3D();
+  private readonly beam = new THREE.Color(0xfff2d8);
+  private readonly tail = new THREE.Color(0xfa2112);
+  private readonly dim = new THREE.Color(0x84140b);
+
+  constructor(group: THREE.Group) {
+    this.mesh.frustumCulled = false;
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.mesh.setColorAt(0, this.beam);
+    this.mesh.instanceColor!.setUsage(THREE.DynamicDrawUsage);
+    this.mesh.count = 0;
+    group.add(this.mesh);
+  }
+  private car(
+    x: number,
+    z: number,
+    yaw: number,
+    width: number,
+    length: number,
+    brake: boolean,
+    player: boolean,
+  ) {
+    const body = this.matrix;
+    const s = Math.sin(yaw),
+      c = Math.cos(yaw);
+    const reach = player ? 13.3 : 7.4;
+    const from = length * 0.5 - 0.21;
+    body.rotation.y = yaw;
+    for (let sign = -1; sign <= 1; sign += 2) {
+      const dx = x + sign * c * width * 0.39,
+        dz = z - sign * s * width * 0.39;
+      const forward = from + reach * 0.354;
+      body.position.set(dx - s * forward, 0.042, dz - c * forward);
+      body.scale.set(player ? 4.12 : 3.13, 1, reach);
+      body.updateMatrix();
+      this.mesh.setColorAt(this.mesh.count, this.beam);
+      this.mesh.setMatrixAt(this.mesh.count++, body.matrix);
+      body.position.set(dx + s * (from + 0.802), 0.041, dz + c * (from + 0.802));
+      body.scale.set(1.61, 1, brake ? 3.71 : 2.24);
+      body.updateMatrix();
+      this.mesh.setColorAt(this.mesh.count, brake ? this.tail : this.dim);
+      this.mesh.setMatrixAt(this.mesh.count++, body.matrix);
+    }
+  }
+  update(
+    night: number,
+    x: number,
+    z: number,
+    yaw: number,
+    width: number,
+    length: number,
+    brake: boolean,
+    npcs: Readonly<NpcRenderBuffer>,
+  ) {
+    this.mesh.count = 0;
+    this.mesh.visible = night > 0.062;
+    if (!this.mesh.visible) return;
+    this.mesh.material.opacity = 0.137 * night * night;
+    this.car(x, z, yaw, width, length, brake, true);
+    for (let i = 0; i < Math.min(npcs.count, maxCars); i++) {
+      const nx = npcs.posX[i]!,
+        nz = npcs.posZ[i]!;
+      if ((nx - x) ** 2 + (nz - z) ** 2 > 120 ** 2) continue;
+      this.car(
+        nx,
+        nz,
+        npcs.yawRad[i]!,
+        npcs.widthM[i]!,
+        npcs.lengthM[i]!,
+        !!npcs.brakeOn[i],
+        false,
+      );
+    }
+    this.mesh.instanceMatrix.needsUpdate = true;
+    this.mesh.instanceColor!.needsUpdate = true;
+  }
+  dispose() {
+    this.mesh.dispose();
+    this.mesh.material.dispose();
+    this.mesh.geometry.dispose();
+    this.map.dispose();
+  }
+}

@@ -15,6 +15,7 @@ import { ChaseCameraRig } from './camera-rig';
 import { CitySky } from './city-sky';
 import { CityOverlays } from './city-overlays';
 import { createActiveRenderer, DrsController, type ActiveRenderer } from './create-renderer';
+import { VehicleLights } from './light-pools';
 import { PerfStatsTracker } from './perf-stats';
 import { buildWhiteboxScene, type BuiltWhiteboxScene } from './scene-builder';
 import { SkidMarkPool } from './skid-marks';
@@ -62,6 +63,7 @@ export class RendererController {
   private readonly targetHemiSkyColor = new THREE.Color(0xf8fafc);
   private readonly targetHemiGroundColor = new THREE.Color(0x64748b);
   private readonly currentSkyColor = new THREE.Color(0xdbeafe);
+  private readonly lights: VehicleLights | null;
   private readonly sky: CitySky | null;
   private readonly sunlight = new THREE.Vector3(35, 68, 32);
   private glow = 0;
@@ -77,6 +79,7 @@ export class RendererController {
     this.renderer = renderer;
     this.built = built;
     this.cityOverlays = cityOverlays;
+    this.lights = cityOverlays ? new VehicleLights(cityOverlays.group) : null;
     this.sky =
       cityOverlays && renderer.backendName !== 'WebGL2' ? new CitySky(built.scene, renderer) : null;
     this.cameraRig = new ChaseCameraRig(
@@ -274,6 +277,16 @@ export class RendererController {
     this.sunlight.z += (Math.cos(elevRad) * Math.cos(azRad) * sunDist - this.sunlight.z) * blend;
 
     if (this.cityOverlays && city) {
+      this.lights?.update(
+        this.glow,
+        this.interpPos.x,
+        this.interpPos.z,
+        yawOfQuat(this.interpQuat),
+        veh.footprint.x,
+        veh.footprint.y,
+        snapshot.brakingLightsOn,
+        city.npcs,
+      );
       this.cityOverlays.update(
         this.interpPos.x,
         this.interpPos.z,
@@ -316,6 +329,7 @@ export class RendererController {
 
   dispose(): void {
     window.removeEventListener('resize', this.handleResize);
+    this.lights?.dispose();
     this.sky?.dispose();
     this.skidMarks.dispose();
     this.cityOverlays?.dispose();

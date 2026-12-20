@@ -154,6 +154,15 @@
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
+    },
+    {
+      "path": "src/renderer/light-pools.ts",
+      "purpose": "Batched light falloff, lamp lenses and vehicle light pools",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
     }
   ]
 }

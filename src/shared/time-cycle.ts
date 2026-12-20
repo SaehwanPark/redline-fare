@@ -104,7 +104,7 @@ export const TIME_STAGE_META: Readonly<Record<TimeOfDay, TimeStageMeta>> = {
       sunHex: 0xffb561,
       sunIntensity: 2.48,
       sunElevationDeg: 9,
-      sunAzimuthDeg: 216,
+      sunAzimuthDeg: 220,
       hemiSkyHex: 0xc9d7ff,
       hemiGroundHex: 0x8b7f94,
       hemiIntensity: 1.19,

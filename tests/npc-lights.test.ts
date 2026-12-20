@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
 import { MINI_CITY_GRAPH } from '../src/data/mini-city';
+import { CurbMarker } from '../src/renderer/curb-marker';
 import { CityOverlays } from '../src/renderer/city-overlays';
 import { createNpcRenderBuffer, NPC_ARCHETYPE_CODES, NPC_BLINKER_CODES } from '../src/shared';
 import { NPC_ARCHETYPES } from '../src/traffic';
@@ -38,8 +39,16 @@ it('exposes both hazard lights to a following driver, including on a turning bus
             .applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw)
             .add(new THREE.Vector3(500, 0, 500));
           const direction = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-          const ray = new THREE.Raycaster(origin, direction);
-          const visible = ray.intersectObject(city.group)[0]?.object;
+          // Billboards face the camera, even when tested offscreen.
+          const camera = new THREE.PerspectiveCamera();
+          camera.position.copy(origin);
+          camera.lookAt(origin.clone().add(direction));
+          camera.updateMatrixWorld();
+          const ray = new THREE.Raycaster();
+          ray.setFromCamera(new THREE.Vector2(), camera);
+          const visible = ray
+            .intersectObject(city.group)
+            .find(({ object }) => object.visible)?.object;
           expect(visible).toBeInstanceOf(THREE.Mesh);
           if (visible instanceof THREE.Mesh && visible.material instanceof THREE.MeshBasicMaterial)
             return visible.material.color.getHex();
@@ -62,5 +71,36 @@ it('exposes both hazard lights to a following driver, including on a turning bus
     }
   } finally {
     city.dispose();
+  }
+});
+
+it('marks the full stop without stretching the passenger sign along a long curb', () => {
+  const group = new THREE.Group();
+  const stop = new CurbMarker(group);
+  const zone = {
+    active: true,
+    purpose: 'pickup' as const,
+    x: 10,
+    z: -20,
+    yawRad: 1.16,
+    widthM: 3.8,
+    lengthM: 12,
+  };
+  try {
+    stop.update(zone, 10, 0, 0);
+    const sign = group.children.find((o): o is THREE.Sprite => o instanceof THREE.Sprite)!;
+    const pad = group.children.find((o) => o instanceof THREE.Mesh)!;
+    const pickup = sign.material.map;
+    const size = sign.scale.clone();
+    expect(sign.visible).toBe(true);
+    expect(pad.rotation.y).toBe(zone.yawRad);
+    stop.update({ ...zone, lengthM: 24, purpose: 'dropoff' }, 10, 0, 1);
+    expect(pad.scale.toArray()).toEqual([3.8, 1, 24]);
+    expect(sign.scale).toEqual(size);
+    expect(sign.material.map).not.toBe(pickup);
+    stop.update({ ...zone, active: false }, 10, 0, 1);
+    expect(group.children.some((o) => o.visible)).toBe(false);
+  } finally {
+    stop.dispose();
   }
 });

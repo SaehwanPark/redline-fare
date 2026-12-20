@@ -36,6 +36,7 @@ export class CityOverlays {
   private readonly disposables: Array<{ dispose: () => void }> = [];
   private readonly signals: TrafficSignals;
 
+  private readonly streetLights?: ReturnType<typeof buildStreetscape>;
   private readonly nearby: NearbyInstances[];
   private readonly waves?: THREE.Texture;
   private readonly traffic = new TrafficModels(this.group);
@@ -148,7 +149,8 @@ export class CityOverlays {
 
     if (layout?.landmarks?.length) {
       this.nearby.push(buildShopfronts(graph.buildings, this.group, this.disposables));
-      this.nearby.push(...buildStreetscape(graph, layout, this.group, this.disposables));
+      this.streetLights = buildStreetscape(graph, layout, this.group, this.disposables);
+      this.nearby.push(...this.streetLights.layers);
     }
 
     // Raised sidewalks and cornices.
@@ -253,6 +255,7 @@ export class CityOverlays {
     for (let i = 0; i < this.nearby.length; i++) this.nearby[i]!.update(x, z);
     if (this.waves) this.waves.offset.y = simTimeSec * 0.012;
     const blinkOn = Math.floor(simTimeSec * 4.8) % 2 === 0;
+    this.streetLights?.update(nightGlowFactor);
     this.facades.update(nightGlowFactor);
     this.builtLandmarks?.setNightGlow(nightGlowFactor);
 
