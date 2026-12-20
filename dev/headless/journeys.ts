@@ -137,7 +137,7 @@ async function compareGarage(beforePurchase: ProgressionState) {
 }
 
 async function economy() {
-  const city = await start(createInitialProgression('ff_compact', 0));
+  const city = await start({ ...createInitialProgression('ff_compact', 0), license: 'issued' });
   const run = new ContinuousRun(city, loop[0][0], makePilot([]));
   let income = 0,
     spent = 0;

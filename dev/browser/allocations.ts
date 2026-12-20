@@ -1,3 +1,4 @@
+import { useLicense } from './licensed';
 import { startShift } from './start-shift';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -42,6 +43,7 @@ async function sample(
     await page.addInitScript(installClock, frameMs);
     if (fallback)
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+    await useLicense(page);
     await page.goto(url);
     await startShift(page);
     const client = await page.context().newCDPSession(page);

@@ -52,7 +52,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await page.screenshot({ path: prefix + '-' + name + '.png' });
   };
   async function checkLanguage(ko: boolean) {
-    await button(ko ? '운행 시작' : 'Start shift').waitFor();
+    await button(ko ? '기능 시험 시작' : 'Start skills test').waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), ko ? 'ko' : 'en');
     await page.getByRole('img', { name: ko ? '3D 주행 화면' : '3D driving viewport' }).waitFor();
     assert.equal(await button(ko ? '한국어' : 'English').getAttribute('aria-pressed'), 'true');
@@ -100,7 +100,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await restore('bad');
     await page.getByText(/올바른/).waitFor();
     await snap('error');
-    const state = createInitialProgression('ff_compact', 217);
+    const state = { ...createInitialProgression('ff_compact', 217), license: 'issued' as const };
     await restore(await encodeBackup(state));
     await button('기록 교체').waitFor();
     await clearLayout(page, ['.backup-comparison', '.backup-menu footer']);

@@ -1,3 +1,4 @@
+import { issued, useLicense } from './licensed';
 import { useEnglish } from './language';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -52,6 +53,7 @@ async function firstCall(browser: Browser, url: string, fallback: boolean) {
   await page.addInitScript(installDrawCounter, fallback);
   try {
     await useEnglish(page);
+    await useLicense(page);
     await page.goto(url + '?seed=20261219');
     const start = page.getByRole('button', { name: 'Start shift' });
     await start.waitFor();
@@ -103,7 +105,10 @@ async function firstCall(browser: Browser, url: string, fallback: boolean) {
     // Exceed the original offer timeout in real time, including user gestures.
     await page.waitForTimeout(Math.max(0, 26000 - (Date.now() - since)));
     const waitedMs = Date.now() - since;
-    assert.equal(await page.evaluate((k) => localStorage.getItem(k), saveKey), null);
+    assert.equal(
+      await page.evaluate((k) => localStorage.getItem(k), saveKey),
+      JSON.stringify(issued),
+    );
     assert.equal(tracks, 0, 'Title started music');
     assert.equal(await page.locator('.hud-call-card').count(), 0);
     if (fallback) await page.keyboard.press('Enter');

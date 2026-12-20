@@ -1,3 +1,4 @@
+import { useLicense } from './licensed';
 import { useEnglish } from './language';
 import { startShift, quickControls } from './start-shift';
 import assert from 'node:assert/strict';
@@ -70,6 +71,7 @@ try {
           Object.defineProperty(navigator, 'gpu', { value: undefined }),
         );
       await useEnglish(page);
+      await useLicense(page);
       await page.goto(url + '?seed=20261219');
       await startShift(page);
       await page.keyboard.press('f');

@@ -41,7 +41,9 @@ function parseFileProgress(value: unknown): ProgressionState | null {
 
 // Detect accidental edits, including a flipped digit in an otherwise valid save.
 // This is not a signature. The game has no server account or secret key.
-async function checksum(progress: Omit<ProgressionState, 'schema' | 'license'>): Promise<string> {
+async function checksum(
+  progress: ProgressionState | Omit<ProgressionState, 'schema' | 'license'>,
+): Promise<string> {
   const bytes = new TextEncoder().encode(JSON.stringify(progress));
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, '0')).join('');

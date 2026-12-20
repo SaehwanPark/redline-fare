@@ -17,7 +17,7 @@ export function TitleScreen({
   return (
     <main class="title-screen hud-interactive" aria-label={t('Main menu')}>
       <LanguagePicker value={snapshot.settings.language} change={actions.onChangeSettings} />
-      <div class="title-content">
+      <div class="title-content" data-license={snapshot.license}>
         <h1>
           <img src="./redline-fare.svg" alt="Redline Fare" width="439" height="220" />
         </h1>
@@ -31,14 +31,15 @@ export function TitleScreen({
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 4h5l7 8-7 8H3l7-8zm8 0h5l7 8-7 8h-5l7-8z" fill="currentColor" />
             </svg>
-            {t('Start shift')} <kbd aria-hidden="true">Enter</kbd>
+            {snapshot.license === 'issued'
+              ? t('Start shift')
+              : snapshot.license === 'skills'
+                ? t('Road test')
+                : t('Start skills test')}{' '}
+            <kbd aria-hidden="true">Enter</kbd>
           </button>
-          <button
-            type="button"
-            class="title-link title-center"
-            onClick={() => location.assign('?center=practice')}
-          >
-            {snapshot.settings.language === 'ko' ? '드라이빙 센터' : 'Driving center'}
+          <button type="button" class="title-link title-center" onClick={actions.onPractice}>
+            {snapshot.license === 'issued' ? t('Driving center') : t('Free practice')}
           </button>
           <div class="title-links">
             <button

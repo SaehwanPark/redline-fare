@@ -31,6 +31,7 @@ async function replay(
       throw Error(
         'Use a fresh private window or restart the test server. Existing save protected.',
       );
+    if (!reload) localStorage.setItem(key, JSON.stringify(input.issued));
     const ready = reload ? input.trips.length + '건' : '운행 시작';
     const boot = performance.now();
     while (!document.body?.innerText.includes(ready)) {

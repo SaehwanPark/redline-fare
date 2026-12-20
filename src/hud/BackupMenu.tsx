@@ -35,7 +35,16 @@ function Summary({ title, value }: { title: string; value: Readonly<ProgressionS
   );
   return (
     <article class="backup-summary">
-      <h3>{title}</h3>
+      <h3>
+        {title} ·{' '}
+        {t(
+          value.license === 'issued'
+            ? 'Licensed'
+            : value.license === 'skills'
+              ? 'Skills passed'
+              : 'Learner',
+        )}
+      </h3>
       <b>{VEHICLE_PRESETS[value.activeVehicleId].name}</b>
       <dl>
         <div>

@@ -201,7 +201,7 @@ export class InputAdapter {
     document.removeEventListener('pointerlockchange', this.handlePointerLockChange);
   }
 
-  private attach(): void {
+  attach(): void {
     window.addEventListener('keydown', this.handleKeyDown);
     window.addEventListener('keyup', this.handleKeyUp);
     window.addEventListener('mousemove', this.handleMouseMove);

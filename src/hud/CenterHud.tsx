@@ -1,3 +1,6 @@
+import { ExamNotice } from './ExamNotice';
+import type { SchoolActions } from '../driving-school';
+import type { SaveIssue } from '../shared/phase2-types';
 import { grade, type SkillsTest, type Fault } from '../core/skills-test';
 import { sections, type Section, type PracticeSurface } from '../data/skills-course';
 import type { DriverSettings } from '../shared/driver-settings';
@@ -57,6 +60,8 @@ const surfaces = {
 };
 
 interface Props {
+  actions: SchoolActions;
+  issue: SaveIssue;
   test: Readonly<SkillsTest>;
   v: Readonly<VehicleSnapshot>;
   practice: boolean;
@@ -71,6 +76,8 @@ interface Props {
   toggle(): void;
 }
 export function CenterHud({
+  actions,
+  issue,
   test,
   v,
   practice,
@@ -211,6 +218,7 @@ export function CenterHud({
               </p>
             )}
             {!intro && metrics}
+            {test.passed && !practice && <ExamNotice issue={issue} en={!!en} />}
             {practice && (
               <div class="dc-grid">
                 <label>
@@ -270,15 +278,19 @@ export function CenterHud({
                     : t('재도전 · R', 'Retry · R')}
               </button>
               {paused && <button onClick={retry}>{t('재시작', 'Restart')}</button>}
-              {test.passed && !practice && (
-                <a class="dc-main" href="?center=road">
+              {((test.passed && !practice) || (practice && actions.licensed)) && (
+                <button class="dc-main" onClick={() => actions.go('road')}>
                   {t('도로주행', 'Road test')}
-                </a>
+                </button>
               )}
-              <a href={practice ? '?center=skills' : '?center=practice'}>
+              <button onClick={() => actions.go(practice ? 'skills' : 'practice')}>
                 {practice ? t('기능 시험', 'Skills test') : t('연습', 'Practice')}
-              </a>
-              <a href="./">{t('첫 화면', 'Main menu')}</a>
+              </button>
+              <button onClick={() => actions.go('home')}>
+                {actions.pausedShift
+                  ? t('운행으로 복귀', 'Return to shift')
+                  : t('첫 화면', 'Main menu')}
+              </button>
             </div>
           </section>
         </div>
