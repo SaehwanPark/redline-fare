@@ -204,8 +204,8 @@ export function createRoadMaps() {
     const x = 31 + random() * 194,
       y = 31 + random() * 194;
     const gradient = rough.ctx.createRadialGradient(x, y, 0, x, y, random() * 24 + 4);
-    gradient.addColorStop(0, '#666666');
-    gradient.addColorStop(0.7, '#878787a8');
+    gradient.addColorStop(0, '#888888');
+    gradient.addColorStop(0.7, '#ababab95');
     gradient.addColorStop(1, '#99999900');
     rough.ctx.fillStyle = gradient;
     rough.ctx.fillRect(x - 29, y - 29, 58, 58);
@@ -301,4 +301,29 @@ export function createStopIcon(pickup: boolean) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
+}
+
+// Tileable wind ripples for the river. The source is a normal field, not sRGB.
+export function riverNormals() {
+  const n = 128;
+  const data = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) {
+    const u = (2 * Math.PI * (i % n)) / n,
+      v = (2 * Math.PI * Math.floor(i / n)) / n;
+    const swell = Math.sin(u * 3 + v * 9) + Math.cos(u * 5 - v * 13);
+    const detail = Math.sin(u * 14 + v * 21 + 1.8 * swell);
+    data[i * 4] = 128 + 34 * Math.cos(u * 13 + v * 6 + swell) + 15 * detail;
+    data[i * 4 + 1] = 128 + 30 * swell + 47 * detail;
+    data[i * 4 + 2] = 238;
+    data[i * 4 + 3] = 255;
+  }
+  const tex = new THREE.DataTexture(data, n, n);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2.7, 63);
+  tex.generateMipmaps = true;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
 }

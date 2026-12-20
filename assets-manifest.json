@@ -67,7 +67,7 @@
     },
     {
       "path": "src/renderer/textures.ts",
-      "purpose": "Road surfaces, track markings and tyre contact shadows",
+      "purpose": "Road surfaces, signs, tire contact shadows, water normals and stop markings",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Philly Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -131,6 +131,24 @@
     {
       "path": "src/renderer/street-names.ts",
       "purpose": "Directional signs using street names from the Philadelphia map (ODbL)",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/city-sky.ts",
+      "purpose": "Procedural HDR city panorama, time-of-day sky and cloud field",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Philly Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/curb-marker.ts",
+      "purpose": "Passenger and finish markers with a curb-aligned stop outline",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Philly Fare contributors",
       "license": "MIT (first-party procedural art)",

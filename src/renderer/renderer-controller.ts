@@ -12,6 +12,7 @@ import { TIME_STAGE_META } from '../shared/time-cycle';
 import type { RenderPerfStats, VehicleSnapshot } from '../shared/types';
 import type { WorldLayout } from '../shared/world-layout';
 import { ChaseCameraRig } from './camera-rig';
+import { CitySky } from './city-sky';
 import { CityOverlays } from './city-overlays';
 import { createActiveRenderer, DrsController, type ActiveRenderer } from './create-renderer';
 import { PerfStatsTracker } from './perf-stats';
@@ -61,9 +62,10 @@ export class RendererController {
   private readonly targetHemiSkyColor = new THREE.Color(0xf8fafc);
   private readonly targetHemiGroundColor = new THREE.Color(0x64748b);
   private readonly currentSkyColor = new THREE.Color(0xdbeafe);
-  private sunOffsetX = 35;
-  private sunOffsetY = 68;
-  private sunOffsetZ = 32;
+  private readonly sky: CitySky | null;
+  private readonly sunlight = new THREE.Vector3(35, 68, 32);
+  private glow = 0;
+  private lit = false;
 
   private constructor(
     container: HTMLElement,
@@ -75,6 +77,8 @@ export class RendererController {
     this.renderer = renderer;
     this.built = built;
     this.cityOverlays = cityOverlays;
+    this.sky =
+      cityOverlays && renderer.backendName !== 'WebGL2' ? new CitySky(built.scene, renderer) : null;
     this.cameraRig = new ChaseCameraRig(
       Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
     );
@@ -237,7 +241,9 @@ export class RendererController {
     // Optional Phase 2/3 city overlays & 4-stage time-of-day lighting cycle
     const timeOfDay: TimeOfDay = city?.timeOfDay ?? 'midday';
     const stageLighting = TIME_STAGE_META[timeOfDay].lighting;
-    const blend = Math.min(1, frameDtSec * 1.4);
+    const blend = this.lit ? Math.min(1, frameDtSec * 1.4) : 1;
+    this.lit = true;
+    this.glow += (stageLighting.nightGlowFactor - this.glow) * blend;
 
     this.targetSkyColor.setHex(stageLighting.skyHex);
     this.targetFogColor.setHex(stageLighting.fogHex);
@@ -263,9 +269,9 @@ export class RendererController {
     const elevRad = (stageLighting.sunElevationDeg * Math.PI) / 180;
     const azRad = (stageLighting.sunAzimuthDeg * Math.PI) / 180;
     const sunDist = 85;
-    this.sunOffsetX += (Math.cos(elevRad) * Math.sin(azRad) * sunDist - this.sunOffsetX) * blend;
-    this.sunOffsetY += (Math.sin(elevRad) * sunDist - this.sunOffsetY) * blend;
-    this.sunOffsetZ += (Math.cos(elevRad) * Math.cos(azRad) * sunDist - this.sunOffsetZ) * blend;
+    this.sunlight.x += (Math.cos(elevRad) * Math.sin(azRad) * sunDist - this.sunlight.x) * blend;
+    this.sunlight.y += (Math.sin(elevRad) * sunDist - this.sunlight.y) * blend;
+    this.sunlight.z += (Math.cos(elevRad) * Math.cos(azRad) * sunDist - this.sunlight.z) * blend;
 
     if (this.cityOverlays && city) {
       this.cityOverlays.update(
@@ -277,20 +283,22 @@ export class RendererController {
         city.nav3dEnabled,
         city.curbZone,
         city.troubles,
-        stageLighting.nightGlowFactor,
+        this.glow,
       );
     }
 
     // Track directional sun shadow frustum around vehicle for crisp shadows everywhere
     this.built.sunLight.position.set(
-      this.interpPos.x + this.sunOffsetX,
-      Math.max(18, this.sunOffsetY),
-      this.interpPos.z + this.sunOffsetZ,
+      this.interpPos.x + this.sunlight.x,
+      Math.max(10, this.sunlight.y),
+      this.interpPos.z + this.sunlight.z,
     );
     this.built.sunLight.target.position.set(this.interpPos.x, 0, this.interpPos.z);
 
     // Camera follow
     this.cameraRig.update(snapshot, this.interpPos, this.interpQuat, frameDtSec);
+
+    this.sky?.update(timeOfDay, blend, this.currentSkyColor, this.sunlight, this.cameraRig.camera);
 
     // DRS update & render
     const drsScale = this.drs.update(frameMs, frameDtSec, this.renderer);
@@ -308,6 +316,7 @@ export class RendererController {
 
   dispose(): void {
     window.removeEventListener('resize', this.handleResize);
+    this.sky?.dispose();
     this.skidMarks.dispose();
     this.cityOverlays?.dispose();
     this.built.dispose();

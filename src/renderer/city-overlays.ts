@@ -15,6 +15,7 @@ import { buildStreetscape } from './streetscape';
 import { buildShopfronts } from './shopfronts';
 import { buildRoadway } from './roadway';
 import { TrafficSignals } from './traffic-signals';
+import { riverNormals } from './textures';
 import { TrafficModels } from './traffic-models';
 
 const MAX_CHEVRONS = 64;
@@ -36,6 +37,7 @@ export class CityOverlays {
   private readonly signals: TrafficSignals;
 
   private readonly nearby: NearbyInstances[];
+  private readonly waves?: THREE.Texture;
   private readonly traffic = new TrafficModels(this.group);
 
   private readonly chevronMesh: THREE.InstancedMesh;
@@ -68,10 +70,13 @@ export class CityOverlays {
     if (layout?.waterZones && layout.waterZones.length > 0) {
       const wGeom = new THREE.PlaneGeometry(1, 1);
       wGeom.rotateX(-Math.PI * 0.5);
+      this.waves = riverNormals();
       const wMat = new THREE.MeshStandardMaterial({
+        normalMap: this.waves,
+        normalScale: new THREE.Vector2(0.21, 0.42),
         color: 0xffffff,
-        roughness: 0.22,
-        metalness: 0.35,
+        roughness: 0.276,
+        metalness: 0.144,
       });
       const wMesh = new THREE.InstancedMesh(wGeom, wMat, layout.waterZones.length);
       for (let i = 0; i < layout.waterZones.length; i += 1) {
@@ -82,13 +87,13 @@ export class CityOverlays {
         this.dummyScale.set(wz.halfWidthX * 2, 1, wz.halfLengthZ * 2);
         this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
         wMesh.setMatrixAt(i, this.dummyMat);
-        this.dummyColor.setHex(wz.colorHex);
+        this.dummyColor.setHex(wz.colorHex).lerp(new THREE.Color(0x326078), 0.92);
         wMesh.setColorAt(i, this.dummyColor);
       }
       wMesh.instanceMatrix.needsUpdate = true;
       if (wMesh.instanceColor) wMesh.instanceColor.needsUpdate = true;
       this.group.add(wMesh);
-      this.disposables.push(wGeom, wMat, wMesh);
+      this.disposables.push(wGeom, wMat, wMesh, this.waves);
     }
 
     if (layout?.parkZones && layout.parkZones.length > 0) {
@@ -104,7 +109,7 @@ export class CityOverlays {
         this.dummyScale.set(pk.halfWidthX * 2, 1, pk.halfLengthZ * 2);
         this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
         pMesh.setMatrixAt(i, this.dummyMat);
-        this.dummyColor.setHex(pk.colorHex);
+        this.dummyColor.setHex(pk.colorHex).lerp(new THREE.Color(0x6c7c3d), 0.85);
         pMesh.setColorAt(i, this.dummyColor);
       }
       pMesh.instanceMatrix.needsUpdate = true;
@@ -246,6 +251,7 @@ export class CityOverlays {
     nightGlowFactor = 0,
   ): void {
     for (let i = 0; i < this.nearby.length; i++) this.nearby[i]!.update(x, z);
+    if (this.waves) this.waves.offset.y = simTimeSec * 0.012;
     const blinkOn = Math.floor(simTimeSec * 4.8) % 2 === 0;
     this.facades.update(nightGlowFactor);
     this.builtLandmarks?.setNightGlow(nightGlowFactor);
