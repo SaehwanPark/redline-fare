@@ -159,8 +159,8 @@ export function buildWhiteboxScene(
   const barrierGeom = new THREE.BoxGeometry(1, 1, 1);
   disposables.push(barrierGeom);
   for (const [segments, color, roughness, castShadow] of [
-    [layout.curbs, 0xf97316, 0.72, true],
-    [layout.walls, 0x64748b, 0.85, false],
+    [layout.street ? [] : layout.curbs, 0xf97316, 0.72, true],
+    [layout.walls.filter((w) => !w.fixture), 0x64748b, 0.85, false],
   ] as const) {
     if (!segments.length) continue;
     const material = new THREE.MeshStandardMaterial({ color, roughness });

@@ -1,9 +1,8 @@
 import { expect, it } from 'vitest';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/data/philly-city';
-import { streetLayout } from '../src/renderer/street-layout';
 
 it('keeps street furniture clear of every drive lane, stop rectangle and river', () => {
-  const { trees, benches, lamps, flags } = streetLayout(graph, layout);
+  const { trees, benches, lamps, flags } = layout.street!;
   for (const list of [trees, benches, lamps, flags]) expect(list.length).toBeGreaterThan(0);
   const conflicts: string[] = [];
   for (const {

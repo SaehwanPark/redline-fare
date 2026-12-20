@@ -24,6 +24,7 @@ export interface CurbDef {
 }
 
 export interface WallDef {
+  readonly fixture?: 'tree' | 'lamp' | 'bench';
   readonly id: string;
   readonly centerX: number;
   readonly centerZ: number;
@@ -49,6 +50,7 @@ export interface LaneMarkerDef {
 }
 
 export interface WorldLayout {
+  readonly street?: ReturnType<typeof import('./street-layout').streetLayout>;
   readonly name: string;
   readonly halfExtentM: number;
   readonly baseSurface: SurfaceTag;

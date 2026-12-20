@@ -1,12 +1,6 @@
 import * as THREE from 'three';
-import type { Point } from './mesh-batch';
-
-export interface Placement {
-  readonly center: Point;
-  readonly size: Point;
-  readonly yaw: number;
-  readonly color: number;
-}
+import type { Placement } from '../shared/street-border';
+export type { Placement } from '../shared/street-border';
 
 interface Tile {
   readonly x: number;

@@ -1,7 +1,17 @@
-import type { RoadGraph } from '../shared/road-graph';
-import type { WorldLayout } from '../shared/world-layout';
-import { inRoad, streets } from './roadway';
-import type { Placement } from './nearby-instances';
+import type { RoadGraph } from './road-graph';
+import type { WorldLayout } from './world-layout';
+import { inRoad, streets, streetBorder, type Placement } from './street-border';
+import type { WallDef } from './world-layout';
+
+export const fixture = {
+  treeRadius: 0.246,
+  treeHeight: 5.538,
+  poleWidth: 0.325,
+  poleHeight: 0.93,
+  benchLength: 2.1,
+  benchDepth: 0.72,
+  benchHeight: 1.13,
+};
 
 const foliage = [
   0x547946, 0x6c8b3c, 0x406844, 0x317156, 0xaeb24a, 0x72984b, 0x487251, 0x96ad44, 0xa86731,
@@ -9,8 +19,11 @@ const foliage = [
 const banners = [0xa43732, 0x1d6779, 0xd29229, 0x345491];
 
 /** Derive detail from the same road and park footprints used to build the
- * city. Nothing in this layout changes a collider or the route graph. */
-export function streetLayout(graph: RoadGraph, layout: WorldLayout) {
+ * city. Visuals and static contacts share this one placement pass. */
+export function streetLayout(
+  graph: RoadGraph,
+  layout: Pick<WorldLayout, 'waterZones' | 'parkZones' | 'landmarks'>,
+) {
   const trees: Placement[] = [],
     benches: Placement[] = [],
     flags: Placement[] = [],
@@ -122,5 +135,29 @@ export function streetLayout(graph: RoadGraph, layout: WorldLayout) {
       if (clear(x, z, 3.35)) placeTree(x, z, i + 115 * n, true);
     }
   }
-  return { trees, benches, flags, lamps };
+  const obstacles: WallDef[] = [];
+  function add(
+    entries: Placement[],
+    kind: 'tree' | 'lamp' | 'bench',
+    width: number,
+    height: number,
+    length: number,
+  ) {
+    for (const [i, entry] of entries.entries()) {
+      obstacles.push({
+        id: kind + '_' + i,
+        fixture: kind,
+        centerX: entry.center[0],
+        centerZ: entry.center[2],
+        halfWidthX: (width * entry.size[0]) / 2,
+        heightM: height * entry.size[1],
+        halfLengthZ: (length * entry.size[2]) / 2,
+        yawRad: entry.yaw,
+      });
+    }
+  }
+  add(trees, 'tree', 2 * fixture.treeRadius, fixture.treeHeight, 2 * fixture.treeRadius);
+  add(lamps, 'lamp', fixture.poleWidth, fixture.poleHeight, fixture.poleWidth);
+  add(benches, 'bench', fixture.benchDepth, fixture.benchHeight, fixture.benchLength);
+  return { trees, benches, flags, lamps, obstacles, borders: streetBorder(graph) };
 }

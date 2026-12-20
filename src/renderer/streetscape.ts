@@ -4,7 +4,7 @@ import type { WorldLayout } from '../shared/world-layout';
 import { buildLamps } from './light-pools';
 import { MeshBatch, type Disposable } from './mesh-batch';
 import { NearbyInstances, type Placement } from './nearby-instances';
-import { streetLayout } from './street-layout';
+import { fixture, streetLayout } from '../shared/street-layout';
 
 function crown() {
   const leaves = new MeshBatch();
@@ -24,7 +24,14 @@ function crown() {
 }
 function trunk() {
   const wood = new MeshBatch();
-  wood.add(new THREE.CylinderGeometry(0.126, 0.246, 5.538, 7).translate(0, 2.769, 0), 0x644336);
+  wood.add(
+    new THREE.CylinderGeometry(0.126, fixture.treeRadius, fixture.treeHeight, 7).translate(
+      0,
+      2.769,
+      0,
+    ),
+    0x644336,
+  );
   for (let i = 0; i < 3; i++) {
     wood.add(
       new THREE.CylinderGeometry(0.069, 0.123, 2.982, 5)
@@ -45,8 +52,8 @@ function parkSeat() {
     seat.box(black, [0.092, 0.613, 0.061], [0.395, 0.661, s * 0.8]);
   }
   for (let i = -1; i < 2; i++) {
-    seat.box(0x935633, [0.18, 0.081, 2.1], [i * 0.207, 0.462, 0]);
-    seat.box(0xa86b3b, [0.088, 0.11, 2.1], [0.344, 0.809 + 0.139 * i, 0]);
+    seat.box(0x935633, [0.18, 0.081, fixture.benchLength], [i * 0.207, 0.462, 0]);
+    seat.box(0xa86b3b, [0.088, 0.11, fixture.benchLength], [0.344, 0.809 + 0.139 * i, 0]);
   }
   return seat.build();
 }
@@ -55,7 +62,7 @@ function pole() {
   const solid = new MeshBatch();
   const dark = 0x233042;
   solid.box(dark, [0.141, 7.632, 0.141], [0, 3.816, 0]);
-  solid.box(0x364354, [0.325, 0.93, 0.325], [0, 0.465, 0]);
+  solid.box(0x364354, [fixture.poleWidth, fixture.poleHeight, fixture.poleWidth], [0, 0.465, 0]);
   solid.box(dark, [3.384, 0.101, 0.138], [-1.601, 7.585, 0]);
   solid.box(dark, [0.165, 0.37, 0.165], [0, 7.685, 0]);
   solid.box(dark, [0.997, 0.209, 0.591], [-3.27, 7.511, 0]);
@@ -93,7 +100,7 @@ export function buildStreetscape(
   group: THREE.Group,
   disposables: Disposable[],
 ) {
-  const details = streetLayout(graph, layout);
+  const details = layout.street ?? streetLayout(graph, layout);
   const layers: NearbyInstances[] = [];
   function layer(entries: Placement[], geo: THREE.BufferGeometry, range: number, shadow = false) {
     const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 });

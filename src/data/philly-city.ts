@@ -1,3 +1,4 @@
+import { streetLayout } from '../shared/street-layout';
 import rawPhillyPack from './generated/philly-pack.json';
 import {
   buildSpatialChunks,
@@ -370,13 +371,16 @@ function buildCityPackFromJson(json: CityPackJson): CityDataPack {
   ];
 
   const buildings: readonly BuildingBlockDef[] = graph.buildings;
+  const street = streetLayout(graph, json);
+  walls.push(...street.obstacles);
+  const curbs = street.borders.curbs;
   const { gridCount, chunks } = buildSpatialChunks(
     halfExtentM,
     chunkSizeM,
     graph,
     buildings,
     walls,
-    [],
+    curbs,
     json.landmarks,
     json.potholes,
     surfacePads,
@@ -390,7 +394,8 @@ function buildCityPackFromJson(json: CityPackJson): CityDataPack {
     spawnYawRad: graph.spawnYawRad,
     testBoxSpawnPos: { x: 20, y: 5.5, z: 280 },
     surfacePads,
-    curbs: [],
+    street,
+    curbs,
     walls,
     cones,
     laneMarkers,
