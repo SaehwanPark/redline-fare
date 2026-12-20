@@ -1,6 +1,6 @@
 # AGENTS.md — Philly Fare (`redline-fare`)
 
-웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Phase 5 진행(`v1.0.0`, Feature Freeze)**. [검증 기록](docs/validation-1.0.0.md)과 [로드맵](docs/roadmap.md)을 함께 확인한다. v1.0까지 신규 게임 시스템 추가 금지. Phase 4~5에 명시된 폴리싱·출시 준비만 진행한다.
+웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Chrome v1.0.0 · Phase 5 완료**. [검증 기록](docs/validation-1.0.0.md), [로드맵](docs/roadmap.md), [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)를 함께 확인한다. Phase 3 기능 동결을 유지한 채 Phase 4의 시청각 개선과 Phase 5의 출시 작업을 마쳤다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 

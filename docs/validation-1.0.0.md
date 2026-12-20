@@ -1,6 +1,6 @@
 # Philly Fare v1.0.0 · 데스크톱 Chrome 검증
 
-[플레이](https://saehwanpark.github.io/redline-fare/) · [운행과 저장 안내](phase-5.md) · [시청각 비교](phase-4.md) · [로드맵](roadmap.md) · [작업 기록](https://github.com/SaehwanPark/redline-fare/issues/6)
+[플레이](https://saehwanpark.github.io/redline-fare/) · [운행과 저장 안내](phase-5.md) · [시청각 비교](phase-4.md) · [로드맵](roadmap.md) · [작업 기록](https://github.com/SaehwanPark/redline-fare/issues/6) · [릴리스와 측정 원본](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)
 
 [출시 후보 bf553d7](https://github.com/SaehwanPark/redline-fare/commit/bf553d732c3c3042983c89f409ae013a80b5563f)의 게임·의존성·배포 파일을 고정했다. [PR #19](https://github.com/SaehwanPark/redline-fare/pull/19)에서 프레임 간격과 실제 시간 연속 재생을 별도로 검증했다. 개발용 시뮬레이션과 계측용 빌드의 결과는 배포 ZIP에서 확인한 동작과 구분했다.
 
@@ -35,6 +35,8 @@
 | `test:long-journeys` | 8차종 × 3시드로 기본 위치에서 자연 배차. 각 2시간 이상, 총 21,253,928틱, 684건 정산. 교착 1,800건 전부 해소, 운전자 후진 1회 |
 
 장기 주행의 시간은 120Hz 시뮬레이션 기준이다. 24회 중 가장 짧은 주행은 865,774틱이었다. 자동 운전자의 입력으로 얻은 수입은 플레이어의 예상 수입이나 부품의 우열을 뜻하지 않는다.
+
+두 Node 환경에서 공통 파일 5개, 기본 앵커 검사 45개, 조건별 운행 257개, 기본·혼합 순서쌍 각 1,893개, 장기 운행 25개를 비교했다. 실행마다 생성하는 `sweepId`를 제외한 **4,118개 JSON의 내용이 모두 일치했다.** 여기에는 각 묶음의 요약 파일이 포함된다. Node 22의 독립 사본에는 [원본 커밋](../dev/headless/revision.ts)을 `SOURCE_REVISION`에 적었다. 이 환경에서 시드 20261219, 1337, 99999로 각각 화이트박스 30건과 미니 시티 8건도 통과했다.
 
 ### 전체 경로와 도착 시각
 
@@ -100,6 +102,10 @@
 - [음향](../dev/browser/audio.ts) — 최대 동시 음원 16개. 좌회전 안내의 좌·우 RMS는 0.0738·0.0514, 우회전은 0.0450·0.0709였다. 미끄러짐이 커질 때 타이어 대역 신호가 0.0158에서 0.0310으로 증가했다. 음소거·일시정지에서 신호는 0이었다. 실제 운전 중 안내가 편하게 들리는지는 미판정이다.
 - [할당](../dev/browser/allocations.ts) — 프로덕션과 자바스크립트 바이트가 일치하는 빌드에서 1,001~3,399번째 재생 프레임을 표집했다. CDP 표집 간격은 4,096바이트다. 물리 6틱을 진행하는 재생 프레임당 추정 할당은 WebGPU 97,781바이트, WebGL2 112,779바이트였다. Three.js와 Rapier 및 [차량 물리](../src/physics/vehicle-rig.ts#L595)·[교통](../src/traffic/traffic-manager.ts#L388)에서 할당이 관측됐다. **제로 할당 목표는 미달성이다.** 회수된 객체를 포함하므로 누수 여부는 이 표본으로 판정할 수 없다.
 
+## 공개 배포 확인
+
+[GitHub 릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)에 최종 배포 커밋, Actions 실행, 공개 주소의 검사 결과와 `philly-fare-1.0.0-evidence.zip`을 함께 제공한다. 압축을 풀면 `evidence/v1.0.0/package.json`에서 정적 파일의 해시를, `published/published.json`에서 루트와 개별 파일의 공개 응답 해시를 확인할 수 있다. `headless`의 경로별 기록과 `instrumented/budget`의 프레임 CSV, `zip/endurance`의 실시간 정산·저장 대조도 포함한다.
+
 ## 재현 순서
 
 [저장소](https://github.com/SaehwanPark/redline-fare)에서 v1.0.0 소스를 받아 Node.js 22.24.0 또는 26.15.1, Python 3, 데스크톱 Google Chrome으로 확인한다. 아래 명령은 저장소 루트에서 순서대로 실행한다. `test:driving`이 만들어 둔 저장 파일을 Chrome 구매·복구 검사에 사용한다.
@@ -111,6 +117,8 @@ npm run package:release
 npm run package:qa
 npm run headless:smoke
 npm run playtest -- --phase=all
+npm run playtest -- --phase=all 1337
+npm run playtest -- --phase=all 99999
 npm run soak
 npm run test:mcp
 npm run test:driving
