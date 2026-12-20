@@ -83,6 +83,7 @@ export interface DispatchCallbacks {
 export class DispatchController {
   private readonly graph: RoadGraph;
   private readonly eventBus: SimEventBus;
+  private readonly readDrivingMode: () => DrivingMode;
   private phase: DispatchPhase = 'idle';
   private wallet = 0;
   private completedCalls = 0;
@@ -107,6 +108,7 @@ export class DispatchController {
   private riskCombo = 0;
   private peakCombo = 0;
   private driftSeconds = 0;
+  private comboDriftSeconds = 0;
   private peakSpeedMs = 0;
   private nearMisses = 0;
   private collisionsDuringRide = 0;
@@ -163,9 +165,10 @@ export class DispatchController {
     cancelledByThrottle: false,
   };
 
-  constructor(graph: RoadGraph, eventBus: SimEventBus) {
+  constructor(graph: RoadGraph, eventBus: SimEventBus, readDrivingMode: () => DrivingMode) {
     this.graph = graph;
     this.eventBus = eventBus;
+    this.readDrivingMode = readDrivingMode;
   }
 
   reset(): void {
@@ -191,6 +194,7 @@ export class DispatchController {
     this.riskCombo = 0;
     this.peakCombo = 0;
     this.driftSeconds = 0;
+    this.comboDriftSeconds = 0;
     this.peakSpeedMs = 0;
     this.nearMisses = 0;
     this.collisionsDuringRide = 0;
@@ -284,6 +288,7 @@ export class DispatchController {
       const scale = clamp(impulseNs / 4000, 0.4, 1.8);
       this.satisfaction = clamp(this.satisfaction - spec.collisionPenalty * scale, 5, 100);
       this.riskCombo = 0;
+      this.comboDriftSeconds = 0;
     }
     return false;
   }
@@ -345,17 +350,22 @@ export class DispatchController {
         ? (this.graph.anchorById.get(options.dropoffAnchorId) ?? null)
         : null;
 
+    // An explicit anchor is a constraint. Never silently replace it with a random destination.
+    if (
+      (options.pickupAnchorId !== undefined && !pickup) ||
+      (options.dropoffAnchorId !== undefined && !dropoff) ||
+      (pickup && pickup.id === dropoff?.id)
+    )
+      return null;
+
     let routeDistM = 0;
-    if (!pickup || !dropoff || pickup.id === dropoff.id) {
+    if (!pickup || !dropoff) {
       for (let attempt = 0; attempt < 32; attempt += 1) {
         const pCand = pickup ?? anchors[Math.floor(rng.next() * anchors.length)]!;
-        const dCand =
-          dropoff && dropoff.id !== pCand.id
-            ? dropoff
-            : allAnchors[Math.floor(rng.next() * allAnchors.length)]!;
+        const dCand = dropoff ?? allAnchors[Math.floor(rng.next() * allAnchors.length)]!;
         if (pCand.id === dCand.id) continue;
         const est = routeEstimator(pCand.id, dCand.id);
-        if (est !== null && est >= 110) {
+        if (est !== null && Number.isFinite(est) && est >= 110) {
           pickup = pCand;
           dropoff = dCand;
           routeDistM = est;
@@ -363,13 +373,10 @@ export class DispatchController {
         }
       }
     } else {
-      routeDistM = routeEstimator(pickup.id, dropoff.id) ?? 220;
+      routeDistM = routeEstimator(pickup.id, dropoff.id) ?? 0;
     }
 
-    if (!pickup || !dropoff) return null;
-    if (routeDistM <= 0) {
-      routeDistM = routeEstimator(pickup.id, dropoff.id) ?? 220;
-    }
+    if (!pickup || !dropoff || !Number.isFinite(routeDistM) || routeDistM <= 0) return null;
 
     const spec = PASSENGER_TIERS[tier];
     const isExpressHotspot = pickup.district === 'highway' || dropoff.district === 'highway';
@@ -428,6 +435,7 @@ export class DispatchController {
     this.riskCombo = 0;
     this.peakCombo = 0;
     this.driftSeconds = 0;
+    this.comboDriftSeconds = 0;
     this.peakSpeedMs = 0;
     this.nearMisses = 0;
     this.collisionsDuringRide = 0;
@@ -658,7 +666,7 @@ export class DispatchController {
       rideElapsedSec: Number(this.rideElapsedSec.toFixed(1)),
       satisfaction: Math.round(this.satisfaction),
       riskCombo: this.riskCombo,
-      riskMultiplier: Number(this.computeCurrentRiskMultiplier().toFixed(2)),
+      riskMultiplier: Number(this.computeCurrentRiskMultiplier(this.readDrivingMode()).toFixed(2)),
       driftSeconds: Number(this.driftSeconds.toFixed(2)),
       nearMisses: this.nearMisses,
       collisionsDuringRide: this.collisionsDuringRide,
@@ -887,7 +895,8 @@ export class DispatchController {
           ? this.brakingHarshnessMult
           : 1.0;
 
-    if (this.comfortPenaltyCooldownSec <= 0) {
+    // Collisions and potholes can already have lowered the score below the comfort floor.
+    if (this.satisfaction > 10 && this.comfortPenaltyCooldownSec <= 0) {
       if (absLong > spec.comfortLongGThreshold || absLat > spec.comfortLatGThreshold) {
         const base = this.activeTier === 'standard_vip' ? 2.6 : 0.8;
         this.satisfaction = clamp(this.satisfaction - base * harshScale, 10, 100);
@@ -911,16 +920,16 @@ export class DispatchController {
     if (input.speedMs > 6.5 && Math.abs(input.slipAngleDeg) >= 9.0) {
       this.driftSeconds += input.dt;
       if (this.activeTier === 'thrill') {
-        this.riskCombo = Math.min(
-          12,
-          Math.max(this.riskCombo, Math.floor(this.driftSeconds * 1.6) + 1),
-        );
+        // Settlement keeps total drift time. Only drift since the last impact builds this combo.
+        this.comboDriftSeconds += input.dt;
+        const driftCombo = Math.min(12, Math.floor(this.comboDriftSeconds * 1.6) + 1);
+        this.riskCombo = Math.max(this.riskCombo, driftCombo);
         this.peakCombo = Math.max(this.peakCombo, this.riskCombo);
       }
     }
   }
 
-  private computeCurrentRiskMultiplier(mode: DrivingMode = 'Comfort'): number {
+  private computeCurrentRiskMultiplier(mode: DrivingMode): number {
     const modeBonus = DRIVING_MODES[mode].riskBonusMultiplier;
     return modeBonus + Math.min(1.75, this.riskCombo * 0.2);
   }

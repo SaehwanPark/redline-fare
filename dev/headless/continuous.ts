@@ -14,6 +14,21 @@ export interface Trip {
   tier: PassengerTier;
 }
 
+function isBalanced(report: SettlementReport): boolean {
+  const net =
+    report.baseFare +
+    (report.vehiclePrestigeBonus ?? 0) +
+    report.tipBonus +
+    report.timeBonus +
+    report.thrillBonus +
+    report.detourBonus +
+    report.nearMissBonus -
+    report.repairDeduction;
+  return (
+    report.totalPayout === Math.max(5, net) && net + report.minimumFareTopUp === report.totalPayout
+  );
+}
+
 export class ContinuousRun {
   private readonly revision: number;
   private readonly inputs: number[][] = [];
@@ -152,6 +167,7 @@ export class ContinuousRun {
     const after = c.getProgression();
     if (
       !report ||
+      !isBalanced(report) ||
       report.callId !== offer?.callId ||
       report.tier !== expected?.tier ||
       this.reports.length !== priorReports + 1 ||

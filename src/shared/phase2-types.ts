@@ -101,6 +101,7 @@ export interface SettlementReport {
   readonly detourBonus: number;
   readonly nearMissBonus: number;
   readonly repairDeduction: number;
+  readonly minimumFareTopUp: number;
   readonly totalPayout: number;
   readonly collisionsDuringRide: number;
   readonly exemptCollisionsDuringRide: number;

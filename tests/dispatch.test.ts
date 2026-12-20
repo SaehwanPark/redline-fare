@@ -132,6 +132,18 @@ describe('Curb stop and passenger tier scoring contracts', () => {
     expect(vipSmooth.totalPayout).toBeGreaterThan(vipSkid.totalPayout);
     expect(vipSmooth.detourBonus).toBeGreaterThan(0);
     expect(vipSkid.repairDeduction).toBeGreaterThan(0);
+    expect(vipSmooth.minimumFareTopUp).toBe(0);
+    const minimum = computeSettlementReport({
+      ...vipSkid,
+      satisfaction: 5,
+      surgeMultiplier: 1,
+      totalCollisionImpulseNs: 20000,
+      riskMultiplier: 1,
+      peakSpeedMs: 10,
+    });
+    expect(minimum.repairDeduction).toBe(50);
+    expect(minimum.minimumFareTopUp).toBe(25);
+    expect(minimum.totalPayout).toBe(5);
 
     const lateOnTime = computeSettlementReport({
       callId: 3,

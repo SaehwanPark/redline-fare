@@ -169,7 +169,7 @@ export class CitySimulation {
     this.cityPack = options.cityPack ?? null;
     this.navigation = new NavigationController(roadGraph, sim.eventBus);
     this.traffic = new TrafficManager(roadGraph, sim.eventBus);
-    this.dispatch = new DispatchController(roadGraph, sim.eventBus);
+    this.dispatch = new DispatchController(roadGraph, sim.eventBus, () => sim.getDrivingMode());
     this.npcRenderBuffer = createNpcRenderBuffer(48);
 
     this.autoCycleTime = options.autoCycleTime ?? this.cityPack !== null;

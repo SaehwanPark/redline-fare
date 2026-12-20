@@ -165,7 +165,7 @@ export function DispatchSidePanel(props: {
             <span>Sat {dispatch.satisfaction}%</span>
             {dispatch.activeTier === 'thrill' || dispatch.riskCombo > 0 ? (
               <strong class="hud-combo-tag">
-                {dispatch.riskCombo}× ({dispatch.riskMultiplier.toFixed(1)}x)
+                Combo {dispatch.riskCombo} · {dispatch.riskMultiplier}×
               </strong>
             ) : null}
           </div>
@@ -194,6 +194,9 @@ export function DispatchSidePanel(props: {
             {settlement.nearMissBonus > 0 ? <span>Pass +${settlement.nearMissBonus}</span> : null}
             {settlement.repairDeduction > 0 ? (
               <span class="hud-deduct">Repair -${settlement.repairDeduction}</span>
+            ) : null}
+            {settlement.minimumFareTopUp > 0 ? (
+              <span>Min fare +${settlement.minimumFareTopUp}</span>
             ) : null}
           </div>
           <div class="hud-dialogue">“{settlement.dialogue}”</div>

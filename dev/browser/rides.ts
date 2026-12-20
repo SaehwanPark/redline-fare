@@ -41,6 +41,14 @@ async function replay(browser: Browser, url: string, philly: boolean) {
         .locator('.hud-settlement-card .hud-call-header strong')
         .textContent({ timeout: 3000 });
       assert.equal(amount, '+$' + report.totalPayout);
+      const items = await page.locator('.hud-settlement-breakdown span').allTextContents();
+      const total = items.reduce((sum, item) => {
+        const match = /([+-]?)\$(\d+)$/.exec(item);
+        assert(match, 'Unrecognized fare line: ' + item);
+        return sum + (match[1] === '-' ? -1 : 1) * Number(match[2]);
+      }, 0);
+      assert.equal(total, report.totalPayout, items.join(', '));
+      if (report.minimumFareTopUp) assert(items.includes('Min fare +$' + report.minimumFareTopUp));
       const tripLabel =
         progression.completedCalls === 1 ? '1 trip' : progression.completedCalls + ' trips';
       assert.equal(

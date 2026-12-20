@@ -139,6 +139,13 @@ describe('headless simulation & MCP session contracts', () => {
     expect(cityReset.scene).toBe('mini_city');
     expect(cityReset.traffic?.activeNpcCount).toBeGreaterThan(5);
 
+    const invalid = await session.spawnCall({
+      pickupAnchorId: 'unknown-stop',
+      dropoffAnchorId: 'anc_city_hall_n',
+      autoAccept: true,
+    });
+    expect(invalid.ok).toBe(false);
+
     const callRes = await session.spawnCall({
       tier: 'thrill',
       pickupAnchorId: 'anc_broad_south',
