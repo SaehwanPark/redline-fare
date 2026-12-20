@@ -30,6 +30,21 @@ await checkChrome('turns', async (page, url, backend, base) => {
     assert(exit.backend.endsWith(backend));
     assert(exit.peak <= 100);
   }
+  await start(page, url);
+  const changes = await page.evaluate(() => {
+    const transitions = [];
+    let prev = false;
+    for (let i = 0; i < 120; i++) {
+      window.replayKeys([i < 65 ? 'W' : '']);
+      const sample = window.readSkid();
+      if (sample.hud !== sample.audio) throw Error(JSON.stringify(sample));
+      if (sample.hud !== prev) transitions.push(sample);
+      prev = sample.hud;
+    }
+    return transitions;
+  });
+  console.log('Skid', changes);
+  assert.equal(changes.length, 2);
   writeFileSync(base + '.json', JSON.stringify(rows, null, 2));
   if (!process.argv.includes('--measure-only'))
     for (const { entry, exit, outside } of rows) {

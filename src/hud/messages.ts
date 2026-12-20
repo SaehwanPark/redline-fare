@@ -93,6 +93,8 @@ export const messages = {
   Wheels: '앞바퀴',
   Handbrake: '핸드브레이크',
   Skid: '미끄러짐',
+  Wheelspin: '헛돎',
+  Lockup: '바퀴 잠김',
   Scrub: '타이어 마찰',
   'Engine speed': '엔진 회전수',
   instruments: '계기판',

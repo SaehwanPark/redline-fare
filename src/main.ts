@@ -240,6 +240,7 @@ async function bootstrap(): Promise<void> {
     longG: 0,
     latG: 0,
     slipAngleDeg: 0,
+    tireCue: 'quiet',
     maxGripUtilization: 0,
     absActive: false,
     tcsActive: false,
@@ -574,6 +575,7 @@ async function bootstrap(): Promise<void> {
     hudSnapshot.longG = snap.weightTransfer.longG;
     hudSnapshot.latG = snap.weightTransfer.latG;
     hudSnapshot.slipAngleDeg = snap.slipAngleDeg;
+    hudSnapshot.tireCue = snap.tireCue;
     hudSnapshot.maxGripUtilization = snap.maxGripUtilization;
     hudSnapshot.absActive = snap.absActive;
     hudSnapshot.tcsActive = snap.tcsActive;
@@ -812,7 +814,7 @@ async function bootstrap(): Promise<void> {
 
     if (!title && !paused) {
       audio.update(sim.getSnapshot(), false, cityInput?.npcs);
-      refreshHud(false);
+      refreshHud(hudSnapshot.tireCue !== sim.getSnapshot().tireCue);
     }
     // The first WebGPU submission can still be in flight at the next RAF.
     // Settle a still title once when it finishes, without blocking a live drive.

@@ -1,3 +1,4 @@
+import { tireCue } from '../shared/tire-feedback';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { clamp, isFiniteNumber, radToDeg, sign, smoothstep, yawFromQuat } from '../shared/math';
 import {
@@ -1501,6 +1502,7 @@ export class VehiclePhysicsRig {
     snap.hazardLightsOn = this.hazardLightsOn;
     snap.autoStopActive = this.autoStopActive;
     snap.groundedWheels = groundedCount;
+    snap.tireCue = tireCue(snap, this.preset.drivetrain.frontTorqueSplit);
     snap.uprightDot = this.scratchUp.y;
     snap.antiFlipTorqueActive = this.antiFlipActive;
     snap.lastImpulseNs = this.lastImpulseNs;
@@ -1989,6 +1991,7 @@ export class VehiclePhysicsRig {
       drivingMode: this.drivingMode,
       presetId: this.preset.id,
       dominantSurface: this.layout.baseSurface,
+      tireCue: 'quiet',
       maxGripUtilization: 0,
       absActive: false,
       tcsActive: false,

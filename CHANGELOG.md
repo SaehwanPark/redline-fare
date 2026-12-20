@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.15.0] - 2026-12-20
+
+- Ease into the accelerator with W or Up and limit Comfort drive force as wheel load and steering change.
+- Distinguish tire scrub, wheelspin, slides and brake lock. Share the warning timing with the tire sound.
+
 ## [1.14.1] - 2026-12-20
 
 - Record and replay stock Civic launches and turns in a standalone developer grip lab.

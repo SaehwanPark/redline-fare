@@ -1,3 +1,4 @@
+import { isSkidding } from '../shared/tire-feedback';
 import { useText } from './messages';
 import type { DrivingMode, DrivetrainType, VehicleId } from '../shared/presets';
 import type { ProgressionState } from '../shared/progression';
@@ -187,8 +188,8 @@ function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
     Math.max(0, (snapshot.engineRpm / Math.max(snapshot.maxRpm, 1)) * 100),
   );
   const redline = rpmPct > 84;
-  const scrub = snapshot.maxGripUtilization >= 0.75 && snapshot.maxGripUtilization < 0.96;
-  const skid = snapshot.maxGripUtilization >= 0.96;
+  const scrub = snapshot.tireCue === 'scrub';
+  const skid = isSkidding(snapshot.tireCue);
 
   const gearLabel = snapshot.gear === -1 ? 'R' : snapshot.gear === 0 ? 'N' : String(snapshot.gear);
   const speed = Math.round(snapshot.speedKmh);
@@ -199,7 +200,19 @@ function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
         {snapshot.absActive && <b>ABS</b>}
         {snapshot.tcsActive && <b>TCS</b>}
         {snapshot.handbrakeActive && <b class="is-red">{t('Handbrake')}</b>}
-        {skid ? <b class="is-red">{t('Skid')}</b> : scrub && <b>{t('Scrub')}</b>}
+        {skid ? (
+          <b class="is-red" data-skid={snapshot.tireCue}>
+            {t(
+              snapshot.tireCue === 'spin'
+                ? 'Wheelspin'
+                : snapshot.tireCue === 'lock'
+                  ? 'Lockup'
+                  : 'Skid',
+            )}
+          </b>
+        ) : (
+          scrub && <b>{t('Scrub')}</b>
+        )}
       </div>
       <div
         class="hud-speed-row"

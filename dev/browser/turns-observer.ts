@@ -56,3 +56,32 @@ declare global {
     readTurn: () => ReturnType<typeof readTurn>;
   }
 }
+
+// Observe the skid bus target inside the actual Web Audio update, before its 21 ms fade.
+import { DriveSound } from '../../src/audio/drive-sound';
+const soundUpdate = DriveSound.prototype.update;
+const setTarget = AudioParam.prototype.setTargetAtTime;
+let measuring = false;
+let audible = false;
+AudioParam.prototype.setTargetAtTime = function (value, when, tau) {
+  if (measuring && tau === 0.021) audible = value > 0;
+  return setTarget.call(this, value, when, tau);
+};
+DriveSound.prototype.update = function (v, now) {
+  measuring = true;
+  try {
+    soundUpdate.call(this, v, now);
+  } finally {
+    measuring = false;
+  }
+};
+window.readSkid = () => ({
+  audio: audible,
+  hud: !!document.querySelector('[data-skid]'),
+  tick: window.readTurn().tick,
+});
+declare global {
+  interface Window {
+    readSkid: () => { audio: boolean; hud: boolean; tick: number };
+  }
+}

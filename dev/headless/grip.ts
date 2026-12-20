@@ -34,3 +34,5 @@ for (const row of results) {
     assert.equal(row.spin, 0);
   }
 }
+assert.equal(results.find((r) => r.exercise === '60%')?.skid, 0);
+assert(results.some((r) => r.exercise === 'W' && r.skid > 0 && r.spin === 0));

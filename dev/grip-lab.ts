@@ -1,3 +1,4 @@
+import { isSkidding } from '../src/shared/tire-feedback';
 import { keyThrottle } from '../src/input/key-throttle';
 import { HeadlessSimulation } from '../src/core/simulation';
 import { WHITEBOX_TEST_TRACK } from '../src/data/whitebox-track';
@@ -82,7 +83,7 @@ export async function measure(
                 : keyThrottle(i);
       drive(makeInput(throttle, 0, steer, 0, !exercise.startsWith('mouse')));
       const slip = Math.max(0, v.wheels[0].slipRatio, v.wheels[1].slipRatio);
-      const warning = v.maxGripUtilization >= 0.96;
+      const warning = isSkidding(v.tireCue);
       if (slip > 0.28) {
         spin++;
         first ??= rounded(i * FIXED_DT);
