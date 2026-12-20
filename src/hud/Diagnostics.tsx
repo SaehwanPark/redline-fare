@@ -17,7 +17,6 @@ export function Diagnostics({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
 
   return (
     <aside class="hud-diagnostics">
-      {' '}
       <section class="hud-card hud-perf" aria-label="Performance debug overlay">
         <div class="hud-perf-grid">
           <span>FPS</span>

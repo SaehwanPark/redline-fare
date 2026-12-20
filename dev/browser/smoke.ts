@@ -136,6 +136,18 @@ async function check(browser: Browser, url: string, engine: string) {
   await page.locator('.hud-wallet-bar').getByText(ratingLabel, { exact: true }).waitFor();
   await button('Garage').click();
   assert((await vehicle.innerText()).includes('Active'));
+  assert(
+    await vehicle.evaluate((car) => {
+      const box = car.getBoundingClientRect(),
+        list = car.parentElement!.getBoundingClientRect();
+      return box.top >= list.top && box.bottom <= list.bottom;
+    }),
+    'Saved car opened outside the visible vehicle list',
+  );
+  await page.locator('.hud-upgrade-list').evaluate((list) => {
+    list.scrollTop = list.scrollHeight;
+  });
+  assert(await button('Close (G)').isVisible());
   await page.locator('.hud-vehicle-card').filter({ hasText: 'Civic Hatch' }).click();
   await page.getByText('Street Turbo', { exact: true }).waitFor();
   await vehicle.click();

@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { VEHICLE_PRESET_ORDER, VEHICLE_PRESETS, type VehicleId } from '../shared/presets';
 import { VEHICLE_ECONOMY_CATALOG } from '../shared/progression';
 import { HudDialog } from './HudDialog';
@@ -34,6 +35,14 @@ const TIER_CLASS_LABELS: Readonly<Record<string, string>> = {
 };
 
 export function GarageModal(props: GarageModalProps) {
+  const fleet = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const list = fleet.current;
+    const selected = list?.querySelector<HTMLButtonElement>('.is-active');
+    if (list && selected && list.scrollHeight > list.clientHeight) {
+      selected.scrollIntoView({ block: 'nearest' });
+    }
+  }, [props.activeVehicleId]);
   const activeLoadout = props.upgradesByVehicle[props.activeVehicleId] ?? {
     suspension: 0,
     turbo: 0,
@@ -80,8 +89,13 @@ export function GarageModal(props: GarageModalProps) {
 
         <div class="hud-garage-grid">
           <section class="hud-garage-section" aria-label="Vehicles">
-            <h3>Fleet (8 Chassis · FF / FR / AWD / RR)</h3>
-            <div class="hud-vehicle-list">
+            <h3>
+              Fleet ·{' '}
+              {props.freeVehicleMode
+                ? 'Free selection'
+                : props.ownedVehicleIds.length + ' of ' + VEHICLE_PRESET_ORDER.length + ' owned'}
+            </h3>
+            <div class="hud-vehicle-list" ref={fleet}>
               {VEHICLE_PRESET_ORDER.map((id) => {
                 const preset = VEHICLE_PRESETS[id];
                 const eco = VEHICLE_ECONOMY_CATALOG[id];
@@ -93,11 +107,12 @@ export function GarageModal(props: GarageModalProps) {
                     key={id}
                     type="button"
                     class={`hud-vehicle-card ${active ? 'is-active' : ''} ${owned ? 'is-owned' : ''}`}
+                    aria-pressed={active}
                     disabled={!owned && !canBuy}
                     onClick={() => props.onSelectOrBuyVehicle(id)}
                   >
                     <div class="hud-vehicle-top">
-                      <span class="hud-tier-badge is-vip">{preset.drivetrain.type}</span>
+                      <span class="hud-tier-badge">{preset.drivetrain.type}</span>
                       <strong>{preset.name}</strong>
                       <span class="hud-vehicle-class">{TIER_CLASS_LABELS[eco.tierClass]}</span>
                     </div>
@@ -108,7 +123,13 @@ export function GarageModal(props: GarageModalProps) {
                         Comf {eco.baseComfortScore}
                       </span>
                       <strong class={owned ? 'hud-owned-tag' : canBuy ? 'hud-buy-tag' : ''}>
-                        {active ? 'Active' : owned ? 'Drive' : `Buy $${eco.price}`}
+                        {active
+                          ? 'Active'
+                          : owned
+                            ? 'Drive'
+                            : canBuy
+                              ? `Buy $${eco.price}`
+                              : `$${eco.price}`}
                       </strong>
                     </div>
                   </button>
@@ -118,7 +139,7 @@ export function GarageModal(props: GarageModalProps) {
           </section>
 
           <section class="hud-garage-section" aria-label="Performance vs Comfort Tuning">
-            <h3>Tuning — {activePreset.name}</h3>
+            <h3>Tuning · {activePreset.name}</h3>
             <div class="hud-meter-pair">
               <div>
                 <span>Performance {activePerf}</span>
@@ -154,12 +175,18 @@ export function GarageModal(props: GarageModalProps) {
                     {nextSpec ? (
                       <div class="hud-upgrade-next">
                         <div class="hud-upgrade-delta">
+                          <strong>{nextSpec.label}</strong>
                           <span class="hud-perf-txt">▲ {nextSpec.perfNote}</span>
                           <span class="hud-comf-txt">▼ {nextSpec.comfortNote}</span>
                         </div>
                         <button
                           type="button"
                           class="hud-btn-primary hud-upgrade-btn"
+                          aria-label={
+                            props.freeVehicleMode
+                              ? undefined
+                              : `Fit ${nextSpec.label} for $${nextSpec.cost}`
+                          }
                           disabled={!canAfford}
                           onClick={() => props.onBuyUpgrade(slot)}
                         >

@@ -6,6 +6,7 @@ import { SAVE_KEY } from '../../src/progression-store';
 import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
 import { installDrawCounter } from './draw-calls';
 import { chromeBuild } from './production';
+import { checkSteering } from './steering';
 
 const dir = process.env.PHILLY_SETTINGS_DIR ?? 'artifacts/browser/settings';
 mkdirSync(dir, { recursive: true });
@@ -205,8 +206,11 @@ await chromeBuild(async (browser, url, fallback) => {
     await button('Settings').click();
     assert(await radio('Quality').isChecked());
     assert.deepEqual(errors, []);
+    await page.close();
+    const steering = await checkSteering(browser, url, fallback);
     const result = {
       browser: browser.version(),
+      steering,
       quality,
       performance,
       restored,
@@ -216,6 +220,6 @@ await chromeBuild(async (browser, url, fallback) => {
     writeFileSync(prefix + '.json', JSON.stringify(result, null, 2));
     console.log(prefix, 'PASS');
   } finally {
-    await page.close();
+    if (!page.isClosed()) await page.close();
   }
 });

@@ -99,7 +99,8 @@ async function start() {
   const button = document.createElement('button');
   button.textContent = 'Start';
   button.onclick = () => audio.unlock();
-  document.body.append(button);
+  // This audio-only scene never attaches a 3D canvas to dismiss the loader.
+  document.body.replaceChildren(button);
   const base = { tick: 0, simTimeSec: 0 };
   return {
     setMix(changes: Partial<AudioMix>) {
