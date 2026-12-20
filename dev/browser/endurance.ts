@@ -1,4 +1,5 @@
 import { startShift } from './start-shift';
+import { installDrawCounter } from './draw-calls';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -9,6 +10,7 @@ import { frameMs, saveKey, record, installClock } from './keyboard';
 // Run the same input log in isolated browser contexts. Pacing is independent
 // of simulated time, so this is an endurance check, never an FPS measurement.
 const accelerated = process.argv.includes('--fast');
+const fallback = process.argv.includes('--webgl2');
 const dir = 'artifacts/browser/' + (accelerated ? 'accelerated' : 'endurance');
 mkdirSync(dir, { recursive: true });
 const recording = await record(true, 1800);
@@ -29,14 +31,20 @@ const embed = createServer((_, res) => {
 });
 
 async function run(engine: string, launcher: BrowserType, host: string) {
-  const browser = await launcher.launch(
-    engine === 'chrome' ? { channel: 'chrome', args: ['--enable-unsafe-swiftshader'] } : {},
-  );
+  const browser = await launcher.launch(engine === 'chrome' ? { channel: 'chrome' } : {});
   try {
     const errors: string[] = [];
     const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('crash', () => errors.push('crash'));
+    page.on('console', (message) => {
+      if (
+        engine === 'chrome' &&
+        (message.type() === 'error' || /validation error|shader error/i.test(message.text()))
+      )
+        errors.push(message.text());
+    });
+    await page.addInitScript(installDrawCounter, fallback);
     await page.addInitScript(installClock, frameMs);
     await page.goto(host);
     const game = page.frames().find((f) => f !== page.mainFrame());
@@ -44,32 +52,72 @@ async function run(engine: string, launcher: BrowserType, host: string) {
     await startShift(game);
     const start = Date.now();
     const checks = [];
-    const name = dir + '/' + engine;
-    let index = 0;
+    const name = dir + '/' + engine + (fallback ? '-webgl2' : '');
+    let index = 0,
+      peakCalls = 0,
+      firstPeakFrame = 0,
+      nextSample = 1000;
+    const samples = [];
+    let backend = '';
     for (const { frame, progression, report } of recording.trips) {
       while (index < frame) {
         const end = Math.min(frame, index + (accelerated ? 20 : 100));
-        await game.evaluate(
-          async ({ keys, period }) => {
-            let deadline = performance.now();
-            for (const key of keys) {
-              deadline += period;
-              const wait = deadline - performance.now();
-              if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-              window.replayKeys([key]);
+        const batch: { draws: number[]; backend: string; heap: number | null } =
+          await game.evaluate(
+            async ({ keys, period }) => {
+              let deadline = performance.now();
+              const draws = [];
+              const counts = window.drawCount;
+              for (const key of keys) {
+                deadline += period;
+                const wait = deadline - performance.now();
+                if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+                const before = counts.webgpu + counts.webgl2;
+                window.replayKeys([key]);
+                draws.push(counts.webgpu + counts.webgl2 - before);
+              }
+              const heap = (performance as Performance & { memory?: { usedJSHeapSize: number } })
+                .memory;
+              return {
+                draws,
+                backend: counts.webgpu ? 'webgpu' : 'webgl2',
+                heap: heap?.usedJSHeapSize ?? null,
+              };
+            },
+            { keys: recording.frames.slice(index, end), period: accelerated ? 0 : frameMs },
+          );
+        if (!backend) backend = batch.backend;
+        assert.equal(batch.backend, backend);
+        if (engine === 'chrome') {
+          assert.equal(backend, fallback ? 'webgl2' : 'webgpu');
+          for (const count of batch.draws) {
+            index++;
+            assert(count > 0 && count <= 100, `${backend} frame ${index} drew ${count} calls`);
+            if (count > peakCalls) {
+              peakCalls = count;
+              firstPeakFrame = index;
             }
-          },
-          { keys: recording.frames.slice(index, end), period: accelerated ? 0 : frameMs },
-        );
-        index = end;
+          }
+          assert.equal(index, end);
+        } else index = end;
         assert.deepEqual(errors, []);
-        if (index % 1000 === 0 || index === frame) {
+        if (index >= nextSample || index === frame) {
+          if (index >= nextSample) nextSample += 1000;
           const elapsed = (Date.now() - start) / 1000;
+          samples.push({ frame: index, elapsed, peakCalls, jsHeapBytes: batch.heap });
           console.log(engine, 'wall', elapsed.toFixed(1), 'sim', (index * frameMs) / 1000, 's');
           writeFileSync(
             name + '.json',
             JSON.stringify(
-              { engine, browser: browser.version(), elapsed, frame: index, checks },
+              {
+                engine,
+                backend,
+                browser: browser.version(),
+                elapsed,
+                frame: index,
+                checks,
+                samples,
+              },
               null,
               2,
             ),
@@ -114,8 +162,15 @@ async function run(engine: string, launcher: BrowserType, host: string) {
     assert.deepEqual(errors, []);
     const final = {
       engine,
+      backend,
       browser: browser.version(),
+      accelerated,
       elapsed,
+      frameMs,
+      frames: index,
+      peakCalls,
+      firstPeakFrame,
+      samples,
       simulatedSeconds: (index * frameMs) / 1000,
       checks,
       reload: true,
@@ -135,7 +190,7 @@ try {
   assert(addr && typeof addr === 'object');
   const host = 'http://127.0.0.1:' + addr.port + '/';
   const targets = { chrome: chromium, firefox, webkit };
-  const requested = process.argv.slice(2).filter((s) => s !== '--fast');
+  const requested = process.argv.slice(2).filter((s) => s !== '--fast' && s !== '--webgl2');
   const engines = Object.entries(targets).filter(
     ([k]) => !requested.length || requested.includes(k),
   );

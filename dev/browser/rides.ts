@@ -2,7 +2,7 @@ import { startShift } from './start-shift';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, type Browser } from 'playwright';
-import { preview } from 'vite';
+import { productionSite } from './production';
 import { frameMs, saveKey, record, installClock } from './keyboard';
 import { installDrawCounter, measureDraws } from './draw-calls';
 
@@ -130,7 +130,7 @@ async function replay(browser: Browser, url: string, philly: boolean) {
       'Missing draw samples',
     );
     assert.equal(overBudget, 0);
-    if (fallback) assert.equal(backend, 'webgl2');
+    assert.equal(backend, fallback ? 'webgl2' : 'webgpu');
     if (philly) {
       await page.reload();
       await page.waitForFunction(() => document.body.innerText.includes('3 trips'), null, {
@@ -144,16 +144,11 @@ async function replay(browser: Browser, url: string, philly: boolean) {
 }
 
 mkdirSync('artifacts/browser', { recursive: true });
-const server = await preview({
-  build: { outDir: process.env.PHILLY_BUILD_DIR ?? 'dist' },
-  preview: { port: 4189, host: '127.0.0.1' },
-});
+const server = await productionSite(4189);
 try {
-  const url = server.resolvedUrls?.local[0];
-  assert(url);
+  const { url } = server;
   const browser = await chromium.launch({
     channel: 'chrome',
-    args: ['--enable-unsafe-swiftshader'],
   });
   try {
     await replay(browser, url, false);
