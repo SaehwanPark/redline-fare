@@ -21,24 +21,37 @@ export const fixture = {
 export type SignalMast = WallDef & { readonly edgeIndex: number };
 
 /** Stop-line masts. Keep the overhead arm clear of road traffic. */
-export function signalMasts(graph: RoadGraph) {
+export function signalMasts(
+  graph: RoadGraph,
+  clear?: (x: number, z: number, margin: number, spacing: number) => boolean,
+) {
+  const free =
+    clear ?? ((x: number, z: number, margin: number) => !inRoad(graph.edges, x, z, margin));
   const masts: SignalMast[] = [];
   for (const node of graph.nodes) {
     if (!node.hasSignal) continue;
     for (const index of node.incomingEdgeIndices) {
       const edge = graph.edges[index]!;
       const offset = edge.roadHalfWidthM + 1.2;
-      masts.push({
-        edgeIndex: index,
-        id: 'signal_' + edge.id,
-        fixture: 'signal',
-        centerX: edge.endX + edge.rightX * offset,
-        centerZ: edge.endZ + edge.rightZ * offset,
-        yawRad: edge.yawRad,
-        halfWidthX: fixture.signalWidth / 2,
-        halfLengthZ: fixture.signalWidth / 2,
-        heightM: fixture.signalHeight,
-      });
+      // At skew junctions the nominal stop line may be inside a crossing
+      // street. Walk upstream along the same pavement until the foot clears it.
+      for (let back = 0; back <= edge.lengthM / 2; back += 0.5) {
+        const centerX = edge.endX + edge.rightX * offset - edge.dirX * back;
+        const centerZ = edge.endZ + edge.rightZ * offset - edge.dirZ * back;
+        if (!free(centerX, centerZ, 0.65, 1.75)) continue;
+        masts.push({
+          edgeIndex: index,
+          id: 'signal_' + edge.id,
+          fixture: 'signal',
+          centerX,
+          centerZ,
+          yawRad: edge.yawRad,
+          halfWidthX: fixture.signalWidth / 2,
+          halfLengthZ: fixture.signalWidth / 2,
+          heightM: fixture.signalHeight,
+        });
+        break;
+      }
     }
   }
   return masts;
@@ -61,7 +74,7 @@ export function streetLayout(
     lamps: StreetLamp[] = [];
   const edges = streets(graph);
   const occupied: [number, number][] = [];
-  function clear(x: number, z: number, margin: number) {
+  function clear(x: number, z: number, margin: number, spacing = 4) {
     if (inRoad(edges, x, z, margin)) return false;
     for (const water of layout.waterZones ?? []) {
       const x0 = x - water.x,
@@ -99,7 +112,7 @@ export function streetLayout(
     }
     for (let i = 0; i < occupied.length; i++) {
       const point = occupied[i]!;
-      if ((point[0] - x) ** 2 + (point[1] - z) ** 2 < 16) return false;
+      if ((point[0] - x) ** 2 + (point[1] - z) ** 2 < spacing ** 2) return false;
     }
     occupied.push([x, z]);
     return true;
@@ -203,7 +216,7 @@ export function streetLayout(
   add(trees, 'tree', 2 * fixture.treeRadius, fixture.treeHeight, 2 * fixture.treeRadius);
   add(lamps, 'lamp', fixture.poleWidth, fixture.poleHeight, fixture.poleWidth);
   add(benches, 'bench', fixture.benchDepth, fixture.benchHeight, fixture.benchLength);
-  const signals = signalMasts(graph);
+  const signals = signalMasts(graph, clear);
   obstacles.push(...signals);
   return { signals, trees, benches, flags, lamps, obstacles, borders: streetBorder(graph) };
 }

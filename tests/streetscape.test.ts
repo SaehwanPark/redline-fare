@@ -4,10 +4,20 @@ import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/dat
 it('keeps street furniture clear of every drive lane, stop rectangle and river', () => {
   const { trees, benches, lamps, flags } = layout.street!;
   for (const list of [trees, benches, lamps, flags]) expect(list.length).toBeGreaterThan(0);
+  const signals = layout.street!.signals;
+  expect(signals.length).toBe(
+    graph.nodes.reduce((n, node) => n + (node.hasSignal ? node.incomingEdgeIndices.length : 0), 0),
+  );
+  expect(new Set(signals.map((s) => s.edgeIndex)).size).toBe(signals.length);
   const conflicts: string[] = [];
   for (const {
     center: [x, , z],
-  } of [...trees, ...benches, ...lamps]) {
+  } of [
+    ...trees,
+    ...benches,
+    ...lamps,
+    ...signals.map((s) => ({ center: [s.centerX, 0, s.centerZ] as const })),
+  ]) {
     for (const edge of graph.edges) {
       const dx = x - edge.startX,
         dz = z - edge.startZ;

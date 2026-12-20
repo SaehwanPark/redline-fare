@@ -134,6 +134,11 @@ export async function poles() {
       'lamp_100',
     ]) {
       const wall = city.walls.find((w) => w.id === id)!;
+      if (wall.fixture === 'signal') {
+        const e = PHILLY_GRAPH.edgeById.get(id.slice('signal_'.length))!;
+        assert.equal(wall.centerX, e.endX + e.rightX * (e.roadHalfWidthM + 1.2));
+        assert.equal(wall.centerZ, e.endZ + e.rightZ * (e.roadHalfWidthM + 1.2));
+      }
       map.sim.reset(seed);
       const r = hit(map, wall, 8, 0, 280);
       street.push(r);
