@@ -1,5 +1,11 @@
 import type { CitySimulation } from '../../src/core';
-import { clamp, yawFromQuat, type RawInputFrame } from '../../src/shared';
+import {
+  clamp,
+  yawFromQuat,
+  type RawInputFrame,
+  type RoadEdge,
+  type RoadNode,
+} from '../../src/shared';
 import { makeInput } from './scenarios';
 
 export function stageApproach(city: CitySimulation, id: string): void {
@@ -12,8 +18,40 @@ export function stageApproach(city: CitySimulation, id: string): void {
   );
 }
 
-// Pursue the active route through intersections, then merge toward the curb.
+// At a junction with several exits, yield if a moving vehicle will still be
+// crossing our lane when we reach the intersection. Ignore receding traffic.
+function crossingOccupied(
+  city: CitySimulation,
+  edge: RoadEdge,
+  end: RoadNode,
+  timeToEntry: number,
+): boolean {
+  for (let i = 0; i < city.traffic.npcCapacity; i++) {
+    const npc = city.traffic.readNpcMotion(i);
+    if (!npc || npc.speedMs < 2) continue;
+    const dx = end.x - npc.worldX,
+      dz = end.z - npc.worldZ;
+    if (dx * dx + dz * dz > 40 * 40) continue;
+    const fx = -Math.sin(npc.yawRad),
+      fz = -Math.cos(npc.yawRad);
+    if (Math.abs(fx * edge.dirX + fz * edge.dirZ) > 0.75) continue;
+    const along = dx * fx + dz * fz;
+    if (Math.abs(dx * fz - dz * fx) > 7 || along < -2 || along > 2.3 * npc.speedMs + 3) continue;
+    if ((along + 4) / npc.speedMs >= timeToEntry) return true;
+  }
+  return false;
+}
+
 export function drive(city: CitySimulation): RawInputFrame {
+  return followRoute(city, false);
+}
+
+export function driveInTraffic(city: CitySimulation): RawInputFrame {
+  return followRoute(city, true);
+}
+
+// Pursue the active route through intersections, then merge toward the curb.
+function followRoute(city: CitySimulation, yieldToCrossTraffic: boolean): RawInputFrame {
   const d = city.dispatch;
   if (d.isAutoStopping()) return makeInput(1, 0, 0, 0, false);
   const a = d.getPhase() === 'to_pickup' ? d.getActivePickupAnchor() : d.getActiveDropoffAnchor();
@@ -34,6 +72,17 @@ export function drive(city: CitySimulation): RawInputFrame {
     const end = g.nodes[e.toNodeIndex]!;
     const left = (end.x - x) * e.dirX + (end.z - z) * e.dirZ;
     const next = g.edges[route[1] ?? -1];
+    if (
+      yieldToCrossTraffic &&
+      next &&
+      left >= 6 &&
+      left <= 29 &&
+      end.incomingEdgeIndices.length >= 3 &&
+      crossingOccupied(city, e, end, (left - 8) / Math.max(5, v.speedMs))
+    ) {
+      // Brake toward the near edge. Once committed, keep clearing the junction.
+      speed = Math.min(speed, Math.sqrt(10 * Math.max(0, left - 11)));
+    }
     if (next && e.dirX * next.dirX + e.dirZ * next.dirZ < 0.95) {
       speed = Math.min(speed, Math.sqrt(30 + 7 * Math.max(0, left - 12)));
       // At a narrow two-way bend the opposing vehicle has to turn onto our

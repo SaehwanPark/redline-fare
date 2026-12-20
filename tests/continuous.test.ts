@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CitySimulation } from '../src/core';
 import { MINI_CITY_GRAPH, MINI_CITY_WORLD_LAYOUT } from '../src/data/mini-city';
+import { PHILLY_GRAPH, PHILLY_CITY_PACK, PHILLY_WORLD_LAYOUT } from '../src/data/philly-city';
 import { ContinuousRun, type Trip } from '../dev/headless/continuous';
-import { drive, stageApproach } from '../dev/headless/route-driver';
+import { drive, driveInTraffic, stageApproach } from '../dev/headless/route-driver';
 
 const trip: Trip = {
   tier: 'standard_vip',
@@ -19,6 +20,33 @@ async function create() {
   return { city, run: new ContinuousRun(city, trip.pickupAnchorId) };
 }
 describe('continuous rides', () => {
+  it('yields to cross traffic on the RR route from Girard Parkway to the ramp', async () => {
+    const city = await CitySimulation.create({
+      layout: PHILLY_WORLD_LAYOUT,
+      roadGraph: PHILLY_GRAPH,
+      cityPack: PHILLY_CITY_PACK,
+      seed: 23953106,
+      presetId: 'rr_targa',
+      drivingMode: 'Comfort',
+      autoCycleTime: false,
+      timeOfDay: 'midday',
+      autoTroubles: true,
+    });
+    const pickupAnchorId = 'anc_pk_girard_e';
+    const run = new ContinuousRun(city, pickupAnchorId, driveInTraffic);
+    try {
+      const result = run.ride({
+        pickupAnchorId,
+        dropoffAnchorId: 'anc_hw_market_ramp',
+        tier: 'standard_vip',
+      });
+      expect(result.failure).toBeNull();
+      expect(result.report?.arrivedInTime).toBe(true);
+    } finally {
+      run.dispose();
+    }
+  });
+
   it('rejects a mid-trip teleport even when dispatch subsequently pays out', async () => {
     const { city, run } = await create();
     try {
