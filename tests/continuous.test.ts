@@ -3,7 +3,7 @@ import { CitySimulation } from '../src/core';
 import { MINI_CITY_GRAPH, MINI_CITY_WORLD_LAYOUT } from '../src/data/mini-city';
 import { PHILLY_GRAPH, PHILLY_CITY_PACK, PHILLY_WORLD_LAYOUT } from '../src/data/philly-city';
 import { ContinuousRun, type Trip } from '../dev/headless/continuous';
-import { drive, driveInTraffic, stageApproach } from '../dev/headless/route-driver';
+import { drive, driveInTraffic, makePilot, stageApproach } from '../dev/headless/route-driver';
 import { isolatedTraffic } from '../dev/headless/traffic-fixture';
 import { makeInput } from '../dev/headless/scenarios';
 
@@ -102,6 +102,36 @@ describe('continuous rides', () => {
       });
       expect(result.failure).toBeNull();
       expect(result.report?.arrivedInTime).toBe(true);
+    } finally {
+      run.dispose();
+    }
+  });
+
+  it('waits for the rear of a turning bus before setting off from the crossing', async () => {
+    const city = await CitySimulation.create({
+      layout: PHILLY_WORLD_LAYOUT,
+      roadGraph: PHILLY_GRAPH,
+      cityPack: PHILLY_CITY_PACK,
+      autoCycleTime: false,
+      autoTroubles: true,
+      timeOfDay: 'midday',
+      seed: 23457853,
+      presetId: 'fr_grand',
+      drivingMode: 'Drift',
+      upgrades: { suspension: 1, turbo: 1, tires: 1, brakes: 1 },
+    });
+    const pickupAnchorId = 'anc_oc_15th_trolley_n';
+    const reversals: number[] = [];
+    const run = new ContinuousRun(city, pickupAnchorId, makePilot(reversals));
+    try {
+      const result = run.ride({
+        pickupAnchorId,
+        dropoffAnchorId: 'anc_cc_chinatown',
+        tier: 'thrill',
+      });
+      expect(result.failure).toBeNull();
+      expect(result.report?.collisionsDuringRide).toBe(0);
+      expect(reversals).toHaveLength(0);
     } finally {
       run.dispose();
     }

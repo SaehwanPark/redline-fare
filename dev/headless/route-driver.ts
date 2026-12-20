@@ -35,7 +35,11 @@ function crossingOccupied(
     if (!npc || npc.speedMs < 2) continue;
     const dx = end.x - npc.worldX,
       dz = end.z - npc.worldZ;
-    if (dx * dx + dz * dz > 40 * 40) continue;
+    const distanceSq = dx * dx + dz * dz;
+    if (distanceSq > 40 * 40) continue;
+    // A turning bus can align with our road while its tail still sweeps
+    // through the junction. Wait for the body to clear before pulling away.
+    if (npc.lengthM > 6 && v.speedMs < 2 && distanceSq < (npc.lengthM / 2 + 1.5) ** 2) return true;
     const fx = -Math.sin(npc.yawRad),
       fz = -Math.cos(npc.yawRad);
     if (Math.abs(fx * edge.dirX + fz * edge.dirZ) > 0.75) continue;
