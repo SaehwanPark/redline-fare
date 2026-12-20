@@ -7,6 +7,8 @@ import { NPC_ARCHETYPES } from '../src/traffic';
 
 // Skip canvas creation for the shadow and road maps. Intersect the actual instanced geometry.
 vi.mock('../src/renderer/textures', () => ({
+  createStopIcon: () => new THREE.Texture(),
+  createStopPad: () => new THREE.Texture(),
   createBlobShadowTexture: () => new THREE.Texture(),
   createRoadMaps: () => ({ map: new THREE.Texture(), roughnessMap: new THREE.Texture() }),
 }));
