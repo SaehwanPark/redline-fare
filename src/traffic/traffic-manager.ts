@@ -431,11 +431,14 @@ export class TrafficManager {
         npc.nearMissCooldownSec = Math.max(0, npc.nearMissCooldownSec - dt);
       }
 
+      const playerDx = npc.worldX - playerX;
+      const playerDz = npc.worldZ - playerZ;
+      const playerDistSq = playerDx * playerDx + playerDz * playerDz;
+
       // Dynamic post-collision recovery/despawn (always clears after grace window so wrecks never pin players)
       if (npc.physicsMode === 'dynamic') {
         npc.dynamicTimerSec -= dt;
-        const dPlayer = Math.hypot(npc.worldX - playerX, npc.worldZ - playerZ);
-        if ((npc.dynamicTimerSec <= 0 && dPlayer > 18) || npc.dynamicTimerSec <= -2.5) {
+        if ((npc.dynamicTimerSec <= 0 && playerDistSq > 18 ** 2) || npc.dynamicTimerSec <= -2.5) {
           npc.active = false;
           npc.physicsMode = 'math';
         }
@@ -443,15 +446,17 @@ export class TrafficManager {
       }
 
       // Hybrid radius transition (math <-> kinematic) & 300-350m bubble despawn on large cities
-      const distPlayer = Math.hypot(npc.worldX - playerX, npc.worldZ - playerZ);
-      if (this.graph.halfExtentM > 320 && distPlayer > DESPAWN_RADIUS_M) {
+      if (this.graph.halfExtentM > 320 && playerDistSq > DESPAWN_RADIUS_M ** 2) {
         npc.active = false;
         npc.physicsMode = 'math';
         continue;
       }
-      if (npc.physicsMode === 'math' && distPlayer <= HYBRID_PHYSICS_RADIUS_M) {
+      if (npc.physicsMode === 'math' && playerDistSq <= HYBRID_PHYSICS_RADIUS_M ** 2) {
         npc.physicsMode = 'kinematic';
-      } else if (npc.physicsMode === 'kinematic' && distPlayer > HYBRID_PHYSICS_RADIUS_M + 3.0) {
+      } else if (
+        npc.physicsMode === 'kinematic' &&
+        playerDistSq > (HYBRID_PHYSICS_RADIUS_M + 3) ** 2
+      ) {
         npc.physicsMode = 'math';
       }
 
@@ -702,7 +707,7 @@ export class TrafficManager {
           npc.stuckTimerSec = 0;
           npc.forcedStallForTest = false;
           this.deadlockResolvedCount += 1;
-          if (distPlayer > 65) {
+          if (playerDistSq > 65 ** 2) {
             npc.active = false;
             npc.physicsMode = 'math';
             this.eventBus.emitDeadlockResolved(tick, simTimeSec, npc.id, 'despawn', waited);

@@ -85,10 +85,24 @@ export function Minimap(props: { data: MinimapData }) {
       const from = data.graph.nodes[edge.fromNodeIndex];
       const to = data.graph.nodes[edge.toNodeIndex];
       if (!from || !to) continue;
+      const x0 = toScreenX(from.x);
+      const y0 = toScreenY(from.z);
+      const x1 = toScreenX(to.x);
+      const y1 = toScreenY(to.z);
+      const width = Math.max(2, edge.roadHalfWidthM * 1.55 * scale);
+      // The centerline may lie outside the canvas while a round cap is visible.
+      const margin = width * 0.5 + 1;
+      if (
+        Math.max(x0, x1) < -margin ||
+        Math.min(x0, x1) > SIZE_PX + margin ||
+        Math.max(y0, y1) < -margin ||
+        Math.min(y0, y1) > SIZE_PX + margin
+      )
+        continue;
       ctx.beginPath();
-      ctx.moveTo(toScreenX(from.x), toScreenY(from.z));
-      ctx.lineTo(toScreenX(to.x), toScreenY(to.z));
-      ctx.lineWidth = Math.max(2, edge.roadHalfWidthM * 1.55 * scale);
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.lineWidth = width;
       ctx.strokeStyle =
         edge.surface === 'cobblestone'
           ? '#785f4b'

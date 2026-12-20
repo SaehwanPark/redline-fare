@@ -128,6 +128,26 @@ describe('headless simulation & MCP session contracts', () => {
     }
   });
 
+  it('releases the curb stop without feeding its last movement into tire forces', async () => {
+    const layout = WHITEBOX_TEST_TRACK;
+    const sim = await HeadlessSimulation.create({ layout, seed: 42, presetId: 'ff_compact' });
+    try {
+      const { x, z } = layout.spawnPos;
+      sim.teleportToPose(x, z, 0);
+      sim.beginKinematicPose(x + 0.1, sim.getSnapshot().position.y, z - 0.04, 0.02);
+      sim.step(makeInput());
+      expect(sim.getSnapshot().speedMs).toBeGreaterThan(1);
+      sim.endKinematicPose();
+      sim.step(makeInput());
+      const released = sim.getSnapshot();
+      expect(released.groundedWheels).toBe(4);
+      expect(released.maxGripUtilization).toBeLessThan(0.01);
+      expect(released.speedMs).toBeLessThan(0.01);
+    } finally {
+      sim.dispose();
+    }
+  });
+
   it('reproduces identical state deterministically from captured replay', async () => {
     const sim = await HeadlessSimulation.create({
       layout: WHITEBOX_TEST_TRACK,

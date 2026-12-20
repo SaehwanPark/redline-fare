@@ -123,6 +123,7 @@ export class VehiclePhysicsRig {
   private onNpcCollisionCb: ((npcId: number, impulseNs: number, exempt: boolean) => void) | null =
     null;
   private kinematicOverride = false;
+  private releasedSinceSnapshot = false;
   private hazardLightsOn = false;
   private autoStopActive = false;
 
@@ -365,6 +366,7 @@ export class VehiclePhysicsRig {
     this.scratchPrevLinVel.z = 0;
     this.resetWheelBuffers();
     this.chassisBody.wakeUp();
+    this.releasedSinceSnapshot = true;
   }
 
   /** Cleanly repositions the vehicle upright at equilibrium height with zero residual velocity. */
@@ -628,10 +630,13 @@ export class VehiclePhysicsRig {
       return;
     }
 
-    const pos = this.chassisBody.translation();
-    const rot = this.chassisBody.rotation();
-    const linvel = this.chassisBody.linvel();
-    const angvel = this.chassisBody.angvel();
+    // The previous tick already read the four chassis values from WASM.
+    // Releasing a curb stop moves the body after that read and zeros both velocities.
+    const released = this.releasedSinceSnapshot;
+    const pos = released ? this.chassisBody.translation() : currPos;
+    const rot = released ? this.chassisBody.rotation() : currRot;
+    const linvel = released ? this.chassisBody.linvel() : this.snapshot.linearVelocity;
+    const angvel = released ? this.chassisBody.angvel() : this.snapshot.angularVelocity;
 
     // Zero-alloc 200m x 200m spatial chunk toggle (only switches bodies on boundary crossings)
     const chStats = this.chunkManager.update(pos.x, pos.z);
@@ -1339,6 +1344,7 @@ export class VehiclePhysicsRig {
     }
 
     const snap = this.snapshot;
+    this.releasedSinceSnapshot = false;
     snap.tick = this.tick;
     snap.simTimeSec = this.simTimeSec;
     snap.position.x = isFiniteNumber(pos.x) ? pos.x : 0;
