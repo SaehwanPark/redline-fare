@@ -3,6 +3,10 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.5.0] - 2026-12-20
+
+- Adjust steering response, automatic countersteering and stability assistance from the title or pause menu. Keep them across cars, separately from purchased parts. Preserve non-default settings in driving replays.
+
 ## [1.4.0] - 2026-12-20
 
 - Vary first fares between sessions and prefer pickups and trips away from recently driven streets. Use `?seed=20261219` to repeat a drive.

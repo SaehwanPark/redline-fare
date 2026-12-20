@@ -58,6 +58,7 @@ export function stepInputAssist(
   const absSpeed = Math.abs(forwardSpeedMs);
   const rawSteer = clamp(raw.steer, -1, 1);
 
+  const response = (raw.assists?.response ?? 100) / 100;
   if (raw.isDigitalSteer) {
     const rate =
       Math.abs(rawSteer) < Math.abs(state.smoothedSteerNorm) ||
@@ -66,11 +67,11 @@ export function stepInputAssist(
         : config.steerRiseRate;
     // The driver can alter the response time without changing steering
     // lock, the speed curve or a vehicle's stock assist values.
-    const maxDelta = rate * dt * ((raw.keyboardResponse ?? 100) / 100);
+    const maxDelta = rate * dt * ((raw.keyboardResponse ?? 100) / 100) * response;
     const delta = rawSteer - state.smoothedSteerNorm;
     state.smoothedSteerNorm += clamp(delta, -maxDelta, maxDelta);
   } else {
-    state.smoothedSteerNorm = expDamp(state.smoothedSteerNorm, rawSteer, 24, dt);
+    state.smoothedSteerNorm = expDamp(state.smoothedSteerNorm, rawSteer, 24 * response, dt);
   }
 
   const maxSteerRad = computeMaxSteerAngleRad(absSpeed, config);
@@ -89,7 +90,10 @@ export function stepInputAssist(
     const absSlip = Math.abs(chassisSlipAngleRad);
     const slipThreshold = degToRad(4.0);
     if (absSlip > slipThreshold) {
-      const effectiveGain = config.autoCountersteerGain * mode.countersteerScale;
+      const effectiveGain =
+        config.autoCountersteerGain *
+        mode.countersteerScale *
+        ((raw.assists?.countersteer ?? 100) / 100);
       const desiredCounter =
         -sign(lateralSpeedMs) * (absSlip - slipThreshold) * effectiveGain * 0.9;
       countersteerRad = clamp(desiredCounter, -maxSteerRad * 0.85, maxSteerRad * 0.85);

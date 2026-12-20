@@ -967,7 +967,7 @@ export class VehiclePhysicsRig {
     // Step 5: Driving mode yaw stability damping + lift-off oversteer cue
     const yawRate = dot3(angvel, this.scratchUp);
     if (groundedCount >= 2 && forwardSpeed > 3.5) {
-      const stabil = modeParams.stabilityStrength;
+      const stabil = modeParams.stabilityStrength * ((rawInput.assists?.stability ?? 100) / 100);
       if (stabil > 0.01 && (Math.abs(chassisSlipRad) > 0.04 || Math.abs(yawRate) > 0.8)) {
         // When velocity points right of nose (+lateralSpeed), rear is sliding right (oversteer left),
         // so apply a restoring negative yaw torque (right) to realign the nose with travel.

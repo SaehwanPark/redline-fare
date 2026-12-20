@@ -67,6 +67,8 @@ export interface RawInputFrame {
   isDigitalSteer: boolean;
   /** Keyboard steering rate as a percentage. Omitted by stock v1 replays. */
   keyboardResponse?: number;
+  /** Omitted by stock v1 inputs. Shared immutable preference object. */
+  assists?: DriverSettings['assists'];
   /** Shift override: 0 = auto, -1 = down, +1 = up. */
   gearShiftRequest: -1 | 0 | 1;
 }
