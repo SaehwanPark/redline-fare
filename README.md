@@ -4,7 +4,7 @@
 
 **[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [v1.0.0 다운로드](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0) · [첫 운행과 저장 안내](#첫-운행과-저장) · [출시 후 개선 기록](docs/quality.md) · [작업 이력과 PR](https://github.com/SaehwanPark/redline-fare/issues/6)
 
-[![브로드 스트리트의 노을과 시청을 배경으로 출발을 기다리는 파란 소형차와 한국어 시작 화면](docs/images/quality/menu-ko.webp)](https://saehwanpark.github.io/redline-fare/)
+[![브로드 스트리트의 노을과 시청을 배경으로 출발을 기다리는 파란 소형차와 한국어 시작 화면](docs/images/driving-center/first.png)](https://saehwanpark.github.io/redline-fare/)
 
 [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [같은 거리의 전후 화면](docs/visual-comparison.md)에서 바뀐 차체와 상점, 가로수와 야간 조명을 볼 수 있습니다.
 
@@ -36,15 +36,19 @@ npm run dev
 
 ## 첫 운행과 저장
 
-같은 브라우저에서 같은 주소로 Redline Fare를 열면 이전 타이틀로 저장한 운행 기록과 설정을 자동으로 이어받습니다. 예전에 내려받은 JSON 백업도 **백업** 메뉴에서 불러올 수 있습니다.
+처음이라면 **자유 연습**에서 조작을 익히거나 `Enter`로 **기능 시험**을 바로 시작하세요. 순정 Civic Hatch로 일곱 과목을 마치고 **도로주행 시험**에서 시험관을 태워 목적지에 내려 주면 영업 면허를 받습니다. 시간 제한은 없습니다. 실패한 구간은 `R`로 다시 도전하세요. 각 시험을 통과하면 단계가 저장됩니다. [드라이빙 센터와 면허 안내](docs/driving-center.md)에서 코스와 채점 기준을 확인할 수 있습니다.
+
+이미 유효한 기록이 있다면 면허가 있는 상태로 시작합니다. 같은 브라우저에서 같은 주소로 Redline Fare를 열면 이전 타이틀로 저장한 운행 기록과 설정을 자동으로 이어받습니다. 예전에 내려받은 JSON 백업도 **백업** 메뉴에서 불러올 수 있습니다.
 
 첫 화면 오른쪽 위나 **설정**에서 한국어와 English를 바꿀 수 있습니다. 언어는 이 기기에 저장됩니다. 지도와 일치하도록 지명과 도로명은 현지 표기를 유지합니다.
 
 일반 접속은 새 시드로 시작합니다. [고정 시드로 시작](https://saehwanpark.github.io/redline-fare/?seed=20261219)하면 같은 첫 호출을 재현할 수 있습니다. 최근 세 운송에서 달린 길이 덜 겹치는 호출이 더 자주 나옵니다. [변경 사항과 측정값](docs/quality.md)을 참고하세요.
 
-1. `Enter`를 누르거나 **운행 시작**을 선택하고 첫 호출을 `F`로 수락하세요. 첫 화면에서 바로 `F`를 눌러도 됩니다.
+1. 면허 발급 결과에서 **운행 시작**을 선택하고 첫 호출을 `F`로 수락하세요. 면허가 있다면 첫 화면에서 `Enter`로 운행을 시작하거나 `F`로 바로 수락할 수 있습니다.
 2. 미니맵과 화살표를 따라 파란 승차 지점으로 가세요. 도로 방향에 맞춰 표시 구역에 시속 30km 이하로 들어가면 자동으로 정차합니다.
 3. 승객을 태우고 초록색 하차 지점까지 같은 방법으로 이동하면 정산됩니다. 필라델피아에서 운송을 정산하거나 차량과 부품을 고르면 이 브라우저에 기록이 저장됩니다.
+
+면허 취득 후에는 첫 화면과 일시정지 메뉴의 **드라이빙 센터**에서 보유 차량으로 연습하거나 두 시험을 다시 볼 수 있습니다. 같은 탭에서 운행으로 복귀하면 기존 호출과 운송이 이어집니다. 저장할 수 없다는 안내가 나오면 탭을 닫기 전에 면허와 현재 기록을 백업하세요.
 
 **기록 이동과 복원**은 첫 화면이나 일시정지 메뉴의 **백업**에서 할 수 있습니다. **백업 다운로드**로 JSON을 저장하세요. 다른 기기에서는 **파일 선택**을 눌러 기록을 비교한 뒤 **기록 교체**를 선택하세요. 진행 중이던 운송은 종료됩니다. 직전 기록으로 돌아가려면 **이전 기록 보기**를 누르세요. [백업·복원 안내](docs/phase-5.md#backups)에서 포함 항목을 확인할 수 있습니다.
 
@@ -55,7 +59,7 @@ npm run dev
 
 | 조작 | 키 |
 | --- | --- |
-| 시작, 첫 호출 즉시 수락 | Enter, F |
+| 시험·운행 시작, 호출 수락 | Enter, F |
 | 가속·제동·조향, 핸드브레이크 | WASD 또는 방향키, Space |
 | 호출 수락·요청, 3D 안내, 차고, 시간대 | F, N, G, L |
 | 주행 모드, 입력 방식, 음소거 | 1~3, C, M |
@@ -100,6 +104,7 @@ npm run dev
 ## 문서 안내
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
+- [드라이빙 센터와 면허](docs/driving-center.md) — 접지 측정, 연습, 기능 시험과 도로주행, 저장 호환과 첫 영업
 - [주행·설정·언어 개선 검증](docs/quality.md) · [차체·거리·야간 조명 비교](docs/visual-comparison.md)
 - [1.13.0 도심 주행 검증](docs/road-tests.md) — 키보드 회전, 교통과 충돌 전후 영상, 1,892개 경로를 순정과 혼합 조건으로 각각 달려 1.9.1과 비교한 운송 3,784건
 - [1.9.1 통합 검증](docs/validation-1.9.1.md) — 기존 기록 이전, 다섯 시드의 배차 비교와 두 Chrome 렌더러의 장시간 주행
@@ -151,6 +156,11 @@ npm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
 ```bash
 npm run test:browser:languages                     # 언어 전환·저장과 작은 창 배치
 npm run test:browser:distribution                  # 새 접속과 고정 시드의 첫 호출
+npm run test:grip                                  # 시빅 접지 측정·동일 입력 재생
+npm run test:skills && npm run test:road           # 기능·도로주행 시험과 구간 재시작
+npm run test:browser:center && npm run test:browser:road
+npm run test:browser:license -- --full             # 신규 운전자, 두 렌더러와 한영 첫 정산
+npm run test:browser:license -- --quota            # 진행 저장 불가 시 같은 탭에서 발급·첫 호출
 npm run test:browser:first                         # 시작 전 대기와 타이틀, 조작 안내
 npm run test:browser:idle                          # 정지 상태와 재개 후 실제 그리기 횟수·창 크기 복원
 npm run test:browser:credits                       # 크레딧과 지도·저작권 고지 다운로드 대조

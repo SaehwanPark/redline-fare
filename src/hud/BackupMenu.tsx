@@ -163,7 +163,11 @@ export function BackupMenu({
             <Icon name="close" />
           </button>
         </header>
-        <p>{t('Includes earnings, garage and ratings. Excludes settings and unfinished rides.')}</p>
+        <p>
+          {t(
+            'Includes license, earnings, garage and ratings. Excludes settings and unfinished rides.',
+          )}
+        </p>
         <div class="backup-comparison">
           <Summary title={t('This tab')} value={state.current} />
           {candidate && <Summary title={t(candidate.source)} value={candidate.progress} />}

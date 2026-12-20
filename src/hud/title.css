@@ -36,6 +36,12 @@
   align-items: flex-start;
   gap: 12px;
 }
+.title-license {
+  font-size: clamp(14px, 2vh, 19px);
+  font-weight: 750;
+  color: #bffff0;
+  text-shadow: 0 1px 5px #061324;
+}
 .title-menu button {
   font-family: inherit;
   display: flex;

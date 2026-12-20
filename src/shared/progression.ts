@@ -254,7 +254,7 @@ export function getNextUnlockTarget(
   };
 }
 
-export const progressionFields = new Set([
+const progressionFields = new Set([
   'schema',
   'license',
   'wallet',
@@ -325,7 +325,8 @@ export function parseProgressionState(raw: unknown): ProgressionState | null {
       upgrades[id] = { ...DEFAULT_UPGRADE_LOADOUT };
       continue;
     }
-    if (!isUpgradeLoadout(candidate)) return null;
+    if (!isUpgradeLoadout(candidate) || (previous && Object.keys(candidate).length !== 4))
+      return null;
     upgrades[id] = {
       suspension: candidate.suspension,
       turbo: candidate.turbo,

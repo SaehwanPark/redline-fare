@@ -1,3 +1,4 @@
+import { TireStatus } from './hud/TireStatus';
 import { ExamNotice } from './hud/ExamNotice';
 import type { SchoolActions } from './driving-school';
 import type { SaveIssue } from './shared/phase2-types';
@@ -107,6 +108,9 @@ export async function openRoad(
             {Math.max(0, exam.score)} / 100
           </div>
           <div class="dc-card dc-speed">
+            <div class="dc-tires">
+              <TireStatus cue={v.tireCue} language={settings.language} />
+            </div>
             <small>{nav.currentStreetName}</small>
             <b class={exam.speeding ? 'dc-warn' : ''}>{Math.round(v.speedKmh)}</b> km/h{' '}
             <span>
@@ -147,7 +151,11 @@ export async function openRoad(
               </p>
               {exam.passed && (
                 <>
-                  <h2>{t('영업 면허 발급 완료', 'Driver license issued')}</h2>
+                  <h2>
+                    {actions.license === 'issued'
+                      ? t('영업 면허 유지', 'Driver license retained')
+                      : t('영업 면허 발급 완료', 'Driver license issued')}
+                  </h2>
                   <ExamNotice issue={issue} en={en} />
                 </>
               )}

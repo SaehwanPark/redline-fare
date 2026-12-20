@@ -4,6 +4,8 @@
 
 출시 이후 #20~#28의 동작과 재현 조건은 [주행·설정·언어 개선 검증](docs/quality.md), [화면·성능 비교](docs/visual-comparison.md), [1.9.1 통합 검증](docs/validation-1.9.1.md)을 확인한다. #40~#43의 키보드 조향·교통·기둥 충돌과 1.13.0 통합 결과는 [도심 주행 검증](docs/road-tests.md)에 있다.
 
+[드라이빙 센터와 면허 검증](docs/driving-center.md)에 #50~#60의 접지 측정·입력 보조·연습·시험·면허 이전과 첫 운행 조건을 기록한다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서
@@ -63,7 +65,8 @@
 - `npm run test:anchors -- --mixed` — 1,892개 경로에 차종·시간대·모드·승객 티어·부품의 864조건을 분산한다.
 - `npm run test:long-journeys` — 기본 시작점·자연 배차로 8차종×3시드에서 각 2시간 이상 연속 주행한다.
 - `npm run test:browser:languages` — 두 Chrome 경로의 한국어 기본값, 영어 전환·저장, 800×500의 차고·설정·백업·호출을 확인한다. `test:browser:rides -- --ko`로 한국어 정산을 확인한다.
-- `npm run test:browser:first` — Chrome 두 경로에서 시작 전 26초 대기, 모션 줄이기, 조작 안내와 첫 호출을 확인한다. [첫 운송 검증](docs/phase-5.md)에 근거 화면을 남긴다.
+- `npm run test:browser:license -- --full` — 신규 운전자로 800×500 한영 화면에서 기능·도로주행·발급·첫 정산을 확인한다. `--full` 대신 `--quota`로 저장 실패 시 같은 탭의 진행을 확인한다.
+- `npm run test:browser:first` — 기취득 상태에서 Chrome 두 경로의 시작 전 26초 대기, 모션 줄이기, 조작 안내와 첫 호출을 확인한다. [첫 운송 검증](docs/phase-5.md)에 근거 화면을 남긴다.
 - `npm run test:browser:idle` — 동작 줄이기, 창 크기 변경, 일시정지·메뉴와 복귀 시 그리기와 정지 화면을 검사한다.
 - `npm run test:browser:credits` — Chrome 두 경로에서 에셋별 출처, 고지문과 지도 다운로드를 원본과 대조한다. `REDLINE_BUILD_DIR`로 압축 해제 경로를 지정할 수 있다.
 - `npm run test:browser:backups` — `test:journeys`에서 생성한 두 저장 파일을 비교하고 실제 다운로드·불러오기·손상·용량 부족·탭 간 변경·이전 기록 복원을 검사한다.

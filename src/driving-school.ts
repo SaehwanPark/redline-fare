@@ -10,7 +10,7 @@ export type Destination = SchoolPage | 'home' | 'shift';
 export interface SchoolActions {
   go(page: Destination, options?: URLSearchParams): void;
   complete(exam: 'skills' | 'road'): SaveIssue;
-  readonly licensed: boolean;
+  readonly license: ProgressionState['license'];
   readonly pausedShift: boolean;
 }
 
@@ -48,7 +48,7 @@ export async function runSchool(
     const actions: SchoolActions = {
       go,
       complete,
-      licensed: read().license === 'issued',
+      license: read().license,
       pausedShift,
     };
     const dispose =

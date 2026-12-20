@@ -29,7 +29,7 @@ async function prepare(id: VehicleId) {
   style.textContent =
     '.hud-top-right,.hud-diagnostics,.hud-ride-hint,.hud-rpm-meta span:first-child,.lil-gui {display:none!important}';
   doc.head.append(style);
-  (await wait('[aria-label="Garage"]')).click();
+  (await wait('[aria-label="Garage"], [aria-label="차고"]')).click();
   await wait('.hud-vehicle-card');
   const card = Array.from(doc.querySelectorAll<HTMLButtonElement>('.hud-vehicle-card')).find(
     (el) => el.querySelector('strong')?.textContent === VEHICLE_PRESETS[id].name,
@@ -40,7 +40,7 @@ async function prepare(id: VehicleId) {
   (await wait('.hud-garage-header-right button')).click();
   const meter = await wait('.hud-tacho');
   const selected = () =>
-    meter.getAttribute('aria-label') === VEHICLE_PRESETS[id].name + ' instruments';
+    meter.getAttribute('aria-label')?.startsWith(VEHICLE_PRESETS[id].name + ' ');
   // Preact refreshes the gauges on the next render.
   for (let i = 0; i < 50 && !selected(); i++)
     await new Promise((resolve) => setTimeout(resolve, 30));

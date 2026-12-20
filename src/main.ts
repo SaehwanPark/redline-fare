@@ -63,7 +63,8 @@ async function bootstrap(): Promise<void> {
       skip,
     );
   const direct = schoolPage(params.get('center'));
-  if (direct || !licensed()) activeScene = 'philly';
+  // Keep the development comparison track independent of Philadelphia saves.
+  if (direct || (!import.meta.env.DEV && !licensed())) activeScene = 'philly';
   const issuedHere = direct && (await school(direct)) === 'shift';
 
   const audio = new ProceduralAudioEngine();
@@ -836,7 +837,12 @@ async function bootstrap(): Promise<void> {
     const frameDtSec = Math.min(frameMs / 1000, 0.05);
 
     const sim = getSim();
-    if (!title && !paused && renderer && licensed()) {
+    if (
+      !title &&
+      !paused &&
+      renderer &&
+      (licensed() || (import.meta.env.DEV && activeScene !== 'philly'))
+    ) {
       inputAdapter.readInto(rawInput, frameDtSec);
       const t0 = performance.now();
       alpha = sim.loop.advance(frameDtSec, stepPhysics);

@@ -19,6 +19,7 @@ export const messages = {
   Drive: '가속',
   'Driving menu': '운행 메뉴',
   'Select car': '선택',
+  'Driver license': '영업 면허',
   'Start skills test': '기능 시험 시작',
   'Road test': '도로주행 시험',
   'Driving center': '드라이빙 센터',
@@ -244,8 +245,8 @@ export const messages = {
     'Chrome에서 파일을 읽지 못했습니다. 다른 사본을 선택하세요.',
   'Progress restored. Your car is at the start.': '기록을 복원했습니다. 차량이 시작점에 있습니다.',
   'Close backups': '백업 닫기',
-  'Includes earnings, garage and ratings. Excludes settings and unfinished rides.':
-    '수입, 차고와 평점을 백업합니다. 설정과 진행 중인 운행은 제외합니다.',
+  'Includes license, earnings, garage and ratings. Excludes settings and unfinished rides.':
+    '면허, 수입, 차고와 평점을 백업합니다. 설정과 진행 중인 운행은 제외합니다.',
   'This tab': '현재 탭',
   'Another tab changed your save. Download this tab’s progress before reloading.':
     '다른 탭에서 기록을 변경했습니다. 이 탭의 기록을 내려받고 새로고침하세요.',

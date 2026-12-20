@@ -1,3 +1,4 @@
+import { TireStatus } from './TireStatus';
 import { ExamNotice } from './ExamNotice';
 import type { SchoolActions } from '../driving-school';
 import type { SaveIssue } from '../shared/phase2-types';
@@ -153,6 +154,9 @@ export function CenterHud({
           )}
         </div>
         <div class="dc-card dc-speed">
+          <div class="dc-tires">
+            <TireStatus cue={v.tireCue} language={settings.language} />
+          </div>
           <small>
             {v.drivingMode} · {surfaces[v.dominantSurface][en]}
           </small>
@@ -209,10 +213,25 @@ export function CenterHud({
                 {test.retries > 0 && (
                   <>
                     <br />
-                    {t(
-                      '도움말 · 관문 20m 전부터 가속 키를 놓고 S를 짧게 누르세요.',
-                      'Tip · Lift 20 m before the gate and tap S.',
-                    )}
+                    {test.fault === 'slow'
+                      ? t(
+                          'W를 누른 채 50 km/h에 도달하면 가속 키를 놓으세요.',
+                          'Hold W until you reach 50 km/h, then lift.',
+                        )
+                      : test.section === 'brake'
+                        ? t(
+                            '50 km/h로 접근해 노란 구역 직전부터 S를 길게 누르세요.',
+                            'Approach at 50 km/h and hold S just before the yellow box.',
+                          )
+                        : test.section === 'platform'
+                          ? t(
+                              '중앙선을 따라 직진하며 20 km/h까지 감속하세요.',
+                              'Follow the center line and slow to 20 km/h.',
+                            )
+                          : t(
+                              '관문 20m 전부터 가속 키를 놓고 S를 짧게 누르세요.',
+                              'Lift 20 m before the gate and tap S.',
+                            )}
                   </>
                 )}
               </p>
@@ -270,7 +289,15 @@ export function CenterHud({
               </div>
             )}
             <div class="dc-actions">
-              <button class="dc-main" onClick={intro ? begin : paused ? toggle : retry}>
+              {test.passed && !practice && (
+                <button class="dc-main" onClick={() => actions.go('road')}>
+                  {t('도로주행 시험', 'Road test')}
+                </button>
+              )}
+              <button
+                class={test.passed && !practice ? '' : 'dc-main'}
+                onClick={intro ? begin : paused ? toggle : retry}
+              >
                 {intro
                   ? t('바로 시작 · Enter', 'Go · Enter')
                   : paused
@@ -278,10 +305,8 @@ export function CenterHud({
                     : t('재도전 · R', 'Retry · R')}
               </button>
               {paused && <button onClick={retry}>{t('재시작', 'Restart')}</button>}
-              {((test.passed && !practice) || (practice && actions.licensed)) && (
-                <button class="dc-main" onClick={() => actions.go('road')}>
-                  {t('도로주행', 'Road test')}
-                </button>
+              {practice && actions.license !== 'learner' && (
+                <button onClick={() => actions.go('road')}>{t('도로주행', 'Road test')}</button>
               )}
               <button onClick={() => actions.go(practice ? 'skills' : 'practice')}>
                 {practice ? t('기능 시험', 'Skills test') : t('연습', 'Practice')}

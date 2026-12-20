@@ -4,8 +4,9 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { SAVE_KEY, PREVIOUS_SAVE_KEY } from '../../src/progression-store';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
-import type { ProgressionState } from '../../src/shared/progression';
-import { MAX_BACKUP_BYTES, decodeBackup } from '../../src/shared/save-backup';
+import { createHash } from 'node:crypto';
+import { createInitialProgression, type ProgressionState } from '../../src/shared/progression';
+import { MAX_BACKUP_BYTES, decodeBackup, encodeBackup } from '../../src/shared/save-backup';
 import { installDrawCounter } from './draw-calls';
 import { chromeBuild } from './production';
 
@@ -203,6 +204,37 @@ await chromeBuild(async (browser, url, fallback) => {
     assert.deepEqual(JSON.parse((await read())!), progress);
     await button('Close backups').click();
     assert.equal(await page.locator('.title-warning').count(), 0);
+    // Importing a learner during a shift must close dispatch and the pause menu.
+    await page.keyboard.press('f');
+    await page.getByText(/Pick up ·/).waitFor();
+    await page.keyboard.press('p');
+    await open();
+    const learner = createInitialProgression();
+    await choose(await encodeBackup(learner));
+    await replace();
+    await button('Close backups').click();
+    await page.locator('[data-license=learner]').waitFor();
+    assert.equal(await page.locator('.hud-call-card, .hud-ride-card, .pause-menu').count(), 0);
+    assert.deepEqual(JSON.parse((await read(PREVIOUS_SAVE_KEY))!), progress);
+    await open();
+    await choose(await encodeBackup({ ...learner, license: 'skills' }));
+    await replace();
+    await button('Close backups').click();
+    await page.reload();
+    await page.locator('[data-license=skills]').waitFor();
+    const { schema, license, ...v1 } = progress;
+    assert.equal(schema, 2);
+    assert.equal(license, 'issued');
+    const sha256 = createHash('sha256').update(JSON.stringify(v1)).digest('hex');
+    await open();
+    await choose(JSON.stringify({ format: 'philly-fare', version: 1, progress: v1, sha256 }));
+    await replace();
+    assert.deepEqual(JSON.parse((await read())!), progress);
+    assert.equal(JSON.parse((await read(PREVIOUS_SAVE_KEY))!).license, 'skills');
+    await button('Close backups').click();
+    await page.locator('[data-license=issued]').waitFor();
+    await page.locator('.title-drive').press('Enter');
+    await button('Accept (F)').waitFor();
     const draws = await page.evaluate(() => window.drawCount);
     assert(draws[backend] > 0);
     assert.deepEqual(errors, []);
@@ -214,7 +246,7 @@ await chromeBuild(async (browser, url, fallback) => {
       wallet: progress.wallet,
       completed: progress.completedCalls,
       totalStars: progress.totalStars,
-      restore: 'confirmed, cancel, undo, reload',
+      restore: 'confirmed, cancel, undo, reload, learner, skills, v1 issued',
       protected: ['quota', 'other tab', 'corrupt local save', 'device settings'],
       errors,
     };

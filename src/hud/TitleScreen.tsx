@@ -22,6 +22,11 @@ export function TitleScreen({
           <img src="./redline-fare.svg" alt="Redline Fare" width="439" height="220" />
         </h1>
         <nav class="title-menu" aria-label={t('Driving menu')}>
+          {snapshot.license !== 'issued' && (
+            <div class="title-license">
+              {t('Driver license')} · {snapshot.license === 'learner' ? 1 : 2} / 2
+            </div>
+          )}
           <button
             type="button"
             class="title-drive"

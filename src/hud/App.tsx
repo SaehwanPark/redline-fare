@@ -1,4 +1,4 @@
-import { isSkidding } from '../shared/tire-feedback';
+import { TireStatus } from './TireStatus';
 import { useText } from './messages';
 import type { DrivingMode, DrivetrainType, VehicleId } from '../shared/presets';
 import type { ProgressionState } from '../shared/progression';
@@ -45,23 +45,30 @@ export interface HudActions {
   onToggleTuning(): void;
 }
 
-export function HudApp(props: {
+interface HudProps {
   snapshot: Readonly<HudSnapshot>;
   minimap: MinimapData | null;
   showPerf: boolean;
   actions: HudActions;
-}) {
-  const t = useText();
-  const { snapshot, minimap, showPerf, actions } = props;
-  const modal = <ActiveMenu snapshot={snapshot} actions={actions} />;
-  if (snapshot.onTitle)
-    return (
-      <>
-        <TitleScreen snapshot={snapshot} actions={actions} />
-        {modal}
-      </>
-    );
+}
 
+export function HudApp(props: HudProps) {
+  const { snapshot, actions } = props;
+  // A restore can return a driver to the title while Backups is still open.
+  return (
+    <>
+      {snapshot.onTitle ? (
+        <TitleScreen snapshot={snapshot} actions={actions} />
+      ) : (
+        <DriveHud {...props} />
+      )}
+      <ActiveMenu snapshot={snapshot} actions={actions} />
+    </>
+  );
+}
+
+function DriveHud({ snapshot, minimap, showPerf, actions }: HudProps) {
+  const t = useText();
   const p2 = snapshot.phase2;
   return (
     <div class="hud-layer">
@@ -104,7 +111,6 @@ export function HudApp(props: {
         )}
         <Speedometer snapshot={snapshot} />
       </div>
-      {modal}
     </div>
   );
 }
@@ -189,9 +195,6 @@ function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
     Math.max(0, (snapshot.engineRpm / Math.max(snapshot.maxRpm, 1)) * 100),
   );
   const redline = rpmPct > 84;
-  const scrub = snapshot.tireCue === 'scrub';
-  const skid = isSkidding(snapshot.tireCue);
-
   const gearLabel = snapshot.gear === -1 ? 'R' : snapshot.gear === 0 ? 'N' : String(snapshot.gear);
   const speed = Math.round(snapshot.speedKmh);
 
@@ -201,19 +204,7 @@ function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
         {snapshot.absActive && <b>ABS</b>}
         {snapshot.tcsActive && <b>TCS</b>}
         {snapshot.handbrakeActive && <b class="is-red">{t('Handbrake')}</b>}
-        {skid ? (
-          <b class="is-red" data-skid={snapshot.tireCue}>
-            {t(
-              snapshot.tireCue === 'spin'
-                ? 'Wheelspin'
-                : snapshot.tireCue === 'lock'
-                  ? 'Lockup'
-                  : 'Skid',
-            )}
-          </b>
-        ) : (
-          scrub && <b>{t('Scrub')}</b>
-        )}
+        <TireStatus cue={snapshot.tireCue} language={snapshot.settings.language} />
       </div>
       <div
         class="hud-speed-row"

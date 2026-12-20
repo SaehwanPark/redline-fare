@@ -214,3 +214,26 @@ it('preserves each stage across reloads, backups, restores and failed writes', a
     expect(disk.open().load()).toEqual(stage);
   }
 });
+
+it('grants existing drivers a license only after validating the old local record', () => {
+  const disk = storageFixture();
+  const { schema, license, ...old } = createInitialProgression('ff_compact', 78);
+  expect([schema, license]).toEqual([2, 'learner']);
+  disk.data.set(SAVE_KEY, JSON.stringify(old));
+  expect(disk.open().load()).toEqual({ ...old, schema: 2, license: 'issued' });
+  const upgradesByVehicle = {
+    ...old.upgradesByVehicle,
+    ff_compact: { ...old.upgradesByVehicle.ff_compact, badPart: 1 },
+  };
+  for (const bad of [
+    { ...old, upgradesByVehicle },
+    { ...old, schema },
+    { ...old, license },
+    { ...old, wallet: -1 },
+  ]) {
+    disk.data.set(SAVE_KEY, JSON.stringify(bad));
+    const store = disk.open();
+    expect(store.load().license).toBe('learner');
+    expect(store.unreadable).toBe(true);
+  }
+});
