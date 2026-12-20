@@ -191,6 +191,7 @@ function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
   const skid = snapshot.maxGripUtilization >= 0.96;
 
   const gearLabel = snapshot.gear === -1 ? 'R' : snapshot.gear === 0 ? 'N' : String(snapshot.gear);
+  const speed = Math.round(snapshot.speedKmh);
 
   return (
     <section class="hud-tacho" aria-label={`${snapshot.presetName} ${t('instruments')}`}>
@@ -200,12 +201,14 @@ function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
         {snapshot.handbrakeActive && <b class="is-red">{t('Handbrake')}</b>}
         {skid ? <b class="is-red">{t('Skid')}</b> : scrub && <b>{t('Scrub')}</b>}
       </div>
-      <div class="hud-speed-row">
-        <span class="hud-speed">{Math.round(snapshot.speedKmh)}</span>
+      <div
+        class="hud-speed-row"
+        role="img"
+        aria-label={`${speed} km/h · ${t('Gear')} ${gearLabel}`}
+      >
+        <span class="hud-speed">{speed}</span>
         <div class="hud-unit">
-          <span class="hud-gear" aria-label={`${t('Gear')} ${gearLabel}`}>
-            {gearLabel}
-          </span>
+          <span class="hud-gear">{gearLabel}</span>
           km/h
         </div>
       </div>

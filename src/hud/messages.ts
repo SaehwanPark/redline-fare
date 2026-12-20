@@ -12,6 +12,7 @@ export const messages = {
   'Drive the streets of Philadelphia, meet riders and build your garage in a browser driving game.':
     '필라델피아 거리를 달리고 승객을 만나며 차고를 채우는 브라우저 드라이빙 게임입니다.',
   '3D driving viewport': '3D 주행 화면',
+  'Auto-zoom minimap': '자동 확대·축소 미니맵',
   'Loading Philadelphia…': '필라델피아를 불러오는 중…',
   Language: '언어',
   'Main menu': '메인 메뉴',
