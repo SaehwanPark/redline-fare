@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run typecheck && npm run build:dist",
-    "build:dist": "vite build && node scripts/generate-licenses.mjs --dist && npm run check:boundaries",
+    "build:dist": "vite build && node scripts/generate-licenses.mjs --dist && node scripts/pack-assets.mjs --check && npm run check:boundaries",
     "package:qa": "npm run build && python3 scripts/package-qa.py",
     "build:vite": "vite build",
     "preview": "vite preview",
@@ -43,7 +43,8 @@
     "radio:render": "node scripts/render-radio.mjs",
     "test:browser:audio": "tsx dev/browser/audio.ts",
     "test:browser:cold": "tsx dev/browser/cold.ts",
-    "test:browser:allocations": "tsx dev/browser/allocations.ts"
+    "test:browser:allocations": "tsx dev/browser/allocations.ts",
+    "assets:pack": "node scripts/pack-assets.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

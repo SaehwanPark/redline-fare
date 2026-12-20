@@ -86,6 +86,14 @@ AI 에이전트가 브라우저 기동 비용 없이 반복 주행·회귀·밸�
 2. **웹 전송/VRAM 압축:** 모든 GLB 모델은 `gltfpack`(Meshopt)으로 압축, 텍스처는 **KTX2(Basis Universal)**로 변환해 VRAM 점유율을 최소화한다. 효과음은 **Opus(`.webm`/`.ogg`) 또는 AAC(`.m4a`)**로 변환한다.
 3. **라이선스 자동화:** 루트에 코드 전용 `LICENSE`(MIT)와 에셋 전용 `ASSETS_LICENSE.md`를 분리한다. 모든 에셋 메타데이터를 `assets-manifest.json`에 등록하여 인게임 `[Credits / Licenses]` 모달과 마크다운 문서를 자동 생성한다.
 
+### 4.3 배포 에셋 검사
+
+현재 차량·도로·건물은 [고정 지오메트리 묶음](../src/renderer/mesh-batch.ts)과 [주변 인스턴스](../src/renderer/nearby-instances.ts)를 쓴다. 텍스처와 하늘은 실행 중에 생성하므로 배포용 GLB와 이미지 텍스처가 없다. 지도와 탭 아이콘을 제외한 개별 미디어 파일은 Opus 연주곡 한 개다.
+
+* [일괄 압축](../scripts/pack-assets.mjs)은 `assets-manifest.json`에 등록한 `public/` 아래의 GLB와 KTX2를 처리한다. 대응하는 원본은 `assets/normalized/` 밑에 같은 상대 경로로 둔다. GLB는 확장자를 유지하며 KTX2 원본은 PNG다. 텍스처 항목마다 `colorSpace`에 색상은 `srgb`, 노멀·거칠기 데이터는 `linear`를 기록한다.
+* 원본이 있을 때만 `gltfpack`과 Basis Universal의 `basisu`를 PATH에 두고 `npm run assets:pack`을 실행한다. 바퀴 피벗·재질의 이름을 보존하며 압축 결과를 검사한 뒤 교체한다. 라디오는 `npm run radio:render`로 별도 합성한다.
+* 빌드는 압축 도구 설치 없이 배포 파일의 Meshopt·KTX2·Opus 표식, 밉맵, 매니페스트 등록을 대조한다. 압축 시험 파일은 게임에 포함하지 않는다.
+
 ---
 
 ## 5. Chrome v1.0 배포 환경 대응 기준
