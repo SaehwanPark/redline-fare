@@ -5,6 +5,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [1.13.0] - 2026-12-20
 
+- Count one sustained impact per street object, including trees and benches.
 - Stop at signal posts and lamp posts or knock them down on stronger impacts. Switch their lights and signs off until the street is clear and out of sight. Keep the intended turn where a route loops back through a diagonal junction.
 - Stop short when a passenger stop is already occupied and keep yielding while another driver is still in the way. Keep traffic in its new lane when a lane change ends at a junction.
 - Wait behind stopped traffic, leave space at blocked intersections and give trucks room to signal around parked cars.

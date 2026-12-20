@@ -57,6 +57,7 @@ try {
     const [x, , z] = list[0]!.center;
     const r = approach(sim, x, z, 8, 360);
     console.log(r);
+    assert.equal(r.collisions, 1);
     assert(r.peak > 1000 && r.minZ > 2 && r.minZ < 3 && r.speed < 1 && r.minUpright > 0.98);
   }
   const curb = layout.curbs.find(

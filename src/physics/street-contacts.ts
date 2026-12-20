@@ -9,7 +9,6 @@ export class PoleContact {
   at = -1;
   dirX = 0;
   dirZ = 0;
-  touching = false;
   unseen = 0;
   readonly id: string;
   constructor(
@@ -21,12 +20,12 @@ export class PoleContact {
 }
 
 /** Only active impacts are visited each tick. The renderer borrows the sparse list. */
-export class PoleContacts {
+export class StreetContacts {
   // Borrow the pre-step transforms, including the latest dynamic body poses.
   traffic: readonly Readonly<NpcProxyTransform>[] = [];
   readonly fallen: PoleContact[] = [];
   readonly snapshot = { fallen: this.fallen, revision: 0, hitAt: -1, impulse: 0 };
-  private readonly contacts: PoleContact[] = [];
+  private readonly contacts: WallDef[] = [];
   private readonly view = new DrivingView();
 
   constructor(
@@ -38,7 +37,6 @@ export class PoleContacts {
     for (const p of this.poles) {
       if (p.at >= 0) this.chunks.setBroken(p.index, false);
       p.at = -1;
-      p.touching = false;
     }
     this.contacts.length = 0;
     this.fallen.length = 0;
@@ -47,12 +45,19 @@ export class PoleContacts {
     this.snapshot.impulse = 0;
     this.view.reset();
   }
+  isTouching(wall: WallDef) {
+    return this.contacts.includes(wall);
+  }
+
+  hold(wall: WallDef) {
+    this.contacts.push(wall);
+  }
+
   impact(p: PoleContact, time: number, impulse: number, vx: number, vz: number) {
     this.snapshot.hitAt = time;
     this.snapshot.impulse = impulse;
     if (impulse < BREAK_IMPULSE_NS) {
-      p.touching = true;
-      this.contacts.push(p);
+      this.hold(p.wall);
       return false;
     }
     const speed = Math.max(0.001, Math.hypot(vx, vz));
@@ -82,11 +87,14 @@ export class PoleContacts {
   update(x: number, z: number, fx: number, fz: number, look: number, time: number, dt: number) {
     // Solver bounce and continued throttle are one contact until the bumper clears.
     for (let i = this.contacts.length - 1; i >= 0; i--) {
-      const p = this.contacts[i]!;
-      const dx = p.wall.centerX - x,
-        dz = p.wall.centerZ - z;
-      if (dx * dx + dz * dz < 3.6 ** 2) continue;
-      p.touching = false;
+      const wall = this.contacts[i]!;
+      const dx = wall.centerX - x,
+        dz = wall.centerZ - z;
+      // A 3 m circle surrounds the largest chassis with a small margin.
+      // Long benches need more clearance than a post or tree trunk.
+      const radius = Math.sqrt(wall.halfWidthX ** 2 + wall.halfLengthZ ** 2);
+      const clearance = Math.max(3.6, 3 + radius);
+      if (dx * dx + dz * dz < clearance * clearance) continue;
       this.contacts[i] = this.contacts[this.contacts.length - 1]!;
       this.contacts.pop();
     }
@@ -100,7 +108,6 @@ export class PoleContacts {
       if (time - p.at < 6 || p.unseen < 0.8 || this.occupied(p.wall)) continue;
       this.chunks.setBroken(p.index, false);
       p.at = -1;
-      p.touching = false;
       this.fallen[i] = this.fallen[this.fallen.length - 1]!;
       this.fallen.pop();
       this.snapshot.revision++;

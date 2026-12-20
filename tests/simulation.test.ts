@@ -62,6 +62,42 @@ describe('headless simulation & MCP session contracts', () => {
     }
   });
 
+  it('counts simultaneous street objects separately and rearms only after leaving them', async () => {
+    const track = WHITEBOX_TEST_TRACK;
+    const walls = [-0.6, 0.6].map((x, i) => ({
+      id: 'tree_' + i,
+      fixture: 'tree' as const,
+      centerX: x,
+      centerZ: track.spawnPos.z - 8,
+      halfWidthX: 0.246,
+      halfLengthZ: 0.246,
+      heightM: 2,
+      yawRad: 0,
+    }));
+    const sim = await HeadlessSimulation.create({
+      layout: { ...track, walls, cones: [] },
+      presetId: 'ff_compact',
+      seed: 42,
+    });
+    const gas = makeInput(1);
+    const hits: string[] = [];
+    const off = sim.eventBus.subscribe((e) => {
+      if (e.type === 'collision') hits.push(e.targetId ?? e.targetKind);
+    });
+    try {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        sim.teleportToPose(track.spawnPos.x, track.spawnPos.z, 0);
+        for (let tick = 0; tick < 420; tick++) sim.step(gas);
+        expect(hits.sort()).toEqual(['tree_0', 'tree_1']);
+        expect(sim.getSnapshot().totalCollisions).toBe(2 * attempt);
+        hits.length = 0;
+      }
+    } finally {
+      off();
+      sim.dispose();
+    }
+  });
+
   it('releases both NPC colliders on consecutive impacts without launching the chassis', async () => {
     const layout = WHITEBOX_TEST_TRACK;
     const sim = await HeadlessSimulation.create({ layout, seed: 42, presetId: 'ff_compact' });

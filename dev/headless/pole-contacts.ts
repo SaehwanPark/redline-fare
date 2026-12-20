@@ -197,6 +197,7 @@ function thresholds(test: CitySimulation, walls: WallDef[]) {
 export async function poles() {
   const map = await passenger(city);
   const street = [];
+  const props = [];
   try {
     for (const id of [
       ...signals.map((e) => 'signal_' + e),
@@ -219,6 +220,18 @@ export async function poles() {
       street.push(r);
       assert.deepEqual(r.impacts, [id]);
       assert(r.penalties === 1 && r.minZ > 2 && !r.broken && r.up > 0.98);
+    }
+    // Sustained throttle may produce several solver impulses. Reposition
+    // for a second approach without resetting the simulation or the fare.
+    for (const id of ['tree_0', 'bench_0']) {
+      const wall = city.walls.find((w) => w.id === id)!;
+      map.sim.reset(seed);
+      for (let i = 0; i < 2; i++) {
+        const r = hit(map, wall, 8, 0, 360);
+        props.push(r);
+        assert.deepEqual(r.impacts, [id]);
+        assert(r.penalties === 1 && r.minZ > 2 && !r.broken);
+      }
     }
   } finally {
     map.dispose();
@@ -282,10 +295,11 @@ export async function poles() {
   mkdirSync('artifacts', { recursive: true });
   writeFileSync(
     'artifacts/poles.json',
-    JSON.stringify({ street, rows, returns, boundary }, null, 2),
+    JSON.stringify({ street, props, rows, returns, boundary }, null, 2),
   );
   console.log({
     cityPoles: street.length,
+    props: props.length,
     track: rows.length,
     broken: rows.filter((r) => r.broken).length,
     returns: returns.length,

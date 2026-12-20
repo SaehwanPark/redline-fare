@@ -21,7 +21,7 @@ import {
   type WheelSnapshot,
 } from '../shared/types';
 import { overlapsNpc } from '../shared/vehicle-clearance';
-import type { WorldLayout } from '../shared/world-layout';
+import type { WallDef, WorldLayout } from '../shared/world-layout';
 import type { SimEventBus } from '../shared/events';
 import { MAX_NPC_SLOTS, type NpcProxyTransform } from '../shared/phase2-types';
 import {
@@ -41,7 +41,7 @@ import {
 import { computeTireForces, type TireForceOutput } from './tire-model';
 import { stepRigidWorld } from './rigid-step';
 import { fixture } from '../shared/street-layout';
-import { PoleContact, PoleContacts } from './pole-contacts';
+import { PoleContact, StreetContacts } from './street-contacts';
 import { ChunkColliderManager } from './chunk-collider-manager';
 
 const AIR_DENSITY = 1.225;
@@ -60,6 +60,7 @@ interface ColliderMeta {
   surface: SurfaceTag;
   npcSlot?: number;
   pole?: PoleContact;
+  prop?: WallDef;
 }
 
 interface NpcProxyBody {
@@ -118,7 +119,7 @@ export class VehiclePhysicsRig {
   private readonly cones: ConeBodyEntry[] = [];
   private readonly coneByCollider = new Map<number, ConeBodyEntry>();
   private readonly npcProxies: NpcProxyBody[] = [];
-  private readonly poles: PoleContacts;
+  private readonly streetContacts: StreetContacts;
   private readonly poleList: PoleContact[] = [];
   private breakLoss = 0;
   private solidImpact = false;
@@ -269,7 +270,7 @@ export class VehiclePhysicsRig {
       layout.chunks,
       staticBodies,
     );
-    this.poles = new PoleContacts(this.chunkManager, this.poleList);
+    this.streetContacts = new StreetContacts(this.chunkManager, this.poleList);
     this.chunkManager.update(layout.spawnPos.x, layout.spawnPos.z, true);
     this.potholeCooldowns = new Float64Array(layout.potholes?.length ?? 0);
     this.createNpcProxyPool();
@@ -423,7 +424,7 @@ export class VehiclePhysicsRig {
    * Writes back dynamic poses directly into the proxy transforms so Traffic can stay decoupled from Rapier.
    */
   syncNpcProxies(proxies: readonly NpcProxyTransform[]): void {
-    this.poles.traffic = proxies;
+    this.streetContacts.traffic = proxies;
     const count = Math.min(proxies.length, this.npcProxies.length);
     for (let i = 0; i < count; i += 1) {
       const p = proxies[i]!;
@@ -577,7 +578,7 @@ export class VehiclePhysicsRig {
     this.lastImpulseNs = 0;
     this.totalCollisions = 0;
     this.destructiblesHit = 0;
-    this.poles.reset();
+    this.streetContacts.reset();
     this.potholesHit = 0;
     this.potholeCooldowns.fill(0);
     this.antiFlipActive = false;
@@ -686,7 +687,7 @@ export class VehiclePhysicsRig {
       this.snapshot.yawRateRadS,
     );
 
-    this.poles.update(
+    this.streetContacts.update(
       pos.x,
       pos.z,
       this.scratchForward.x,
@@ -1296,7 +1297,7 @@ export class VehiclePhysicsRig {
     if (meta.pole) {
       const p = meta.pole;
       if (p.at >= 0 || this.kinematicOverride) return;
-      if (p.touching) {
+      if (this.streetContacts.isTouching(p.wall)) {
         if (impulse > 220) this.solidImpact = true;
         return;
       }
@@ -1309,7 +1310,7 @@ export class VehiclePhysicsRig {
       const approach = (dx * v.x + dz * v.z) / Math.max(0.01, Math.hypot(dx, dz));
       const hit = Math.max(0, approach) * this.preset.massKg;
       if (hit < 220) return;
-      const broken = this.poles.impact(p, this.simTimeSec, hit, v.x, v.z);
+      const broken = this.streetContacts.impact(p, this.simTimeSec, hit, v.x, v.z);
       if (broken) {
         this.destructiblesHit++;
         this.breakLoss += Math.min(hit * 0.32, 7200);
@@ -1364,7 +1365,11 @@ export class VehiclePhysicsRig {
       }
       return;
     }
-    if (impulse > 220 && this.collisionCooldownSec <= 0) {
+    if (impulse > 220 && (meta.prop || this.collisionCooldownSec <= 0)) {
+      if (meta.prop) {
+        if (this.streetContacts.isTouching(meta.prop)) return;
+        this.streetContacts.hold(meta.prop);
+      }
       this.collisionCooldownSec = 0.08;
       this.totalCollisions += 1;
       this.lastImpulseNs = Math.max(this.lastImpulseNs, impulse);
@@ -1378,6 +1383,7 @@ export class VehiclePhysicsRig {
         pos.z,
         meta.kind === 'wall' ? 'wall' : meta.kind === 'curb' ? 'curb' : 'cone',
         this.lastDominantSurface,
+        meta.prop?.id,
       );
     }
   };
@@ -1762,6 +1768,8 @@ export class VehiclePhysicsRig {
           body,
         );
         this.colliderMeta.set(shaft.handle, meta);
+      } else if (wall.fixture === 'tree' || wall.fixture === 'bench') {
+        meta.prop = wall;
       }
       this.colliderMeta.set(col.handle, meta);
       wallBodies.push(body);
@@ -1986,7 +1994,7 @@ export class VehiclePhysicsRig {
       lastImpulseNs: 0,
       totalCollisions: 0,
       destructiblesHit: 0,
-      poles: this.poles.snapshot,
+      poles: this.streetContacts.snapshot,
       potholesHit: 0,
       currentChunkCx: 0,
       currentChunkCz: 0,
