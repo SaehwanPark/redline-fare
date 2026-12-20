@@ -1,3 +1,4 @@
+import { isolatedTraffic } from '../dev/headless/traffic-fixture';
 import { describe, expect, it } from 'vitest';
 import { PHILLY_GRAPH } from '../src/data/philly-city';
 import { MINI_CITY_GRAPH } from '../src/data/mini-city';
@@ -99,6 +100,24 @@ describe('Traffic IDM, archetypes, and deadlock contracts', () => {
     expect(traffic.getSummary().activeNpcCount).toBe(
       TIME_OF_DAY_PROFILES.late_night.targetNpcCount,
     );
+  });
+
+  it('never launches a waiting vehicle into the coasting window of an oncoming car', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    const rng = new SeededRng(1337);
+    const { place, lane } = isolatedTraffic(traffic, PHILLY_GRAPH, 'ew_0_0_0_f');
+    const npc = place(0, 'commuter', 15, 0.285);
+    npc.stuckTimerSec = DEADLOCK_TIMEOUT_SEC - 0.004;
+    const x = lane.startX + lane.dirX * 57,
+      z = lane.startZ + lane.dirZ * 57;
+    traffic.step(1 / 120, 1, 1 / 120, rng, x, z, -lane.dirX, -lane.dirZ, 15, false);
+    expect(npc.accelerationLimit).toBe(0);
+    expect(npc.speedMs).toBeLessThan(0.4);
+    expect(traffic.getSummary().deadlockResolvedCount).toBe(0);
+    for (let tick = 2; tick < 120; tick++)
+      traffic.step(1 / 120, tick, tick / 120, rng, x, z, lane.dirX, lane.dirZ, 15, false);
+    expect(npc.s).toBeGreaterThan(16);
+    expect(traffic.getSummary().deadlockResolvedCount).toBe(0);
   });
 
   it('updates shared edge congestion weights on trouble spawn and resolves stalled deadlocks', () => {

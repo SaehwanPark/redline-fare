@@ -792,9 +792,10 @@ export class TrafficManager {
       }
       npc.worldY = npc.heightM * 0.5;
 
-      // Deadlock breaker (8.5s continuous non-signal/non-bus-stop stall)
+      // A zero acceleration cap means deliberate coasting before braking.
+      // Do not launch a slowly yielding car into the approaching player.
       const intentionallyStopped =
-        npc.stoppedForRed || npc.busStopTimerSec > 0 || playerLeads || npc.accelerationLimit < 0;
+        npc.stoppedForRed || npc.busStopTimerSec > 0 || playerLeads || npc.accelerationLimit <= 0;
       if (npc.speedMs < 0.4 && !intentionallyStopped) {
         npc.stuckTimerSec += dt;
         if (npc.stuckTimerSec >= DEADLOCK_TIMEOUT_SEC) {
