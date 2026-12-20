@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import { NearbyTraffic } from '../src/audio/nearby-traffic';
 import { createNpcRenderBuffer } from '../src/shared/phase2-types';
+import { VOICE_LIMIT } from '../src/audio/audio-engine';
+import { skidIntensity, scrubIntensity } from '../src/audio/drive-sound';
 
 it('keeps a voice on the same car across overtakes and packed buffer changes', () => {
   const cars = createNpcRenderBuffer(6);
@@ -24,4 +26,18 @@ it('keeps a voice on the same car across overtakes and packed buffer changes', (
   mixer.update(1000, 0, cars);
   expect(playing()).toEqual([-1, -1, -1]);
   expect(mixer.crowd).toBe(0);
+});
+
+it('reserves at most sixteen sources including radio and every independent cue', () => {
+  expect(VOICE_LIMIT).toBeLessThanOrEqual(16);
+});
+
+it('lets scrub warn before the skid and fade as the latter takes over', () => {
+  expect(scrubIntensity(0.75)).toBe(0);
+  expect(scrubIntensity(0.85)).toBeCloseTo(0.5);
+  expect(skidIntensity(0.95)).toBe(0);
+  expect(scrubIntensity(0.95)).toBeCloseTo(1);
+  expect(skidIntensity(1.06)).toBeCloseTo(0.5);
+  expect(skidIntensity(1.2)).toBe(1);
+  expect(scrubIntensity(1.2)).toBeLessThan(0.2);
 });

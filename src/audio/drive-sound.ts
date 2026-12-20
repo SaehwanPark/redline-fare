@@ -1,0 +1,128 @@
+import { clamp, clamp01 } from '../shared/math';
+import { SURFACES } from '../shared/surfaces';
+import type { VehicleSnapshot } from '../shared/types';
+
+const tau = 2 * Math.PI;
+const sampleRate = 24000;
+const cylinders = [32, 88, 156, 224] as const;
+export const DRIVE_VOICES = cylinders.length + 3;
+
+/** One second of integral firing cycles at each reference RPM. Small
+ * differences between successive firings break up the steady oscillator tone. */
+export function motorSample(ctx: AudioContext, hz: number, brightness: number) {
+  const buffer = ctx.createBuffer(1, sampleRate, sampleRate);
+  const wave = buffer.getChannelData(0);
+  let noise = 217;
+  for (let i = 0; i < wave.length; i++) {
+    const t = (i / sampleRate) * tau;
+    const phase = t * hz + 0.104 * Math.sin(t * 5) + 0.061 * Math.sin(t * 7);
+    const pulse =
+      0.666 * Math.sin(phase) + 0.368 * Math.sin(2 * phase + 0.38) + 0.24 * Math.cos(3 * phase);
+    const rasp =
+      0.17 * Math.sin(phase * 5) + 0.11 * Math.cos(phase * 7) + 0.065 * Math.sin(phase * 9);
+    noise = (Math.imul(noise, 1664525) + 1013904223) >>> 0;
+    const pressure = 0.82 + 0.1 * Math.sin(phase * 0.25) + 0.08 * Math.sin(phase * 0.5);
+    wave[i] =
+      Math.tanh((pulse + brightness * rasp) * pressure * 1.39) +
+      (noise / 4294967296 - 0.5) * (0.046 + 0.069 * brightness);
+  }
+  return buffer;
+}
+
+export function roadNoise(ctx: AudioContext, channels = 1) {
+  const buffer = ctx.createBuffer(channels, sampleRate * 3, sampleRate);
+  let noise = 483191;
+  for (let c = 0; c < channels; c++) {
+    const channel = buffer.getChannelData(c);
+    for (let i = 0; i < channel.length; i++) {
+      noise = (Math.imul(noise, 1664525) + 1013904223) >>> 0;
+      channel[i] = noise / 2147483648 - 1;
+    }
+  }
+  return buffer;
+}
+
+export function loop(ctx: AudioContext, buffer: AudioBuffer, out: AudioNode, offset = 0) {
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  const gain = ctx.createGain();
+  gain.gain.value = 0;
+  source.connect(gain).connect(out);
+  source.start(0, offset);
+  return { level: gain.gain, rate: source.playbackRate };
+}
+
+function roadBand(
+  ctx: AudioContext,
+  buffer: AudioBuffer,
+  out: AudioNode,
+  q: number,
+  offset: number,
+) {
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = q;
+  filter.connect(out);
+  return { ...loop(ctx, buffer, filter, offset), frequency: filter.frequency };
+}
+
+export function scrubIntensity(grip: number) {
+  return clamp01((grip - 0.75) / 0.2) * (1 - 0.84 * clamp01((grip - 0.95) / 0.23));
+}
+export function skidIntensity(grip: number) {
+  return clamp01((grip - 0.95) / 0.22);
+}
+
+export class DriveSound {
+  private readonly motor;
+  private readonly cutoff;
+  private readonly scrub;
+  private readonly skid;
+  private readonly rumble;
+
+  constructor(ctx: AudioContext, drive: AudioNode, road: AudioNode) {
+    const motorFilter = ctx.createBiquadFilter();
+    motorFilter.type = 'lowpass';
+    motorFilter.frequency.value = 380;
+    motorFilter.Q.value = 0.61;
+    motorFilter.connect(drive);
+    this.cutoff = motorFilter.frequency;
+    this.motor = cylinders.map((hz, i) =>
+      loop(ctx, motorSample(ctx, hz, 0.26 + i * 0.35), motorFilter, i * 0.171),
+    );
+    const noise = roadNoise(ctx);
+    this.scrub = roadBand(ctx, noise, road, 1.2, 0);
+    this.skid = roadBand(ctx, noise, road, 11.6, 1.21);
+    this.rumble = roadBand(ctx, noise, road, 1.31, 1.83);
+  }
+  update(v: Readonly<VehicleSnapshot>, now: number) {
+    const rpm = clamp01((v.engineRpm - 750) / Math.max(v.maxRpm - 750, 1));
+    const load = clamp01(v.engineLoad);
+    const firing = Math.max(28, v.engineRpm / 30);
+    const band = rpm * 3;
+    for (let i = 0; i < this.motor.length; i++) {
+      const part = this.motor[i]!;
+      const w = Math.cos((Math.min(1, Math.abs(band - i)) * Math.PI) / 2);
+      part.rate.setTargetAtTime(clamp(firing / cylinders[i]!, 0.31, 3.4), now, 0.025);
+      part.level.setTargetAtTime((0.152 + load * 0.119) * w, now, 0.032);
+    }
+    this.cutoff.setTargetAtTime(276 + rpm * 1250 + load * 1610, now, 0.04);
+    const surface = SURFACES[v.dominantSurface];
+    const speed = v.groundedWheels > 0 ? clamp01(v.speedMs / 6) : 0;
+    const grip = v.maxGripUtilization;
+    this.scrub.frequency.setTargetAtTime(420 + surface.skidPitchScale * 245, now, 0.032);
+    this.scrub.level.setTargetAtTime(0.51 * speed * scrubIntensity(grip), now, 0.027);
+    const squeal =
+      (1220 + Math.min(530, v.speedMs * 14) + Math.sin(now * 39) * 42) * surface.skidPitchScale;
+    this.skid.frequency.setTargetAtTime(clamp(squeal, 600, 2900), now, 0.025);
+    this.skid.level.setTargetAtTime(0.88 * speed * skidIntensity(grip), now, 0.021);
+    const rumble = surface.rumbleGain * clamp01(v.speedMs / 18) * speed;
+    this.rumble.frequency.setTargetAtTime(
+      (v.dominantSurface === 'trolley_rail' ? 261 : 96) + v.speedMs * 4,
+      now,
+      0.037,
+    );
+    this.rumble.level.setTargetAtTime(0.55 * rumble, now, 0.034);
+  }
+}
