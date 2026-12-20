@@ -47,6 +47,25 @@ describe('Traffic placement', () => {
     expect(canPlace(15)).toBe(true);
   });
 
+  it('publishes a vacant slot before replacing a distant car on the following tick', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    const rng = new SeededRng(1);
+    traffic.reset(rng, 'late_night', 2.4, 160);
+    const car = traffic['npcs'][0]!;
+    const generation = car.generation;
+    car.worldZ = 580;
+    car.unseenSec = 1;
+    const step = (tick: number) =>
+      traffic.step(1 / 120, tick, tick / 120, rng, 2.4, 160, 0, -1, 0, false);
+    step(1);
+    expect(traffic.getNpcPosition(car.id)).toBeNull();
+    expect(car.retiredFor).toBe('distance');
+    step(2);
+    expect(car.active).toBe(true);
+    expect(car.generation).toBe(generation + 1);
+    expect(traffic.getSummary().activeNpcCount).toBe(14);
+  });
+
   it('keeps all 44 initial cars separate even before the first lane update', () => {
     const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
     traffic.reset(new SeededRng(1), 'evening_rush', 2.4, 160);

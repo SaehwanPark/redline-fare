@@ -1,6 +1,6 @@
 import { DrivingView } from '../shared/driving-view';
 import type { SimEventBus } from '../shared/events';
-import { clamp, wrapAngleRad, type SeededRng } from '../shared/math';
+import { clamp, wrapAngleRad, SeededRng } from '../shared/math';
 import {
   NPC_ARCHETYPE_CODES,
   MAX_NPC_SLOTS,
@@ -31,6 +31,7 @@ export const TELEGRAPH_DURATION_SEC = 1.75; // 1.5 - 2.0s mandatory 사전 예�
 export const DEADLOCK_TIMEOUT_SEC = 8.5; // 8 - 10s 교착 방지 타이머
 const AI_TIME_SLICE_GROUPS = 6; // ~10Hz decision rate at 60fps
 const OFFSCREEN_SEC = 0.65;
+const SPAWN_CHECK_SEC = 0.85;
 const SPAWN_BUBBLE_MIN_M = 45;
 const SPAWN_BUBBLE_MAX_M = 340;
 const DESPAWN_RADIUS_M = 395;
@@ -191,6 +192,7 @@ export class TrafficManager {
   private kinematicCount = 0;
   private dynamicCount = 0;
   private readonly view = new DrivingView();
+  private readonly placementRetry = new SeededRng(0);
 
   constructor(graph: RoadGraph, eventBus: SimEventBus) {
     this.graph = graph;
@@ -854,11 +856,16 @@ export class TrafficManager {
       );
     }
 
-    // 4. Maintain target spawn bubble density every ~0.85s (300-350m radius)
+    // 4. If a retirement takes us below target, leave the slot empty for
+    // this tick and look for a safe replacement next tick. If none fits,
+    // use the normal cadence so we don't retry every simulation step.
+    const previousCount = this.activeNpcCount;
+    this.refreshCounts();
     this.spawnCheckAccumSec += dt;
-    if (this.spawnCheckAccumSec >= 0.85) {
+    if (this.activeNpcCount < previousCount && this.activeNpcCount < profile.targetNpcCount) {
+      this.spawnCheckAccumSec = SPAWN_CHECK_SEC;
+    } else if (this.spawnCheckAccumSec >= SPAWN_CHECK_SEC) {
       this.spawnCheckAccumSec = 0;
-      this.refreshCounts();
       const missing = profile.targetNpcCount - this.activeNpcCount;
       // When rush hour ends, retire distant cars gradually. Keep all nearby
       // traffic and active collision bodies in place.
@@ -879,8 +886,8 @@ export class TrafficManager {
       for (let s = 0; s < toSpawn; s += 1) {
         this.trySpawnNpc(rng, playerX, playerZ, false, playerFwdX, playerFwdZ, playerSpeedMs);
       }
+      this.refreshCounts();
     }
-    this.refreshCounts();
   }
 
   /** Copies active NPC transforms directly into a pre-allocated typed render buffer (zero-alloc). */
@@ -1128,7 +1135,7 @@ export class TrafficManager {
   }
 
   private trySpawnNpc(
-    rng: SeededRng,
+    sessionRng: SeededRng,
     playerX: number,
     playerZ: number,
     initial: boolean,
@@ -1171,6 +1178,7 @@ export class TrafficManager {
     // streets ahead, then keep the usual 20 attempts anywhere safe.
     const moving = speedMs > 3 && this.graph.halfExtentM > 320;
     const aheadTrials = moving ? 16 : 0;
+    let rng = sessionRng;
     for (let attempt = 0; attempt < 20 + aheadTrials; attempt += 1) {
       const pick = Math.floor(rng.next() * poolLen);
       const edgeIdx = useFiltered ? (this.nearbyEdgeScratch[pick] ?? 0) : pick;
@@ -1186,17 +1194,26 @@ export class TrafficManager {
       const laneIdx = archetype === 'double_parked' ? 0 : Math.floor(rng.next() * edge.laneCount);
       const lane = edge.lanes[laneIdx]!;
       const s = lane.lengthM * (0.18 + rng.next() * 0.64);
-      const curbOffset = archetype === 'double_parked' ? 0.45 : 0;
-      const wx = lane.startX + lane.dirX * s + lane.rightX * curbOffset;
-      const wz = lane.startZ + lane.dirZ * s + lane.rightZ * curbOffset;
-      // Keep pickup/dropoff curb zones clear of permanently double-parked vehicles
-      if (archetype === 'double_parked' && this.nearPickup(edgeIdx, wx, wz)) {
-        continue;
-      }
+      const laneX = lane.startX + lane.dirX * s;
+      const laneZ = lane.startZ + lane.dirZ * s;
+      const parked = archetype === 'double_parked';
+      const wx = parked ? laneX + lane.rightX * 0.45 : laneX;
+      const wz = parked ? laneZ + lane.rightZ * 0.45 : laneZ;
       const dx = wx - playerX;
       const dz = wz - playerZ;
       const d = Math.hypot(dx, dz);
-      if (d < minDistM || d > SPAWN_BUBBLE_MAX_M) continue;
+
+      // The initial traffic lottery samples lane centres. A parked car must
+      // also fit at its actual curb offset without blocking a pickup.
+      if (initial && parked) {
+        const centerDist = Math.hypot(laneX - playerX, laneZ - playerZ);
+        if (
+          centerDist < minDistM ||
+          centerDist > SPAWN_BUBBLE_MAX_M ||
+          this.nearPickup(edgeIdx, laneX, laneZ)
+        )
+          continue;
+      } else if (d < minDistM || d > SPAWN_BUBBLE_MAX_M) continue;
       if (
         attempt < aheadTrials &&
         (dx * forwardX + dz * forwardZ < SPAWN_BUBBLE_MIN_M || d > 300 || d < SCREEN_DISTANCE_M)
@@ -1210,7 +1227,23 @@ export class TrafficManager {
         continue;
 
       const spec = NPC_ARCHETYPES[archetype];
-      if (!spawnClear(this.npcs, edgeIdx, laneIdx, s, wx, wz, spec)) continue;
+      const clear =
+        (!parked ||
+          (d >= minDistM && d <= SPAWN_BUBBLE_MAX_M && !this.nearPickup(edgeIdx, wx, wz))) &&
+        spawnClear(this.npcs, edgeIdx, laneIdx, s, wx, wz, spec);
+      if (!clear && !initial) continue;
+      // Preserve the original three vehicle draws per initial candidate. Extra
+      // spacing retries must not shift the first passenger's seeded route.
+      const speedRoll = rng.next();
+      const colorRoll = rng.next();
+      const cooldownRoll = rng.next();
+      if (!clear) {
+        if (rng === sessionRng) {
+          this.placementRetry.reset(speedRoll * 0x1_0000_0000);
+          rng = this.placementRetry;
+        }
+        continue;
+      }
       slot.generation++;
       slot.unseenSec = 0;
       slot.retiredFor = null;
@@ -1227,18 +1260,18 @@ export class TrafficManager {
       slot.s = s;
       slot.lateralOffsetFromLane = 0;
       slot.speedMs = archetype === 'double_parked' ? 0 : edge.speedLimitMs * spec.speedScale * 0.7;
-      slot.desiredSpeedFactor = 0.92 + rng.next() * 0.16;
+      slot.desiredSpeedFactor = 0.92 + speedRoll * 0.16;
       slot.lengthM = spec.lengthM;
       slot.widthM = spec.widthM;
       slot.heightM = spec.heightM;
-      slot.colorHex = spec.paletteHex[Math.floor(rng.next() * spec.paletteHex.length)] ?? 0x94a3b8;
+      slot.colorHex = spec.paletteHex[Math.floor(colorRoll * spec.paletteHex.length)] ?? 0x94a3b8;
       slot.blinker = archetype === 'double_parked' ? 'hazard' : 'none';
       slot.brakeOn = archetype === 'double_parked';
       slot.rollOffsetRad = 0;
       slot.telegraphTimerSec = 0;
       slot.laneChangeProgress = 0;
       slot.busStopTimerSec = 0;
-      slot.busStopCooldownSec = 6 + rng.next() * 14;
+      slot.busStopCooldownSec = 6 + cooldownRoll * 14;
       slot.hesitantPauseTimerSec = 0;
       slot.stuckTimerSec = 0;
       slot.yieldOverrideSec = 0;

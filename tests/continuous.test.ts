@@ -22,6 +22,29 @@ async function create() {
   return { city, run: new ContinuousRun(city, trip.pickupAnchorId) };
 }
 describe('continuous rides', () => {
+  it('preserves the seeded first offer when initial traffic needs extra placement attempts', async () => {
+    const city = await CitySimulation.create({
+      layout: PHILLY_WORLD_LAYOUT,
+      roadGraph: PHILLY_GRAPH,
+      cityPack: PHILLY_CITY_PACK,
+      seed: 20261219,
+      presetId: 'ff_compact',
+      timeOfDay: 'midday',
+    });
+    try {
+      const first = () => city.spawnCall({ tier: 'standard_vip' });
+      const offer = first();
+      expect(offer).toMatchObject({
+        pickupAnchorId: 'anc_cc_city_hall_n',
+        dropoffAnchorId: 'anc_hw_vine_e',
+      });
+      city.reset(20261219);
+      expect(first()).toEqual(offer);
+    } finally {
+      city.dispose();
+    }
+  });
+
   it('keeps the 5th Street destination through a spin on the final turn', async () => {
     const city = await CitySimulation.create({
       layout: PHILLY_WORLD_LAYOUT,
