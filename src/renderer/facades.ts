@@ -1,0 +1,178 @@
+import * as THREE from 'three';
+import { MeshStandardNodeMaterial } from 'three/webgpu';
+import {
+  attribute,
+  cameraPosition,
+  dot,
+  float,
+  floor,
+  fract,
+  fwidth,
+  hash,
+  max,
+  min,
+  mix,
+  normalWorldGeometry,
+  positionWorld,
+  smoothstep,
+  step,
+  uniform,
+  uv,
+  vec2,
+  vec3,
+} from 'three/tsl';
+import type { BuildingBlockDef } from '../shared/road-graph';
+
+/** The four wall quads each have an integer number of bays and storeys.
+ * UVs are local to a facade, so the last room never wraps around a corner. */
+function wallGeometry(blocks: readonly BuildingBlockDef[]) {
+  const pos: number[] = [],
+    uvs: number[] = [],
+    tints: number[] = [],
+    indices: number[] = [],
+    styles: number[] = [];
+  const tint = new THREE.Color();
+  for (const [i, b] of blocks.entries()) {
+    const w = b.halfWidthX,
+      l = b.halfLengthZ;
+    const cos = Math.cos(b.yawRad ?? 0),
+      sin = Math.sin(b.yawRad ?? 0);
+    // Retain the brick / stone family and variation from the city pack.
+    tint.setHex(b.colorHex);
+    const brick = tint.r > tint.b * 1.42;
+    const curtain = !brick && b.heightM > 42 && i % 3 === 0;
+    tint.lerp(
+      new THREE.Color(brick ? 0xc98862 : curtain ? 0x435d78 : 0xbfb6a1),
+      brick ? 0.14 : curtain ? 0.35 : 0.38 + (i % 4) * 0.067,
+    );
+    const floors = Math.max(2, Math.round(b.heightM / (brick ? 3.39 : 3.89)));
+    for (const [x, z, dx, dz] of [
+      [-w, l, w * 2, 0],
+      [w, l, 0, -l * 2],
+      [w, -l, -w * 2, 0],
+      [-w, -l, 0, l * 2],
+    ] as const) {
+      const n = pos.length / 3;
+      const bays = Math.max(
+        1,
+        Math.round(Math.hypot(dx, dz) / (curtain ? 2.42 : brick ? 2.85 : 3.57)),
+      );
+      for (const [u, v] of [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+      ] as const) {
+        const px = x + dx * u,
+          pz = z + dz * u;
+        pos.push(b.centerX + cos * px + sin * pz, b.heightM * v, b.centerZ + cos * pz - sin * px);
+        uvs.push(u * bays, v * floors);
+        tints.push(tint.r, tint.g, tint.b);
+        styles.push(Number(brick), Number(curtain), i * 391 + Math.abs(x + z));
+      }
+      indices.push(n, n + 1, n + 2, n, n + 2, n + 3);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
+  geo.setAttribute('styleData', new THREE.Float32BufferAttribute(styles, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Depth comes from ray intersections with the back, sides and ceiling of
+// the room behind the window. The pane and its frame stay at the wall.
+function facadeShader() {
+  const material = new MeshStandardNodeMaterial();
+  const night = uniform(0);
+  const style = attribute('styleData', 'vec3');
+  const units = uv();
+  const wall = attribute('color', 'vec3');
+  const coord = fract(units);
+  const outward = normalWorldGeometry;
+  const eye = cameraPosition.sub(positionWorld);
+  const distance = eye.length();
+  const front = dot(eye, outward).abs().max(0.01);
+  const slope = vec2(eye.x.mul(outward.z).sub(eye.z.mul(outward.x)), eye.y)
+    .negate()
+    .div(front);
+  const ground = step(1, units.y).oneMinus();
+  const windows = max(style.y, ground);
+  const width = mix(0.287, 0.459, windows);
+  const height = mix(0.316, 0.394, windows);
+  const point = coord.sub(vec2(0.5, 0.501)).div(vec2(width, height));
+  const edge = max(point.x.abs(), point.y.abs());
+  const aa = fwidth(units).length().mul(0.89).clamp(0.008, 0.34);
+  const fade = smoothstep(265, 500, distance).oneMinus();
+  const frame = smoothstep(float(1.136).sub(aa), float(1.136).add(aa), edge).oneMinus().mul(fade);
+  const aperture = smoothstep(float(1).sub(aa), float(1).add(aa), edge).oneMinus().mul(fade);
+  const vertical = point.x.abs().mul(1.6);
+  const horizontal = point.y.sub(0.318).abs();
+  const mullion = mix(0.345, 1, smoothstep(0.021, aa.add(0.076), min(vertical, horizontal)));
+  const pane = aperture.mul(mullion);
+
+  const ray = vec3(slope, 1);
+  const nearFace = step(vec3(0), ray).mul(2).sub(1);
+  const toPlane = nearFace.sub(vec3(point, 0)).div(nearFace.mul(ray.abs().max(0.0001)));
+  const depth = min(toPlane.z, min(toPlane.x, toPlane.y)).max(0);
+  const room = point.add(ray.xy.mul(depth));
+  const back = smoothstep(0.971, 1, depth);
+  const curtain = step(0.703, room.x.abs()).mul(back);
+  const ceiling = smoothstep(0.898, 1, room.y);
+  const litWall = room.y
+    .add(1)
+    .mul(0.181)
+    .add(0.373)
+    .add(ceiling.mul(0.31))
+    .sub(curtain.mul(0.286));
+  const seed = dot(floor(units), vec2(1, 73)).add(style.z.round());
+  const variation = hash(seed);
+  const lit = step(0.66, variation)
+    .mul(0.785)
+    .add(0.035)
+    .add(ground.mul(step(0.265, variation)).mul(0.318));
+  const sky = mix(vec3(0.041, 0.089, 0.141), vec3(0.27, 0.409, 0.518), slope.y.clamp(0, 0.82));
+  const glass = sky.mul(variation.mul(0.31).add(0.61)).mul(litWall).mul(night.mul(-0.64).add(1));
+  const joint = fract(units.y.mul(24));
+  const brickUV = fract(units.x.mul(9).add(floor(units.y.mul(24)).mul(0.5)));
+  const mortar = step(0.898, joint)
+    .add(step(0.956, brickUV))
+    .mul(style.x)
+    .mul(smoothstep(19, 69, distance).oneMinus());
+  const cornice = step(0.948, coord.y).mul(fade).mul(0.312);
+  const lintel = step(0.799, coord.y).mul(step(0.852, coord.y).oneMinus()).mul(frame);
+  const stone = wall
+    .mul(mortar.mul(0.41).add(1).add(cornice))
+    .mul(mix(0.719, 1, smoothstep(0, 6, positionWorld.y)));
+  const trim = mix(stone, stone.mul(1.437), frame).add(lintel.mul(0.086));
+  const glow = mix(vec3(0.85, 0.66, 0.38), vec3(0.58, 0.775, 1), step(0.885, variation));
+
+  material.colorNode = mix(trim, glass, pane);
+  material.emissiveNode = glow.mul(lit).mul(litWall).mul(pane).mul(night).mul(0.798);
+  material.roughnessNode = mix(0.903, 0.239, pane);
+  material.metalnessNode = pane.mul(0.236);
+  return { material, night };
+}
+
+export function buildFacades(blocks: readonly BuildingBlockDef[], useNodes: boolean) {
+  // WebGPURenderer's WebGL2 backend runs the same TSL graph. The emergency
+  // legacy WebGLRenderer path still gets solid vertex-coloured walls.
+  const nodes = useNodes ? facadeShader() : null;
+  const material =
+    nodes?.material ?? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84 });
+  const walls = new THREE.Mesh(wallGeometry(blocks), material);
+  walls.castShadow = walls.receiveShadow = true;
+  return {
+    walls,
+    update(glow: number) {
+      if (nodes) nodes.night.value = glow;
+    },
+    dispose() {
+      material.dispose();
+      walls.geometry.dispose();
+    },
+  };
+}
