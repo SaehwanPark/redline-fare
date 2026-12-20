@@ -4,8 +4,8 @@
 
 **[Chrome에서 바로 플레이](https://saehwanpark.github.io/redline-fare/)** · [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city) · [회색 주행 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)
 
-> **v0.4.1 · Phase 3 기능 동결**
-> 필라델피아 4개 구역에서 호출을 수락하고 승객을 태워 정산한 뒤 차량과 부품을 구매할 수 있습니다. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)에 자동 검사와 사람 판정을 구분했습니다. 한 차량으로 10분 이상 직접 주행, 외부 참가자의 연속 호출 평가와 차명 비공개 비교가 남아 있어 Phase 4 진입을 보류합니다. v1.0까지 신규 기능을 추가하지 않습니다.
+> **v0.4.1 · [Phase 4 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
+> 필라델피아 4개 구역에서 호출을 수락하고 승객을 태워 정산한 뒤 차량과 부품을 구매할 수 있습니다. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)에 자동 검사와 사람 판정을 구분했습니다. **사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행·외부 평가·차명 비공개 비교 없이도 개발과 배포를 진행합니다. 게임 시스템은 동결하고 로드맵에 있는 시청각 개선과 출시 준비에 집중합니다.
 
 ## 로컬에서 실행하기
 
@@ -43,8 +43,8 @@ npm run dev
 
 - **스택:** Vite + TypeScript(`strict`) + Three.js(`WebGPURenderer` + WebGL2 폴백, TSL) + 싱글스레드 Rapier WASM + 분리형 DOM HUD + Web Audio API
 - **구조 원칙:** `Physics`, `Traffic`, `Navigation`, `Audio`, `Renderer`, `HUD` 모듈 간 직접 참조 금지(이벤트 버스·읽기 전용 스냅샷 통신), 도시 데이터는 City Data Pack으로 분리
-- **예산 목표:** 120Hz 고정 타임스텝 + 보간, 메인 루프 제로 할당, 드로우 콜 ≤100, 초기 로딩 ≤20MB, 최종 ZIP ≤50MB (itch.io iframe 호환)
-- **검증 전략:** 개발 전용 헤드리스 시뮬레이션·MCP 서버로 AI 테스트 플레이를 수행해 물리 이상·교착·밸런스를 선검증하고(프로덕션 번들 제외), 최종 주행감·재미는 사람 플레이테스트로 확정
+- **예산 목표:** 120Hz 고정 타임스텝 + 보간, 메인 루프 제로 할당, 드로우 콜 ≤100, 초기 로딩 ≤20MB, 최종 ZIP ≤50MB
+- **검증 전략:** 개발 전용 헤드리스 시뮬레이션·MCP 서버로 AI 테스트 플레이를 수행해 물리 이상·교착·밸런스를 선검증하고(프로덕션 번들 제외), 주행감·재미는 선택적 사람 평가로 별도 기록
 
 ## 로드맵 개요
 
@@ -53,7 +53,7 @@ npm run dev
 3. **Phase 2:** 미니 시티 코어 루프(도로 그래프, 동적 A*, IDM 교통 AI, 자동 정차, 승객 티어 3종) + MCP 시나리오 자동 검증
 4. **Phase 3:** 필라델피아 2×2km 압축 맵·차량 8종·시간대·랜덤 트러블·전 구역 소크 스위프 (**Feature Freeze**)
 5. **Phase 4:** 필라델피아 실경·게임 화면 비교, 속도감과 시야 검증, 시청각 폴리싱·에셋 압축·실브라우저 성능 최적화
-6. **Phase 5:** 라이브 타이틀·설정·라이선스 모달·AI 회귀 스위트·브라우저/itch.io QA 및 v1.0 런칭
+6. **Phase 5:** 라이브 타이틀·설정·라이선스 모달·AI 회귀 스위트·Chrome QA 및 GitHub Pages v1.0 배포
 
 ## 문서 안내
 
@@ -61,7 +61,7 @@ npm run dev
 - [docs/validation-0.4.1.md](docs/validation-0.4.1.md) — 주행 조건, 회귀 결과, 재현 명령과 사람 판정 항목
 - [docs/human-playtest.md](docs/human-playtest.md) — 첫 방문, 10분 주행, 차명 비공개 비교와 속도감 확인을 위한 기록지
 - [docs/roadmap.md](docs/roadmap.md) — 6단계 마일스톤, Pass Gate, AI 협업 전략, 리스크 대응
-- [docs/technological-considerations.md](docs/technological-considerations.md) — 기술 스택, 공유 그래프/AI 구조, 렌더링·오디오 최적화, 에셋 파이프라인, itch.io 기준
+- [docs/technological-considerations.md](docs/technological-considerations.md) — 기술 스택, 공유 그래프/AI 구조, 렌더링·오디오 최적화, 에셋 파이프라인, Chrome 배포 기준
 - [docs/guides/engineering.md](docs/guides/engineering.md) — 코드·타입·함수형·테스트·도구·TS/Rust 기준
 - [docs/guides/interface-design.md](docs/guides/interface-design.md) — 엔드유저 UI·HUD·내비게이션 UX 원칙
 - [AGENTS.md](AGENTS.md) — AI 에이전트 작업 진입점 및 `.agents/skills/` 재사용 스킬 목록
@@ -114,5 +114,5 @@ Playwright 검사에서 생성한 화면과 수치, 정산별 저장 비교 결�
 
 ## 배포 및 라이선스 계획
 
-- **배포:** [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에 개발 검증판을 자동 배포합니다. [이번 배포](https://github.com/SaehwanPark/redline-fare/actions/runs/50581419635)에서 `main` 반영 후 Chrome으로 42.8초에 호출을 수락하고 46.6초에 주행했습니다. 완성본의 itch.io 배포는 출시 검증 후 진행합니다.
+- **배포:** [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에 개발 검증판을 자동 배포합니다. [이번 배포](https://github.com/SaehwanPark/redline-fare/actions/runs/50581419635)에서 `main` 반영 후 Chrome으로 42.8초에 호출을 수락하고 46.6초에 주행했습니다. itch.io 배포는 제품이 충분히 성숙한 다음 별도로 검토합니다.
 - **라이선스:** 소스 코드는 **MIT** (`LICENSE`), 외부 에셋은 **CC0 / CC-BY / ODbL** ([ASSETS_LICENSE.md](ASSETS_LICENSE.md), `assets-manifest.json` 기반 자동 생성)로 구분합니다.

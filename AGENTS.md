@@ -1,6 +1,8 @@
 # AGENTS.md — Philly Fare (`redline-fare`)
 
-웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). 현재 저장소는 **Phase 3 구현 완료 및 검증 보완(`v0.4.1`, Feature Freeze)** 단계다. **v1.0까지 신규 기능 추가 금지.** [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)을 함께 확인한다. [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에서 Chrome 주행과 1분 이내 배포를 확인했다. 직접 주행·외부 참가자 평가·차종 비교가 남아 Phase 4 진입은 보류 중이다.
+웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Phase 4 진입(`v0.4.1`, Feature Freeze)**. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)을 함께 확인한다. v1.0까지 신규 게임 시스템 추가 금지. Phase 4~5에 명시된 폴리싱·출시 준비만 진행한다.
+
+**사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서
 
@@ -9,20 +11,20 @@
 - 기획·주행 감각·승객 루프·월드 설계: [`docs/project-proposal.md`](docs/project-proposal.md)
 - 마일스톤·Pass Gate·Feature Freeze: [`docs/roadmap.md`](docs/roadmap.md)
 - 기술 스택·최적화 예산·에셋 파이프라인: [`docs/technological-considerations.md`](docs/technological-considerations.md)
-- 차량·튜닝은 제안서 §7의 순정값과 체감 가설을 구분한다. 시각 품질은 §5.3의 필라델피아 실경과 §8.1의 게임 화면을 참고하고, 속도감은 §3.4의 주행 영상과 사람 주행으로 확인한다.
+- 차량·튜닝은 제안서 §7의 순정값과 체감 가설을 구분한다. 시각 품질은 §5.3의 필라델피아 실경과 §8.1의 게임 화면을 참고하고, 속도감은 §3.4의 주행 영상으로 확인하고 체감 평가는 선택적으로 기록한다.
 
 ## 핵심 불변식
 
-- **스택 고정:** Vite + TypeScript(`strict`) + Three.js(`WebGPURenderer` + WebGL2 폴백, TSL) + 싱글스레드 Rapier WASM(itch.io iframe의 COOP/COEP 제약 회피) + 분리형 DOM HUD + Web Audio API.
+- **스택 고정:** Vite + TypeScript(`strict`) + Three.js(`WebGPURenderer` + WebGL2 폴백, TSL) + 싱글스레드 Rapier WASM(COOP/COEP 비의존) + 분리형 DOM HUD + Web Audio API.
 - **모듈 경계:** `Physics`, `Traffic`, `Navigation`, `Audio`, `Renderer`, `HUD` 간 직접 import 금지. 경량 이벤트 버스 또는 읽기 전용 스냅샷으로만 통신하고, 도시 데이터는 City Data Pack으로 분리한다.
 - **런타임 예산:** 120Hz 고정 타임스텝 + 보간, 메인 루프 제로 할당, 드로우 콜 ≤100, 초기 로딩 ≤20MB, 최종 ZIP ≤50MB.
-- **AI 테스트 플레이(개발 전용):** 시뮬레이션 코어는 DOM·렌더·오디오 없이 헤드리스(Node + MCP `stdio`)로 실행 가능하게 경계를 유지하고, MCP/브라우저 브리지는 프로덕션 번들·모듈 의존에서 완전히 분리한다. AI 자동 플레이는 회귀·교착·밸런스 검증에 적극 활용하되, 최종 '손맛'·재미 판정은 사람 주행과 병행한다.
+- **AI 테스트 플레이(개발 전용):** 시뮬레이션 코어는 DOM·렌더·오디오 없이 헤드리스(Node + MCP `stdio`)로 실행 가능하게 경계를 유지하고, MCP/브라우저 브리지는 프로덕션 번들·모듈 의존에서 완전히 분리한다. AI 자동 플레이는 회귀·교착·밸런스 검증에 적극 활용하되, 손맛·재미는 선택적 사람 평가로 구분한다.
 - **스코프 가드:** 현재 Phase의 Pass Gate를 통과한 뒤 다음 단계로 진행한다. Phase 3 종료 시점부터 v1.0까지 Feature Freeze.
 - **기본 규칙:** 들여쓰기 **2스페이스**. 코드베이스·런타임 행동 변화가 없는 문서/설정 작업에서는 테스트·CI를 실행하지 않고 `CHANGELOG.md` 버전도 올리지 않는다.
 
 ## 브라우저 검증 순서
 
-주 대상은 데스크톱 Google Chrome이다. Chrome 기본 동작과 WebGL2 폴백을 우선 검증하고 Safari·Firefox·WebKit 호환성 검사 및 보강은 별도 작업으로 남긴다. [출시 전 호환성 조건](docs/roadmap.md)은 유지한다.
+주 대상은 데스크톱 Google Chrome이다. Chrome 기본 동작과 WebGL2 폴백을 v1.0 기준으로 검증하고 Safari·Firefox·WebKit 호환성 검사 및 보강은 별도 작업으로 남긴다. 공개 배포 대상은 [GitHub Pages](https://saehwanpark.github.io/redline-fare/)다.
 
 ## 명령어
 
