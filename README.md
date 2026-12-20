@@ -4,8 +4,8 @@
 
 **[Chrome에서 바로 플레이](https://saehwanpark.github.io/redline-fare/)** · [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city) · [회색 주행 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)
 
-> **v0.5.0 · [Phase 4 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
-> 필라델피아 4개 구역에서 호출을 수락하고 승객을 태워 정산한 뒤 차량과 부품을 구매할 수 있습니다. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)에 자동 검사와 사람 판정을 구분했습니다. **사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행·외부 평가·차명 비공개 비교 없이도 개발과 배포를 진행합니다. 게임 시스템은 동결하고 로드맵에 있는 시청각 개선과 출시 준비에 집중합니다.
+> **v0.6.0 · [Phase 4 진행 상황](https://github.com/SaehwanPark/redline-fare/issues/6)**
+> [교차로와 거리의 변화](docs/phase-4.md)를 같은 위치에서 확인할 수 있습니다. 필라델피아 4개 구역에서 호출을 수락하고 승객을 태워 정산한 뒤 차량과 부품을 구매할 수 있습니다. [검증 기록](docs/validation-0.4.1.md)과 [로드맵](docs/roadmap.md)에 자동 검사와 사람 판정을 구분했습니다. **사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행·외부 평가·차명 비공개 비교 없이도 개발과 배포를 진행합니다. 게임 시스템은 동결하고 로드맵에 있는 시청각 개선과 출시 준비에 집중합니다.
 
 ## 로컬에서 실행하기
 

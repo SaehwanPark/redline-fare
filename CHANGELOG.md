@@ -3,6 +3,11 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [0.6.0] - 2026-12-20
+
+- Rebuilt six landmarks, including the Philadelphia City Hall clock tower. Added brick, glass and stone facades with parallax rooms, shop canopies, district trees, benches and banners.
+- Cross streets are named on the traffic lights. Checked the [same four driving scenes](docs/phase-4.md) on both Chrome backends and tested that decoration stays out of the lanes, curb stops and river.
+
 ## [0.5.0] - 2026-12-20
 
 - Fitted car bodies, glass, mirrors and working lamp assemblies to the existing vehicle presets. Traffic now has wheels, contact shadows and bus windows.
