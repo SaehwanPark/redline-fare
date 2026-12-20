@@ -149,16 +149,24 @@ function followRoute(
         const car = city.traffic.readNpcMotion(i);
         if (!car) continue;
         const long = car.lengthM > 6;
-        if (!long && (lane.laneCount < 2 || car.speedMs > 1.5)) continue;
+        const wreck = car.physicsMode === 'dynamic';
+        if (!long && !wreck && (lane.laneCount < 2 || car.speedMs > 1.5)) continue;
         const along = (car.worldX - x) * lane.dirX + (car.worldZ - z) * lane.dirZ;
         if (along < 0 || along > look + (long ? 14 : 8) || along >= nearest) continue;
         const side = (car.worldX - tx) * lane.rightX + (car.worldZ - tz) * lane.rightZ;
         const preset = city.sim.getPreset();
         let clearance = car.widthM / 2 + preset.halfWidthM + 0.6;
-        if (long) {
+        if (long || wreck) {
           const alignment = -Math.sin(car.yawRad) * lane.dirX - Math.cos(car.yawRad) * lane.dirZ;
-          if (Math.abs(alignment) < 0.7) continue;
-          clearance += 0.5 * car.lengthM * Math.sqrt(Math.max(0, 1 - alignment ** 2));
+          if (!wreck && Math.abs(alignment) < 0.7) continue;
+          // A disabled car can lie broadside over either lane. Steer past
+          // the projected footprint before driving back toward the route.
+          clearance =
+            0.5 *
+              (car.lengthM * Math.sqrt(Math.max(0, 1 - alignment ** 2)) +
+                car.widthM * Math.abs(alignment)) +
+            preset.halfWidthM +
+            0.6;
           if (Math.abs(side) >= clearance) continue;
           const gap = along - car.lengthM / 2 - preset.halfLengthM;
           if (alignment > 0 && car.speedMs > 1.5) {
@@ -171,7 +179,7 @@ function followRoute(
         if (Math.abs(side) >= clearance) continue;
         let shift = side >= 0 ? side - clearance : side + clearance;
         const limit = lane.roadHalfWidthM - 1.3;
-        if (long) shift = clamp(shift + 0.7, -limit, limit) - 0.7;
+        if (long || wreck) shift = clamp(shift + 0.7, -limit, limit) - 0.7;
         else if (Math.abs(shift + 0.7) > limit) continue;
         nearest = along;
         offset = shift;

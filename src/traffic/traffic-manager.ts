@@ -891,7 +891,10 @@ export class TrafficManager {
   readNpcMotion(
     id: number,
   ): Readonly<
-    Pick<NpcEntity, 'worldX' | 'worldZ' | 'yawRad' | 'speedMs' | 'widthM' | 'lengthM'>
+    Pick<
+      NpcEntity,
+      'worldX' | 'worldZ' | 'yawRad' | 'speedMs' | 'widthM' | 'lengthM' | 'physicsMode'
+    >
   > | null {
     const npc = this.npcs[id];
     return npc?.active ? npc : null;
