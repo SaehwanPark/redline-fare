@@ -340,6 +340,7 @@ export class CitySimulation {
         snap.tick,
         snap.simTimeSec,
         candEdges,
+        snap.linearVelocity,
       );
     }
 

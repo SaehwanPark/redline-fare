@@ -1,4 +1,5 @@
 import type { SimEventBus } from '../shared/events';
+import type { Vec3 } from '../shared/types';
 import type { NavGuideWaypoint, NavSnapshot, TurnManeuver } from '../shared/phase2-types';
 import {
   findNearestEdge,
@@ -195,6 +196,7 @@ export class NavigationController {
     tick: number,
     simTimeSec: number,
     candidateEdgeIndices?: readonly number[],
+    velocity?: Readonly<Vec3>,
   ): Readonly<NavSnapshot> {
     const nearest = findNearestEdge(this.graph, playerX, playerZ, fwdX, fwdZ, candidateEdgeIndices);
     this.currentEdgeIndex = nearest.edgeIndex;
@@ -236,12 +238,19 @@ export class NavigationController {
         this.rebuildRouteSet();
       }
 
-      // Hysteresis + cooldown off-route rerouting
+      // During a spin the nose can face the oncoming lane while the car
+      // still moves along the planned route. Wait for a change of travel.
+      const nearestEdge = this.graph.edges[nearest.edgeIndex]!;
+      const facingBackwards =
+        nearestEdge.oppositeEdgeIndex === this.routeEdges[0] &&
+        velocity !== undefined &&
+        velocity.x * nearestEdge.dirX + velocity.z * nearestEdge.dirZ <= 0;
       // Inside the intersection, a turning car can briefly face another exit.
       // Require progress beyond its stop line before abandoning the guided turn.
       const enteredUnscheduledEdge =
+        !facingBackwards &&
         nearest.s > 0.5 &&
-        nearest.s < this.graph.edges[nearest.edgeIndex]!.lengthM - 0.5 &&
+        nearest.s < nearestEdge.lengthM - 0.5 &&
         nearest.distM < 11.0 &&
         !this.routeSet.has(nearest.edgeIndex) &&
         this.routeEdges.length > 0;

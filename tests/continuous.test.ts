@@ -20,6 +20,41 @@ async function create() {
   return { city, run: new ContinuousRun(city, trip.pickupAnchorId) };
 }
 describe('continuous rides', () => {
+  it('keeps the 5th Street destination through a spin on the final turn', async () => {
+    const city = await CitySimulation.create({
+      layout: PHILLY_WORLD_LAYOUT,
+      roadGraph: PHILLY_GRAPH,
+      cityPack: PHILLY_CITY_PACK,
+      seed: 20261219,
+      presetId: 'awd_rally',
+      drivingMode: 'Comfort',
+      autoCycleTime: false,
+      timeOfDay: 'morning_rush',
+      autoTroubles: true,
+    });
+    const pickupAnchorId = 'anc_cc_market_w';
+    const run = new ContinuousRun(city, pickupAnchorId, (c) => {
+      const input = driveInTraffic(c);
+      if (c.dispatch.getPhase() !== 'to_dropoff') return input;
+      return {
+        ...input,
+        throttle: Math.min(input.throttle, 0.52),
+        brake: Math.min(input.brake, 0.44),
+      };
+    });
+    try {
+      const result = run.ride({
+        pickupAnchorId,
+        dropoffAnchorId: 'anc_oc_5th_cobble',
+        tier: 'standard_vip',
+      });
+      expect(result.failure).toBeNull();
+      expect(result.report?.arrivedInTime).toBe(true);
+    } finally {
+      run.dispose();
+    }
+  });
+
   it('yields to cross traffic on the RR route from Girard Parkway to the ramp', async () => {
     const city = await CitySimulation.create({
       layout: PHILLY_WORLD_LAYOUT,

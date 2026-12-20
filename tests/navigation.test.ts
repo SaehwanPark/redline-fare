@@ -109,6 +109,37 @@ describe('Dynamic A* navigation contracts', () => {
     expect(missed.lastRerouteReason).toBe('off_route');
   });
 
+  it('requires travel toward the opposite lane before abandoning the planned curb', () => {
+    const nav = new NavigationController(PHILLY_GRAPH, new SimEventBus(64));
+    const weights = new Float32Array(PHILLY_GRAPH.edges.length).fill(1);
+    const curb = PHILLY_GRAPH.anchorById.get('anc_oc_5th_cobble')!;
+    const street = PHILLY_GRAPH.edges[curb.edgeIndex]!;
+    nav.setTargetAnchor(curb.id, 619.7, 11, 0, 1, weights, 0, 0);
+    expect(nav.getRouteEdgeIndices()).toEqual([street.index]);
+
+    // After a side impact, the car's nose faces north but it still slides south.
+    const slide = nav.update(624.7, 11.1, -0.512, -0.859, 8.5, weights, 240, 2, undefined, {
+      x: 6.5,
+      y: 0,
+      z: 5.5,
+    });
+    expect(slide.currentEdgeIndex).toBe(street.oppositeEdgeIndex);
+    expect(slide.rerouteCount).toBe(0);
+    expect(slide.routeEdgeIndices).toEqual([street.index]);
+    expect(slide.distanceRemainingM).toBeLessThan(45);
+
+    // A real change of direction on this street still needs a forward alternative.
+    const departure = nav.update(622, 16, 0, -1, 6, weights, 360, 3, undefined, {
+      x: 0,
+      y: 0,
+      z: -6,
+    });
+    expect(departure.rerouteCount).toBe(1);
+    expect(departure.lastRerouteReason).toBe('off_route');
+    expect(departure.routeEdgeIndices[0]).toBe(street.oppositeEdgeIndex);
+    expect(departure.uturnRerouteCount).toBe(0);
+  });
+
   it('does not skip a loop just because the destination is on the opposite curb', () => {
     const nav = new NavigationController(PHILLY_GRAPH, new SimEventBus(64));
     const weights = new Float32Array(PHILLY_GRAPH.edges.length).fill(1);
