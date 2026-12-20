@@ -11,7 +11,11 @@ import {
   recordTripEarnings,
   selectOwnedVehicle,
 } from '../src/shared/progression';
-import { applyUpgradeLoadout, DEFAULT_UPGRADE_LOADOUT } from '../src/shared/upgrades';
+import {
+  applyUpgradeLoadout,
+  DEFAULT_UPGRADE_LOADOUT,
+  UPGRADE_SLOTS,
+} from '../src/shared/upgrades';
 
 describe('8-vehicle catalog, tuning tradeoffs, and progression', () => {
   it('exposes 8 valid FF/FR/AWD/RR presets passing schema validation', () => {
@@ -48,6 +52,39 @@ describe('8-vehicle catalog, tuning tradeoffs, and progression', () => {
     expect(tuned.comfort.launchSharpnessMult).toBeGreaterThan(stock.comfort.launchSharpnessMult);
     expect(tuned.comfort.wetRailGripMult).toBeLessThan(stock.comfort.wetRailGripMult);
     expect(tuned.comfort.brakingHarshnessMult).toBeGreaterThan(stock.comfort.brakingHarshnessMult);
+  });
+
+  it.each(VEHICLE_PRESET_ORDER)('applies the advertised single-slot ratios to %s once', (id) => {
+    const base = structuredClone(VEHICLE_PRESETS[id]);
+    for (const slot of UPGRADE_SLOTS) {
+      for (const tier of [1, 2] as const) {
+        const loadout = { ...DEFAULT_UPGRADE_LOADOUT, [slot]: tier };
+        const { preset, comfort } = applyUpgradeLoadout(VEHICLE_PRESETS[id], loadout);
+        const { suspension: s, turbo: t, tires: r, brakes: b } = loadout;
+        expect(preset.suspension.springRateNm / base.suspension.springRateNm).toBeCloseTo(
+          [1, 1.24, 1.52][s]!,
+          6,
+        );
+        for (const bar of ['antiRollFrontNm', 'antiRollRearNm'] as const) {
+          expect(preset.suspension[bar] / base.suspension[bar]).toBeCloseTo([1, 1.28, 1.58][s]!, 6);
+        }
+        expect(preset.drivetrain.peakTorqueNm / base.drivetrain.peakTorqueNm).toBeCloseTo(
+          [1, 1.22, 1.42][t]!,
+          6,
+        );
+        expect(preset.tire.lateralStiffness / base.tire.lateralStiffness).toBeCloseTo(
+          1 + s * 0.05 + r * 0.08,
+          6,
+        );
+        const dry = preset.tire.peakMu / base.tire.peakMu;
+        expect(dry).toBeCloseTo([1, 1.1, 1.2][r]!, 6);
+        expect(dry * comfort.wetRailGripMult).toBeCloseTo([1, 1.034, 1.032][r]!, 6);
+        expect(preset.brakeForceMaxN / base.brakeForceMaxN).toBeCloseTo([1, 1.18, 1.32][b]!, 6);
+        expect(preset.frontBrakeBias).toBe(base.frontBrakeBias);
+        expect(preset.assist).toEqual(base.assist);
+      }
+    }
+    expect(VEHICLE_PRESETS[id]).toEqual(base);
   });
 
   it('preserves legacy balances without inventing past passenger ratings', () => {

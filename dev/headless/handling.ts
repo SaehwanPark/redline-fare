@@ -47,29 +47,45 @@ async function measure(presetId: VehicleId, loadout: UpgradeLoadout, baseSurface
       let peakSlipDeg = 0,
         peakRollRad = 0,
         driveSlip = 0,
+        wheelSamples = 0,
+        absoluteSlip = 0,
+        cappedSamples = 0,
+        yawAt100ms = 0,
         peakYaw = 0;
       const u = makeInput(throttle, 0, steer, 0, false);
       for (let i = 0; i < ticks; i++) {
         sim.step(u);
         assert.equal(detectSnapshotAnomalies(v).length, 0);
+        assert.equal(v.dominantSurface, baseSurface);
+        if (i === 11) yawAt100ms = v.yawRateRadS;
         peakSlipDeg = Math.max(peakSlipDeg, Math.abs(v.slipAngleDeg));
         peakRollRad = Math.max(peakRollRad, Math.abs(v.weightTransfer.rollRad));
         peakYaw = Math.max(peakYaw, Math.abs(v.yawRateRadS));
         for (const wheel of v.wheels) {
           const split = spec.preset.drivetrain.frontTorqueSplit;
-          if (wheel.index < 2 ? split > 0 : split < 1)
-            driveSlip = Math.max(driveSlip, Math.abs(wheel.slipRatio));
+          if (wheel.grounded && (wheel.index < 2 ? split > 0 : split < 1)) {
+            const slip = Math.abs(wheel.slipRatio);
+            driveSlip = Math.max(driveSlip, slip);
+            absoluteSlip += slip;
+            if (slip >= 1.2 - 1e-6) cappedSamples++;
+            wheelSamples++;
+          }
         }
       }
+      assert(wheelSamples > 0 && Number.isFinite(absoluteSlip));
       return {
         phase,
         speedMs: v.speedMs,
         steerRad: v.wheels[0].steerAngleRad,
         yawRate: v.yawRateRadS,
+        yawAt100ms,
         peakYaw,
         peakSlipDeg,
         peakRollRad,
         driveSlip,
+        // Peaks often hit the solver's clamp. Report duration and magnitude too.
+        meanAbsDriveSlip: absoluteSlip / wheelSamples,
+        cappedDriveSlipFraction: cappedSamples / wheelSamples,
         radiusM: Math.abs(v.yawRateRadS) > 0.001 ? v.speedMs / Math.abs(v.yawRateRadS) : null,
       };
     });
@@ -79,6 +95,8 @@ async function measure(presetId: VehicleId, loadout: UpgradeLoadout, baseSurface
     const brake = makeInput(0, 1, 0);
     for (let i = 0; i < 1200 && v.speedMs > 1; i++) {
       sim.step(brake);
+      assert.equal(detectSnapshotAnomalies(v).length, 0);
+      assert.equal(v.dominantSurface, baseSurface);
       brakingM += Math.hypot(v.position.x - v.prevPosition.x, v.position.z - v.prevPosition.z);
       if (v.absActive) absTicks++;
     }
