@@ -21,11 +21,11 @@ import {
   vec2,
   vec3,
 } from 'three/tsl';
-import type { BuildingBlockDef } from '../shared/road-graph';
+import { windowCount, type BlockDesign } from './block-design';
 
 /** The four wall quads each have an integer number of bays and storeys.
  * UVs are local to a facade, so the last room never wraps around a corner. */
-function wallGeometry(blocks: readonly BuildingBlockDef[]) {
+function wallGeometry(blocks: readonly BlockDesign[]) {
   const pos: number[] = [],
     uvs: number[] = [],
     tints: number[] = [],
@@ -39,8 +39,7 @@ function wallGeometry(blocks: readonly BuildingBlockDef[]) {
       sin = Math.sin(b.yawRad ?? 0);
     // Retain the brick / stone family and variation from the city pack.
     tint.setHex(b.colorHex);
-    const brick = tint.r > tint.b * 1.42;
-    const curtain = !brick && b.heightM > 42 && i % 3 === 0;
+    const { brick, curtain } = b;
     tint.lerp(
       new THREE.Color(brick ? 0xc98862 : curtain ? 0x435d78 : 0xbfb6a1),
       brick ? 0.14 : curtain ? 0.35 : 0.38 + (i % 4) * 0.067,
@@ -53,10 +52,7 @@ function wallGeometry(blocks: readonly BuildingBlockDef[]) {
       [-w, -l, 0, l * 2],
     ] as const) {
       const n = pos.length / 3;
-      const bays = Math.max(
-        1,
-        Math.round(Math.hypot(dx, dz) / (curtain ? 2.42 : brick ? 2.85 : 3.57)),
-      );
+      const bays = windowCount(b, Math.hypot(dx, dz));
       for (const [u, v] of [
         [0, 0],
         [1, 0],
@@ -68,7 +64,7 @@ function wallGeometry(blocks: readonly BuildingBlockDef[]) {
         pos.push(b.centerX + cos * px + sin * pz, b.heightM * v, b.centerZ + cos * pz - sin * px);
         uvs.push(u * bays, v * floors);
         tints.push(tint.r, tint.g, tint.b);
-        styles.push(Number(brick), Number(curtain), i * 391 + Math.abs(x + z));
+        styles.push(Number(brick), Number(curtain), i * 391 + Math.abs(x + z), b.frame);
       }
       indices.push(n, n + 1, n + 2, n, n + 2, n + 3);
     }
@@ -77,7 +73,7 @@ function wallGeometry(blocks: readonly BuildingBlockDef[]) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
-  geo.setAttribute('styleData', new THREE.Float32BufferAttribute(styles, 3));
+  geo.setAttribute('styleData', new THREE.Float32BufferAttribute(styles, 4));
   geo.setIndex(indices);
   geo.computeVertexNormals();
   return geo;
@@ -88,7 +84,7 @@ function wallGeometry(blocks: readonly BuildingBlockDef[]) {
 function facadeShader() {
   const material = new MeshStandardNodeMaterial();
   const night = uniform(0);
-  const style = attribute('styleData', 'vec3');
+  const style = attribute('styleData', 'vec4');
   const units = uv();
   const wall = attribute('color', 'vec3');
   const coord = fract(units);
@@ -101,18 +97,40 @@ function facadeShader() {
     .div(front);
   const ground = step(1, units.y).oneMinus();
   const windows = max(style.y, ground);
-  const width = mix(0.287, 0.459, windows);
-  const height = mix(0.316, 0.394, windows);
+  // Group adjacent bays into narrow sashes, paired casements and wide transoms.
+  const group = floor(units.x.div(float(2).add(style.w)));
+  const pattern = fract(
+    group
+      .add(style.w)
+      .mul(1 / 3)
+      .add(0.12),
+  );
+  const narrow = step(0.3, pattern).oneMinus().mul(windows.oneMinus());
+  const column = style.y.mul(ground.oneMinus()).mul(step(0.65, pattern));
+
+  const wide = step(0.65, pattern).mul(windows.oneMinus());
+  const width = mix(float(0.287).add(wide.mul(0.061)).sub(narrow.mul(0.039)), 0.459, windows);
+  const height = mix(float(0.316).add(narrow.mul(0.044)), 0.394, windows);
   const point = coord.sub(vec2(0.5, 0.501)).div(vec2(width, height));
   const edge = max(point.x.abs(), point.y.abs());
   const aa = fwidth(units).length().mul(0.89).clamp(0.008, 0.34);
   const fade = smoothstep(265, 500, distance).oneMinus();
   const frame = smoothstep(float(1.136).sub(aa), float(1.136).add(aa), edge).oneMinus().mul(fade);
   const aperture = smoothstep(float(1).sub(aa), float(1).add(aa), edge).oneMinus().mul(fade);
-  const vertical = point.x.abs().mul(1.6);
-  const horizontal = point.y.sub(0.318).abs();
+  const vertical = point.x.abs().sub(wide.mul(0.43)).abs().mul(1.6).add(narrow).add(column);
+  const horizontal = point.y.sub(float(0.318).sub(narrow.mul(0.29)).add(wide.mul(0.18))).abs();
   const mullion = mix(0.345, 1, smoothstep(0.021, aa.add(0.076), min(vertical, horizontal)));
-  const pane = aperture.mul(mullion);
+  // Metal fins separate runs of continuous office glazing.
+  const rib = smoothstep(
+    0.013,
+    aa.mul(0.2).add(0.043),
+    fract(units.x.div(4).add(0.5)).sub(0.5).abs(),
+  )
+    .oneMinus()
+    .mul(style.y)
+    .mul(ground.oneMinus())
+    .mul(fade);
+  const pane = aperture.mul(mullion).mul(rib.oneMinus());
 
   const ray = vec3(slope, 1);
   const nearFace = step(vec3(0), ray).mul(2).sub(1);
@@ -147,7 +165,13 @@ function facadeShader() {
   const stone = wall
     .mul(mortar.mul(0.41).add(1).add(cornice))
     .mul(mix(0.719, 1, smoothstep(0, 6, positionWorld.y)));
-  const trim = mix(stone, stone.mul(1.437), frame).add(lintel.mul(0.086));
+  const sill = smoothstep(0.08, 0.14, coord.y)
+    .mul(smoothstep(0.14, 0.2, coord.y).oneMinus())
+    .mul(frame);
+  const trim = mix(stone, stone.mul(float(1.37).add(narrow.mul(0.22)).sub(wide.mul(0.43))), frame)
+    .add(lintel.mul(0.086))
+    .add(sill.mul(0.074))
+    .add(rib.mul(0.174));
   const glow = mix(vec3(0.85, 0.66, 0.38), vec3(0.58, 0.775, 1), step(0.885, variation));
 
   material.colorNode = mix(trim, glass, pane);
@@ -157,7 +181,7 @@ function facadeShader() {
   return { material, night };
 }
 
-export function buildFacades(blocks: readonly BuildingBlockDef[], useNodes: boolean) {
+export function buildFacades(blocks: readonly BlockDesign[], useNodes: boolean) {
   // WebGPURenderer's WebGL2 backend runs the same TSL graph. The emergency
   // legacy WebGLRenderer path still gets solid vertex-coloured walls.
   const nodes = useNodes ? facadeShader() : null;

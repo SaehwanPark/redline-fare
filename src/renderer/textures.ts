@@ -234,6 +234,20 @@ export function createSignTexture(entries: readonly (readonly [string, string])[
       ctx.lineWidth = 4;
       ctx.strokeRect(6, y + 7, 500, row - 14);
     }
+    if (!street) {
+      ctx.fillStyle = 'rgba(255,242,213,0.72)';
+      if (i % 3 === 0) {
+        // The narrow top strip is stretched over the fabric above the sign.
+        for (let x = 12; x < 512; x += 40) ctx.fillRect(x, y + 1, 18, 4);
+      }
+      ctx.fillRect(6, y + row - 6, 500, 2);
+      if (i % 3 === 1) {
+        ctx.strokeStyle = '#e5c894';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(8, y + 6, 496, row - 12);
+      }
+      ctx.fillStyle = '#fff2d5';
+    }
     ctx.fillText(name, 256, y + row * 0.51, 473);
   }
   const tex = new THREE.CanvasTexture(canvas);
