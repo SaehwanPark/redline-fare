@@ -106,6 +106,7 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
  */
 export class DrsController {
   private scale = 1.0;
+  private smoothedFrameMs = 1000 / 60;
   private overBudgetTimer = 0;
   private underBudgetTimer = 0;
 
@@ -119,7 +120,11 @@ export class DrsController {
     renderer: Pick<ActiveRenderer, 'setPixelRatio'>,
     nativeDpr = Math.min(window.devicePixelRatio || 1, 2),
   ): number {
-    if (frameMs > 18.2) {
+    // Interleaved 16.7 / 33.3 ms frames can miss the budget indefinitely
+    // without any uninterrupted run of slow frames. Bound a single long stall
+    // so a backgrounded tab does not lower resolution when focus returns.
+    this.smoothedFrameMs += (Math.min(50, frameMs) - this.smoothedFrameMs) * 0.06;
+    if (this.smoothedFrameMs > 18.2) {
       this.overBudgetTimer += dt;
       this.underBudgetTimer = 0;
       if (this.overBudgetTimer > 0.6 && this.scale > 0.8) {
@@ -127,7 +132,7 @@ export class DrsController {
         renderer.setPixelRatio(nativeDpr * this.scale);
         this.overBudgetTimer = 0;
       }
-    } else if (frameMs <= 17) {
+    } else if (this.smoothedFrameMs <= 17) {
       // A 60 Hz display cannot sustain frame intervals below 13.5 ms.
       this.underBudgetTimer += dt;
       this.overBudgetTimer = 0;

@@ -3,16 +3,24 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, type Browser } from 'playwright';
 import { preview } from 'vite';
 import { frameMs, saveKey, record, installClock } from './keyboard';
+import { installDrawCounter, measureDraws } from './draw-calls';
+
+const fallback = process.argv.includes('--webgl2');
 
 async function replay(browser: Browser, url: string, philly: boolean) {
   const scene = philly ? 'philly' : 'mini_city';
   const recording = await record(philly);
   writeFileSync('artifacts/browser/' + scene + '-keyboard.json', JSON.stringify(recording));
-  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  // Philly's first drop-off turns toward the waterfront. At 21:9 the same
+  // camera can see many more landmark, surface and wall segments at once.
+  const viewport = { width: philly ? 1260 : 960, height: 540 };
+  const page = await browser.newPage({ viewport });
+  const draws: number[] = [];
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   try {
     await page.addInitScript(installClock, frameMs);
+    await page.addInitScript(installDrawCounter, fallback);
     await page.goto(url + '?track=' + scene);
     await page.waitForFunction(() => document.body.innerText.includes('Accept (F)'), null, {
       polling: 50,
@@ -26,10 +34,7 @@ async function replay(browser: Browser, url: string, philly: boolean) {
         const end = start === frame - 1 ? frame : Math.min(frame - 1, start + 20);
         if (end === frame)
           await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 45)));
-        await page.evaluate(
-          (entries) => window.replayKeys(entries),
-          recording.frames.slice(start, end),
-        );
+        draws.push(...(await page.evaluate(measureDraws, recording.frames.slice(start, end))));
         start = end;
       }
       const amount = await page
@@ -49,6 +54,30 @@ async function replay(browser: Browser, url: string, philly: boolean) {
       assert.deepEqual(save, philly ? progression : null);
       console.log(scene, report.callId, frame, amount, progression.wallet);
     }
+    const counter = await page.evaluate(() => window.drawCount);
+    const backend = counter.webgpu > 0 ? 'webgpu' : 'webgl2';
+    const peak = draws.reduce((a, b) => Math.max(a, b));
+    const overBudget = draws.filter((n) => n > 100).length;
+    const result = {
+      scene,
+      backend,
+      viewport,
+      peak,
+      overBudget,
+      firstPeakFrame: draws.indexOf(peak) + 1,
+    };
+    console.log(result);
+    writeFileSync(
+      'artifacts/browser/' + scene + '-' + backend + '-draws.json',
+      JSON.stringify({ ...result, draws }),
+    );
+    assert.equal(draws.length, recording.frames.length);
+    assert(
+      draws.every((n) => n > 0),
+      'Missing draw samples',
+    );
+    assert.equal(overBudget, 0);
+    if (fallback) assert.equal(backend, 'webgl2');
     if (philly) {
       await page.reload();
       await page.waitForFunction(() => document.body.innerText.includes('3 trips'), null, {
@@ -62,7 +91,10 @@ async function replay(browser: Browser, url: string, philly: boolean) {
 }
 
 mkdirSync('artifacts/browser', { recursive: true });
-const server = await preview({ preview: { port: 4189, host: '127.0.0.1' } });
+const server = await preview({
+  build: { outDir: process.env.PHILLY_BUILD_DIR ?? 'dist' },
+  preview: { port: 4189, host: '127.0.0.1' },
+});
 try {
   const url = server.resolvedUrls?.local[0];
   assert(url);

@@ -30,6 +30,8 @@ const DIST_FORBIDDEN_MARKERS = [
   'lil-gui-root',
   'KeyT',
   'dev/browser',
+  'readDriveBudget',
+  'replayKeys',
   'playwright-core',
   'dev/headless',
   'dev/mcp',
