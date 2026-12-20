@@ -83,7 +83,7 @@ export class CityOverlays {
       wMesh.instanceMatrix.needsUpdate = true;
       if (wMesh.instanceColor) wMesh.instanceColor.needsUpdate = true;
       this.group.add(wMesh);
-      this.disposables.push(wGeom, wMat);
+      this.disposables.push(wGeom, wMat, wMesh);
     }
 
     if (layout?.parkZones && layout.parkZones.length > 0) {
@@ -105,7 +105,7 @@ export class CityOverlays {
       pMesh.instanceMatrix.needsUpdate = true;
       if (pMesh.instanceColor) pMesh.instanceColor.needsUpdate = true;
       this.group.add(pMesh);
-      this.disposables.push(pGeom, pMat);
+      this.disposables.push(pGeom, pMat, pMesh);
     }
 
     this.nearby = buildRoadway(graph, this.group, this.disposables);
@@ -125,7 +125,7 @@ export class CityOverlays {
       }
       phMesh.instanceMatrix.needsUpdate = true;
       this.group.add(phMesh);
-      this.disposables.push(phGeom, phMat);
+      this.disposables.push(phGeom, phMat, phMesh);
     }
 
     // 0b. Iconic Landmarks
@@ -188,7 +188,17 @@ export class CityOverlays {
       trimMesh.instanceMatrix.needsUpdate = true;
       if (trimMesh.instanceColor) trimMesh.instanceColor.needsUpdate = true;
       this.group.add(sidewalkMesh, bldgMesh, trimMesh);
-      this.disposables.push(sidewalkGeom, sidewalkMat, bldgGeom, bldgMat, trimGeom, trimMat);
+      this.disposables.push(
+        sidewalkMesh,
+        bldgMesh,
+        trimMesh,
+        sidewalkGeom,
+        sidewalkMat,
+        bldgGeom,
+        bldgMat,
+        trimGeom,
+        trimMat,
+      );
     }
 
     // 4. 3D Floor Navigation Chevrons (1 draw call!)
@@ -211,11 +221,14 @@ export class CityOverlays {
       side: THREE.DoubleSide,
     });
     this.chevronMesh = new THREE.InstancedMesh(chevGeom, chevMat, MAX_CHEVRONS);
+    // WebGPU builds its instance shader on the first frame, which can
+    // precede any active route or incident on a normal startup.
+    this.chevronMesh.setColorAt(0, this.colorNavNormal);
     this.chevronMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.chevronMesh.frustumCulled = false;
     this.chevronMesh.count = 0;
     this.group.add(this.chevronMesh);
-    this.disposables.push(chevGeom, chevMat);
+    this.disposables.push(chevGeom, chevMat, this.chevronMesh);
 
     // 5. Active Pickup / Dropoff Curb Zone Highlight
     const padGeom = new THREE.PlaneGeometry(1, 1);
@@ -253,10 +266,18 @@ export class CityOverlays {
     const tBeaconGeom = new THREE.BoxGeometry(1.4, 0.35, 0.4);
     const tBeaconMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
     this.troubleBeaconMesh = new THREE.InstancedMesh(tBeaconGeom, tBeaconMat, MAX_TROUBLE_PROPS);
+    this.troubleBeaconMesh.setColorAt(0, this.colorOff);
     this.troubleBeaconMesh.count = 0;
 
     this.group.add(this.troubleBarricadeMesh, this.troubleBeaconMesh);
-    this.disposables.push(barGeom, barMat, tBeaconGeom, tBeaconMat);
+    this.disposables.push(
+      this.troubleBarricadeMesh,
+      this.troubleBeaconMesh,
+      barGeom,
+      barMat,
+      tBeaconGeom,
+      tBeaconMat,
+    );
   }
 
   update(

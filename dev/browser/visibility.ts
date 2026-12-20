@@ -23,8 +23,9 @@ async function measure(page: Page, path: string) {
     // Default Philly spawn, stationary FF compact, 1280×720 at device scale 1.
     const regions = {
       road: [285, 516, 90, 65],
-      trunk: [593, 540, 100, 18],
-      sidewalk: [880, 418, 72, 30],
+      // The painted hatch panel is between the rear window and the tail lamps.
+      trunk: [593, 586, 100, 10],
+      sidewalk: [982, 443, 59, 24],
       wall: [180, 105, 200, 106],
     } as const;
     const luma = { road: 0, trunk: 0, sidewalk: 0, wall: 0 };

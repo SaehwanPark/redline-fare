@@ -79,6 +79,7 @@ function fleet(bus: boolean) {
     shell,
     new THREE.MeshStandardMaterial({ roughness: 0.36, metalness: 0.23 }),
   );
+  paint.setColorAt(0, new THREE.Color());
   const trim = instances(
     details,
     new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0.14 }),

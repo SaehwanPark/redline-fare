@@ -60,6 +60,7 @@ export class TrafficSignals {
       new THREE.MeshBasicMaterial({ toneMapped: false }),
       count,
     );
+    this.lights.setColorAt(0, this.red);
     this.poles.frustumCulled = this.lights.frustumCulled = false;
     this.poles.count = this.lights.count = 0;
     group.add(this.poles, this.lights);
