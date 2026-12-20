@@ -1,5 +1,6 @@
 import { DispatchController, type DispatchCallbacks, type DispatchStepInput } from '../dispatch';
-import { computeAnchorRoute, NavigationController } from '../navigation';
+import { RecentRoads } from './recent-roads';
+import { NavigationController } from '../navigation';
 import {
   DEFAULT_CHUNK_SIZE_M,
   chunkAxis,
@@ -93,9 +94,17 @@ export class CitySimulation {
   readonly dispatch: DispatchController;
   readonly npcRenderBuffer: NpcRenderBuffer;
 
-  private readonly routeEstimator = (fromId: string, toId: string): number | null => {
-    const res = computeAnchorRoute(this.roadGraph, fromId, toId, this.traffic.edgeWeights);
-    return res ? res.totalDistanceM : null;
+  private readonly recentRoads: RecentRoads;
+  private readonly routeEstimator = (fromId: string, toId: string) => {
+    const pos = this.sim.getSnapshot().position;
+    return this.recentRoads.estimate(
+      fromId,
+      toId,
+      this.navigation.getCurrentEdgeIndex(),
+      pos.x,
+      pos.z,
+      this.traffic.edgeWeights,
+    );
   };
 
   private readonly dispatchInput: {
@@ -141,6 +150,7 @@ export class CitySimulation {
     options: CitySimulationOptions,
   ) {
     this.sim = sim;
+    this.recentRoads = new RecentRoads(roadGraph);
     this.dispatchInput = {
       dt: FIXED_DT,
       tick: 0,
@@ -223,6 +233,7 @@ export class CitySimulation {
       } else if (event.type === 'pothole_hit') {
         this.dispatch.notifyPotholeHit(event.severity);
       } else if (event.type === 'settlement') {
+        this.recentRoads.settle();
         this.progression = recordTripEarnings(
           this.progression,
           event.report.totalPayout,
@@ -261,6 +272,7 @@ export class CitySimulation {
       snap.position.z,
     );
     this.dispatch.reset();
+    this.recentRoads.reset();
     this.dispatch.setWallet(this.progression.wallet);
     this.stageElapsedSec = 0;
     this.totalCycleElapsedSec = 0;
@@ -385,6 +397,9 @@ export class CitySimulation {
     frame.surface = snap.dominantSurface;
     frame.timeOfDay = this.traffic.getTimeOfDay();
     frame.currentEdgeIndex = this.navigation.getCurrentEdgeIndex();
+    const phase = this.dispatch.getPhase();
+    if ((phase === 'to_pickup' || phase === 'to_dropoff') && snap.speedMs > 0.1)
+      this.recentRoads.mark(frame.currentEdgeIndex, frame.carX, frame.carZ);
     const cmd = this.dispatch.step(frame, this.dispatchCallbacks);
 
     if (cmd.justStarted) {

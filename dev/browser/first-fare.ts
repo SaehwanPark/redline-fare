@@ -50,7 +50,7 @@ async function firstCall(browser: Browser, url: string, fallback: boolean) {
   });
   await page.addInitScript(installDrawCounter, fallback);
   try {
-    await page.goto(url);
+    await page.goto(url + '?seed=20261219');
     const start = page.getByRole('button', { name: 'Start shift' });
     await start.waitFor();
     await page.evaluate(() => document.fonts.ready);

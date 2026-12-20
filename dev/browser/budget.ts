@@ -29,7 +29,7 @@ async function measure(url: string, fallback: boolean) {
     });
     if (fallback)
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
-    await page.goto(url + (exercise ? '#drs' : ''));
+    await page.goto(url + '?seed=20261219' + (exercise ? '#drs' : ''));
     // The trusted Enter gesture starts the simulation and unlocks audio.
     await startShift(page);
     const handle = await page.waitForFunction(() => window.readDriveBudget(), null, {

@@ -196,3 +196,22 @@ describe('passenger call constraints and scoring during a trip', () => {
     expect(dispatch.getSnapshot().driftSeconds).toBe(13.75);
   });
 });
+
+it('keeps the only reachable offer even when both legs have been driven recently', () => {
+  const { dispatch } = setup();
+  let estimates = 0;
+  const offer = dispatch.spawnCall(
+    new SeededRng(10),
+    { tier: 'late' },
+    0,
+    0,
+    () => {
+      estimates++;
+      return estimates === 1 ? { distance: 250, weight: Math.exp(-8) } : null;
+    },
+    callbacks,
+  );
+  expect(estimates).toBeGreaterThan(1);
+  expect(offer?.routeDistanceM).toBe(250);
+  expect(offer?.offerExpiresInSec).toBe(25);
+});

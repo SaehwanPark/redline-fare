@@ -3,6 +3,10 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.4.0] - 2026-12-20
+
+- Vary first fares between sessions and prefer pickups and trips away from recently driven streets. Use `?seed=20261219` to repeat a drive.
+
 ## [1.3.0] - 2026-12-20
 
 - Give street trees, lamp posts and benches physical contact at their visible positions. Let wheels ride over raised kerbs, with junction openings and stop zones kept clear.

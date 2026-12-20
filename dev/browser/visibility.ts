@@ -68,7 +68,7 @@ try {
         await page.addInitScript(() =>
           Object.defineProperty(navigator, 'gpu', { value: undefined }),
         );
-      await page.goto(url);
+      await page.goto(url + '?seed=20261219');
       await startShift(page);
       await page.keyboard.press('f');
       await page.locator('.hud-nav-banner').waitFor();
