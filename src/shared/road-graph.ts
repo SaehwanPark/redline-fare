@@ -59,6 +59,8 @@ export interface RoadEdge {
   readonly toNodeId: string;
   readonly fromNodeIndex: number;
   readonly toNodeIndex: number;
+  /** Distance from each junction center to its stop line. */
+  readonly setbackM: number;
   readonly oppositeEdgeIndex: number; // -1 if one-way
   readonly streetName: string;
   readonly district: DistrictTag;
@@ -136,6 +138,7 @@ export interface RoadGraphDef {
 }
 
 export interface RoadGraph {
+  readonly maxSpeedMs: number;
   readonly name: string;
   readonly halfExtentM: number;
   readonly nodes: readonly RoadNode[];
@@ -272,6 +275,7 @@ export function buildRoadGraph(def: RoadGraphDef): RoadGraph {
       fromNodeIndex: fromIdx,
       toNodeIndex: toIdx,
       oppositeEdgeIndex: oppIdx,
+      setbackM: setback,
       streetName: e.streetName,
       district: e.district,
       surface: e.surface,
@@ -363,6 +367,7 @@ export function buildRoadGraph(def: RoadGraphDef): RoadGraph {
   return {
     name: def.name,
     halfExtentM: def.halfExtentM,
+    maxSpeedMs: edges.reduce((v, edge) => Math.max(v, edge.speedLimitMs), 3),
     nodes,
     nodeById,
     edges,

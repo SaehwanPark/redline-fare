@@ -9,6 +9,7 @@ import {
   purchaseUpgrade,
   purchaseVehicle,
   recordTripEarnings,
+  selectOwnedVehicle,
 } from '../src/shared/progression';
 import { applyUpgradeLoadout, DEFAULT_UPGRADE_LOADOUT } from '../src/shared/upgrades';
 
@@ -49,25 +50,53 @@ describe('8-vehicle catalog, tuning tradeoffs, and progression', () => {
     expect(tuned.comfort.brakingHarshnessMult).toBeGreaterThan(stock.comfort.brakingHarshnessMult);
   });
 
-  it('validates purchase, upgrade, earnings, and save JSON round-trip', () => {
-    let state = createInitialProgression('ff_compact', 0);
+  it('preserves legacy balances without inventing past passenger ratings', () => {
+    const original = createInitialProgression('ff_compact', 165);
+    const legacy = {
+      ownedVehicleIds: original.ownedVehicleIds,
+      activeVehicleId: original.activeVehicleId,
+      wallet: original.wallet,
+      completedCalls: 12,
+      totalEarnings: 305,
+      upgradesByVehicle: { ff_compact: { ...DEFAULT_UPGRADE_LOADOUT, turbo: 1 } },
+    };
+    const restored = parseProgressionState(legacy)!;
+    expect(restored.ratedCalls).toBe(0);
+    expect(restored.upgradesByVehicle.ff_compact.turbo).toBe(1);
+    const next = recordTripEarnings(recordTripEarnings(restored, 77, 3.5), 54, 4);
+    expect(parseProgressionState(JSON.parse(JSON.stringify(next)))).toMatchObject({
+      wallet: 296,
+      completedCalls: 14,
+      ratedCalls: 2,
+      totalStars: 7.5,
+    });
+    expect(parseProgressionState({ ...next, totalStars: 11 })).toBeNull();
+    expect(parseProgressionState({ ...next, ratedCalls: 15 })).toBeNull();
+  });
+
+  it('rejects unaffordable purchases, unowned selection and damaged saves', () => {
+    const state = createInitialProgression('ff_compact', 179);
     expect(canPurchaseVehicle(state, 'ff_exec')).toBe(false);
-    state = recordTripEarnings(state, 350);
-    expect(canPurchaseVehicle(state, 'ff_exec')).toBe(true);
-    const bought = purchaseVehicle(state, 'ff_exec');
-    expect(bought).not.toBeNull();
-    state = bought!;
-    expect(state.wallet).toBe(170);
-    expect(state.activeVehicleId).toBe('ff_exec');
-
-    expect(canPurchaseUpgrade(state, 'ff_exec', 'suspension')).toBe(true);
-    const upgraded = purchaseUpgrade(state, 'ff_exec', 'suspension');
-    expect(upgraded).not.toBeNull();
-    state = upgraded!;
-    expect(state.upgradesByVehicle.ff_exec.suspension).toBe(1);
-
-    const parsed = parseProgressionState(JSON.parse(JSON.stringify(state)));
-    expect(parsed).toEqual(state);
-    expect(parseProgressionState({ wallet: -10 })).toBeNull();
+    expect(purchaseVehicle(state, 'ff_exec')).toBeNull();
+    expect(selectOwnedVehicle(state, 'ff_exec')).toBeNull();
+    expect(canPurchaseUpgrade(state, 'ff_exec', 'brakes')).toBe(false);
+    expect(purchaseUpgrade(state, 'ff_exec', 'brakes')).toBeNull();
+    expect(
+      purchaseUpgrade(createInitialProgression('ff_compact', 94), 'ff_compact', 'brakes'),
+    ).toBeNull();
+    expect(
+      purchaseUpgrade(createInitialProgression('ff_compact', 95), 'ff_compact', 'brakes')?.wallet,
+    ).toBe(0);
+    expect(parseProgressionState({ ...state, activeVehicleId: 'ff_exec' })).toBeNull();
+    expect(parseProgressionState({ ...state, wallet: -1 })).toBeNull();
+    expect(
+      parseProgressionState({
+        ...state,
+        upgradesByVehicle: {
+          ...state.upgradesByVehicle,
+          ff_compact: { ...DEFAULT_UPGRADE_LOADOUT, turbo: 3 },
+        },
+      }),
+    ).toBeNull();
   });
 });

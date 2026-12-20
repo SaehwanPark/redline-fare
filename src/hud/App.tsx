@@ -60,6 +60,7 @@ export function HudApp(props: {
   actions: HudActions;
 }) {
   const { snapshot, minimap, showPerf, showGarage, actions } = props;
+  const inCity = snapshot.phase2 && snapshot.phase2.sceneId !== 'whitebox';
   const surf = SURFACES[snapshot.surface];
   const rpmPct = Math.min(
     100,
@@ -125,10 +126,16 @@ export function HudApp(props: {
           <div class="hud-card hud-hint">
             <span>WASD Drive</span>
             <span>Space HB</span>
-            <span>F Call</span>
-            <span>G Garage</span>
-            <span>L Time</span>
-            <span>N 3D Nav</span>
+            {inCity && (
+              <>
+                <span>F Call</span>
+                <span>G Garage</span>
+                <span>L Time</span>
+                <span>N 3D Nav</span>
+              </>
+            )}
+            <span>C Controls</span>
+            <span>P Pause</span>
             <span>R Reset</span>
             <span>1-3 Mode</span>
           </div>
@@ -161,22 +168,26 @@ export function HudApp(props: {
                 >
                   Track
                 </button>
-                <button
-                  type="button"
-                  class="hud-pill"
-                  title="Advance time of day (L)"
-                  onClick={actions.onCycleTimeOfDay}
-                >
-                  {snapshot.phase2.clockLabel}
-                </button>
-                <button
-                  type="button"
-                  class={`hud-pill ${snapshot.phase2.nav3dEnabled ? 'is-active' : ''}`}
-                  title="Toggle 3D floor guide chevrons (N)"
-                  onClick={actions.onToggleNav3d}
-                >
-                  Guide
-                </button>
+                {inCity && (
+                  <>
+                    <button
+                      type="button"
+                      class="hud-pill"
+                      title="Advance time of day (L)"
+                      onClick={actions.onCycleTimeOfDay}
+                    >
+                      {snapshot.phase2.clockLabel}
+                    </button>
+                    <button
+                      type="button"
+                      class={`hud-pill ${snapshot.phase2.nav3dEnabled ? 'is-active' : ''}`}
+                      title="Toggle 3D floor guide chevrons (N)"
+                      onClick={actions.onToggleNav3d}
+                    >
+                      Guide
+                    </button>
+                  </>
+                )}
               </div>
             ) : null}
             <div class="hud-pill-group" role="group" aria-label="Drivetrain quick select">
@@ -244,9 +255,11 @@ export function HudApp(props: {
               >
                 Perf
               </button>
-              <button type="button" class="hud-pill" onClick={actions.onToggleTuning}>
-                Tune
-              </button>
+              {import.meta.env.DEV && (
+                <button type="button" class="hud-pill" onClick={actions.onToggleTuning}>
+                  Tune
+                </button>
+              )}
               <button
                 type="button"
                 class={`hud-pill ${snapshot.audioMuted ? 'is-warn' : ''}`}
@@ -259,7 +272,7 @@ export function HudApp(props: {
               </button>
             </div>
           </div>
-          {snapshot.phase2 ? (
+          {inCity && snapshot.phase2 ? (
             <DispatchSidePanel
               p2={snapshot.phase2}
               actions={{
@@ -350,7 +363,7 @@ export function HudApp(props: {
           ownedVehicleIds={snapshot.phase2.progression.ownedVehicleIds}
           activeVehicleId={snapshot.phase2.progression.activeVehicleId}
           upgradesByVehicle={snapshot.phase2.progression.upgradesByVehicle}
-          freeVehicleMode={snapshot.phase2.sceneId === 'whitebox'}
+          freeVehicleMode={snapshot.phase2.sceneId === 'mini_city'}
           onSelectOrBuyVehicle={actions.onSelectPreset}
           onBuyUpgrade={actions.onBuyUpgrade}
           onClose={actions.onToggleGarage}
@@ -364,7 +377,7 @@ export function HudApp(props: {
             <p>
               {snapshot.pointerLockLost
                 ? 'Click Resume to re-lock mouse steering, or switch back to keyboard controls.'
-                : 'Simulation is paused. Resume to continue testing on the whitebox track.'}
+                : 'Resume to keep driving. Reset returns you to the starting point and ends your current trip.'}
             </p>
             <div class="hud-modal-actions">
               <button type="button" class="hud-btn-primary" onClick={actions.onResume}>

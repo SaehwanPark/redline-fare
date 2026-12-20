@@ -384,6 +384,9 @@ export class VehiclePhysicsRig {
     this.scratchPrevLinVel.y = 0;
     this.scratchPrevLinVel.z = 0;
     this.resetWheelBuffers();
+    // The road vibration phase and pothole cooldowns belong to the previous run.
+    this.distanceTraveledM = 0;
+    this.potholeCooldowns.fill(0);
     this.chunkManager.update(x, z, true);
     this.world.propagateModifiedBodyPositionsToColliders();
     this.syncRapierQueries();
@@ -406,7 +409,7 @@ export class VehiclePhysicsRig {
     for (let i = 0; i < count; i += 1) {
       const p = proxies[i]!;
       const slot = this.npcProxies[i]!;
-      if (!p.active) {
+      if (!p.active || p.mode === 'math') {
         if (slot.mode !== 'inactive') {
           slot.mode = 'inactive';
           slot.npcId = -1;
@@ -415,13 +418,17 @@ export class VehiclePhysicsRig {
         continue;
       }
 
-      if (slot.npcId !== p.id || slot.mode === 'inactive') {
+      if (slot.npcId !== p.id || slot.mode !== p.mode) {
         // Avoid spawning a kinematic collider directly inside the player chassis (prevents depenetration spikes)
         const playerPos = this.chassisBody.translation();
         const minSep = Math.max(p.halfLengthM, p.halfWidthM) + this.preset.halfLengthM * 0.65;
         const dx = p.x - playerPos.x;
         const dz = p.z - playerPos.z;
         if (p.mode === 'kinematic' && dx * dx + dz * dz < minSep * minSep) {
+          // A packed slot may still hold the previous NPC's collider.
+          slot.body.setEnabled(false);
+          slot.mode = 'inactive';
+          slot.npcId = -1;
           continue;
         }
         slot.npcId = p.id;
@@ -565,8 +572,6 @@ export class VehiclePhysicsRig {
     this.destructiblesHit = 0;
     this.potholesHit = 0;
     this.potholeCooldowns.fill(0);
-    this.avgDrivenSlipRatio = 0;
-    this.maxLockSlipRatio = 0;
     this.antiFlipActive = false;
     this.distanceTraveledM = 0;
     this.collisionCooldownSec = 0;
@@ -1000,8 +1005,9 @@ export class VehiclePhysicsRig {
     const rawPostLin = this.chassisBody.linvel();
     const maxPhysSpeedMs = 68; // ~245 km/h hard safety cap
     const postSpeedMag = Math.hypot(rawPostLin.x, rawPostLin.y, rawPostLin.z);
-    if (postSpeedMag > maxPhysSpeedMs) {
-      const s = maxPhysSpeedMs / postSpeedMag;
+    // Pileups can launch a chassis vertically at less than the horizontal cap.
+    if (postSpeedMag > maxPhysSpeedMs || rawPostLin.y < -12 || rawPostLin.y > 8) {
+      const s = postSpeedMag > maxPhysSpeedMs ? maxPhysSpeedMs / postSpeedMag : 1;
       this.scratchVecB.x = rawPostLin.x * s;
       this.scratchVecB.y = clamp(rawPostLin.y * s, -12, 8);
       this.scratchVecB.z = rawPostLin.z * s;
@@ -1099,7 +1105,9 @@ export class VehiclePhysicsRig {
         this.scratchRay,
         maxRayLen,
         true,
-        RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC,
+        // Only the street and other static obstacles can support a wheel.
+        // A kinematic car entering from the side must not act as a ramp.
+        RAPIER.QueryFilterFlags.ONLY_FIXED,
         undefined,
         this.chassisCollider,
         this.chassisBody,
@@ -1229,8 +1237,9 @@ export class VehiclePhysicsRig {
       }
       if (meta.kind === 'npc' && meta.npcSlot !== undefined) {
         const slot = this.npcProxies[meta.npcSlot];
-        if (slot && slot.npcId >= 0 && impulse > 140 && this.collisionCooldownSec <= 0) {
-          this.collisionCooldownSec = 0.14;
+        // Promote each new contact independently, even in a multi-car pileup.
+        // A wreck already promoted to dynamic cannot bill the same impact twice.
+        if (slot?.mode === 'kinematic' && slot.npcId >= 0 && impulse > 140) {
           const lin = this.chassisBody.linvel();
           const exempt = this.autoStopActive;
           if (!exempt) {
@@ -1554,6 +1563,8 @@ export class VehiclePhysicsRig {
   }
 
   private resetWheelBuffers(): void {
+    this.avgDrivenSlipRatio = 0;
+    this.maxLockSlipRatio = 0;
     const eqComp = Math.min(
       this.preset.suspension.maxTravelM * 0.85,
       (this.preset.massKg * GRAVITY * 0.25) / Math.max(this.preset.suspension.springRateNm, 1),

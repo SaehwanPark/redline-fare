@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { MINI_CITY_GRAPH } from '../src/data/mini-city';
-import { classifyCurbStopStyle, computeSettlementReport, isInsideCurbZone } from '../src/dispatch';
+import {
+  CURB_STOP_ALIGN_SEC,
+  easeAlignT,
+  lerpAngleShortest,
+  classifyCurbStopStyle,
+  computeSettlementReport,
+  isInsideCurbZone,
+} from '../src/dispatch';
 
 describe('Curb stop and passenger tier scoring contracts', () => {
   const anchor = MINI_CITY_GRAPH.anchorById.get('anc_city_hall_n')!;
@@ -26,6 +33,28 @@ describe('Curb stop and passenger tier scoring contracts', () => {
     expect(isInsideCurbZone({ ...base, carFwdX: -anchor.dirX, carFwdZ: -anchor.dirZ })).toBe(false);
     // Far outside curb box rejected
     expect(isInsideCurbZone({ ...base, carX: anchor.pos.x + 12 })).toBe(false);
+  });
+
+  it('aligns a perpendicular arrival without a yaw spike or overshooting the stop', () => {
+    const ticks = Math.round(CURB_STOP_ALIGN_SEC * 120);
+    for (const slope of [-3, 0, 1.4, 12]) {
+      let prev = 0;
+      for (let i = 1; i <= ticks; i++) {
+        const t = easeAlignT(i / ticks, slope);
+        expect(t).toBeGreaterThanOrEqual(prev);
+        expect(t).toBeLessThanOrEqual(1);
+        prev = t;
+      }
+      expect(prev).toBe(1);
+    }
+    const initial = 0.75 * Math.PI;
+    let yaw = initial;
+    for (let i = 1; i <= ticks; i++) {
+      const next = lerpAngleShortest(initial, -initial, easeAlignT(i / ticks));
+      expect(Math.abs(next - yaw) * 120).toBeLessThan(4);
+      yaw = next;
+    }
+    expect(yaw).toBeCloseTo(initial + Math.PI / 2);
   });
 
   it('classifies Smooth, Skid, and Stylish curb stop entries accurately', () => {

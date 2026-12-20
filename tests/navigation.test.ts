@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PHILLY_GRAPH } from '../src/data/philly-city';
 import { MINI_CITY_GRAPH } from '../src/data/mini-city';
 import {
   classifyTurnManeuver,
@@ -74,6 +75,49 @@ describe('Dynamic A* navigation contracts', () => {
       const b = MINI_CITY_GRAPH.edges[res!.edgeIndices[i + 1]!]!;
       expect(classifyTurnManeuver(a, b)).not.toBe('uturn');
     }
+  });
+
+  it('does not repeat the reroute flash when the best path remains unchanged', () => {
+    const nav = new NavigationController(MINI_CITY_GRAPH, new SimEventBus(64));
+    const lane = MINI_CITY_GRAPH.edgeById.get('e_ns_2_2_n')!.lanes[0]!;
+    const weights = new Float32Array(MINI_CITY_GRAPH.edges.length).fill(1);
+    nav.setTargetAnchor(
+      'anc_city_hall_n',
+      lane.startX,
+      lane.startZ,
+      lane.dirX,
+      lane.dirZ,
+      weights,
+      0,
+      0,
+    );
+    nav.forceTroubleReroute(lane.startX, lane.startZ, lane.dirX, lane.dirZ, weights, 240, 2);
+    expect(nav.getSnapshot().rerouteCount).toBe(0);
+  });
+
+  it('keeps the Logan Square turn through the junction but detects taking a wrong exit', () => {
+    const nav = new NavigationController(PHILLY_GRAPH, new SimEventBus(64));
+    const weights = new Float32Array(PHILLY_GRAPH.edges.length).fill(1);
+    expect(nav.setTargetAnchor('anc_pk_logan_n', -619, -607, 0, -1, weights, 0, 0)).toBe(true);
+    const original = [...nav.getRouteEdgeIndices()];
+    weights[PHILLY_GRAPH.anchorById.get('anc_pk_logan_n')!.edgeIndex] = 5;
+    const turning = nav.update(-614, -618, 1, 0, 6, weights, 240, 2);
+    expect(turning.rerouteCount).toBe(0);
+    expect(turning.routeEdgeIndices).toEqual(original.slice(1));
+    const missed = nav.update(-594, -618, 1, 0, 6, weights, 600, 5);
+    expect(missed.rerouteCount).toBe(1);
+    expect(missed.lastRerouteReason).toBe('off_route');
+  });
+
+  it('does not skip a loop just because the destination is on the opposite curb', () => {
+    const nav = new NavigationController(PHILLY_GRAPH, new SimEventBus(64));
+    const weights = new Float32Array(PHILLY_GRAPH.edges.length).fill(1);
+    expect(nav.setTargetAnchor('anc_cc_broad_mid_s', -1, 332, 0, 1, weights, 0, 0)).toBe(true);
+    const original = [...nav.getRouteEdgeIndices()];
+    expect(original.length).toBeGreaterThan(1);
+    const passing = nav.update(4, 361, 0, 1, 8, weights, 240, 2);
+    expect(passing.rerouteCount).toBe(0);
+    expect(passing.routeEdgeIndices).toEqual(original);
   });
 
   it('applies off-route hysteresis and reroute cooldown to prevent flickering', () => {

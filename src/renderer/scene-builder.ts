@@ -12,6 +12,8 @@ import {
 
 export interface BuiltVehicleMeshes {
   readonly root: THREE.Group;
+  applyDimensions(next: Readonly<VehiclePreset>): void;
+  readonly wheelOffsets: readonly THREE.Vector3[];
   readonly bodyTiltGroup: THREE.Group;
   readonly bodyMesh: THREE.Mesh;
   readonly bodyMat: THREE.MeshStandardMaterial;
@@ -370,10 +372,30 @@ function buildVehicleMeshes(
     spinners.push(spinner);
   }
 
+  const wheelOffsets = pivots.map(() => new THREE.Vector3());
+  const initialRadius = preset.wheelRadiusM;
+  // Always scale from the geometry's original dimensions. Garage swaps must not compound.
+  function applyDimensions(next: Readonly<VehiclePreset>) {
+    const widthScale = (next.halfWidthM * 2) / w;
+    const lengthScale = (next.halfLengthM * 2) / l;
+    bodyTiltGroup.scale.set(widthScale, (next.halfHeightM * 2) / h, lengthScale);
+    blobShadow.scale.set(widthScale, 1, lengthScale);
+    for (const [i, pivot] of pivots.entries()) {
+      pivot.scale.set(1, next.wheelRadiusM / initialRadius, next.wheelRadiusM / initialRadius);
+      wheelOffsets[i]!.set(
+        i % 2 === 0 ? -next.halfTrackM : next.halfTrackM,
+        -next.halfHeightM + 0.08 - next.suspension.restLengthM,
+        i < 2 ? -next.frontAxleZM : next.rearAxleZM,
+      );
+    }
+  }
+  applyDimensions(preset);
   // Wheels and blob shadow are added to scene via root's parent when attached;
   // keep them as direct children on a detached world space holder via scene.add in controller.
   return {
     root,
+    applyDimensions,
+    wheelOffsets,
     bodyTiltGroup,
     bodyMesh,
     bodyMat,

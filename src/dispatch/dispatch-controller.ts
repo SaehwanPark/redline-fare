@@ -65,7 +65,6 @@ export interface DispatchStepInput {
   readonly surface?: SurfaceTag;
   readonly timeOfDay?: TimeOfDay;
   readonly currentEdgeIndex: number;
-  readonly troubleEdgeIndices: readonly number[];
   readonly routeEstimator: (fromAnchorId: string, toAnchorId: string) => number | null;
 }
 
@@ -129,7 +128,6 @@ export class DispatchController {
   private smartDetourPending = false;
   private smartDetourAwarded = false;
   private detourTroubleEdgeSet = new Set<number>();
-  private enteredTroubleEdgeDuringRide = false;
 
   // Curb stop state
   private curbPhase: CurbStopPhase = 'idle';
@@ -141,6 +139,7 @@ export class DispatchController {
   private curbStartY = 0;
   private curbStartZ = 0;
   private curbStartYaw = 0;
+  private curbApproachSlope = 0;
   private curbWaitEmitted = false;
   private hazardLightsOn = false;
 
@@ -207,7 +206,6 @@ export class DispatchController {
     this.smartDetourPending = false;
     this.smartDetourAwarded = false;
     this.detourTroubleEdgeSet.clear();
-    this.enteredTroubleEdgeDuringRide = false;
     this.resetCurbStop();
     this.brakeHoldSec = 0;
     this.recentPeakSlipDeg = 0;
@@ -216,6 +214,7 @@ export class DispatchController {
     this.recentHandbrakeTimerSec = 0;
     this.comfortPenaltyCooldownSec = 0;
     this.hazardReleaseCooldownSec = 0;
+    this.hazardLightsOn = false;
   }
 
   isAutoStopping(): boolean {
@@ -262,7 +261,7 @@ export class DispatchController {
 
   /** Marks active ride as having a trouble spawned on route so taking a parallel street pays bonus. */
   notifyTroubleOnRoute(edgeIndex: number): void {
-    if (this.phase === 'to_dropoff' || this.phase === 'to_pickup') {
+    if (this.phase === 'to_dropoff') {
       this.smartDetourPending = true;
       this.detourTroubleEdgeSet.add(edgeIndex);
     }
@@ -313,6 +312,8 @@ export class DispatchController {
     routeEstimator: (fromAnchorId: string, toAnchorId: string) => number | null,
     callbacks: DispatchCallbacks,
   ): CallOffer | null {
+    if (this.curbPhase !== 'idle' || this.phase === 'to_pickup' || this.phase === 'to_dropoff')
+      return null;
     const anchors =
       options.districtFilter !== undefined
         ? this.graph.curbAnchors.filter((a) => a.district === options.districtFilter)
@@ -439,7 +440,6 @@ export class DispatchController {
     this.smartDetourPending = false;
     this.smartDetourAwarded = false;
     this.detourTroubleEdgeSet.clear();
-    this.enteredTroubleEdgeDuringRide = false;
 
     callbacks.onTargetAnchorChanged(this.activePickup.id);
     this.eventBus.emitCallUpdate(tick, simTimeSec, 'to_pickup', this.activeCallId, this.activeTier);
@@ -492,12 +492,9 @@ export class DispatchController {
       }
     }
 
-    // Track whether player entered any trouble edge marked during this ride
-    if (
-      (this.phase === 'to_dropoff' || this.phase === 'to_pickup') &&
-      this.detourTroubleEdgeSet.has(input.currentEdgeIndex)
-    ) {
-      this.enteredTroubleEdgeDuringRide = true;
+    // Entering one blockage disqualifies that edge, not subsequent detours.
+    if (this.smartDetourPending && this.detourTroubleEdgeSet.delete(input.currentEdgeIndex)) {
+      this.smartDetourPending = this.detourTroubleEdgeSet.size > 0;
     }
 
     // Update active automated curb-stop sequence
@@ -591,36 +588,37 @@ export class DispatchController {
     return this.kinematicCmd;
   }
 
+  private readonly inactiveZone: CurbZoneVisual = {
+    active: false,
+    purpose: null,
+    x: 0,
+    z: 0,
+    yawRad: 0,
+    widthM: 0,
+    lengthM: 0,
+  };
+  private zoneAnchor: CurbAnchor | null = null;
+  private zone: CurbZoneVisual = this.inactiveZone;
+
   getCurbZoneVisual(): CurbZoneVisual {
-    if (this.phase === 'to_pickup' || this.phase === 'pickup_stop') {
-      const a = this.activePickup;
-      if (a) {
-        return {
-          active: true,
-          purpose: 'pickup',
-          x: a.pos.x,
-          z: a.pos.z,
-          yawRad: a.yawRad,
-          widthM: a.widthM,
-          lengthM: a.lengthM,
-        };
-      }
+    const pickup = this.phase === 'to_pickup' || this.phase === 'pickup_stop';
+    const dropoff = this.phase === 'to_dropoff' || this.phase === 'dropoff_stop';
+    const a = pickup ? this.activePickup : dropoff ? this.activeDropoff : null;
+    if (!a) return this.inactiveZone;
+    const purpose = pickup ? 'pickup' : 'dropoff';
+    if (a !== this.zoneAnchor || purpose !== this.zone.purpose) {
+      this.zoneAnchor = a;
+      this.zone = {
+        active: true,
+        purpose,
+        x: a.pos.x,
+        z: a.pos.z,
+        yawRad: a.yawRad,
+        widthM: a.widthM,
+        lengthM: a.lengthM,
+      };
     }
-    if (this.phase === 'to_dropoff' || this.phase === 'dropoff_stop') {
-      const a = this.activeDropoff;
-      if (a) {
-        return {
-          active: true,
-          purpose: 'dropoff',
-          x: a.pos.x,
-          z: a.pos.z,
-          yawRad: a.yawRad,
-          widthM: a.widthM,
-          lengthM: a.lengthM,
-        };
-      }
-    }
-    return { active: false, purpose: null, x: 0, z: 0, yawRad: 0, widthM: 0, lengthM: 0 };
+    return this.zone;
   }
 
   getSnapshot(): DispatchSnapshot {
@@ -694,6 +692,13 @@ export class DispatchController {
     this.curbStartY = input.carY;
     this.curbStartZ = input.carZ;
     this.curbStartYaw = input.carYawRad;
+    // Match the component moving toward the curb, without snapping to three
+    // times the average alignment speed or rotating a quarter-turn in one tick.
+    const dx = anchor.pos.x - input.carX;
+    const dz = anchor.pos.z - input.carZ;
+    const along = dx * input.carFwdX + dz * input.carFwdZ;
+    this.curbApproachSlope =
+      (input.speedMs * along * CURB_STOP_ALIGN_SEC) / Math.max(0.01, dx * dx + dz * dz);
     this.curbWaitEmitted = false;
     this.hazardLightsOn = true;
     this.hazardReleaseCooldownSec = 0;
@@ -742,12 +747,17 @@ export class DispatchController {
     const style = this.curbStyle ?? 'Smooth';
 
     this.curbElapsedSec += input.dt;
-    const alignT = easeAlignT(this.curbElapsedSec / CURB_STOP_ALIGN_SEC);
+    const progress = this.curbElapsedSec / CURB_STOP_ALIGN_SEC;
+    const alignT = easeAlignT(progress, this.curbApproachSlope);
     this.kinematicCmd.active = true;
     this.kinematicCmd.x = this.curbStartX + (anchor.pos.x - this.curbStartX) * alignT;
     this.kinematicCmd.y = this.curbStartY;
     this.kinematicCmd.z = this.curbStartZ + (anchor.pos.z - this.curbStartZ) * alignT;
-    this.kinematicCmd.yawRad = lerpAngleShortest(this.curbStartYaw, anchor.yawRad, alignT);
+    this.kinematicCmd.yawRad = lerpAngleShortest(
+      this.curbStartYaw,
+      anchor.yawRad,
+      easeAlignT(progress),
+    );
 
     if (this.curbElapsedSec >= CURB_STOP_ALIGN_SEC && !this.curbWaitEmitted) {
       this.curbPhase = 'waiting';
@@ -814,10 +824,9 @@ export class DispatchController {
         this.activeTier ?? 'standard_vip',
       );
     } else if (purpose === 'dropoff' && this.activeTier !== null) {
-      // Award Smart Detour if a trouble sat on route and driver avoided driving through it
-      if (this.smartDetourPending && !this.enteredTroubleEdgeDuringRide) {
-        this.smartDetourAwarded = true;
-      }
+      // One reward per ride for bypassing at least one blockage and beating the quoted ETA.
+      this.smartDetourAwarded = this.smartDetourPending && this.rideElapsedSec < this.activeEtaSec;
+      this.smartDetourPending = false;
 
       const report = computeSettlementReport({
         callId: this.activeCallId,

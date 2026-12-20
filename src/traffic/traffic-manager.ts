@@ -1,5 +1,5 @@
 import type { SimEventBus } from '../shared/events';
-import { clamp, type SeededRng } from '../shared/math';
+import { clamp, wrapAngleRad, type SeededRng } from '../shared/math';
 import {
   NPC_ARCHETYPE_CODES,
   NPC_BLINKER_CODES,
@@ -13,7 +13,12 @@ import {
   type TrafficSummarySnapshot,
   type TroubleKind,
 } from '../shared/phase2-types';
-import { evaluateSignalAspect, projectPointOntoLane, type RoadGraph } from '../shared/road-graph';
+import {
+  evaluateSignalAspect,
+  type LaneDef,
+  type RoadEdge,
+  type RoadGraph,
+} from '../shared/road-graph';
 import { NPC_ARCHETYPES, pickNpcArchetype, TIME_OF_DAY_PROFILES } from './archetypes';
 import { computeIdmAcceleration } from './idm';
 
@@ -41,6 +46,13 @@ interface NpcEntity {
   edgeIndex: number;
   laneIndex: number;
   targetLaneIndex: number;
+  plannedExit: number;
+  junctionStartX: number;
+  junctionStartZ: number;
+  junctionStartYaw: number;
+  junctionLengthM: number;
+  stopWarningSec: number;
+  leaderId: number;
   s: number;
   lateralOffsetFromLane: number; // animated smoothly during lane change / telegraph
   speedMs: number;
@@ -79,6 +91,13 @@ function createEmptyNpc(id: number): NpcEntity {
     edgeIndex: 0,
     laneIndex: 0,
     targetLaneIndex: 0,
+    plannedExit: -1,
+    junctionStartX: 0,
+    junctionStartZ: 0,
+    junctionStartYaw: 0,
+    junctionLengthM: 0,
+    stopWarningSec: 0,
+    leaderId: -1,
     s: 0,
     lateralOffsetFromLane: 0,
     speedMs: 0,
@@ -293,7 +312,7 @@ export class TrafficManager {
   /** Marks an NPC as collided and promoted to Dynamic physics mode (controlled from core). */
   promoteNpcToDynamic(npcId: number): void {
     const npc = this.npcs[npcId];
-    if (!npc || !npc.active) return;
+    if (!npc || !npc.active || npc.physicsMode === 'dynamic') return;
     npc.physicsMode = 'dynamic';
     npc.dynamicTimerSec = 3.2;
     npc.speedMs = 0;
@@ -314,7 +333,7 @@ export class TrafficManager {
   /** Packs up to 16 nearest NPCs within 15m radius for hybrid Rapier Kinematic/Dynamic proxies. */
   collectHybridProxies(playerX: number, playerZ: number): readonly NpcProxyTransform[] {
     let slotIdx = 0;
-    const radiusSq = (HYBRID_PHYSICS_RADIUS_M + 2.5) * (HYBRID_PHYSICS_RADIUS_M + 2.5);
+    const radiusSq = HYBRID_PHYSICS_RADIUS_M ** 2;
     for (let i = 0; i < this.npcs.length && slotIdx < this.proxyScratch.length; i += 1) {
       const npc = this.npcs[i]!;
       if (!npc.active) continue;
@@ -483,24 +502,53 @@ export class TrafficManager {
         npc.rollOffsetRad *= Math.exp(-8 * dt);
       }
 
+      if (npc.stopWarningSec > 0) {
+        npc.stopWarningSec = Math.max(0, npc.stopWarningSec - dt);
+        if (npc.stopWarningSec === 0) {
+          if (npc.archetype === 'heavy') npc.busStopTimerSec = 3.2;
+          else npc.hesitantPauseTimerSec = 1.4;
+        }
+      }
+
+      // Plan the exit before the stop line so approaching players see the turn signal.
+      const approachM = lane.lengthM - npc.s;
+      const lookAhead =
+        TELEGRAPH_DURATION_SEC * npc.speedMs +
+        0.5 * NPC_ARCHETYPES[npc.archetype].maxAccelMs2 * TELEGRAPH_DURATION_SEC ** 2;
+      if (npc.s >= 0 && npc.plannedExit < 0 && approachM <= lookAhead) {
+        npc.plannedExit = this.chooseExit(edge, rng);
+      }
+      const exit = this.graph.edges[npc.plannedExit];
+      const turning = exit && edge.dirX * exit.dirX + edge.dirZ * exit.dirZ < 0.97;
+      if (
+        turning &&
+        npc.laneChangeProgress === 0 &&
+        npc.telegraphTimerSec === 0 &&
+        !npc.stopWarningSec &&
+        !npc.busStopTimerSec &&
+        !npc.hesitantPauseTimerSec
+      ) {
+        npc.blinker = edge.rightX * exit.dirX + edge.rightZ * exit.dirZ > 0 ? 'right' : 'left';
+      }
+
       // Time-sliced AI decisions (10Hz per NPC)
-      if (npc.group === sliceGroup) {
+      if (npc.s >= 0 && npc.plannedExit < 0 && npc.group === sliceGroup) {
         this.runNpcDecisionSlice(npc, edge.index, simTimeSec, rng);
       }
 
       // O(1) leader lookup inside 1D lane bucket
       let leaderGapM = Infinity;
       let leaderSpeedMs = 0;
-      const bucket = this.laneBuckets[npc.edgeIndex]?.[npc.laneIndex];
-      if (bucket) {
-        const myPos = bucket.indexOf(npc.id);
-        if (myPos >= 0 && myPos + 1 < bucket.length) {
-          const leader = this.npcs[bucket[myPos + 1]!];
-          if (leader && leader.active && leader.physicsMode !== 'dynamic') {
-            leaderGapM = leader.s - leader.lengthM * 0.5 - (npc.s + npc.lengthM * 0.5);
-            leaderSpeedMs = leader.speedMs;
-          }
-        }
+      const leader = this.npcs[npc.leaderId];
+      if (
+        leader &&
+        leader.active &&
+        leader.physicsMode !== 'dynamic' &&
+        leader.edgeIndex === npc.edgeIndex &&
+        leader.laneIndex === npc.laneIndex
+      ) {
+        leaderGapM = leader.s - leader.lengthM * 0.5 - (npc.s + npc.lengthM * 0.5);
+        leaderSpeedMs = leader.speedMs;
       }
 
       // Check virtual obstacle: trouble zone blocking lane 0
@@ -520,10 +568,19 @@ export class TrafficManager {
       }
 
       // Respect player (especially when player is in automated curb-stop sequence!)
-      const pProj = projectPointOntoLane(lane, playerX, playerZ);
-      const latClear = Math.abs(pProj.lateral);
-      if (pProj.s > npc.s && latClear < (playerAutoStop ? 3.1 : 2.35) && pProj.s - npc.s < 40) {
-        const pGap = pProj.s - 2.3 - (npc.s + npc.lengthM * 0.5);
+      // Project without clamping. A distant car beyond the intersection
+      // must not become an obstacle at the end of every parallel lane.
+      const px = playerX - lane.startX;
+      const pz = playerZ - lane.startZ;
+      const playerS = px * lane.dirX + pz * lane.dirZ;
+      const latClear = Math.abs(px * lane.rightX + pz * lane.rightZ);
+      if (
+        playerS > npc.s &&
+        playerS <= lane.lengthM + 4 &&
+        latClear < (playerAutoStop ? 3.1 : 2.35) &&
+        playerS - npc.s < 40
+      ) {
+        const pGap = playerS - 2.3 - (npc.s + npc.lengthM * 0.5);
         if (pGap < leaderGapM) {
           leaderGapM = Math.max(0.2, pGap);
           leaderSpeedMs = playerAutoStop ? 0 : Math.max(0, playerSpeedMs * 0.85);
@@ -551,6 +608,9 @@ export class TrafficManager {
       const spec = NPC_ARCHETYPES[npc.archetype];
       let targetSpeed =
         edge.speedLimitMs * spec.speedScale * profile.speedScale * npc.desiredSpeedFactor;
+      if (turning) targetSpeed = Math.min(targetSpeed, Math.sqrt(36 + 6 * approachM));
+      if (npc.s < 0 && Math.abs(wrapAngleRad(lane.yawRad - npc.junctionStartYaw)) > 0.25)
+        targetSpeed = Math.min(targetSpeed, 6);
       if (npc.busStopTimerSec > 0) {
         npc.busStopTimerSec = Math.max(0, npc.busStopTimerSec - dt);
         targetSpeed = 0;
@@ -561,6 +621,7 @@ export class TrafficManager {
         }
       } else if (npc.hesitantPauseTimerSec > 0) {
         npc.hesitantPauseTimerSec = Math.max(0, npc.hesitantPauseTimerSec - dt);
+        if (!npc.hesitantPauseTimerSec) npc.blinker = 'none';
         targetSpeed *= 0.25;
         npc.brakeOn = true;
       }
@@ -594,19 +655,27 @@ export class TrafficManager {
 
       // Advance across intersection onto outgoing edge
       if (npc.s >= lane.lengthM) {
-        this.transitionNpcToNextEdge(npc, edge.toNodeIndex, rng);
+        this.transitionNpcToNextEdge(npc, edge, lane, rng);
+        if (!npc.active) continue;
       }
 
       const curEdge = this.graph.edges[npc.edgeIndex] ?? edge;
       const curLane =
         curEdge.lanes[Math.min(npc.laneIndex, curEdge.lanes.length - 1)] ?? curEdge.lanes[0]!;
-      const clampedS = Math.min(curLane.lengthM, Math.max(0, npc.s));
-      npc.worldX =
-        curLane.startX + curLane.dirX * clampedS + curLane.rightX * npc.lateralOffsetFromLane;
-      npc.worldZ =
-        curLane.startZ + curLane.dirZ * clampedS + curLane.rightZ * npc.lateralOffsetFromLane;
+      if (npc.s < 0) {
+        this.crossIntersection(npc, curLane);
+      } else {
+        if (npc.junctionLengthM > 0) {
+          npc.blinker = 'none';
+          npc.junctionLengthM = 0;
+        }
+        npc.worldX =
+          curLane.startX + curLane.dirX * npc.s + curLane.rightX * npc.lateralOffsetFromLane;
+        npc.worldZ =
+          curLane.startZ + curLane.dirZ * npc.s + curLane.rightZ * npc.lateralOffsetFromLane;
+        npc.yawRad = curLane.yawRad;
+      }
       npc.worldY = npc.heightM * 0.5;
-      npc.yawRad = curLane.yawRad;
 
       // Deadlock breaker (8.5s continuous non-signal/non-bus-stop stall)
       const intentionallyStopped = npc.stoppedForRed || npc.busStopTimerSec > 0;
@@ -650,13 +719,26 @@ export class TrafficManager {
       this.spawnCheckAccumSec = 0;
       this.refreshCounts();
       const missing = profile.targetNpcCount - this.activeNpcCount;
+      // When rush hour ends, retire distant cars gradually. Keep all nearby
+      // traffic and active collision bodies in place.
+      let surplus = Math.min(3, -missing);
+      for (let i = 0; i < this.npcs.length && surplus > 0; i++) {
+        const npc = this.npcs[i]!;
+        if (
+          npc.active &&
+          npc.physicsMode === 'math' &&
+          Math.hypot(npc.worldX - playerX, npc.worldZ - playerZ) > 100
+        ) {
+          npc.active = false;
+          surplus--;
+        }
+      }
       const toSpawn = Math.min(3, Math.max(0, missing));
       for (let s = 0; s < toSpawn; s += 1) {
         this.trySpawnNpc(rng, playerX, playerZ, SPAWN_BUBBLE_MIN_M, SPAWN_BUBBLE_MAX_M);
       }
-    } else {
-      this.refreshCounts();
     }
+    this.refreshCounts();
   }
 
   /** Copies active NPC transforms directly into a pre-allocated typed render buffer (zero-alloc). */
@@ -683,6 +765,11 @@ export class TrafficManager {
     return idx;
   }
 
+  getNpcPosition(id: number): Readonly<{ worldX: number; worldZ: number }> | null {
+    const npc = this.npcs[id];
+    return npc?.active ? { worldX: npc.worldX, worldZ: npc.worldZ } : null;
+  }
+
   getSummary(): TrafficSummarySnapshot {
     return {
       activeNpcCount: this.activeNpcCount,
@@ -703,7 +790,15 @@ export class TrafficManager {
     rng: SeededRng,
   ): void {
     const edge = this.graph.edges[edgeIndex];
-    if (!edge) return;
+    if (
+      !edge ||
+      npc.stopWarningSec > 0 ||
+      npc.busStopTimerSec > 0 ||
+      npc.hesitantPauseTimerSec > 0 ||
+      npc.telegraphTimerSec > 0 ||
+      npc.laneChangeProgress > 0
+    )
+      return;
 
     // Periodic bus/truck stop on curb lane with telegraph
     if (
@@ -715,7 +810,7 @@ export class TrafficManager {
       npc.s < edge.lengthM * 0.65 &&
       rng.next() < 0.08
     ) {
-      npc.busStopTimerSec = 3.2;
+      npc.stopWarningSec = TELEGRAPH_DURATION_SEC;
       npc.blinker = 'hazard';
       return;
     }
@@ -724,7 +819,9 @@ export class TrafficManager {
     if (npc.archetype === 'hesitant') {
       npc.desiredSpeedFactor = 0.8 + 0.3 * Math.sin(simTimeSec * 1.1 + npc.id);
       if (npc.hesitantPauseTimerSec <= 0 && rng.next() < 0.04) {
-        npc.hesitantPauseTimerSec = 1.4;
+        npc.stopWarningSec = TELEGRAPH_DURATION_SEC;
+        npc.blinker = 'hazard';
+        return;
       }
     }
 
@@ -734,7 +831,7 @@ export class TrafficManager {
       npc.telegraphTimerSec <= 0 &&
       npc.laneChangeProgress === 0 &&
       npc.s > 8 &&
-      npc.s < edge.lengthM - 16
+      npc.s < edge.lengthM - Math.max(16, npc.speedMs * (TELEGRAPH_DURATION_SEC + 1.1))
     ) {
       const wantBypass = this.isLaneBlockedAhead(npc, edge.index);
       const eager = npc.archetype === 'lane_changer' && rng.next() < 0.06;
@@ -793,34 +890,66 @@ export class TrafficManager {
     return true;
   }
 
-  private transitionNpcToNextEdge(npc: NpcEntity, nodeIndex: number, rng: SeededRng): void {
-    const node = this.graph.nodes[nodeIndex];
-    const currentEdge = this.graph.edges[npc.edgeIndex];
-    if (!node || !currentEdge || node.outgoingEdgeIndices.length === 0) {
-      npc.active = false;
-      return;
-    }
+  private chooseExit(edge: RoadEdge, rng: SeededRng): number {
+    const exits = this.graph.nodes[edge.toNodeIndex]?.outgoingEdgeIndices;
+    if (!exits?.length) return -1;
+    const reverse = exits.indexOf(edge.oppositeEdgeIndex);
+    if (exits.length === 1) return exits[0]!;
+    const count = exits.length - Number(reverse >= 0);
+    const pick = Math.floor(rng.next() * count);
+    return exits[reverse >= 0 && pick >= reverse ? pick + 1 : pick]!;
+  }
 
-    // Prefer non-U-turn outgoing edges
-    const candidates: number[] = [];
-    for (const outIdx of node.outgoingEdgeIndices) {
-      if (outIdx !== currentEdge.oppositeEdgeIndex) candidates.push(outIdx);
-    }
-    const pool = candidates.length > 0 ? candidates : node.outgoingEdgeIndices;
-    const nextEdgeIdx = pool[Math.floor(rng.next() * pool.length)] ?? pool[0]!;
-    const nextEdge = this.graph.edges[nextEdgeIdx];
-    if (!nextEdge) {
+  private transitionNpcToNextEdge(
+    npc: NpcEntity,
+    edge: RoadEdge,
+    lane: LaneDef,
+    rng: SeededRng,
+  ): void {
+    const exit =
+      this.graph.edges[npc.plannedExit < 0 ? this.chooseExit(edge, rng) : npc.plannedExit];
+    if (!exit) {
       npc.active = false;
       return;
     }
-    npc.edgeIndex = nextEdge.index;
-    npc.laneIndex = Math.min(npc.laneIndex, nextEdge.laneCount - 1);
+    npc.edgeIndex = exit.index;
+    npc.laneIndex = Math.min(npc.laneIndex, exit.laneCount - 1);
     npc.targetLaneIndex = npc.laneIndex;
-    npc.s = Math.max(0.5, npc.s - currentEdge.lengthM);
+    npc.plannedExit = -1;
+    const next = exit.lanes[npc.laneIndex]!;
+    npc.junctionStartX = lane.endX + lane.rightX * npc.lateralOffsetFromLane;
+    npc.junctionStartZ = lane.endZ + lane.rightZ * npc.lateralOffsetFromLane;
+    npc.junctionStartYaw = lane.yawRad;
+    const chord = Math.hypot(next.startX - npc.junctionStartX, next.startZ - npc.junctionStartZ);
+    const turn = Math.abs(wrapAngleRad(next.yawRad - lane.yawRad));
+    npc.junctionLengthM = Math.max(chord * (1 + 0.055 * turn * turn), turn * 2.5, 0.1);
+    // Negative progress is the gap between stop lines. Include it in the
+    // outgoing queue's headway and carry the overshoot into the junction.
+    npc.s -= lane.lengthM + npc.junctionLengthM;
     npc.lateralOffsetFromLane = 0;
     npc.laneChangeProgress = 0;
     npc.telegraphTimerSec = 0;
-    if (npc.archetype !== 'double_parked') npc.blinker = 'none';
+  }
+
+  /** Cubic Hermite curve with the entry and exit lane tangents. */
+  private crossIntersection(npc: NpcEntity, lane: LaneDef): void {
+    const length = npc.junctionLengthM;
+    const t = clamp(1 + npc.s / length, 0, 1);
+    const blend = t * t * (3 - 2 * t);
+    const from = t * (1 - t) * (1 - t) * length;
+    const to = t * t * (t - 1) * length;
+    const yaw = npc.junctionStartYaw;
+    npc.worldX =
+      npc.junctionStartX +
+      (lane.startX - npc.junctionStartX) * blend -
+      Math.sin(yaw) * from +
+      lane.dirX * to;
+    npc.worldZ =
+      npc.junctionStartZ +
+      (lane.startZ - npc.junctionStartZ) * blend -
+      Math.cos(yaw) * from +
+      lane.dirZ * to;
+    npc.yawRad = yaw + wrapAngleRad(lane.yawRad - yaw) * t;
   }
 
   private trySpawnNpc(
@@ -890,6 +1019,11 @@ export class TrafficManager {
       slot.edgeIndex = edgeIdx;
       slot.laneIndex = laneIdx;
       slot.targetLaneIndex = laneIdx;
+      slot.plannedExit = -1;
+      slot.junctionLengthM = 0;
+      slot.stopWarningSec = 0;
+      slot.forcedStallForTest = false;
+      slot.leaderId = -1;
       slot.s = s;
       slot.lateralOffsetFromLane = 0;
       slot.speedMs = archetype === 'double_parked' ? 0 : edge.speedLimitMs * spec.speedScale * 0.7;
@@ -920,6 +1054,8 @@ export class TrafficManager {
     }
     return false;
   }
+
+  private readonly compareProgress = (a: number, b: number) => this.npcs[a]!.s - this.npcs[b]!.s;
 
   private rebuildLaneBucketsAndWeights(): void {
     for (let e = 0; e < this.laneBuckets.length; e += 1) {
@@ -952,8 +1088,10 @@ export class TrafficManager {
       for (let l = 0; l < lanes.length; l += 1) {
         const bucket = lanes[l]!;
         if (bucket.length > 1) {
-          bucket.sort((a, b) => (this.npcs[a]?.s ?? 0) - (this.npcs[b]?.s ?? 0));
+          bucket.sort(this.compareProgress);
         }
+        for (let i = 0; i < bucket.length; i++)
+          this.npcs[bucket[i]!]!.leaderId = bucket[i + 1] ?? -1;
       }
     }
   }

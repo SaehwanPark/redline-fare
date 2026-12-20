@@ -170,6 +170,13 @@ export class NavigationController {
     );
   }
 
+  getGuidePoints(): readonly NavGuideWaypoint[] {
+    return this.guidePoints;
+  }
+  getCurrentEdgeIndex(): number {
+    return this.currentEdgeIndex;
+  }
+
   getRouteEdgeIndices(): readonly number[] {
     return this.routeEdges;
   }
@@ -199,6 +206,9 @@ export class NavigationController {
       for (let i = 0; i < this.routeEdges.length; i += 1) {
         const edge = this.graph.edges[this.routeEdges[i]!];
         if (!edge) continue;
+        // A later return lane may overlap the current road. Keep the planned
+        // loop until the player actually turns toward that lane.
+        if (i > 0 && edge.dirX * fwdX + edge.dirZ * fwdZ < -0.15) continue;
         const lane = edge.lanes[0];
         if (!lane) continue;
         const proj = projectPointOntoLane(lane, playerX, playerZ);
@@ -227,8 +237,14 @@ export class NavigationController {
       }
 
       // Hysteresis + cooldown off-route rerouting
+      // Inside the intersection, a turning car can briefly face another exit.
+      // Require progress beyond its stop line before abandoning the guided turn.
       const enteredUnscheduledEdge =
-        nearest.distM < 11.0 && !this.routeSet.has(nearest.edgeIndex) && this.routeEdges.length > 0;
+        nearest.s > 0.5 &&
+        nearest.s < this.graph.edges[nearest.edgeIndex]!.lengthM - 0.5 &&
+        nearest.distM < 11.0 &&
+        !this.routeSet.has(nearest.edgeIndex) &&
+        this.routeEdges.length > 0;
       const farOffRoute = this.offRouteDistM > OFF_ROUTE_HYSTERESIS_M;
       const cooldownReady = simTimeSec - this.lastRerouteSec >= REROUTE_COOLDOWN_SEC;
 
@@ -246,7 +262,9 @@ export class NavigationController {
         if (currHead !== undefined) {
           let blockedAhead = false;
           for (let i = 1; i < Math.min(this.routeEdges.length, 4); i += 1) {
-            if ((edgeWeights[this.routeEdges[i]!] ?? 1) >= 2.5) {
+            const edgeIndex = this.routeEdges[i]!;
+            // Replanning cannot bypass the destination curb's own edge.
+            if (edgeIndex !== this.targetAnchor.edgeIndex && (edgeWeights[edgeIndex] ?? 1) >= 2.5) {
               blockedAhead = true;
               break;
             }
@@ -329,6 +347,14 @@ export class NavigationController {
       includeStartEdge: true,
     });
     if (!result) return false;
+    // Checking a persistent blockage must not repeat the voice cue and HUD
+    // reroute flash when A* found no better path.
+    if (
+      reason === 'trouble' &&
+      result.edgeIndices.length === this.routeEdges.length &&
+      result.edgeIndices.every((edge, i) => this.routeEdges[i] === edge)
+    )
+      return true;
 
     this.routeEdges.length = 0;
     this.routeEdgeIds.length = 0;
@@ -387,22 +413,33 @@ export class NavigationController {
     const proj = projectPointOntoLane(firstLane, playerX, playerZ);
     const startFrac = Math.max(0, Math.min(1, proj.s / Math.max(firstLane.lengthM, 1)));
 
-    // Sum remaining distance accurately from player position to anchor
+    // Include the intersection gaps in the same centerline measure as A*.
+    // Continue counting down while between a stop line and the junction center.
+    const along =
+      (playerX - firstEdge.startX) * firstEdge.dirX + (playerZ - firstEdge.startZ) * firstEdge.dirZ;
+    const toCenter = Math.max(
+      0,
+      firstEdge.lengthM + firstEdge.setbackM - Math.max(-firstEdge.setbackM, along),
+    );
     let dist = 0;
     if (this.routeEdges.length === 1 && this.routeEdges[0] === anchor.edgeIndex) {
       dist = Math.hypot(anchor.pos.x - playerX, anchor.pos.z - playerZ);
     } else {
-      dist += firstEdge.lengthM * (1 - startFrac);
+      dist += toCenter;
       for (let i = 1; i < this.routeEdges.length; i += 1) {
         const e = this.graph.edges[this.routeEdges[i]!];
         if (!e) continue;
-        dist += i === this.routeEdges.length - 1 ? e.lengthM * anchor.tAlongEdge : e.lengthM;
+        dist +=
+          e.setbackM +
+          (i === this.routeEdges.length - 1
+            ? e.lengthM * anchor.tAlongEdge
+            : e.lengthM + e.setbackM);
       }
     }
     this.distanceRemainingM = dist;
 
     // Identify next non-straight turn maneuver (or arrival)
-    let accumDist = firstEdge.lengthM * (1 - startFrac);
+    let accumDist = toCenter;
     let maneuver: TurnManeuver = 'arrive';
     let turnDist = dist;
     let nextStreet = anchor.name;
@@ -420,7 +457,7 @@ export class NavigationController {
         turnEdgeIdx = a.index;
         break;
       }
-      accumDist += b.lengthM;
+      accumDist += b.lengthM + 2 * b.setbackM;
     }
 
     this.nextTurn = maneuver;

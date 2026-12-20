@@ -106,7 +106,7 @@ export function DispatchSidePanel(props: {
           <strong>${dispatch.wallet}</strong>
         </span>
         <span>{dispatch.completedCalls} trips</span>
-        <span>★ {dispatch.avgStars.toFixed(1)}</span>
+        <span>★ {dispatch.avgStars ? dispatch.avgStars.toFixed(1) : '—'}</span>
       </div>
 
       {dispatch.phase === 'offered' && offer ? (
@@ -182,6 +182,9 @@ export function DispatchSidePanel(props: {
           </div>
           <div class="hud-settlement-breakdown">
             <span>Base ${settlement.baseFare}</span>
+            {(settlement.vehiclePrestigeBonus ?? 0) > 0 ? (
+              <span>Car +${settlement.vehiclePrestigeBonus}</span>
+            ) : null}
             {settlement.tipBonus > 0 ? <span>Tip +${settlement.tipBonus}</span> : null}
             {settlement.timeBonus > 0 ? <span>Time +${settlement.timeBonus}</span> : null}
             {settlement.thrillBonus > 0 ? <span>Thrill +${settlement.thrillBonus}</span> : null}

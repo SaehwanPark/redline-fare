@@ -2,6 +2,9 @@ import { clamp, clamp01 } from '../shared/math';
 import { SURFACES } from '../shared/surfaces';
 import type { SimEvent, VehicleSnapshot } from '../shared/types';
 
+const oscMultipliers = [1.0, 1.5, 2.0, 3.0] as const;
+const layerScales = [0.16, 0.14, 0.11, 0.08] as const;
+
 /**
  * Procedural zero-asset Web Audio engine (respects <= 16 active voice budget).
  * Implements:
@@ -31,6 +34,7 @@ export class ProceduralAudioEngine {
   private readonly persistentVoices = 7; // 4 engine + scrub + skid + rumble
   private initialized = false;
   private lastHazardTickOn = false;
+  private readonly layerWeights = new Float64Array(4);
 
   unlock(): void {
     if (typeof window === 'undefined') return;
@@ -90,14 +94,11 @@ export class ProceduralAudioEngine {
     // 4-layer RPM crossfade
     const rpmNorm = clamp01((snapshot.engineRpm - 750) / Math.max(snapshot.maxRpm - 750, 1));
     const baseFreq = 36 + rpmNorm * 145;
-    const oscMultipliers = [1.0, 1.5, 2.0, 3.0];
-    const layerWeights = [
-      clamp01(1.0 - rpmNorm * 2.4), // Idle
-      Math.exp(-Math.pow((rpmNorm - 0.3) / 0.25, 2)), // Low
-      Math.exp(-Math.pow((rpmNorm - 0.62) / 0.28, 2)), // Mid
-      clamp01((rpmNorm - 0.58) / 0.42), // High
-    ];
-    const layerScales = [0.16, 0.14, 0.11, 0.08];
+    const layerWeights = this.layerWeights;
+    layerWeights[0] = clamp01(1.0 - rpmNorm * 2.4);
+    layerWeights[1] = Math.exp(-Math.pow((rpmNorm - 0.3) / 0.25, 2));
+    layerWeights[2] = Math.exp(-Math.pow((rpmNorm - 0.62) / 0.28, 2));
+    layerWeights[3] = clamp01((rpmNorm - 0.58) / 0.42);
     const loadBoost = 0.65 + snapshot.engineLoad * 0.55;
 
     for (let i = 0; i < this.engineOscs.length; i += 1) {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PHILLY_GRAPH } from '../src/data/philly-city';
 import { MINI_CITY_GRAPH } from '../src/data/mini-city';
 import { SimEventBus } from '../src/shared/events';
 import { SeededRng } from '../src/shared/math';
@@ -56,6 +57,44 @@ describe('Traffic IDM, archetypes, and deadlock contracts', () => {
     expect((counts.commuter ?? 0) / samples).toBeLessThan(0.69);
     expect((counts.heavy ?? 0) / samples).toBeGreaterThan(0.1);
     expect((counts.double_parked ?? 0) / samples).toBeGreaterThan(0.06);
+  });
+
+  it('crosses the gaps between stop lines without jumping the render and collision poses', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    const rng = new SeededRng(20261219);
+    traffic.reset(rng, 'evening_rush', 0, 0);
+    const previous = Array.from({ length: 48 }, (_, i) => traffic.getNpcPosition(i));
+    let maxStepM = 0;
+    for (let tick = 0; tick < 2400; tick++) {
+      traffic.step(1 / 120, tick, tick / 120, rng, 0, 0, 0, -1, 0, false);
+      for (let id = 0; id < previous.length; id++) {
+        const prev = previous[id];
+        const current = traffic.getNpcPosition(id);
+        if (prev && current)
+          maxStepM = Math.max(
+            maxStepM,
+            Math.hypot(prev.worldX - current.worldX, prev.worldZ - current.worldZ),
+          );
+        previous[id] = current;
+      }
+    }
+    expect(maxStepM).toBeGreaterThan(0.05);
+    expect(maxStepM).toBeLessThan(0.5);
+  });
+
+  it('reduces the traffic bubble when rush hour ends, even with the player parked', () => {
+    const traffic = new TrafficManager(PHILLY_GRAPH, new SimEventBus(64));
+    const rng = new SeededRng(20261219);
+    traffic.reset(rng, 'evening_rush', 0, 0);
+    expect(traffic.getSummary().activeNpcCount).toBe(
+      TIME_OF_DAY_PROFILES.evening_rush.targetNpcCount,
+    );
+    traffic.setTimeOfDay('late_night');
+    for (let tick = 0; tick < 1440; tick++)
+      traffic.step(1 / 120, tick, tick / 120, rng, 0, 0, 0, -1, 0, false);
+    expect(traffic.getSummary().activeNpcCount).toBe(
+      TIME_OF_DAY_PROFILES.late_night.targetNpcCount,
+    );
   });
 
   it('updates shared edge congestion weights on trouble spawn and resolves stalled deadlocks', () => {

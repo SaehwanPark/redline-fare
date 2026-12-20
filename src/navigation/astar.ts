@@ -60,15 +60,19 @@ function transitionPenaltySec(
   const maneuver = classifyTurnManeuver(prevEdge, nextEdge);
   const toNode = graph.nodes[prevEdge.toNodeIndex];
   const signalWait = toNode?.hasSignal ? 2.5 : 0;
+  // Lane lengths stop at the stop lines. Include both halves of the junction.
+  const crossing =
+    prevEdge.setbackM / Math.max(3, prevEdge.speedLimitMs) +
+    nextEdge.setbackM / Math.max(3, nextEdge.speedLimitMs);
   switch (maneuver) {
     case 'uturn':
-      return { cost: uturnPenaltySec + signalWait, isUturn: true };
+      return { cost: crossing + uturnPenaltySec + signalWait, isUturn: true };
     case 'straight':
-      return { cost: signalWait * 0.6, isUturn: false };
+      return { cost: crossing + signalWait * 0.6, isUturn: false };
     case 'right':
-      return { cost: 2.0 + signalWait * 0.8, isUturn: false };
+      return { cost: crossing + 2.0 + signalWait * 0.8, isUturn: false };
     case 'left':
-      return { cost: 3.4 + signalWait, isUturn: false };
+      return { cost: crossing + 3.4 + signalWait, isUturn: false };
     case 'arrive':
       return { cost: 0, isUturn: false };
   }
@@ -116,7 +120,7 @@ export function findRouteAStar(
 
   const goalX = goalEdge.startX + goalEdge.dirX * goalEdge.lengthM * goalFrac;
   const goalZ = goalEdge.startZ + goalEdge.dirZ * goalEdge.lengthM * goalFrac;
-  const maxHeuristicSpeed = 20.0; // admissible upper speed (m/s)
+  const maxHeuristicSpeed = graph.maxSpeedMs;
 
   const gScore = new Float64Array(edgeCount);
   const fScore = new Float64Array(edgeCount);
@@ -128,13 +132,11 @@ export function findRouteAStar(
   cameFrom.fill(-1);
 
   const openList: number[] = [];
-  const startRemainingLen =
-    startEdgeIndex === goalEdgeIndex ? startEdge.lengthM : startEdge.lengthM * (1 - startFrac);
+  const startRemainingLen = startEdge.lengthM * (1 - startFrac);
   const startWeight = weights?.[startEdgeIndex] ?? 1.0;
   const initialCost =
-    startEdgeIndex === goalEdgeIndex
-      ? 0
-      : (startRemainingLen / Math.max(startEdge.speedLimitMs, 3)) * Math.max(1.0, startWeight);
+    (startRemainingLen / Math.max(startEdge.speedLimitMs, 3)) * Math.max(1.0, startWeight) +
+    surfacePenaltySec(startEdge) * (1 - startFrac);
 
   const startNode = graph.nodes[startEdge.toNodeIndex];
   if (!startNode) return null;
@@ -148,11 +150,11 @@ export function findRouteAStar(
       if (!nextEdge) continue;
       const trans = transitionPenaltySec(graph, startEdge, nextEdge, uturnPenalty);
       const nw = weights?.[nextIdx] ?? 1.0;
-      const cost =
-        (startEdge.lengthM * (1 - startFrac)) / Math.max(startEdge.speedLimitMs, 3) +
-        trans.cost +
-        edgeBaseCostSec(nextEdge, nw);
-      const h = Math.hypot(nextEdge.endX - goalX, nextEdge.endZ - goalZ) / maxHeuristicSpeed;
+      const cost = initialCost + trans.cost + edgeBaseCostSec(nextEdge, nw);
+      const h =
+        nextIdx === goalEdgeIndex
+          ? 0
+          : Math.hypot(nextEdge.endX - goalX, nextEdge.endZ - goalZ) / maxHeuristicSpeed;
       if (cost < gScore[nextIdx]!) {
         gScore[nextIdx] = cost;
         fScore[nextIdx] = cost + h;
@@ -223,7 +225,10 @@ export function findRouteAStar(
       if (tentativeG < (gScore[nextIdx] ?? Infinity)) {
         cameFrom[nextIdx] = bestEdgeIdx;
         gScore[nextIdx] = tentativeG;
-        const h = Math.hypot(nextEdge.endX - goalX, nextEdge.endZ - goalZ) / maxHeuristicSpeed;
+        const h =
+          nextIdx === goalEdgeIndex
+            ? 0
+            : Math.hypot(nextEdge.endX - goalX, nextEdge.endZ - goalZ) / maxHeuristicSpeed;
         fScore[nextIdx] = tentativeG + h;
         if (inOpen[nextIdx] === 0) {
           openList.push(nextIdx);
@@ -256,6 +261,7 @@ export function findRouteAStar(
   for (let i = 0; i < reversed.length; i += 1) {
     const e = graph.edges[reversed[i]!];
     if (!e) continue;
+    if (i > 0) totalDistanceM += graph.edges[reversed[i - 1]!]!.setbackM + e.setbackM;
     if (i === 0 && reversed[i] === startEdgeIndex) {
       totalDistanceM += e.lengthM * (1 - startFrac);
     } else if (i === reversed.length - 1 && reversed[i] === goalEdgeIndex) {

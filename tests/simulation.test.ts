@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HeadlessSimulation } from '../src/core';
 import { WHITEBOX_TEST_TRACK } from '../src/data/whitebox-track';
-import { FIXED_DT } from '../src/shared';
+import { FIXED_DT, type NpcProxyTransform } from '../src/shared';
 import { McpHeadlessSession } from '../dev/mcp/tools';
 import { makeInput } from '../dev/headless/scenarios';
 
@@ -22,6 +22,43 @@ describe('headless simulation & MCP session contracts', () => {
     expect(snap.groundedWheels).toBe(4);
     expect(snap.uprightDot).toBeGreaterThan(0.99);
     sim.dispose();
+  });
+
+  it('releases both NPC colliders on consecutive impacts without launching the chassis', async () => {
+    const layout = WHITEBOX_TEST_TRACK;
+    const sim = await HeadlessSimulation.create({ layout, seed: 42, presetId: 'ff_compact' });
+    try {
+      const cars: NpcProxyTransform[] = [-1, 1].map((sign, id) => ({
+        id,
+        active: true,
+        mode: 'kinematic',
+        x: layout.spawnPos.x,
+        y: 0.75,
+        z: layout.spawnPos.z + sign * 8,
+        yawRad: sign < 0 ? Math.PI : 0,
+        halfWidthM: 0.94,
+        halfHeightM: 0.75,
+        halfLengthM: 2.15,
+      }));
+      const collisions: number[] = [];
+      sim.setNpcCollisionHandler((id) => {
+        collisions.push(id);
+        cars[id]!.mode = 'dynamic';
+      });
+      let peakHeight = 0;
+      for (let tick = 0; tick < 480; tick++) {
+        for (const car of cars) if (car.mode === 'kinematic') car.z += car.id === 0 ? 0.08 : -0.08;
+        sim.syncNpcProxies(cars);
+        sim.step(makeInput());
+        peakHeight = Math.max(peakHeight, sim.getSnapshot().position.y);
+      }
+      expect(collisions.sort()).toEqual([0, 1]);
+      expect(sim.getSnapshot().totalCollisions).toBe(2);
+      expect(peakHeight).toBeLessThan(1.5);
+      expect(sim.getSnapshot().groundedWheels).toBe(4);
+    } finally {
+      sim.dispose();
+    }
   });
 
   it('reproduces identical state deterministically from captured replay', async () => {

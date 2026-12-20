@@ -113,8 +113,12 @@ export class DrsController {
     return this.scale;
   }
 
-  update(frameMs: number, dt: number, renderer: ActiveRenderer): number {
-    const nativeDpr = Math.min(window.devicePixelRatio || 1, 2);
+  update(
+    frameMs: number,
+    dt: number,
+    renderer: Pick<ActiveRenderer, 'setPixelRatio'>,
+    nativeDpr = Math.min(window.devicePixelRatio || 1, 2),
+  ): number {
     if (frameMs > 18.2) {
       this.overBudgetTimer += dt;
       this.underBudgetTimer = 0;
@@ -123,7 +127,8 @@ export class DrsController {
         renderer.setPixelRatio(nativeDpr * this.scale);
         this.overBudgetTimer = 0;
       }
-    } else if (frameMs < 13.5) {
+    } else if (frameMs <= 17) {
+      // A 60 Hz display cannot sustain frame intervals below 13.5 ms.
       this.underBudgetTimer += dt;
       this.overBudgetTimer = 0;
       if (this.underBudgetTimer > 1.8 && this.scale < 1.0) {

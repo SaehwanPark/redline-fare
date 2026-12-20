@@ -128,7 +128,14 @@ export class HeadlessSimulation {
     this.rig.endKinematicPose();
   }
 
+  private poseRevision = 0;
+
+  getPoseRevision(): number {
+    return this.poseRevision;
+  }
+
   teleportToPose(x: number, z: number, yawRad: number): void {
+    this.poseRevision += 1;
     this.rig.teleportToPose(x, z, yawRad);
   }
 

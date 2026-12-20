@@ -8,7 +8,7 @@ import './styles.css';
 export class HudController {
   private readonly root: HTMLElement;
   private readonly actions: HudActions;
-  private showPerf = true;
+  private showPerf = import.meta.env.DEV;
   private showGarage = false;
   private lastRenderMs = 0;
 
@@ -33,10 +33,14 @@ export class HudController {
     this.showGarage = visible;
   }
 
-  update(snapshot: Readonly<HudSnapshot>, minimap: MinimapData | null, force = false): void {
+  shouldRender(force: boolean): boolean {
+    return force || performance.now() - this.lastRenderMs >= 33;
+  }
+
+  update(snapshot: Readonly<HudSnapshot>, minimap: MinimapData | null): void {
     const now = performance.now();
     // Throttle DOM reconciliation to ~24-30Hz to keep main loop overhead minimal
-    if (!force && now - this.lastRenderMs < 33) return;
+
     this.lastRenderMs = now;
     render(
       <HudApp

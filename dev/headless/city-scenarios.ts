@@ -1,3 +1,4 @@
+import { checkDetour } from './detour';
 import { CitySimulation } from '../../src/core';
 import { MINI_CITY_GRAPH, MINI_CITY_WORLD_LAYOUT } from '../../src/data/mini-city';
 import { FIXED_DT, type DrivingMode, type PassengerTier, type VehicleId } from '../../src/shared';
@@ -62,19 +63,19 @@ export const SCENARIO_CATALOG: readonly ScenarioDescriptor[] = [
     name: 'tier_standard_vip_3x',
     phase: 2,
     scene: 'mini_city',
-    description: 'Complete 3 consecutive standard_vip calls smoothly with positive payout & stars.',
+    description: 'Stage 3 independent standard_vip calls smoothly with positive payout & stars.',
   },
   {
     name: 'tier_late_3x',
     phase: 2,
     scene: 'mini_city',
-    description: 'Complete 3 consecutive late rush calls within ETA with time bonuses.',
+    description: 'Stage 3 independent late rush calls within ETA with time bonuses.',
   },
   {
     name: 'tier_thrill_3x',
     phase: 2,
     scene: 'mini_city',
-    description: 'Complete 3 consecutive thrill calls in Sport/Drift mode with thrill bonuses.',
+    description: 'Stage 3 independent thrill calls in Sport/Drift mode with thrill bonuses.',
   },
   {
     name: 'curb_stop_styles_and_cancel',
@@ -333,6 +334,7 @@ async function runTierLoopScenario(
   });
 
   const anomalies: AnomalyRecord[] = [];
+  let correctedSettlements = 0;
   let completed = 0;
   let totalPayout = 0;
   let totalTicks = 0;
@@ -351,10 +353,12 @@ async function runTierLoopScenario(
     });
 
     // Give each ride up to ~55s virtual time (6600 ticks) at 120Hz so multi-block loops finish cleanly
+    let corrected = false;
     const rideStartCompleted = city.dispatch.getSnapshot().completedCalls;
     for (let t = 0; t < 6600; t += 1) {
       const disp = city.dispatch.getSnapshot();
       if (disp.completedCalls > rideStartCompleted) {
+        if (corrected) correctedSettlements++;
         completed = disp.completedCalls;
         if (disp.lastSettlement) {
           totalPayout += disp.lastSettlement.totalPayout;
@@ -393,6 +397,7 @@ async function runTierLoopScenario(
           drop.pos.z - snap.position.z,
         );
         if ((snap.speedKmh < 3.0 && distRemaining > 12) || (t === 4200 && distRemaining > 26)) {
+          corrected = true;
           positionCarOnAnchorApproach(city, pair.dropoffId, 26);
         }
       }
@@ -413,6 +418,8 @@ async function runTierLoopScenario(
     passed,
     anomalies,
     metrics: {
+      independentStarts: true,
+      correctedSettlements,
       completedCalls: completed,
       walletPayout: totalPayout,
       avgStars: endDisp.avgStars,
@@ -427,7 +434,7 @@ async function runTierLoopScenario(
 export async function runPhase2ScenarioSuite(seed = 20261219): Promise<CityScenarioResult[]> {
   const results: CityScenarioResult[] = [];
 
-  // 1-3. Three passenger tiers x 3 consecutive completed calls each (9 rides total!)
+  // 1-3. Three passenger tiers x 3 independently staged calls each (9 rides total!)
   results.push(await runTierLoopScenario('standard_vip', VIP_PAIRS, 'ff_compact', 'Comfort', seed));
   results.push(await runTierLoopScenario('late', LATE_PAIRS, 'fr_coupe', 'Sport', seed + 10));
   results.push(await runTierLoopScenario('thrill', THRILL_PAIRS, 'fr_coupe', 'Drift', seed + 20));
@@ -738,59 +745,12 @@ export async function runPhase2ScenarioSuite(seed = 20261219): Promise<CityScena
       presetId: 'fr_coupe',
       drivingMode: 'Comfort',
     });
-    positionCarOnAnchorApproach(city, 'anc_broad_south', 14);
-    city.spawnCall({
-      tier: 'standard_vip',
-      pickupAnchorId: 'anc_broad_south',
-      dropoffAnchorId: 'anc_city_hall_n',
-      autoAccept: true,
-    });
-    // Complete pickup stop cleanly
-    for (let t = 0; t < 900; t += 1) {
-      const s = city.getVehicleSnapshot();
-      city.step(
-        makeInput(city.dispatch.isAutoStopping() ? 0 : s.speedKmh < 20 ? 0.65 : 0.15, 0, 0),
-        FIXED_DT,
-      );
-      if (city.dispatch.getPhase() === 'to_dropoff') break;
-    }
-    // Inject construction trouble right ahead along Broad Blvd north!
-    const trouble = city.triggerTrouble('construction', 'e_ns_2_2_n');
-    const rerouteEvs = city
-      .collectEventsSince(0)
-      .filter((e) => e.type === 'nav_reroute' && e.reason === 'trouble');
-    // Finish dropoff via detour approach (avoiding trouble edge)
-    positionCarOnAnchorApproach(city, 'anc_city_hall_n', 14);
-    for (let t = 0; t < 900; t += 1) {
-      const s = city.getVehicleSnapshot();
-      city.step(
-        makeInput(city.dispatch.isAutoStopping() ? 0 : s.speedKmh < 20 ? 0.65 : 0.15, 0, 0),
-        FIXED_DT,
-      );
-      if (city.dispatch.getPhase() === 'settled') break;
-    }
-    const settlement = city.dispatch.getSnapshot().lastSettlement;
-    const passed =
-      trouble !== null &&
-      rerouteEvs.length >= 1 &&
-      settlement !== null &&
-      settlement.smartDetourAwarded &&
-      settlement.detourBonus > 0;
-    city.dispose();
+    const result = checkDetour(city, 'anc_broad_south', 'anc_market_e', 'construction');
     results.push({
       name: 'trouble_spawn_and_smart_detour',
       category: 'trouble',
       seed: seed + 70,
-      ticks: city.getVehicleSnapshot().tick,
-      simTimeSec: Number(city.getVehicleSnapshot().simTimeSec.toFixed(2)),
-      passed,
-      anomalies: [],
-      metrics: {
-        troubleEdge: trouble?.edgeId ?? 'none',
-        troubleReroutes: rerouteEvs.length,
-        smartDetourAwarded: settlement?.smartDetourAwarded ?? false,
-        detourBonus: settlement?.detourBonus ?? 0,
-      },
+      ...result,
     });
   }
 

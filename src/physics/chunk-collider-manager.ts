@@ -2,7 +2,7 @@ import type RAPIER from '@dimforge/rapier3d-compat';
 import {
   DEFAULT_CHUNK_SIZE_M,
   fillActiveChunkIndices3x3,
-  worldToChunkCoord,
+  chunkAxis,
   type CityChunkDef,
 } from '../shared/city-pack';
 
@@ -114,7 +114,8 @@ export class ChunkColliderManager {
       return this.stats;
     }
 
-    const { cx, cz } = worldToChunkCoord(x, z, this.halfExtentM, this.chunkSizeM, this.gridCount);
+    const cx = chunkAxis(x, this.halfExtentM, this.chunkSizeM, this.gridCount);
+    const cz = chunkAxis(z, this.halfExtentM, this.chunkSizeM, this.gridCount);
     if (!force && cx === this.lastCx && cz === this.lastCz) {
       return this.stats;
     }

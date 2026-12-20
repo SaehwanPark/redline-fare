@@ -3,7 +3,7 @@ import { CitySimulation, HeadlessSimulation } from './core';
 import { MINI_CITY_GRAPH, MINI_CITY_WORLD_LAYOUT } from './data/mini-city';
 import { PHILLY_CITY_PACK, PHILLY_GRAPH, PHILLY_WORLD_LAYOUT } from './data/philly-city';
 import { WHITEBOX_TEST_TRACK } from './data/whitebox-track';
-import { TuningPanel } from './debug/tuning-panel';
+import type { TuningPanel } from './debug/tuning-panel';
 import { HudController } from './hud';
 import type { MinimapData } from './hud/Minimap';
 import { InputAdapter } from './input/input-adapter';
@@ -31,19 +31,31 @@ import type { UpgradeSlot } from './shared/upgrades';
 
 const SAVE_KEY = 'philly-fare:progression:v1';
 
+let unreadableSave: string | null = null;
+
 function loadSavedProgression(): ProgressionState {
   try {
-    const raw = window.localStorage.getItem(SAVE_KEY);
-    if (!raw) return createInitialProgression('ff_compact', 0);
-    const parsed: unknown = JSON.parse(raw);
-    return parseProgressionState(parsed) ?? createInitialProgression('ff_compact', 0);
+    unreadableSave = window.localStorage.getItem(SAVE_KEY);
+    if (unreadableSave !== null) {
+      const parsed = parseProgressionState(JSON.parse(unreadableSave));
+      if (parsed) {
+        unreadableSave = null;
+        return parsed;
+      }
+    }
   } catch {
-    return createInitialProgression('ff_compact', 0);
+    // The storage API may be unavailable, or the stored JSON may be damaged.
   }
+  return createInitialProgression('ff_compact', 0);
 }
 
 function saveProgression(state: ProgressionState): void {
   try {
+    // Preserve the previous bytes before the first write after a parse error.
+    if (unreadableSave !== null) {
+      window.localStorage.setItem(SAVE_KEY + ':recovery', unreadableSave);
+      unreadableSave = null;
+    }
     window.localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage quota or iframe restrictions safely.
@@ -82,8 +94,14 @@ async function bootstrap(): Promise<void> {
 
   let input: InputAdapter | null = null;
 
+  const syncMouseParams = () => {
+    const assist = getSim().getPreset().assist;
+    input?.setMouseParams(assist.mouseSteerSensitivity, assist.mouseSteerExponent);
+  };
+  let switching = false;
   const attachScene = async (sceneId: SceneId): Promise<void> => {
     renderer?.dispose();
+    renderer = null;
     citySim?.dispose();
     whiteboxSim?.dispose();
     citySim = null;
@@ -170,6 +188,7 @@ async function bootstrap(): Promise<void> {
     getSim().syncConePoses(conePositions, coneRotations);
     renderer.resetVisuals(getSim().getSnapshot());
     input?.setElement(renderer.getDomElement());
+    syncMouseParams();
     tuningPanel?.syncFromSource();
   };
 
@@ -230,6 +249,7 @@ async function bootstrap(): Promise<void> {
   };
 
   const selectOrBuyPreset = (id: VehicleId): void => {
+    if (switching) return;
     if (citySim) {
       const ok = citySim.buyOrSelectVehicle(id, false);
       if (!ok) return;
@@ -244,6 +264,7 @@ async function bootstrap(): Promise<void> {
       renderer?.applyPresetVisuals(sim.getPreset());
       renderer?.resetVisuals(sim.getSnapshot());
     }
+    syncMouseParams();
     tuningPanel?.syncFromSource();
     refreshHud(true);
   };
@@ -257,6 +278,7 @@ async function bootstrap(): Promise<void> {
     if (match) {
       selectOrBuyPreset(match);
     } else if (citySim) {
+      input?.suspend();
       hud.setGarageVisible(true);
       paused = true;
       refreshHud(true);
@@ -280,7 +302,12 @@ async function bootstrap(): Promise<void> {
     const next = !hud.isGarageVisible();
     hud.setGarageVisible(next);
     paused = next;
-    if (!next) pointerLockLost = false;
+    if (next) input?.suspend();
+    else {
+      pointerLockLost = false;
+      input?.clearKeys();
+      input?.requestPointerLockIfNeeded();
+    }
     refreshHud(true);
   };
 
@@ -292,12 +319,16 @@ async function bootstrap(): Promise<void> {
   };
 
   const setDrivingMode = (mode: DrivingMode): void => {
+    if (switching) return;
     getSim().setDrivingMode(mode);
     tuningPanel?.syncFromSource();
     refreshHud(true);
   };
 
   const resetVehicle = (): void => {
+    if (switching) return;
+    input?.clearKeys();
+    lastRerouteFlashTick = -99999;
     if (citySim) {
       citySim.reset();
       citySim.spawnCall({ tier: 'standard_vip', autoAccept: false });
@@ -312,7 +343,7 @@ async function bootstrap(): Promise<void> {
   };
 
   const acceptOrRequestCall = (): void => {
-    if (!citySim) return;
+    if (!citySim || paused || switching) return;
     const phase = citySim.dispatch.getPhase();
     if (phase === 'offered') {
       citySim.acceptOffer();
@@ -322,25 +353,27 @@ async function bootstrap(): Promise<void> {
     refreshHud(true);
   };
 
+  const resume = (): void => {
+    if (switching) return;
+    audio.unlock();
+    paused = false;
+    pointerLockLost = false;
+    hud.setGarageVisible(false);
+    input?.clearKeys();
+    input?.requestPointerLockIfNeeded();
+    refreshHud(true);
+  };
+  const togglePause = (): void => {
+    if (switching) return;
+    if (paused) return resume();
+    paused = true;
+    input?.suspend();
+    refreshHud(true);
+  };
+
   const inputAdapter = new InputAdapter(renderer!.getDomElement(), {
     onReset: resetVehicle,
-    onPauseToggle: () => {
-      if (hud.isGarageVisible()) {
-        hud.setGarageVisible(false);
-        paused = false;
-        refreshHud(true);
-        return;
-      }
-      if (paused) {
-        paused = false;
-        pointerLockLost = false;
-        inputAdapter.requestPointerLockIfNeeded();
-      } else {
-        paused = true;
-        inputAdapter.clearKeys();
-      }
-      refreshHud(true);
-    },
+    onPauseToggle: togglePause,
     onPointerLockLost: () => {
       paused = true;
       pointerLockLost = true;
@@ -376,6 +409,7 @@ async function bootstrap(): Promise<void> {
     },
   });
   input = inputAdapter;
+  syncMouseParams();
 
   const hud = new HudController(hudRoot, {
     onSelectPreset: selectOrBuyPreset,
@@ -388,10 +422,14 @@ async function bootstrap(): Promise<void> {
       refreshHud(true);
     },
     onSelectScene: (scene) => {
-      if (scene === activeScene) return;
+      if (switching || scene === activeScene) return;
+      switching = true;
+      input.clearKeys();
       hud.setGarageVisible(false);
       paused = false;
       void attachScene(scene).then(() => {
+        switching = false;
+        lastTimestamp = performance.now();
         refreshHud(true);
       });
     },
@@ -413,18 +451,8 @@ async function bootstrap(): Promise<void> {
       refreshHud(true);
     },
     onReset: resetVehicle,
-    onResume: () => {
-      audio.unlock();
-      paused = false;
-      pointerLockLost = false;
-      hud.setGarageVisible(false);
-      input.requestPointerLockIfNeeded();
-      refreshHud(true);
-    },
-    onTogglePause: () => {
-      paused = !paused;
-      refreshHud(true);
-    },
+    onResume: resume,
+    onTogglePause: togglePause,
     onToggleMute: () => {
       audio.unlock();
       audio.setMuted(!audio.isMuted());
@@ -439,20 +467,24 @@ async function bootstrap(): Promise<void> {
     },
   });
 
-  tuningPanel = new TuningPanel({
-    getPreset: () => getSim().getPreset(),
-    getDrivingMode: () => getSim().getDrivingMode(),
-    onApplyPreset: (preset) => {
-      getSim().loadPreset(preset, false);
-      input.setMouseParams(preset.assist.mouseSteerSensitivity, preset.assist.mouseSteerExponent);
-      renderer?.applyPresetVisuals(preset);
-    },
-    onSelectPresetId: selectOrBuyPreset,
-    onSelectMode: setDrivingMode,
-    onExportReplay: () => JSON.stringify(getSim().captureReplay(), null, 2),
-  });
+  if (import.meta.env.DEV) {
+    const { TuningPanel } = await import('./debug/tuning-panel');
+    tuningPanel = new TuningPanel({
+      getPreset: () => getSim().getPreset(),
+      getDrivingMode: () => getSim().getDrivingMode(),
+      onApplyPreset: (preset) => {
+        getSim().loadPreset(preset, false);
+        input.setMouseParams(preset.assist.mouseSteerSensitivity, preset.assist.mouseSteerExponent);
+        renderer?.applyPresetVisuals(preset);
+      },
+      onSelectPresetId: selectOrBuyPreset,
+      onSelectMode: setDrivingMode,
+      onExportReplay: () => JSON.stringify(getSim().captureReplay(), null, 2),
+    });
+  }
 
-  const refreshHud = (force = false): void => {
+  function refreshHud(force = false): void {
+    if (switching || !hud.shouldRender(force)) return;
     const snap = getSim().getSnapshot();
     const surf = SURFACES[snap.dominantSurface];
     const preset = VEHICLE_PRESETS[snap.presetId];
@@ -474,7 +506,7 @@ async function bootstrap(): Promise<void> {
     hudSnapshot.absActive = snap.absActive;
     hudSnapshot.tcsActive = snap.tcsActive;
     hudSnapshot.handbrakeActive = snap.handbrakeActive;
-    hudSnapshot.inputScheme = input.getScheme();
+    hudSnapshot.inputScheme = inputAdapter.getScheme();
     hudSnapshot.paused = paused;
     hudSnapshot.pointerLockLost = pointerLockLost;
     hudSnapshot.audioMuted = audio.isMuted();
@@ -534,8 +566,8 @@ async function bootstrap(): Promise<void> {
         dispatch: {
           phase: disp.phase,
           wallet: disp.wallet,
-          completedCalls: disp.completedCalls,
-          avgStars: disp.avgStars,
+          completedCalls: prog.completedCalls,
+          avgStars: prog.ratedCalls ? prog.totalStars / prog.ratedCalls : 0,
           activeTier: disp.activeTier,
           passengerName: disp.passengerName,
           etaRemainingSec: disp.etaRemainingSec,
@@ -607,7 +639,7 @@ async function bootstrap(): Promise<void> {
           phase: 'idle',
           wallet: 0,
           completedCalls: 0,
-          avgStars: 5,
+          avgStars: 0,
           activeTier: null,
           passengerName: null,
           etaRemainingSec: 0,
@@ -623,12 +655,21 @@ async function bootstrap(): Promise<void> {
       };
     }
 
-    hud.update(hudSnapshot, minimapData, force);
-  };
+    hud.update(hudSnapshot, minimapData);
+  }
 
   refreshHud(true);
 
+  const stepPhysics = (dt: number) => {
+    if (citySim) citySim.step(rawInput, dt);
+    else whiteboxSim?.step(rawInput, dt);
+  };
+  let cityInput: { -readonly [K in keyof CityRenderInput]: CityRenderInput[K] } | undefined;
   const frame = (now: number): void => {
+    if (switching) {
+      requestAnimationFrame(frame);
+      return;
+    }
     const frameMs = Math.max(0.1, now - lastTimestamp);
     lastTimestamp = now;
     const frameDtSec = Math.min(frameMs / 1000, 0.05);
@@ -638,28 +679,29 @@ async function bootstrap(): Promise<void> {
     if (!paused && renderer) {
       input.readInto(rawInput, frameDtSec);
       const t0 = performance.now();
-      alpha = sim.loop.advance(frameDtSec, (dt) => {
-        if (citySim) {
-          citySim.step(rawInput, dt);
-        } else {
-          whiteboxSim?.step(rawInput, dt);
-        }
-      });
+      alpha = sim.loop.advance(frameDtSec, stepPhysics);
       lastPhysicsMs = performance.now() - t0;
       sim.syncConePoses(conePositions, coneRotations);
     }
 
     if (renderer) {
-      const cityInput: CityRenderInput | undefined = citySim
-        ? {
-            npcs: citySim.syncNpcRenderBuffer(),
-            guidePoints: citySim.navigation.getSnapshot().guidePoints,
-            nav3dEnabled,
-            curbZone: citySim.getCurbZoneVisual(),
-            troubles: citySim.traffic.getActiveTroubles(),
-            timeOfDay: citySim.traffic.getTimeOfDay(),
-          }
-        : undefined;
+      if (citySim) {
+        const npcs = citySim.syncNpcRenderBuffer();
+        const guidePoints = citySim.navigation.getGuidePoints();
+        const curbZone = citySim.getCurbZoneVisual();
+        const troubles = citySim.traffic.getActiveTroubles();
+        const timeOfDay = citySim.traffic.getTimeOfDay();
+        if (!cityInput)
+          cityInput = { npcs, guidePoints, curbZone, troubles, timeOfDay, nav3dEnabled };
+        else {
+          cityInput.npcs = npcs;
+          cityInput.guidePoints = guidePoints;
+          cityInput.curbZone = curbZone;
+          cityInput.troubles = troubles;
+          cityInput.timeOfDay = timeOfDay;
+          cityInput.nav3dEnabled = nav3dEnabled;
+        }
+      } else cityInput = undefined;
 
       const perf = renderer.renderFrame(
         sim.getSnapshot(),

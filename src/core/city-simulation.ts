@@ -1,4 +1,4 @@
-import { DispatchController } from '../dispatch';
+import { DispatchController, type DispatchCallbacks, type DispatchStepInput } from '../dispatch';
 import { computeAnchorRoute, NavigationController } from '../navigation';
 import {
   DEFAULT_CHUNK_SIZE_M,
@@ -27,6 +27,7 @@ import {
 import {
   VEHICLE_ECONOMY_CATALOG,
   createInitialProgression,
+  getNextUpgradeTier,
   purchaseUpgrade,
   purchaseVehicle,
   recordTripEarnings,
@@ -95,11 +96,31 @@ export class CitySimulation {
     return res ? res.totalDistanceM : null;
   };
 
-  private readonly troubleEdgeScratch: number[] = [];
+  private readonly dispatchInput: {
+    -readonly [K in keyof DispatchStepInput]: DispatchStepInput[K];
+  };
+  private readonly dispatchCallbacks: DispatchCallbacks = {
+    onTargetAnchorChanged: (anchorId) => {
+      const snap = this.sim.getSnapshot();
+      const fwd = forwardFromQuat(snap.rotation, this.forwardScratch);
+      this.navigation.setTargetAnchor(
+        anchorId,
+        snap.position.x,
+        snap.position.z,
+        fwd.x,
+        fwd.z,
+        this.traffic.edgeWeights,
+        snap.tick,
+        snap.simTimeSec,
+      );
+    },
+  };
   private readonly chunkEdgeScratch: number[] = [];
   private readonly activeChunkIdxScratch: number[] = [];
   private navRefreshCounter = 0;
 
+  private readonly timeScratch = advanceTimeCycle('midday', 0, 0, false);
+  private readonly forwardScratch = { x: 0, z: -1 };
   private autoCycleTime = true;
   private stageElapsedSec = 0;
   private totalCycleElapsedSec = 0;
@@ -117,6 +138,30 @@ export class CitySimulation {
     options: CitySimulationOptions,
   ) {
     this.sim = sim;
+    this.dispatchInput = {
+      dt: FIXED_DT,
+      tick: 0,
+      simTimeSec: 0,
+      rng: sim.rng,
+      carX: 0,
+      carY: 0,
+      carZ: 0,
+      carYawRad: 0,
+      carFwdX: 0,
+      carFwdZ: -1,
+      speedMs: 0,
+      speedKmh: 0,
+      slipAngleDeg: 0,
+      longG: 0,
+      latG: 0,
+      maxGripUtilization: 0,
+      throttle: 0,
+      brake: 0,
+      handbrake: 0,
+      drivingMode: sim.getDrivingMode(),
+      currentEdgeIndex: roadGraph.spawnEdgeIndex,
+      routeEstimator: this.routeEstimator,
+    };
     this.roadGraph = roadGraph;
     this.cityPack = options.cityPack ?? null;
     this.navigation = new NavigationController(roadGraph, sim.eventBus);
@@ -162,20 +207,9 @@ export class CitySimulation {
 
     // Wire decoupled event routing between Physics, Traffic, and Dispatch
     sim.setNpcCollisionHandler((npcId, impulseNs, exempt) => {
-      if (exempt) {
-        this.dispatch.notifyCollision(
-          impulseNs,
-          sim.getSnapshot().tick,
-          sim.getSnapshot().simTimeSec,
-        );
-      } else {
-        this.traffic.promoteNpcToDynamic(npcId);
-        this.dispatch.notifyCollision(
-          impulseNs,
-          sim.getSnapshot().tick,
-          sim.getSnapshot().simTimeSec,
-        );
-      }
+      if (!exempt) this.traffic.promoteNpcToDynamic(npcId);
+      const snap = sim.getSnapshot();
+      this.dispatch.notifyCollision(impulseNs, snap.tick, snap.simTimeSec);
     });
 
     sim.eventBus.subscribe((event) => {
@@ -186,7 +220,11 @@ export class CitySimulation {
       } else if (event.type === 'pothole_hit') {
         this.dispatch.notifyPotholeHit(event.severity);
       } else if (event.type === 'settlement') {
-        this.progression = recordTripEarnings(this.progression, event.report.totalPayout);
+        this.progression = recordTripEarnings(
+          this.progression,
+          event.report.totalPayout,
+          event.report.stars,
+        );
         this.dispatch.setWallet(this.progression.wallet);
       }
     });
@@ -222,6 +260,7 @@ export class CitySimulation {
     this.dispatch.reset();
     this.dispatch.setWallet(this.progression.wallet);
     this.stageElapsedSec = 0;
+    this.totalCycleElapsedSec = 0;
     this.nextTroubleTimerSec = 32;
     this.navRefreshCounter = 0;
   }
@@ -235,6 +274,7 @@ export class CitySimulation {
       this.stageElapsedSec,
       dt,
       this.autoCycleTime,
+      this.timeScratch,
     );
     this.stageElapsedSec = timeUpdate.stageElapsedSec;
     if (this.autoCycleTime) this.totalCycleElapsedSec += dt;
@@ -265,7 +305,7 @@ export class CitySimulation {
     }
 
     const snap = this.sim.getSnapshot();
-    const postFwd = forwardFromQuat(snap.rotation);
+    const postFwd = forwardFromQuat(snap.rotation, this.forwardScratch);
     const yawRad = Math.atan2(-postFwd.x, -postFwd.z);
 
     // 4. Step traffic AI (1D IDM every tick, AI decisions time-sliced 6 groups ~10Hz)
@@ -309,7 +349,7 @@ export class CitySimulation {
         const existingOnRoute = this.traffic
           .getActiveTroubles()
           .some((t) => routeEdges.includes(t.edgeIndex));
-        if (!existingOnRoute && routeEdges.length >= 3) {
+        if (!existingOnRoute && routeEdges.length >= 4) {
           const kind =
             TROUBLE_KINDS[Math.floor(this.sim.rng.next() * TROUBLE_KINDS.length)] ?? 'construction';
           this.triggerTrouble(kind);
@@ -318,55 +358,30 @@ export class CitySimulation {
     }
 
     // 7. Step dispatch & automated curb-stop sequence
-    this.troubleEdgeScratch.length = 0;
-    const troubles = this.traffic.getActiveTroubles();
-    for (let i = 0; i < troubles.length; i += 1) {
-      this.troubleEdgeScratch.push(troubles[i]!.edgeIndex);
-    }
-
-    const cmd = this.dispatch.step(
-      {
-        dt,
-        tick: snap.tick,
-        simTimeSec: snap.simTimeSec,
-        rng: this.sim.rng,
-        carX: snap.position.x,
-        carY: snap.position.y,
-        carZ: snap.position.z,
-        carYawRad: yawRad,
-        carFwdX: postFwd.x,
-        carFwdZ: postFwd.z,
-        speedMs: snap.speedMs,
-        speedKmh: snap.speedKmh,
-        slipAngleDeg: snap.slipAngleDeg,
-        longG: snap.weightTransfer.longG,
-        latG: snap.weightTransfer.latG,
-        maxGripUtilization: snap.maxGripUtilization,
-        throttle: input.throttle,
-        brake: input.brake,
-        handbrake: input.handbrake,
-        drivingMode: snap.drivingMode,
-        surface: snap.dominantSurface,
-        timeOfDay: this.traffic.getTimeOfDay(),
-        currentEdgeIndex: this.navigation.getSnapshot().currentEdgeIndex,
-        troubleEdgeIndices: this.troubleEdgeScratch,
-        routeEstimator: this.routeEstimator,
-      },
-      {
-        onTargetAnchorChanged: (anchorId) => {
-          this.navigation.setTargetAnchor(
-            anchorId,
-            snap.position.x,
-            snap.position.z,
-            postFwd.x,
-            postFwd.z,
-            this.traffic.edgeWeights,
-            snap.tick,
-            snap.simTimeSec,
-          );
-        },
-      },
-    );
+    const frame = this.dispatchInput;
+    frame.dt = dt;
+    frame.tick = snap.tick;
+    frame.simTimeSec = snap.simTimeSec;
+    frame.carX = snap.position.x;
+    frame.carY = snap.position.y;
+    frame.carZ = snap.position.z;
+    frame.carYawRad = yawRad;
+    frame.carFwdX = postFwd.x;
+    frame.carFwdZ = postFwd.z;
+    frame.speedMs = snap.speedMs;
+    frame.speedKmh = snap.speedKmh;
+    frame.slipAngleDeg = snap.slipAngleDeg;
+    frame.longG = snap.weightTransfer.longG;
+    frame.latG = snap.weightTransfer.latG;
+    frame.maxGripUtilization = snap.maxGripUtilization;
+    frame.throttle = input.throttle;
+    frame.brake = input.brake;
+    frame.handbrake = input.handbrake;
+    frame.drivingMode = snap.drivingMode;
+    frame.surface = snap.dominantSurface;
+    frame.timeOfDay = this.traffic.getTimeOfDay();
+    frame.currentEdgeIndex = this.navigation.getCurrentEdgeIndex();
+    const cmd = this.dispatch.step(frame, this.dispatchCallbacks);
 
     if (cmd.justStarted) {
       this.sim.beginKinematicPose(cmd.x, cmd.y, cmd.z, cmd.yawRad);
@@ -388,70 +403,29 @@ export class CitySimulation {
     autoAccept?: boolean | undefined;
   }): CallOffer | null {
     const snap = this.sim.getSnapshot();
-    const fwd = forwardFromQuat(snap.rotation);
     return this.dispatch.spawnCall(
       this.sim.rng,
       { ...options, timeOfDay: this.traffic.getTimeOfDay() },
       snap.tick,
       snap.simTimeSec,
       this.routeEstimator,
-      {
-        onTargetAnchorChanged: (anchorId) => {
-          this.navigation.setTargetAnchor(
-            anchorId,
-            snap.position.x,
-            snap.position.z,
-            fwd.x,
-            fwd.z,
-            this.traffic.edgeWeights,
-            snap.tick,
-            snap.simTimeSec,
-          );
-        },
-      },
+      this.dispatchCallbacks,
     );
   }
 
   acceptOffer(): boolean {
     const snap = this.sim.getSnapshot();
-    const fwd = forwardFromQuat(snap.rotation);
-    return this.dispatch.acceptOffer(snap.tick, snap.simTimeSec, {
-      onTargetAnchorChanged: (anchorId) => {
-        this.navigation.setTargetAnchor(
-          anchorId,
-          snap.position.x,
-          snap.position.z,
-          fwd.x,
-          fwd.z,
-          this.traffic.edgeWeights,
-          snap.tick,
-          snap.simTimeSec,
-        );
-      },
-    });
+    return this.dispatch.acceptOffer(snap.tick, snap.simTimeSec, this.dispatchCallbacks);
   }
 
   declineOffer(): void {
     const snap = this.sim.getSnapshot();
-    this.dispatch.declineOffer(snap.tick, snap.simTimeSec, {
-      onTargetAnchorChanged: () => {
-        this.navigation.setTargetAnchor(
-          null,
-          snap.position.x,
-          snap.position.z,
-          0,
-          -1,
-          this.traffic.edgeWeights,
-          snap.tick,
-          snap.simTimeSec,
-        );
-      },
-    });
+    this.dispatch.declineOffer(snap.tick, snap.simTimeSec, this.dispatchCallbacks);
   }
 
   triggerTrouble(kind: TroubleKind, explicitEdgeId?: string): ActiveTrouble | null {
     const snap = this.sim.getSnapshot();
-    const fwd = forwardFromQuat(snap.rotation);
+    const fwd = forwardFromQuat(snap.rotation, this.forwardScratch);
     const trouble = this.traffic.triggerTrouble(
       kind,
       this.navigation.getRouteEdgeIndices(),
@@ -460,7 +434,10 @@ export class CitySimulation {
       snap.simTimeSec,
     );
     if (!trouble) return null;
-    this.dispatch.notifyTroubleOnRoute(trouble.edgeIndex);
+    const route = this.navigation.getRouteEdgeIndices();
+    const blocked = route.indexOf(trouble.edgeIndex);
+    if (blocked > 0 && blocked < route.length - 1)
+      this.dispatch.notifyTroubleOnRoute(trouble.edgeIndex);
     this.navigation.forceTroubleReroute(
       snap.position.x,
       snap.position.z,
@@ -502,6 +479,15 @@ export class CitySimulation {
 
   buyUpgrade(slot: UpgradeSlot, vehicleId?: VehicleId): boolean {
     const target = vehicleId ?? this.progression.activeVehicleId;
+    if (this.freeVehicleMode) {
+      const tier = getNextUpgradeTier(this.progression, target, slot);
+      if (tier === null || !this.progression.ownedVehicleIds.includes(target)) return false;
+      this.applyUpgradeLoadoutDirect(
+        { ...this.progression.upgradesByVehicle[target], [slot]: tier },
+        target,
+      );
+      return true;
+    }
     const upgraded = purchaseUpgrade(this.progression, target, slot);
     if (!upgraded) return false;
     this.progression = upgraded;
@@ -666,12 +652,17 @@ export class CitySimulation {
   }
 }
 
-function forwardFromQuat(q: { x: number; y: number; z: number; w: number }): {
+function forwardFromQuat(
+  q: { x: number; y: number; z: number; w: number },
+  out: { x: number; z: number },
+): {
   x: number;
   z: number;
 } {
   const x = -(2 * (q.x * q.z + q.y * q.w));
   const z = -(1 - 2 * (q.x * q.x + q.y * q.y));
   const len = Math.hypot(x, z);
-  return len > 1e-5 ? { x: x / len, z: z / len } : { x: 0, z: -1 };
+  out.x = len > 1e-5 ? x / len : 0;
+  out.z = len > 1e-5 ? z / len : -1;
+  return out;
 }

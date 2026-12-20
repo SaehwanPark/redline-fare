@@ -42,23 +42,6 @@ def project_lonlat(
   return (round(x, 1), round(z, 1))
 
 
-def seg_dist_to_point(
-  px: float,
-  pz: float,
-  ax: float,
-  az: float,
-  bx: float,
-  bz: float,
-) -> float:
-  dx = bx - ax
-  dz = bz - az
-  len_sq = dx * dx + dz * dz
-  if len_sq < 1e-6:
-    return math.hypot(px - ax, pz - az)
-  t = max(0.0, min(1.0, ((px - ax) * dx + (pz - az) * dz) / len_sq))
-  return math.hypot(px - (ax + dx * t), pz - (az + dz * t))
-
-
 def box_overlaps_rect(
   ax: float,
   az: float,
@@ -81,7 +64,7 @@ def box_clear_of_edges(
   edge_segs: list[tuple[float, float, float, float, float]],
   margin: float,
 ) -> bool:
-  """Conservative clearance check sampling box corners/edges + center against road corridors."""
+  """Test the whole segment against the expanded parcel using separating axes."""
   for ax, az, bx, bz, rhw in edge_segs:
     # Fast AABB rejection
     min_x = min(ax, bx) - rhw - margin
@@ -90,20 +73,13 @@ def box_clear_of_edges(
     max_z = max(az, bz) + rhw + margin
     if cx + hw < min_x or cx - hw > max_x or cz + hl < min_z or cz - hl > max_z:
       continue
-    # Check segment midpoint and endpoints against inflated rectangle
-    for sx, sz in ((ax, az), (bx, bz), ((ax + bx) * 0.5, (az + bz) * 0.5)):
-      if abs(sx - cx) <= hw + rhw + margin and abs(sz - cz) <= hl + rhw + margin:
-        return False
-    # Check box center and 4 corners against inflated segment
-    for px, pz in (
-      (cx, cz),
-      (cx - hw, cz - hl),
-      (cx + hw, cz - hl),
-      (cx - hw, cz + hl),
-      (cx + hw, cz + hl),
-    ):
-      if seg_dist_to_point(px, pz, ax, az, bx, bz) < rhw + margin:
-        return False
+    # X and Z overlap. The segment normal is the last separating axis.
+    # Sampling the corners misses diagonal roads cutting through two opposite sides.
+    dx, dz = bx - ax, bz - az
+    offset = abs(dx * (cz - az) - dz * (cx - ax))
+    radius = abs(dx) * (hl + rhw + margin) + abs(dz) * (hw + rhw + margin)
+    if offset <= radius:
+      return False
   return True
 
 

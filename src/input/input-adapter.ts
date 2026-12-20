@@ -87,8 +87,18 @@ export class InputAdapter {
     }
   }
 
+  /** Release the cursor for a modal without treating it as a lost lock. */
+  suspend(): void {
+    this.clearKeys();
+    if (document.pointerLockElement === this.element) {
+      this.pointerLocked = false;
+      document.exitPointerLock();
+    }
+  }
+
   clearKeys(): void {
     this.keysDown.clear();
+    this.mouseSteerAccum = 0;
     this.pendingShift = 0;
     this.freelookActive = false;
   }
@@ -179,7 +189,13 @@ export class InputAdapter {
 
   private readActiveGamepad(): Gamepad | null {
     if (typeof navigator.getGamepads !== 'function') return null;
-    const pads = navigator.getGamepads();
+    // A cross-origin embed may deny Gamepad API access while keyboard input remains valid.
+    let pads;
+    try {
+      pads = navigator.getGamepads();
+    } catch {
+      return null;
+    }
     for (let i = 0; i < pads.length; i += 1) {
       const pad = pads[i];
       if (pad && pad.connected) return pad;
@@ -211,6 +227,7 @@ export class InputAdapter {
     this.keysDown.add(event.code);
     if (event.repeat) return;
 
+    if (import.meta.env.DEV && event.code === 'KeyT') this.callbacks.onToggleTuningPanel?.();
     switch (event.code) {
       case 'KeyR':
         this.callbacks.onReset?.();
@@ -237,9 +254,7 @@ export class InputAdapter {
       case 'KeyC':
         this.callbacks.onCycleInputScheme?.();
         break;
-      case 'KeyT':
-        this.callbacks.onToggleTuningPanel?.();
-        break;
+
       case 'KeyM':
         this.callbacks.onToggleAudioMute?.();
         break;

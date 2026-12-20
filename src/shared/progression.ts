@@ -43,7 +43,7 @@ export const VEHICLE_ECONOMY_CATALOG: Readonly<Record<VehicleId, VehicleEconomyM
     farePrestigeMultiplier: 1.22,
     basePerfScore: 54,
     baseComfortScore: 94,
-    tagline: 'Plush Black-tier sedan — unlocks executive VIP tips.',
+    tagline: 'Executive sedan with a 22% base fare bonus.',
   },
   fr_coupe: {
     id: 'fr_coupe',
@@ -105,6 +105,9 @@ export interface ProgressionState {
   readonly wallet: number;
   readonly totalEarnings: number;
   readonly completedCalls: number;
+  /** Earlier saves recorded trips but did not store the passenger ratings. */
+  readonly ratedCalls: number;
+  readonly totalStars: number;
   readonly ownedVehicleIds: readonly VehicleId[];
   readonly activeVehicleId: VehicleId;
   readonly upgradesByVehicle: Readonly<Record<VehicleId, UpgradeLoadout>>;
@@ -122,6 +125,8 @@ export function createInitialProgression(
     wallet: startingWallet,
     totalEarnings: 0,
     completedCalls: 0,
+    ratedCalls: 0,
+    totalStars: 0,
     ownedVehicleIds: [startingVehicleId],
     activeVehicleId: startingVehicleId,
     upgradesByVehicle: upgrades,
@@ -206,6 +211,7 @@ export function purchaseUpgrade(
 export function recordTripEarnings(
   state: Readonly<ProgressionState>,
   payout: number,
+  stars: number,
 ): ProgressionState {
   const safe = Math.max(0, Math.round(payout));
   return {
@@ -213,6 +219,8 @@ export function recordTripEarnings(
     wallet: state.wallet + safe,
     totalEarnings: state.totalEarnings + safe,
     completedCalls: state.completedCalls + 1,
+    ratedCalls: state.ratedCalls + 1,
+    totalStars: state.totalStars + stars,
   };
 }
 
@@ -240,13 +248,13 @@ export function parseProgressionState(raw: unknown): ProgressionState | null {
   const r = raw as Record<string, unknown>;
   if (
     typeof r.wallet !== 'number' ||
-    !Number.isFinite(r.wallet) ||
+    !Number.isSafeInteger(r.wallet) ||
     r.wallet < 0 ||
     typeof r.totalEarnings !== 'number' ||
-    !Number.isFinite(r.totalEarnings) ||
+    !Number.isSafeInteger(r.totalEarnings) ||
     r.totalEarnings < 0 ||
     typeof r.completedCalls !== 'number' ||
-    !Number.isFinite(r.completedCalls) ||
+    !Number.isSafeInteger(r.completedCalls) ||
     r.completedCalls < 0 ||
     !Array.isArray(r.ownedVehicleIds) ||
     r.ownedVehicleIds.length === 0 ||
@@ -254,22 +262,50 @@ export function parseProgressionState(raw: unknown): ProgressionState | null {
     !isVehicleId(r.activeVehicleId) ||
     !r.ownedVehicleIds.includes(r.activeVehicleId) ||
     typeof r.upgradesByVehicle !== 'object' ||
+    Array.isArray(r.upgradesByVehicle) ||
     r.upgradesByVehicle === null
   ) {
     return null;
   }
 
+  const legacy = r.ratedCalls === undefined && r.totalStars === undefined;
+  const ratedCalls = legacy ? 0 : r.ratedCalls;
+  const totalStars = legacy ? 0 : r.totalStars;
+  if (
+    typeof ratedCalls !== 'number' ||
+    !Number.isSafeInteger(ratedCalls) ||
+    ratedCalls < 0 ||
+    ratedCalls > r.completedCalls ||
+    typeof totalStars !== 'number' ||
+    !Number.isSafeInteger(totalStars * 2) ||
+    totalStars < ratedCalls ||
+    totalStars > ratedCalls * 5
+  )
+    return null;
+
   const rawUpgrades = r.upgradesByVehicle as Record<string, unknown>;
   const upgrades = {} as Record<VehicleId, UpgradeLoadout>;
   for (const id of VEHICLE_PRESET_ORDER) {
     const candidate = rawUpgrades[id];
-    upgrades[id] = isUpgradeLoadout(candidate) ? { ...candidate } : { ...DEFAULT_UPGRADE_LOADOUT };
+    if (candidate === undefined && !r.ownedVehicleIds.includes(id)) {
+      upgrades[id] = { ...DEFAULT_UPGRADE_LOADOUT };
+      continue;
+    }
+    if (!isUpgradeLoadout(candidate)) return null;
+    upgrades[id] = {
+      suspension: candidate.suspension,
+      turbo: candidate.turbo,
+      tires: candidate.tires,
+      brakes: candidate.brakes,
+    };
   }
 
   return {
-    wallet: Math.floor(r.wallet),
-    totalEarnings: Math.floor(r.totalEarnings),
-    completedCalls: Math.floor(r.completedCalls),
+    wallet: r.wallet,
+    totalEarnings: r.totalEarnings,
+    completedCalls: r.completedCalls,
+    ratedCalls,
+    totalStars,
     ownedVehicleIds: [...new Set(r.ownedVehicleIds)],
     activeVehicleId: r.activeVehicleId,
     upgradesByVehicle: upgrades,

@@ -75,11 +75,11 @@ export function classifyCurbStopStyle(sample: EntryStyleSample): CurbStopStyle {
   return 'Smooth';
 }
 
-/** Smooth ease-out-cubic interpolation for kinematic curb alignment. */
-export function easeAlignT(t01: number): number {
+/** Monotone cubic Hermite alignment, ending at rest. Default yaw starts at rest too. */
+export function easeAlignT(t01: number, initialSlope = 0): number {
   const c = Math.max(0, Math.min(1, t01));
   const inv = 1 - c;
-  return 1 - inv * inv * inv;
+  return c * c * (3 - 2 * c) + Math.min(3, Math.max(0, initialSlope)) * c * inv * inv;
 }
 
 export function lerpAngleShortest(fromRad: number, toRad: number, t: number): number {

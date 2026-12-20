@@ -1,0 +1,128 @@
+import { checkEmbed } from './iframe';
+import assert from 'node:assert/strict';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { chromium, firefox, webkit, type Browser } from 'playwright';
+import { preview } from 'vite';
+import { parseProgressionState } from '../../src/shared/progression';
+
+const key = 'philly-fare:progression:v1';
+const before = readFileSync('artifacts/before-rr.json', 'utf8');
+const restored = parseProgressionState(
+  JSON.parse(readFileSync('artifacts/progression.json', 'utf8')),
+);
+assert(restored && restored.activeVehicleId === 'rr_classic');
+const tripLabel = restored.completedCalls + ' trips';
+const ratingLabel = '★ ' + (restored.totalStars / restored.ratedCalls).toFixed(1);
+mkdirSync('artifacts/browser', { recursive: true });
+
+async function check(browser: Browser, url: string, engine: string) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.setDefaultTimeout(15000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  if (engine === 'fallback')
+    await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await page.goto(url);
+  await button('Accept (F)').waitFor();
+  await page.keyboard.press('t');
+  assert.equal(await page.locator('.lil-gui').count(), 0);
+  assert.equal(await button('Tune').count(), 0);
+  await page.keyboard.press('f');
+  await page.locator('.hud-ride-card').waitFor();
+  for (const [width, height] of [
+    [800, 600],
+    [960, 540],
+    [1280, 720],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const nav = await page.locator('.hud-nav-banner').boundingBox();
+    const hud = await page.locator('.hud-top-right').boundingBox();
+    const bottom = await page.locator('.hud-bottom-row').boundingBox();
+    assert(
+      nav && hud && bottom && nav.x + nav.width <= hud.x && bottom.y + bottom.height <= height,
+      'HUD overlap at ' + width,
+    );
+  }
+  await button('Perf').click();
+  await page.waitForFunction(
+    () => Number(document.querySelectorAll('.hud-perf strong')[3]?.textContent) > 0,
+  );
+  const stats = await page.locator('.hud-perf strong').allTextContents();
+  assert(Number(stats[3]) <= 100);
+  if (engine === 'fallback') assert(stats[6]?.includes('WebGL2'));
+  await page.keyboard.down('w');
+  await page.waitForFunction(() => Number(document.querySelector('.hud-speed')?.textContent) > 5);
+  await page.keyboard.up('w');
+  await page.keyboard.press('p');
+  await button('Resume').waitFor();
+  await button('Resume').click();
+  await page.keyboard.press('r');
+  await button('Accept (F)').waitFor();
+  await button('Perf').click();
+  await page.screenshot({ path: 'artifacts/browser/' + engine + '.png' });
+  await page.evaluate(([k, value]) => localStorage.setItem(k!, value!), [key, before]);
+  await page.reload();
+  await button('Garage').click();
+  const vehicle = page.locator('.hud-vehicle-card').filter({ hasText: '911 Heritage' });
+  await vehicle.click();
+  await page.waitForFunction(
+    (k) => JSON.parse(localStorage.getItem(k) ?? '{}').activeVehicleId === 'rr_classic',
+    key,
+  );
+  const read = async () =>
+    JSON.parse(await page.evaluate((k) => localStorage.getItem(k) ?? 'null', key)) as unknown;
+  assert.deepEqual(await read(), restored);
+  await page.reload();
+  await page.getByText(tripLabel, { exact: true }).waitFor();
+  await page.locator('.hud-wallet-bar').getByText(ratingLabel, { exact: true }).waitFor();
+  await button('Garage').click();
+  assert((await vehicle.innerText()).includes('Active'));
+  await page.locator('.hud-vehicle-card').filter({ hasText: 'Civic Hatch' }).click();
+  await page.getByText('Street Turbo', { exact: true }).waitFor();
+  await vehicle.click();
+  await button('Close (G)').click();
+  assert.deepEqual(await read(), restored);
+  await button('Mini').click();
+  await page
+    .locator('.hud-pill.is-active')
+    .filter({ hasText: /^Mini$/ })
+    .waitFor();
+  await button('Garage').click();
+  await button('Fit Street Turbo').click();
+  await page.getByText('Street Turbo', { exact: true }).waitFor();
+  await button('Close (G)').click();
+  await button('Philly').click();
+  await page
+    .locator('.hud-pill.is-active')
+    .filter({ hasText: /^Philly$/ })
+    .waitFor();
+  await page.getByText(tripLabel, { exact: true }).waitFor();
+  assert.deepEqual(await read(), restored);
+  assert.deepEqual(errors, []);
+  console.log(engine, browser.version(), stats.slice(0, 7));
+}
+const server = await preview({ preview: { port: 4187, host: '127.0.0.1' } });
+try {
+  const url = server.resolvedUrls?.local[0];
+  assert(url);
+  for (const engine of process.argv.length > 2 ? process.argv.slice(2) : ['chrome', 'fallback']) {
+    const browser =
+      engine === 'firefox'
+        ? await firefox.launch()
+        : engine === 'webkit'
+          ? await webkit.launch()
+          : await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
+    try {
+      await check(browser, url, engine);
+      if (engine === 'chrome') await checkEmbed(browser, url);
+    } catch (error) {
+      console.error(engine, error);
+      process.exitCode = 1;
+    } finally {
+      await browser.close();
+    }
+  }
+} finally {
+  await server.close();
+}

@@ -174,6 +174,13 @@ export function advanceTimeCycle(
   stageElapsedSec: number,
   dt: number,
   autoCycleEnabled: boolean,
+  out = {
+    timeOfDay: currentStage,
+    stageElapsedSec,
+    stageProgress01: 0,
+    changed: false,
+    clockLabel: '',
+  },
 ): {
   timeOfDay: TimeOfDay;
   stageElapsedSec: number;
@@ -197,11 +204,10 @@ export function advanceTimeCycle(
 
   const meta = TIME_STAGE_META[stage];
   const progress = Math.max(0, Math.min(1, elapsed / meta.durationSec));
-  return {
-    timeOfDay: stage,
-    stageElapsedSec: elapsed,
-    stageProgress01: progress,
-    changed,
-    clockLabel: meta.clockLabel,
-  };
+  out.timeOfDay = stage;
+  out.stageElapsedSec = elapsed;
+  out.stageProgress01 = progress;
+  out.changed = changed;
+  out.clockLabel = meta.clockLabel;
+  return out;
 }
