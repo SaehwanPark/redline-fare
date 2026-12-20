@@ -3,6 +3,12 @@
 All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [0.10.0] - 2026-12-20
+
+- Adjust graphics, route arrows, keyboard response, mouse sensitivity, free look and five mix levels from the title or pause screen. Preserve settings independently of saved trips.
+- Resume mouse steering in one click, return to pause after changing settings or visiting the garage, and explain the effect of respawning.
+- Keep controls and steering-rate changes reproducible across saved preferences and input replays. Measure resolution, draw counts, handling and audio in Chrome.
+
 ## [0.9.0] - 2026-12-20
 
 - Open on Broad Street with live traffic, a saved car preview and a reduced-motion option from the system. Keep the offer clock and music on hold until the player starts.
