@@ -66,7 +66,8 @@
     "test:queues": "tsx dev/headless/traffic-queues.ts",
     "test:continuity": "tsx dev/headless/continuity.ts",
     "test:browser:continuity": "tsx dev/browser/continuity.ts",
-    "test:browser:poles": "tsx dev/browser/poles.ts"
+    "test:browser:poles": "tsx dev/browser/poles.ts",
+    "test:grip": "tsx dev/headless/grip.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
