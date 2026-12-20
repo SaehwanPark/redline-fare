@@ -3,6 +3,7 @@ import type { SaveIssue } from './shared/phase2-types';
 import {
   createInitialProgression,
   parseProgressionState,
+  passExam,
   type ProgressionState,
 } from './shared/progression';
 
@@ -67,6 +68,13 @@ export class ProgressionStore {
     } catch {
       this.issue = 'unavailable';
     }
+  }
+
+  /** The caller keeps the advanced state even if storage is unavailable or stale. */
+  completeExam(state: ProgressionState, exam: 'skills' | 'road'): ProgressionState {
+    const next = passExam(state, exam);
+    if (next !== state) this.save(next);
+    return next;
   }
 
   save(state: Readonly<ProgressionState>): void {

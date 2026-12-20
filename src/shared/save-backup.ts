@@ -5,17 +5,7 @@ import { UPGRADE_SLOTS } from './upgrades';
 // A current eight-car file is about 1 KiB. Reject oversized files before reading them.
 export const MAX_BACKUP_BYTES = 64 * 1024;
 const FORMAT = 'redline-fare';
-const VERSION = 1;
-const FIELDS = new Set([
-  'wallet',
-  'totalEarnings',
-  'completedCalls',
-  'ratedCalls',
-  'totalStars',
-  'ownedVehicleIds',
-  'activeVehicleId',
-  'upgradesByVehicle',
-]);
+const VERSION = 2;
 const PARTS = new Set<string>(UPGRADE_SLOTS);
 
 export type BackupRead =
@@ -29,7 +19,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 // Local storage can migrate old records. For an explicit replacement, also
 // reject unknown vehicles, repeated ownership and misspelled upgrade keys.
 function parseFileProgress(value: unknown): ProgressionState | null {
-  if (!isRecord(value) || Object.keys(value).some((name) => !FIELDS.has(name))) return null;
+  if (!isRecord(value)) return null;
   const state = parseProgressionState(value);
   if (
     !state ||
@@ -51,7 +41,7 @@ function parseFileProgress(value: unknown): ProgressionState | null {
 
 // Detect accidental edits, including a flipped digit in an otherwise valid save.
 // This is not a signature. The game has no server account or secret key.
-async function checksum(progress: ProgressionState): Promise<string> {
+async function checksum(progress: Omit<ProgressionState, 'schema' | 'license'>): Promise<string> {
   const bytes = new TextEncoder().encode(JSON.stringify(progress));
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, '0')).join('');
@@ -88,12 +78,23 @@ export async function decodeBackup(text: string): Promise<BackupRead> {
   }
   if (file.format !== FORMAT && file.format !== 'philly-fare')
     return { ok: false, reason: 'format' };
-  if (file.version !== VERSION) return { ok: false, reason: 'version' };
+  if (file.version !== VERSION && file.version !== 1) return { ok: false, reason: 'version' };
+  if (
+    !isRecord(file.progress) ||
+    (file.version === 1) !== (!('schema' in file.progress) && !('license' in file.progress))
+  )
+    return { ok: false, reason: 'format' };
   const progress = parseFileProgress(file.progress);
   if (!progress || Object.keys(file).length !== 4 || typeof file.sha256 !== 'string')
     return { ok: false, reason: 'format' };
   try {
-    if ((await checksum(progress)) !== file.sha256) return { ok: false, reason: 'checksum' };
+    // v1 digests cover the canonical record before migration adds the two fields.
+    const { schema, license, ...original } = progress;
+    if (
+      (await checksum(file.version === 1 ? original : { schema, license, ...original })) !==
+      file.sha256
+    )
+      return { ok: false, reason: 'checksum' };
   } catch {
     return { ok: false, reason: 'unavailable' };
   }
