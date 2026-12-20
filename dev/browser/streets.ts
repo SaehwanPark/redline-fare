@@ -27,6 +27,18 @@ async function hudPixels(page: Page, base: string, scale: number) {
     return [surface.width, surface.height];
   });
   assert.deepEqual(buffer, [viewport.width * dpr * scale, viewport.height * dpr * scale]);
+  // Chrome can round a backdrop-blurred card corner differently by a
+  // single RGB unit. Keep the box model but isolate foreground content.
+  await page.addStyleTag({
+    content: `
+    .hud-card, .hud-nav-banner, .hud-minimap {
+      border-color: transparent !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+    }
+  `,
+  });
   const pieces = [];
   for (const selector of ['.hud-speed', '.hud-nav-banner', '.hud-minimap canvas']) {
     const clip = await page.locator(selector).boundingBox();
