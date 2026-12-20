@@ -124,6 +124,7 @@ function run(kind: NpcArchetype, scenario: Scenario, blocked: boolean, speed = 2
     log.push({
       tick,
       ttc: npc.contactSec,
+      limit: npc.accelerationLimit,
       accel,
       light: npc.brakeOn,
       gap,
@@ -135,8 +136,8 @@ function run(kind: NpcArchetype, scenario: Scenario, blocked: boolean, speed = 2
       assert(npc.active && Math.abs(lateral) + npc.widthM / 2 < 1.8);
       if (other)
         assert(
-          Math.hypot(npc.worldX - other.worldX, npc.worldZ - other.worldZ) >
-            (npc.widthM + other.widthM) / 2,
+          Math.abs(npc.worldZ - other.worldZ) > (npc.widthM + other.widthM) / 2 ||
+            Math.abs(npc.worldX - other.worldX) > (npc.lengthM + other.lengthM) / 2,
         );
       if (parked) assert(npc.speedMs === 0 && npc.s === 15);
     }
@@ -158,6 +159,7 @@ for (const mirror of [false, true]) {
     console.log(r);
     if (!measure) {
       assert(r.gapAtLight >= prior - 0.01 && (speed < 20 || r.first <= 0.1));
+      assert(r.impact <= [0, 10.1, 20.1, 33][speed / 10]!);
       prior = r.gapAtLight;
     }
   }

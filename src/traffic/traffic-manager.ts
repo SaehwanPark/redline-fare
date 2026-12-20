@@ -662,7 +662,8 @@ export class TrafficManager {
       const following =
         playerAutoStop ||
         (along <= npc.speedMs + 0.1 &&
-          Math.abs(velocityX * lane.rightX + velocityZ * lane.rightZ) < 1.5);
+          (Math.abs(velocityX * lane.rightX + velocityZ * lane.rightZ) < 1.5 ||
+            playerFwdX * lane.dirX + playerFwdZ * lane.dirZ > 0.8));
       let playerLeads = false;
       if (
         following &&

@@ -64,8 +64,17 @@ export function anticipatePlayer(
     const depth = npc.lengthM * 0.5 + cosine * halfLength + sine * halfWidth;
     const width = npc.widthM * 0.5 + sine * halfLength + cosine * halfWidth;
     const closing = npc.speedMs - forward;
-    const ttc = timeToContact(long, side, -closing, across, depth, width + 0.12);
-    npc.contactSec = ttc;
+    npc.contactSec = timeToContact(long, side, -closing, across, depth, width);
+    // Leave room for a driver to finish crossing before resuming acceleration.
+    const crossing = Math.abs(across) > 1.5;
+    const ttc = timeToContact(
+      long,
+      side,
+      -closing,
+      across,
+      depth + (crossing ? 1.2 : 0),
+      width + (crossing ? 0.65 : 0.24),
+    );
     // Hold the clearance through the pass even once the predicted boxes separate.
     if (npc.dodgeM !== 0 && Math.abs(long) < depth + 2 && Math.abs(side) < width + 0.8) {
       npc.holdSec = 0.65;
