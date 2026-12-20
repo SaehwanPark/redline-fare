@@ -97,7 +97,7 @@ export const VEHICLE_ECONOMY_CATALOG: Readonly<Record<VehicleId, VehicleEconomyM
     farePrestigeMultiplier: 1.58,
     basePerfScore: 97,
     baseComfortScore: 56,
-    tagline: 'Heritage RR icon — apex predator of Philly Fare.',
+    tagline: 'Heritage RR icon — apex predator of Redline Fare.',
   },
 };
 

@@ -5,7 +5,7 @@ import { HudDialog } from './HudDialog';
 import { Icon } from './Icons';
 import './credits.css';
 
-const project = software.find((entry) => entry.package === 'philly-fare')!;
+const project = software.find((entry) => entry.package === 'redline-fare')!;
 const overview = assets.filter((entry) => entry.name);
 
 type Notice = { name: string; notice: string; license: string };
@@ -39,9 +39,9 @@ function Overview({ open }: { open: OpenNotice }) {
   return (
     <>
       <article class="credit-hero">
-        <img src="./philly-fare.svg" alt="" width="148" height="74" />
+        <img src="./redline-fare.svg" alt="" width="148" height="74" />
         <h3>
-          {project.name} <small>v{__PHILLY_VERSION__}</small>
+          {project.name} <small>v{__REDLINE_VERSION__}</small>
         </h3>
         <p>{project.author}</p>
         <div class="credit-links">

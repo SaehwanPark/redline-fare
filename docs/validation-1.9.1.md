@@ -1,4 +1,4 @@
-# Philly Fare 1.9.1 · 출시 후 개선 검증
+# Redline Fare 1.9.1 · 출시 후 개선 검증
 
 [데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/) · [이슈별 전후 측정](quality.md) · [같은 장면과 프레임 간격](visual-comparison.md) · [최초 출시 기록](validation-1.0.0.md)
 

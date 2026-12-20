@@ -164,7 +164,7 @@ ui<HTMLFormElement>('#notes').onsubmit = (e) => {
 ui('#again').onclick = () => location.reload();
 ui('#download').onclick = () => {
   const a = document.createElement('a');
-  a.download = 'philly-fare-comparison.json';
+  a.download = 'redline-fare-comparison.json';
   a.href = URL.createObjectURL(
     new Blob([JSON.stringify(results, null, 2)], { type: 'application/json' }),
   );

@@ -23,13 +23,13 @@ const troubleSchema = z.enum(['accident', 'construction', 'congestion']);
 async function main(): Promise<void> {
   const session = new McpHeadlessSession();
   const server = new McpServer({
-    name: 'philly-fare-headless',
+    name: 'redline-fare-headless',
     version: metadata.version,
   });
 
   server.tool(
     'reset',
-    'Reset the headless 120Hz Philly Fare simulation (scene: philly | mini_city | whitebox) with optional seed, vehicle preset, driving mode, and timeOfDay.',
+    'Reset the headless 120Hz Redline Fare simulation (scene: philly | mini_city | whitebox) with optional seed, vehicle preset, driving mode, and timeOfDay.',
     {
       scene: sceneSchema.optional(),
       seed: z.number().int().optional(),

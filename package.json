@@ -1,9 +1,9 @@
 {
-  "name": "philly-fare",
-  "version": "1.13.0",
+  "name": "redline-fare",
+  "version": "1.14.0",
   "private": true,
   "type": "module",
-  "description": "Philly Fare — Simcade rideshare driving game built with Three.js (WebGPU/WebGL2) and single-threaded Rapier WASM",
+  "description": "Redline Fare — Simcade rideshare driving game built with Three.js (WebGPU/WebGL2) and single-threaded Rapier WASM",
   "license": "MIT",
   "scripts": {
     "dev": "vite",

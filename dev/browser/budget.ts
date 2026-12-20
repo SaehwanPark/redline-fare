@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 
-const outDir = mkdtempSync(join(tmpdir(), 'philly-local-budget-'));
+const outDir = mkdtempSync(join(tmpdir(), 'redline-local-budget-'));
 const exercise = process.argv.includes('--drs');
 const dir = exercise ? 'artifacts/browser/budget/drs' : 'artifacts/browser/budget';
 mkdirSync(dir, { recursive: true });
@@ -129,7 +129,7 @@ try {
     build: { outDir },
     plugins: [
       {
-        name: 'philly-local-budget',
+        name: 'redline-local-budget',
         transformIndexHtml: {
           order: 'pre',
           handler: () => [

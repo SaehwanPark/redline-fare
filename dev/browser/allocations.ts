@@ -10,7 +10,7 @@ import { frameMs, installClock, record, saveKey } from './keyboard';
 
 const interval = 4096;
 const startFrame = 1000;
-const outDir = mkdtempSync(join(tmpdir(), 'philly-memory-'));
+const outDir = mkdtempSync(join(tmpdir(), 'redline-memory-'));
 const maps = new Map<string, SourceMap>();
 const output = 'artifacts/browser/allocations';
 mkdirSync(output, { recursive: true });

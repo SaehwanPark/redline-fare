@@ -8,8 +8,8 @@ import { compareCameras } from './camera-compare';
 import { installClock } from './keyboard';
 import { views } from './streets-observer';
 
-const outDir = mkdtempSync(join(tmpdir(), 'philly-streets-'));
-const dir = process.env.PHILLY_VIEWS_DIR ?? 'artifacts/browser/streets';
+const outDir = mkdtempSync(join(tmpdir(), 'redline-streets-'));
+const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/browser/streets';
 mkdirSync(dir, { recursive: true });
 const viewport = { width: 1280, height: 720 };
 const requested = process.argv.slice(2);
@@ -163,7 +163,7 @@ try {
     build: { outDir },
     plugins: [
       {
-        name: 'philly-reference-views',
+        name: 'redline-reference-views',
         enforce: 'pre',
         resolveId(id, importer) {
           if (compare && id === './chase-profile' && importer?.endsWith('/camera-rig.ts'))

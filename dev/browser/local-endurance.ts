@@ -73,7 +73,7 @@ async function replay(
 }
 
 const fast = process.argv.includes('--fast');
-const outDir = process.env.PHILLY_BUILD_DIR ?? 'dist';
+const outDir = process.env.REDLINE_BUILD_DIR ?? 'dist';
 const html = readFileSync(join(outDir, 'index.html'), 'utf8');
 const input = await record(true, 1800);
 let gameOrigin = '';
@@ -87,9 +87,9 @@ const embed = createServer((_, res) => {
     'Cache-Control': 'no-store',
     'Content-Security-Policy': "frame-ancestors 'none'",
   });
-  res.end(`<!doctype html><meta charset="utf-8"><title>Philly Fare · Local replay</title>
+  res.end(`<!doctype html><meta charset="utf-8"><title>Redline Fare · Local replay</title>
 <style>body{margin:16px auto;max-width:960px;background:#101827;color:white;font:16px system-ui}iframe{border:0;width:100%;aspect-ratio:16/9}strong{color:#67e8f9}pre{line-height:1.4}</style>
-<strong>Philly Fare · ${fast ? 'Accelerated' : 'Real-time'} replay</strong> · <span>Starting…</span>
+<strong>Redline Fare · ${fast ? 'Accelerated' : 'Real-time'} replay</strong> · <span>Starting…</span>
 <iframe sandbox="allow-scripts allow-same-origin allow-pointer-lock" allow="gamepad 'none'; autoplay"></iframe>
 <pre></pre>
 <script>

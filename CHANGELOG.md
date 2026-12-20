@@ -1,7 +1,11 @@
 # Changelog
 
-All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
+All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
+
+## [1.14.0] - 2026-12-20
+
+- Rename the game to Redline Fare, including its wordmark, packages, downloads and REDLINE_* environment variables. Existing saves, settings and backup files remain readable.
 
 ## [1.13.0] - 2026-12-20
 
@@ -66,7 +70,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [1.0.0] - 2026-12-20
 
-- Ship Philly Fare for desktop Chrome with a live Philadelphia title, eight cars, the complete fare and garage loop, driver settings, backups, credits and an original soundtrack.
+- Ship Redline Fare for desktop Chrome with a live Philadelphia title, eight cars, the complete fare and garage loop, driver settings, backups, credits and an original soundtrack.
 - Package the same static build for GitHub Pages and the release ZIP. Check public responses against the extracted files and keep Pages retry artifacts distinct.
 - Exercise all 1,892 ordered routes in two headless sweeps. Validate repeated fares and real-time endurance in Chrome on WebGPU and WebGL2. Human driving feedback remains optional and asynchronous.
 

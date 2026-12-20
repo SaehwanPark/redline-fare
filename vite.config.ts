@@ -6,7 +6,7 @@ import { shipping } from './scripts/shipping.ts';
 export default defineConfig({
   base: './',
   plugins: [preact(), shipping()],
-  define: { __PHILLY_VERSION__: JSON.stringify(project.version) },
+  define: { __REDLINE_VERSION__: JSON.stringify(project.version) },
   build: {
     target: 'es2022',
     outDir: 'dist',

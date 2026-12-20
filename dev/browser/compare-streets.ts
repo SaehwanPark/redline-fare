@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const [, , before, after] = process.argv;
-assert(before && after, 'Pass the two PHILLY_VIEWS_DIR paths, before and after');
+assert(before && after, 'Pass the two REDLINE_VIEWS_DIR paths, before and after');
 
 function frame(dir: string, id: string, backend: string) {
   const path = join(dir, id + '-' + backend);

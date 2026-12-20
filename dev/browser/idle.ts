@@ -6,7 +6,7 @@ import { installDrawCounter } from './draw-calls';
 import { chromeBuild } from './production';
 
 const baseline = process.argv.includes('--baseline');
-const dir = process.env.PHILLY_IDLE_DIR ?? 'artifacts/browser/idle';
+const dir = process.env.REDLINE_IDLE_DIR ?? 'artifacts/browser/idle';
 mkdirSync(dir, { recursive: true });
 
 async function observe(page: Page, frames = 120) {

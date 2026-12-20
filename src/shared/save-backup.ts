@@ -4,7 +4,7 @@ import { UPGRADE_SLOTS } from './upgrades';
 
 // A current eight-car file is about 1 KiB. Reject oversized files before reading them.
 export const MAX_BACKUP_BYTES = 64 * 1024;
-const FORMAT = 'philly-fare';
+const FORMAT = 'redline-fare';
 const VERSION = 1;
 const FIELDS = new Set([
   'wallet',
@@ -86,7 +86,8 @@ export async function decodeBackup(text: string): Promise<BackupRead> {
     const progress = parseFileProgress(file);
     return progress ? { ok: true, progress, legacy: true } : { ok: false, reason: 'format' };
   }
-  if (file.format !== FORMAT) return { ok: false, reason: 'format' };
+  if (file.format !== FORMAT && file.format !== 'philly-fare')
+    return { ok: false, reason: 'format' };
   if (file.version !== VERSION) return { ok: false, reason: 'version' };
   const progress = parseFileProgress(file.progress);
   if (!progress || Object.keys(file).length !== 4 || typeof file.sha256 !== 'string')

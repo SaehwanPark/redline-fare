@@ -10,7 +10,7 @@ import './drive.css';
 export function setDocumentLanguage(language: Language) {
   const t = textFor(language);
   document.documentElement.lang = language;
-  document.title = 'Philly Fare · ' + t('Drive Philadelphia');
+  document.title = 'Redline Fare · ' + t('Drive Philadelphia');
   document
     .querySelector('meta[name="description"]')
     ?.setAttribute(

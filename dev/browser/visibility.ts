@@ -46,7 +46,7 @@ async function measure(page: Page, path: string) {
 }
 
 const server = await preview({
-  build: { outDir: process.env.PHILLY_BUILD_DIR ?? 'dist' },
+  build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
   preview: { host: '127.0.0.1', port: 4196 },
 });
 try {

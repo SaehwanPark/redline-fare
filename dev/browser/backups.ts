@@ -9,7 +9,7 @@ import { MAX_BACKUP_BYTES, decodeBackup } from '../../src/shared/save-backup';
 import { installDrawCounter } from './draw-calls';
 import { chromeBuild } from './production';
 
-const dir = process.env.PHILLY_BACKUPS_DIR ?? 'artifacts/browser/backups';
+const dir = process.env.REDLINE_BACKUPS_DIR ?? 'artifacts/browser/backups';
 mkdirSync(dir, { recursive: true });
 const after = readFileSync('artifacts/progression.json', 'utf8');
 const before = readFileSync('artifacts/before-rr.json', 'utf8');
@@ -64,7 +64,7 @@ await chromeBuild(async (browser, url, fallback) => {
       page.waitForEvent('download'),
       button('Download backup').click(),
     ]);
-    assert.match(download.suggestedFilename(), /^philly-fare-.*\.json$/);
+    assert.match(download.suggestedFilename(), /^redline-fare-.*\.json$/);
     const text = readFileSync(await download.path(), 'utf8');
     const parsed = await decodeBackup(text);
     assert.deepEqual(parsed, { ok: true, progress, legacy: false });
@@ -98,7 +98,7 @@ await chromeBuild(async (browser, url, fallback) => {
     const changed = JSON.parse(data);
     changed.progress.wallet += 1;
     const invalid = [
-      ['{', 'valid Philly Fare'],
+      ['{', 'valid Redline Fare'],
       [JSON.stringify(changed), 'changed since'],
       [JSON.stringify({ ...changed, version: 99 }), 'different version'],
       [
@@ -106,7 +106,7 @@ await chromeBuild(async (browser, url, fallback) => {
           ...progress,
           ownedVehicleIds: [...progress.ownedVehicleIds, 'rr_classic'],
         }),
-        'valid Philly Fare',
+        'valid Redline Fare',
       ],
       [' '.repeat(MAX_BACKUP_BYTES + 1), 'too large'],
     ] as const;
@@ -181,7 +181,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await choose(before);
     await preview.waitFor();
     const peer = await context.newPage();
-    await peer.goto(new URL('./philly-fare.svg', url).href);
+    await peer.goto(new URL('./redline-fare.svg', url).href);
     await peer.evaluate(({ key, value }) => localStorage.setItem(key, value), {
       key: SAVE_KEY,
       value: before,

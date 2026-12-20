@@ -41,7 +41,7 @@
 
 ## 설정과 복귀 · v0.10.0
 
-[PR #15](https://github.com/SaehwanPark/redline-fare/pull/15)의 **Settings**는 타이틀과 일시정지에서 연다. 선택 즉시 바뀌고 **Reset**은 현재 탭만 초기화한다. `philly-fare:settings:v1`은 이 기기의 브라우저에 저장하며, 진행 기록과 분리한다. 저장할 수 없을 때는 **Session only**가 표시된다.
+[PR #15](https://github.com/SaehwanPark/redline-fare/pull/15)의 **Settings**는 타이틀과 일시정지에서 연다. 선택 즉시 바뀌고 **Reset**은 현재 탭만 초기화한다. `redline-fare:settings:v1`은 이 기기의 브라우저에 저장하며, 진행 기록과 분리한다. 저장할 수 없을 때는 **Session only**가 표시된다.
 
 | 화면 | 조작 |
 | --- | --- |
@@ -52,7 +52,7 @@
 
 ### Chrome 검사
 
-`npm run test:browser:settings`는 로컬 빌드, `PHILLY_BUILD_DIR`의 압축 해제본 또는 `PHILLY_URL`의 공개 주소에서 실행한다. WebGPU와 WebGL2 모두 960×540에서 모션을 줄인 채 화질 우선 → 성능 우선 → 화질 우선으로 바꿨다. 3D 버퍼는 960×540 → 768×432 → 960×540, 네이티브 드로우 명령은 62 → 56 → 62였다. HUD는 960×540을 유지했다. 이 수치는 타이틀 장면의 측정값이다.
+`npm run test:browser:settings`는 로컬 빌드, `REDLINE_BUILD_DIR`의 압축 해제본 또는 `REDLINE_URL`의 공개 주소에서 실행한다. WebGPU와 WebGL2 모두 960×540에서 모션을 줄인 채 화질 우선 → 성능 우선 → 화질 우선으로 바꿨다. 3D 버퍼는 960×540 → 768×432 → 960×540, 네이티브 드로우 명령은 62 → 56 → 62였다. HUD는 960×540을 유지했다. 이 수치는 타이틀 장면의 측정값이다.
 
 [테스트 트랙 비교](../dev/browser/steering.ts)는 가속 2.1초 뒤 왼쪽 조향 키를 누르거나 마우스를 185픽셀 왼쪽으로 옮겼다. 계기판의 횡가속도 절댓값을 읽었다. 두 렌더러에서 표시가 같았다.
 
@@ -79,7 +79,9 @@
 | --- | --- |
 | [![두 차의 잔액과 운송 기록 비교](images/phase-5/backup-compare.webp)](images/phase-5/backup-compare.webp) | [![복원한 차량과 이전 기록 확인 버튼](images/phase-5/backup-restored.webp)](images/phase-5/backup-restored.webp) |
 
-[파일 검사](../src/shared/save-backup.ts)는 64KiB로 크기를 제한하고, 차량·부품·금액·평점 형식과 버전을 확인한다. SHA-256은 정규화한 내용의 변경을 감지한다. 작성자를 인증하지는 않는다. 기존 `philly-fare:progression:v1` 원본은 체크섬 부재를 안내하고, 평점이 없던 시절의 기록은 평가 0건으로 읽는다. HTTPS 또는 localhost에서 이용한다.
+Redline Fare는 처음 실행할 때 [기존 저장 데이터](../src/migrate-storage.ts)를 새 키로 옮긴다. 진행 기록(`redline-fare:progression:v1`), 직전 기록(`:previous`), 손상된 원본(`:recovery`), 설정을 각각 처리하며 새 키에 값이 있으면 그대로 사용한다. 예전 타이틀에서 내보낸 버전 1 백업도 같은 방식으로 검증한다.
+
+[파일 검사](../src/shared/save-backup.ts)는 64KiB로 크기를 제한하고, 차량·부품·금액·평점 형식과 버전을 확인한다. SHA-256은 정규화한 내용의 변경을 감지한다. 작성자를 인증하지는 않는다. 진행 기록만 담은 JSON은 체크섬이 없다고 안내하고, 평점이 없던 시절의 기록은 평가 0건으로 읽는다. HTTPS 또는 localhost에서 이용한다.
 
 [저장소](../src/progression-store.ts)는 교체 직전에 현재 값을 다시 읽는다. 다른 탭이 기록을 변경했으면 이 탭의 내용을 먼저 내려받고 새로고침한다. 공간이나 사이트 권한 문제로 실패하면 게임 상태를 교체하지 않는다. 기존 기록을 읽지 못한 경우 다음에 저장할 때 `:recovery`에 원문을 보관한다. 정상적인 직전 저장본은 `:previous`에 남는다. 두 사본 모두 브라우저의 사이트 데이터를 지우면 사라진다.
 
@@ -99,7 +101,7 @@
 
 - `npm run licenses:generate`로 [에셋별 고지](../ASSETS_LICENSE.md)를 만든다. 빌드는 [등록 정보와 패키지 라이선스](../scripts/generate-licenses.mjs)를 대조하고 Vite의 모듈 선로딩 코드에 대한 고지도 포함한다.
 - [프로덕션 모듈 검사](../scripts/shipping.ts)는 출력 모듈 ID를 확인한다. `npm run check:boundaries -- --dist=경로`로 압축을 푼 디렉터리에서 개발 도구와 브리지 표식, 공유 메모리 사용, 전체 크기를 다시 검사할 수 있다.
-- `npm run package:qa`는 [ZIP 검사](../scripts/package-qa.py)에서 등록된 미디어와 지도, 각 패키지의 라이선스를 원본과 대조하고 상대 경로로 참조되는 스크립트와 스타일만 포함한다. `PHILLY_BUILD_DIR=경로 npm run test:browser:credits`는 [브라우저에서 실제로 내려받은 파일](../dev/browser/credits.ts)을 대조한다.
+- `npm run package:qa`는 [ZIP 검사](../scripts/package-qa.py)에서 등록된 미디어와 지도, 각 패키지의 라이선스를 원본과 대조하고 상대 경로로 참조되는 스크립트와 스타일만 포함한다. `REDLINE_BUILD_DIR=경로 npm run test:browser:credits`는 [브라우저에서 실제로 내려받은 파일](../dev/browser/credits.ts)을 대조한다.
 
 기존 고정 파일 목록은 새 라디오 파일을 거부했다. 수정 후 19개 파일을 두 차례 같은 해시로 압축했다. v0.12.0 기준 4,080,598바이트다. 압축 해제본을 Chrome 양 경로에서 열어 지도, 목록, 매니페스트, Figtree와 소프트웨어 고지 6건을 확인했다. 800×480에서 960×540으로 창 크기를 바꿔 가며 키보드와 클릭 복귀를 확인했다.
 
@@ -111,7 +113,7 @@
 
 [PR #18](https://github.com/SaehwanPark/redline-fare/pull/18)에서 일시정지·메뉴와 동작을 줄인 타이틀은 화면을 유지한 채 다음 3D 프레임 요청을 중단한다. 캔버스 크기, 그래픽·길 안내, 차량 변경이나 복원 때는 다시 그린다. 복귀 시 타임스탬프를 갱신하고 대기 시간을 120Hz 물리나 DRS에 누적하지 않는다. 일반 타이틀의 교통과 카메라는 계속 움직인다.
 
-[Chrome 검사](../dev/browser/idle.ts)는 먼저 각 상태에서 브라우저 표시 주기 6개를 보낸 뒤, 다음 주기 동안 실제로 제출한 그리기 명령의 합계를 센다. 창 크기는 960×540, DPR 1이다. v0.12.0 압축 해제본에는 `PHILLY_BUILD_DIR=경로 npm run test:browser:idle -- --baseline`, 수정본에는 `npm run test:browser:idle`을 사용했다.
+[Chrome 검사](../dev/browser/idle.ts)는 먼저 각 상태에서 브라우저 표시 주기 6개를 보낸 뒤, 다음 주기 동안 실제로 제출한 그리기 명령의 합계를 센다. 창 크기는 960×540, DPR 1이다. v0.12.0 압축 해제본에는 `REDLINE_BUILD_DIR=경로 npm run test:browser:idle -- --baseline`, 수정본에는 `npm run test:browser:idle`을 사용했다.
 
 | 상태 | 표시 주기 | 이전 WebGPU / WebGL2 | 수정 후 WebGPU / WebGL2 |
 | --- | ---: | ---: | ---: |

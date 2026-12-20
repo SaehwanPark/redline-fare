@@ -6,7 +6,7 @@ import { version } from '../../package.json';
 import { installDrawCounter } from './draw-calls';
 import { chromeBuild } from './production';
 
-const dir = process.env.PHILLY_CREDITS_DIR ?? 'artifacts/browser/credits';
+const dir = process.env.REDLINE_CREDITS_DIR ?? 'artifacts/browser/credits';
 mkdirSync(dir, { recursive: true });
 const map = assets.find((a) => a.download)!;
 const font = assets.find((a) => a.notice)!;

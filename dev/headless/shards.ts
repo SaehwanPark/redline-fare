@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 
 // A previous or interrupted run must never supply a missing result.
-export const sweepId = process.env.PHILLY_SWEEP_ID ?? randomUUID();
+export const sweepId = process.env.REDLINE_SWEEP_ID ?? randomUUID();
 
 /** Each child has its own single-threaded Rapier instance. */
 export async function sweep(
@@ -37,7 +37,7 @@ export async function sweep(
               String(count),
               String(index),
             ],
-            { stdio: 'inherit', env: { ...process.env, PHILLY_SWEEP_ID: sweepId } },
+            { stdio: 'inherit', env: { ...process.env, REDLINE_SWEEP_ID: sweepId } },
           );
           child.on('error', reject);
           child.on('exit', (code) => resolve(code ?? 2));
