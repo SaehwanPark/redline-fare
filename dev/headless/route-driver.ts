@@ -144,8 +144,8 @@ function followRoute(
     const start = end;
     tx = start.x + lane.dirX * s + lane.rightX * 0.7;
     tz = start.z + lane.dirZ * s + lane.rightZ * 0.7;
-    // A long vehicle can still block a narrow junction with its nose
-    // even when its center has cleared the route.
+    // Follow moving vehicles through turns before trying to pass a stopped
+    // car. Its nose or tail may still cross our path after the centre clears.
     if (yieldToCrossTraffic && !waiting) {
       let nearest = Infinity,
         offset = 0;
@@ -154,17 +154,17 @@ function followRoute(
         if (!car) continue;
         const long = car.lengthM > 6;
         const wreck = car.physicsMode === 'dynamic';
-        if (!long && !wreck && (lane.laneCount < 2 || car.speedMs > 1.5)) continue;
+        const moving = car.speedMs > 1.5;
+        if (!long && !wreck && !moving && lane.laneCount < 2) continue;
         const along = (car.worldX - x) * lane.dirX + (car.worldZ - z) * lane.dirZ;
         if (along < 0 || along > look + (long ? 14 : 8) || along >= nearest) continue;
         const side = (car.worldX - tx) * lane.rightX + (car.worldZ - tz) * lane.rightZ;
         const preset = city.sim.getPreset();
         let clearance = car.widthM / 2 + preset.halfWidthM + 0.6;
-        if (long || wreck) {
+        if (long || wreck || moving) {
           const alignment = -Math.sin(car.yawRad) * lane.dirX - Math.cos(car.yawRad) * lane.dirZ;
           if (!wreck && Math.abs(alignment) < 0.7) continue;
-          // A disabled car can lie broadside over either lane. Steer past
-          // the projected footprint before driving back toward the route.
+          // Project the whole vehicle onto our lane, including broadside wrecks.
           clearance =
             0.5 *
               (car.lengthM * Math.sqrt(Math.max(0, 1 - alignment ** 2)) +
@@ -173,15 +173,15 @@ function followRoute(
             0.6;
           if (Math.abs(side) >= clearance) continue;
           const gap = along - car.lengthM / 2 - preset.halfLengthM;
-          if (alignment > 0 && car.speedMs > 1.5) {
-            // Allow 0.4 s to react to a bus stopping before pulling around it.
+          if (alignment > 0 && moving) {
+            // Allow 0.4 s for any lead car to slow down before a turn.
             // Reopen a four-metre gap when its tail swings across our lane.
             const margin = gap - 4 - v.speedMs * 0.4;
             const closing = margin < 0 ? margin : Math.sqrt(7 * margin);
             speed = Math.min(speed, Math.max(0, car.speedMs * alignment + closing));
             continue;
           }
-          if (car.speedMs > 1.5) continue;
+          if (moving) continue;
           speed = Math.min(speed, 5 + Math.sqrt(6 * Math.max(0, gap - 8)));
         }
         if (Math.abs(side) >= clearance) continue;

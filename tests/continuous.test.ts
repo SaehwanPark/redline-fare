@@ -137,41 +137,55 @@ describe('continuous rides', () => {
     }
   });
 
-  it('reopens the following gap as a truck swings across the route', async () => {
-    const city = await CitySimulation.create({
-      layout: PHILLY_WORLD_LAYOUT,
-      roadGraph: PHILLY_GRAPH,
-      cityPack: PHILLY_CITY_PACK,
-      autoCycleTime: false,
-      timeOfDay: 'midday',
-      seed: 0,
-      presetId: 'awd_rally',
-      drivingMode: 'Comfort',
-    });
-    try {
-      const v = city.getVehicleSnapshot();
-      city.sim.teleportToPose(220.7, -135, 0);
-      const { lane, place } = isolatedTraffic(city.traffic, PHILLY_GRAPH, 'ns_5_3_0_r');
-      const launch = makeInput(0.85, 0, 0, 0, false);
-      for (let i = 0; i < 600 && v.speedMs < 11.8; i++) city.step(launch);
-      expect(v.speedMs).toBeGreaterThanOrEqual(11.8);
-      const truck = place(42, 'heavy', lane.startZ - v.position.z + 8.4, 11.7, 1);
-      truck.plannedExit = PHILLY_GRAPH.edgeById.get('ew_5_3_0_f')!.index;
-      expect(
-        city.spawnCall({
-          pickupAnchorId: 'anc_cc_broad_far_n',
-          dropoffAnchorId: 'anc_oc_3rd_south',
-          autoAccept: true,
-        }),
-      ).not.toBeNull();
-      for (let tick = 0; tick < 1200; tick++) city.step(driveInTraffic(city));
-      expect(v.totalCollisions).toBe(0);
-      expect(v.position.z).toBeLessThan(-230);
-      expect(truck.worldX).toBeGreaterThan(230);
-    } finally {
-      city.dispose();
-    }
-  });
+  it.each([
+    { kind: 'heavy', presetId: 'awd_rally', lead: 8.4, speed: 11.7, laneIndex: 1 },
+    { kind: 'commuter', presetId: 'fr_coupe', lead: 13, speed: 4.5, laneIndex: 0 },
+  ] as const)(
+    'keeps a gap behind a turning $kind',
+    async ({ kind, presetId, lead, speed, laneIndex }) => {
+      const city = await CitySimulation.create({
+        layout: PHILLY_WORLD_LAYOUT,
+        roadGraph: PHILLY_GRAPH,
+        cityPack: PHILLY_CITY_PACK,
+        autoCycleTime: false,
+        timeOfDay: 'midday',
+        seed: 0,
+        presetId,
+        drivingMode: 'Comfort',
+      });
+      try {
+        const v = city.getVehicleSnapshot();
+        city.sim.teleportToPose(220.7, -135, 0);
+        const { lane, place } = isolatedTraffic(city.traffic, PHILLY_GRAPH, 'ns_5_3_0_r');
+        const launch = makeInput(0.85, 0, 0, 0, false);
+        for (let i = 0; i < 600 && v.speedMs < 11.8; i++) city.step(launch);
+        expect(v.speedMs).toBeGreaterThanOrEqual(11.8);
+        const car = place(42, kind, lane.startZ - v.position.z + lead, speed, laneIndex);
+        car.plannedExit = PHILLY_GRAPH.edgeById.get('ew_5_3_0_f')!.index;
+        expect(
+          city.spawnCall({
+            pickupAnchorId: 'anc_cc_broad_far_n',
+            dropoffAnchorId: 'anc_oc_3rd_south',
+            autoAccept: true,
+          }),
+        ).not.toBeNull();
+        let closest = Infinity;
+        for (let tick = 0; tick < 1200; tick++) {
+          city.step(driveInTraffic(city));
+          closest = Math.min(
+            closest,
+            Math.hypot(v.position.x - car.worldX, v.position.z - car.worldZ),
+          );
+        }
+        expect(closest).toBeGreaterThan(7);
+        expect(v.totalCollisions).toBe(0);
+        expect(v.position.z).toBeLessThan(-230);
+        expect(car.worldX).toBeGreaterThan(230);
+      } finally {
+        city.dispose();
+      }
+    },
+  );
 
   it('detects an extra passenger charge even when the payout balances', async () => {
     const { city, run } = await create();
