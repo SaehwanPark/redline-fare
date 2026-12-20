@@ -13,3 +13,24 @@ for (const exercise of exercises) {
 }
 console.table(results);
 writeFileSync(folder + '/results.json', JSON.stringify(results, null, 2));
+
+const modes = [];
+for (const surface of ['asphalt', 'cobblestone', 'trolley_rail'] as const) {
+  for (const mode of ['Comfort', 'Sport', 'Drift'] as const) {
+    for (const exercise of ['W', 'mouse-L', 'key-R'] as const) {
+      const { result } = await measure(exercise, mode, surface);
+      if (mode === 'Comfort') assert(result.spin === 0);
+      modes.push({ mode, surface, ...result });
+    }
+  }
+}
+writeFileSync(folder + '/modes.json', JSON.stringify(modes, null, 2));
+for (const row of results) {
+  if (row.exercise === 'W') assert(row.target && row.target <= 3.35 && row.kmh > 73);
+  if (row.radius) {
+    const digital = row.exercise.startsWith('key');
+    assert(Math.abs(row.radius - (digital ? 24 : 30)) < 3);
+    assert(Math.abs(row.kmh - (digital ? 48 : 62)) < 4);
+    assert.equal(row.spin, 0);
+  }
+}

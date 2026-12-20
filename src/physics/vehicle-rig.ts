@@ -26,6 +26,7 @@ import type { SimEventBus } from '../shared/events';
 import { MAX_NPC_SLOTS, type NpcProxyTransform } from '../shared/phase2-types';
 import {
   createDrivetrainState,
+  availableDriveForce,
   stepDrivetrain,
   type DrivetrainOutput,
   type DrivetrainState,
@@ -835,7 +836,19 @@ export class VehiclePhysicsRig {
         this.wheelSurfaces[idx] === 'trolley_rail'
           ? surfaceDef.gripMultiplier * this.wetRailGripMult
           : surfaceDef.gripMultiplier;
-      const driveForceN = wheelTorqueNm / Math.max(this.preset.wheelRadiusM, 0.1);
+      const peakAvailableN = Math.max(
+        tireNormalLoadN * this.preset.tire.peakMu * effSurfaceGrip,
+        250,
+      );
+      const requested = wheelTorqueNm / Math.max(this.preset.wheelRadiusM, 0.1);
+      const driveForceN = availableDriveForce(
+        requested,
+        peakAvailableN,
+        processed.steerNorm,
+        slipAngleRad,
+        modeParams,
+      );
+      if (requested - driveForceN > peakAvailableN * 0.02) processed.tcsActive = true;
       const brakeBias = isFront ? this.preset.frontBrakeBias : 1.0 - this.preset.frontBrakeBias;
       const serviceBrakeN =
         this.drivetrainState.gear === -1
@@ -855,10 +868,6 @@ export class VehiclePhysicsRig {
           : 0;
       const demandLongN = driveForceN + effectiveBrakeForce + rollingRes;
 
-      const peakAvailableN = Math.max(
-        tireNormalLoadN * this.preset.tire.peakMu * effSurfaceGrip,
-        250,
-      );
       const demandRatio = demandLongN / peakAvailableN;
       const absDemand = Math.abs(demandRatio);
       const plateauStart = this.preset.tire.slipRatioPlateauStart;

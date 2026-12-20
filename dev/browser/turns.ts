@@ -33,7 +33,7 @@ await checkChrome('turns', async (page, url, backend, base) => {
   writeFileSync(base + '.json', JSON.stringify(rows, null, 2));
   if (!process.argv.includes('--measure-only'))
     for (const { entry, exit, outside } of rows) {
-      assert(Math.abs(entry.z - 227.88) < 0.05);
+      assert(Math.abs(entry.z - 228.08) < 0.05);
       assert(!outside && !exit.sidewalk && exit.contacts === 0 && Math.abs(exit.yaw - 90) < 8);
     }
 });
