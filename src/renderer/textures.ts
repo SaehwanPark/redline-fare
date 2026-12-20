@@ -215,9 +215,10 @@ export function createRoadMaps() {
   return { map: finalizeRepeatTexture(canvas, 1, 1), roughnessMap };
 }
 
-export function createSignTexture(entries: readonly (readonly [string, string])[]) {
+export function createSignTexture(entries: readonly (readonly [string, string])[], street = false) {
   const { canvas, ctx } = createCanvas(1024);
   canvas.width = 512;
+  if (street) canvas.height = 96 * entries.length;
   const row = canvas.height / entries.length;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -227,7 +228,13 @@ export function createSignTexture(entries: readonly (readonly [string, string])[
     ctx.fillRect(0, y, 512, row);
     ctx.fillStyle = '#f5e8c6';
     ctx.font = i % 3 === 0 ? 'bold 37px Georgia,serif' : 'bold 34px system-ui';
-    ctx.fillText(name, 256, y + row * 0.51, 446);
+    if (street) {
+      ctx.font = 'bold 63px Arial,sans-serif';
+      ctx.fillStyle = ctx.strokeStyle = '#fcffeb';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(6, y + 7, 500, row - 14);
+    }
+    ctx.fillText(name, 256, y + row * 0.51, 473);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.anisotropy = 4;

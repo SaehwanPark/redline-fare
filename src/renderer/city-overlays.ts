@@ -64,7 +64,7 @@ export class CityOverlays {
     this.facades = buildFacades(graph.buildings, useNodes);
     this.group.add(this.facades.walls);
     this.disposables.push(this.facades);
-    this.signals = new TrafficSignals(graph, this.group);
+    this.signals = new TrafficSignals(graph, this.group, !!layout?.landmarks?.length);
 
     // 0. World Water (Schuylkill River), Parks, Road Deck (clean bridges & curves), & Potholes
     if (layout?.waterZones && layout.waterZones.length > 0) {

@@ -19,3 +19,4 @@ Source code is licensed separately under the MIT License in [`LICENSE`](LICENSE)
 | `src/renderer/facades.ts` | TSL stone, brick and curtain wall facades with window parallax and room lighting | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
 | `src/renderer/shopfronts.ts` | Original shopfront lettering, canopies and roof detail | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
 | `src/renderer/streetscape.ts` | Procedural trees, street lamps, benches and clock tower banners | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
+| `src/renderer/street-names.ts` | Directional signs using street names from the Philadelphia map (ODbL) | Philly Fare contributors | MIT (first-party procedural art) | No | No | https://github.com/SaehwanPark/redline-fare |
