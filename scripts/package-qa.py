@@ -13,6 +13,7 @@ OUT = ROOT / "artifacts"
 MAX_BYTES = 50 * 1024 * 1024
 REQUIRED = {
   "index.html",
+  "favicon.svg",
   "LICENSE",
   "ASSETS_LICENSE.md",
   "assets-manifest.json",
