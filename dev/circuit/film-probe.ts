@@ -34,7 +34,7 @@ export function attach(hooks: SessionHooks, get: () => LapClock, ghost: CircuitR
         step();
       }
       if (lap === 2) {
-        for (let i = 0; i < 135; i++) {
+        for (let i = 0; i < 219; i++) {
           const raw = driver.drive(v, clock.loc);
           raw.throttle = 0;
           raw.brake = 0.64;

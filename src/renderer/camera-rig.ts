@@ -11,6 +11,8 @@ import { chaseProfile } from './chase-profile';
 export class ChaseCameraRig {
   readonly camera: THREE.PerspectiveCamera;
   private smoothedYaw = 0;
+  private readonly lastTarget = new THREE.Vector3();
+  private readonly travel = new THREE.Vector3();
   private currentPos = new THREE.Vector3(0, 4.2, 90);
   private currentLook = new THREE.Vector3(0, 1.0, 80);
   private targetPos = new THREE.Vector3();
@@ -22,7 +24,10 @@ export class ChaseCameraRig {
   private shakePhase = 0;
   private initialized = false;
 
-  constructor(aspect: number) {
+  constructor(
+    aspect: number,
+    private readonly circuit = false,
+  ) {
     this.camera = new THREE.PerspectiveCamera(chaseProfile.lowFov, aspect, 0.2, 960);
   }
 
@@ -55,6 +60,7 @@ export class ChaseCameraRig {
   resetToSnapshot(snapshot: Readonly<VehicleSnapshot>): void {
     this.camera.fov = chaseProfile.lowFov;
     this.camera.updateProjectionMatrix();
+    this.lastTarget.copy(snapshot.position);
     this.tempQuat.set(
       snapshot.rotation.x,
       snapshot.rotation.y,
@@ -90,6 +96,15 @@ export class ChaseCameraRig {
       this.resetToSnapshot(snapshot);
     }
 
+    if (this.circuit) {
+      // Follow most of the translation before damping. At 200 km/h smoothing
+      // the entire world-space offset used to add over four metres of lag.
+      this.travel.subVectors(interpPos, this.lastTarget);
+      this.travel.y *= 0.6;
+      this.currentPos.addScaledVector(this.travel, 0.76);
+      this.currentLook.addScaledVector(this.travel, 0.53);
+      this.lastTarget.copy(interpPos);
+    }
     this.carForward.set(0, 0, -1).applyQuaternion(interpQuat);
     const bodyYaw = Math.atan2(-this.carForward.x, -this.carForward.z);
 

@@ -1,3 +1,4 @@
+import { hillside } from './circuit-verge';
 import type { CircuitBatches } from './circuit-batches';
 import * as THREE from 'three';
 import { SeededRng } from '../shared/math';
@@ -16,7 +17,7 @@ export function offset(p: Station, r: number, h: number, along = 0): Point {
 // Graded shoulders meet a lower, irregular valley floor. Keep a spatial clearance
 // grid so trees beside a hairpin never appear in the other lane.
 export function landscape(
-  { points, id }: Track,
+  { points, id, length }: Track,
   scene: THREE.Scene,
   resources: Disposable[],
   batches: CircuitBatches,
@@ -85,7 +86,10 @@ export function landscape(
     pos.push(x, y, z);
     // Ambient occlusion under the tree line, open grass on the sunny ridges.
     const shade = d > 12 && (id !== 'gp' || d > 72) ? 0.48 : 0.8;
-    c.setHex(0x667637).multiplyScalar(shade + 0.17 * Math.cos(z * 0.029) + rng.range(0, 0.12));
+    const meadow = Math.cos(0.033 * x + 0.019 * z) + Math.sin(0.082 * z - 0.041 * x);
+    c.setHex(meadow < -0.8 ? 0x81843e : meadow > 1.2 ? 0x638443 : 0x758544).multiplyScalar(
+      shade + 0.15 * Math.cos(z * 0.029) + rng.range(0, 0.16),
+    );
     colors.push(c.r, c.g, c.b);
     if (d < 16.5 || inPits(x, z)) continue;
     const dense = id !== 'gp' || d > 72;
@@ -165,9 +169,20 @@ export function landscape(
   const side = grass.build();
   batches.add(terrain);
   batches.add(side);
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  scene.add(new THREE.Mesh(side, mat), new THREE.Mesh(terrain, mat));
-  resources.push(side, mat, terrain);
+  const valley = hillside(terrain, resources);
+  // Project the same turf across the steep cut under the raised shoulders.
+  // Its axis follows each station so vertical faces don't stretch a single row.
+  const bankUV: number[] = [];
+  for (let i = 0; i < points.length; i++) {
+    const u = points[i]!.s / 18;
+    const v = (points[i + 1]?.s ?? length) / 18;
+    for (let j = 0; j < 2; j++) bankUV.push(u, 0, v, 0, v, 0.7, u, 0, v, 0.7, u, 0.7);
+  }
+  side.setAttribute('uv', new THREE.Float32BufferAttribute(bankUV, 2));
+  const banks = new THREE.Mesh(side, valley.material);
+  banks.receiveShadow = true;
+  scene.add(banks, valley);
+  resources.push(side, terrain);
   const canopy = leaves(rng);
   const pine = spruce(rng);
   resources.push(pine, canopy);

@@ -40,21 +40,42 @@ export class GhostCar {
     this.mesh.visible = false;
     scene.add(this.mesh);
   }
-  update(view: GhostPlayback | null, player: THREE.Vector3, alpha: number) {
+  update(view: GhostPlayback | null, player: THREE.Vector3, eye: THREE.Vector3, alpha: number) {
     const m = this.mesh;
     m.visible = false;
     if (!view?.lap || view.elapsed < 0 || view.elapsed > view.lap.time) return;
     const t = Math.max(0, view.elapsed - (1 - alpha) * FIXED_DT);
     sampleGhost(view.lap, t, this.pose);
     m.position.fromArray(this.pose);
-    const d = m.position.distanceTo(player);
-    if (d < 0.35 || d > 330) return;
+    const fade = ghostFade(player, eye, m.position);
+    if (fade <= 0) return;
     m.quaternion.fromArray(this.pose, 3);
-    m.material.opacity = 0.48 * Math.min(1, (d - 0.35) / 3, (330 - d) / 45);
+    m.material.opacity = 0.44 * fade;
     m.visible = true;
   }
   dispose() {
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
   }
+}
+
+// Fade along the camera sightline so a passed ghost never covers the driver.
+// Project on the road plane to keep it hidden even as the chase camera rises.
+export function ghostFade(player: THREE.Vector3, eye: THREE.Vector3, ghost: THREE.Vector3) {
+  const d = ghost.distanceTo(player);
+  if (d <= 0.55 || d >= 330) return 0;
+  const x = eye.x - player.x,
+    z = eye.z - player.z;
+  const range = Math.hypot(x, z);
+  let visibility = 1;
+  if (range > 2 && d < range + 3) {
+    const dx = ghost.x - player.x,
+      dz = ghost.z - player.z;
+    const behind = (dx * x + dz * z) / range;
+    if (behind > 0) {
+      const side = Math.abs(dx * z - dz * x) / range;
+      visibility = Math.max(0, 1 - behind / 1.5, (side - 1.65) / 1.25);
+    }
+  }
+  return Math.min(1, visibility, (d - 0.55) / 4.2, (330 - d) / 45);
 }

@@ -1,3 +1,4 @@
+import { rubberTraces } from './circuit-rubber';
 import type { CircuitBatches } from './circuit-batches';
 import * as THREE from 'three';
 import { circuitTiles, edge, type Strip } from '../shared/circuit/ribbon';
@@ -196,4 +197,5 @@ export function buildCircuitRoad(
   mesh.receiveShadow = true;
   scene.add(mesh);
   dispose.push(geo, mat, tex);
+  rubberTraces(track, scene, dispose, batches);
 }

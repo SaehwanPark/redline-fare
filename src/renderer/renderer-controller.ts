@@ -106,6 +106,7 @@ export class RendererController {
         : null;
     this.cameraRig = new ChaseCameraRig(
       Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
+      !!road,
     );
     this.skidMarks = new SkidMarkPool();
     this.drs = new DrsController();
@@ -236,7 +237,6 @@ export class RendererController {
     this.interpQuat.slerpQuaternions(this.prevQuat, this.currQuat, alpha);
 
     const veh = this.built.vehicle;
-    this.ghostCar?.update(this.playback, this.interpPos, alpha);
     veh.root.position.copy(this.interpPos);
     veh.root.quaternion.copy(this.interpQuat);
 
@@ -347,7 +347,8 @@ export class RendererController {
     veh.headMat.emissiveIntensity +=
       (stageLighting.headlightIntensity - veh.headMat.emissiveIntensity) * blend;
 
-    const elevRad = (stageLighting.sunElevationDeg * Math.PI) / 180;
+    const elevation = road && timeOfDay === 'midday' ? 42 : stageLighting.sunElevationDeg;
+    const elevRad = (elevation * Math.PI) / 180;
     const azRad = (stageLighting.sunAzimuthDeg * Math.PI) / 180;
     const sunDist = 85;
     this.sunlight.x += (Math.cos(elevRad) * Math.sin(azRad) * sunDist - this.sunlight.x) * blend;
@@ -356,7 +357,7 @@ export class RendererController {
 
     if (this.headlights) {
       const beam = this.headlights;
-      beam.intensity = 92 * this.glow * this.glow;
+      beam.intensity = 92 * this.glow ** 3;
       beam.position
         .set(0, 0.19, -veh.footprint.y * 0.49)
         .applyQuaternion(this.interpQuat)
@@ -418,6 +419,7 @@ export class RendererController {
         this.hoodView,
       );
 
+    this.ghostCar?.update(this.playback, this.interpPos, this.cameraRig.camera.position, alpha);
     this.sky?.update(timeOfDay, blend, this.currentSkyColor, this.sunlight, this.cameraRig.camera);
 
     // DRS update & render
