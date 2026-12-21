@@ -56,6 +56,10 @@ export function lightProbe(get: () => RendererController) {
     const shadow = sun.castShadow;
     const baseline = paint();
     const normal = pixels();
+    // With an opaque sky behind the leaves, partial canvas alpha means
+    // that coverage was applied twice, including by the page compositor.
+    let partialAlpha = 0;
+    for (let i = 3; i < normal.length; i += 4) if (normal[i] !== 255) partialAlpha++;
     paint();
     const repeat = diff(normal);
     if (repeat.changed) throw Error('Unstable light reference');
@@ -101,6 +105,7 @@ export function lightProbe(get: () => RendererController) {
         backend: backend.backendName,
         lights,
         baseline,
+        partialAlpha,
         repeat,
         ...hidden(),
         map: shadow ? sun.shadow.mapSize.toArray() : null,
