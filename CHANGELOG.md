@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.23.0] - 2026-12-21
+
+- Explore the 1968 Südschleife reconstruction with a period paddock, narrow forest roads and an independent 7.747 km timing loop.
+
 ## [1.22.0] - 2026-12-21
 
 - Run flying laps from T13 on the 20.832 km Nordschleife with banked concrete, crest-aware cameras, forest landmarks and timed sector recovery.

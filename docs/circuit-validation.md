@@ -68,3 +68,17 @@
 | Pflanzgarten | 7407 / 7407 | 727~5628 | 0.9941 | 0.096 |
 
 최종 팩에서 `npm run test:circuit -- --track=north --record --out=artifacts/circuits/north-final` 순정 8차종 × 3모드 24/24 유효, 저장한 120Hz 입력 재생 일치. `npm run test:browser:circuit -- --track=north`의 Chrome 두 경로 모두 복귀로 무효 처리한 뒤 T13에서 765.292491초 유효, 184,977틱의 위치 및 기록 일치. 최대 26콜, 전체 dist 9.38MiB. 구간별 PNG와 상태는 `artifacts/browser/circuits/north`, 차량별 입력은 지정한 실행 폴더에 생성한다.
+
+## Phase 9 · 1.23.0
+
+[Südschleife 1968 복원 근거](circuit-sources.md)에 잔존 도로·추정 위치·창작 연결부를 구분했다. 7,747m 고유 팩의 복원판 안내와 목재 방호벽, 관람석, 피트, 도로교, 볏짚 완충재는 GP 시설과 분리했다. 재생성 후 Git 차이 없음.
+
+- `npm run test:circuit -- --track=south --record --out=artifacts/circuits/south-final` 순정 24/24 유효, 입력 재생 일치.
+- `npm run test:browser:circuit -- --track=south` RR Classic Sport 순정. Chrome WebGPU 한국어 신규 저장과 WebGL2 영어 기존 저장에서 무효 후 267.957104초, 65,619틱 위치 일치. 두 번째 랩(첫 유효 랩) 직후 의도적으로 충돌한 3건은 정상 완주 행렬에서 분리했다. 각 지점에서 장벽에 한 번 닿고 R로 속도 0에서 재출발했다. 복구 랩은 무효로 유지되고 기존 최고 기록과 커리어가 보존됐다. 다음 값은 두 경로에서 같았다.
+- 검증 결과와 PNG는 `artifacts/browser/circuits/south`에 생성한다. `npm run verify` 194개 테스트, 번들 9.73MiB, 모듈 위반 0. Chrome 대표 장면 26콜.
+
+| 의도한 이탈 위치 | 충돌 진행 거리 m | 중심선과 거리 m | 재출발 후 통과 지점 m |
+| --- | ---: | ---: | ---: |
+| 옛 출발선 | 80.49 | 11.68 | 190.70 |
+| Müllenbach 진입 | 3,885.99 | 5.07 | 3,996.06 |
+| Scharfer Kopf 오르막 | 5,467.35 | 4.30 | 5,577.39 |
