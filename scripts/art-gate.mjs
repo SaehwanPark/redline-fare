@@ -1,3 +1,4 @@
+import { resetTransition } from './river-transition.mjs';
 import { railTransition } from './rail-impact.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { checkBudgets } from './art-performance.mjs';
@@ -38,6 +39,10 @@ if (process.argv.includes('--rail-rebase')) {
   assert.equal(read(join(before, 'broad-webgpu.trace.json')).build.version, '1.27.0');
   assert.equal(build.version, '1.27.1');
   console.log(railTransition(previousImpacts, impacts));
+} else if (process.argv.includes('--waterfront')) {
+  assert.equal(read(join(before, 'broad-webgpu.trace.json')).build.version, '1.30.0');
+  assert.equal(build.version, '1.31.0');
+  console.log(resetTransition(previousImpacts, impacts));
 } else assert.deepEqual(impacts, previousImpacts);
 if (preflight)
   console.log('Contact and sight preflight only. Performance and packaging not assessed.');

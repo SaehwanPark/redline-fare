@@ -5,6 +5,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [1.31.0] - 2026-12-21
 
+- Clear the previous steering angle and wheel loads on recovery. Apply the new car’s mass before taking the first input after a vehicle change.
 - Predict contact with the new river walls and masonry a tick ahead to keep bumpers from entering the stone at speed.
 - Give the Schuylkill River solid banks and continuous edges at bridges, including the I-676 ramp. Keep the sidewalks and breakaway signals accessible.
 - Light the boathouse roofs, windows and bays after dusk. Give the Friendship Gate swept tile roofs and hanging lanterns. Add stone courses, water stains and reflectors to the river wall.

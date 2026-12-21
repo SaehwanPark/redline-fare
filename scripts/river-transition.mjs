@@ -24,3 +24,25 @@ export function riverTransition(original, candidate) {
   assert.equal(b.vehicle.activeStaticColliders, to);
   return { ...a, vehicle: { ...a.vehicle, totalStaticColliders: 4949, activeStaticColliders: to } };
 }
+
+// A city reset previously exposed the last four tyres of the previous
+// strike until the first fixed step. Prove that exact carry-over for all
+// 665 retries. No other pre-impact or response measurement may change.
+export function resetTransition(prior, current) {
+  const groups = ['tree', 'lamp', 'signal', 'bench', 'rail', 'wall', 'curb'];
+  const clean = Array.from({ length: 4 }, () => [false, 'asphalt', 0, 0, 0, 0.4]);
+  assert.equal(prior.length, 1056);
+  assert.equal(current.length, prior.length);
+  for (const [i, old] of prior.entries()) {
+    if (i >= 672) {
+      assert(['gp', 'north', 'south'].includes(old.kind));
+      assert.deepEqual(current[i], old);
+      continue;
+    }
+    assert.equal(old.kind, groups[Math.floor(i / 96)]);
+    assert.equal(old.start.tick, 0);
+    assert.deepEqual(old.start.wheels, i % 96 ? prior[i - 1].after.wheels : clean);
+    assert.deepEqual(current[i], { ...old, start: { ...old.start, wheels: clean } });
+  }
+  return '672 clean city starts, 384 identical circuit samples, every contact and aftermath identical';
+}

@@ -75,6 +75,6 @@ const archive = {
 writeFileSync(prefix + '.json.gz', gzipSync(JSON.stringify(archive)));
 if (base !== dir)
   copyFileSync(circuits, join('docs', 'metrics', build.version + '-circuit-performance.json.gz'));
-if (base === dir || build.version === '1.27.1')
+if (base === dir || ['1.27.1', '1.31.0'].includes(build.version))
   copyFileSync(join(dir, 'impacts.json.gz'), prefix + '-impacts.json.gz');
 console.log(out, prefix, build);

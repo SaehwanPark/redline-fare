@@ -356,6 +356,9 @@ export class VehiclePhysicsRig {
     this.drivetrainState = createDrivetrainState(this.preset.drivetrain);
     this.updateWheelAnchorCoords();
     this.applyChassisMassAndCollider();
+    // Tyre and steering impulses run before the next world step. A new
+    // car must already have its own inertia. Circuit resets step at dt=0.
+    if (!this.terrain) this.chassisBody.recomputeMassPropertiesFromColliders();
     if (resetPose) {
       this.reset('preset_change');
     } else {
@@ -451,11 +454,10 @@ export class VehiclePhysicsRig {
     this.scratchPrevLinVel.y = 0;
     this.scratchPrevLinVel.z = 0;
     this.resetWheelBuffers();
-    if (station) {
-      Object.assign(this.scratchProcessedInput, NEUTRAL_INPUT);
+    if (station || !this.terrain) {
       this.lastImpulseNs = 0;
       this.collisionCooldownSec = 0;
-      for (const w of this.snapshot.wheels) Object.assign(w, createZeroWheelSnapshot(w.index));
+      this.clearContactState();
     }
     // The road vibration phase and pothole cooldowns belong to the previous run.
     this.distanceTraveledM = 0;
@@ -590,7 +592,7 @@ export class VehiclePhysicsRig {
     }
     const { spawnPos, spawnYawRad, testBoxSpawnPos } = this.layout;
     if (this.terrain) {
-      Object.assign(this.scratchProcessedInput, NEUTRAL_INPUT);
+      if (reason !== 'api_reset') Object.assign(this.scratchProcessedInput, NEUTRAL_INPUT);
       const start = spawnPos as Station;
       this.terrain.center.index = this.terrain.center.track.points.indexOf(start);
       this.terrain.update(start.x, start.z);
@@ -645,11 +647,9 @@ export class VehiclePhysicsRig {
     this.distanceTraveledM = 0;
     this.collisionCooldownSec = 0;
     this.chunkManager.update(spawnPos.x, spawnPos.z, true);
+    if (!this.terrain || reason === 'api_reset') this.clearContactState();
     if (reason === 'api_reset') {
-      if (this.terrain) {
-        for (const w of this.snapshot.wheels) Object.assign(w, createZeroWheelSnapshot(w.index));
-        this.syncRapierQueries();
-      }
+      if (this.terrain) this.syncRapierQueries();
       this.tick = 0;
       this.simTimeSec = 0;
     }
@@ -1955,6 +1955,13 @@ export class VehiclePhysicsRig {
     );
     const wheelAttachLocalY = -p.halfHeightM + 0.08;
     return p.wheelRadiusM + (p.suspension.restLengthM - eqComp) - wheelAttachLocalY;
+  }
+
+  // The first display frame after recovery may precede the next fixed
+  // step. Drop the old tyres, steering and impact from that frame.
+  private clearContactState() {
+    Object.assign(this.scratchProcessedInput, NEUTRAL_INPUT);
+    for (const w of this.snapshot.wheels) Object.assign(w, createZeroWheelSnapshot(w.index));
   }
 
   private resetWheelBuffers(): void {

@@ -64,3 +64,39 @@ it('lets both flanks pass 2 cm along a river wall at low and high speed', async 
     sim.dispose();
   }
 });
+
+it('drops the previous steering and wheel loads before the first frame of a city retry', async () => {
+  const sim = await HeadlessSimulation.create({ layout: city, seed });
+  try {
+    for (const car of VEHICLE_PRESET_ORDER) {
+      sim.reset(seed, car);
+      const v = sim.getSnapshot();
+      const take = () =>
+        structuredClone({
+          position: v.position,
+          wheels: v.wheels,
+          grip: v.maxGripUtilization,
+          grounded: v.groundedWheels,
+          tireCue: v.tireCue,
+          steer: v.steeringAngleRad,
+          brakes: v.brakingLightsOn,
+          handbrake: v.handbrakeActive,
+          slip: v.slipAngleDeg,
+        });
+      const fresh = take();
+      const drive = { ...makeInput(1), steer: 1 };
+      sim.step(drive);
+      const first = take();
+      for (let i = 0; i < 230; i++) sim.step(drive);
+      expect(v.steeringAngleRad).toBeGreaterThan(0.25);
+      sim.reset(seed, car);
+      expect(take()).toEqual(fresh);
+      sim.step(drive);
+      expect(take(), car).toEqual(first);
+      sim.teleportToPose(city.spawnPos.x, city.spawnPos.z, city.spawnYawRad);
+      expect(take()).toEqual(fresh);
+    }
+  } finally {
+    sim.dispose();
+  }
+});
