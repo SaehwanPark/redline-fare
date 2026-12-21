@@ -104,12 +104,12 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   const mud = smoothstep(0.54, 0.8, weather.b.mul(0.42).add(stone.b.mul(0.58)))
     .add(smoothstep(0.04, 0.49, beyond).oneMinus().mul(0.68))
     .min(1);
-  const field = mix(vec3(0.072, 0.109, 0.029), vec3(0.192, 0.207, 0.052), weather.a);
-  const turf = mix(field, vec3(0.172, 0.122, 0.066), mud)
+  const field = mix(vec3(0.044, 0.083, 0.021), vec3(0.15, 0.182, 0.047), weather.a);
+  const turf = mix(field, vec3(0.126, 0.083, 0.043), mud)
     .mul(wear.z)
-    .mul(stone.g.mul(0.84).add(stone.b.mul(0.67)).add(stone.r.mul(1.06)).sub(0.26).max(0.17));
+    .mul(stone.g.mul(1.123).add(stone.b.mul(0.82)).add(stone.r.mul(1.24)).sub(0.59).max(0.12));
   const blades = texture(coverage, positionWorld.xz.mul(0.152)).b;
-  const clippings = blades.mul(smoothstep(0.2, 0.8, weather.g)).mul(0.74);
+  const clippings = blades.mul(smoothstep(0.15, 0.74, weather.g)).mul(1.25);
   const verge = mix(turf.mul(clippings.add(0.89)), blockColor, apron);
   mat.colorNode = mix(paved, verge, fade);
   mat.roughnessNode = mix(

@@ -117,8 +117,14 @@ export function attachCells({ sim, renderer, draw }: SessionHooks) {
       const p = previous ? earlier : current.position;
       const layer = trees ? forest : batches;
       if (!layer) throw Error('No circuit layers');
+      const visible = scene.children.filter(
+        (o): o is THREE.InstancedMesh => o instanceof THREE.InstancedMesh && o.count > 0,
+      );
+      const was = visible.map((o) => o.visible);
       layer.update(p.x, p.z);
+      const switched = visible.filter((o, i) => o.visible !== was[i]);
       paint();
+      return { groups: switched.length, instances: switched.reduce((sum, o) => sum + o.count, 0) };
     },
   };
   window.cellAudit = audit;

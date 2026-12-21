@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ledge } from './circuit-scree';
 import { SeededRng } from '../shared/math';
 import type { Point } from './mesh-batch';
 import type { Species } from './circuit-grove';
@@ -31,8 +32,8 @@ class Crown {
       this.normal.push(p[0] / d, q / length, p[2] / d);
       this.uv.push(i % 2, upper ? top : bottom);
       const g = upper ? light : shade;
-      if (wood) this.colour.push(g * 1.55, g * 0.94, g * 1.19);
-      else this.colour.push(g * (upper ? 1 : 0.85), g, g * (upper ? 0.92 : 1.13));
+      if (wood) this.colour.push(g * 1.68, g * 1.08, g * 1.72);
+      else this.colour.push(g * (upper ? 1 : 0.74), g, g * (upper ? 0.99 : 1.5));
     }
     this.indices.push(start, start + 1, start + 3, start, start + 3, start + 2);
   }
@@ -41,10 +42,19 @@ class Crown {
     for (let i = 0; i < n; i++) {
       const a = (i * tau) / n,
         b = ((i + 1) * tau) / n;
+      const root = (u: number) => polar(u, size * (1.77 + 0.31 * Math.cos(3 * u)), -0.032);
+      this.quad(
+        [root(a), root(b), polar(a, size, 0.061), polar(b, size, 0.061)],
+        0.014,
+        0.052,
+        0.18,
+        0.68,
+        true,
+      );
       this.quad(
         [
-          polar(a, size, -0.057),
-          polar(b, size, -0.057),
+          polar(a, size, 0.061),
+          polar(b, size, 0.061),
           polar(a, size * 0.21, height),
           polar(b, size * 0.21, height),
         ],
@@ -55,6 +65,26 @@ class Crown {
         true,
       );
     }
+  }
+
+  // Three-sided limbs taper from the central stem to the attachment
+  // point shared by every spray at this fork, including the lower ones.
+  fork(root: number, end: Point, radius: number) {
+    const joint = (i: number, tip: boolean): Point => {
+      const a = (i * tau) / 3;
+      const [x, y, z] = tip ? end : ([0, root, 0] as const);
+      const r = radius * (tip ? 0.32 : 1);
+      return [x + Math.cos(a) * r, y, z + Math.sin(a) * r];
+    };
+    for (let i = 0; i < 3; i++)
+      this.quad(
+        [joint(i, false), joint(i + 1, false), joint(i, true), joint(i + 1, true)],
+        0.013,
+        0.054,
+        0.68,
+        1.04,
+        true,
+      );
   }
 
   build() {
@@ -95,55 +125,60 @@ function spruce(c: Crown, rng: SeededRng) {
 }
 
 function hardwood(c: Crown, rng: SeededRng, low: boolean) {
-  c.bole(low ? 4 : 7, low ? 0.47 : 0.68, low ? 0.022 : 0.019);
-  const n = low ? 11 : 30;
+  c.bole(low ? 4 : 7, low ? 0.42 : 0.67, low ? 0.016 : 0.018);
+  const n = low ? 5 : 10;
   for (let i = 0; i < n; i++) {
-    const angle = i * 2.39996;
-    const t = i / n;
-    const size = rng.range(0.255, 0.344) * (low ? 1.33 : 1);
-    const reach = rng.range(0.68, 1.05) * (1 - Math.pow(t, 3)) * 0.201;
-    const height = low ? t * 0.55 - 0.06 : 0.171 + 0.47 * t;
-    const w = size / 2,
-      h = size * (low ? 1.26 : 1.09);
-    const x = reach * Math.cos(angle),
-      z = reach * Math.sin(angle);
-    // Clusters run from a fork in the trunk to tilted, overlapping sprays.
-    const a = angle + Math.PI * 0.5 + rng.range(-0.67, 0.67);
-    const dx = Math.cos(a) * w,
-      dz = Math.sin(a) * w;
-    const spread = low ? 0.49 : 0.44;
-    const light = 0.72 + 0.59 * t;
-    c.quad(
-      [
-        [x * spread - dx, height, z * spread - dz],
-        [x * spread + dx, height, z * spread + dz],
-        [x - dx, height + h, z - dz],
-        [x + dx, height + h, z + dz],
-      ],
-      48 / 560,
-      1,
-      light * 0.53,
-      light * 1.48,
-    );
+    const a = i * 2.39996 + rng.range(-0.38, 0.38);
+    const t = i / (n - 1);
+    const root = low ? t * 0.24 : 0.11 + t * 0.42;
+    const y = root + (low ? 0.016 + 0.199 * t : rng.range(0.106, 0.179));
+    const reach = rng.range(0.094, 0.182) * (1 - t ** 2.61);
+    const end = polar(a, reach, y);
+    c.fork(root, end, low ? 0.009 : 0.0087 - 0.004 * t);
+    const sprays = low ? 3 : 4;
+    for (let j = 0; j < sprays; j++) {
+      // The inner sprays bridge the central leader. Leaning side
+      // sprays leave pockets of daylight between the older branches.
+      const ray = a + (j - 1) * 1.39 + rng.range(-0.32, 0.32);
+      const h = (low ? 0.46 : 0.27) * rng.range(0.69, 1.26);
+      const w = (low ? 0.143 : 0.125) * rng.range(0.75, 1.11);
+      const s = polar(ray, rng.range(0.036, 0.118) * (1 - 0.47 * t), h);
+      const d = polar(ray + Math.PI * 0.5 + rng.range(-0.52, 0.52), w, 0);
+      const p = (sign: number, top: boolean): Point => [
+        end[0] + sign * d[0] + s[0] * (top ? 1 : -0.05),
+        y + h * (top ? 0.95 : -0.05),
+        end[2] + sign * d[2] + s[2] * (top ? 1 : -0.05),
+      ];
+      const light = (0.78 + 0.42 * t) * rng.range(0.85, 1.18);
+      c.quad(
+        [p(-1, false), p(1, false), p(-1, true), p(1, true)],
+        48 / 560,
+        1,
+        light * 0.53,
+        light * 1.54,
+      );
+    }
   }
 }
 
 export function treeForm(kind: Species) {
   const rng = new SeededRng(883997);
-  if (kind === 'scree') {
-    const rock = new THREE.DodecahedronGeometry(0.4);
-    const pos = rock.getAttribute('position');
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i),
-        y = pos.getY(i),
-        z = pos.getZ(i);
-      pos.setXYZ(i, x + 0.1 * y, (y + Math.sin(x * 21 + z * 12) * 0.058) * 1.74, z);
-    }
-    rock.computeVertexNormals();
-    return rock;
-  }
+  if (kind === 'scree') return ledge();
   const c = new Crown();
-  if (kind === 'spruce') spruce(c, rng);
+  if (kind === 'bracken') {
+    for (let i = 0; i < 4; i++) {
+      const a = i * 2.39996;
+      const base = polar(a, 0.125, -0.28),
+        tip = polar(a, 0.195, rng.range(0.68, 1.07));
+      const d = polar(a + Math.PI / 2, 0.314, 0);
+      const edge = (p: Point, sign: number): Point => [
+        p[0] + d[0] * sign,
+        p[1],
+        p[2] + d[2] * sign,
+      ];
+      c.quad([edge(base, -1), edge(base, 1), edge(tip, -1), edge(tip, 1)], 0, 1, 0.32, 1.65);
+    }
+  } else if (kind === 'spruce') spruce(c, rng);
   else if (kind === 'birch' || kind === 'hazel') hardwood(c, rng, kind === 'hazel');
   else {
     const w = kind === 'fir' ? 0.222 : 0.354;

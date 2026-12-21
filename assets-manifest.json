@@ -432,8 +432,17 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/circuit-scree.ts",
+      "purpose": "Tilted stone shelves with granular fracture seams and mottled lichen",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/circuit-tree.ts",
-      "purpose": "Tapered trunks, overlapping leaf sprays, spruce whorls and eroded rock forms",
+      "purpose": "Tapered stems with forks reaching each spray, grass tufts and conifer whorls",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -442,7 +451,7 @@
     },
     {
       "path": "src/renderer/circuit-leaves.ts",
-      "purpose": "Needles, foliage, bark and matching distant silhouettes generated at load time",
+      "purpose": "Tapered needle sprays, leaves, bark, bracken and corresponding distant silhouettes",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",

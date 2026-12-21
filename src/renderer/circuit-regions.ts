@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import type { Disposable } from './mesh-batch';
-import type { Species } from './circuit-grove';
-import type { Placement } from './nearby-instances';
+import type { Plant, Species } from './circuit-grove';
 
 interface Block {
   minX: number;
@@ -84,7 +83,7 @@ export class CircuitRegions {
   plants(
     scene: THREE.Scene,
     kind: Species,
-    entries: Placement[],
+    entries: Plant[],
     geo: THREE.BufferGeometry,
     material: THREE.Material,
     resources: Disposable[],
@@ -95,21 +94,35 @@ export class CircuitRegions {
     const tint = new THREE.Color();
     const near = kind !== 'beech' && kind !== 'fir';
     for (const extent of byCell.values()) {
-      const mesh = new THREE.InstancedMesh(geo, material, extent.ids.length);
+      const shape = new THREE.BufferGeometry();
+      for (const key in geo.attributes) shape.setAttribute(key, geo.getAttribute(key));
+      shape.setIndex(geo.index);
+      const roots = new THREE.InstancedBufferAttribute(new Float32Array(extent.ids.length * 2), 2);
+      shape.setAttribute('groundPoint', roots);
+      const mesh = new THREE.InstancedMesh(shape, material, extent.ids.length);
       mesh.name = kind;
+      // Sample opaque ground and banks before the cutout canopy. Keep
+      // far vegetation entering the list out of the ground pass.
+      mesh.renderOrder = 10;
       mesh.castShadow = near;
       mesh.receiveShadow = near;
       for (const [i, id] of extent.ids.entries()) {
         const e = entries[id]!;
+        roots.setXY(i, e.center[0], e.center[2]);
         matrix.position.set(...e.center);
         matrix.rotation.y = e.yaw;
         matrix.scale.set(...e.size);
         matrix.updateMatrix();
+        if (e.grade) {
+          const m = matrix.matrix.elements;
+          m[1] = e.grade[0] * m[0] + e.grade[1] * m[2];
+          m[9] = e.grade[0] * m[8] + e.grade[1] * m[10];
+        }
         mesh.setMatrixAt(i, matrix.matrix);
         mesh.setColorAt(i, tint.setHex(e.color));
       }
       mesh.computeBoundingSphere();
-      resources.push(mesh);
+      resources.push(mesh, shape);
       scene.add(mesh);
       extent.ids.length = 0;
       this.parts.push({ extent, mesh });

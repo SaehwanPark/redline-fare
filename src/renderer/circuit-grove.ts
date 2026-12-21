@@ -4,15 +4,17 @@ import { edge } from '../shared/circuit/ribbon';
 import type { Placement } from './nearby-instances';
 import type { relief } from './circuit-relief';
 
-export const woodland = ['fir', 'beech', 'spruce', 'birch', 'hazel', 'scree'] as const;
+export const woodland = ['fir', 'beech', 'spruce', 'birch', 'hazel', 'scree', 'bracken'] as const;
+export type Plant = Placement & { readonly grade?: readonly [number, number] };
 export type Species = (typeof woodland)[number];
 const palettes = {
-  fir: [0x7c946f, 0x617d66, 0x577366, 0x738669, 0x849d7c],
-  beech: [0x97a15c, 0x8a955f, 0xb6aa63, 0x9caa6b, 0x869762],
-  spruce: [0x769475, 0x839675, 0x6c896c, 0x779575, 0x5e7c69],
-  birch: [0x92a355, 0xbbad61, 0x9ba563, 0xa4b36a, 0x97aa67],
-  hazel: [0x889852, 0xb09d59, 0x999245, 0x8d9c56, 0xb5af6e],
-  scree: [0x857963, 0x766959, 0x888171, 0x918979, 0x9c886c],
+  fir: [0x759372, 0x6a876e, 0x658471, 0x70896b, 0x869b7d],
+  beech: [0x8ca462, 0x8a9d71, 0x99a460, 0x9aa86e, 0x7a965b],
+  spruce: [0x6e9175, 0x819a75, 0x799672, 0x70987d, 0x66846c],
+  birch: [0x809d56, 0xa1aa62, 0x71965b, 0x8fa768, 0x7f9e71],
+  hazel: [0x7b944c, 0x988d51, 0x86a05b, 0x789452, 0x97aa66],
+  bracken: [0x9a9858, 0x9fa364, 0x7a8c47, 0x829b59, 0x6e8a4d],
+  scree: [0x827f76, 0x81837e, 0x8a8b7a, 0x767069, 0x838169],
 };
 
 function preserveView({ points, id }: Track, x: number, z: number) {
@@ -28,22 +30,40 @@ function preserveView({ points, id }: Track, x: number, z: number) {
 
 export function grove(track: Track, field: ReturnType<typeof relief>) {
   const { points, id } = track;
-  const stands: Record<Species, Placement[]> = {
+  const stands: Record<Species, Plant[]> = {
     fir: [],
     beech: [],
     spruce: [],
     birch: [],
     hazel: [],
     scree: [],
+    bracken: [],
   };
   const rng = new SeededRng(36829);
-  function plant(kind: Species, x: number, y: number, z: number, h: number, w: number) {
+  function plant(
+    kind: Species,
+    x: number,
+    y: number,
+    z: number,
+    h: number,
+    w: number,
+    source = rng,
+  ) {
     const palette = palettes[kind];
-    const tint = palette[Math.floor(rng.next() * palette.length)]!;
+    const tint = palette[Math.floor(source.next() * palette.length)]!;
+    let grade: Plant['grade'];
+    if (kind === 'bracken') {
+      // Lay the clump on the local slope, keeping the fronds upright.
+      const r = w * 0.26;
+      const dx = (field.ground(x + r, z) - field.ground(x - r, z)) / (2 * r);
+      const dz = (field.ground(x, z + r) - field.ground(x, z - r)) / (2 * r);
+      if (Number.isFinite(dx + dz)) grade = [dx, dz];
+    }
     stands[kind].push({
+      ...(grade ? { grade } : {}),
       center: [x, y, z],
       size: [w, h, w],
-      yaw: rng.next() * Math.PI * 2,
+      yaw: source.next() * Math.PI * 2,
       color: tint,
     });
   }
@@ -107,13 +127,41 @@ export function grove(track: Track, field: ReturnType<typeof relief>) {
         place(leafy ? 'birch' : 'spruce', rng.range(11.4, 21), h, h * rng.range(0.78, 1.08));
       }
       if (full && rng.next() > 0.13 + (open ? 0.36 : 0)) {
-        const h = rng.range(2.7, 6.25) + band * 0.67;
-        place('hazel', rng.range(6.2, 9.5), h, rng.range(5.6, 9.4));
+        const h = rng.range(1.8, 5.9) + band * 0.62;
+        place('hazel', rng.range(5.9, 10.1), h, Math.min(h * 2.12, rng.range(4.9, 8.9)));
         if (id !== 'gp' && band > 0.58)
-          place('hazel', rng.range(7, 11.8), h + 1.45, rng.range(7, 10.4));
+          place(
+            'hazel',
+            rng.range(7, 11.8),
+            h + 0.94,
+            Math.min((h + 0.94) * 2.1, rng.range(7, 10.4)),
+          );
       }
       if (id !== 'gp' && Math.cos(p.s * 0.037 + side * 0.69) > 0.72)
         place('scree', rng.range(4.95, 7.5), rng.range(1, 3.3), rng.range(3, 5.75));
+    }
+  }
+  // Broken drifts of wild grass fill wet hollows and taper off at the
+  // drier sides of a cutting. A separate seed keeps the upper stand intact.
+  const tuft = new SeededRng(124103);
+  for (const p of points) {
+    for (const side of [-1, 1]) {
+      const shadow = Math.cos(p.s * 0.125 + side) + Math.sin(p.s * 0.039 + 0.8 * side);
+      if (tuft.next() < (id === 'gp' ? 0.66 : 0.27) + 0.16 * shadow) continue;
+      const n = shadow < 0.21 ? 3 : 1;
+      for (let j = 0; j < n; j++) {
+        const w = tuft.range(3.8, 7.8);
+        const away = 0.46 * w + 2.62 + tuft.range(0.41, 4.37) + j * 4.8;
+        const r = edge(p, side * 4) + away * side;
+        const u = tuft.range(-2, 2);
+        const x = p.x + r * p.rx + p.rz * u,
+          z = p.z + r * p.rz - p.rx * u;
+        if (preserveView(track, x, z) || field.closest(x, z).d < 0.46 * w + 2.3) continue;
+        const y = field.ground(x, z);
+        if (!Number.isFinite(y) || Math.abs(y - p.y - p.bank * r) > 10) continue;
+        const h = tuft.range(0.71, id === 'south' ? 2.61 : 2.1);
+        plant('bracken', x, y, z, h, w, tuft);
+      }
     }
   }
   return stands;

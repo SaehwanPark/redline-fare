@@ -14,6 +14,7 @@ const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/transitions';
 const base = process.env.REDLINE_COMPARE_DIR;
 const revision = sourceRevision();
 const sample = process.argv.includes('--one');
+const peaks = process.argv.includes('--switches');
 const study = process.argv.includes('--baseline');
 mkdirSync(dir, { recursive: true });
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -125,11 +126,14 @@ async function passage(
     let control = null;
     if (s.from !== s.to) {
       switched++;
-      await page.evaluate(() => window.cellAudit.alternate(true));
+      const switchedGroups = await page.evaluate(() => window.cellAudit.alternate(true));
       const before = await frame(page, key + '-previous');
-      await page.evaluate(() => window.cellAudit.alternate(false));
+      const restored = await page.evaluate(() => window.cellAudit.alternate(false));
+      assert.deepEqual(restored, switchedGroups);
+      if (!study && id.endsWith('-peak')) assert(switchedGroups.instances > 0, key);
       const replay = await frame(page, key + '-repeat');
       control = {
+        switchedGroups,
         before: sha(before),
         repeat: sha(replay),
         seam: difference(live, before),
@@ -208,6 +212,7 @@ async function sight(
     assert.deepEqual(start, prev.start);
     rows.forEach((r, i) => {
       assert.deepEqual(r.state, prev.rows[i].state);
+      assert(r.shown >= prev.rows[i].shown, key + ' lost marker area');
       assert(
         r.lost.every((j) => prev.rows[i].lost.includes(j)),
         key + ' ' + i,
@@ -233,14 +238,22 @@ await withPreview(async (url) => {
             ['north', 'fast', 19000, 43],
             ['north', 'bank', 12012, 14],
             ['south', 'crest', 5365, 23],
+            // Largest change of resident trees per course among eligible
+            // transverse crossings, including those outside the five views.
+            ['gp', 'gp-peak', 1538.87, 23],
+            ['north', 'north-peak', 16995.69, 43],
+            ['south', 'south-peak', 5326.84, 24],
           ] as const) {
             if (course !== track || (sample && !['hairpin', 'fast'].includes(id))) continue;
-            for (const forest of [true, false])
+            const peak = id.endsWith('-peak');
+            if (peaks && !peak) continue;
+            for (const forest of peak ? [true] : [true, false])
               for (const direction of [1, -1])
                 await passage(page, backend, id, s, speed, forest, direction);
           }
         });
       }
+      if (peaks) continue;
       for (const [track, kind, s] of [
         ['gp', 'sign', 2270],
         ['north', 'exit', 19000],

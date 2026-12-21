@@ -75,22 +75,26 @@ function bough(rng: SeededRng) {
 function spray(rng: SeededRng) {
   const g = tile(512, 512);
   const shades = [
-    '#45515b',
-    '#5e6869',
-    '#80877b',
-    '#939c84',
-    '#b2b794',
-    '#d5d59e',
-    '#eee6ae',
-    '#fcf4ca',
+    '#3c485c',
+    '#525d6d',
+    '#677475',
+    '#8a978c',
+    '#afbb9d',
+    '#cdd5b5',
+    '#edeab7',
+    '#fff8c6',
   ];
-  for (let i = 0; i < 78; i++) {
+  // Branches emerge from one common socket at the heel. Keep small
+  // clearings between the sprays instead of filling a solid round canopy.
+  twig(g, '#716256', 12, 256, 488, 4, -248);
+  for (let i = 0; i < 63; i++) {
     const a = 2.399 * i;
     const d = Math.sqrt(rng.next());
-    const x = 256 + Math.cos(a) * 202 * d,
-      y = 226 + Math.sin(a) * 180 * d;
-    twig(g, '#675848', 3, 250, 487, x - 250, y - 487);
-    const r = rng.range(31, 69);
+    const x = 256 + Math.cos(a) * 201 * d,
+      y = 218 + Math.sin(a) * 174 * d;
+    const fork = 488 - (488 - y) * 0.41;
+    twig(g, '#76665b', 2.9, 257, fork, x - 257, y - fork);
+    const r = rng.range(20, 61);
     const shade = (1 - y / 512) * 3.25 + rng.range(-1.25, 1.15);
     for (let j = 0; j < 13; j++) {
       const u = (tau * j) / 13;
@@ -105,8 +109,8 @@ function spray(rng: SeededRng) {
         g.ellipse(
           x + tx * f + rng.range(-11, 11),
           y + ty * f + rng.range(-12, 12),
-          rng.range(4, 10),
-          rng.range(2.1, 5.75),
+          rng.range(3.1, 8.6),
+          rng.range(2, 5),
           u + 2.39 * n,
           0,
           tau,
@@ -154,15 +158,56 @@ function silhouette(branch: Brush, needle: boolean, rng: SeededRng) {
   return g;
 }
 
+// Leave air between fronds at the top of the hedge. Grass seed heads
+// catch the light above the lower, much darker fern leaves.
+function fronds(rng: SeededRng) {
+  const g = tile(768, 384);
+  const hues = ['#687469', '#8a9484', '#acb299', '#d1d5a4', '#fff8c1'];
+  for (let i = 0; i < 502; i++) {
+    const x = rng.range(42, 726);
+    const h = (0.45 + 0.55 * Math.sin((Math.PI * x) / 768)) * rng.range(52, 309);
+    const dx = rng.range(-93, 100);
+    const seed = i % 11 === 0;
+    const tip = seed ? h + 42 : h;
+    const rise = 384 - tip;
+    twig(g, seed ? '#fff2ca' : '#828b7b', seed ? 1.9 : 3.25, x, 384, dx, -tip);
+    if (seed) {
+      twig(g, '#fff4c8', 4.8, x + 0.87 * dx, rise + 19, 0.13 * dx, -19);
+      continue;
+    }
+    for (let j = 1; j < 12; j++) {
+      const f = j / 12;
+      const u = x + dx * f,
+        v = 384 - tip * f * (1.4 - 0.4 * f);
+      const w = rng.range(24, 58) * (1 - 0.8 * f);
+      const side = j % 2 ? 1 : -1;
+      const color = hues[Math.max(0, Math.floor(f * 3.21 + rng.range(-1.09, 1.3)))]!;
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(u, v);
+      g.quadraticCurveTo(u + w * 0.37 * side, v - 18, u + w * side, v - w * 0.44);
+      g.quadraticCurveTo(u + w * 0.57 * side, v + 2, u, v + 5);
+      g.fill();
+    }
+  }
+  return g;
+}
+
 function map(g: Brush, bark = false) {
   if (bark) {
     const patch = tile(g.canvas.width, g.canvas.height + 48);
     patch.drawImage(g.canvas, 0, 0);
-    patch.fillStyle = '#997150';
+    patch.fillStyle = '#a18d7e';
     patch.fillRect(0, g.canvas.height + 10, g.canvas.width, 38);
-    for (let i = 0; i < g.canvas.width; i += 11) {
-      patch.fillStyle = i % 2 ? '#312a2b66' : '#fed99733';
-      patch.fillRect(i, g.canvas.height + 10, 4, 38);
+    const rng = new SeededRng(98172);
+    for (let i = 0; i < 492; i++) {
+      patch.fillStyle = i % 3 ? '#372e2b44' : '#ede6d454';
+      patch.fillRect(
+        rng.next() * g.canvas.width,
+        g.canvas.height + rng.range(10, 45),
+        rng.range(1, 12),
+        rng.range(1, 15),
+      );
     }
     g = patch;
   }
@@ -179,5 +224,6 @@ export function foliageMaps() {
     beech: map(silhouette(oak, false, rng)),
     spruce: map(pine, true),
     birch: map(oak, true),
+    bracken: map(fronds(rng)),
   };
 }

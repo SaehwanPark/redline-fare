@@ -10,7 +10,12 @@ import { treeForm } from '../../src/renderer/circuit-tree';
 import { relief } from '../../src/renderer/circuit-relief';
 import { cuttings } from '../../src/renderer/circuit-cut';
 import type { Disposable } from '../../src/renderer/mesh-batch';
-import { forestRadius, forestRegions } from '../../src/renderer/circuit-landscape';
+import {
+  canopyFadeEnd,
+  rootCullDistance,
+  forestRadius,
+  forestRegions,
+} from '../../src/renderer/circuit-landscape';
 import { roadVolume } from './track-clearance';
 import { sourceRevision } from '../headless/revision';
 
@@ -103,6 +108,7 @@ function inspect(track: Track) {
   const populations = grove(track, field);
   const probe = roadVolume(track);
   const gap = railGap(track);
+  const changes = track.points.map(() => ({ groups: 0, instances: 0 }));
   const stands = woodland.map((species) => {
     const form = treeForm(species),
       v = form.getAttribute('position');
@@ -129,8 +135,16 @@ function inspect(track: Track) {
     const capacity = groups.reduce((total, p) => total + p.count, 0);
     assert.equal(capacity, populations[species].length);
     let peak = 0;
-    for (const point of track.points) {
+    const previous = groups.map(() => false);
+    for (const [i, point] of track.points.entries()) {
       layer.update(point.x, point.z);
+      for (const [j, group] of groups.entries()) {
+        if (i && previous[j] !== group.visible) {
+          changes[i]!.instances += group.count;
+          changes[i]!.groups++;
+        }
+        previous[j] = group.visible;
+      }
       let active = 0,
         count = 0;
       for (const group of groups)
@@ -162,7 +176,11 @@ function inspect(track: Track) {
       }
     }
     assert(closest > 0, JSON.stringify({ species, closest, first }));
-    assert(forestRadius * instanceCellSize - width - 20 >= 680, 'Change inside fog range');
+    assert(
+      forestRadius * instanceCellSize - 20 >= rootCullDistance,
+      'Root still visible at cell boundary',
+    );
+    assert(rootCullDistance - width >= canopyFadeEnd, 'Cutout switched before fade');
     return {
       species,
       capacity,
@@ -175,8 +193,24 @@ function inspect(track: Track) {
       groups: groups.length,
     };
   });
+  const switches = [];
+  const cell = (n: number) => Math.round(n / instanceCellSize);
+  for (const [i, change] of changes.entries()) {
+    if (!change.groups) continue;
+    const p = track.points[i]!,
+      a = track.points[i - 1]!;
+    const axis = cell(a.x) !== cell(p.x) ? 'x' : 'z';
+    const d = p[axis] - a[axis];
+    if (Math.abs(d) < 1.68) continue;
+    const u = ((Math.max(cell(p[axis]), cell(a[axis])) - 0.5) * instanceCellSize - a[axis]) / d;
+    assert(u >= 0 && u <= 1);
+    switches.push({ s: a.s + u * (p.s - a.s), ...change });
+  }
+  switches.sort((a, b) => b.instances - a.instances);
+  assert(switches.length > 0);
   return {
     id: track.id,
+    switches,
     stands,
     land: groundStudy(track, field.geometry, probe, true),
     cut: groundStudy(track, cuttings(track, field), probe, false),

@@ -16,6 +16,21 @@ const inputs = [
 ];
 const turns = ['arena', 'hairpin', 'fast', 'bank', 'crest'];
 const signals = ['sign', 'exit', 'ghost'];
+const peaks = ['gp-peak', 'north-peak', 'south-peak'];
+const mounts = [
+  'brake-18',
+  'brake-47',
+  'brake-114',
+  'kerb-49',
+  'kerb-80',
+  'kerb-151',
+  'bank-10',
+  'bank-62',
+  'bank-120',
+  'crest-22',
+  'crest-70',
+  'crest-101',
+];
 const png = (dir, k) => join(dir, k + '.png');
 const load = (dir, k) => JSON.parse(readFileSync(join(dir, k + '.json'), 'utf8'));
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -25,6 +40,7 @@ function readCampaign(root) {
   const { build } = load(root, 'S1-webgpu.trace');
   const passages = {},
     masks = {},
+    front = {},
     sites = {};
   for (const gpu of ['webgpu', 'webgl2']) {
     const path = join(root, 'sites');
@@ -43,11 +59,20 @@ function readCampaign(root) {
       assert(result.calls > 0 && result.calls <= 100 && result.tick === trace.state.vehicle.tick);
       sites[k] = { state: trace.state, result, png: sha(png(path, k)) };
     }
+    const views = join(root, 'front');
+    for (const scene of mounts) {
+      const k = scene + '-' + gpu;
+      const { stats, ...data } = load(views, k);
+      assert(stats.drawCalls <= 100 && stats.backendName.toLowerCase().endsWith(gpu));
+      front[k] = { data, stats, png: sha(png(views, k)) };
+    }
     const d = join(root, 'transitions');
-    for (const id of [...turns, ...signals]) {
+    for (const id of [...turns, ...peaks, ...signals]) {
       const suffix = signals.includes(id)
         ? ['']
-        : ['-tree-in', '-tree-out', '-ground-in', '-ground-out'];
+        : peaks.includes(id)
+          ? ['-tree-in', '-tree-out']
+          : ['-tree-in', '-tree-out', '-ground-in', '-ground-out'];
       for (const name of suffix) {
         const k = id + name + '-' + gpu;
         const data = load(d, k);
@@ -65,7 +90,7 @@ function readCampaign(root) {
       }
     }
   }
-  return { build, passages, masks, sites };
+  return { build, passages, masks, sites, front };
 }
 function save(a, b) {
   const out = join('docs', 'images', 'art', b.build.version);
@@ -84,6 +109,16 @@ function save(a, b) {
         }
       sheet('cells-' + id + '-' + gpu, views);
     }
+    for (const id of ['brake', 'kerb', 'bank', 'crest'])
+      sheet(
+        'front-' + id + '-' + gpu,
+        mounts.filter((s) => s.startsWith(id)).flatMap((s) => pair('front', s + '-' + gpu)),
+      );
+    for (const id of peaks)
+      sheet(
+        id + '-' + gpu,
+        ['in', 'out'].flatMap((d) => pair('transitions', id + '-tree-' + d + '-' + gpu + '-3')),
+      );
     const masks = signals.flatMap((t) =>
       ['', '-mask'].flatMap((end) => pair('transitions', t + '-' + gpu + '-3' + end)),
     );
@@ -130,12 +165,17 @@ assert(
 for (const c of [a, b]) {
   assert.deepEqual(c.build, zipped(metrics(c.build.version, 'art')).build);
   assert.equal(Object.keys(c.sites).length, 12);
-  assert.equal(Object.keys(c.passages).length, 40);
+  assert.equal(Object.keys(c.passages).length, 52);
+  assert.equal(Object.keys(c.front).length, 24);
   assert.equal(Object.keys(c.masks).length, 6);
 }
 for (const [k, r] of Object.entries(b.sites)) {
   assert.deepEqual(r.state, a.sites[k].state, k);
   assert(r.result.calls <= 100);
+}
+for (const [k, r] of Object.entries(b.front)) {
+  assert.deepEqual(r.data, a.front[k].data, k);
+  assert(r.stats.drawCalls <= 100);
 }
 for (const [k, data] of Object.entries(b.passages)) {
   const prior = a.passages[k];
@@ -148,6 +188,13 @@ for (const [k, data] of Object.entries(b.passages)) {
     if (r.control) {
       crossed++;
       assert(r.state.from !== r.state.to);
+      const peak = peaks.find((id) => k.startsWith(id + '-'));
+      if (peak) {
+        const largest = forest.results.find((f) => f.id + '-peak' === peak).switches[0];
+        assert(Math.abs(largest.s - data.start.marker.s) < 1e-6, k);
+        assert.equal(r.control.switchedGroups.instances, largest.instances, k);
+        assert.equal(r.control.switchedGroups.groups, largest.groups, k);
+      }
       for (const d of [r.control.seam, r.control.same]) assert(d.delta <= 1 && d.changed <= 128);
     }
   }
@@ -158,7 +205,11 @@ for (const [k, data] of Object.entries(b.masks)) {
   assert.deepEqual(data.start, prior.start);
   for (const [i, r] of data.rows.entries()) {
     assert.deepEqual(r.state, prior.rows[i].state);
-    assert(r.shown > 0 && r.lost.every((j) => prior.rows[i].lost.includes(j)));
+    assert(
+      r.shown > 0 &&
+        r.shown >= prior.rows[i].shown &&
+        r.lost.every((j) => prior.rows[i].lost.includes(j)),
+    );
   }
   console.log(
     k,
@@ -177,4 +228,4 @@ for (const f of forest.results) {
   assert(f.land.border > 750);
   assert(f.stands.every((s) => (s.count === 0 || s.closest > 0) && s.peak <= s.capacity));
 }
-console.log(version, '12 sites, 280 consecutive frames, 42 mask pairs');
+console.log(version, '12 sites, 24 mount views, 364 consecutive frames, 42 mask pairs');
