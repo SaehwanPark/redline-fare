@@ -24,11 +24,11 @@ export function trace(v: () => Readonly<VehicleSnapshot>, targets: () => Target[
   let vehicle: BuiltVehicleMeshes;
   const lights = new URLSearchParams(location.search).has('lights');
   if (precise || lights) {
-    let active: RendererController;
-    if (lights) window.artLights = lightProbe(() => active);
+    const active: { controller?: RendererController } = {};
+    if (lights) window.artLights = lightProbe(() => active.controller!);
     const render = RendererController.prototype.renderFrame;
     RendererController.prototype.renderFrame = function (...args) {
-      active = this;
+      active.controller = this;
       vehicle = this['built'].vehicle;
       return render.apply(this, args);
     };
