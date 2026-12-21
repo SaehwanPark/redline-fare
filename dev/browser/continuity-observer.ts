@@ -30,8 +30,12 @@ ChaseCameraRig.prototype.update = function (v, p, q, dt) {
 };
 TrafficModels.prototype.update = function (buffer, on, night) {
   update.call(this, buffer, on, night);
-  instances = this['cars'].paint.count + this['buses'].paint.count;
-  if (instances !== buffer.count || instances !== this['shadows'].count)
+  instances = this.bodyCount;
+  if (
+    instances !== buffer.count ||
+    instances !== this['shadows'].count ||
+    instances * 4 !== this['wheels'].count
+  )
     throw Error('Incomplete traffic batch');
 };
 PerfStatsTracker.prototype.record = function (...args) {
