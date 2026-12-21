@@ -86,6 +86,7 @@
     "test:circuit:practice": "tsx dev/circuit/practice.ts",
     "test:browser:circuit": "tsx dev/circuit/browser.ts",
     "test:browser:circuit-controls": "tsx dev/circuit/controls.ts",
+    "capture:circuit": "tsx dev/circuit/film.ts",
     "test:browser:circuit-budget": "tsx dev/circuit/budget.ts"
   },
   "dependencies": {

@@ -2,7 +2,7 @@ import { build, preview } from 'vite';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-export async function withPreview(run: (url: string) => Promise<void>) {
+export async function withPreview(run: (url: string) => Promise<void>, film = false) {
   const outDir = mkdtempSync(join(tmpdir(), 'redline-circuit-'));
   try {
     await build({
@@ -13,14 +13,19 @@ export async function withPreview(run: (url: string) => Promise<void>) {
           name: 'circuit-test-only',
           enforce: 'pre',
           transform(code, id) {
-            if (id.endsWith('/src/center-session.ts'))
+            if (id.endsWith('/src/center-session.ts')) {
+              if (film)
+                code = code.replaceAll('request = requestAnimationFrame(frame);', 'request=0;');
               return code.replace(
                 '  const { sim, renderer } = hooks;',
                 '  window.circuitHooks=hooks;const { sim, renderer } = hooks;',
               );
+            }
             if (id.endsWith('/src/circuit-session.tsx'))
               return (
-                "import {attach} from '/dev/circuit/probe.ts';\n" +
+                "import {attach} from '/dev/circuit/" +
+                (film ? 'film-probe' : 'probe') +
+                ".ts';\n" +
                 code.replace(
                   'draw(false)',
                   'attach(window.circuitHooks,()=>clock,replay);draw(false)',
