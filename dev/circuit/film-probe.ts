@@ -1,3 +1,4 @@
+import { portalProbe } from '../art/portal-probe';
 import { attachCells } from '../art/cell-probe';
 import { trackTargets } from '../art/sight';
 import { trace } from '../art/trace';
@@ -66,6 +67,11 @@ export function attach(hooks: SessionHooks, get: () => LapClock, ghost: CircuitR
       engine = new DriveSound(audio, master, master);
       return { tick: v.tick, lap: clock.lap, s: clock.loc.s, car: sim.getPreset().id };
     },
+    advance(s: number) {
+      if (clock.loc.s > s) throw Error('Start beyond portal');
+      // Integrate every tick and keep the normal follow camera history.
+      while (clock.loc.s < s) render();
+    },
     still() {
       step();
       hooks.draw(false);
@@ -110,6 +116,7 @@ export function attach(hooks: SessionHooks, get: () => LapClock, ghost: CircuitR
     },
   };
   window.circuitFootage = capture;
+  if (location.search.includes('portal')) portalProbe(renderer);
   if (location.search.includes('canopy')) attachCells(hooks);
   return capture;
 }
