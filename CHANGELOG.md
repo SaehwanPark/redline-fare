@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.25.0] - 2026-12-21
+
+- Compare circuit braking and corner exits against fixed inputs and independent runs. Verify complete laps, sector times and ghost bytes with a virtual pad on production Chrome builds.
+
 ## [1.24.1] - 2026-12-21
 
 - Record per-corner wheel loads, slip, corrections and yaw error, and replay separate braking, steering, kerb and corner-exit exercises with three device profiles.
