@@ -715,11 +715,7 @@ export class VehiclePhysicsRig {
 
     const wheelbase = Math.max(this.preset.frontAxleZM + this.preset.rearAxleZM, 1.8);
     if (forwardSpeed < -0.1 && grip > 0) {
-      const surface = this.lastDominantSurface;
-      const mu =
-        SURFACES[surface].gripMultiplier *
-        this.preset.tire.peakMu *
-        (surface === 'trolley_rail' ? this.wetRailGripMult : 1);
+      const mu = this.surfaceGrip(this.lastDominantSurface) * this.preset.tire.peakMu;
       const angle = reverseSteer(processed.steerAngleRad, -forwardSpeed, wheelbase, mu);
       processed.steerAngleRad += grip * (angle - processed.steerAngleRad);
     }
@@ -921,11 +917,9 @@ export class VehiclePhysicsRig {
               ? driveOut.rearLeftTorqueNm
               : driveOut.rearRightTorqueNm;
 
-      const surfaceDef = SURFACES[this.wheelSurfaces[idx]];
-      const effSurfaceGrip =
-        this.wheelSurfaces[idx] === 'trolley_rail'
-          ? surfaceDef.gripMultiplier * this.wetRailGripMult
-          : surfaceDef.gripMultiplier;
+      const surface = this.wheelSurfaces[idx];
+      const surfaceDef = SURFACES[surface];
+      const effSurfaceGrip = this.surfaceGrip(surface);
       // Only the estimate of powered slip needs a short load history.
       // Surface grip changes immediately. Tire forces below still use
       // this tick's actual load, even on the first bump after a landing.
@@ -938,10 +932,17 @@ export class VehiclePhysicsRig {
       const peakAvailableN = Math.max(driveLoad * this.preset.tire.peakMu * effSurfaceGrip, 250);
       const requested = wheelTorqueNm / Math.max(this.preset.wheelRadiusM, 0.1);
       if (requested > 0) {
-        wheelThrottleLimit = Math.min(
-          wheelThrottleLimit,
-          (drivePedal * peakAvailableN) / requested,
-        );
+        let limit = (drivePedal * peakAvailableN) / requested;
+        // The front tire encounters a slippery strip one wheelbase earlier.
+        // Anticipate it in the pedal only. Wait for the rear to clear it
+        // before adding power, even if the front is back on dry pavement.
+        if (!isFront && loadBlend > 0) {
+          const ahead = i === 2 ? 0 : 1;
+          const nextSurface = this.wheelSurfaces[ahead];
+          if (this.wheelGrounded[ahead] && nextSurface !== surface)
+            limit *= Math.min(1, this.surfaceGrip(nextSurface) / effSurfaceGrip);
+        }
+        wheelThrottleLimit = Math.min(wheelThrottleLimit, limit);
       }
       if (isFront) frontGripN += peakAvailableN;
       else rearGripN += peakAvailableN;
@@ -1744,6 +1745,11 @@ export class VehiclePhysicsRig {
       }
     }
     return 0;
+  }
+
+  private surfaceGrip(surface: SurfaceTag): number {
+    const grip = SURFACES[surface].gripMultiplier;
+    return surface === 'trolley_rail' ? grip * this.wetRailGripMult : grip;
   }
 
   private querySurfaceAt(x: number, z: number): SurfaceTag {

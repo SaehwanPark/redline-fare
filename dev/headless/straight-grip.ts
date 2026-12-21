@@ -35,7 +35,7 @@ function loadouts(): UpgradeLoadout[] {
 
 // Apply the same 120 Hz pedal as the keyboard adapter for 18 s, lift
 // for 1 s and resume without resetting the pose or the drivetrain.
-function run(sim: HeadlessSimulation, patch: SurfaceTag | null) {
+function run(sim: HeadlessSimulation, patch: SurfaceTag | null, approach: number) {
   sim.reset(seed);
   const v = sim.getSnapshot();
   const limit = sim.getPreset().tire.slipRatioPlateauStart;
@@ -74,7 +74,12 @@ function run(sim: HeadlessSimulation, patch: SurfaceTag | null) {
         entryKmh = v.speedKmh;
       }
       if (entry && !onPatch && !exit) exit = i;
-      if (exit && i === exit + 60) pedalOut = input.throttle;
+      if (exit && i === exit + 60) {
+        pedalOut = input.throttle;
+        // A shorter approach may still leave a high-torque car in second.
+        const available = Math.min(1, v.wheelThrottleLimit * 0.9);
+        assert(pedalOut >= available - 0.05, 'Pedal did not recover on dry pavement');
+      }
     }
     if (!at50 && v.speedKmh >= 50) at50 = i * FIXED_DT;
     if (!at90 && v.speedKmh >= 90) at90 = i * FIXED_DT;
@@ -108,13 +113,17 @@ function run(sim: HeadlessSimulation, patch: SurfaceTag | null) {
   assert.equal(v.totalCollisions, 0);
   assert(at90 > 0 && at100 > 0 && v.uprightDot > 0.9 && Number.isFinite(peak));
   assert(pedalChange <= 0.04 + 1e-6);
-  if (patch) assert(entryKmh > 80 && exit > entry && pedalOut >= 0.99);
+  if (patch) {
+    assert(entryKmh > 0 && exit > entry && pedalOut > 0);
+    if (!stress) assert(entryKmh > 80 && pedalOut >= 0.99);
+  }
   return {
     id: v.presetId,
     mode: v.drivingMode,
     surface: v.dominantSurface,
     counts,
     patch,
+    approach,
     entryKmh,
     recovered,
     pedalOut,
@@ -136,8 +145,10 @@ function run(sim: HeadlessSimulation, patch: SurfaceTag | null) {
 
 const rows = [];
 const standard = [DEFAULT_UPGRADE_LOADOUT, tuned];
+const distances = stress ? [20, 30, 40, 50, 60, 90, 120, 160] : [73];
 for (const surface of SURFACE_TAGS) {
-  for (const patch of surface === 'asphalt' ? [null] : [null, surface]) {
+  for (const approach of surface === 'asphalt' ? [0] : [0, ...distances]) {
+    const patch = approach ? surface : null;
     const baseSurface = patch ? 'asphalt' : surface;
     const sim = await HeadlessSimulation.create({
       seed,
@@ -158,7 +169,7 @@ for (const surface of SURFACE_TAGS) {
                 label: 'strip',
                 surface: patch,
                 centerX: 0,
-                centerZ: -20,
+                centerZ: WHITEBOX_TEST_TRACK.spawnPos.z - approach - 27,
                 halfWidthX: 150,
                 halfLengthZ: 27,
               },
@@ -175,7 +186,7 @@ for (const surface of SURFACE_TAGS) {
           sim.setWetRailGripMult(spec.comfort.wetRailGripMult);
           for (const mode of DRIVING_MODE_ORDER) {
             sim.setDrivingMode(mode);
-            const row = run(sim, patch);
+            const row = run(sim, patch, approach);
             assert.equal(row.surface, baseSurface);
             rows.push({ ...row, parts });
           }
@@ -197,7 +208,7 @@ const uniform = rows.filter((r) => !r.patch);
 const crossings = rows.filter((r) => r.patch);
 const failed = rows.filter((r) => {
   if (r.counts.slide || r.counts.lock) return true;
-  if (r.patch) return r.recovered * FIXED_DT > 0.2;
+  if (r.patch) return r.recovered * FIXED_DT > 0.125 || (r.entryKmh < 70 && r.counts.spin > 0);
   // Count cumulative excursions too, so intermittent chatter fails even
   // when each pulse is shorter than one HUD refresh (50 ms).
   const allowedSec = stress ? 0.05 : 0;
