@@ -1,3 +1,5 @@
+import { landscape } from './circuit-landscape';
+import { trackSide } from './circuit-pits';
 import { buildCircuitRoad } from './circuit-road';
 import * as THREE from 'three';
 import type { VehiclePreset } from '../shared/presets';
@@ -13,6 +15,7 @@ import {
 import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 
 export interface BuiltWhiteboxScene {
+  readonly forest: ReturnType<typeof landscape> | undefined;
   readonly scene: THREE.Scene;
   readonly hemiLight: THREE.HemisphereLight;
   readonly sunLight: THREE.DirectionalLight;
@@ -218,7 +221,11 @@ export function buildWhiteboxScene(
   const vehicle = buildVehicleMeshes(initialPreset, disposables);
   scene.add(vehicle.root);
 
+  const track = layout.circuit;
+  const forest = track && track.id !== 'lab' ? landscape(track, scene, disposables) : undefined;
+  if (track && track.id !== 'lab') trackSide(track, scene, disposables);
   return {
+    forest,
     scene,
     hemiLight,
     sunLight,

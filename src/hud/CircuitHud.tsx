@@ -1,0 +1,200 @@
+import type { VehicleSnapshot } from '../shared/types';
+import type { DriverSettings } from '../shared/driver-settings';
+import { formatTime, type Fault, type LapClock } from '../shared/circuit/timing';
+import { courses, type Setup } from '../shared/circuit/setup';
+import { CourseMap } from './CircuitMenu';
+import { SteeringGauge } from './SteeringGauge';
+import { TireStatus } from './TireStatus';
+
+interface Props {
+  setup: Setup;
+  settings: DriverSettings;
+  clock: LapClock;
+  v: Readonly<VehicleSnapshot>;
+  paused: boolean;
+  idle: boolean;
+  unsaved: boolean;
+  mouse: number;
+  toggle: () => void;
+  recover: () => void;
+  restart: () => void;
+  leave: () => void;
+}
+export function CircuitHud({
+  setup,
+  settings,
+  clock: c,
+  v,
+  paused,
+  idle,
+  unsaved,
+  mouse,
+  toggle,
+  recover,
+  restart,
+  leave,
+}: Props) {
+  const en = settings.language === 'en',
+    t = (ko: string, eng: string) => (en ? eng : ko);
+  const faults: Record<Fault, string> = {
+    outside: t('네 바퀴 이탈', 'All wheels out'),
+    reverse: t('역주행', 'Wrong way'),
+    shortcut: t('게이트 누락', 'Missed gate'),
+    height: t('코스 높이 이탈', 'Off course'),
+    recovery: t('차량 복구', 'Recovery'),
+  };
+  const { loc, track } = c;
+  const delta = c.delta;
+  const recent = c.last > 0 && v.tick - c.lastTick < 720;
+  const course = courses.find((s) => s.id === setup.id)!;
+  let next = track.landmarks.find(([_, i]) => track.points[i]!.s > loc.s);
+  next ??= track.landmarks[0]!;
+  const remaining = (track.length + track.points[next[1]]!.s - loc.s) % track.length;
+  const attack = setup.attack;
+  const hint = idle
+    ? t('W / ↑ 가속  S / ↓ 제동  A · D 조향', 'W / ↑ Throttle  S / ↓ Brake  A · D Steer')
+    : null;
+  return (
+    <div class="ct-live">
+      <div class="ct-hud ct-clock">
+        <small>
+          {course.name} ·
+          {attack
+            ? c.lap
+              ? 'LAP ' + String(c.lap).padStart(2, '0')
+              : t('준비 주행', 'Out lap')
+            : t('자유 주행', 'Free drive')}
+        </small>
+        {attack && (
+          <>
+            <strong>{formatTime(c.elapsed)}</strong>
+            <div class="ct-best">
+              <small>{t('개인 최고', 'Best')}</small>
+              {formatTime(c.best?.time ?? Infinity)}
+            </div>
+            <div class="ct-sectors">
+              {[0, 1, 2].map((i) => (
+                <span class={c.lap && i === c.sector ? 'current' : ''}>S{i + 1}</span>
+              ))}
+            </div>
+            {c.sector > 0 && (
+              <div class="ct-best">
+                <small>
+                  {t('누적 구간', 'Split')} {c.sector}
+                </small>
+                {formatTime(c.split)}
+              </div>
+            )}
+            {delta !== null && (
+              <b class={delta > 0 ? 'ct-loss' : 'ct-gain'}>
+                Δ {delta > 0 ? '+' : ''}
+                {delta.toFixed(3)}
+              </b>
+            )}
+          </>
+        )}
+        {unsaved && (
+          <small role="alert">
+            {t('저장 불가 · 이번 주행에만 유지', 'Storage unavailable · session only')}
+          </small>
+        )}
+      </div>
+      <div class="ct-buttons">
+        <button onClick={recover}>{t('복구', 'Recover')} R</button>
+        <button aria-label={t('일시정지', 'Pause')} onClick={toggle}>
+          Ⅱ Esc
+        </button>
+      </div>
+      <div class="ct-banner" role="status">
+        {attack && c.fault ? (
+          <div class="ct-fault">
+            {faults[c.fault]} · {t('무효 랩', 'Invalid lap')}
+            <small>
+              {t('다음 출발선에서 다시 계측합니다', 'Timing restarts at the next crossing')}
+            </small>
+          </div>
+        ) : attack && recent ? (
+          <div>
+            {c.lastFault
+              ? t('이전 랩 무효', 'Last lap invalid')
+              : c.personal
+                ? t('개인 최고 기록', 'Personal best')
+                : t('이전 랩', 'Last lap')}
+            {formatTime(c.last)}
+          </div>
+        ) : attack && !c.lap ? (
+          <div>
+            {t('출발선까지', 'Flying start in')} {Math.ceil(track.length - loc.s)} m
+          </div>
+        ) : null}
+      </div>
+      <div class="ct-hud ct-mini">
+        <CourseMap id={setup.id} x={v.position.x} z={v.position.z} />
+        <b>
+          {next[0]} {Math.round(remaining)} m
+        </b>
+        <small>
+          {(loc.s / 1000).toFixed(2)} / {(track.length / 1000).toFixed(3)} km
+        </small>
+      </div>
+      <div class="ct-hud ct-speed">
+        <TireStatus language={settings.language} cue={v.tireCue} />
+        <small>
+          {v.drivetrain} · {setup.mode}
+        </small>
+        <div>
+          <i>{v.gear === -1 ? 'R' : v.gear || 'N'}</i> <strong>{Math.round(v.speedKmh)}</strong>{' '}
+          km/h
+        </div>
+        <div class="ct-revs">
+          <div style={{ width: Math.min(100, (v.engineRpm / v.maxRpm) * 100) + '%' }} />
+        </div>
+      </div>
+      {hint ? (
+        <div class="ct-hint">
+          {settings.scheme === 'mouse_steer'
+            ? t('W 가속  S 제동  드래그 조향', 'W Throttle  S Brake  Drag to steer')
+            : hint}
+        </div>
+      ) : (
+        settings.scheme === 'mouse_steer' && (
+          <SteeringGauge
+            language={settings.language}
+            mousePosition={mouse}
+            frontWheelRad={v.steeringAngleRad}
+          />
+        )
+      )}
+      {paused && (
+        <div class="ct-stop">
+          <section role="dialog" aria-modal="true" aria-label={t('일시정지', 'Paused')}>
+            <small>
+              {course.name} / {setup.mode}
+            </small>
+            <h2>{t('일시정지', 'Paused')}</h2>
+            {attack && c.last > 0 && (
+              <p>
+                {c.lastFault ? faults[c.lastFault] : t('이전 랩', 'Last lap')} {formatTime(c.last)}
+              </p>
+            )}
+            {attack && c.best && (
+              <p>
+                {c.best.splits.map((s, i) => (
+                  <span>
+                    S{i + 1} {formatTime(s)}
+                  </span>
+                ))}
+              </p>
+            )}
+            <button class="ct-go" onClick={toggle}>
+              {t('계속 주행', 'Resume')} <span>Esc</span>
+            </button>
+            <button onClick={recover}>{t('가까운 지점으로 복구', 'Recover nearby')} R</button>
+            <button onClick={restart}>{t('처음부터 다시 시작', 'Restart session')}</button>
+            <button onClick={leave}>{t('서킷 선택으로', 'Circuit menu')}</button>
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -87,7 +87,9 @@ export class RendererController {
     this.cityOverlays = cityOverlays;
     this.lights = cityOverlays ? new VehicleLights(cityOverlays.group) : null;
     this.sky =
-      cityOverlays && renderer.backendName !== 'WebGL2' ? new CitySky(built.scene, renderer) : null;
+      (cityOverlays || road) && renderer.backendName !== 'WebGL2'
+        ? new CitySky(built.scene, renderer)
+        : null;
     this.cameraRig = new ChaseCameraRig(
       Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
     );
@@ -134,6 +136,7 @@ export class RendererController {
     );
   }
 
+  circuitTime: TimeOfDay = 'midday';
   get stats() {
     return this.perf.stats;
   }
@@ -219,6 +222,7 @@ export class RendererController {
 
     updateSignalLights(veh, snapshot);
 
+    this.built.forest?.update(this.interpPos.x, this.interpPos.z);
     const road = this.road?.update(this.interpPos);
     const station = road?.track.points[road.index];
     const roadY = road ? this.interpPos.y - road.height : 0;
@@ -286,7 +290,7 @@ export class RendererController {
     if (frameDtSec > 0) this.skidMarks.update(snapshot, road ? this.radius : 0);
 
     // Optional Phase 2/3 city overlays & 4-stage time-of-day lighting cycle
-    const timeOfDay: TimeOfDay = city?.timeOfDay ?? 'midday';
+    const timeOfDay: TimeOfDay = city?.timeOfDay ?? this.circuitTime;
     const stageLighting = TIME_STAGE_META[timeOfDay].lighting;
     const blend = this.lit ? Math.min(1, frameDtSec * 1.4) : 1;
     this.lit = true;

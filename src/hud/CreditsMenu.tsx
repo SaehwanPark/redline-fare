@@ -52,7 +52,10 @@ function Overview({ open }: { open: OpenNotice }) {
       {overview.map((asset) => (
         <article key={asset.path}>
           <h3>{asset.name}</h3>
-          <p>© {asset.author}</p>
+          <p>
+            {asset.author.startsWith('©') ? '' : '© '}
+            {asset.author}
+          </p>
           <div class="credit-links">
             <Source url={asset.sourceUrl} label={t('Source')} />
             {asset.licenseUrl && <Source url={asset.licenseUrl} label={asset.license} />}
@@ -64,7 +67,7 @@ function Overview({ open }: { open: OpenNotice }) {
             )}
             {asset.download && (
               <a href={'./' + asset.download} download>
-                {t('Download map')}
+                {t('Download map')} · {asset.name}
               </a>
             )}
           </div>

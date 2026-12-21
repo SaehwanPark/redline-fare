@@ -80,10 +80,12 @@ await chromeBuild(async (browser, url, fallback) => {
       'Notices fetched before use',
     );
     assert.equal(
-      await card.getByRole('link', { name: map.license }).getAttribute('href'),
+      await card.getByRole('link', { name: map.license, exact: true }).getAttribute('href'),
       map.licenseUrl,
     );
-    assert((await download('Download map')).equals(readFileSync(map.path)));
+    for (const asset of assets.filter((a) => a.download)) {
+      assert((await download('Download map · ' + asset.name)).equals(readFileSync(asset.path)));
+    }
     await compare(font.name!, 'public/' + font.notice);
     await page.setViewportSize({ width: 960, height: 540 });
     await page.screenshot({ path: prefix + '-overview.png' });

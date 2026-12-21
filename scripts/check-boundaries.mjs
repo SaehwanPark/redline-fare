@@ -39,6 +39,7 @@ const DIST_FORBIDDEN_MARKERS = [
   'playwright-core',
   'dev/headless',
   'dev/circuit',
+  'circuitProbe',
   'dev/mcp',
 ];
 

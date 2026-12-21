@@ -16,6 +16,7 @@ it('keeps the browser entry, credits and actual runtime dependencies in the prod
   ])
     expect(ships(file), file).toBe(true);
   expect(shippingModule('\0vite/modulepreload-polyfill.js', root)).toBe(true);
+  expect(shippingModule('\0vite/preload-helper.js', root)).toBe(true);
 });
 
 it('rejects development code before minification removes bridge names', () => {
