@@ -20,8 +20,15 @@ export class CircuitTerrain {
       const body = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
       for (const strip of [tile.floor, tile.wall]) {
         const wall = strip === tile.wall;
+        // The two rail faces have opposite winding. Share exact duplicate
+        // vertices and constrain internal edge normals on both sides, or
+        // a grazing chassis can hit a triangle seam as if it were a post.
         const col = world.createCollider(
-          RAPIER.ColliderDesc.trimesh(new Float32Array(strip.xyz), new Uint32Array(strip.indices))
+          RAPIER.ColliderDesc.trimesh(
+            new Float32Array(strip.xyz),
+            new Uint32Array(strip.indices),
+            wall ? RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES_TWO_SIDED : undefined,
+          )
             .setFriction(wall ? 0.18 : 0.6)
             .setRestitution(0.03),
           body,

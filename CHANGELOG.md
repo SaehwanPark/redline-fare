@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.27.1] - 2026-12-21
+
+- Fix abrupt stops when sliding along a circuit barrier. Keep earlier lap times and ghosts in their original slots and start a separate personal best for physics version 3.
+- Replay glancing contacts on both sides of tile boundaries and compare the contact points with the visible rail faces.
+
 ## [1.27.0] - 2026-12-21
 
 - Give each of the eight cars sculpted wheel arches, glass, bodywork and lamp clusters. Refresh the circuit selector with the same models.
