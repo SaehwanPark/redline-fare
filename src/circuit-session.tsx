@@ -1,3 +1,4 @@
+import { CircuitReplay } from './circuit-replay';
 import { render } from 'preact';
 import { runCenter } from './center-session';
 import { HeadlessSimulation } from './core';
@@ -122,6 +123,13 @@ async function drive(
     return c;
   }
   let clock = fresh();
+  const replay = setup.attack ? new CircuitReplay(key, setup.ghost, clock.best?.time) : null;
+  if (replay) renderer.followGhost(replay);
+  function toggleGhost() {
+    if (!replay) return;
+    setup.ghost = replay.enabled = !replay.enabled;
+    if (!writeSetup(setup)) unsaved = true;
+  }
   const v = sim.getSnapshot();
   function leave() {
     session.dispose();
@@ -137,6 +145,9 @@ async function drive(
         setup={setup}
         practice={practice}
         previous={previous}
+        ghostReady={replay?.available ?? false}
+        ghostUnsaved={replay?.unsaved ?? false}
+        toggleGhost={toggleGhost}
         attackNow={() => {
           session.dispose();
           attack();
@@ -163,6 +174,10 @@ async function drive(
     exit: leave,
     blocked: () => practice?.done ?? false,
     menu(e) {
+      if (replay && e.code === 'KeyG' && !e.repeat) {
+        toggleGhost();
+        return true;
+      }
       if (!practice?.done || e.repeat) return false;
       if (e.code === 'Escape') leave();
       else if (e.code === 'Enter') session.restart();
@@ -176,11 +191,14 @@ async function drive(
       if (practice) {
         clock.tick(v);
         practice.advance(v.tick, clock.loc.s, v.speedKmh, clock.fault);
-      } else if (setup.attack) clock.tick(v);
-      else clock.loc.update(v.position);
+      } else if (setup.attack) {
+        clock.tick(v);
+        replay!.tick(v, clock);
+      } else clock.loc.update(v.position);
     },
     restart() {
       idle = true;
+      replay?.reset();
       if (reset || practice) {
         if (practice) {
           if (practice.done && !practice.fault) previous = practice;

@@ -560,3 +560,27 @@
     gap: 0.5em;
   }
 }
+.ct-ghost-toggle {
+  display: flex;
+  gap: 0.55em;
+  align-items: center;
+  font-size: 0.93em;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ct-ghost-toggle input {
+  width: 1.2em;
+  height: 1.2em;
+  accent-color: var(--aqua);
+  margin: 0;
+}
+.ct-ghost-toggle kbd {
+  border: 1px solid #91abb665;
+  border-radius: 4px;
+  font-size: 0.85em;
+  padding: 0.07em 0.35em;
+}
+.ct-buttons .ct-ghost[aria-pressed='true'] {
+  color: var(--aqua);
+  box-shadow: inset 0 0 0 1px #65e8d166;
+}

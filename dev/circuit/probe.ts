@@ -1,8 +1,10 @@
+import type { CircuitReplay } from '../../src/circuit-replay';
+import { encodeGhost } from '../../src/shared/circuit/ghost';
 import { Driver } from './driver';
 import type { SessionHooks } from '../../src/center-session';
 import type { LapClock } from '../../src/shared/circuit/timing';
 
-export function attach(hooks: SessionHooks, get: () => LapClock) {
+export function attach(hooks: SessionHooks, get: () => LapClock, replay: CircuitReplay | null) {
   const sim = hooks.sim,
     v = sim.getSnapshot(),
     renderer = hooks.renderer;
@@ -49,6 +51,25 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
         grade: c.track.points[c.loc.index]!.grade,
         fault: c.fault,
       };
+    },
+    ghost() {
+      return {
+        enabled: replay?.enabled,
+        available: replay?.available,
+        time: replay?.lap?.time,
+        elapsed: replay?.elapsed,
+        bytes: replay?.lap ? encodeGhost(replay.lap).byteLength : 0,
+      };
+    },
+    coast(ticks: number) {
+      for (let i = 0; i < ticks; i++) {
+        const u = driver.drive(v, get().loc);
+        u.throttle = 0;
+        u.brake = 0.65;
+        step(u);
+      }
+      renderer.resetVisuals(v);
+      hooks.draw(false);
     },
     practice() {
       const c = get();
@@ -100,6 +121,14 @@ declare global {
         grade: number;
         fault: string | null;
       };
+      ghost: () => {
+        enabled: boolean | undefined;
+        available: boolean | undefined;
+        time: number | undefined;
+        elapsed: number | undefined;
+        bytes: number;
+      };
+      coast: (ticks: number) => void;
       practice: () => { tick: number; s: number; speed: number };
       rest: () => number[];
       stats: () => SessionHooks['renderer']['stats'];

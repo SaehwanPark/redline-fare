@@ -409,6 +409,15 @@
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-ghost.ts",
+      "purpose": "Translucent replay body from player coachwork",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
     }
   ]
 }

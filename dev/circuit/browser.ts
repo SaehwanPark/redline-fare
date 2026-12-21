@@ -86,6 +86,9 @@ async function check(url: string, fallback: boolean) {
     assert.equal(end.valid, 1, JSON.stringify(end));
     assert.equal(end.best, end.time);
     await shot('finish');
+    const ghost = () => page.evaluate(() => window.circuitProbe.ghost());
+    const recorded = await ghost();
+    assert.equal(recorded.time, end.time);
     const crashes = [];
     if (course.id === 'south') {
       for (const d of [10, 3860, 5439]) {
@@ -113,9 +116,39 @@ async function check(url: string, fallback: boolean) {
     await page.click('.ct-go');
     await page.waitForSelector('.ct-live');
     assert.equal((await page.evaluate(() => window.circuitProbe.read())).best, end.best);
+    await page.waitForFunction(() => window.circuitProbe.ghost().available, {}, { timeout: 5000 });
+    const approach = await drive(1, 35);
+    await page.evaluate(() => window.circuitProbe.coast(175));
+    const loaded = await ghost();
+    assert.equal(loaded.bytes, recorded.bytes);
+    assert.equal(loaded.time, end.time);
+    await shot('ghost');
+    const withGhost = await page.evaluate(() => window.circuitProbe.stats());
+    await page.keyboard.press('p');
+    await page.waitForTimeout(180);
+    assert.deepEqual(await ghost(), loaded);
+    await page.keyboard.press('p');
+    await page.keyboard.press('g');
+    await shot('ghost-off');
+    const withoutGhost = await page.evaluate(() => window.circuitProbe.stats());
+    assert.equal((await ghost()).bytes, 0);
+    assert(
+      withGhost.drawCalls <= 100 && withGhost.drawCalls > withoutGhost.drawCalls,
+      JSON.stringify({ withGhost, withoutGhost }),
+    );
+    await page.keyboard.press('g');
+    assert.deepEqual(await ghost(), loaded);
     await page.keyboard.press('p');
     await page.click('.ct-stop button:nth-last-child(2)');
     assert.equal((await page.evaluate(() => window.circuitProbe.read())).tick, 0);
+    assert.equal((await ghost()).bytes, 0);
+    await page.keyboard.press('g');
+    assert.deepEqual(await drive(1, 35), approach);
+    await page.evaluate(() => window.circuitProbe.coast(175));
+    assert.equal((await ghost()).elapsed, loaded.elapsed);
+    assert.equal((await ghost()).bytes, 0);
+    await page.keyboard.press('g');
+    assert.deepEqual(await ghost(), loaded);
     await page.keyboard.press('p');
     await page.click('.ct-stop button:last-child');
     await page.click('.ct-choice button:nth-child(2)');
@@ -162,10 +195,20 @@ async function check(url: string, fallback: boolean) {
     await page.waitForSelector('.title-track');
     assert.equal(await save(), prior);
     assert.deepEqual(errors, []);
-    const result = { version: browser.version(), stats, invalid, end, crashes, drill };
+    const result = {
+      version: browser.version(),
+      stats,
+      invalid,
+      end,
+      crashes,
+      drill,
+      loaded,
+      withGhost,
+      withoutGhost,
+    };
     writeFileSync(output + '/' + backend + '.json', JSON.stringify(result, null, 2));
     console.log(stats.backendName, stats.drawCalls, end);
-    return { end, crashes, drill };
+    return { end, crashes, drill, loaded };
   } finally {
     await browser.close();
   }
@@ -187,7 +230,10 @@ try {
           if (id.endsWith('/src/circuit-session.tsx'))
             return (
               "import {attach} from '/dev/circuit/probe.ts';\n" +
-              code.replace('draw(false)', 'attach(window.circuitHooks,()=>clock);draw(false)')
+              code.replace(
+                'draw(false)',
+                'attach(window.circuitHooks,()=>clock,replay);draw(false)',
+              )
             );
         },
       },

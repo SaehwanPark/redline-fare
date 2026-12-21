@@ -11,6 +11,9 @@ import { TireStatus } from './TireStatus';
 interface Props {
   setup: Setup;
   practice: PracticeTimer | null;
+  ghostReady: boolean;
+  ghostUnsaved: boolean;
+  toggleGhost: () => void;
   previous: PracticeTimer | null;
   attackNow: () => void;
   settings: DriverSettings;
@@ -28,6 +31,9 @@ interface Props {
 export function CircuitHud({
   setup,
   practice,
+  ghostReady,
+  ghostUnsaved,
+  toggleGhost,
   previous,
   attackNow,
   settings,
@@ -115,6 +121,9 @@ export function CircuitHud({
             )}
           </>
         )}
+        {attack && ghostUnsaved && !unsaved && (
+          <small>{t('고스트 저장 불가', 'Ghost not saved')}</small>
+        )}
         {unsaved && (
           <small role="alert">
             {t('저장 불가 · 이번 주행에만 유지', 'Storage unavailable · session only')}
@@ -122,6 +131,20 @@ export function CircuitHud({
         )}
       </div>
       <div class="ct-buttons">
+        {attack && (
+          <button
+            class="ct-ghost"
+            aria-pressed={setup.ghost}
+            onClick={toggleGhost}
+            title={
+              ghostReady
+                ? t('개인 최고 고스트 표시', 'Show best ghost')
+                : t('첫 유효 랩 이후 표시', 'Available after a valid lap')
+            }
+          >
+            {t('고스트', 'Ghost')} G
+          </button>
+        )}
         <button onClick={recover}>
           {practice ? t('재시작', 'Retry') : t('복구', 'Recover')} R
         </button>

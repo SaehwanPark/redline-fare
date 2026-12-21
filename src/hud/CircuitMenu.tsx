@@ -290,6 +290,16 @@ export function CircuitMenu({
               </div>
             ))}
           </div>
+          {s.attack && (
+            <label class="ct-ghost-toggle">
+              <input
+                type="checkbox"
+                checked={s.ghost}
+                onChange={() => change({ ...s, ghost: !s.ghost })}
+              />
+              {t('개인 최고 고스트', 'Personal best ghost')} <kbd>G</kbd>
+            </label>
+          )}
           <p role="status" class={failed ? 'ct-error' : ''}>
             {failed
               ? t(

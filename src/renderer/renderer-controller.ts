@@ -1,3 +1,5 @@
+import { GhostCar } from './circuit-ghost';
+import type { GhostPlayback } from '../shared/circuit/ghost';
 import { TrackPosition } from '../shared/circuit/track';
 import * as THREE from 'three';
 import type {
@@ -136,6 +138,12 @@ export class RendererController {
     );
   }
 
+  private ghostCar: GhostCar | null = null;
+  private playback: GhostPlayback | null = null;
+  followGhost(view: GhostPlayback) {
+    this.playback = view;
+    this.ghostCar ??= new GhostCar(this.built.vehicle, this.built.scene);
+  }
   circuitTime: TimeOfDay = 'midday';
   get stats() {
     return this.perf.stats;
@@ -209,6 +217,7 @@ export class RendererController {
     this.interpQuat.slerpQuaternions(this.prevQuat, this.currQuat, alpha);
 
     const veh = this.built.vehicle;
+    this.ghostCar?.update(this.playback, this.interpPos, alpha);
     veh.root.position.copy(this.interpPos);
     veh.root.quaternion.copy(this.interpQuat);
 
@@ -393,6 +402,7 @@ export class RendererController {
     window.removeEventListener('resize', this.handleResize);
     this.lights?.dispose();
     this.sky?.dispose();
+    this.ghostCar?.dispose();
     this.skidMarks.dispose();
     this.cityOverlays?.dispose();
     this.built.dispose();
