@@ -116,8 +116,10 @@ export class ChaseClearance {
         awning = Math.max(awning, Math.min(1, (3.25 - clearance) / 1.2));
       }
     }
-    this.fraction = Math.min(limit, expDamp(this.fraction, 1, 5.5, dt));
     this.overhead = Math.max(awning, expDamp(this.overhead, 0, 6, dt));
+    // Move in as we lower the eye. A full arm under the shop awning
+    // would let the roof hide the next arrow as the car drives away.
+    this.fraction = Math.min(limit, 1 - 0.34 * this.overhead, expDamp(this.fraction, 1, 5.5, dt));
     if (this.fraction > 0.9999) this.fraction = 1;
     if (this.overhead < 0.0001) this.overhead = 0;
     if (this.fraction === 1 && !this.overhead) return look;
