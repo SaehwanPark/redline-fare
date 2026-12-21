@@ -266,6 +266,8 @@ export function makePilot(reversals: number[]) {
       cooldownUntil = v.tick + 30 * 120;
       blocked = 0;
     }
+    // End the manoeuvre early on quicker cars to avoid backing across the next lane.
+    if (v.tick < reverseUntil && v.forwardSpeedMs < -4) reverseUntil = v.tick;
     if (v.tick < reverseUntil) {
       u.throttle = 0;
       u.brake = 0.7;
