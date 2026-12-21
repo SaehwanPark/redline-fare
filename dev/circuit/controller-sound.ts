@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import type { Browser } from 'playwright';
+import { SETTINGS_KEY } from '../../src/settings-store';
+import { installPad } from './gamepad';
+
+// Playwright evaluate() can grant user activation. Drive the first two screens
+// from the document itself so that Chrome really enforces its autoplay rules.
+export async function checkControllerAudio(browser: Browser, url: string, fallback: boolean) {
+  const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
+  try {
+    const { tap } = await installPad(page);
+    await page.addInitScript(
+      ({ key, fallback }) => {
+        if (fallback) Object.defineProperty(navigator, 'gpu', { value: undefined });
+        localStorage.setItem(key, JSON.stringify({ language: fallback ? 'en' : 'ko' }));
+        window.AudioContext = new Proxy(AudioContext, {
+          construct(Context, args) {
+            const ctx = new Context(...args);
+            document.body.dataset.audio = ctx.state;
+            ctx.addEventListener('statechange', () => {
+              document.body.dataset.audio = ctx.state;
+            });
+            return ctx;
+          },
+        });
+        let sent = 0;
+        const poll = setInterval(() => {
+          if (sent === 2) {
+            if (!document.querySelector('.ct-sound')) return;
+            console.log(
+              'controller audio',
+              navigator.userActivation.hasBeenActive,
+              document.body.dataset.audio,
+            );
+            clearInterval(poll);
+            return;
+          }
+          const selector = sent === 0 ? '.title-track' : '.ct-menu';
+          if (!document.querySelector(selector)) return;
+          const button = navigator.getGamepads()[0]!.buttons[sent === 0 ? 2 : 9]!;
+          Object.assign(button, { pressed: true, value: 1 });
+          setTimeout(() => Object.assign(button, { pressed: false, value: 0 }), 100);
+          sent++;
+        }, 250);
+      },
+      { key: SETTINGS_KEY, fallback },
+    );
+    const [state] = await Promise.all([
+      page.waitForEvent('console', {
+        predicate: (m) => m.text().startsWith('controller audio'),
+        timeout: 12000,
+      }),
+      page.goto(url),
+    ]);
+    assert.equal(state.text(), 'controller audio false suspended');
+    await page.waitForSelector('body[data-audio="suspended"] .ct-enable', { timeout: 12000 });
+    assert.match(await page.innerText('.ct-enable'), fallback ? /Click/ : /클릭/);
+    await page.click('.ct-enable', { delay: 150 });
+    const playing = 'body[data-audio="running"] .ct-sound[aria-pressed="false"]';
+    await page.waitForSelector(playing, { timeout: 4000 });
+    await tap(8);
+    await page.waitForSelector('body[data-audio="closed"] .ct-menu');
+    // A prior click now permits controller-only entry with sound.
+    await tap(9);
+    await page.waitForSelector(playing, { timeout: 4000 });
+    await tap(11);
+    await page.waitForSelector('.ct-sound[aria-pressed="true"]');
+  } finally {
+    await page.close();
+  }
+}

@@ -21,6 +21,7 @@ interface Props {
   toggleView: () => void;
   toggleGuide: () => void;
   toggleMute: () => void;
+  enableAudio: (() => void) | undefined;
   muted: boolean;
   previous: PracticeTimer | null;
   attackNow: () => void;
@@ -47,6 +48,7 @@ export function CircuitHud({
   toggleView,
   toggleGuide,
   toggleMute,
+  enableAudio,
   muted,
   previous,
   attackNow,
@@ -143,16 +145,28 @@ export function CircuitHud({
       </div>
       <div class="ct-buttons" inert={paused || !!practice?.done}>
         <div class="ct-tools">
-          <button
-            class="ct-sound"
-            title={muted ? t('소리 켜기', 'Unmute') : t('음소거', 'Mute')}
-            aria-pressed={muted}
-            aria-keyshortcuts="M"
-            onClick={toggleMute}
-          >
-            <Icon name={muted ? 'muted' : 'audio'} />
-            {gamepad ? 'RS' : 'M'}
-          </button>
+          {enableAudio ? (
+            <button
+              key="enable"
+              class="ct-sound ct-enable"
+              onMouseDown={(event) => event.stopPropagation()}
+              onClick={enableAudio}
+            >
+              <Icon name="muted" />
+              {t('클릭해 소리 켜기', 'Click for sound')}
+            </button>
+          ) : (
+            <button
+              class="ct-sound"
+              title={muted ? t('소리 켜기', 'Unmute') : t('음소거', 'Mute')}
+              aria-pressed={muted}
+              aria-keyshortcuts="M"
+              onClick={toggleMute}
+            >
+              <Icon name={muted ? 'muted' : 'audio'} />
+              {gamepad ? 'RS' : 'M'}
+            </button>
+          )}
           <button
             class="ct-nav"
             title={t('코너 안내', 'Corner guide')}

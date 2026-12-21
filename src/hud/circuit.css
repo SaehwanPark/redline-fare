@@ -680,7 +680,8 @@
   width: 1.22em;
   height: 1.22em;
 }
-.ct-sound[aria-pressed='true'] {
+.ct-sound[aria-pressed='true'],
+.ct-tools .ct-enable {
   color: #ffbd8a;
 }
 .ct-nav[aria-pressed='true'],

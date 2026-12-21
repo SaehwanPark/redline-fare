@@ -6,6 +6,7 @@ import { mkdirSync } from 'node:fs';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import { SAVE_KEY } from '../../src/progression-store';
 import { installPad } from './gamepad';
+import { checkControllerAudio } from './controller-sound';
 
 const output = 'artifacts/browser/circuit-controls';
 mkdirSync(output, { recursive: true });
@@ -169,7 +170,8 @@ async function check(url: string, fallback: boolean) {
     await page.waitForSelector('.title-track');
     assert.equal(await save(), before);
     assert.deepEqual(errors, []);
-    console.log(backend, 'virtual gamepad menu, held trigger reset, keyboard and mouse OK');
+    await checkControllerAudio(browser, url, fallback);
+    console.log(backend, 'virtual pad menu, audio, held trigger reset, keyboard and mouse OK');
   } catch (e) {
     console.error(errors);
     await shot('failure');
