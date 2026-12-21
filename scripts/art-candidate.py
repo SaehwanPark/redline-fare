@@ -1,0 +1,79 @@
+"""Freeze the verified release and check the exact site used in driving tests."""
+
+from argparse import ArgumentParser
+from hashlib import sha256
+import json
+from pathlib import Path
+from subprocess import check_output, run
+from zipfile import ZipFile
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def files_at(folder):
+  entries = {}
+  for path in sorted(folder.rglob("*")):
+    if path.is_symlink():
+      raise ValueError(f"Unexpected symlink {path}")
+    if path.is_file():
+      entries[path.relative_to(folder).as_posix()] = path.read_bytes()
+  return entries
+
+
+def compare(reference, actual):
+  for name in sorted(set(reference) | set(actual)):
+    if actual.get(name) != reference.get(name):
+      raise ValueError(f"Missing, extra or changed file {name}")
+
+
+def check_candidate(folder):
+  version = json.loads((ROOT / "package.json").read_text())["version"]
+  archive = ROOT / "artifacts" / f"redline-fare-{version}.zip"
+  digest = sha256(archive.read_bytes()).hexdigest()
+  if archive.with_suffix(".zip.sha256").read_text().split() != [digest, archive.name]:
+    raise ValueError("Release digest mismatch")
+  dist = files_at(ROOT / "dist")
+  with ZipFile(archive) as bundle:
+    if not dist or bundle.namelist() != list(dist):
+      raise ValueError("Release file list mismatch")
+    compare(dist, {name: bundle.read(name) for name in dist})
+    contents = {k: {"bytes": len(v), "sha256": sha256(v).hexdigest()} for k, v in dist.items()}
+    total = sum(map(len, dist.values()))
+    size = archive.stat().st_size
+    if size > 50_000_000 or total > 20 * 1024 * 1024:
+      raise ValueError("Candidate exceeds the ZIP or static file budget")
+    manifest = folder / "candidate.json"
+    site = folder / "site"
+    candidate = {
+      "version": version,
+      "zip": digest,
+      "bytes": size,
+      "static": total,
+      "files": contents,
+    }
+    first = not manifest.exists()
+    if not first:
+      saved = json.loads(manifest.read_text())
+      revision = saved.pop("revision")
+      if candidate != saved:
+        raise ValueError("Use a new evidence directory for a different candidate")
+    else:
+      revision = check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    sources = ["src", "public", "package-lock.json", "package.json", "index.html", "vite.config.ts",
+               "assets-manifest.json", "scripts/shipping.ts", "scripts/generate-licenses.mjs"]
+    run(["git", "diff", "--quiet", revision, "--", *sources], cwd=ROOT, check=True)
+    if first:
+      site.mkdir(parents=True, exist_ok=False)
+      bundle.extractall(site)
+  compare(dist, files_at(site))
+  if first:
+    manifest.write_text(json.dumps({"revision": revision, **candidate}, indent=2) + "\n")
+  print(f"{version} {revision} · {len(dist)} files · {total:,} bytes · ZIP {size:,} bytes")
+  print(f"{digest}  {site}")
+
+
+if __name__ == "__main__":
+  parser = ArgumentParser(description=__doc__)
+  parser.add_argument("directory", type=Path, help="candidate evidence directory")
+  check_candidate(parser.parse_args().directory)

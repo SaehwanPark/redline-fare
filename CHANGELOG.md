@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.30.1] - 2026-12-21
+
+- Verify the exact ZIP, extracted files and build used for the final city and circuit driving checks. Keep each candidate’s measurements separate.
+
 ## [1.30.0] - 2026-12-21
 
 - Add layered skies, stable sun shadows and reflections of nearby buildings and street lamps in the car paint and glass. Follow the tyre paths on asphalt and pick out individual stones on cobbled streets.
