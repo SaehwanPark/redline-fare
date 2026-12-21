@@ -1,0 +1,155 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { HeadlessSimulation } from '../../src/core/simulation';
+import { WHITEBOX_TEST_TRACK } from '../../src/data/whitebox-track';
+import { keyThrottle } from '../../src/input/key-throttle';
+import { radToDeg } from '../../src/shared/math';
+import {
+  DRIVING_MODE_ORDER,
+  VEHICLE_PRESETS,
+  VEHICLE_PRESET_ORDER,
+} from '../../src/shared/presets';
+import { SURFACE_TAGS } from '../../src/shared/surfaces';
+import { FIXED_DT } from '../../src/shared/types';
+import { applyUpgradeLoadout, DEFAULT_UPGRADE_LOADOUT } from '../../src/shared/upgrades';
+import { makeInput } from './scenarios';
+import { sourceRevision } from './revision';
+
+const seed = 20261220;
+const stress = process.argv.includes('--stress');
+const tuned = { turbo: 2, tires: 2, brakes: 2, suspension: 2 } as const;
+const trials = [
+  // Entry speed, time off W, steering command and duration after reapplying W (ticks).
+  [35, 12, 1, 45],
+  [50, 24, -1, 36],
+  [64, 12, 1, 24],
+  [70, 12, -1, 18],
+  [50, 36, 0.3, 90],
+  [65, 18, -0.22, 90],
+  [78, 36, 0.15, 90],
+  [90, 12, -0.1, 72],
+  [70, 12, 0, 60],
+] as const;
+
+function run(sim: HeadlessSimulation, speed: number, lift: number, steer: number, hold: number) {
+  sim.reset(seed);
+  const v = sim.getSnapshot();
+  const { tire } = sim.getPreset();
+  const input = makeInput(0, 0, 0, 0, Math.abs(steer) === 1);
+  for (let i = 0; i < 120; i++) sim.step(input);
+  for (let i = 0; i < 2400 && v.speedKmh < speed; i++) {
+    input.throttle = keyThrottle(input.throttle, v, 0);
+    sim.step(input);
+  }
+  assert(v.speedKmh >= speed);
+  let entry = 0,
+    peakSlip = 0,
+    over = 0,
+    front = 0,
+    rear = 0,
+    body = 0,
+    heading = 0,
+    tailYaw = 0,
+    tailSlip = 0,
+    peakYaw = 0,
+    exit = 0,
+    tcs = 0;
+  const cues = { quiet: 0, scrub: 0, spin: 0, lock: 0, slide: 0 };
+  // Steer on lift, then reapply the accelerator through the turn and out onto the straight.
+  for (let i = -lift; i < hold + 180; i++) {
+    if (i === 0) entry = v.speedKmh;
+    input.steer = i < hold ? steer : 0;
+    input.throttle = i < 0 ? 0 : keyThrottle(input.throttle, v, input.steer);
+    sim.step(input);
+    assert(Number.isFinite(v.speedMs) && v.totalCollisions === 0 && v.uprightDot > 0.94);
+    cues[v.tireCue]++;
+    if (v.tcsActive) tcs++;
+    let slip = 0;
+    for (const w of v.wheels) {
+      if (!w.grounded) continue;
+      slip = Math.max(slip, w.slipRatio);
+      if (w.index < 2) front = Math.max(front, Math.abs(w.slipAngleRad));
+      else rear = Math.max(rear, Math.abs(w.slipAngleRad));
+    }
+    if (slip > tire.slipRatioPlateauStart + 1e-6) over++;
+    peakSlip = Math.max(peakSlip, slip);
+    body = Math.max(body, Math.abs(v.slipAngleDeg));
+    peakYaw = Math.max(peakYaw, Math.abs(v.yawRateRadS));
+    heading += radToDeg(v.yawRateRadS * FIXED_DT) * Math.sign(steer);
+    if (i === hold) exit = v.speedKmh;
+    if (i >= hold + 90) {
+      tailYaw = Math.max(tailYaw, Math.abs(v.yawRateRadS));
+      tailSlip = Math.max(tailSlip, Math.abs(v.slipAngleDeg));
+    }
+  }
+  return {
+    id: v.presetId,
+    surface: v.dominantSurface,
+    speed,
+    lift,
+    steer,
+    hold,
+    entry,
+    exit,
+    end: v.speedKmh,
+    cues,
+    peakSlip,
+    over,
+    front,
+    rear,
+    body,
+    peakYaw,
+    heading,
+    tailYaw,
+    tailSlip,
+    tcs,
+  };
+}
+
+const rows = [];
+for (const baseSurface of SURFACE_TAGS) {
+  const sim = await HeadlessSimulation.create({
+    seed,
+    layout: {
+      ...WHITEBOX_TEST_TRACK,
+      baseSurface,
+      halfExtentM: 1500,
+      testBoxSpawnPos: { x: 1400, y: 6, z: 1400 },
+      walls: [],
+      curbs: [],
+      cones: [],
+      surfacePads: [],
+    },
+  });
+  try {
+    for (const id of VEHICLE_PRESET_ORDER) {
+      for (const parts of stress ? [DEFAULT_UPGRADE_LOADOUT, tuned] : [DEFAULT_UPGRADE_LOADOUT]) {
+        const spec = applyUpgradeLoadout(VEHICLE_PRESETS[id], parts);
+        sim.loadPreset(spec.preset);
+        sim.setWetRailGripMult(spec.comfort.wetRailGripMult);
+        for (const mode of stress ? DRIVING_MODE_ORDER : (['Comfort'] as const)) {
+          sim.setDrivingMode(mode);
+          for (const [speed, lift, steer, hold] of trials) {
+            rows.push({ ...run(sim, speed, lift, steer, hold), mode, parts });
+          }
+        }
+      }
+    }
+  } finally {
+    sim.dispose();
+  }
+}
+const folder = 'artifacts/reacceleration';
+mkdirSync(folder, { recursive: true });
+writeFileSync(
+  folder + (stress ? '/stress.json' : '/results.json'),
+  JSON.stringify({ commit: sourceRevision(), seed, rows }, null, 2) + '\n',
+);
+console.log({
+  runs: rows.length,
+  over: rows.filter((r) => r.over).length,
+  scrub: rows.filter((r) => r.cues.scrub).length,
+  spin: rows.filter((r) => r.cues.spin).length,
+  slide: rows.filter((r) => r.cues.slide).length,
+  tail: rows.filter((r) => r.tailYaw > 0.1).length,
+});
