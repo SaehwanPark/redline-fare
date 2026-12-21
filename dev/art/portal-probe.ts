@@ -51,6 +51,9 @@ export function portalProbe(renderer: RendererController) {
   const w = (canvas.width = 1280),
     h = (canvas.height = 720);
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  // Each readback must replace the prior frame, even where the 3D
+  // canvas has partial alpha along antialiased geometry.
+  ctx.globalCompositeOperation = 'copy';
   const paint = () => {
     backend.render(scene, camera.clone());
     ctx.drawImage(backend.domElement, 0, 0);
@@ -64,6 +67,7 @@ export function portalProbe(renderer: RendererController) {
       y = Math.round(((1 - v.y) * h) / 2);
     if (x < 76 || x > w - 76 || y < 12 || y > h - 12) throw Error('Lost road in portal');
     const normal = paint();
+    const repeat = paint();
     let bare;
     try {
       guide.visible = false;
@@ -76,18 +80,22 @@ export function portalProbe(renderer: RendererController) {
       (d[k]! * 54 + d[k + 1]! * 183 + d[k + 2]! * 19) / 256;
     const difference: number[] = [],
       roadValues: number[] = [];
+    let noise = 0;
     for (let j = 180; j < 530; j++)
       for (let i = 270; i < 1010; i++) {
         const k = (j * w + i) * 4;
+        noise = Math.max(noise, Math.abs(luma(normal, k) - luma(repeat, k)));
         const b = luma(bare, k);
         const dy = Math.abs(luma(normal, k) - b);
         if (dy > 1) difference.push(dy);
         if (Math.abs(i - x) < 40 && Math.abs(j - y) < 9) roadValues.push(b);
       }
+    if (noise > 1) throw Error('Unstable guide reference ' + noise);
     const quantile = (a: number[], p: number) => a.sort((a, b) => a - b)[Math.floor(p * a.length)]!;
     return {
       xy: [x, y],
       guide: difference.length,
+      noise,
       contrast: quantile(difference, 0.9),
       road: quantile(roadValues, 0.5),
       black: roadValues.filter((n) => n < 3).length / roadValues.length,
@@ -101,6 +109,7 @@ declare global {
       xy: number[];
       guide: number;
       contrast: number;
+      noise: number;
       road: number;
       black: number;
       clipped: number;

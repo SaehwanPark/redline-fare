@@ -28,6 +28,9 @@ export function lightProbe(get: () => RendererController) {
     canvas.width = backend.domElement.width;
     canvas.height = backend.domElement.height;
     const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    // Each readback must replace the prior frame, even where the 3D
+    // canvas has partial alpha along antialiased geometry.
+    ctx.globalCompositeOperation = 'copy';
     const pixels = () => {
       ctx.drawImage(backend.domElement, 0, 0);
       return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
@@ -53,6 +56,9 @@ export function lightProbe(get: () => RendererController) {
     const shadow = sun.castShadow;
     const baseline = paint();
     const normal = pixels();
+    paint();
+    const repeat = diff(normal);
+    if (repeat.changed) throw Error('Unstable light reference');
     const beam = active['headlights'];
     const pools = active['lights']?.['mesh'];
     const hidden = () => {
@@ -95,6 +101,7 @@ export function lightProbe(get: () => RendererController) {
         backend: backend.backendName,
         lights,
         baseline,
+        repeat,
         ...hidden(),
         map: shadow ? sun.shadow.mapSize.toArray() : null,
         headlights,
