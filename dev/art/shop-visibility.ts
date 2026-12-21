@@ -111,7 +111,7 @@ async function measure(controller: RendererController) {
     const id = atlas ? -1 : (targets.get(o) ?? 0);
     if (!id && (!src.depthWrite || !src.visible)) return;
     if (atlas) panels++;
-    const cutout = src instanceof THREE.MeshLambertMaterial && src.alphaTest > 0 && src.alphaMap;
+    const cutout = src.alphaTest > 0 && 'map' in src && (src.map || src.alphaMap);
     const key = cutout ? -100 - src.id : id * 10 + src.side;
     if (!materials.has(key))
       materials.set(
@@ -120,7 +120,8 @@ async function measure(controller: RendererController) {
           color: id === -1 ? 0xffffff : id ? ink(id) : 0,
           vertexColors: atlas,
           side: src.side,
-          alphaMap: cutout || null,
+          map: cutout ? src.map : null,
+          alphaMap: cutout ? src.alphaMap : null,
           alphaTest: cutout ? src.alphaTest : 0,
         }),
       );

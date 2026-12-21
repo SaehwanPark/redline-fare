@@ -224,6 +224,51 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/foliage.ts",
+      "purpose": "Branch geometry, tapered trunks and volume normals shared by the streets and circuits",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/tree-canopy.ts",
+      "purpose": "Four crown profiles and attached leaf sprays for Philadelphia streets and parks",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/civic-ground.ts",
+      "purpose": "Procedural plaza paving, concrete control joints and patchwork turf",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/root-beds.ts",
+      "purpose": "Clipped street grilles, leaf litter, radial planting beds and bench contact shadows",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/street-fixtures.ts",
+      "purpose": "Bark, wood and steel benches, lamp posts and coloured civic banners",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/street-names.ts",
       "purpose": "Directional signs using street names from the Philadelphia map (ODbL)",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",

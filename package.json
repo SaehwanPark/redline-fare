@@ -92,6 +92,7 @@
     "test:browser:circuit-production": "tsx dev/circuit/production.ts",
     "circuit:cars": "tsx dev/circuit/render-cars.ts",
     "compare:circuits": "node scripts/compare-circuit-runs.mjs",
+    "art:fixtures": "node --import tsx dev/art/fixtures.ts",
     "art:architecture": "node --import tsx dev/art/architecture.ts",
     "art:city": "node --import tsx dev/browser/streets.ts --art",
     "art:circuit": "node --import tsx dev/art/circuit.ts",

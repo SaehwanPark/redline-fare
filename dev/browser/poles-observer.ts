@@ -1,3 +1,4 @@
+import { shadowProbe } from '../art/pole-shadow';
 import type * as THREE from 'three';
 import { CitySimulation } from '../../src/core';
 import { TrafficManager } from '../../src/traffic';
@@ -13,6 +14,7 @@ const draw = CityOverlays.prototype.update;
 const camera = ChaseCameraRig.prototype.update;
 const cue = Cues.prototype.event;
 const record = PerfStatsTracker.prototype.record;
+const shadow = shadowProbe();
 let currentView: () => CityOverlays;
 let pulses = 0,
   hitAt = -1,
@@ -54,6 +56,11 @@ CitySimulation.prototype.spawnCall = function (options) {
     rig.snapshot.linearVelocity.z = -20;
   };
   window.readPole = () => read(this);
+  window.mastShadow = () => {
+    const masts = selected(currentView());
+    const { index } = locate(masts);
+    return shadow(masts, index);
+  };
   return spawn.call(this, options);
 };
 CityOverlays.prototype.update = function (...args) {
@@ -91,15 +98,21 @@ PerfStatsTracker.prototype.record = function (...args) {
   return r;
 };
 
-function atBase(masts: THREE.InstancedMesh) {
+function locate(masts: THREE.InstancedMesh) {
   const values = masts.instanceMatrix.array;
-  let upright: number | null = null;
+  let index = -1;
   for (let i = 0; i < masts.count; i++) {
     const start = i * 16;
     if (Math.abs(values[start + 12]! - x) < 0.02 && Math.abs(values[start + 14]! - z) < 0.02)
-      upright = values[start + 5]!;
+      index = i;
   }
-  return upright;
+  return { index, upright: index < 0 ? null : values[index * 16 + 5]! };
+}
+
+function selected(view: CityOverlays) {
+  return id.startsWith('signal')
+    ? view['signals']['poles']
+    : view['streetLights']!.layers.at(-5)!.mesh;
 }
 
 function read(city: CitySimulation) {
@@ -107,9 +120,11 @@ function read(city: CitySimulation) {
   const v = city.getVehicleSnapshot();
   const signals = view['signals'];
   const layers = view['streetLights']!.layers;
-  const signal = id.startsWith('signal');
-  const masts = signal ? signals['poles'] : layers.at(-5)!.mesh;
-  const upright = atBase(masts);
+  const masts = selected(view);
+  const { upright } = locate(masts);
+  const sim = city.sim;
+  const body =
+    sim['rig']['chunkManager']['bodies'].walls[sim.layout.walls.findIndex((w) => w.id === id)]!;
   // The shared kerb mesh immediately precedes the three lamp passes.
   const spill = view.group.children[
     view.group.children.indexOf(layers.at(-3)!.mesh) - 1
@@ -134,11 +149,14 @@ function read(city: CitySimulation) {
     distance: v.position.z - z,
     broken: v.poles!.fallen.some((p) => p.id === id),
     upright,
+    cast: masts.castShadow,
+    enabled: body.isEnabled(),
+    colliders: body.numColliders(),
     lights: signals['lights'].count,
     signs: s.count / 6,
     missing: signals['poles'].count - signals['lights'].count,
     attachments: layers.slice(-4).map((layer) => layer.mesh.count),
-    lampParts: layers.slice(-4).filter((layer) => atBase(layer.mesh) !== null).length,
+    lampParts: layers.slice(-4).filter((layer) => locate(layer.mesh).index >= 0).length,
     degenerate,
   };
 }
@@ -148,6 +166,7 @@ declare global {
     stagePole: (target: string, dark: boolean) => void;
     watchPole: (watch: boolean) => void;
     strikePole: () => void;
+    mastShadow: () => ReturnType<ReturnType<typeof shadowProbe>>;
     readPole: () => ReturnType<typeof read>;
   }
 }

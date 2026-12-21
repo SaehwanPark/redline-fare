@@ -1,3 +1,4 @@
+import { groundMap } from './civic-ground';
 import { CircuitBatches } from './circuit-batches';
 import { landscape } from './circuit-landscape';
 import { trackSide } from './circuit-pits';
@@ -62,7 +63,7 @@ export function buildWhiteboxScene(
   scene.add(sunLight.target);
 
   // Base ground texture scaled to world extent so 2x2km maps stay crisp
-  const asphaltTex = createAsphaltTexture();
+  const asphaltTex = layout.landmarks?.length ? groundMap('plaza') : createAsphaltTexture();
   const rep = Math.max(20, Math.round(layout.halfExtentM / 8));
   asphaltTex.repeat.set(rep, rep);
   disposables.push(asphaltTex);
@@ -75,7 +76,7 @@ export function buildWhiteboxScene(
     metalness: 0.04,
   });
   if (layout.landmarks?.length) {
-    floorMat.color.setRGB(1.965, 1.586, 1.281);
+    floorMat.color.setRGB(0.957, 0.954, 0.944);
     asphaltTex.repeat.set(rep * 1.68, rep * 1.68);
   }
   const floorMesh = new THREE.Mesh(floorGeom, floorMat);

@@ -42,6 +42,11 @@ function approach(sim: HeadlessSimulation, base: Base, speedMs: number) {
     if (tick && i - tick >= (speedMs === 8 ? 60 : 24)) break;
   }
   const broken = v.poles?.fallen.some((p) => p.id === id);
+  const manager = rig['chunkManager'];
+  const body = manager['bodies'].walls[layout.walls.findIndex((w) => w.id === id)]!;
+  const enabled = body.isEnabled();
+  assert(enabled === !broken && body.numColliders() === 2, id + ' contact body');
+  assert.equal(v.poles?.fallen.length, Number(broken), id + ' fracture count');
   return {
     id,
     speedMs,
@@ -53,6 +58,7 @@ function approach(sim: HeadlessSimulation, base: Base, speedMs: number) {
     afterKmh,
     minDistance,
     minUpright,
+    enabled,
     impulseNs: v.poles?.impulse,
     broken,
   };

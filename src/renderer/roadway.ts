@@ -1,3 +1,4 @@
+import { groundMap } from './civic-ground';
 import { streetBorder, streets } from '../shared/street-border';
 import * as THREE from 'three';
 import type { RoadEdge, RoadGraph } from '../shared/road-graph';
@@ -87,10 +88,10 @@ export function buildRoadway(
   graph: RoadGraph,
   group: THREE.Group,
   disposables: Disposable[],
-  borders = streetBorder(graph),
+  borders?: ReturnType<typeof streetBorder>,
 ) {
   const deck = new RoadDeck();
-  const { paint, props } = borders;
+  const { paint, props } = borders ?? streetBorder(graph);
   for (const e of streets(graph)) deck.add(e);
 
   const maps = createRoadMaps();
@@ -111,10 +112,12 @@ export function buildRoadway(
     new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     new THREE.MeshStandardMaterial({ roughness: 0.81 }),
   );
+  const concrete = borders ? groundMap('sidewalk') : null;
+  if (concrete) disposables.push(concrete);
   const paving = new NearbyInstances(
     props,
     new THREE.BoxGeometry(),
-    new THREE.MeshStandardMaterial({ roughness: 0.84 }),
+    new THREE.MeshStandardMaterial({ roughness: 0.84, map: concrete }),
   );
   stripes.mesh.receiveShadow = true;
   paving.mesh.receiveShadow = true;

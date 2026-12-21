@@ -147,7 +147,7 @@ function banks(layout: WorldLayout, w: WaterZoneDef) {
     }
   };
   for (const t of layout.street?.trees ?? [])
-    put(t.center[0], t.center[2], t.size[0] * 0.41, t.size[1]);
+    put(t.center[0], t.center[2], t.size[0] * 1.82, t.size[1] * 8.04);
   for (const b of layout.buildings ?? []) put(b.centerX, b.centerZ, b.halfLengthZ, b.heightM);
   for (const l of layout.landmarks ?? []) put(l.x, l.z, l.halfLengthZ, l.heightM);
   const tex = new THREE.DataTexture(data, n, 2, THREE.RedFormat);
