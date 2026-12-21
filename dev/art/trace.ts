@@ -1,3 +1,4 @@
+import { steadyProbe } from './steady-probe';
 import { drsProbe } from './drs-probe';
 import { lightProbe } from './light-probe';
 import { visibility, type Target } from './sight';
@@ -25,8 +26,10 @@ export function trace(v: () => Readonly<VehicleSnapshot>, targets: () => Target[
   let vehicle: BuiltVehicleMeshes;
   const lights = new URLSearchParams(location.search).has('lights');
   const coverage = new URLSearchParams(location.search).has('coverage');
-  if (precise || lights || coverage) {
+  const steady = new URLSearchParams(location.search).has('steady');
+  if (precise || lights || coverage || steady) {
     const active: { controller?: RendererController } = {};
+    if (steady) window.artSteady = steadyProbe(() => active.controller!, v);
     if (coverage) window.artCoverage = drsProbe(() => active.controller!);
     if (lights) window.artLights = lightProbe(() => active.controller!);
     const render = RendererController.prototype.renderFrame;

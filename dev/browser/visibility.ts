@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, type Page } from 'playwright';
 import { preview } from 'vite';
 
-const dir = 'artifacts/browser/day-stages';
+const dir = process.env.REDLINE_VISIBILITY_DIR ?? 'artifacts/browser/day-stages';
 mkdirSync(dir, { recursive: true });
 
 // Sample the composited frame. Canvas readback from the WebGL drawing buffer
@@ -24,25 +24,53 @@ async function measure(page: Page, path: string) {
     if (!context) throw new Error('No 2D canvas for screenshot analysis');
     context.drawImage(image, 0, 0);
     // Default Philly spawn, stationary FF compact, 1280×720 at device scale 1.
+    // Follow the top edge of both tail lamps. The 1.30.0 chase lens moves
+    // the hatch down by 12 pixels, placing the old sample on the glass.
+    if (image.width !== 1280 || image.height !== 720) throw Error('Unexpected spawn viewport');
+    const pixels = context.getImageData(0, 0, image.width, image.height).data;
+    let lampTop = 570;
+    for (; lampTop < 650; lampTop++) {
+      let pair = 0;
+      for (const x of [565, 678]) {
+        let red = 0;
+        for (let i = x; i < x + 40; i++) {
+          const j = (lampTop * image.width + i) * 4;
+          const r = pixels[j]!;
+          if (r > 22 && r > pixels[j + 1]! * 1.5 && r > pixels[j + 2]! * 1.3) red++;
+        }
+        if (red >= 20) pair++;
+      }
+      if (pair === 2) break;
+    }
+    if (lampTop === 650) throw Error('Tail lamp pair missing');
+    const trunkY = lampTop - 21;
     const regions = {
       road: [285, 516, 90, 65],
       // The painted hatch panel is between the rear window and the tail lamps.
-      trunk: [593, 586, 100, 10],
+      trunk: [593, trunkY, 100, 10],
       sidewalk: [982, 443, 59, 24],
       wall: [180, 158, 200, 53],
     } as const;
+    let paint = 0;
     const luma = { road: 0, trunk: 0, sidewalk: 0, wall: 0 };
     for (const key of Object.keys(regions) as (keyof typeof regions)[]) {
       const [x, y, w, h] = regions[key];
       const pixels = context.getImageData(x, y, w, h).data;
       const values = [];
       for (let i = 0; i < pixels.length; i += 4) {
+        if (
+          key === 'trunk' &&
+          pixels[i + 2]! > pixels[i]! + 9 &&
+          pixels[i + 2]! > pixels[i + 1]! + 6
+        )
+          paint++;
         values.push(0.2126 * pixels[i]! + 0.7152 * pixels[i + 1]! + 0.0722 * pixels[i + 2]!);
       }
       values.sort((a, b) => a - b);
       luma[key] = Number(values[values.length >> 1]!.toFixed(1));
     }
-    return luma;
+    if (paint < 950) throw Error('Hatch paint missing at ' + trunkY + ' (' + paint + '/1000)');
+    return { ...luma, lampTop, trunkY, paint };
   }, png.toString('base64'));
 }
 

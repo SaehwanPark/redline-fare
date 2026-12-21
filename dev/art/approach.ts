@@ -13,6 +13,7 @@ import { fixedCamera } from './fixed-camera';
 import { version } from '../../package.json';
 import type {} from '../circuit/film-probe';
 
+const linear = process.argv.includes('--linear');
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 const folder = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/approach';
 mkdirSync(folder, { recursive: true });
@@ -28,7 +29,7 @@ const build = {
 // The second pass disables only the test mesh's depth check.
 async function probe(page: Page, board: number, station: number) {
   return page.evaluate(
-    ({ board, station }) => {
+    async ({ board, station }) => {
       const { renderer } = window.circuitHooks;
       const road = renderer['road']!;
       const scene = renderer['built'].scene;
@@ -85,14 +86,19 @@ async function probe(page: Page, board: number, station: number) {
             m.depthTest = depth;
             m.color.setHex(tint);
             sample.material = m;
-            backend.render(scene, camera.clone());
-            ctx.drawImage(backend.domElement, 0, 0);
-            samples.push(ctx.getImageData(0, 0, 1280, 720).data);
+            if (window.linearFrame) samples.push(await window.linearFrame());
+            else {
+              backend.render(scene, camera.clone());
+              ctx.drawImage(backend.domElement, 0, 0);
+              samples.push(ctx.getImageData(0, 0, 1280, 720).data);
+            }
           }
           // Complementary swatches recover the fractional MSAA samples
           // that do not reach the existing solid-pixel threshold.
           const pixels = samples[0]!,
             other = samples[1]!;
+          const coverage = window.linearFrame ? new Uint8Array(1280 * 720) : null;
+          let subsamples = 0;
           let affected = 0;
           let area = 0,
             left = 1280,
@@ -100,8 +106,24 @@ async function probe(page: Page, board: number, station: number) {
             top = 720,
             bottom = -1;
           for (let i = 0; i < pixels.length; i += 4) {
-            if (pixels[i]! - other[i]! > 15 && other[i + 1]! - pixels[i + 1]! > 15) affected++;
-            if (pixels[i]! <= 239 || pixels[i + 1]! >= 54 || pixels[i + 2]! <= 220) continue;
+            if (coverage) {
+              const strength = Math.max(
+                0,
+                Math.min(
+                  pixels[i]! - other[i]!,
+                  other[i + 1]! - pixels[i + 1]!,
+                  pixels[i + 2]! - other[i + 2]!,
+                ),
+              );
+              const n = Math.round((4 * strength) / 255);
+              coverage[i / 4] = n;
+              subsamples += n;
+              if (n > 0) affected++;
+              if (n < 4) continue;
+            } else {
+              if (pixels[i]! - other[i]! > 15 && other[i + 1]! - pixels[i + 1]! > 15) affected++;
+              if (pixels[i]! <= 239 || pixels[i + 1]! >= 54 || pixels[i + 2]! <= 220) continue;
+            }
             const x = (i / 4) % 1280,
               y = Math.floor(i / 5120);
             left = Math.min(left, x);
@@ -110,7 +132,20 @@ async function probe(page: Page, board: number, station: number) {
             bottom = Math.max(bottom, y);
             area++;
           }
-          counts.push({ affected, area, left, right, top, bottom });
+          const sha = coverage
+            ? Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', coverage)), (x) =>
+                x.toString(16).padStart(2, '0'),
+              ).join('')
+            : undefined;
+          counts.push({
+            affected,
+            area,
+            left,
+            right,
+            top,
+            bottom,
+            ...(coverage && { sha, subsamples }),
+          });
         }
       } finally {
         scene.remove(sample);
@@ -130,6 +165,7 @@ await withPreview(async (url) => {
     for (const backend of ['webgpu', 'webgl2'])
       for (const track of ['gp', 'north'] as const)
         for (const hood of [false, true]) {
+          if (linear && track !== 'gp') continue;
           const key = [track, hood ? 'hood' : 'chase', backend].join('-');
           if (process.argv.includes('--one') && key !== 'gp-chase-webgpu') continue;
           const src = readFileSync('public/circuits/' + track + '.json');
@@ -205,7 +241,7 @@ await withPreview(async (url) => {
                 }),
               );
             },
-            'art',
+            linear ? 'art&linear' : 'art',
           );
         }
   } finally {

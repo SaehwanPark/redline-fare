@@ -1,3 +1,4 @@
+import { installLinearFrame } from '../art/linear-frame';
 import { portalProbe } from '../art/portal-probe';
 import { attachCells } from '../art/cell-probe';
 import { trackTargets } from '../art/sight';
@@ -12,6 +13,7 @@ import { Driver } from './driver';
 // multiplier or camera path. The cut starts after the AI has reached the mark.
 export function attach(hooks: SessionHooks, get: () => LapClock, ghost: CircuitReplay | null) {
   const { renderer, sim } = hooks;
+  if (location.search.includes('linear')) installLinearFrame(renderer);
   const v = sim.getSnapshot(),
     clock = get(),
     blank = new Float32Array(0);
