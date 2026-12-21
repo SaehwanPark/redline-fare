@@ -3,6 +3,7 @@ import { clamp01, expDamp, lerp } from '../shared/math';
 import { SURFACES } from '../shared/surfaces';
 import type { VehicleSnapshot } from '../shared/types';
 import { chaseProfile } from './chase-profile';
+import { HoodCamera } from './hood-camera';
 
 /**
  * Velocity-aligned chase camera with speed-linked FOV (55° -> 68°),
@@ -19,8 +20,9 @@ export class ChaseCameraRig {
   private targetLook = new THREE.Vector3();
   private carForward = new THREE.Vector3(0, 0, -1);
   private tempQuat = new THREE.Quaternion();
-  private readonly eye = new THREE.Vector3();
-  private readonly sight = new THREE.Vector3();
+  private readonly hood = new HoodCamera();
+  private readonly motion =
+    typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   private shakePhase = 0;
   private initialized = false;
 
@@ -58,7 +60,10 @@ export class ChaseCameraRig {
   }
 
   resetToSnapshot(snapshot: Readonly<VehicleSnapshot>): void {
-    this.camera.fov = chaseProfile.lowFov;
+    this.hood.reset();
+    this.shakePhase = 0;
+    this.camera.up.set(0, 1, 0);
+    this.camera.fov = this.motion?.matches ? 64 : chaseProfile.lowFov;
     this.camera.updateProjectionMatrix();
     this.lastTarget.copy(snapshot.position);
     this.tempQuat.set(
@@ -156,9 +161,10 @@ export class ChaseCameraRig {
     );
 
     // Subtle surface micro-shake (cobblestone / rail / high-speed road texture)
+    const reduced = this.motion?.matches ?? false;
     const surf = SURFACES[snapshot.dominantSurface];
     const shakeAmp =
-      snapshot.groundedWheels > 0
+      !reduced && snapshot.groundedWheels > 0
         ? (surf.bumpAmplitudeM * 1.2 + (snapshot.dominantSurface === 'asphalt' ? 0.004 : 0)) *
           clamp01(snapshot.speedMs / 22)
         : 0;
@@ -167,7 +173,7 @@ export class ChaseCameraRig {
     let shakeY = Math.cos(this.shakePhase * 2.1) * shakeAmp * 0.85;
     // One short pulse for both the plinth and shaft, sampled in simulation time.
     const poles = snapshot.poles;
-    if (poles && poles.hitAt >= 0) {
+    if (!reduced && poles && poles.hitAt >= 0) {
       const phase = (snapshot.simTimeSec - poles.hitAt) / 0.22;
       if (phase >= 0 && phase < 1)
         shakeY +=
@@ -182,29 +188,18 @@ export class ChaseCameraRig {
     // Keep the chase damper warm when switching views. A chassis-mounted
     // camera uses the interpolated pose, including the actual grade and bank.
     if (hood) {
-      const yaw = snapshot.freelookYaw;
-      this.eye.set(0, 0.53, -0.725).applyQuaternion(interpQuat).add(interpPos);
-      this.sight
-        .set(-Math.sin(yaw), -0.083 + snapshot.freelookPitch, -Math.cos(yaw))
-        .applyQuaternion(interpQuat)
-        .add(this.eye);
-      this.camera.position.copy(this.eye);
-      this.camera.up.set(0, 1, 0).applyQuaternion(interpQuat);
-      this.camera.up.y += 0.35;
-      this.camera.up.normalize();
-      this.camera.lookAt(this.sight);
+      this.hood.update(this.camera, snapshot, interpPos, interpQuat, dt, reduced);
     } else {
+      this.hood.reset();
       this.camera.up.set(0, 1, 0);
       this.camera.lookAt(this.currentLook);
     }
 
     // Speed-linked FOV (55° -> 68° per render-perf-budget SSOT)
     // Open the lens earlier on a merge, keeping both endpoints unchanged.
-    const targetFov = lerp(
-      chaseProfile.lowFov,
-      chaseProfile.highFov,
-      speedT + 0.2 * speedT * (1 - speedT),
-    );
+    const targetFov = reduced
+      ? 64
+      : lerp(chaseProfile.lowFov, chaseProfile.highFov, speedT + 0.2 * speedT * (1 - speedT));
     if (Math.abs(this.camera.fov - targetFov) > 0.05) {
       this.camera.fov = expDamp(this.camera.fov, targetFov, 6.5, dt);
       this.camera.updateProjectionMatrix();
