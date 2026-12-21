@@ -1,4 +1,5 @@
-import { recordPad, period } from './production-record';
+import { recordInputs } from './production-record';
+import { SETTINGS_KEY } from '../../src/settings-store';
 import { installClock, saveKey } from '../browser/keyboard';
 import { installDrawCounter } from '../browser/draw-calls';
 import { chromium } from 'playwright';
@@ -16,16 +17,24 @@ const option = (k: string) => args.find((a) => a.startsWith('--' + k + '='))?.sp
 const track = option('track') ?? 'gp';
 const route = courses.find((c) => c.id === track);
 assert(route);
+const device = option('device') ?? 'pad';
+assert(device === 'pad' || device === 'keyboard' || device === 'mouse');
+// Round 60 Hz up to a nanosecond so repeated RAF additions never fall a
+// fraction of a microsecond short of the second fixed step.
+const period = device === 'pad' ? 25 : 16.666667;
 const minutes = Number(option('minutes') ?? 0);
 assert(Number.isFinite(minutes) && minutes >= 0);
 const folder =
   option('out') ??
-  'artifacts/browser/circuit-production/' + route.id + (minutes ? '-' + minutes + 'min' : '');
+  'artifacts/browser/circuit-production/' +
+    route.id +
+    (device === 'pad' ? '' : '-' + device) +
+    (minutes ? '-' + minutes + 'min' : '');
 const revision = sourceRevision();
 mkdirSync(folder, { recursive: true });
-const tape = await recordPad(route.id, minutes * 60);
-console.log('reference', route.id, tape.car, tape.seconds, tape.laps, tape.ghost.length);
-writeFileSync(join(folder, 'pad.f64.gz'), gzipSync(new Float64Array(tape.axes)));
+const tape = await recordInputs(route.id, minutes * 60, device);
+console.log('reference', device, route.id, tape.car, tape.seconds, tape.laps, tape.ghost.length);
+writeFileSync(join(folder, device + '.f64.gz'), gzipSync(new Float64Array(tape.axes)));
 const server = await preview({
   build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
   preview: { host: '127.0.0.1', port: 4197 },
@@ -43,7 +52,12 @@ async function check(fallback: boolean) {
       if (m.type() === 'error' || /shader error|validation error/i.test(m.text()))
         errors.push(m.text());
     });
-    await installPad(page);
+    if (device === 'pad') await installPad(page);
+    if (device === 'mouse')
+      await page.addInitScript(
+        (key) => localStorage.setItem(key, JSON.stringify({ scheme: 'mouse_steer' })),
+        SETTINGS_KEY,
+      );
     await page.addInitScript(installClock, period);
     await page.addInitScript(installDrawCounter, fallback);
     const wait = (selector: string) =>
@@ -65,6 +79,12 @@ async function check(fallback: boolean) {
       { i: courses.indexOf(route!), car: tape.car },
     );
     await wait('.ct-live');
+    if (device === 'mouse')
+      await page.evaluate(() => {
+        document
+          .querySelector('canvas')!
+          .dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, buttons: 1 }));
+      });
     const backend = await page.evaluate(() => {
       window.replayKeys(['', '', '']);
       return window.drawCount.webgpu ? 'webgpu' : 'webgl2';
@@ -77,8 +97,8 @@ async function check(fallback: boolean) {
     const started = Date.now();
     for (let i = 0; i < tape.axes.length; i += 360) {
       const r = await page.evaluate(
-        async ({ axes, period }) => {
-          const pad = navigator.getGamepads()[0]!;
+        async ({ axes, period, device }) => {
+          const pad = device === 'pad' ? navigator.getGamepads()[0]! : null;
           const counts = window.drawCount;
           const start = performance.now();
           let max = 0,
@@ -88,13 +108,22 @@ async function check(fallback: boolean) {
             const wait = start + (1 + i / 3) * period - performance.now();
             if (wait > 0) await new Promise((r) => setTimeout(r, wait));
             else if (!period && i % 30 === 0) await new Promise((r) => setTimeout(r, 0));
-            Object.assign(pad.axes, { 0: axes[i] });
-            const throttle = axes[i + 1]!,
+            const axis = axes[i]!,
+              throttle = axes[i + 1]!,
               brake = axes[i + 2]!;
-            Object.assign(pad.buttons[7]!, { value: throttle, pressed: throttle > 0 });
-            Object.assign(pad.buttons[6]!, { value: brake, pressed: brake > 0 });
+            let keys = '';
+            if (pad) {
+              Object.assign(pad.axes, { 0: axis });
+              Object.assign(pad.buttons[7]!, { value: throttle, pressed: throttle > 0 });
+              Object.assign(pad.buttons[6]!, { value: brake, pressed: brake > 0 });
+            } else {
+              keys = (throttle ? 'W' : '') + (brake ? 'S' : '');
+              if (device === 'keyboard') keys += axis > 0 ? 'A' : axis < 0 ? 'D' : '';
+              else if (axis)
+                window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, movementX: axis }));
+            }
             const before = counts.webgpu + counts.webgl2;
-            window.replayKeys(['']);
+            window.replayKeys([keys]);
             const calls = counts.webgpu + counts.webgl2 - before;
             if (calls > max) {
               max = calls;
@@ -113,7 +142,7 @@ async function check(fallback: boolean) {
             invalid: document.querySelector('.ct-fault')?.textContent,
           };
         },
-        { axes: tape.axes.slice(i, i + 360), period: minutes ? period : 0 },
+        { axes: tape.axes.slice(i, i + 360), period: minutes ? period : 0, device },
       );
       if (r.max > calls) {
         calls = r.max;
@@ -163,6 +192,7 @@ async function check(fallback: boolean) {
     assert.deepEqual(errors, []);
     const summary = {
       backend,
+      device,
       revision,
       chrome: browser.version(),
       id: tape.id,
