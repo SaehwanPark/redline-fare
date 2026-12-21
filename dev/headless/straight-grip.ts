@@ -9,18 +9,33 @@ import {
   VEHICLE_PRESET_ORDER,
 } from '../../src/shared/presets';
 import { SURFACE_TAGS } from '../../src/shared/surfaces';
-import { FIXED_DT } from '../../src/shared/types';
-import { applyUpgradeLoadout, DEFAULT_UPGRADE_LOADOUT } from '../../src/shared/upgrades';
+import { FIXED_DT, type SurfaceTag } from '../../src/shared/types';
+import {
+  applyUpgradeLoadout,
+  DEFAULT_UPGRADE_LOADOUT,
+  type UpgradeLoadout,
+} from '../../src/shared/upgrades';
 import { isRollingSpeed } from '../../src/shared/tire-feedback';
 import { makeInput } from './scenarios';
 import { sourceRevision } from './revision';
 
 const seed = 20261219;
+const stress = process.argv.includes('--stress');
 const tuned = { turbo: 2, tires: 2, brakes: 2, suspension: 2 } as const;
 
-// Hold the physical key well past the first two shifts. Then lift and
-// reapply it at speed, without changing pose or resetting the drivetrain.
-function run(sim: HeadlessSimulation) {
+function loadouts(): UpgradeLoadout[] {
+  const result: UpgradeLoadout[] = [];
+  const levels = [0, 1, 2] as const;
+  // Service brakes are never applied in this test.
+  for (const suspension of levels)
+    for (const turbo of levels)
+      for (const tires of levels) result.push({ suspension, turbo, tires, brakes: 0 });
+  return result;
+}
+
+// Apply the same 120 Hz pedal as the keyboard adapter for 18 s, lift
+// for 1 s and resume without resetting the pose or the drivetrain.
+function run(sim: HeadlessSimulation, patch: SurfaceTag | null) {
   sim.reset(seed);
   const v = sim.getSnapshot();
   const limit = sim.getPreset().tire.slipRatioPlateauStart;
@@ -39,13 +54,28 @@ function run(sim: HeadlessSimulation) {
     peak = 0,
     pedalMin = 1,
     pedalMax = 0,
-    pedalChange = 0;
+    pedalChange = 0,
+    entry = 0,
+    entryKmh = 0,
+    exit = 0,
+    recovered = 0,
+    pedalOut = 0;
+  const ticks = stress && !patch ? 4800 : 2520;
   for (let i = 0; i < 120; i++) sim.step(input);
-  for (let i = 1; i <= 2520; i++) {
+  for (let i = 1; i <= ticks; i++) {
     const previous = input.throttle;
     const held = i <= 2160 || i > 2280;
     input.throttle = held ? keyThrottle(previous, v, 0) : 0;
     sim.step(input);
+    if (patch) {
+      const onPatch = v.wheels.some((w) => w.grounded && w.surface === patch);
+      if (!entry && onPatch) {
+        entry = i;
+        entryKmh = v.speedKmh;
+      }
+      if (entry && !onPatch && !exit) exit = i;
+      if (exit && i === exit + 60) pedalOut = input.throttle;
+    }
     if (!at50 && v.speedKmh >= 50) at50 = i * FIXED_DT;
     if (!at90 && v.speedKmh >= 90) at90 = i * FIXED_DT;
     if (!at100 && v.speedKmh >= 100) at100 = i * FIXED_DT;
@@ -64,20 +94,30 @@ function run(sim: HeadlessSimulation) {
     for (const w of v.wheels) if (w.grounded) slip = Math.max(slip, w.slipRatio);
     peakSlip = Math.max(peakSlip, slip);
     if (slip > limit + 1e-6) over++;
+    if (patch && (v.tireCue !== 'quiet' || slip > limit + 1e-6)) {
+      assert(entry > 0, 'Lost traction before the surface change');
+      recovered = i - entry + 1;
+    }
     if (v.tcsActive) tcs++;
-    if (held && previous > 0 && i <= 2160) {
+    if (previous > 0 && i <= 2160) {
       pedalMin = Math.min(pedalMin, input.throttle);
       pedalMax = Math.max(pedalMax, input.throttle);
       pedalChange = Math.max(pedalChange, Math.abs(input.throttle - previous));
     }
   }
   assert.equal(v.totalCollisions, 0);
-  assert(at90 > 0 && v.uprightDot > 0.9 && Number.isFinite(peak));
+  assert(at90 > 0 && at100 > 0 && v.uprightDot > 0.9 && Number.isFinite(peak));
+  assert(pedalChange <= 0.04 + 1e-6);
+  if (patch) assert(entryKmh > 80 && exit > entry && pedalOut >= 0.99);
   return {
     id: v.presetId,
     mode: v.drivingMode,
     surface: v.dominantSurface,
     counts,
+    patch,
+    entryKmh,
+    recovered,
+    pedalOut,
     first,
     last,
     longest,
@@ -95,55 +135,84 @@ function run(sim: HeadlessSimulation) {
 }
 
 const rows = [];
-for (const baseSurface of SURFACE_TAGS) {
-  const sim = await HeadlessSimulation.create({
-    seed,
-    layout: {
-      ...WHITEBOX_TEST_TRACK,
-      baseSurface,
-      halfExtentM: 1800,
-      testBoxSpawnPos: { x: 1550, y: 6, z: 1550 },
-      walls: [],
-      curbs: [],
-      cones: [],
-      surfacePads: [],
-    },
-  });
-  try {
-    for (const id of VEHICLE_PRESET_ORDER) {
-      for (const parts of [DEFAULT_UPGRADE_LOADOUT, tuned]) {
-        const spec = applyUpgradeLoadout(VEHICLE_PRESETS[id], parts);
-        sim.loadPreset(spec.preset);
-        sim.setWetRailGripMult(spec.comfort.wetRailGripMult);
-        for (const mode of DRIVING_MODE_ORDER) {
-          sim.setDrivingMode(mode);
-          const row = run(sim);
-          assert.equal(row.surface, baseSurface);
-          rows.push({ ...row, tuned: parts === tuned });
+const standard = [DEFAULT_UPGRADE_LOADOUT, tuned];
+for (const surface of SURFACE_TAGS) {
+  for (const patch of surface === 'asphalt' ? [null] : [null, surface]) {
+    const baseSurface = patch ? 'asphalt' : surface;
+    const sim = await HeadlessSimulation.create({
+      seed,
+      layout: {
+        ...WHITEBOX_TEST_TRACK,
+        baseSurface,
+        halfExtentM: 3600,
+        testBoxSpawnPos: { x: 3200, y: 6, z: 3200 },
+        walls: [],
+        curbs: [],
+        cones: [],
+        // From z=80 approach 54 m of lower grip at speed and drive off
+        // the far edge without letting go. Start timing at the first tire.
+        surfacePads: patch
+          ? [
+              {
+                id: 'strip',
+                label: 'strip',
+                surface: patch,
+                centerX: 0,
+                centerZ: -20,
+                halfWidthX: 150,
+                halfLengthZ: 27,
+              },
+            ]
+          : [],
+      },
+    });
+    try {
+      const partsList = stress && !patch ? loadouts() : standard;
+      for (const id of VEHICLE_PRESET_ORDER) {
+        for (const parts of partsList) {
+          const spec = applyUpgradeLoadout(VEHICLE_PRESETS[id], parts);
+          sim.loadPreset(spec.preset);
+          sim.setWetRailGripMult(spec.comfort.wetRailGripMult);
+          for (const mode of DRIVING_MODE_ORDER) {
+            sim.setDrivingMode(mode);
+            const row = run(sim, patch);
+            assert.equal(row.surface, baseSurface);
+            rows.push({ ...row, parts });
+          }
         }
       }
+    } finally {
+      sim.dispose();
     }
-  } finally {
-    sim.dispose();
   }
 }
+
 const folder = 'artifacts/straight';
 mkdirSync(folder, { recursive: true });
 writeFileSync(
-  folder + '/results.json',
+  folder + (stress ? '/stress.json' : '/results.json'),
   JSON.stringify({ commit: sourceRevision(), seed, rows }, null, 2) + '\n',
 );
-const failed = rows.filter(
-  (r) => r.counts.spin || r.counts.slide || r.counts.lock || r.longest > 30,
-);
-console.log(
-  rows.length,
-  'runs,',
-  failed.length,
-  'failed, peak slip',
-  Math.max(...rows.map((r) => r.peakSlip)),
-  'longest warning (ticks)',
-  Math.max(...rows.map((r) => r.longest)),
-);
-if (!process.argv.includes('--measure-only'))
+const uniform = rows.filter((r) => !r.patch);
+const crossings = rows.filter((r) => r.patch);
+const failed = rows.filter((r) => {
+  if (r.counts.slide || r.counts.lock) return true;
+  if (r.patch) return r.recovered * FIXED_DT > 0.2;
+  // Count cumulative excursions too, so intermittent chatter fails even
+  // when each pulse is shorter than one HUD refresh (50 ms).
+  const allowedSec = stress ? 0.05 : 0;
+  return r.counts.spin || r.counts.scrub || r.tcs || r.over * FIXED_DT > allowedSec;
+});
+console.log({
+  uniform: uniform.length,
+  warnings: uniform.filter((r) => r.longest > 0).length,
+  maxOverTicks: Math.max(...uniform.map((r) => r.over)),
+  crossings: crossings.length,
+  maxRecoveryTicks: Math.max(...crossings.map((r) => r.recovered)),
+  failed: failed.length,
+});
+if (!process.argv.includes('--measure-only')) {
+  // A real step down in traction must still be capable of producing a skid.
+  assert(crossings.some((r) => r.counts.spin > 0));
   assert.equal(failed.length, 0, JSON.stringify(failed[0]));
+}
