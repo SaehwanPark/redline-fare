@@ -31,6 +31,25 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
         position: v.position,
       };
     },
+    crash() {
+      const prior = v.totalCollisions;
+      for (let i = 0; i < 600 && v.totalCollisions === prior; i++) {
+        driver.input.steer = 1;
+        driver.input.throttle = 1;
+        driver.input.brake = 0;
+        step(driver.input);
+      }
+      const c = get();
+      renderer.resetVisuals(v);
+      hooks.draw(false);
+      return {
+        hits: v.totalCollisions - prior,
+        s: c.loc.s,
+        lateral: c.loc.lateral,
+        grade: c.track.points[c.loc.index]!.grade,
+        fault: c.fault,
+      };
+    },
     stats() {
       return renderer.stats;
     },
@@ -55,6 +74,13 @@ declare global {
         time: number;
         best: number | undefined;
         position: { x: number; y: number; z: number };
+      };
+      crash: () => {
+        hits: number;
+        s: number;
+        lateral: number;
+        grade: number;
+        fault: string | null;
       };
       stats: () => SessionHooks['renderer']['stats'];
       read: () => { tick: number; best: number | undefined; speed: number };

@@ -61,6 +61,8 @@ export function landscape({ points, id }: Track, scene: THREE.Scene, resources: 
     const dx = x - p0.x,
       dz = z - p0.z;
     const s = dx * p0.rz - dz * p0.rx;
+    if (id === 'south' && s > -130 && s < 255 && Math.abs(dx * p0.rx + dz * p0.rz) < 35)
+      return true;
     if (id === 'north' && Math.abs(s) < 75 && Math.abs(dx * p0.rx + dz * p0.rz) < 40) return true;
     return id === 'gp' && s > -175 && s < 425 && Math.abs(dx * p0.rx + dz * p0.rz) < 72;
   }

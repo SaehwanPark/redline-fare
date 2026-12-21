@@ -62,3 +62,23 @@ def north():
                  ('Wippermann',4188),('Brünnchen',4419),('Pflanzgarten',4629),
                  ('Sprunghügel',4868),('Schwalbenschwanz',5086),('Galgenkopf',5359),
                  ('Döttinger Höhe',5583),('Tiergarten',6252),('Hohenrain',6343)]
+
+
+def south():
+    # Grade through the modern GP earthworks, road crossings and access ramps.
+    gaps = [(108,202),(213,245),(250,316),(1076,1139),(1244,1290),
+            (1696,1708),(1729,2009),(2012,2065),(2175,2359)]
+    path, turns = survey('south', gaps)
+    bank = smooth([max(-.072,min(.072,-2.7*k)) for k in turns], 5)
+    rows = []
+    for i, (pos,k) in enumerate(zip(path, turns)):
+        # Broad start apron blends back into the narrow tree-lined road.
+        apron = max(0, min(1, (165-i)/67 if i<500 else (i-2329)/65))
+        width = 4+6*apron
+        bowl = max(0,min(1,(i-2272)/21,(2333-i)/20))
+        rows.append([*pos,width,width,bank[i]-.064*bowl,2.65+1.35*apron,
+                     0,int(2284<=i<=2321)])
+    return rows,[('Start / Ziel',0),('Südkehre',168),('Bränkekopf',279),
+                 ('Aschenschlag',625),('Seifgen',793),('Bocksberg',1095),
+                 ('Müllenbach',1212),('Rassrück',1486),('Scharfer Kopf',1748),
+                 ('Gegengerade',1876),('Nordkehre',2241),('Betonkurve',2297)]

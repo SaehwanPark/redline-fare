@@ -376,6 +376,39 @@
       "modified": true,
       "lazy": true,
       "download": "licenses/north.json"
+    },
+    {
+      "path": "tools/circuits/south.csv",
+      "purpose": "Südschleife 1968 · sampled centerline and terrain",
+      "name": "Südschleife 1968 · Survey",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "author": "© OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "license": "ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "modified": true,
+      "lazy": true,
+      "download": "licenses/south.csv"
+    },
+    {
+      "path": "public/circuits/south.json",
+      "purpose": "Südschleife 1968 · transformed road database and authored cross-sections",
+      "name": "Südschleife 1968 · Circuit Data Pack",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "author": "© OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "license": "ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "modified": true,
+      "lazy": true,
+      "download": "licenses/south.json"
+    },
+    {
+      "path": "src/renderer/circuit-historic.ts",
+      "purpose": "1968 paddock, wooden grandstands, road bridges and tied straw bales",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
     }
   ]
 }

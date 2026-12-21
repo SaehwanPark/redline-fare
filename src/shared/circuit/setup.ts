@@ -7,6 +7,7 @@ import { PHYSICS_VERSION } from './timing';
 export const courses = [
   { id: 'gp', name: 'GP-Strecke', year: 'Grand Prix' },
   { id: 'north', name: 'Nordschleife', year: 'T13 · Flying lap' },
+  { id: 'south', name: 'Südschleife', year: '1968 · Historic Reconstruction' },
 ] as const;
 export type CourseId = (typeof courses)[number]['id'];
 export interface Setup {

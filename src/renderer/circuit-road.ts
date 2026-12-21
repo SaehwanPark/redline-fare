@@ -4,7 +4,7 @@ import type { Track } from '../shared/circuit/track';
 import type { Disposable } from './mesh-batch';
 
 // One repeating atlas across the whole road. UV seams follow the physical bands.
-function roadTexture() {
+function roadTexture(historic: boolean) {
   const canvas = document.createElement('canvas');
   canvas.width = 2048;
   canvas.height = 512;
@@ -13,7 +13,7 @@ function roadTexture() {
     g.fillStyle = color;
     g.fillRect(x, y, w, h);
   };
-  rect('#626266', 0, 0, 1024, 512);
+  rect(historic ? '#756f66' : '#626266', 0, 0, 1024, 512);
   rect('#b1aa98', 1024, 0, 512, 512);
   rect('#707f3e', 1536, 0, 256, 512);
   rect('#c6c8c7', 1792, 0, 128, 512);
@@ -23,6 +23,15 @@ function roadTexture() {
     rect('#555b61', x, 0, 10, 512);
     rect('#86919a', x + 10, 0, 11, 512);
     rect('#eef4f5', x + 35, 0, 7, 512);
+  }
+  if (historic) {
+    rect('#906848', 1792, 0, 128, 512);
+    for (let i = 0; i < 4; i++) {
+      const x = 1792 + i * 32;
+      rect('#513f31', x, 0, 4, 512);
+      rect('#c1a680', x + 4, 0, 3, 512);
+      for (let j = 0; j < 8; j++) rect('#61493333', x + 8 + ((i * 3 + j * 7) % 23), j * 61, 1, 128);
+    }
   }
   for (let i = 0; i < 512; i += 128) rect('#635f53', 1024, i, 512, 3);
   for (const x of [0, 1024]) {
@@ -65,7 +74,7 @@ function roadTexture() {
 }
 
 export function buildCircuitRoad(track: Track, scene: THREE.Scene, dispose: Disposable[]) {
-  const tex = roadTexture();
+  const tex = roadTexture(track.id === 'south');
   const mat = new THREE.MeshStandardMaterial({
     map: tex,
     vertexColors: true,
