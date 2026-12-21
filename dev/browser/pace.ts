@@ -1,3 +1,4 @@
+import { wallStills } from '../art/wall-stills';
 import { paceStills } from '../art/pace-stills';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -10,7 +11,8 @@ import { build, preview } from 'vite';
 import { clips, segment, type PaceClip } from './pace-driver';
 
 const outDir = mkdtempSync(join(tmpdir(), 'redline-pace-'));
-const stills = process.argv.includes('--stills');
+const wall = process.argv.includes('--walls');
+const stills = wall || process.argv.includes('--stills');
 const dir =
   process.env.REDLINE_VIEWS_DIR ?? (stills ? 'artifacts/art/pace' : 'artifacts/browser/pace');
 const viewport = { width: 1280, height: 720 };
@@ -142,7 +144,11 @@ try {
         name: 'redline-pace',
         transformIndexHtml: {
           order: 'pre',
-          handler: (html) => html.replace('/src/main.ts', '/dev/browser/pace-scene.ts'),
+          handler: (html) =>
+            html.replace(
+              '/src/main.ts',
+              wall ? '/dev/art/wall-scene.ts' : '/dev/browser/pace-scene.ts',
+            ),
         },
       },
     ],
@@ -153,7 +159,8 @@ try {
     assert(base);
     const browser = await chromium.launch({ channel: 'chrome' });
     try {
-      if (stills) await paceStills(browser, base, dir);
+      if (wall) await wallStills(browser, base, dir);
+      else if (stills) await paceStills(browser, base, dir);
       else for (const clip of clips) await capture(browser, base, clip);
     } finally {
       await browser.close();
