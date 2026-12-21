@@ -1,3 +1,4 @@
+import { installShopProbe } from '../art/shop-visibility';
 import { streetTargets } from '../art/sight';
 import { trace } from '../art/trace';
 import { DrsController } from '../../src/renderer/create-renderer';
@@ -156,5 +157,6 @@ if (typeof window !== 'undefined') {
   const id = new URLSearchParams(location.search).get('view');
   const view = views.find((item) => item.id === id);
   if (!view) throw Error('Unknown reference view');
+  if (new URLSearchParams(location.search).has('shops')) installShopProbe();
   window.readStreetView = observe(view);
 }
