@@ -7,7 +7,7 @@ import { HeadlessSimulation } from '../../src/core/simulation';
 import { circuitLayout, parseTrack } from '../../src/shared/circuit/track';
 import { VEHICLE_PRESET_ORDER } from '../../src/shared/presets';
 import { archSegments, rolledLip, wheelOpening } from '../../src/renderer/vehicle-arches';
-import { buildWheel } from '../../src/renderer/vehicle-coachwork';
+import { buildWheel, tyreRadius } from '../../src/renderer/alloy-wheel';
 import { wheelContacts } from '../../src/renderer/wheel-contact';
 import type { Disposable } from '../../src/renderer/mesh-batch';
 import { makeInput } from '../headless/scenarios';
@@ -60,7 +60,8 @@ for (const [incident, id, index, speed, ticks] of tests) {
             extent,
             Math.hypot(
               posAttr.getX(vertex),
-              (Math.hypot(posAttr.getY(vertex), posAttr.getZ(vertex)) * spec.wheelRadiusM) / 0.317,
+              (Math.hypot(posAttr.getY(vertex), posAttr.getZ(vertex)) * spec.wheelRadiusM) /
+                tyreRadius,
             ),
           );
         }

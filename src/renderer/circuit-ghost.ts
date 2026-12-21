@@ -1,3 +1,4 @@
+import { tyreRadius } from './alloy-wheel';
 import * as THREE from 'three';
 import { sampleGhost, type GhostPlayback } from '../shared/circuit/ghost';
 import { FIXED_DT } from '../shared/types';
@@ -25,7 +26,7 @@ export class GhostCar {
     for (let i = 0; i < 4; i++) {
       const p = vehicle.wheelOffsets[i]!,
         scale = vehicle.wheelPivots[i]!.scale;
-      const tire = new THREE.CylinderGeometry(0.317 * scale.y, 0.317 * scale.y, 0.24, 16);
+      const tire = new THREE.CylinderGeometry(tyreRadius * scale.y, tyreRadius * scale.y, 0.24, 16);
       batch.add(tire.rotateZ(Math.PI / 2).translate(p.x, p.y + 0.075, p.z), 0x0c697e);
     }
     this.mesh = new THREE.Mesh(

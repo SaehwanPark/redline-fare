@@ -2,7 +2,8 @@ import { wheelContacts, type WheelContact } from './wheel-contact';
 import * as THREE from 'three';
 import type { VehicleSnapshot } from '../shared/types';
 import type { VehiclePreset } from '../shared/presets';
-import { buildCoachwork, buildWheel } from './vehicle-coachwork';
+import { buildWheel, tyreRadius } from './alloy-wheel';
+import { buildCoachwork } from './vehicle-coachwork';
 import type { Disposable } from './mesh-batch';
 import { createBlobShadowTexture } from './textures';
 
@@ -102,7 +103,7 @@ export function buildVehicleMeshes(
   const blobShadow = new THREE.Mesh(blobGeom, blobMat);
   disposables.push(blobTex, blobGeom, blobMat);
 
-  let wheelId = circuit ? preset.id : undefined;
+  let wheelId = preset.id;
   let wheelGeometry = buildWheel(wheelId);
   disposables.push({ dispose: () => wheelGeometry.dispose() });
   const wheels: THREE.Mesh[] = [];
@@ -130,7 +131,7 @@ export function buildVehicleMeshes(
   // Only rebuild on a garage change. The simulation keeps the same original
   // dimensions, axle centres and steer/spin transforms for every wheel.
   function applyDimensions(next: Readonly<VehiclePreset>) {
-    if (circuit && next.id !== wheelId) {
+    if (next.id !== wheelId) {
       wheelId = next.id;
       wheelGeometry.dispose();
       wheelGeometry = buildWheel(wheelId);
@@ -139,7 +140,7 @@ export function buildVehicleMeshes(
     radius = next.wheelRadiusM;
     restLength = next.suspension.restLengthM;
     footprint.set(next.halfWidthM * 2, next.halfLengthM * 2);
-    const parts = buildCoachwork(next, circuit);
+    const parts = buildCoachwork(next);
     for (const [key, mesh] of components) {
       mesh.geometry.dispose();
       mesh.geometry = parts[key].build();
@@ -147,7 +148,7 @@ export function buildVehicleMeshes(
     plateMesh.position.set(0, -0.477, next.halfLengthM + 0.042);
     blobShadow.scale.set(next.halfWidthM * 2.8, 1, next.halfLengthM * 2.48);
     for (let i = 0; i < 4; i++) {
-      wheelPivots[i]!.scale.set(1, next.wheelRadiusM / 0.317, next.wheelRadiusM / 0.317);
+      wheelPivots[i]!.scale.set(1, next.wheelRadiusM / tyreRadius, next.wheelRadiusM / tyreRadius);
       wheelOffsets[i]!.set(
         i % 2 === 0 ? -next.halfTrackM : next.halfTrackM,
         -next.halfHeightM + 0.08 - next.suspension.restLengthM,

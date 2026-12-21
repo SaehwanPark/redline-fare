@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { buildCoachwork, buildWheel } from '../src/renderer/vehicle-coachwork';
+import { buildWheel } from '../src/renderer/alloy-wheel';
+import { buildCoachwork } from '../src/renderer/vehicle-coachwork';
 import { VEHICLE_PRESETS } from '../src/shared/presets';
 
 describe('garage body geometry', () => {
@@ -38,11 +39,11 @@ it('keeps the launch dimensions with finite normals and fewer triangles for each
     rr_targa: 0.3318,
     rr_classic: 0.3221,
   };
-  const wheel = buildWheel();
-  const wheelCost = wheel.getAttribute('position').count / 3;
-  wheel.dispose();
-  expect(wheelCost).toBeLessThan(1200);
   for (const p of Object.values(VEHICLE_PRESETS)) {
+    const wheel = buildWheel(p.id);
+    const wheelCost = wheel.getAttribute('position').count / 3;
+    wheel.dispose();
+    expect(wheelCost).toBeLessThan(1200);
     const box = new THREE.Box3();
     let total = 4 * wheelCost;
     for (const [name, batch] of Object.entries(buildCoachwork(p))) {

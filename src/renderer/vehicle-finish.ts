@@ -94,3 +94,33 @@ export function tailFinish(
     paint.box(white, [w * 1.51, 0.026, 0.094], [0, roof - 0.018, lip - 0.038]);
   }
 }
+
+// The base meets the opaque bumper. The face and eight bevels need no
+// back plate or hidden rounded corners.
+export function raisedLens(
+  batch: MeshBatch,
+  color: number,
+  centre: Point,
+  width: number,
+  height: number,
+  depth: number,
+) {
+  const [x, y, z] = centre;
+  const edge = Math.min(0.019, height * 0.24, Math.abs(width) * 0.23);
+  const at = (i: number, inner: boolean): Point => {
+    const t = i % 8;
+    const sx = t < 2 || t >= 6 ? 1 : -1,
+      sy = t < 4 ? 1 : -1;
+    const bevel = inner ? 0 : edge * 0.52;
+    const q = (t + 1) % 4;
+    return [
+      x + Math.sign(width) * sx * (Math.abs(width) / 2 - (q < 2 ? 0 : edge) - bevel),
+      y + sy * (height / 2 - (q < 2 ? edge : 0) - bevel),
+      z - (inner ? depth : 0),
+    ];
+  };
+  for (let i = 0; i < 8; i++)
+    batch.quad(color, at(i, true), at(i + 1, true), at(i + 1, false), at(i, false));
+  for (let i = 1; i < 7; i += 2)
+    batch.quad(color, at(0, false), at(i, false), at(i + 1, false), at(i + 2, false));
+}

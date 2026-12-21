@@ -70,7 +70,7 @@ it('keeps all four wheel mounts and independent light signals through garage cha
         car.reverseMat.emissiveIntensity,
       ]).toEqual([0.15, 0, 2.2]);
     }
-    expect(wheels.size).toBe(1);
+    expect(wheels.size).toBe(Object.keys(VEHICLE_PRESETS).length);
   } finally {
     for (const resource of resources) resource.dispose();
     vi.unstubAllGlobals();
