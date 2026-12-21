@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run typecheck && npm run build:dist",
-    "build:dist": "vite build && node scripts/generate-licenses.mjs --dist && node scripts/pack-assets.mjs --check && npm run check:boundaries",
+    "build:dist": "vite build --manifest && node scripts/generate-licenses.mjs --dist && node scripts/pack-assets.mjs --check && npm run check:boundaries",
     "package:qa": "npm run build && python3 scripts/package-qa.py",
     "package:release": "npm run build && python3 scripts/package-qa.py --release",
     "check:pages": "node scripts/check-pages.mjs",

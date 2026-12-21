@@ -49,7 +49,13 @@ await chromeBuild(async (browser, url, fallback) => {
       'Clipped credits',
     );
   };
+  let nextClick = 0;
   const download = async (name: string) => {
+    // With the circuit maps this test can otherwise issue eleven downloads
+    // in one second. Space out the clicks, still comparing every response.
+    const delay = nextClick - performance.now();
+    if (delay > 0) await page.waitForTimeout(delay);
+    nextClick = performance.now() + 175;
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('link', { name, exact: true }).click(),
