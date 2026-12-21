@@ -199,7 +199,12 @@ export class ChaseCameraRig {
     }
 
     // Speed-linked FOV (55° -> 68° per render-perf-budget SSOT)
-    const targetFov = lerp(chaseProfile.lowFov, chaseProfile.highFov, speedT);
+    // Open the lens earlier on a merge, keeping both endpoints unchanged.
+    const targetFov = lerp(
+      chaseProfile.lowFov,
+      chaseProfile.highFov,
+      speedT + 0.2 * speedT * (1 - speedT),
+    );
     if (Math.abs(this.camera.fov - targetFov) > 0.05) {
       this.camera.fov = expDamp(this.camera.fov, targetFov, 6.5, dt);
       this.camera.updateProjectionMatrix();
