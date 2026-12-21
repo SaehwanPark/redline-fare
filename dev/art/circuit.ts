@@ -11,7 +11,7 @@ import { record } from './record';
 const shots = [
   ['S1', 'gp', 5050],
   ['S2', 'gp', 2270],
-  ['S3', 'north', 4230],
+  ['S3', 'north', 19000],
   ['S4', 'north', 12012],
   ['S5', 'north', 11000],
   ['S6', 'south', 5365],

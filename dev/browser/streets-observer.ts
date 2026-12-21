@@ -17,7 +17,7 @@ interface View {
   z: number;
 }
 
-// Original physics ticks, positions after 1.19.0 rolling grip. See docs/driving-center.md.
+// Original physics ticks, positions verified on unmodified 1.25.0. See docs/driving-center.md.
 export const views: readonly View[] = [
   {
     id: 'broad',
@@ -46,8 +46,8 @@ export const views: readonly View[] = [
     drop: 'anc_pk_art_museum',
     approach: 22,
     frame: 550,
-    x: -270.4645,
-    z: -307.7319,
+    x: -270.47879,
+    z: -307.723389,
   },
   {
     id: 'old-city',
@@ -56,8 +56,8 @@ export const views: readonly View[] = [
     drop: 'anc_cc_city_hall_s',
     approach: 39,
     frame: 203,
-    x: 618.947,
-    z: 34.0973,
+    x: 618.943359,
+    z: 34.154118,
   },
 ];
 

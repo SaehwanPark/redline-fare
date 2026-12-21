@@ -141,7 +141,10 @@ async function captureView(
     assert.equal(result.scale, floor ? 0.8 : 1);
     assert.equal(result.impacts, 0);
     assert(result.calls > 0 && result.peakCalls <= 100);
-    assert(Math.hypot(result.x - view.x, result.z - view.z) < 0.01, JSON.stringify(report));
+    assert(
+      Math.hypot(result.x - view.x, result.z - view.z) < 0.01,
+      JSON.stringify([view.id, result.x, result.z]),
+    );
     return checkDrs ? await hudPixels(page, base, result.scale) : undefined;
   } finally {
     await page.close();
