@@ -231,10 +231,15 @@ export function CircuitMenu({
                   '코스를 불러오지 못했습니다. 연결을 확인해 주세요.',
                   'Could not load this course. Check your connection.',
                 )
-              : t(
-                  '면허 없이 모든 차량과 부품을 사용할 수 있습니다. 차고와 잔액은 그대로 유지됩니다.',
-                  'All cars and parts are available without a license. Your garage and balance stay unchanged.',
-                )}
+              : s.id === 'south'
+                ? t(
+                    '1968년 복원판입니다. 옛 피트와 분기, Bocksberg와 Müllenbach 일부는 추정해 만들었습니다.',
+                    '1968 reconstruction. The pits, junctions and parts of Bocksberg and Müllenbach are estimated.',
+                  )
+                : t(
+                    '면허 없이 모든 차량과 부품을 사용할 수 있습니다. 차고와 잔액은 그대로 유지됩니다.',
+                    'All cars and parts are available without a license. Your garage and balance stay unchanged.',
+                  )}
           </p>
           <button class="ct-go" onClick={go}>
             {loading

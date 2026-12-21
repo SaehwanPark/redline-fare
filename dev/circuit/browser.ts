@@ -75,7 +75,9 @@ async function check(url: string, fallback: boolean) {
     const scenes =
       course.id === 'gp'
         ? [600, 2380, 4510]
-        : [2240, 4550, 4930, 11990, 12060, 12140, 15100, 18900];
+        : course.id === 'south'
+          ? [600, 1020, 3450, 3910, 5440, 6150, 7300]
+          : [2240, 4550, 4930, 11990, 12060, 12140, 15100, 18900];
     for (const d of scenes) {
       await drive(2, d);
       await shot(String(d));
@@ -84,6 +86,24 @@ async function check(url: string, fallback: boolean) {
     assert.equal(end.valid, 1, JSON.stringify(end));
     assert.equal(end.best, end.time);
     await shot('finish');
+    const crashes = [];
+    if (course.id === 'south') {
+      for (const d of [10, 3860, 5439]) {
+        await drive(3, d);
+        const crash = await page.evaluate(() => window.circuitProbe.crash());
+        assert(crash.hits > 0, JSON.stringify(crash));
+        await shot('contact-' + d);
+        await page.keyboard.press('r');
+        const recovery = await page.evaluate(() => window.circuitProbe.read());
+        assert.equal(recovery.speed, 0);
+        await shot('recovery-' + d);
+        const next = await drive(3, crash.s + 110);
+        assert.equal(next.fault, 'recovery');
+        assert(next.s >= crash.s + 110 && next.s < crash.s + 111);
+        assert.equal(next.best, end.best);
+        crashes.push({ crash, recovery, next });
+      }
+    }
     const stats = await page.evaluate(() => window.circuitProbe.stats());
     assert(fallback ? stats.backendName.includes('WebGL2') : stats.backendName === 'WebGPU');
     assert(stats.drawCalls > 0 && stats.drawCalls <= 100);
@@ -108,10 +128,10 @@ async function check(url: string, fallback: boolean) {
     await page.waitForSelector('.title-track');
     assert.equal(await save(), prior);
     assert.deepEqual(errors, []);
-    const result = { version: browser.version(), stats, invalid, end };
+    const result = { version: browser.version(), stats, invalid, end, crashes };
     writeFileSync(output + '/' + backend + '.json', JSON.stringify(result, null, 2));
     console.log(stats.backendName, stats.drawCalls, end);
-    return end;
+    return { end, crashes };
   } finally {
     await browser.close();
   }

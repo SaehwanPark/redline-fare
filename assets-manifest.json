@@ -400,6 +400,15 @@
       "modified": true,
       "lazy": true,
       "download": "licenses/south.json"
+    },
+    {
+      "path": "src/renderer/circuit-historic.ts",
+      "purpose": "1968 paddock, wooden grandstands, road bridges and tied straw bales",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
     }
   ]
 }

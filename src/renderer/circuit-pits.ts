@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Track, Station } from '../shared/circuit/track';
 import { MeshBatch, type Disposable, type Point } from './mesh-batch';
+import { historicPaddock } from './circuit-historic';
 import { offset } from './circuit-landscape';
 
 export function trackSide(track: Track, scene: THREE.Scene, resources: Disposable[]) {
@@ -40,15 +41,19 @@ export function trackSide(track: Track, scene: THREE.Scene, resources: Disposabl
     for (let j = 0; j < 2; j++)
       paint(start, x, 0.036, j * 0.32, start.left / 20, 0.32, (i + j) % 2 ? navy : white);
   }
-  const span = start.right + start.runoff + 0.65;
-  for (const sign of [-1, 1]) {
-    box(start, navy, span * sign, 3.25, 0, 0.65, 7.5, 1);
-    box(start, red, span * sign, 2, 0, 0.82, 2, 1.1);
+  const historic = track.id === 'south';
+  if (historic) historicPaddock(track, box);
+  else {
+    const span = start.right + start.runoff + 0.65;
+    for (const sign of [-1, 1]) {
+      box(start, navy, span * sign, 3.25, 0, 0.65, 7.5, 1);
+      box(start, red, span * sign, 2, 0, 0.82, 2, 1.1);
+    }
+    box(start, navy, 0, 7.3, 0, span * 2 + 1, 2.1, 1.4);
+    box(start, red, 0, 8.4, 0, span * 2 + 1, 0.15, 1.6);
+    box(start, navy, 0, 5.9, 0, 4.5, 0.85, 0.4);
+    for (let i = -2; i <= 2; i++) box(start, 0x4bf99e, i * 0.82, 5.9, -0.24, 0.49, 0.48, 0.1);
   }
-  box(start, navy, 0, 7.3, 0, span * 2 + 1, 2.1, 1.4);
-  box(start, red, 0, 8.4, 0, span * 2 + 1, 0.15, 1.6);
-  box(start, navy, 0, 5.9, 0, 4.5, 0.85, 0.4);
-  for (let i = -2; i <= 2; i++) box(start, 0x4bf99e, i * 0.82, 5.9, -0.24, 0.49, 0.48, 0.1);
   if (track.id === 'north') {
     // T13 timing stand. The GP access and old pit bypass remain fenced off.
     for (let j = -3; j < 7; j++) {
@@ -131,6 +136,13 @@ export function trackSide(track: Track, scene: THREE.Scene, resources: Disposabl
     for (const side of [-1, 1]) {
       const w = side * ((side > 0 ? a.right : a.left) + a.runoff),
         u = side * ((side > 0 ? b.right : b.left) + b.runoff);
+      if (historic) {
+        if (i % 2 === 0) {
+          box(a, 0x503c2a, w + side * 0.08, 0.7, 0, 0.17, 1.64, 0.22);
+          box(a, 0xe6e0ce, w + side * 0.08, 1.43, 0, 0.19, 0.24, 0.23);
+        }
+        continue;
+      }
       const high = track.id === 'gp' && (i < 155 || i > points.length - 58);
       if (i % 2 === 0) {
         const height = high ? 5.4 : 2.9;
@@ -171,6 +183,7 @@ export function trackSide(track: Track, scene: THREE.Scene, resources: Disposabl
       }
     }
   }
+  signage(track, scene, resources, box);
   const geo = batch.build(),
     mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(geo, mat);
@@ -178,23 +191,28 @@ export function trackSide(track: Track, scene: THREE.Scene, resources: Disposabl
   mesh.castShadow = true;
   scene.add(mesh);
   resources.push(geo, mat);
-  signage(track, scene, resources);
 }
 
-function signage(track: Track, scene: THREE.Scene, resources: Disposable[]) {
+function signage(
+  track: Track,
+  scene: THREE.Scene,
+  resources: Disposable[],
+  box: Parameters<typeof historicPaddock>[1],
+) {
+  const historic = track.id === 'south';
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 512;
   const g = canvas.getContext('2d')!;
-  g.fillStyle = '#132337';
+  g.fillStyle = historic ? '#20483e' : '#132337';
   g.fillRect(0, 0, 1024, 512);
   g.fillStyle = '#ffce36';
   g.fillRect(0, 0, 85, 128);
   g.fillRect(939, 0, 85, 128);
-  g.font = 'italic 900 94px Arial';
+  g.font = historic ? 'bold 92px Georgia' : 'italic 900 94px Arial';
   g.textAlign = 'center';
   g.fillStyle = '#fff';
-  g.fillText('REDLINE   FARE', 512, 98);
+  g.fillText(historic ? 'START    ◆    ZIEL' : 'REDLINE   FARE', 512, 98);
   g.fillStyle = '#fff';
   g.fillRect(0, 128, 1024, 384);
   g.font = '900 114px Arial';
@@ -210,7 +228,8 @@ function signage(track: Track, scene: THREE.Scene, resources: Disposable[]) {
     indices.push(i, i + 1, i + 2, i + 2, i + 1, i + 3);
   }
   const p = track.points[0]!;
-  label(offset(p, -8, 6.32, -0.75), offset(p, 8, 6.32, -0.75), 1.95, 0.998, 0.753);
+  const bottomY = historic ? 5.94 : 6.32;
+  label(offset(p, -8, bottomY, -0.75), offset(p, 8, bottomY, -0.75), 1.95, 0.998, 0.753);
   // The remaining atlas holds the distance and name of each section.
   g.font = 'bold 29px Arial';
   g.textAlign = 'left';
@@ -219,13 +238,15 @@ function signage(track: Track, scene: THREE.Scene, resources: Disposable[]) {
     const m = track.points[station]!;
     const x = 256 + ((i - 1) % 3) * 256,
       y = 128 + Math.floor((i - 1) / 3) * 42;
-    g.fillStyle = '#15263c';
+    g.fillStyle = historic ? '#224738' : '#15263c';
     g.fillRect(x, y, 256, 42);
     g.fillStyle = '#ffce36';
     g.fillRect(x, y, 6, 42);
     g.fillStyle = '#fff';
     g.fillText(name, x + 14, y + 31, 230);
     const r = m.right + m.runoff;
+    for (const x of [r + 0.45, r + 5.15])
+      box(m, historic ? 0x563b24 : 0x6c7a82, x, -2, 0.14, 0.16, 10.8, 0.15);
     const a = offset(m, r - 0.2, 2.5),
       b = offset(m, r + 5.8, 2.5);
     const k = positions.length / 3;
@@ -247,6 +268,7 @@ function signage(track: Track, scene: THREE.Scene, resources: Disposable[]) {
     for (let k = 0; k < 3; k++) {
       const m = track.points[(i + track.points.length - 47 + 16 * k) % track.points.length]!;
       const r = sign * ((sign > 0 ? m.right : m.left) + m.runoff + 0.8);
+      box(m, historic ? 0x563b24 : 0x778286, r, 0, 0.15, 0.12, 4.36, 0.15);
       label(offset(m, r - 1, 1.22), offset(m, r + 1, 1.22), 1, 0.248, 0.503 - 0.25 * k);
     }
   }
