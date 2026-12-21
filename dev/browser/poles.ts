@@ -3,9 +3,11 @@ import { writeFileSync } from 'node:fs';
 import { checkChrome, start } from './quality-run';
 import { captureFrame, encodeVideo } from './quality-video';
 
+const stills = process.argv.includes('--stills');
 await checkChrome('poles', async (page, url, backend, base) => {
   await start(page, url);
   const rows = [];
+  const probes = [];
   for (const dark of [false, true])
     for (const id of ['signal_ns_3_4_0_r', 'lamp_637']) {
       await page.evaluate(
@@ -31,7 +33,17 @@ await checkChrome('poles', async (page, url, backend, base) => {
           window.replayKeys(['', '']);
           return window.readPole();
         }, frame);
-        await captureFrame(page, base, rows.length);
+        if (!stills) await captureFrame(page, base, rows.length);
+        else if ([0, 8, 10, 12, 16, 23, 26, 35].includes(frame)) {
+          await page.screenshot({
+            path: base + '-' + id + (dark ? '-night' : '-day') + '-' + frame + '.png',
+          });
+        }
+        if ([0, 23, 35].includes(frame)) {
+          const shadow = await page.evaluate(() => window.mastShadow());
+          probes.push({ id, dark, frame, tick: r.tick, ...shadow });
+          writeFileSync(base + '.shadows.json', JSON.stringify(probes, null, 2));
+        }
         rows.push(r);
         scene.push(r);
       }
@@ -56,6 +68,8 @@ await checkChrome('poles', async (page, url, backend, base) => {
       for (const r of scene) {
         assert(r.backend.endsWith(backend) && r.peak <= 100);
         assert.equal(r.lights, r.signs);
+        assert.equal(r.colliders, 2);
+        if (!r.away) assert.equal(r.enabled, !r.broken);
         assert.equal(r.missing, Number(id.startsWith('signal') && r.upright !== null && r.broken));
         assert.equal(r.night > 0.8, dark);
         if (id.startsWith('lamp')) {
@@ -63,6 +77,12 @@ await checkChrome('poles', async (page, url, backend, base) => {
           assert.equal(r.degenerate > 0, r.broken);
         }
       }
+      const [before, down, restored] = probes.slice(-3).map((p) => p.isolated);
+      assert(before && down && restored);
+      for (const probe of [before, down, restored]) assert(probe.cast && probe.pixels > 10);
+      assert(Math.hypot(before.x - down.x, before.y - down.y) > 50);
+      assert(Math.hypot(before.x - restored.x, before.y - restored.y) < 25);
+      if (!dark) assert(probes.slice(-3).every((p) => p.pixels > 10));
       assert(!first.broken && first.upright === 1);
       assert(held.broken && held.upright !== null && held.upright < 0.8);
       assert(scene.some((r) => r.upright !== null && r.upright < 1 && r.upright > held.upright!));
@@ -82,5 +102,5 @@ await checkChrome('poles', async (page, url, backend, base) => {
         assert(held.degenerate > 0);
       }
     }
-  encodeVideo(base, 10);
+  if (!stills) encodeVideo(base, 10);
 });

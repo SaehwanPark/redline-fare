@@ -83,6 +83,7 @@ async function captureView(
         '?view=' +
         view.id +
         (art ? '&art&camera' : '') +
+        (requested.includes('--shops') ? '&shops' : '') +
         (floor ? '&floor=1' : '') +
         (art && requested.includes('--mesh') ? '&mesh' : ''),
     );
@@ -137,6 +138,11 @@ async function captureView(
         backend: result.backend,
         scale: result.scale,
       });
+    if (requested.includes('--shops')) {
+      const shops = await page.evaluate(() => window.shopVisibility());
+      writeFileSync(base + '.shops.json', JSON.stringify(shops, null, 2) + '\n');
+      console.log(view.id, shops.visible.length, shops.profile, shops.coverage);
+    }
     writeFileSync(base + '.json', JSON.stringify(report, null, 2) + '\n');
     console.log(view.id, result.backend, result.tick, result.calls, result.peakCalls);
     assert.deepEqual(errors, []);

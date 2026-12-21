@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 
-function createCanvas(size = 256): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
+export function createCanvas(size = 256): {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+} {
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -215,10 +218,10 @@ export function createRoadMaps() {
   return { map: finalizeRepeatTexture(canvas, 1, 1), roughnessMap };
 }
 
-export function createSignTexture(entries: readonly (readonly [string, string])[], street = false) {
+export function streetSignTexture(entries: readonly (readonly [string, string])[]) {
   const { canvas, ctx } = createCanvas(1024);
   canvas.width = 512;
-  if (street) canvas.height = 96 * entries.length;
+  canvas.height = 96 * entries.length;
   const row = canvas.height / entries.length;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -226,28 +229,10 @@ export function createSignTexture(entries: readonly (readonly [string, string])[
     const y = row * i;
     ctx.fillStyle = bg;
     ctx.fillRect(0, y, 512, row);
-    ctx.fillStyle = '#f5e8c6';
-    ctx.font = i % 3 === 0 ? 'bold 37px Georgia,serif' : 'bold 34px system-ui';
-    if (street) {
-      ctx.font = 'bold 63px Arial,sans-serif';
-      ctx.fillStyle = ctx.strokeStyle = '#fcffeb';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(6, y + 7, 500, row - 14);
-    }
-    if (!street) {
-      ctx.fillStyle = 'rgba(255,242,213,0.72)';
-      if (i % 3 === 0) {
-        // The narrow top strip is stretched over the fabric above the sign.
-        for (let x = 12; x < 512; x += 40) ctx.fillRect(x, y + 1, 18, 4);
-      }
-      ctx.fillRect(6, y + row - 6, 500, 2);
-      if (i % 3 === 1) {
-        ctx.strokeStyle = '#e5c894';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(8, y + 6, 496, row - 12);
-      }
-      ctx.fillStyle = '#fff2d5';
-    }
+    ctx.font = 'bold 63px Arial,sans-serif';
+    ctx.fillStyle = ctx.strokeStyle = '#fcffeb';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(6, y + 7, 500, row - 14);
     ctx.fillText(name, 256, y + row * 0.51, 473);
   }
   const tex = new THREE.CanvasTexture(canvas);

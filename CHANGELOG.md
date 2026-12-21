@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.29.0] - 2026-12-21
+
+- Split long ground floors into individual shopfronts with curved, sloped and projecting canopies, lit displays, door frames and after-hours blinds. Keep the glass on the collision plane.
+- Give Old City, the Parkway, Center City and I-676 different masonry, rooflines and window frames. Refine both civic clock towers, the river reflection and the distant skyline.
+- Ground tree wells, benches and mast housings in the shared street layout. Give park trees branching canopies and carry shadows, signs, lamps and their spill through breakage and recovery.
+
 ## [1.28.0] - 2026-12-21
 
 - Match painted track edges, kerbs, concrete seams and worn shoulders to the surfaces under the tyres on all three circuits.

@@ -1,8 +1,9 @@
+import { groundMap } from './civic-ground';
 import { streetBorder, streets } from '../shared/street-border';
 import * as THREE from 'three';
 import type { RoadEdge, RoadGraph } from '../shared/road-graph';
 import type { Disposable } from './mesh-batch';
-import { NearbyInstances } from './nearby-instances';
+import { NearbyInstances, type Placement } from './nearby-instances';
 import { createRoadMaps } from './textures';
 
 class RoadDeck {
@@ -39,14 +40,58 @@ class RoadDeck {
   }
 }
 
+// Carry the shoulder across the unused side of a straight highway
+// junction. The joining ramp and all of the signal approaches stay open.
+export function highwayShoulders(graph: RoadGraph) {
+  const marks: Placement[] = [];
+  for (const node of graph.nodes) {
+    const exits = node.outgoingEdgeIndices.map((i) => graph.edges[i]!);
+    if (exits.length !== 3 || !exits.every((e) => e.district === 'highway')) continue;
+    for (const a of exits) {
+      const b = exits.find(
+        (e) =>
+          e.index > a.index &&
+          Math.abs(e.roadHalfWidthM - a.roadHalfWidthM) < 0.01 &&
+          e.dirX * a.dirX + e.dirZ * a.dirZ < -0.9999,
+      );
+      if (!b) continue;
+      const ramp = exits.find((e) => e !== a && e !== b)!;
+      const side = -Math.sign(ramp.dirX * a.rightX + ramp.dirZ * a.rightZ);
+      if (!side || ramp.roadHalfWidthM + 0.78 >= a.roadHalfWidthM) continue;
+      const paint = (along: number, offset: number, w: number, d: number, color: number) => {
+        marks.push({
+          center: [
+            node.x + a.dirX * along + a.rightX * offset * side,
+            0.019,
+            node.z + a.dirZ * along + a.rightZ * offset * side,
+          ],
+          size: [w, 1, d],
+          yaw: a.yawRad,
+          color,
+        });
+      };
+      paint(
+        (a.setbackM - b.setbackM) / 2,
+        a.roadHalfWidthM - 0.32,
+        0.119,
+        a.setbackM + b.setbackM + 0.196,
+        0xe0ddd1,
+      );
+      for (let s = 1 - b.setbackM; s < a.setbackM; s += 1.5)
+        paint(s, a.roadHalfWidthM - 0.611, 0.209, 0.32, 0xe1b35f);
+    }
+  }
+  return marks;
+}
+
 export function buildRoadway(
   graph: RoadGraph,
   group: THREE.Group,
   disposables: Disposable[],
-  borders = streetBorder(graph),
+  borders?: ReturnType<typeof streetBorder>,
 ) {
   const deck = new RoadDeck();
-  const { paint, props } = borders;
+  const { paint, props } = borders ?? streetBorder(graph);
   for (const e of streets(graph)) deck.add(e);
 
   const maps = createRoadMaps();
@@ -63,14 +108,16 @@ export function buildRoadway(
   disposables.push(geo, material, maps.map, maps.roughnessMap);
 
   const stripes = new NearbyInstances(
-    paint,
+    [...paint, ...highwayShoulders(graph)],
     new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     new THREE.MeshStandardMaterial({ roughness: 0.81 }),
   );
+  const concrete = borders ? groundMap('sidewalk') : null;
+  if (concrete) disposables.push(concrete);
   const paving = new NearbyInstances(
     props,
     new THREE.BoxGeometry(),
-    new THREE.MeshStandardMaterial({ roughness: 0.84 }),
+    new THREE.MeshStandardMaterial({ roughness: 0.84, map: concrete }),
   );
   stripes.mesh.receiveShadow = true;
   paving.mesh.receiveShadow = true;

@@ -215,6 +215,11 @@ function map(g: Brush, bark = false) {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+export function streetLeaves() {
+  const leaves = map(spray(new SeededRng(33211)), true);
+  leaves.anisotropy = 4;
+  return leaves;
+}
 export function foliageMaps() {
   const rng = new SeededRng(626205);
   const pine = bough(rng),
