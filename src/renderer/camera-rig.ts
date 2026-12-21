@@ -96,14 +96,22 @@ export class ChaseCameraRig {
       this.resetToSnapshot(snapshot);
     }
 
+    this.travel.subVectors(interpPos, this.lastTarget);
+    this.lastTarget.copy(interpPos);
     if (this.circuit) {
       // Follow most of the translation before damping. At 200 km/h smoothing
       // the entire world-space offset used to add over four metres of lag.
-      this.travel.subVectors(interpPos, this.lastTarget);
       this.travel.y *= 0.6;
       this.currentPos.addScaledVector(this.travel, 0.76);
       this.currentLook.addScaledVector(this.travel, 0.53);
-      this.lastTarget.copy(interpPos);
+    } else {
+      // Absorb more of the translation as the car clears the intersection.
+      // On reverse, keep the chase arm from collapsing into the rear window.
+      const t = clamp01((snapshot.forwardSpeedMs * 3.6 - 34) / 58);
+      const carry = snapshot.forwardSpeedMs < 0 ? 0.88 : 0.68 * t * t * (3 - 2 * t);
+      this.travel.y = 0;
+      this.currentPos.addScaledVector(this.travel, carry);
+      this.currentLook.addScaledVector(this.travel, carry * 0.65);
     }
     this.carForward.set(0, 0, -1).applyQuaternion(interpQuat);
     const bodyYaw = Math.atan2(-this.carForward.x, -this.carForward.z);
