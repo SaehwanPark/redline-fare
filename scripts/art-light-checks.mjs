@@ -86,6 +86,8 @@ for (const backend of backends) {
     assert.equal(after.lights.length, track ? 3 : 2);
     assert.deepEqual(before.map, [1024, 1024]);
     assert.deepEqual(after.map, [2048, 2048]);
+    assert(before.partialAlpha > 0, key);
+    assert.equal(after.partialAlpha, 0, key);
     for (const l of [before, after]) {
       assert(l.backend.toLowerCase().endsWith(backend));
       assert(l.baseline.calls <= 100 && l.noShadow.calls < l.baseline.calls);
@@ -122,6 +124,9 @@ for (const backend of backends) {
       'triangles, brake',
       before.brake.changed,
       after.brake.changed,
+      'partial alpha',
+      before.partialAlpha,
+      after.partialAlpha,
       'beam',
       after.headlights?.changed ?? 0,
       'ghost',
