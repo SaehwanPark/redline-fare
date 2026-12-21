@@ -10,7 +10,9 @@
 
 ### 조명만 바꾼 결과
 
-[기준 b086436](https://github.com/SaehwanPark/redline-fare/commit/b086436e2ea29a263c858c8a7395071c5d54b72e)의 배포 파일은 1.29.0과 같다. [조명 caef69c](https://github.com/SaehwanPark/redline-fare/commit/caef69c521ed6b1c0a86262574ac4e2bc79099e3)의 ZIP은 `2f62ebc67d995d3f3206f323a12c8321b0ed4c128310b7e8298036fc55001591`이다. [계측 원본](metrics/1.30.0-light.json.gz)에서 20쌍의 차량, 입력, 카메라와 광원 수가 같다. 안개를 114m부터 적용한 초안은 C1의 표식 영역 범위가 159에서 125로, S3은 173에서 154로 떨어져 제외했다. 177m부터 적용한 결과는 10장면 모두 허용폭에 든다.
+실험 도중 Chrome이 159.0.8154.108에서 .113으로 갱신됐다. 다른 브라우저 버전 사이의 비교를 중단하고 두 단계 모두 .113에서 새로 측정했다. 기존 1.29.0 주행 화면 20장은 .108과 .113 사이에도 PNG 바이트가 모두 일치했다. 조명 변경 후 S6 WebGPU는 두 버전 사이 11픽셀에 최대 6단계 차이가 있어 두 버전을 섞지 않는다. .113에서 S5·S6을 두 경로로 세 차례 더 재생해 확인했다.
+
+[기준 63181af](https://github.com/SaehwanPark/redline-fare/commit/63181afecd841762f03f095d6110e96b2f4c1a67)의 배포 파일은 1.29.0과 같다. [조명 caef69c](https://github.com/SaehwanPark/redline-fare/commit/caef69c521ed6b1c0a86262574ac4e2bc79099e3)의 ZIP은 `2f62ebc67d995d3f3206f323a12c8321b0ed4c128310b7e8298036fc55001591`이다. [계측 원본](metrics/1.30.0-light.json.gz)에서 20쌍의 차량, 입력, 카메라와 광원 수가 같다. 안개를 114m부터 적용한 초안은 C1의 표식 영역 범위가 159에서 125로, S3은 173에서 154로 떨어져 제외했다. 177m부터 적용한 결과는 10장면 모두 허용폭에 든다.
 
 | 명도 차이 | WebGPU 전 → 후 | WebGL2 전 → 후 |
 | --- | --- | --- |
