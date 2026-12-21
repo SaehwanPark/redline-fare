@@ -4,7 +4,7 @@
 
 [전체 로드맵](roadmap.md#post-launch) · [도심 전후 비교](visual-comparison.md) · [도심 충돌 검증](road-tests.md) · [서킷 통합 검증](circuit-release.md) · [코스 복원 범위](circuit-sources.md)
 
-[Phase 12 기준선과 재현 명령](art-baseline.md) · [Phase 13 차량과 바퀴](art-vehicles.md) · [방호벽 수정 후 물리 3 기준선](art-rails.md)
+[Phase 12 기준선과 재현 명령](art-baseline.md) · [Phase 13 차량과 바퀴](art-vehicles.md) · [방호벽 수정 후 물리 3 기준선](art-rails.md) · [Phase 14 노면과 서킷 환경](art-circuits.md)
 
 운전자가 어디서 제동하고 어느 경계까지 차를 붙일 수 있는지 화면에서 읽고, 그 예상대로 차가 반응하게 한다. 1.26.0을 기준으로 같은 비례의 두 시안을 비교해 1.27.0에서 반사와 재질을 구분하는 쪽을 선택했다.
 
@@ -143,6 +143,8 @@
 <a id="phase-14"></a>
 
 ### Phase 14 · 세 서킷의 노면과 주변 환경
+
+[1.28.0의 동일 입력 화면과 실측 결과](art-circuits.md) · [재현 절차](art-circuits.md#replay)
 
 **통과 조건** — 6장면, 144조건 완주, 192건 연습 재시작과 고스트 검증을 통과한다.
 

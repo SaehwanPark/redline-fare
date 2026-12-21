@@ -6,7 +6,7 @@
 
 도심 영업에서는 필라델피아를 2×2km로 압축한 네 구역을 달립니다. 승객을 태우고 운임과 팁으로 차고를 채우세요. 서킷에서 어떤 차를 타도 도심의 차고와 잔액, 면허는 그대로입니다.
 
-[![노르트슐라이페 숲길 내리막에서 156km/h로 코너에 접근하는 후륜구동 스포츠카](docs/images/circuits/valley.webp)](https://saehwanpark.github.io/redline-fare/)
+[![노르트슐라이페 비퍼만에서 150m 제동 표지를 향해 달리는 전륜구동 해치백](docs/images/art/1.28.0/wippermann.webp)](https://saehwanpark.github.io/redline-fare/)
 
 [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [같은 거리의 전후 화면](docs/visual-comparison.md)에서 바뀐 차체와 상점, 가로수와 야간 조명을 볼 수 있습니다.
 
@@ -22,6 +22,8 @@ python3 -m http.server 8751 --bind 127.0.0.1 --directory game/redline-fare-1.25.
 ```
 
 서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 영업 기록은 **백업**(영어판 **Backups**)으로 옮길 수 있습니다. 서킷 기록과 고스트는 주행한 사이트에 남습니다. 이전 타이틀의 영어판 [v1.0.0](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)은 도심 주행만 포함합니다.
+
+**서킷에서 읽을 수 있는 단서** · [세 코스의 주행 화면](docs/art-circuits.md)에서 제동 거리판, 연석 끝, 카루셀의 콘크리트 줄눈을 비교해 보세요. 노면의 고무 흔적은 앞차가 지나간 선을 표현합니다. 이 흔적을 따라 달릴 때 접지력이 달라지지는 않습니다.
 
 **서킷 기록 안내** · 1.27.1에서 [방호벽을 스치다가 급정지하던 현상](docs/art-rails.md)을 수정했습니다. 이전 버전의 기록과 고스트는 그대로 보관합니다. 새 물리 버전으로 첫 유효 랩을 달리면 개인 최고가 새로 생깁니다.
 

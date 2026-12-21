@@ -1,3 +1,4 @@
+import { northWindow } from '../circuit/memory';
 import { useLicense } from './licensed';
 import { startShift } from './start-shift';
 import assert from 'node:assert/strict';
@@ -5,7 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { SourceMap } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import { chromium, type Browser } from 'playwright';
+import { chromium, type Browser, type Page } from 'playwright';
 import { build, preview } from 'vite';
 import { frameMs, installClock, record, saveKey } from './keyboard';
 
@@ -13,7 +14,10 @@ const interval = 4096;
 const startFrame = 1000;
 const outDir = mkdtempSync(join(tmpdir(), 'redline-memory-'));
 const maps = new Map<string, SourceMap>();
-const output = 'artifacts/browser/allocations';
+const circuit = process.argv.includes('--circuit');
+const output =
+  process.env.REDLINE_ALLOCATIONS_DIR ??
+  'artifacts/browser/allocations' + (circuit ? '-circuit' : '');
 mkdirSync(output, { recursive: true });
 
 function location(url: string, line: number, column: number) {
@@ -27,10 +31,32 @@ function location(url: string, line: number, column: number) {
   return { key, where: path + ':' + (entry.originalLine + 1) };
 }
 
+async function cityWindow(page: Page, url: string, recording: Awaited<ReturnType<typeof record>>) {
+  await page.addInitScript(installClock, frameMs);
+  await useLicense(page);
+  await page.goto(url);
+  await startShift(page);
+  const trip = recording.trips[0]!;
+  async function drive(from: number, end: number) {
+    for (let i = from; i < end; i += 20)
+      await page.evaluate(
+        (frames) => window.replayKeys(frames),
+        recording.frames.slice(i, Math.min(end, i + 20)),
+      );
+  }
+  async function check() {
+    assert.deepEqual(
+      await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), saveKey),
+      trip.progression,
+    );
+  }
+  return { drive, check, end: trip.frame };
+}
+
 async function sample(
   browser: Browser,
   url: string,
-  recording: Awaited<ReturnType<typeof record>>,
+  recording: Awaited<ReturnType<typeof record>> | null,
   fallback: boolean,
 ) {
   const page = await browser.newPage({
@@ -40,38 +66,26 @@ async function sample(
   try {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.addInitScript(installClock, frameMs);
     if (fallback)
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
-    await useLicense(page);
-    await page.goto(url);
-    await startShift(page);
+    const { drive, check, end } = recording
+      ? await cityWindow(page, url, recording)
+      : await northWindow(page, url);
     const client = await page.context().newCDPSession(page);
     await client.send('HeapProfiler.enable');
-    const drive = async (from: number, end: number) => {
-      for (let i = from; i < end; i += 20)
-        await page.evaluate(
-          (frames) => window.replayKeys(frames),
-          recording.frames.slice(i, Math.min(end, i + 20)),
-        );
-    };
     await drive(0, startFrame);
     await client.send('HeapProfiler.startSampling', {
       samplingInterval: interval,
       includeObjectsCollectedByMajorGC: true,
       includeObjectsCollectedByMinorGC: true,
     });
-    const trip = recording.trips[0]!;
-    await drive(startFrame, trip.frame);
+    await drive(startFrame, end);
     const { profile } = await client.send('HeapProfiler.stopSampling');
     assert.deepEqual(errors, []);
-    assert.deepEqual(
-      await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), saveKey),
-      trip.progression,
-    );
+    const route = await check();
     const groups: Record<string, number> = {};
     const lines: Record<string, number> = {};
-    const frames = trip.frame - startFrame;
+    const frames = end - startFrame;
     let total = 0;
     function visit(node: typeof profile.head, caller: ReturnType<typeof location>) {
       const f = node.callFrame;
@@ -99,6 +113,7 @@ async function sample(
     assert.equal(backend, fallback ? 'webgl2' : 'webgpu');
     const report = {
       backend,
+      route,
       chrome: browser.version(),
       frames,
       interval,
@@ -133,7 +148,7 @@ try {
     );
     maps.set(file, new SourceMap(JSON.parse(readFileSync(asset + '.map', 'utf8'))));
   }
-  const recording = await record(true);
+  const recording = circuit ? null : await record(true);
   const server = await preview({ build: { outDir }, preview: { host: '127.0.0.1', port: 0 } });
   try {
     const url = server.resolvedUrls?.local[0];
