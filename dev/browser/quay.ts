@@ -4,10 +4,13 @@ import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
 import { approaches } from './quay-observer';
 import { captureBuild } from '../art/record';
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const before = process.argv.includes('--before');
+const reference = process.env.REDLINE_QUAY_PEDALS;
+if (reference) assert(before, 'Only replay the pedal on the open shore');
 const build = captureBuild();
 const states = new Map<string, object>();
 await checkChrome('quay', async (page, url, backend, path) => {
@@ -29,7 +32,17 @@ await checkChrome('quay', async (page, url, backend, path) => {
     await page.locator('.title-drive').evaluate((el: HTMLButtonElement) => el.click());
     await page.locator('.hud-speed').waitFor();
     await page.evaluate(() => document.fonts.ready);
+    if (reference) {
+      const recorded = JSON.parse(readFileSync(join(reference, backend + '.json'), 'utf8'));
+      const view = recorded.views.find((v: { scene: { id: string } }) => v.scene.id === scene.id);
+      assert.deepEqual(view.scene, scene);
+      assert.equal(view.pedal.length, view.frames.at(-1).state.tick);
+      await page.evaluate((pedal: number[]) => {
+        window.quayPedal = pedal;
+      }, view.pedal);
+    }
     const frames = [];
+    let pedal: number[] | undefined;
     let frame = 0;
     const arch = scene.id.startsWith('arch');
     const marks =
@@ -57,6 +70,8 @@ await checkChrome('quay', async (page, url, backend, path) => {
       frame++;
       const sequence = Buffer.from(raw, 'base64');
       assert.equal(sequence.length, 9 * 8 * state.tick);
+      if (!hall && !scene.id.startsWith('mirror') && frame === marks.at(-1))
+        pedal = Array.from({ length: state.tick }, (_, i) => sequence.readDoubleLE(i * 72));
       const recorded = {
         ...state,
         input: createHash('sha256').update(sequence).digest('hex'),
@@ -84,7 +99,7 @@ await checkChrome('quay', async (page, url, backend, path) => {
         ? await page.evaluate(() => window.quayLight())
         : undefined;
     if (light) console.log(scene.id, JSON.stringify(light));
-    views.push({ scene, frames, light });
+    views.push({ scene, frames, light, pedal });
   }
   writeFileSync(
     path + '.json',

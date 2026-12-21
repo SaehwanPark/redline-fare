@@ -60,6 +60,16 @@ function watch() {
     return spawn.apply(this, args);
   };
   CitySimulation.prototype.step = function (...args) {
+    // A held key's assist follows axle load. After impact the two
+    // vehicles no longer have the same speed. Replay the recorded
+    // continuous pedal on the open bank for a second, matched run.
+    if (window.quayPedal) {
+      const index = snapshot().tick;
+      const throttle = window.quayPedal[index];
+      if (throttle === undefined || !Number.isFinite(throttle) || throttle < 0 || throttle > 1)
+        throw Error('Invalid pedal at ' + index);
+      args[0] = { ...args[0], throttle };
+    }
     const r = step.apply(this, args);
     tick(args[0]);
     const v = snapshot();
@@ -92,6 +102,7 @@ declare global {
   interface Window {
     quay: ReturnType<typeof watch>;
     quayLight: ReturnType<typeof quayLight>;
+    quayPedal?: number[];
   }
 }
 
