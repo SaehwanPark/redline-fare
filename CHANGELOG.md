@@ -6,6 +6,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 ## [1.29.0] - 2026-12-21
 
 - Split long ground floors into individual shopfronts with curved, sloped and projecting canopies, lit displays, door frames and after-hours blinds. Keep the glass on the collision plane.
+- Give Old City, the Parkway, Center City and I-676 different masonry, rooflines and window frames. Refine both civic clock towers, the river reflection and the distant skyline.
 
 ## [1.28.0] - 2026-12-21
 

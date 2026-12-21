@@ -1,3 +1,4 @@
+import { buildSkyline, riverFinish } from './riverfront';
 import * as THREE from 'three';
 import type {
   ActiveTrouble,
@@ -63,7 +64,12 @@ export class CityOverlays {
   private readonly colorAmber = new THREE.Color(0xf59e0b);
   private readonly colorOff = new THREE.Color(0x334155);
 
-  constructor(graph: RoadGraph, layout?: WorldLayout, useNodes = true) {
+  constructor(
+    graph: RoadGraph,
+    layout?: WorldLayout,
+    useNodes = true,
+    horizon = new THREE.Color(0xdbeafe),
+  ) {
     const blocks = designBlocks(graph);
     this.facades = buildFacades(blocks, useNodes, !!layout?.landmarks?.length);
     this.group.add(this.facades.walls);
@@ -80,13 +86,22 @@ export class CityOverlays {
       const wGeom = new THREE.PlaneGeometry(1, 1);
       wGeom.rotateX(-Math.PI * 0.5);
       this.waves = riverNormals();
-      const wMat = new THREE.MeshStandardMaterial({
-        normalMap: this.waves,
-        normalScale: new THREE.Vector2(0.21, 0.42),
-        color: 0xffffff,
-        roughness: 0.276,
-        metalness: 0.144,
-      });
+      const river = layout.waterZones[0]!;
+      const night = this.facades.night;
+      const banks =
+        layout.waterZones.length === 1 && river.yawRad === 0 && layout.landmarks?.length;
+      if (banks && night)
+        buildSkyline(this.group, layout.halfExtentM, river, horizon, night, this.disposables);
+      const wMat =
+        banks && night
+          ? riverFinish(layout, river, this.waves, horizon, night, this.disposables)
+          : new THREE.MeshStandardMaterial({
+              normalMap: this.waves,
+              normalScale: new THREE.Vector2(0.21, 0.42),
+              color: 0xffffff,
+              roughness: 0.276,
+              metalness: 0.144,
+            });
       const wMesh = new THREE.InstancedMesh(wGeom, wMat, layout.waterZones.length);
       for (let i = 0; i < layout.waterZones.length; i += 1) {
         const wz = layout.waterZones[i]!;

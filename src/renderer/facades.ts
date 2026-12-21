@@ -1,3 +1,4 @@
+import { masonryStride } from './urban-masonry';
 import * as THREE from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import {
@@ -30,7 +31,8 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
     uvs: number[] = [],
     tints: number[] = [],
     indices: number[] = [],
-    styles: number[] = [];
+    styles: number[] = [],
+    masonry: number[] = [];
   const tint = new THREE.Color();
   for (const [i, b] of blocks.entries()) {
     const w = b.halfWidthX,
@@ -44,6 +46,10 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
       new THREE.Color(brick ? 0xc98862 : curtain ? 0x435d78 : 0xbfb6a1),
       brick ? 0.14 : curtain ? 0.35 : 0.38 + (i % 4) * 0.067,
     );
+    const historic = b.district === 'old_city' && b.heightM < 43;
+    const lightStone = b.district === 'parkway';
+    if (historic) tint.lerp(new THREE.Color(0xa04a33), 0.47);
+    if (lightStone) tint.lerp(new THREE.Color(0xc9bca5), 0.63);
     const bottom = retail ? shopHeight : 0;
     const floors = Math.max(2, Math.round((b.heightM - bottom) / (brick ? 3.39 : 3.89)));
     for (const [x, z, dx, dz] of [
@@ -69,7 +75,13 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
         );
         uvs.push(u * bays, v * floors + Number(retail));
         tints.push(tint.r, tint.g, tint.b);
-        styles.push(Number(brick), Number(curtain), i * 391 + Math.abs(x + z), b.frame);
+        masonry.push(
+          masonryStride(b),
+          Number(historic),
+          Number(lightStone),
+          Number(b.district === 'highway'),
+        );
+        styles.push(Number(brick || historic), Number(curtain), i * 391 + Math.abs(x + z), b.frame);
       }
       indices.push(n, n + 1, n + 2, n, n + 2, n + 3);
     }
@@ -78,6 +90,7 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
+  geo.setAttribute('masonry', new THREE.Float32BufferAttribute(masonry, 4));
   geo.setAttribute('styleData', new THREE.Float32BufferAttribute(styles, 4));
   geo.setIndex(indices);
   geo.computeVertexNormals();
@@ -90,6 +103,7 @@ function facadeShader() {
   const material = new MeshStandardNodeMaterial();
   const night = uniform(0);
   const style = attribute('styleData', 'vec4');
+  const type = attribute('masonry', 'vec4');
   const units = uv();
   const wall = attribute('color', 'vec3');
   const coord = fract(units);
@@ -117,7 +131,8 @@ function facadeShader() {
   const width = mix(float(0.287).add(wide.mul(0.061)).sub(narrow.mul(0.039)), 0.459, windows);
   const height = mix(float(0.316).add(narrow.mul(0.044)), 0.394, windows);
   const point = coord.sub(vec2(0.5, 0.501)).div(vec2(width, height));
-  const edge = max(point.x.abs(), point.y.abs());
+  const arch = point.x.pow2().mul(0.314).mul(type.y);
+  const edge = max(point.x.abs(), max(point.y.add(arch), point.y.negate()));
   const aa = fwidth(units).length().mul(0.89).clamp(0.008, 0.34);
   const fade = smoothstep(265, 500, distance).oneMinus();
   const frame = smoothstep(float(1.136).sub(aa), float(1.136).add(aa), edge).oneMinus().mul(fade);
@@ -135,7 +150,16 @@ function facadeShader() {
     .mul(style.y)
     .mul(ground.oneMinus())
     .mul(fade);
-  const pane = aperture.mul(mullion).mul(rib.oneMinus());
+  const colonial = min(
+    fract(point.x.mul(1.45).add(0.5)).sub(0.5).abs(),
+    fract(point.y.mul(2)).sub(0.5).abs(),
+  );
+  const sash = mix(
+    1,
+    smoothstep(0, 0.072, colonial).mul(0.73).add(0.27),
+    type.y.mul(smoothstep(0.036, 0.11, aa).oneMinus()),
+  );
+  const pane = aperture.mul(mullion).mul(rib.oneMinus()).mul(sash);
 
   const ray = vec3(slope, 1);
   const nearFace = step(vec3(0), ray).mul(2).sub(1);
@@ -167,7 +191,21 @@ function facadeShader() {
     .mul(smoothstep(19, 69, distance).oneMinus());
   const cornice = step(0.948, coord.y).mul(fade).mul(0.312);
   const lintel = step(0.799, coord.y).mul(step(0.852, coord.y).oneMinus()).mul(frame);
+  const division = units.x.div(type.x);
+  const bay = hash(floor(division).add(style.z.round()));
+  const patina = mix(
+    vec3(1),
+    mix(vec3(0.57, 0.41, 0.34), vec3(1.384, 1.28, 1.21), bay),
+    type.y.mul(0.94),
+  );
+  const ashlar = step(0.937, fract(units.y.mul(5)))
+    .mul(type.z)
+    .mul(0.26);
+  const face = smoothstep(0.011, 0.052, fract(division)).mul(0.29).add(0.71);
   const stone = wall
+    .mul(patina)
+    .mul(face)
+    .mul(ashlar.oneMinus())
     .mul(mortar.mul(0.41).add(1).add(cornice))
     .mul(mix(0.719, 1, smoothstep(0, 6, positionWorld.y)));
   const sill = smoothstep(0.08, 0.14, coord.y)
@@ -179,7 +217,21 @@ function facadeShader() {
     .add(rib.mul(0.174));
   const glow = mix(vec3(0.85, 0.66, 0.38), vec3(0.58, 0.775, 1), step(0.885, variation));
 
-  material.colorNode = mix(trim, glass, pane);
+  const rim = smoothstep(0.979, 1.065, edge).mul(smoothstep(1.124, 1.21, edge).oneMinus());
+  const bevel = point.x.mul(-0.37).add(point.y.mul(-0.58)).mul(rim).mul(0.681);
+  const relief = trim.mul(bevel.add(1)).mul(float(1).sub(type.w.mul(0.145)));
+  const granite = smoothstep(0.902, 1, point.y).mul(frame).mul(type.y.add(type.z));
+  const accents = relief.add(granite.mul(vec3(0.226, 0.164, 0.107)));
+  // An upper pane reflects more sky above the opposing roof, while the
+  // lower rows keep their interior and a dark reveal on the shaded side.
+  const skyline = hash(floor(units.x.mul(0.138)).add(style.z.round()));
+  const reflection = smoothstep(
+    skyline.mul(0.242).add(0.134),
+    skyline.mul(0.242).add(0.21),
+    slope.y,
+  );
+  const mirror = reflection.mul(night.oneMinus()).mul(vec3(0.063, 0.121, 0.176));
+  material.colorNode = mix(accents, glass.add(mirror), pane);
   material.emissiveNode = glow.mul(lit).mul(litWall).mul(pane).mul(night).mul(0.798);
   material.roughnessNode = mix(0.903, 0.239, pane);
   material.metalnessNode = pane.mul(0.236);

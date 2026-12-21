@@ -1,3 +1,4 @@
+import { upperStoreys, roofline } from './urban-masonry';
 import * as THREE from 'three';
 import { shopBays, type BlockDesign } from './block-design';
 import { MeshBatch, type Disposable, type Point } from './mesh-batch';
@@ -23,6 +24,7 @@ export function shopRow(
     y,
     b.centerZ - sz * offset + cx * (d + depth),
   ];
+  upperStoreys(b, 2 * w, yaw, at, trim);
   const cornice = b.heightM < 25 ? 0xe1cab0 : 0xb3b5ae;
   trim.push({ center: at(0, 4.43, 0.125), size: [2 * w + 0.7, 0.33, 0.53], color: cornice, yaw });
   trim.push({
@@ -70,23 +72,9 @@ export function buildShopfronts(
   const trim: Placement[] = [],
     labels = new Awnings(),
     glass = new DisplayWindows();
-  for (const [i, b] of blocks.entries()) {
+  for (const b of blocks) {
     for (let side = 0; side < 4; side++) shopRow(b, side, trim, labels, glass);
-    // Rooftops remain visible far beyond the sidewalk detail radius.
-    if (b.heightM > 36) {
-      const h = b.heightM * 0.118;
-      const box = (scale: number, height: number, y: number, tint: number) =>
-        roofs.add(
-          new THREE.BoxGeometry(b.halfWidthX * scale, height, b.halfLengthZ * scale)
-            .rotateY(b.yawRad ?? 0)
-            .translate(b.centerX, b.heightM + y, b.centerZ),
-          tint,
-        );
-      box(1.486, h, h / 2, b.colorHex);
-      box(1.494, 0.47, h, b.trimColorHex);
-      if (i % 3 === 0)
-        roofs.box(0x647487, [0.565, h * 1.48, 0.565], [b.centerX, b.heightM + h * 1.73, b.centerZ]);
-    }
+    roofline(b, roofs);
   }
   const roof = new THREE.Mesh(
     roofs.build(),

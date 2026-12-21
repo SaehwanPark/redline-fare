@@ -143,6 +143,24 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/riverfront.ts",
+      "purpose": "Procedural perimeter skyline and distant steel arch with a Schuylkill reflection profile sampled from street and building geometry",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/civic-hall.ts",
+      "purpose": "Sculpted clock towers, stone arches, pilasters and roof pavilions for the historic halls",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/facades.ts",
       "purpose": "TSL stone, brick and curtain wall facades with window parallax and room lighting",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
@@ -154,6 +172,15 @@
     {
       "path": "src/renderer/shopfronts.ts",
       "purpose": "Original shopfront lettering, canopies and roof detail",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/urban-masonry.ts",
+      "purpose": "District-specific stone piers, balconies, rooflines and chimneys",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
