@@ -11,21 +11,25 @@ export function keyThrottle(
   vehicle: Readonly<VehicleSnapshot>,
   steer: number,
 ): number {
-  if (!previous) return 0.16; // A tap also releases the curb-stop wait.
   const speed = vehicle.forwardSpeedMs;
+  const rolling = smoothstep(5, 13, speed);
+  // A tap releases a curb stop. On the move, take up drive gently after a lift.
+  if (!previous) return vehicle.autoStopActive ? 0.16 : 0.16 - 0.06 * rolling;
   const turning =
     smoothstep(3, 11, speed) *
     Math.max(Math.abs(steer) * 0.6, smoothstep(0.12, 0.92, Math.abs(vehicle.weightTransfer.latG)));
-  // Equal torque can overwhelm just one driven tire. On corner entry
-  // blend back to the axle budget so the inside tire can't cut all power.
-  const straight = driveLoadBlend(speed) * (1 - smoothstep(0.05, 0.5, Math.abs(steer)));
+  // As rolling protection fades, keep following the lightest driven tire
+  // through the turn and the transfer of weight on exit.
+  const wheelLoad = driveLoadBlend(speed);
+  const straight = wheelLoad * (1 - smoothstep(0.05, 0.5, Math.abs(steer)));
   const bumps = SURFACES[vehicle.dominantSurface].bumpAmplitudeM;
   // Apply headroom before clamping so a taller gear can use the full pedal.
   const fraction = 0.9 - 0.03 * smoothstep(0.002, 0.022, bumps);
   const limit = Math.min(1, vehicle.wheelThrottleLimit * fraction);
-  const budget = lerp(vehicle.tractionThrottle, limit, straight);
+  const budget = lerp(vehicle.tractionThrottle, limit, wheelLoad);
   const target = Math.max(0.1, budget * (1 - 0.22 * turning));
-  const rate = previous < 0.3 ? 0.015 : 0.02;
+  // Ease off the initial ramp as the pedal passes 30% travel.
+  const rate = lerp(0.015 - 0.003 * rolling, 0.02, smoothstep(0.2, 0.4, previous));
   const delta = target - previous;
   // Filter the suspension ripple without delaying a change of surface or gear.
   const ripple = smoothstep(0.003, 0.012, bumps);

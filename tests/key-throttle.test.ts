@@ -7,6 +7,32 @@ import { makeInput } from '../dev/headless/scenarios';
 import { CURB_STOP_THROTTLE_CANCEL_THRESHOLD } from '../src/dispatch/curb-stop';
 afterEach(() => vi.unstubAllGlobals());
 
+it('eases back into drive while moving, then follows the lightest driven tire through a bend', async ({
+  onTestFinished,
+}) => {
+  const sim = await HeadlessSimulation.create({ layout: WHITEBOX_TEST_TRACK });
+  onTestFinished(() => sim.dispose());
+  const v = {
+    ...sim.getSnapshot(),
+    forwardSpeedMs: 20,
+    tractionThrottle: 1,
+    wheelThrottleLimit: 1.5,
+  };
+  let pedal = keyThrottle(0, v, 0);
+  expect(pedal).toBeCloseTo(0.1);
+  for (let i = 1; i < 15; i++) pedal = keyThrottle(pedal, v, 0);
+  expect(pedal).toBeGreaterThan(0.25);
+  expect(pedal).toBeLessThan(0.3);
+  for (let i = 15; i < 120; i++) pedal = keyThrottle(pedal, v, 0);
+  expect(pedal).toBe(1);
+  v.wheelThrottleLimit = 0.48;
+  for (let i = 0; i < 60; i++) pedal = keyThrottle(pedal, v, 0.6);
+  expect(pedal).toBeGreaterThan(0.35);
+  expect(pedal).toBeLessThan(v.wheelThrottleLimit);
+  v.autoStopActive = true;
+  expect(keyThrottle(0, v, 0)).toBeGreaterThanOrEqual(CURB_STOP_THROTTLE_CANCEL_THRESHOLD);
+});
+
 it('carries a held accelerator through a real corner without a lift or a second keypress', async ({
   onTestFinished,
 }) => {

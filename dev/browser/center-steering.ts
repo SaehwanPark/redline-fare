@@ -16,10 +16,15 @@ async function read(page: Page, frames: number, dx = 0) {
       window.dispatchEvent(
         new MouseEvent('mousemove', { movementX: dx, movementY: 10, buttons: 1 }),
       );
-      window.replayKeys(Array<string>(frames).fill(''));
+      for (let i = 0; i < frames; i++) {
+        window.replayKeys(['']);
+        const warning = document.querySelector('.dc-tires b');
+        if (warning) throw Error('Tire warning during steering return ' + warning.textContent);
+      }
       const rows = document.querySelectorAll<HTMLElement>('.hud-steering .steering-axis i');
       if (rows.length !== 2) throw Error('Missing steering readout');
       return {
+        speed: Number(document.querySelector('.dc-speed > b')?.textContent),
         mouse: Math.round(2 * parseFloat(rows[0]!.style.left) - 100),
         wheel: (parseFloat(rows[1]!.style.left) - 50) * 0.8,
       };
@@ -103,10 +108,35 @@ await chromeBuild(async (browser, url, fallback) => {
     assert.equal(await gauge.count(), 0);
     await page.keyboard.press('p');
     assert.equal((await read(page, 2)).mouse, 0);
+    // Lift, turn and get back on the gas. Sample the actual HUD through
+    // a drag, a pause in hand motion and the exit on the straight.
+    await page.mouse.up();
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.mouse.move(640, 360);
+    await page.mouse.down();
+    await page.keyboard.down('w');
+    const entry = await read(page, 90);
+    assert(entry.speed >= 62 && entry.speed <= 70);
+    await page.keyboard.up('w');
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.move(640 - (i + 1) * 70, 360);
+      await read(page, 1);
+    }
+    await page.keyboard.down('w');
+    const turn = await read(page, 1);
+    assert(turn.mouse < 0 && turn.wheel < -1);
+    await page.screenshot({ path: folder + '/' + (fallback ? 'gl' : 'gpu') + '-turn.png' });
+    const straight = await read(page, 10);
+    assert.equal(straight.mouse, 0);
+    assert(Math.abs(straight.wheel) < 0.05);
+    const exit = await read(page, 20);
+    assert(exit.speed > entry.speed + 5);
+    await page.keyboard.up('w');
+    await page.mouse.up();
     const counts = await page.evaluate(() => window.drawCount);
     assert(fallback ? counts.webgl2 > 0 : counts.webgpu > 0);
     assert.deepEqual(errors, []);
-    console.log({ fallback, first, idle, quick, released });
+    console.log({ fallback, first, idle, quick, released, entry, turn, straight, exit });
   } finally {
     await page.close();
   }

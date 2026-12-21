@@ -31,9 +31,11 @@ export class MouseSteering {
   move(dx: number, response: number): void {
     if (!dx) return;
     this.position = clamp(this.position + dx * MOUSE_STEP * response, -1, 1);
-    // A deliberate crossing of centre becomes a new turn.
-    this.unwinding = this.position * dx < 0;
-    this.idle = 0;
+    // Repeated small reports in the return direction are one continuous
+    // gesture. Start a fresh turn only once we cross centre or steer away.
+    const back = this.position * dx < 0;
+    if (!back || !this.unwinding) this.idle = 0;
+    this.unwinding = back;
   }
 
   advance(): void {

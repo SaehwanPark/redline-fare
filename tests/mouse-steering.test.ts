@@ -45,6 +45,17 @@ it('distinguishes a nudge back from continued motion and a deliberate turn throu
   expect(tick(idle, 1)).toBe(0);
 });
 
+it.each([-1, 1])('keeps unwinding during a slow continuous return, direction %i', (direction) => {
+  const axis = new MouseSteering();
+  axis.move(direction * 300, 0.75);
+  for (let i = 0; i < 8 && axis.position; i++) {
+    axis.move(-direction, 0.75);
+    axis.advance();
+    expect(axis.position * direction).toBeGreaterThanOrEqual(0);
+  }
+  expect(axis.position).toBe(0);
+});
+
 it('uses the same return at 20 and 120 Hz, including during a pad override', async ({
   onTestFinished,
 }) => {

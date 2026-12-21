@@ -17,9 +17,10 @@ import { sourceRevision } from './revision';
 
 const seed = 20261220;
 const stress = process.argv.includes('--stress');
+const balance = process.argv.includes('--balance');
 const tuned = { turbo: 2, tires: 2, brakes: 2, suspension: 2 } as const;
-const trials = [
-  // Entry speed, time off W, steering command and duration after reapplying W (ticks).
+// Entry speed, time off W, steering command and duration after reapplying W (ticks).
+const turns = [
   [35, 12, 1, 45],
   [50, 24, -1, 36],
   [64, 12, 1, 24],
@@ -30,11 +31,24 @@ const trials = [
   [90, 12, -0.1, 72],
   [70, 12, 0, 60],
 ] as const;
+// Hold a graduated input for one second. Leave time for steering to settle
+// before comparing yaw to the path of a car rolling without lateral slip.
+const arcs = [
+  [22, 12, 0.32, 120],
+  [30, 12, -0.24, 120],
+  [35, 18, 0.23, 120],
+  [40, 18, -0.2, 120],
+  [50, 18, 0.17, 120],
+  [58, 18, -0.14, 120],
+  [65, 18, -0.12, 120],
+  [78, 18, 0.1, 120],
+  [90, 18, -0.085, 120],
+] as const;
 
 function run(sim: HeadlessSimulation, speed: number, lift: number, steer: number, hold: number) {
   sim.reset(seed);
   const v = sim.getSnapshot();
-  const { tire } = sim.getPreset();
+  const { tire, frontAxleZM, rearAxleZM } = sim.getPreset();
   const input = makeInput(0, 0, 0, 0, Math.abs(steer) === 1);
   for (let i = 0; i < 120; i++) sim.step(input);
   for (let i = 0; i < 2400 && v.speedKmh < speed; i++) {
@@ -42,7 +56,10 @@ function run(sim: HeadlessSimulation, speed: number, lift: number, steer: number
     sim.step(input);
   }
   assert(v.speedKmh >= speed);
-  let entry = 0,
+  let bias = 0,
+    yaw = 0,
+    targetYaw = 0,
+    entry = 0,
     peakSlip = 0,
     over = 0,
     front = 0,
@@ -76,6 +93,13 @@ function run(sim: HeadlessSimulation, speed: number, lift: number, steer: number
     body = Math.max(body, Math.abs(v.slipAngleDeg));
     peakYaw = Math.max(peakYaw, Math.abs(v.yawRateRadS));
     heading += radToDeg(v.yawRateRadS * FIXED_DT) * Math.sign(steer);
+    if (balance && i >= 30 && i < hold) {
+      const [fl, fr, rl, rr] = v.wheels;
+      bias += (fl.slipAngleRad + fr.slipAngleRad - rl.slipAngleRad - rr.slipAngleRad) * 0.5;
+      yaw += v.yawRateRadS * FIXED_DT;
+      targetYaw +=
+        (v.speedMs * Math.tan(v.steeringAngleRad) * FIXED_DT) / (frontAxleZM + rearAxleZM);
+    }
     if (i === hold) exit = v.speedKmh;
     if (i >= hold + 90) {
       tailYaw = Math.max(tailYaw, Math.abs(v.yawRateRadS));
@@ -89,6 +113,8 @@ function run(sim: HeadlessSimulation, speed: number, lift: number, steer: number
     lift,
     steer,
     hold,
+    biasDeg: balance ? (radToDeg(bias) * Math.sign(steer)) / (hold - 30) : null,
+    yawRatio: balance ? yaw / targetYaw : null,
     entry,
     exit,
     end: v.speedKmh,
@@ -129,7 +155,7 @@ for (const baseSurface of SURFACE_TAGS) {
         sim.setWetRailGripMult(spec.comfort.wetRailGripMult);
         for (const mode of stress ? DRIVING_MODE_ORDER : (['Comfort'] as const)) {
           sim.setDrivingMode(mode);
-          for (const [speed, lift, steer, hold] of trials) {
+          for (const [speed, lift, steer, hold] of balance ? arcs : turns) {
             rows.push({ ...run(sim, speed, lift, steer, hold), mode, parts });
           }
         }
@@ -142,7 +168,7 @@ for (const baseSurface of SURFACE_TAGS) {
 const folder = 'artifacts/reacceleration';
 mkdirSync(folder, { recursive: true });
 writeFileSync(
-  folder + (stress ? '/stress.json' : '/results.json'),
+  folder + (balance ? '/balance-' : '/') + (stress ? 'stress.json' : 'results.json'),
   JSON.stringify({ commit: sourceRevision(), seed, rows }, null, 2) + '\n',
 );
 console.log({
@@ -151,5 +177,31 @@ console.log({
   scrub: rows.filter((r) => r.cues.scrub).length,
   spin: rows.filter((r) => r.cues.spin).length,
   slide: rows.filter((r) => r.cues.slide).length,
-  tail: rows.filter((r) => r.tailYaw > 0.1).length,
+  tail: rows.filter((r) => r.tailYaw > 0.05).length,
 });
+for (const r of rows) {
+  const info = JSON.stringify(r);
+  assert(!r.over && !r.cues.scrub && !r.cues.spin && !r.cues.lock && !r.cues.slide, info);
+  assert(r.front <= 0.11001 && r.rear < 0.1 && r.body < 8, info);
+  assert(r.tailYaw < 0.05 && r.tailSlip < 0.5, info);
+  // An assist that simply cuts all power or suppresses steering must fail.
+  assert(r.end > r.entry + 2 && (!r.steer || r.heading > 4), info);
+  if (r.yawRatio !== null && r.biasDeg !== null) {
+    assert(Math.abs(r.biasDeg) < 1, info);
+    assert(r.yawRatio > (r.speed <= 65 ? 0.8 : 0.7) && r.yawRatio < 1.2, info);
+  }
+}
+if (balance) {
+  for (const [speed] of arcs) {
+    const group = rows.filter((r) => r.speed === speed);
+    const error = group.reduce((sum, r) => sum + Math.abs(1 - r.yawRatio!), 0) / group.length;
+    console.log(
+      speed,
+      'km/h',
+      group.length,
+      'runs, mean yaw error',
+      (100 * error).toFixed(2) + '%',
+    );
+    assert(error < (speed <= 65 ? 0.1 : 0.12));
+  }
+}

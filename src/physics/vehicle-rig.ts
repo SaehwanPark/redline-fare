@@ -1,5 +1,6 @@
 import { driveLoadBlend, rollingGrip, tireCue } from '../shared/tire-feedback';
 import {
+  cornerSupport,
   rollingDemand,
   rollingSteer,
   rollingYawAcceleration,
@@ -696,6 +697,14 @@ export class VehiclePhysicsRig {
     this.distanceTraveledM += horizSpeed * dt;
 
     const modeParams = DRIVING_MODES[this.drivingMode];
+    const support = cornerSupport(
+      forwardSpeed,
+      this.inputAssistState.smoothedSteerNorm,
+      rawInput.handbrake,
+      chassisSlipRad,
+    );
+    const steeringGrip = Math.max(grip, support);
+    const stiffness = 1 + 1.85 * support;
     const processed = stepInputAssist(
       this.inputAssistState,
       rawInput,
@@ -709,7 +718,8 @@ export class VehiclePhysicsRig {
       this.scratchProcessedInput,
       (Math.abs(this.snapshot.wheels[0].slipAngleRad) +
         Math.abs(this.snapshot.wheels[1].slipAngleRad)) *
-        0.5,
+        0.5 *
+        stiffness,
       this.snapshot.yawRateRadS,
     );
 
@@ -881,13 +891,14 @@ export class VehiclePhysicsRig {
       }
 
       let wheelSteer = isFront ? processed.steerAngleRad : 0;
-      if (isFront && grip > 0) {
+      if (isFront && steeringGrip > 0) {
         wheelSteer = rollingSteer(
           wheelSteer,
           dot3(this.scratchPointVel, this.scratchForward),
           dot3(this.scratchPointVel, this.scratchRight),
           this.preset.tire,
-          grip,
+          steeringGrip,
+          stiffness,
         );
       }
       const cosD = Math.cos(wheelSteer);
@@ -953,8 +964,8 @@ export class VehiclePhysicsRig {
         peakAvailableN,
         processed.steerNorm,
         isFront
-          ? slipAngleRad + (processed.steerAngleRad - wheelSteer) * sign(vLong)
-          : slipAngleRad,
+          ? slipAngleRad * stiffness + (processed.steerAngleRad - wheelSteer) * sign(vLong)
+          : slipAngleRad * stiffness,
         modeParams,
       );
       if (requested - driveForceN > peakAvailableN * 0.02) processed.tcsActive = true;
@@ -1002,6 +1013,7 @@ export class VehiclePhysicsRig {
         slipRatio,
         isFront,
         this.scratchTireOut,
+        stiffness,
       );
 
       // Blend final longitudinal force with physical zero-velocity damping when stopped on brakes
@@ -1167,7 +1179,7 @@ export class VehiclePhysicsRig {
       }
     }
 
-    if (grip > 0 && groundedCount >= 2) {
+    if (steeringGrip > 0 && groundedCount >= 2) {
       const acceleration = rollingYawAcceleration(
         forwardSpeed,
         lateralSpeed,
@@ -1176,6 +1188,7 @@ export class VehiclePhysicsRig {
         yawRate,
         rearSlip,
         grip,
+        support,
       );
       if (acceleration) this.applyYawImpulse(acceleration * this.yawInertia * dt);
     }
