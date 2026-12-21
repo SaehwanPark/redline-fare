@@ -16,6 +16,8 @@
 
 ### 1.1 시뮬레이션 및 메인 루프 원칙
 * **120Hz 고정 타임스텝 (Fixed Timestep):** 유저 모니터 주사율(60Hz~144Hz+)과 무관하게 물리 연산은 120Hz(8.33ms) 고정 스텝으로 실행하고, 렌더링 프레임 사이를 위치/회전 보간(Interpolation)하여 일관된 서스펜션과 조향감을 보장한다.
+* [입력 처리](../src/input/input-adapter.ts)는 한 화면에 여러 물리 틱이 들어와도 매 틱 [키 가속](../src/input/key-throttle.ts)과 [마우스 복귀](../src/input/mouse-steering.ts)를 갱신한다. 패드 축은 프레임마다 읽는다. 본편과 시험장이 같은 입력 처리와 [조향 눈금](../src/hud/SteeringGauge.tsx)을 쓴다.
+* [코너 접지 보조](../src/physics/rolling-grip.ts)는 속도·조향량·차체 슬립각과 핸드브레이크에 따라 [타이어](../src/physics/tire-model.ts)가 작은 슬립각에서 횡력을 내는 비율을 조절한다. 접지 한계와 큰 슬립각의 감쇠 곡선은 유지한다. 앞바퀴 조향 제한과 구동력 계산에도 같은 비율을 적용한다. [조향 대비 회전량과 복귀 시간](driving-center.md)을 별도로 측정한다.
 * **제로 할당(Zero-Allocation) 메인 루프:** 물리 및 AI 업데이트 루프 내에서 `new THREE.Vector3()`, 임시 배열 생성을 엄격히 금지하고 사전 할당된 풀(Pool)과 링 버퍼(Ring Buffer)를 재사용해 가비지 컬렉션(GC)에 의한 마이크로 스터터를 원천 차단한다.
 * **Web Worker의 전략적 배치:** 입력→물리→렌더링 경로는 메인 스레드에 두어 입력 지연(Input Lag)을 최소화하고, **KTX2/Meshopt 디코딩, 청크 메쉬 준비, 거시적 교통 스케줄링**만 워커로 분리한다.
 
