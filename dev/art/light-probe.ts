@@ -69,10 +69,9 @@ export function lightProbe(get: () => RendererController) {
         o.visible = true;
       }
     };
-    const accent = scene.getObjectByName('Waiting passenger');
-    const human = solo(accent);
-    const headlights = solo(beam ?? pools);
-    const ghost = solo(active['ghostCar']?.mesh);
+    // Keep the set of active lights constant across the two brake draws.
+    // Changing it forces a new shader and can reuse the first intensity
+    // once when the camera is cloned several times in the same RAF.
     const intensity = vehicle.brakeMat.emissiveIntensity;
     let brake;
     try {
@@ -84,7 +83,12 @@ export function lightProbe(get: () => RendererController) {
       brake = diff(on);
     } finally {
       vehicle.brakeMat.emissiveIntensity = intensity;
+      paint();
     }
+    const accent = scene.getObjectByName('Waiting passenger');
+    const human = solo(accent);
+    const headlights = solo(beam ?? pools);
+    const ghost = solo(active['ghostCar']?.mesh);
     try {
       sun.castShadow = false;
       return {
