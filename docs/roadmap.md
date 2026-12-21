@@ -4,6 +4,21 @@
 
 ---
 
+<a id="post-launch"></a>
+
+## Phase 12~17 · 도심과 서킷 주행 품질 개선 계획
+
+1.25.0 이후의 제안이다. [고정 장면 10곳과 공통 판정 기준](artwork.md#criteria)을 사용한다. 시각 변경마다 실제 주행 스크린샷을 비교하고 영상은 Phase 17의 최종 검토에만 사용한다. 충돌·접지·시야·성능 기준을 모두 지켜야 한다.
+
+| 단계 | 범위 | 단계 통과 조건 | 마지막 검증 이슈 |
+| --- | --- | --- | --- |
+| [Phase 12](artwork.md#phase-12) | 비교 도구와 충돌 기준선 | 10장면 반복 촬영과 접촉 감사에서 정상 사례와 실패 사례를 구별한다. | [#100](https://github.com/SaehwanPark/redline-fare/issues/100) |
+| [Phase 13](artwork.md#phase-13) | 차량과 바퀴의 움직임 | 8차종의 외관과 접지 표현을 개선하고 동일 입력의 차체 반응을 유지한다. | [#103](https://github.com/SaehwanPark/redline-fare/issues/103) |
+| [Phase 14](artwork.md#phase-14) | 세 서킷의 노면과 주변 환경 | 6장면, 144조건 완주, 192건 연습 재시작과 고스트 검증을 통과한다. | [#107](https://github.com/SaehwanPark/redline-fare/issues/107) |
+| [Phase 15](artwork.md#phase-15) | 필라델피아 거리와 교통 | 4장면과 기둥 파손·교통·면허·정산을 확인한다. | [#110](https://github.com/SaehwanPark/redline-fare/issues/110) |
+| [Phase 16](artwork.md#phase-16) | 빛과 카메라 | 주야간 가독성과 HUD를 보존하고 양쪽 렌더러에서 프레임 예산을 지킨다. | [#113](https://github.com/SaehwanPark/redline-fare/issues/113) |
+| [Phase 17](artwork.md#phase-17) | 최종 후보와 검증 보고서 | 동일 후보의 화면·장거리 회귀·음향 포함 영상과 배포 자료를 대조한다. | [#116](https://github.com/SaehwanPark/redline-fare/issues/116) |
+
 ## 1. 마일스톤 기반 6단계 로드맵
 
 **v1.0.0 · 데스크톱 Chrome** — [Phase 4](phase-4.md)와 [Phase 5](phase-5.md)를 마쳤다. [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에서 실행할 수 있다. [출시 검증](validation-1.0.0.md)은 WebGPU·WebGL2의 주행과 정산, [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)는 배포 파일과 공개 주소의 대조 결과를 담는다.
