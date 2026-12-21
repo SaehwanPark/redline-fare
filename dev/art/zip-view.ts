@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { installClock } from '../browser/keyboard';
 import { useLicense } from '../browser/licensed';
 import { courses } from '../../src/shared/circuit/setup';
+import { changedPixels, isolateLayers } from './zip-layers';
 import { installReplay, holdCircuit } from './zip-driver';
 
 const [folder, ...options] = process.argv.slice(2);
@@ -15,7 +16,17 @@ assert(folder, 'Pass the evidence directory with a verified site and input trace
 const dir = resolve(folder);
 const site = join(dir, 'site');
 const filter = options.filter((k) => !k.startsWith('--'));
-const out = join(dir, options.includes('--repeat') ? 'production-repeat' : 'production-views');
+const software = options.includes('--canvas-control');
+const output = software ? 'canvas-control' : 'production';
+const layers = options.includes('--layers');
+assert(!(layers && options.includes('--repeat')));
+const out = join(
+  dir,
+  output + (layers ? '-layers' : options.includes('--repeat') ? '-repeat' : '-views'),
+);
+for (const name of options)
+  if (name.startsWith('--'))
+    assert(['--repeat', '--canvas-control', '--layers'].includes(name), 'Invalid argument ' + name);
 const assets = join(site, 'assets');
 const entries = readdirSync(assets).filter((f) => /^index-.*\.js$/.test(f));
 assert.equal(entries.length, 1);
@@ -24,6 +35,7 @@ const source = readFileSync(join(site, entry), 'utf8');
 const read = (key: string) => JSON.parse(readFileSync(join(dir, key + '.json'), 'utf8'));
 const hash = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 const manifest = read('candidate');
+if (layers || software) assert.equal(manifest.version, '1.26.0');
 mkdirSync(out, { recursive: true });
 for (const [name, info] of Object.entries<{ sha256: string }>(manifest.files))
   assert.equal(hash(readFileSync(join(site, name))), info.sha256, name);
@@ -159,6 +171,9 @@ async function replay(page: Page, url: string, key: string) {
   await page.waitForTimeout(180);
   const screenshot = await page.screenshot({ path: join(out, key + '.png') });
   const coverage = view ? null : await page.evaluate(() => window.zipReplay.coverage());
+  const probe = layers
+    ? await page.evaluate(isolateLayers, changedPixels(dir, key, output))
+    : undefined;
   await Promise.all(requests);
   assert.deepEqual(errors, []);
   for (const name of Object.keys(files))
@@ -181,11 +196,13 @@ async function replay(page: Page, url: string, key: string) {
     files,
     ranges,
     coverage,
+    probe,
     input: state.input,
     ...result,
     trajectory,
     png: hash(screenshot),
     reference: hash(readFileSync(join(dir, key + '.png'))),
+    ...(software ? { canvasControl: true } : {}),
   };
   writeFileSync(join(out, key + '.json'), JSON.stringify(row));
   assert.equal(trajectory, state.trajectory);
@@ -208,8 +225,14 @@ async function replay(page: Page, url: string, key: string) {
 
 const server = await preview({ build: { outDir: site }, preview: { host: '127.0.0.1', port: 0 } });
 try {
-  const browser = await chromium.launch({ channel: 'chrome' });
+  // Only for isolating drift in legacy canvas textures. The two
+  // production reports always use unmodified Chrome defaults.
+  const browser = await chromium.launch({
+    channel: 'chrome',
+    args: software ? ['--disable-accelerated-2d-canvas'] : [],
+  });
   try {
+    const visited = new Set<string>();
     for (const backend of ['webgpu', 'webgl2'])
       for (const name of [
         'broad',
@@ -225,6 +248,10 @@ try {
       ]) {
         const key = name + '-' + backend;
         if (filter.length && !filter.includes(key) && !filter.includes(name)) continue;
+        if (layers && !key.startsWith('S')) continue;
+        visited.add(key);
+        visited.add(name);
+        if (layers && !changedPixels(dir, key, output).length) continue;
         const page = await browser.newPage({
           viewport: { width: 1280, height: 720 },
           deviceScaleFactor: 1,
@@ -236,6 +263,7 @@ try {
           await page.close();
         }
       }
+    for (const name of filter) assert(visited.has(name), 'Unknown scene ' + name);
   } finally {
     await browser.close();
   }
