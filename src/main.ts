@@ -88,7 +88,7 @@ async function bootstrap(): Promise<void> {
 
   const syncMouseParams = () => {
     const assist = getSim().getPreset().assist;
-    input?.setMouseParams(assist.mouseSteerSensitivity, assist.mouseSteerExponent);
+    input?.setSteeringAssist(assist);
   };
   let switching = false;
   const attachScene = async (sceneId: SceneId): Promise<void> => {
@@ -610,7 +610,7 @@ async function bootstrap(): Promise<void> {
       getDrivingMode: () => getSim().getDrivingMode(),
       onApplyPreset: (preset) => {
         getSim().loadPreset(preset, false);
-        input.setMouseParams(preset.assist.mouseSteerSensitivity, preset.assist.mouseSteerExponent);
+        input.setSteeringAssist(preset.assist);
         renderer?.applyPresetVisuals(preset);
       },
       onSelectPresetId: selectOrBuyPreset,

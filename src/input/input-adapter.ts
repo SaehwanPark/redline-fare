@@ -1,7 +1,7 @@
 import { MouseSteering } from './mouse-steering';
 import { keyThrottle } from './key-throttle';
 import { clamp, clamp01, expDamp } from '../shared/math';
-import { applyMouseSteerCurve } from '../shared/mouse-curve';
+import type { AssistConfig } from '../shared/presets';
 import type { InputScheme, RawInputFrame, VehicleSnapshot } from '../shared/types';
 
 export interface InputAdapterCallbacks {
@@ -33,8 +33,6 @@ export class InputAdapter {
   private scheme: InputScheme = 'keyboard';
   private readonly mouse = new MouseSteering();
   private useMouseAxis = false;
-  private mouseSteerSensitivity = 1.1;
-  private mouseSteerExponent = 1.65;
   private keyboardResponse = 100;
   private mouseResponse = 1;
   private lookResponse = 1;
@@ -78,9 +76,8 @@ export class InputAdapter {
     }
   }
 
-  setMouseParams(sensitivity: number, exponent: number): void {
-    this.mouseSteerSensitivity = clamp(sensitivity, 0.2, 4.0);
-    this.mouseSteerExponent = clamp(exponent, 1.0, 4.0);
+  setSteeringAssist(assist: Readonly<AssistConfig>): void {
+    this.mouse.assist = assist;
   }
 
   setControlResponse(keyboard: number, mouse: number, freelook: number): void {
@@ -159,7 +156,7 @@ export class InputAdapter {
     // The keyboard and pad override the mouse until their steering axis is released.
     this.useMouseAxis = this.scheme === 'mouse_steer' && steer === 0;
     if (this.useMouseAxis) {
-      steer = this.mouseCommand();
+      steer = this.mouse.steer;
       isDigitalSteer = false;
     }
 
@@ -182,20 +179,12 @@ export class InputAdapter {
     this.pendingShift = 0;
   }
 
-  private mouseCommand(): number {
-    return applyMouseSteerCurve(
-      -this.mouse.position,
-      this.mouseSteerSensitivity,
-      this.mouseSteerExponent,
-    );
-  }
-
   // The browser samples gamepads once per frame, but a frame may advance zero or many ticks.
   advanceTick(out: RawInputFrame, vehicle: Readonly<VehicleSnapshot>): void {
     if (this.scheme === 'mouse_steer') {
       this.mouse.advance();
       out.mouseSteerNorm = this.mouse.position;
-      if (this.useMouseAxis) out.steer = this.mouseCommand();
+      if (this.useMouseAxis) out.steer = this.mouse.steer;
     }
     const held = this.keysDown.has('KeyW') || this.keysDown.has('ArrowUp');
     this.pedal = held && out.brake === 0 ? keyThrottle(this.pedal, vehicle, out.steer) : 0;

@@ -1,4 +1,6 @@
 import { clamp, smoothstep } from '../shared/math';
+import { applyMouseSteerCurve } from '../shared/mouse-curve';
+import { VEHICLE_PRESETS, type AssistConfig } from '../shared/presets';
 import { FIXED_DT } from '../shared/types';
 
 export const MOUSE_STEP = 0.0024;
@@ -9,6 +11,16 @@ export class MouseSteering {
   position = 0;
   private idle = 0;
   private unwinding = false;
+
+  constructor(public assist: Readonly<AssistConfig> = VEHICLE_PRESETS.ff_compact.assist) {}
+
+  get steer(): number {
+    return applyMouseSteerCurve(
+      -this.position,
+      this.assist.mouseSteerSensitivity,
+      this.assist.mouseSteerExponent,
+    );
+  }
 
   reset(): void {
     this.position = 0;
@@ -27,9 +39,12 @@ export class MouseSteering {
   advance(): void {
     if (!this.position) return;
     this.idle += FIXED_DT;
-    // Bridge small gaps between mouse events, then ease into the return.
-    const rate = this.unwinding ? 1.9 : smoothstep(0.1, 0.2, this.idle);
-    const step = (0.85 + 2.8 * Math.abs(this.position)) * rate * FIXED_DT;
+    // Bridge gaps between mouse reports. The axis uses the key return speed;
+    // the nonlinear curve and analog wheel damping ease it into neutral.
+    const ramp = this.unwinding
+      ? 2.5 * smoothstep(1 / 60, 1 / 30, this.idle)
+      : smoothstep(0.05, 0.075, this.idle);
+    const step = this.assist.steerReturnRate * ramp * FIXED_DT;
     this.position -= clamp(this.position, -step, step);
   }
 }

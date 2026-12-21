@@ -136,6 +136,7 @@ export async function openCenter(
       onSelectMode: (m) => sim.setDrivingMode(m),
       onApplyPreset: (p) => {
         sim.loadPreset(p, false);
+        session.input.setSteeringAssist(sim.getPreset().assist);
         renderer.applyPresetVisuals(p);
       },
       onSelectPresetId: (next) => {

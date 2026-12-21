@@ -6,7 +6,6 @@ import { CENTER_SEED, skillsLayout } from '../../src/data/skills-course';
 import { keyThrottle } from '../../src/input/key-throttle';
 import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
 import { MouseSteering, MOUSE_STEP } from '../../src/input/mouse-steering';
-import { applyMouseSteerCurve } from '../../src/shared/mouse-curve';
 import { skillsCommand } from './skills-driver';
 import { roadCommand } from './road-driver';
 import { detectSnapshotAnomalies, makeInput } from './scenarios';
@@ -25,7 +24,7 @@ export interface MouseFrame {
 function mouse(sim: HeadlessSimulation, step: (input: RawInputFrame) => void) {
   const { mouseSteerSensitivity: s, mouseSteerExponent: e } = sim.getPreset().assist;
   const frames: MouseFrame[] = [];
-  const axis = new MouseSteering();
+  const axis = new MouseSteering(sim.getPreset().assist);
   let pedal = 0;
   const sensitivity = DEFAULT_SETTINGS.mouse / 100;
   const scale = MOUSE_STEP * sensitivity;
@@ -38,7 +37,7 @@ function mouse(sim: HeadlessSimulation, step: (input: RawInputFrame) => void) {
     for (let i = 0; i < 6; i++) {
       axis.advance();
       input.mouseSteerNorm = axis.position;
-      input.steer = applyMouseSteerCurve(-axis.position, s, e);
+      input.steer = axis.steer;
       pedal = gas && !brake ? keyThrottle(pedal, sim.getSnapshot(), input.steer) : 0;
       input.throttle = pedal;
       step(input);

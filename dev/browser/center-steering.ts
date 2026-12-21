@@ -54,8 +54,8 @@ await chromeBuild(async (browser, url, fallback) => {
     const first = await read(page, 1, 300);
     assert.equal(first.mouse, 54);
     assert(first.wheel > 0 && first.wheel < 20);
-    const idle = await read(page, 3);
-    assert(idle.mouse < first.mouse && idle.mouse > 30);
+    const idle = await read(page, 1);
+    assert(idle.mouse < first.mouse && idle.mouse > 0);
     const labels = await gauge.innerText();
     assert(
       labels.includes(fallback ? 'Mouse' : '마우스') &&
@@ -65,7 +65,7 @@ await chromeBuild(async (browser, url, fallback) => {
       await page.setViewportSize({ width, height: width === 1280 ? 720 : 500 });
       // Resize events arrive outside the controlled animation clock.
       await page.evaluate(() => window.dispatchEvent(new Event('resize')));
-      await read(page, 2, 12);
+      await read(page, 1, 12);
       assert(
         await gauge.evaluate((node) => {
           const box = node.getBoundingClientRect();
@@ -95,7 +95,7 @@ await chromeBuild(async (browser, url, fallback) => {
     const left = await read(page, 1, -300);
     assert.equal(left.mouse, -first.mouse);
     assert(Math.abs(left.wheel + first.wheel) < 0.05);
-    const quick = await read(page, 3, 3);
+    const quick = await read(page, 1, 3);
     assert(quick.mouse <= 0 && Math.abs(quick.mouse) < idle.mouse / 2);
     assert(Math.abs(quick.wheel) < idle.wheel);
     await read(page, 1, 300);

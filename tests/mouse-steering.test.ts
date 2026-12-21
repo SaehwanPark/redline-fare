@@ -13,7 +13,7 @@ function tick(axis: MouseSteering, ticks: number) {
 it.each([-1, 1])('returns from lock without crossing zero, direction %i', (direction) => {
   const axis = new MouseSteering();
   axis.move(direction * 600, 0.75);
-  expect(tick(axis, 12)).toBe(direction);
+  expect(tick(axis, 6)).toBe(direction);
   for (let i = 0; i < 90; i++) {
     const previous = direction * axis.position;
     axis.move(0, 0.75); // vertical motion
@@ -29,18 +29,18 @@ it('distinguishes a nudge back from continued motion and a deliberate turn throu
   const nudged = new MouseSteering();
   for (const axis of [idle, nudged]) axis.move(300, 0.75);
   nudged.move(-3, 0.75);
-  expect(tick(nudged, 12)).toBeLessThan(tick(idle, 12) * 0.5);
-  expect(tick(nudged, 12)).toBe(0);
-  expect(tick(idle, 12)).toBeGreaterThan(0.4);
+  expect(tick(nudged, 6)).toBeLessThan(tick(idle, 6) * 0.5);
+  expect(tick(nudged, 6)).toBe(0);
+  expect(tick(idle, 6)).toBeGreaterThan(0.2);
   idle.move(-600, 0.75);
   const left = idle.position;
   expect(left).toBeLessThan(-0.5);
-  expect(tick(idle, 12)).toBe(left);
+  expect(tick(idle, 6)).toBe(left);
   idle.move(3, 0.75);
   tick(idle, 3);
   idle.move(-20, 0.75);
   const renewed = idle.position;
-  expect(tick(idle, 12)).toBe(renewed);
+  expect(tick(idle, 6)).toBe(renewed);
   idle.reset();
   expect(tick(idle, 1)).toBe(0);
 });

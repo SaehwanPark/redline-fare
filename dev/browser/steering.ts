@@ -55,7 +55,11 @@ async function sample(
       const lateral = [];
       for (const frames of [1, 6]) {
         // Let wall-clock throttling expire before each measurement.
-        if (frames > 1) window.replayKeys(Array<string>(frames - 1).fill(mouse ? 'W' : 'WA'));
+        for (let i = 1; i < frames; i++) {
+          if (mouse)
+            window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, movementX: -1 }));
+          window.replayKeys([mouse ? 'W' : 'WA']);
+        }
         await new Promise((resolve) => setTimeout(resolve, 50));
         window.replayKeys([mouse ? 'W' : 'WA']);
         lateral.push(
