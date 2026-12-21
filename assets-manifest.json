@@ -117,7 +117,7 @@
     },
     {
       "path": "src/renderer/roadway.ts",
-      "purpose": "Street surfaces, crosswalks, kerbs and bridge barriers from the road graph",
+      "purpose": "Street deck, lane-aligned wear, worn asphalt reflections and shoulder paint",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -243,7 +243,7 @@
     },
     {
       "path": "src/renderer/civic-ground.ts",
-      "purpose": "Procedural plaza paving, concrete control joints and patchwork turf",
+      "purpose": "Procedural plaza concrete, staggered granite setts, curb joints and turf",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -298,6 +298,15 @@
     {
       "path": "src/renderer/light-pools.ts",
       "purpose": "Projected low beams, light pools, lamp lenses and pavement spill",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/body-reflection.ts",
+      "purpose": "Camera-dependent reflections of nearby facades and intact street lamps in city car paint and glass",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -398,7 +407,7 @@
     },
     {
       "path": "src/renderer/circuit-asphalt.ts",
-      "purpose": "Projected aggregate, concrete joints, edge lines, turf and rumble strip finishes",
+      "purpose": "Tyre contact surfaces, weathered track margins, lane paint and paired tail reflections",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",

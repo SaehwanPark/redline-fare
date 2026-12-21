@@ -358,6 +358,7 @@ export class RendererController {
       beam.target.position.set(0, -0.65, -29).applyQuaternion(surface).add(this.interpPos);
     }
     if (this.cityOverlays && city) {
+      this.built.reflections?.update(this.interpPos.x, this.interpPos.z, this.glow, snapshot.poles);
       this.lights?.update(
         this.glow,
         this.interpPos.x,

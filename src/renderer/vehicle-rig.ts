@@ -1,3 +1,5 @@
+import { MeshPhysicalNodeMaterial } from 'three/webgpu';
+import type { BodyReflections } from './body-reflection';
 import { wheelContacts, type WheelContact } from './wheel-contact';
 import * as THREE from 'three';
 import type { VehicleSnapshot } from '../shared/types';
@@ -32,13 +34,15 @@ export function buildVehicleMeshes(
   preset: VehiclePreset,
   disposables: Disposable[],
   circuit = false,
+  reflections?: BodyReflections,
 ) {
   const root = new THREE.Group();
   const footprint = new THREE.Vector2();
   const bodyTiltGroup = new THREE.Group();
   root.add(bodyTiltGroup);
 
-  const bodyMat = new THREE.MeshPhysicalMaterial({
+  const Physical = reflections ? MeshPhysicalNodeMaterial : THREE.MeshPhysicalMaterial;
+  const bodyMat = new Physical({
     color: preset.bodyColorHex,
     roughness: circuit ? 0.218 : 0.234,
     metalness: 0.52,
@@ -46,7 +50,7 @@ export function buildVehicleMeshes(
     clearcoatRoughness: 0.082,
     vertexColors: true,
   });
-  const glassMat = new THREE.MeshPhysicalMaterial({
+  const glassMat = new Physical({
     color: 0x122433,
     roughness: 0.052,
     metalness: 0.1,
@@ -54,6 +58,14 @@ export function buildVehicleMeshes(
     clearcoat: 0.52,
     clearcoatRoughness: 0.07,
   });
+  if (
+    reflections &&
+    bodyMat instanceof MeshPhysicalNodeMaterial &&
+    glassMat instanceof MeshPhysicalNodeMaterial
+  ) {
+    bodyMat.outputNode = reflections.finish(false);
+    glassMat.outputNode = reflections.finish(true);
+  }
   const trimMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.45,

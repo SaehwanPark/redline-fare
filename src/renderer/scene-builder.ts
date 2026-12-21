@@ -1,3 +1,4 @@
+import { BodyReflections } from './body-reflection';
 import { configureShadow } from './sun-shadow';
 import { groundMap, setts } from './civic-ground';
 import { CircuitBatches } from './circuit-batches';
@@ -18,6 +19,7 @@ import {
 import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 
 export interface BuiltWhiteboxScene {
+  readonly reflections: BodyReflections | undefined;
   readonly rear: ReturnType<typeof buildCircuitRoad>;
   readonly batches: CircuitBatches | undefined;
   readonly forest: ReturnType<typeof landscape> | undefined;
@@ -223,7 +225,8 @@ export function buildWhiteboxScene(
   disposables.push(boxGeom, boxMat);
 
   // Player vehicle rig
-  const vehicle = buildVehicleMeshes(initialPreset, disposables, !!layout.circuit);
+  const reflections = layout.street && useNodes ? new BodyReflections(layout) : undefined;
+  const vehicle = buildVehicleMeshes(initialPreset, disposables, !!layout.circuit, reflections);
   scene.add(vehicle.root);
 
   const track = layout.circuit;
@@ -234,6 +237,7 @@ export function buildWhiteboxScene(
   if (track && track.id !== 'lab') trackSide(track, scene, disposables, batches!);
   return {
     rear,
+    reflections,
     forest,
     batches,
     scene,
