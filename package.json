@@ -68,6 +68,7 @@
     "test:browser:continuity": "tsx dev/browser/continuity.ts",
     "test:browser:poles": "tsx dev/browser/poles.ts",
     "test:grip": "tsx dev/headless/grip.ts",
+    "test:straight": "tsx dev/headless/straight-grip.ts",
     "test:skills": "tsx dev/headless/skills.ts",
     "test:browser:center": "tsx dev/browser/center.ts",
     "test:browser:pedal": "tsx dev/browser/center-pedal.ts",
