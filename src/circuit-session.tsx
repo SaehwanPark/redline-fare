@@ -1,0 +1,176 @@
+import { render } from 'preact';
+import { runCenter } from './center-session';
+import { HeadlessSimulation } from './core';
+import { RendererController } from './renderer';
+import { CircuitMenu } from './hud/CircuitMenu';
+import { CircuitHud } from './hud/CircuitHud';
+import { readLap, readSetup, writeLap, writeSetup } from './circuit-store';
+import { VEHICLE_PRESETS } from './shared/presets';
+import { applyUpgradeLoadout } from './shared/upgrades';
+import type { DriverSettings } from './shared/driver-settings';
+import { recordKey, type Setup } from './shared/circuit/setup';
+import { LapClock } from './shared/circuit/timing';
+import { parseTrack, circuitLayout, type Track } from './shared/circuit/track';
+import index from './data/generated/circuit-index.json';
+
+export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: DriverSettings) {
+  return new Promise<void>((resolve) => {
+    let setup = readSetup(),
+      loading = false,
+      failed = false;
+    function change(s: Setup) {
+      setup = s;
+      failed = false;
+      menu();
+    }
+    function back() {
+      if (loading) return;
+      window.removeEventListener('keydown', key);
+      render(null, hud);
+      resolve();
+    }
+    function key(e: KeyboardEvent) {
+      if (e.code === 'Escape') back();
+    }
+    function menu() {
+      window.addEventListener('keydown', key);
+      const map = index[setup.id];
+      const best = readLap(recordKey(setup, map.version, settings), map.length);
+      render(
+        <CircuitMenu
+          language={settings.language}
+          setup={setup}
+          best={best?.time ?? Infinity}
+          loading={loading}
+          failed={failed}
+          change={change}
+          back={back}
+          go={go}
+        />,
+        hud,
+      );
+    }
+    async function go() {
+      if (loading) return;
+      loading = true;
+      failed = false;
+      menu();
+      try {
+        const response = await fetch('./circuits/' + setup.id + '.json', {
+          signal: AbortSignal.timeout(20000),
+        });
+        if (!response.ok) throw new Error('Track unavailable');
+        const track = parseTrack(await response.json(), setup.id);
+        if (track.length !== index[setup.id].length) throw new Error('Unexpected layout');
+        await drive(canvas, hud, settings, setup, track, menu);
+        window.removeEventListener('keydown', key);
+      } catch {
+        failed = true;
+        loading = false;
+        menu();
+      }
+      loading = false;
+    }
+    menu();
+  });
+}
+
+async function drive(
+  canvas: HTMLElement,
+  hud: HTMLElement,
+  settings: DriverSettings,
+  setup: Setup,
+  track: Track,
+  menu: () => void,
+) {
+  const start = track.points.length - 36;
+  const layout = circuitLayout(track, start);
+  const sim = await HeadlessSimulation.create({
+    layout,
+    presetId: setup.car,
+    drivingMode: setup.mode,
+    seed: 71,
+  });
+  sim.loadPreset(applyUpgradeLoadout(VEHICLE_PRESETS[setup.car], setup.parts).preset, true);
+  let renderer: RendererController;
+  try {
+    renderer = await RendererController.create(canvas, layout, sim.getPreset());
+  } catch (error) {
+    sim.dispose();
+    throw error;
+  }
+  renderer.circuitTime = setup.time;
+  const key = recordKey(setup, track.version, settings);
+  let idle = true,
+    unsaved = !writeSetup(setup),
+    reset = false;
+  function fresh() {
+    const c = new LapClock(track, start, (lap) => {
+      if (setup.attack && !writeLap(key, track.length, lap)) unsaved = true;
+    });
+    if (setup.attack) c.best = readLap(key, track.length);
+    return c;
+  }
+  let clock = fresh();
+  const v = sim.getSnapshot();
+  function leave() {
+    session.dispose();
+    menu();
+  }
+  function restart() {
+    reset = true;
+    session.restart();
+  }
+  function draw(paused: boolean) {
+    render(
+      <CircuitHud
+        setup={setup}
+        settings={settings}
+        paused={paused}
+        idle={idle}
+        unsaved={unsaved}
+        clock={clock}
+        v={v}
+        mouse={session.input.mousePosition}
+        toggle={session.toggle}
+        recover={session.restart}
+        restart={restart}
+        leave={leave}
+      />,
+      hud,
+    );
+  }
+  const session = runCenter(settings, {
+    renderer,
+    sim,
+    draw,
+    exit: leave,
+    blocked: () => false,
+    step(raw) {
+      if (idle && !raw.throttle && !raw.brake) return;
+      idle = false;
+      sim.step(raw);
+      if (setup.attack) clock.tick(v);
+      else clock.loc.update(v.position);
+    },
+    restart() {
+      idle = true;
+      if (reset) {
+        reset = false;
+        sim.reset();
+        const best = clock.best;
+        clock = fresh();
+        if (best && (!clock.best || best.time < clock.best.time)) clock.best = best;
+      } else {
+        let index = 0;
+        for (const i of track.recovery) {
+          if (i > clock.loc.index) break;
+          index = i;
+        }
+        sim.recoverCircuit(index);
+        clock.recover(index);
+      }
+    },
+  });
+  draw(false);
+}

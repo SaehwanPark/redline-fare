@@ -44,6 +44,8 @@
 - `npm run test` — Vitest 유닛/계약 테스트 (`tests/**/*.test.ts`)
 - `npm run check:boundaries` — 모듈 경계·개발 전용 패키지/MCP 번들 격리·COOP/COEP·초기 번들 예산(≤20MiB) 검사
 - `npm run licenses:generate` — `assets-manifest.json` → `ASSETS_LICENSE.md` 생성
+- `npm run test:browser:circuit` — [서킷 주행](docs/circuit-validation.md) 800×500에서 무효 랩, 정상 기록, 재접속과 저장 격리를 검증한다.
+
 - `npm run test:circuit -- --record` — [솔로 서킷 검증](docs/circuit-validation.md) 개발용 시험장 24조건의 120Hz 입력을 저장하고 재생한다.
 
 - `npm run headless:smoke` — Phase 0 헤드리스 120Hz 스모크 러너 (`dev/headless/smoke.ts`)

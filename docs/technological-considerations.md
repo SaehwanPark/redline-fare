@@ -37,6 +37,8 @@ AI 에이전트가 브라우저 기동 비용 없이 반복 주행·회귀·밸�
 
 ---
 
+[Circuit Data Pack](circuit-validation.md)은 도시 그래프와 별도다. 선택한 JSON의 단면으로 3D 충돌체와 도로를 함께 만들며 개발용 운전자와 계측 브리지는 임시 빌드로 분리한다.
+
 ## 2. 핵심 시스템 아키텍처
 
 ### 2.1 공유 방향성 도로 그래프 (Shared Road / Lane Graph)

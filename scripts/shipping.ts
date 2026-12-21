@@ -10,6 +10,7 @@ const runtime = Object.keys(project.dependencies).map((id) => 'node_modules/' + 
 // probes deliberately build into temporary folders outside the shipping dist.
 export function shippingModule(id: string, root: string): boolean {
   if (id === '\0vite/modulepreload-polyfill.js') return true;
+  if (id === '\0vite/preload-helper.js') return true;
   const file = relative(root, id).split(sep).join('/');
   if (file === 'index.html' || file === 'assets-manifest.json') return true;
   if (file.startsWith('src/')) return !file.startsWith('src/debug/');

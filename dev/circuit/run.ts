@@ -1,3 +1,4 @@
+import { LapClock, PHYSICS_VERSION } from '../../src/shared/circuit/timing';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { HeadlessSimulation } from '../../src/core/simulation';
 import { parseTrack, circuitLayout, TrackPosition } from '../../src/shared/circuit/track';
@@ -42,6 +43,7 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
   sim.loadPreset(spec, true);
   const driver = new Driver(track, spec, seed);
   const loc = new TrackPosition(track, start);
+  const clock = new LapClock(track, start);
   const v = sim.getSnapshot();
   const maxTicks = Math.ceil((track.length / 7) * 120 * (laps + 0.25));
   const tape = new Float64Array(maxTicks * 3);
@@ -72,6 +74,7 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     sim.step(u);
     ticks = t + 1;
     loc.update(v.position);
+    clock.tick(v);
     const ds = loc.s - previous;
     distance += ds - Math.round(ds / track.length) * track.length;
     previous = loc.s;
@@ -98,14 +101,18 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     }
     if (ds < -track.length / 2) gates++;
     if (gates > laps) {
-      status = distance > track.length * laps ? 'pass' : 'shortcut';
+      status = distance > track.length * laps && clock.valid === laps ? 'pass' : 'shortcut';
       break;
     }
   }
   const report = {
     id,
     pack: track.version,
-    physics: 1,
+    physics: PHYSICS_VERSION,
+    valid: clock.valid,
+    best: clock.best?.time,
+    sectors: clock.best?.splits,
+    reason: clock.lastFault,
     revision,
     driver: 1,
     seed,

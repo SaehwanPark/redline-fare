@@ -637,7 +637,10 @@ export class VehiclePhysicsRig {
     this.collisionCooldownSec = 0;
     this.chunkManager.update(spawnPos.x, spawnPos.z, true);
     if (reason === 'api_reset') {
-      if (this.terrain) this.syncRapierQueries();
+      if (this.terrain) {
+        for (const w of this.snapshot.wheels) Object.assign(w, createZeroWheelSnapshot(w.index));
+        this.syncRapierQueries();
+      }
       this.tick = 0;
       this.simTimeSec = 0;
     }
@@ -2217,8 +2220,12 @@ export class VehiclePhysicsRig {
     return {
       tick: 0,
       simTimeSec: 0,
-      position: { ...this.layout.spawnPos },
-      prevPosition: { ...this.layout.spawnPos },
+      position: { x: this.layout.spawnPos.x, y: this.layout.spawnPos.y, z: this.layout.spawnPos.z },
+      prevPosition: {
+        x: this.layout.spawnPos.x,
+        y: this.layout.spawnPos.y,
+        z: this.layout.spawnPos.z,
+      },
       rotation: { x: 0, y: 0, z: 0, w: 1 },
       prevRotation: { x: 0, y: 0, z: 0, w: 1 },
       linearVelocity: { x: 0, y: 0, z: 0 },

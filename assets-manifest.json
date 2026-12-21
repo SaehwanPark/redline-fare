@@ -322,6 +322,36 @@
       "licenseUrl": "https://www.govdata.de/dl-de/by-2-0",
       "modified": true,
       "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-pits.ts",
+      "purpose": "Procedural pit buildings, grandstand, grid, circuit signage and timing gantry",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-landscape.ts",
+      "purpose": "Procedural valley terrain, tree forms and trackside vegetation",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/data/generated/circuit-index.json",
+      "purpose": "Simplified circuit plans and height profiles for menu and map",
+      "name": "Circuit maps",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "author": "© OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "license": "ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "modified": true,
+      "lazy": true,
+      "download": "licenses/circuit-index.json"
     }
   ]
 }

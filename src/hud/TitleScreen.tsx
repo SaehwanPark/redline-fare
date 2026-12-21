@@ -43,9 +43,19 @@ export function TitleScreen({
                 : t('Start skills test')}{' '}
             <kbd aria-hidden="true">Enter</kbd>
           </button>
-          <button type="button" class="title-link title-center" onClick={actions.onPractice}>
-            {snapshot.license === 'issued' ? t('Driving center') : t('Free practice')}
-          </button>
+          <div class="title-secondary">
+            <button type="button" class="title-link title-center" onClick={actions.onPractice}>
+              {snapshot.license === 'issued' ? t('Driving center') : t('Free practice')}
+            </button>
+            <button
+              type="button"
+              class="title-link title-center title-track"
+              onClick={actions.onCircuit}
+            >
+              <i aria-hidden="true" />
+              {snapshot.settings.language === 'ko' ? '서킷 주행' : 'Circuit driving'}
+            </button>
+          </div>
           <div class="title-links">
             <button
               type="button"

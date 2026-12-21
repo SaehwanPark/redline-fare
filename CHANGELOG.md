@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.21.0] - 2026-12-21
+
+- Drive the full GP course from the title without a license. Try every car and part, compare flying laps and sector splits, and return to an untouched career.
+
 ## [1.20.1] - 2026-12-21
 
 - Add a development-only banked test circuit, terrain-aware wheel contact, headless driving and input replay. Keep the existing city limits and saves intact.

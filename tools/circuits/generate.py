@@ -53,3 +53,5 @@ if __name__ == '__main__':
     compile_pack('lab', *lab())
     import courses
     compile_pack('gp', *courses.gp(), reference=5148)
+    import preview
+    preview.write_index()

@@ -195,3 +195,26 @@
     margin-bottom: 16px;
   }
 }
+.title-secondary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  white-space: nowrap;
+}
+.title-menu .title-track {
+  color: #86f4db;
+  border-color: #72dbc9;
+  gap: 9px;
+}
+.title-track i {
+  display: block;
+  width: 1.3em;
+  height: 0.9em;
+  transform: skew(-12deg);
+  background: repeating-conic-gradient(currentColor 0 25%, transparent 25% 50%) 0 0/0.45em 0.45em;
+}
+@media (max-width: 900px) {
+  .title-menu .title-center {
+    padding-inline: 10px;
+  }
+}
