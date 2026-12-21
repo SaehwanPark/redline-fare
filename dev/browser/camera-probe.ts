@@ -1,12 +1,21 @@
 import { Box3, Ray, Vector3 } from 'three';
 import type { CitySimulation } from '../../src/core';
 import { ChaseCameraRig } from '../../src/renderer/camera-rig';
+import { CurbMarker } from '../../src/renderer/curb-marker';
 import { yawFromQuat } from '../../src/shared';
 
 /** Project the guide and test the line of sight to each marker against
  * a conservative car-sized box. Street and HUD overlap still require frames. */
 export function installCameraProbe() {
   let camera: ChaseCameraRig['camera'];
+  let sign: CurbMarker['sign'] | undefined;
+  if (new URLSearchParams(location.search).has('pins')) {
+    const marker = CurbMarker.prototype.update;
+    CurbMarker.prototype.update = function (...args) {
+      marker.apply(this, args);
+      sign = this['sign'];
+    };
+  }
   const update = ChaseCameraRig.prototype.update;
   ChaseCameraRig.prototype.update = function (...args) {
     camera = this.camera;
@@ -58,6 +67,19 @@ export function installCameraProbe() {
       .clone()
       .add(new Vector3(0, p.halfHeightM, 0))
       .project(camera);
-    return { fov: camera.fov, roofY: 360 * (1 - roof.y), markers, curb };
+    // The centre of the pad goes under the car. The driver looks at
+    // a separate upright pin, whose texture origin is at the upper left.
+    let pin;
+    if (sign?.visible && stop.purpose === 'pickup') {
+      const foot = sign.getWorldPosition(new Vector3()).applyMatrix4(camera.matrixWorldInverse);
+      const pixels = (360 * camera.projectionMatrix.elements[5]!) / -foot.z;
+      const side = sign.scale.x * pixels;
+      pin = {
+        x: 640 + foot.x * pixels - sign.center.x * side,
+        y: 360 - foot.y * pixels - (1 - sign.center.y) * side,
+        side,
+      };
+    }
+    return { fov: camera.fov, roofY: 360 * (1 - roof.y), markers, curb, pin };
   };
 }

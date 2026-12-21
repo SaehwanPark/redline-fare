@@ -1,3 +1,5 @@
+import { hold } from './hold';
+import { inspectDrs } from './drs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -52,7 +54,12 @@ const shots = process.argv.includes('--boards')
 const selection = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/current';
 mkdirSync(dir, { recursive: true });
+const hood = process.argv.includes('--hood');
 const floor = process.argv.includes('--floor');
+const checkDrs = process.argv.includes('--drs');
+assert(!(checkDrs && floor), 'DRS keeps the adaptive preset');
+const folder = checkDrs ? join(dir, 'drs-1') : dir;
+mkdirSync(folder, { recursive: true });
 const car = process.env.REDLINE_CAR ?? 'ff_compact';
 const viewport = { width: 1280, height: 720 };
 await withPreview(async (url) => {
@@ -62,67 +69,111 @@ await withPreview(async (url) => {
       if (backend === 'WebGL2' && process.argv.includes('--primary')) continue;
       for (const [id, track, s] of shots) {
         if (selection.length && !selection.includes(id)) continue;
-        const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
-        const errors: string[] = [];
-        page.on('pageerror', (e) => errors.push(e.message));
-        page.on('console', (m) => {
-          if (m.type() === 'error' || /shader error|validation error/i.test(m.text()))
-            errors.push(m.text());
-        });
-        try {
-          await page.addInitScript(
-            ({ backend, floor, key }) => {
-              if (backend === 'WebGL2')
-                Object.defineProperty(navigator, 'gpu', { value: undefined });
-              if (floor) localStorage.setItem(key, JSON.stringify({ graphics: 'performance' }));
-            },
-            { backend, floor, key: SETTINGS_KEY },
-          );
-          const time = id === 'S5' ? 'late_night' : 'midday',
-            lap = id === 'S5' ? 2 : 1;
-          await page.goto(url + '?art' + (process.argv.includes('--mesh') ? '&mesh' : ''));
-          await page.click('.title-track');
-          await page
-            .locator('.ct-routes button')
-            .nth(courses.findIndex((c) => c.id === track))
-            .click();
-          await page.locator('.ct-selects select').first().selectOption(car);
-          await page.locator('.ct-selects select').last().selectOption(time);
-          await page.click('.ct-go');
-          await page.waitForSelector('.ct-live');
-          await page.mouse.move(0, 0);
-          await page.evaluate(() => document.fonts.ready);
-          const start = await page.evaluate(
-            ({ s, lap }) => window.circuitFootage.prepare(lap, s, 60),
-            { s, lap },
-          );
-          await page.waitForTimeout(120);
-          const result = await page.evaluate(() => window.circuitFootage.next());
-          assert.equal(start.car, car);
-          assert.equal(result.lap, lap);
-          assert.equal(result.ghost, lap === 2);
-          assert(result.backend.includes(backend));
-          assert(result.calls > 0 && result.calls <= 100);
-          assert.equal(result.scale, floor ? 0.8 : 1);
-          const base = join(dir, id + '-' + backend.toLowerCase() + (floor ? '-80' : ''));
-          await page.waitForTimeout(180);
-          await page.screenshot({ path: base + '.png' });
-          await record(page, base, 'public/circuits/' + track + '.json', {
-            id,
-            track,
-            s,
-            time,
-            seed: 71,
-            backend: result.backend,
-            scale: result.scale,
-            lap,
-            ghost: result.ghost,
+        for (const low of checkDrs ? [false, true] : [false]) {
+          const page = await browser.newPage({
+            viewport,
+            deviceScaleFactor: 1,
+            reducedMotion: process.argv.includes('--reduced') ? 'reduce' : 'no-preference',
           });
-          writeFileSync(base + '.json', JSON.stringify({ start, result }));
-          console.log(id, backend, result.tick, result.s, result.calls);
-          assert.deepEqual(errors, []);
-        } finally {
-          await page.close();
+          const errors: string[] = [];
+          page.on('pageerror', (e) => errors.push(e.message));
+          page.on('console', (m) => {
+            if (m.type() === 'error' || /shader error|validation error/i.test(m.text()))
+              errors.push(m.text());
+          });
+          try {
+            await page.addInitScript(
+              ({ backend, floor, key }) => {
+                if (backend === 'WebGL2')
+                  Object.defineProperty(navigator, 'gpu', { value: undefined });
+                if (floor) localStorage.setItem(key, JSON.stringify({ graphics: 'performance' }));
+              },
+              { backend, floor, key: SETTINGS_KEY },
+            );
+            const time = id === 'S5' ? 'late_night' : 'midday',
+              lap = id === 'S5' ? 2 : 1;
+            await page.goto(
+              url +
+                '?art' +
+                (checkDrs ? '&coverage' : '') +
+                (process.argv.includes('--lights') ? '&lights' : '') +
+                (process.argv.includes('--mesh') ? '&mesh' : ''),
+            );
+            await page.click('.title-track');
+            await page
+              .locator('.ct-routes button')
+              .nth(courses.findIndex((c) => c.id === track))
+              .click();
+            await page.locator('.ct-selects select').first().selectOption(car);
+            await page.locator('.ct-selects select').last().selectOption(time);
+            await page.click('.ct-go');
+            await page.waitForSelector('.ct-live');
+            await page.mouse.move(0, 0);
+            if (hood) await page.keyboard.press('v');
+            assert.equal(await page.evaluate(() => window.circuitHooks.renderer.hoodView), hood);
+            await page.evaluate(() => document.fonts.ready);
+            if (low)
+              await page.evaluate(() => {
+                const { renderer } = window.circuitHooks;
+                // Drive the production controller to its floor before the
+                // 45-frame warm-up. Never change graphics preset or time.
+                for (let i = 0; i < 180; i++)
+                  renderer['drs'].update(30, 1 / 60, renderer['renderer']);
+              });
+            const start = await page.evaluate(
+              ({ s, lap }) => window.circuitFootage.prepare(lap, s, 60),
+              { s, lap },
+            );
+            await page.waitForTimeout(120);
+            const result = await page.evaluate(() => window.circuitFootage.next());
+            assert.equal(start.car, car);
+            assert.equal(result.lap, lap);
+            assert.equal(result.ghost, lap === 2);
+            assert(result.backend.includes(backend));
+            assert(result.calls > 0 && result.calls <= 100);
+            assert.equal(result.scale, floor || low ? 0.8 : 1);
+            const base = join(
+              folder,
+              id + '-' + backend.toLowerCase() + (floor || low ? '-80' : ''),
+            );
+            await page.waitForTimeout(180);
+            await page.screenshot({ path: base + '.png' });
+            if (process.argv.includes('--hold')) {
+              const stats = await hold(page);
+              writeFileSync(base + '.hold.json', JSON.stringify(stats));
+              assert(
+                stats.rows.every((r) => r.changed === 0),
+                'Unstable fixed camera ' + base,
+              );
+            }
+            if (process.argv.includes('--lights')) {
+              const report = await page.evaluate(() => window.artLights());
+              assert(report.backend.includes(backend));
+              assert(
+                report.baseline.calls > 0 && report.baseline.calls <= 100,
+                JSON.stringify(report),
+              );
+              writeFileSync(base + '.lights.json', JSON.stringify(report));
+            }
+            await record(page, base, 'public/circuits/' + track + '.json', {
+              id,
+              track,
+              s,
+              time,
+              seed: 71,
+              backend: result.backend,
+              scale: result.scale,
+              lap,
+              ghost: result.ghost,
+              ...(hood && { viewMode: 'hood' }),
+            });
+            writeFileSync(base + '.json', JSON.stringify({ start, result }));
+            if (checkDrs) await inspectDrs(page, base, result.scale, true);
+            console.log(id, backend, result.tick, result.s, result.calls);
+            assert.deepEqual(errors, []);
+          } finally {
+            await page.close();
+          }
         }
       }
     }

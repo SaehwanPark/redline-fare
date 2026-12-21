@@ -1,3 +1,7 @@
+import { steady } from '../art/steady';
+import { inspectDrs } from '../art/drs';
+import { boarding } from '../art/boarding';
+import { cameraControl } from '../art/fixed-camera';
 import { record } from '../art/record';
 import { useLicense } from './licensed';
 import assert from 'node:assert/strict';
@@ -66,7 +70,11 @@ async function captureView(
   view: (typeof views)[number],
   floor = false,
 ) {
-  const page = await browser.newPage({ viewport, deviceScaleFactor: dpr });
+  const page = await browser.newPage({
+    viewport,
+    deviceScaleFactor: dpr,
+    reducedMotion: requested.includes('--reduced') ? 'reduce' : 'no-preference',
+  });
   try {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
@@ -82,9 +90,12 @@ async function captureView(
       url +
         '?view=' +
         view.id +
+        (art && requested.includes('--lights') ? '&lights' : '') +
         (art ? '&art&camera' : '') +
         (requested.includes('--shops') ? '&shops' : '') +
         (floor ? '&floor=1' : '') +
+        (art && requested.includes('--steady') ? '&steady' : '') +
+        (art && checkDrs && dpr === 1 ? '&coverage' : '') +
         (art && requested.includes('--mesh') ? '&mesh' : ''),
     );
     await page.locator('.title-drive').evaluate((button: HTMLButtonElement) => button.click());
@@ -117,6 +128,12 @@ async function captureView(
     mkdirSync(folder, { recursive: true });
     const base = join(folder, view.id + '-' + backend.toLowerCase() + (floor ? '-80' : ''));
     await page.screenshot({ path: base + '.png' });
+    if (art && requested.includes('--lights')) {
+      const report = await page.evaluate(() => window.artLights());
+      assert(report.backend.includes(backend));
+      assert(report.baseline.calls > 0 && report.baseline.calls <= 100, JSON.stringify(report));
+      writeFileSync(base + '.lights.json', JSON.stringify(report));
+    }
     const report = {
       view,
       seed: 20261219,
@@ -156,6 +173,16 @@ async function captureView(
       Math.hypot(result.x - view.x, result.z - view.z) < 0.01,
       JSON.stringify([view.id, result.x, result.z]),
     );
+    if (requested.includes('--boarding') && view.id === 'old-city') {
+      assert(art && requested.includes('--lights') && !checkDrs);
+      await boarding(page, base);
+      assert.deepEqual(errors, []);
+    }
+    if (art && checkDrs && dpr === 1) {
+      await inspectDrs(page, base, result.scale, false);
+      assert.deepEqual(errors, []);
+    }
+    if (art && requested.includes('--steady')) await steady(page, base);
     return checkDrs ? await hudPixels(page, base, result.scale) : undefined;
   } finally {
     await page.close();
@@ -165,6 +192,10 @@ async function captureView(
 async function capture(url: string) {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
+    if (compare && requested.includes('--pins')) {
+      await compareCameras(browser, url, join(dir, 'camera'), 'WebGPU');
+      return await compareCameras(browser, url, join(dir, 'camera-webgl2'), 'WebGL2');
+    }
     if (compare) return await compareCameras(browser, url, join(dir, 'camera'));
     for (const backend of ['WebGPU', 'WebGL2']) {
       if (requested.includes('--primary') && backend !== 'WebGPU') continue;
@@ -192,6 +223,7 @@ try {
   await build({
     build: { outDir },
     plugins: [
+      cameraControl(),
       {
         name: 'redline-reference-views',
         enforce: 'pre',

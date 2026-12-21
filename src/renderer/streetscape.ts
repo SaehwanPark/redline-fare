@@ -1,3 +1,4 @@
+import { leafCoverage } from './foliage';
 import { plantBeds } from './root-beds';
 import * as THREE from 'three';
 import type { RoadGraph } from '../shared/road-graph';
@@ -64,9 +65,9 @@ export function buildStreetscape(
       map,
       side: THREE.DoubleSide,
       alphaTest: 0.301,
-      alphaToCoverage: true,
       vertexColors: true,
     });
+    leafCoverage(leaves);
     if (leaves instanceof MeshLambertNodeMaterial) {
       leaves.normalNode = normalViewGeometry;
       leaves.opacityNode = smoothstep(273, 371, positionView.length()).oneMinus();

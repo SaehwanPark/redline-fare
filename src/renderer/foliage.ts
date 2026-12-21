@@ -94,3 +94,15 @@ export class Crown {
     return g;
   }
 }
+
+// Coverage chooses which MSAA samples belong to the leaf. Keep the opaque
+// sky/terrain alpha in those samples so the final premultiplied output
+// does not darken the same silhouette again against the page background.
+export function leafCoverage(material: THREE.Material) {
+  material.alphaToCoverage = true;
+  material.blending = THREE.CustomBlending;
+  material.blendSrc = THREE.OneFactor;
+  material.blendDst = THREE.ZeroFactor;
+  material.blendSrcAlpha = THREE.ZeroFactor;
+  material.blendDstAlpha = THREE.OneFactor;
+}

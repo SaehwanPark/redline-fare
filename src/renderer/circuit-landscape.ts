@@ -1,3 +1,5 @@
+import { leafCoverage } from './foliage';
+import type { CircuitReflection } from './circuit-reflection';
 import * as THREE from 'three';
 import { MeshLambertNodeMaterial } from 'three/webgpu';
 import {
@@ -39,9 +41,11 @@ export function landscape(
   resources: Disposable[],
   batches: CircuitBatches,
   nodes = true,
+  skyline?: CircuitReflection,
 ) {
   const field = relief(track);
   const stands = grove(track, field);
+  skyline?.canopy(stands);
   const side = cuttings(track, field);
   const valley = hillside(field.geometry, stands, resources, nodes);
   batches.surfaces.surface(scene, field.geometry, valley, resources);
@@ -60,9 +64,9 @@ export function landscape(
       map,
       side: rock ? THREE.FrontSide : THREE.DoubleSide,
       alphaTest: rock ? 0.28 : 0.33,
-      alphaToCoverage: !rock,
       vertexColors: true,
     });
+    if (!rock) leafCoverage(material);
     if (material instanceof MeshLambertNodeMaterial) {
       if (!rock) material.normalNode = normalViewGeometry;
       // Linear fog measures view depth. At the edge of a wide viewport

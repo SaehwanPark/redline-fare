@@ -1,3 +1,4 @@
+import { Matrix4, Vector3, type Quaternion } from 'three';
 import * as THREE from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import {
@@ -14,6 +15,8 @@ import {
   uv,
   vec2,
   vec3,
+  vec4,
+  uniform,
 } from 'three/tsl';
 import type { Track } from '../shared/circuit/track';
 import { pavementBoundary, stationTable } from './circuit-projection';
@@ -119,5 +122,40 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   );
   const grainSlope = vec3(fleck, 0, rake.r.sub(0.5)).mul(mix(0.139, 0.47, fade));
   mat.normalNode = transformNormalToView(normalWorldGeometry.add(grainSlope).normalize());
-  return mat;
+  const rear = new RearReflection();
+  mat.emissiveNode = rear.energy.mul(grainSlope.x.add(1)).mul(mix(1, 0.47, fade));
+  return { mat, rear };
+}
+
+// Local coordinates keep the two backscatter lobes on the actual road
+// triangles, including banks and crests. The vertical gate rejects a deck
+// passing above or below the car. No extra light or projected plane.
+export class RearReflection {
+  private readonly local = uniform(new Matrix4());
+  private readonly lamps = uniform(new Vector3());
+  readonly energy = (() => {
+    const p = this.local.mul(vec4(positionWorld, 1)).xyz;
+    const x = p.x.abs().sub(this.lamps.x),
+      z = p.z.sub(this.lamps.y);
+    const r2 = x.mul(x).mul(2.91).add(z.mul(z).mul(0.619));
+    const brightness = r2.negate().exp().mul(0.74).add(r2.mul(-0.27).exp().mul(0.26));
+    const deck = smoothstep(0.14, 0.78, p.y.abs()).oneMinus();
+    return vec3(1, 0.018, 0.007).mul(brightness).mul(deck).mul(this.lamps.z);
+  })();
+
+  update(
+    position: Vector3,
+    ground: Quaternion,
+    width: number,
+    length: number,
+    night: number,
+    braking: boolean,
+  ) {
+    this.local.value.makeRotationFromQuaternion(ground).setPosition(position).invert();
+    this.lamps.value.set(
+      width * 0.375,
+      length * 0.5 + 0.65,
+      night * night * (braking ? 0.166 : 0.027),
+    );
+  }
 }

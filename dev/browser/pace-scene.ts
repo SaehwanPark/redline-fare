@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import { PHILLY_GRAPH, PHILLY_WORLD_LAYOUT } from '../../src/data/philly-city';
 import { RendererController } from '../../src/renderer/renderer-controller';
 import { createNpcRenderBuffer } from '../../src/shared';
@@ -40,6 +41,52 @@ async function start() {
     },
     { once: true },
   );
+  if (new URLSearchParams(location.search).has('stills')) {
+    const camera = renderer['cameraRig'].camera;
+    const v = driver.sim.getSnapshot();
+    const p = driver.path;
+    const side = Math.cos(p.yaw);
+    const back = Math.sin(p.yaw);
+    let frame = 0;
+    window.measurePace = async (until: number) => {
+      // Fixed 120 Hz input, including all intervening camera updates. Project
+      // a point next to the road at two instants 1/60 s apart, in CSS pixels.
+      const xyz = new Vector3();
+      const poses: number[] = [];
+      do {
+        if (frame >= p.frames) throw Error('Beyond measured segment');
+        if (frame % 8 === 0 || frame === until) await new Promise(requestAnimationFrame);
+        xyz.set(v.position.x + 6 * side - 12 * back, 0, v.position.z - 6 * back - 12 * side);
+        const x = xyz.clone().project(camera).x;
+        const state = driver.next();
+        const stats = render();
+        if (stats.drsScale !== 1) throw Error('Unexpected DRS');
+        poses.push(
+          state.tick,
+          v.position.x,
+          v.position.y,
+          v.position.z,
+          v.rotation.x,
+          v.rotation.y,
+          v.rotation.z,
+          v.rotation.w,
+          v.speedKmh,
+        );
+        if (frame++ === until)
+          return {
+            state,
+            poses,
+            backend: stats.backendName,
+            calls: stats.drawCalls,
+            fov: camera.fov,
+            eye: camera.position.toArray(),
+            distance: Math.hypot(camera.position.x - state.x, camera.position.z - state.z),
+            flow: 640 * (xyz.project(camera).x - x),
+          };
+      } while (frame <= until);
+      throw Error('Non-monotone frame');
+    };
+  }
   return () => {
     const data = driver.next();
     const stats = render();
@@ -54,6 +101,16 @@ async function start() {
 }
 declare global {
   interface Window {
+    measurePace: (frame: number) => Promise<{
+      state: ReturnType<Awaited<ReturnType<typeof createPaceDriver>>['next']>;
+      poses: number[];
+      backend: string;
+      calls: number;
+      fov: number;
+      eye: number[];
+      distance: number;
+      flow: number;
+    }>;
     capturePace: Awaited<ReturnType<typeof start>>;
   }
 }

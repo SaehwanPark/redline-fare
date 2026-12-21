@@ -899,7 +899,14 @@ async function bootstrap(): Promise<void> {
 
     if (!title && !paused) {
       audio.update(sim.getSnapshot(), false, cityInput?.npcs);
-      refreshHud(hudSnapshot.tireCue !== sim.getSnapshot().tireCue);
+      // Never hold the old route or a stale speed through the short
+      // alignment, door-open and early-departure transitions.
+      const current = sim.getSnapshot();
+      refreshHud(
+        hudSnapshot.tireCue !== current.tireCue ||
+          !!hudSnapshot.phase2?.autoStopActive !== current.autoStopActive ||
+          (current.autoStopActive && Math.abs(hudSnapshot.speedKmh - current.speedKmh) >= 3),
+      );
     }
     // The first WebGPU submission can still be in flight at the next RAF.
     // Settle a still title once when it finishes, without blocking a live drive.

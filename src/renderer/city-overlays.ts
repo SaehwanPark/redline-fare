@@ -1,3 +1,5 @@
+import { waitingPlaces } from './boarding';
+import { WaitingPassenger } from './waiting-passenger';
 import { lawn } from './civic-ground';
 import { buildSkyline, riverFinish } from './riverfront';
 import * as THREE from 'three';
@@ -49,6 +51,7 @@ export class CityOverlays {
   private readonly troubleBarricadeMesh: THREE.InstancedMesh;
   private readonly troubleBeaconMesh: THREE.InstancedMesh;
 
+  private readonly passenger?: WaitingPassenger;
   private readonly curb = new CurbMarker(this.group);
   private readonly facades: ReturnType<typeof buildFacades>;
   private readonly builtLandmarks: BuiltLandmarks | null;
@@ -71,6 +74,8 @@ export class CityOverlays {
     useNodes = true,
     horizon = new THREE.Color(0xdbeafe),
   ) {
+    if (layout?.street)
+      this.passenger = new WaitingPassenger(this.group, waitingPlaces(graph, layout));
     const blocks = designBlocks(graph);
     this.facades = buildFacades(blocks, useNodes, !!layout?.landmarks?.length);
     this.group.add(this.facades.walls);
@@ -147,7 +152,13 @@ export class CityOverlays {
       this.disposables.push(pGeom, pMat, pMesh);
     }
 
-    this.nearby = buildRoadway(graph, this.group, this.disposables, layout?.street?.borders);
+    this.nearby = buildRoadway(
+      graph,
+      this.group,
+      this.disposables,
+      layout?.street?.borders,
+      !!layout?.landmarks?.length && useNodes,
+    );
 
     if (layout?.potholes && layout.potholes.length > 0) {
       const phGeom = new THREE.CircleGeometry(1, 10);
@@ -221,22 +232,12 @@ export class CityOverlays {
       this.disposables.push(sidewalkMesh, trimMesh, sidewalkGeom, sidewalkMat, trimGeom, trimMat);
     }
 
-    // 4. 3D Floor Navigation Chevrons (1 draw call!)
-    const chevShape = new THREE.Shape();
-    chevShape.moveTo(0, 1.35);
-    chevShape.lineTo(1.2, -0.55);
-    chevShape.lineTo(0.65, -0.55);
-    chevShape.lineTo(0, 0.45);
-    chevShape.lineTo(-0.65, -0.55);
-    chevShape.lineTo(-1.2, -0.55);
-    chevShape.closePath();
-    const chevGeom = new THREE.ShapeGeometry(chevShape);
-    // Lay flat in XZ with tip pointing along -Z (vehicle forward)
-    chevGeom.rotateX(-Math.PI * 0.5);
+    const chevGeom = streetChevron();
     const chevMat = new THREE.MeshBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.82,
+      vertexColors: true,
       depthWrite: false,
       side: THREE.DoubleSide,
     });
@@ -313,6 +314,7 @@ export class CityOverlays {
     if (this.chevronMesh.instanceColor) this.chevronMesh.instanceColor.needsUpdate = true;
 
     this.curb.update(curbZone, x, z, simTimeSec);
+    this.passenger?.update(curbZone, x, z, simTimeSec, nightGlowFactor);
 
     // Active trouble barricades
     const tCount = Math.min(troubles.length, MAX_TROUBLE_PROPS);
@@ -342,6 +344,7 @@ export class CityOverlays {
   }
 
   dispose(): void {
+    this.passenger?.dispose();
     this.curb.dispose();
     this.signals.dispose();
     this.traffic.dispose();
@@ -350,4 +353,31 @@ export class CityOverlays {
       d.dispose();
     }
   }
+}
+
+// Keep a thin, darker outer rim on bright road patches. The centre uses
+// the original six corners. The tint still comes from the one instance
+// buffer so both the sky-blue turn and braking cue fit in one draw.
+function streetChevron() {
+  const points = [
+    0, 1.35, 1.2, -0.55, 0.65, -0.55, 0, 0.45, -0.65, -0.55, -1.2, -0.55, 0, 1.57, 1.407, -0.66,
+    0.58, -0.66, 0, 0.221, -0.58, -0.66, -1.407, -0.66,
+  ];
+  const xyz: number[] = [],
+    rgb: number[] = [];
+  const index = [0, 1, 2, 2, 3, 0, 0, 3, 4, 4, 5, 0];
+  for (let i = 0; i < 18; i++) {
+    const j = i < 6 ? i : i - 6;
+    xyz.push(points[j * 2]!, 0, -points[j * 2 + 1]!);
+    const intensity = i < 6 ? 1 : 0.042;
+    rgb.push(intensity, intensity, intensity);
+    if (i >= 6) continue;
+    const next = (i + 1) % 6;
+    index.push(i + 6, next + 6, next + 12, next + 12, i + 12, i + 6);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(rgb, 3));
+  geo.setIndex(index);
+  return geo;
 }

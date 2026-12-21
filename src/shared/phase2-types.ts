@@ -205,6 +205,8 @@ export interface NpcProxyTransform {
 }
 
 export interface CurbZoneVisual {
+  /** 0 at pickup approach, 1 when aligned and the door opens. */
+  readonly boarding?: number;
   readonly active: boolean;
   readonly purpose: 'pickup' | 'dropoff' | null;
   readonly x: number;

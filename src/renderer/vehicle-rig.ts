@@ -1,3 +1,4 @@
+import { MeshPhysicalNodeMaterial, type Node } from 'three/webgpu';
 import { wheelContacts, type WheelContact } from './wheel-contact';
 import * as THREE from 'three';
 import type { VehicleSnapshot } from '../shared/types';
@@ -32,13 +33,15 @@ export function buildVehicleMeshes(
   preset: VehiclePreset,
   disposables: Disposable[],
   circuit = false,
+  reflective = false,
 ) {
   const root = new THREE.Group();
   const footprint = new THREE.Vector2();
   const bodyTiltGroup = new THREE.Group();
   root.add(bodyTiltGroup);
 
-  const bodyMat = new THREE.MeshPhysicalMaterial({
+  const Physical = reflective ? MeshPhysicalNodeMaterial : THREE.MeshPhysicalMaterial;
+  const bodyMat = new Physical({
     color: preset.bodyColorHex,
     roughness: circuit ? 0.218 : 0.234,
     metalness: 0.52,
@@ -46,7 +49,7 @@ export function buildVehicleMeshes(
     clearcoatRoughness: 0.082,
     vertexColors: true,
   });
-  const glassMat = new THREE.MeshPhysicalMaterial({
+  const glassMat = new Physical({
     color: 0x122433,
     roughness: 0.052,
     metalness: 0.1,
@@ -54,6 +57,16 @@ export function buildVehicleMeshes(
     clearcoat: 0.52,
     clearcoatRoughness: 0.07,
   });
+  function coat(finish: (glass: boolean) => Node<'vec4'>, ambient?: Node) {
+    if (
+      bodyMat instanceof MeshPhysicalNodeMaterial &&
+      glassMat instanceof MeshPhysicalNodeMaterial
+    ) {
+      if (ambient) bodyMat.envNode = glassMat.envNode = ambient;
+      bodyMat.outputNode = finish(false);
+      glassMat.outputNode = finish(true);
+    }
+  }
   const trimMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.45,
@@ -172,6 +185,7 @@ export function buildVehicleMeshes(
   applyDimensions(preset);
   return {
     root,
+    coat,
     applyDimensions,
     positionWheels,
     tyreShadows: contact.mesh,
@@ -191,15 +205,20 @@ export function buildVehicleMeshes(
 
 export type BuiltVehicleMeshes = ReturnType<typeof buildVehicleMeshes>;
 
+export function rearIntensity(braking: boolean, glow: number) {
+  return braking ? 2.6 : 0.15 + 0.237 * glow * glow;
+}
+
 export function updateSignalLights(
   veh: BuiltVehicleMeshes,
   snapshot: Pick<
     VehicleSnapshot,
     'brakingLightsOn' | 'reverseLightsOn' | 'hazardLightsOn' | 'simTimeSec'
   >,
+  glow = 0,
 ) {
   // Brake, reverse, & blinking hazard lights
-  veh.brakeMat.emissiveIntensity = snapshot.brakingLightsOn ? 2.6 : 0.15;
+  veh.brakeMat.emissiveIntensity = rearIntensity(snapshot.brakingLightsOn, glow);
   veh.reverseMat.emissiveIntensity = snapshot.reverseLightsOn ? 2.2 : 0.0;
   const hazardBlink = snapshot.hazardLightsOn && Math.floor(snapshot.simTimeSec * 4.8) % 2 === 0;
   veh.hazardMat.emissiveIntensity = hazardBlink ? 2.8 : 0.0;

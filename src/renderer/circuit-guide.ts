@@ -3,22 +3,35 @@ import type { CornerGuide } from '../shared/circuit/guide';
 import type { TrackPosition } from '../shared/circuit/track';
 
 const COUNT = 18;
-const shape = [-0.62, -0.33, 0, 0.02, 0.62, -0.33, -0.62, 0.15, 0, 0.53, 0.62, 0.15];
+const shape = [
+  -0.62, -0.33, 0, 0.02, 0.62, -0.33, -0.62, 0.15, 0, 0.53, 0.62, 0.15, -0.675, -0.437, 0, -0.055,
+  0.675, -0.437, -0.675, 0.19, 0, 0.612, 0.675, 0.19,
+];
+const border = new THREE.Color(0x0b2430);
+const contour = [0, 1, 2, 5, 4, 3, 0];
 const tint = [0x60e5d6, 0xffcc3b, 0xff6243].map((c) => new THREE.Color(c));
 
 // A short strip of chevrons anchored to the same banked cross-sections as the wheels.
 export class GuideMarks {
-  private readonly pos = new THREE.Float32BufferAttribute(COUNT * 18, 3);
-  private readonly rgb = new THREE.Float32BufferAttribute(COUNT * 18, 3);
+  private readonly pos = new THREE.Float32BufferAttribute(COUNT * 36, 3);
+  private readonly rgb = new THREE.Float32BufferAttribute(COUNT * 36, 3);
   private readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private cell = -1;
   private pace = -1;
+  private lastS = -1;
   constructor(scene: THREE.Scene) {
     const geo = new THREE.BufferGeometry(),
       idx: number[] = [];
     for (let i = 0; i < COUNT; i++) {
-      const k = i * 6;
+      const k = i * 12;
       idx.push(k, k + 1, k + 3, k + 3, k + 1, k + 4, k + 1, k + 2, k + 4, k + 4, k + 2, k + 5);
+      // A bevel follows the original chevron without a second coplanar
+      // overlay. The dark edge remains visible in the headlight hot spots.
+      for (let j = 0; j < 6; j++) {
+        const a = k + contour[j]!,
+          b = k + contour[j + 1]!;
+        idx.push(a, b, b + 6, a, b + 6, a + 6);
+      }
     }
     this.pos.setUsage(THREE.DynamicDrawUsage);
     this.rgb.setUsage(THREE.DynamicDrawUsage);
@@ -29,7 +42,7 @@ export class GuideMarks {
       vertexColors: true,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.82,
       depthWrite: false,
       forceSinglePass: true,
     });
@@ -43,30 +56,40 @@ export class GuideMarks {
     if (!advice?.enabled) return;
     const cell = loc.index - (loc.index % 2),
       pace = Math.round(speed);
-    if (this.cell === cell && this.pace === pace) return;
+    const changeTint = this.cell !== cell || this.pace !== pace;
+    if (!changeTint && loc.s === this.lastS) return;
+    this.lastS = loc.s;
     this.pace = pace;
     this.cell = cell;
     const { points } = loc.track;
     for (let i = 0; i < COUNT; i++) {
       const j = (cell + 4 + 2 * i) % points.length;
       const p = points[j]!;
+      // At a grazing angle paint can drop below even an MSAA sample.
+      // Incline the distant tips continuously, leaving the roots on the
+      // surveyed surface. Ease in over the final two stations at the horizon.
+      const metres = p.s >= loc.s ? p.s - loc.s : loc.track.length - loc.s + p.s;
+      const t = Math.min(1, Math.max(0, (metres - 12) / 88));
+      const fade = Math.min(1, Math.max(0, (122 - metres) / 12));
+      const rise = 0.8 * t * t * (3 - 2 * t) * fade * fade * (3 - 2 * fade);
       const ratio = pace / advice.limits[j]!;
-      const c = tint[ratio > 1.03 ? 2 : ratio > 0.91 ? 1 : 0]!;
-      for (let v = 0; v < 6; v++) {
+      const color = tint[ratio > 1.03 ? 2 : ratio > 0.91 ? 1 : 0]!;
+      for (let v = 0; v < 12; v++) {
+        const c = v < 6 ? color : border;
         const side = shape[v * 2]!,
           along = shape[v * 2 + 1]!,
-          k = i * 6 + v;
+          k = i * 12 + v;
         this.pos.setXYZ(
           k,
           p.x + p.rx * side + p.rz * along,
-          p.y + p.bank * side + p.grade * along + 0.05,
+          p.y + p.bank * side + p.grade * along + 0.05 + rise * (along - shape[13]!),
           p.z + p.rz * side - p.rx * along,
         );
-        this.rgb.setXYZ(k, c.r, c.g, c.b);
+        if (changeTint) this.rgb.setXYZ(k, c.r, c.g, c.b);
       }
     }
     this.pos.needsUpdate = true;
-    this.rgb.needsUpdate = true;
+    if (changeTint) this.rgb.needsUpdate = true;
   }
   dispose() {
     this.mesh.geometry.dispose();

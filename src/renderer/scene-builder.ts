@@ -1,4 +1,8 @@
-import { groundMap } from './civic-ground';
+import { CircuitReflection } from './circuit-reflection';
+import { BodyReflections } from './body-reflection';
+import { configureShadow } from './sun-shadow';
+import { groundMap, setts } from './civic-ground';
+import { ChaseClearance } from './chase-clearance';
 import { CircuitBatches } from './circuit-batches';
 import { landscape } from './circuit-landscape';
 import { trackSide } from './circuit-pits';
@@ -17,6 +21,10 @@ import {
 import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 
 export interface BuiltWhiteboxScene {
+  readonly skyline: CircuitReflection | undefined;
+  readonly reflections: BodyReflections | undefined;
+  readonly rear: ReturnType<typeof buildCircuitRoad>;
+  readonly clearance: ChaseClearance;
   readonly batches: CircuitBatches | undefined;
   readonly forest: ReturnType<typeof landscape> | undefined;
   readonly scene: THREE.Scene;
@@ -49,16 +57,7 @@ export function buildWhiteboxScene(
   const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.1);
   sunLight.position.set(45, 75, 40);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.width = 1024;
-  sunLight.shadow.mapSize.height = 1024;
-  sunLight.shadow.camera.near = 10;
-  sunLight.shadow.camera.far = 200;
-  const d = 48;
-  sunLight.shadow.camera.left = -d;
-  sunLight.shadow.camera.right = d;
-  sunLight.shadow.camera.top = d;
-  sunLight.shadow.camera.bottom = -d;
-  sunLight.shadow.bias = -0.0005;
+  configureShadow(sunLight, useNodes);
   scene.add(sunLight);
   scene.add(sunLight.target);
 
@@ -82,18 +81,25 @@ export function buildWhiteboxScene(
   const floorMesh = new THREE.Mesh(floorGeom, floorMat);
   floorMesh.receiveShadow = true;
   const batches = layout.circuit ? new CircuitBatches() : undefined;
-  if (layout.circuit) buildCircuitRoad(layout.circuit, scene, disposables, batches!, useNodes);
-  else scene.add(floorMesh);
+  const rear = layout.circuit
+    ? buildCircuitRoad(layout.circuit, scene, disposables, batches!, useNodes)
+    : undefined;
+  if (!layout.circuit) scene.add(floorMesh);
   disposables.push(floorGeom, floorMat);
 
   // Surface test pads (cobblestone / trolley rail)
   const cobbleTex = createCobblestoneTexture();
   const railTex = createTrolleyRailTexture();
-  const cobbleMat = new THREE.MeshStandardMaterial({
-    map: cobbleTex,
-    roughness: 0.92,
-    metalness: 0.05,
-  });
+  const cobbleMat =
+    useNodes &&
+    layout.landmarks?.length &&
+    layout.surfacePads.some((p) => p.surface === 'cobblestone')
+      ? setts(disposables)
+      : new THREE.MeshStandardMaterial({
+          map: cobbleTex,
+          roughness: 0.92,
+          metalness: 0.05,
+        });
   const railMat = new THREE.MeshStandardMaterial({
     map: railTex,
     roughness: 0.38,
@@ -223,16 +229,32 @@ export function buildWhiteboxScene(
   disposables.push(boxGeom, boxMat);
 
   // Player vehicle rig
-  const vehicle = buildVehicleMeshes(initialPreset, disposables, !!layout.circuit);
+  const reflections = layout.street && useNodes ? new BodyReflections(layout) : undefined;
+  const track = layout.circuit;
+  const skyline =
+    useNodes && track && track.id !== 'lab' ? new CircuitReflection(track) : undefined;
+  if (skyline) disposables.push(skyline.field);
+  const vehicle = buildVehicleMeshes(
+    initialPreset,
+    disposables,
+    !!track,
+    !!(skyline || reflections),
+  );
+  if (reflections) vehicle.coat((glass) => reflections.finish(glass));
   scene.add(vehicle.root);
 
-  const track = layout.circuit;
   const forest =
     track && track.id !== 'lab'
-      ? landscape(track, scene, disposables, batches!, useNodes)
+      ? landscape(track, scene, disposables, batches!, useNodes, skyline)
       : undefined;
-  if (track && track.id !== 'lab') trackSide(track, scene, disposables, batches!);
+  const clearance = new ChaseClearance(layout);
+  if (track && track.id !== 'lab')
+    trackSide(track, scene, disposables, batches!, skyline, clearance);
   return {
+    rear,
+    skyline,
+    reflections,
+    clearance,
     forest,
     batches,
     scene,

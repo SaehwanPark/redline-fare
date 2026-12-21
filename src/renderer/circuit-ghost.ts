@@ -17,10 +17,10 @@ export class GhostCar {
       child.updateMatrix();
       const tint =
         child.material === vehicle.bodyMat
-          ? 0x70ffe6
+          ? 0x82fff1
           : child.material === vehicle.brakeMat
             ? 0xe2fff6
-            : 0x158494;
+            : 0x1c93a4;
       batch.add(child.geometry.clone().applyMatrix4(child.matrix), tint);
     });
     for (let i = 0; i < 4; i++) {
@@ -51,7 +51,7 @@ export class GhostCar {
     const fade = ghostFade(player, eye, m.position);
     if (fade <= 0) return;
     m.quaternion.fromArray(this.pose, 3);
-    m.material.opacity = 0.44 * fade;
+    m.material.opacity = 0.49 * fade;
     m.visible = true;
   }
   dispose() {

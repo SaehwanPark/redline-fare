@@ -1,6 +1,13 @@
 import * as THREE from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import {
+  atan,
+  cameraPosition,
+  positionWorld,
+  positionView,
+  reference,
+  fog,
+  reflectVector,
   dot,
   float,
   max,
@@ -18,26 +25,32 @@ import type { ActiveRenderer } from './create-renderer';
 
 const palettes = {
   morning_rush: {
-    zenith: 0x599cc7,
-    cloud: 0xffddba,
-    tint: 0xffe4cc,
+    zenith: new THREE.Color(0x599cc7),
+    cloud: new THREE.Color(0xffddba),
+    tint: new THREE.Color(0xffe4cc),
     intensity: 0.228,
-    sun: 0xffc368,
+    sun: new THREE.Color(0xffc368),
   },
-  midday: { zenith: 0x377dc4, cloud: 0xfffdf6, tint: 0xd8eeff, intensity: 0.221, sun: 0xfff8c7 },
+  midday: {
+    zenith: new THREE.Color(0x0e5da4),
+    cloud: new THREE.Color(0xfffdf6),
+    tint: new THREE.Color(0xd8eeff),
+    intensity: 0.249,
+    sun: new THREE.Color(0xfff8c7),
+  },
   evening_rush: {
-    zenith: 0x46599d,
-    cloud: 0xffb282,
-    tint: 0xffd6b8,
+    zenith: new THREE.Color(0x344888),
+    cloud: new THREE.Color(0xffb278),
+    tint: new THREE.Color(0xffd6b8),
     intensity: 0.205,
-    sun: 0xff9534,
+    sun: new THREE.Color(0xff9534),
   },
   late_night: {
-    zenith: 0x071331,
-    cloud: 0x263656,
-    tint: 0x98bcff,
-    intensity: 0.071,
-    sun: 0x94b4ec,
+    zenith: new THREE.Color(0x061129),
+    cloud: new THREE.Color(0x233358),
+    tint: new THREE.Color(0x98bcff),
+    intensity: 0.094,
+    sun: new THREE.Color(0x94b4ec),
   },
 } as const;
 
@@ -48,7 +61,7 @@ function noise(x: number, y: number) {
 }
 
 function sample(u: number, v: number, period: number) {
-  const x = u * period,
+  const x = (u - Math.floor(u)) * period,
     y = v * period;
   const ix = Math.floor(x),
     iy = Math.floor(y),
@@ -60,30 +73,78 @@ function sample(u: number, v: number, period: number) {
   return low + (high - low) * sy;
 }
 
-// A narrow, seamless strip covers the visible sky above the horizon. Keep
-// the high frequency work out of the fragment program on integrated GPUs.
-function cloudStrip() {
-  const w = 1024,
-    h = 128;
+// Pack cloud opacity, light reaching the underside, cirrus and stars once.
+// The curved vertical coordinate compresses more detail near the horizon.
+// Keeping the source pixels lets a change of course reuse the same weather.
+const w = 2048,
+  h = 320;
+let clouds: Uint8Array<ArrayBuffer> | undefined;
+function cloudField() {
   const data = new Uint8Array(w * h * 4);
+  const density = new Float32Array(w * h);
+  const saturate = (t: number) => Math.max(0, Math.min(1, t));
+  for (let j = 0; j < h; j++) {
+    const y = (j + 0.5) / h;
+    const height = Math.log1p(5 * y) * 0.218;
+    for (let i = 0; i < w; i++) {
+      const u = i / w;
+      const bend = sample(u, height, 12) - 0.5;
+      const x = u + 1 + 0.018 * bend + 0.006 * sample(u, height, 38);
+      const v = height + 0.035 * sample(u + 0.13, height, 9) + 0.009 * sample(u, height, 49);
+      // Big rounded heads and a turbulent, eroded edge in the lower layer.
+      const top =
+        sample(x, v, 7) * 0.39 +
+        sample(x, v, 19) * 0.255 +
+        sample(x, v, 42) * 0.16 +
+        sample(x, v, 97) * 0.094 +
+        sample(x, v, 191) * 0.056 +
+        sample(x, v, 361) * 0.03 +
+        sample(x, v, 761) * 0.015;
+      const thin =
+        sample(x, v * 1.55, 165) * 0.5 + sample(x, v, 384) * 0.32 + sample(x, v, 703) * 0.18;
+      const t = saturate((top * 0.895 + thin * 0.105 - 0.498) * 7.31);
+      const d = t * t * (3 - 2 * t);
+      const high = height * 1.8 + bend * 0.061;
+      const wisp =
+        sample(u, high, 13) * 0.49 +
+        sample(u, high * 1.65, 28) * 0.27 +
+        sample(u, high * 2.74, 44) * 0.175 +
+        sample(u, high * 3.4, 76) * 0.065;
+      const k = j * w + i;
+      density[k] = d;
+      data[k * 4] = Math.round(255 * d);
+      data[k * 4 + 2] = Math.round(255 * saturate((wisp - 0.384) * 2.42));
+      const star = noise(i, j);
+      data[k * 4 + 3] = star > 0.99936 ? Math.round((star - 0.99936) * 398437) : 0;
+    }
+  }
+  // Short and long paths through the density above each texel. Wispy
+  // edges stay bright while the thick parts occlude the upper sky.
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
-      const u = x / w,
-        v = (y / h) * 0.37;
-      const n =
-        sample(u, v, 12) * 0.48 +
-        sample(u, v, 24) * 0.22 +
-        sample(u, v, 48) * 0.155 +
-        sample(u, v, 96) * 0.088 +
-        sample(u, v, 192) * 0.057;
-      const i = (y * w + x) * 4;
-      data[i] = Math.min(255, Math.max(0, (n - 0.418) * 1050));
-      data[i + 1] = noise(x, y) > 0.9983 ? 225 : 0;
-      data[i + 3] = 255;
+      const k = y * w + x;
+      const above = (i: number, j: number) =>
+        density[Math.min(h - 1, y + j) * w + ((x + i + w) % w)]!;
+      const depth =
+        density[k]! * 0.17 +
+        above(0, 3) * 0.23 +
+        above(-2, 9) * 0.19 +
+        above(3, 15) * 0.15 +
+        above(7, 25) * 0.13 +
+        above(-4, 39) * 0.13;
+      const light = saturate(1.26 - 1.06 * depth + 0.24 * (density[k]! - above(-1, 5)));
+      data[k * 4 + 1] = Math.round(255 * light);
     }
-  const strip = new THREE.DataTexture(data, w, h);
+  return data;
+}
+
+function cloudStrip() {
+  clouds ??= cloudField();
+  const strip = new THREE.DataTexture(clouds, w, h);
   strip.wrapS = THREE.RepeatWrapping;
-  strip.magFilter = strip.minFilter = THREE.LinearFilter;
+  strip.magFilter = THREE.LinearFilter;
+  strip.minFilter = THREE.LinearMipmapLinearFilter;
+  strip.generateMipmaps = true;
   strip.needsUpdate = true;
   return strip;
 }
@@ -154,7 +215,6 @@ export class CitySky {
   private readonly light = uniform(new THREE.Color());
   private readonly direction = uniform(new THREE.Vector3());
   private readonly night = uniform(0);
-  private readonly target = new THREE.Color();
   private readonly strip = cloudStrip();
   private readonly environment;
   private readonly dome;
@@ -168,30 +228,74 @@ export class CitySky {
     input.dispose();
     scene.environment = this.environment.texture;
     scene.environmentNode = pmremTexture(this.environment.texture).mul(this.tint);
+    if (forest && scene.fog instanceof THREE.Fog) {
+      // Match the haze on high ridges to the sky behind them. A single
+      // flat fog colour made a steep wooded valley look like a blue wall.
+      const near = reference('near', 'float', scene.fog);
+      const far = reference('far', 'float', scene.fog).add(this.night.mul(195));
+      const depth = positionView.z.negate();
+      const elevation = positionWorld.sub(cameraPosition).normalize().y.max(0);
+      const high = elevation.mul(-4.83).exp();
+      const mist = mix(this.zenith, this.horizon, high);
+      const haze = smoothstep(near, far, depth);
+      const veil = haze.mul(mix(1, high.mul(0.48).add(0.52), haze.oneMinus()));
+      scene.fogNode = fog(mist, veil);
+    }
     const sky = new MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });
     const dir = positionLocal.normalize();
     const altitude = max(0, dir.y);
-    const height = float(1).sub(altitude.mul(-4.95).exp());
+    const height = float(1).sub(altitude.mul(-4.83).exp());
     const base = mix(this.horizon, this.zenith, height);
-    const mask = texture(this.strip, vec2(uv().x, altitude.mul(1.51)));
-    const layer = mask.r
-      .mul(smoothstep(0.012, 0.163, altitude))
-      .mul(float(1).sub(smoothstep(0.48, 0.651, altitude)));
+    const mask = texture(this.strip, vec2(uv().x, altitude.mul(1.21)));
     const cosine = max(0, dot(dir, this.direction));
-    const halo = cosine.pow(12).mul(0.34).add(cosine.pow(175).mul(0.68));
-    const sun = smoothstep(0.99979, 0.99989, cosine).mul(7);
-    const stars = mask.g
-      .pow(5)
-      .mul(0.448)
-      .mul(this.night)
-      .mul(smoothstep(0.03, 0.14, altitude));
-    sky.colorNode = mix(base, this.cloud, layer.mul(0.71))
-      .add(this.light.mul(halo.add(sun)).mul(float(1).sub(layer.mul(0.562))))
-      .add(stars);
+    const haze = smoothstep(0.009, 0.125, altitude);
+    const layer = mask.r.mul(haze).mul(smoothstep(0.54, 0.812, altitude).oneMinus());
+    const dusk = smoothstep(0.19, 0.64, this.direction.y).oneMinus();
+    const ice = mask.b.pow(2).mul(0.15).mul(haze);
+    const aerial = mix(base, this.cloud, ice.mul(smoothstep(0.6, 0.815, altitude).oneMinus()));
+    const halo = cosine
+      .pow(8)
+      .mul(0.188)
+      .add(cosine.pow(86).mul(0.39))
+      .add(cosine.pow(1260).mul(0.87));
+    const sun = smoothstep(0.999875, 0.99995, cosine).mul(9.1);
+    const stars = mask.a.pow(2).mul(1.57).mul(this.night).mul(haze);
+    const shade = mix(this.zenith.mul(0.46), this.cloud.mul(0.383), 0.41);
+    const bright = this.cloud.mul(mask.g.mul(0.64).add(0.92));
+    const rim = layer.mul(layer.oneMinus()).mul(cosine.pow(4)).mul(1.37).mul(mask.g);
+    const water = mix(shade, bright, mask.g.mul(0.9).add(0.1)).mul(dusk.mul(-0.24).add(1));
+    const diffuse = mix(aerial, water, layer.mul(0.94));
+    const transmission = layer.mul(-0.79).add(1);
+    sky.colorNode = diffuse
+      .add(this.light.mul(halo.add(sun).mul(transmission).add(rim)))
+      .add(stars.mul(layer.oneMinus()));
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(840, 48, 24), sky);
     this.dome.frustumCulled = false;
     this.dome.renderOrder = 100;
     scene.add(this.dome);
+  }
+
+  // The player receives the local silhouette separately, so give its
+  // diffuse lobe only the sky bounce without a second, fixed tree line.
+  get ambient() {
+    return this.tint.mul(0.63);
+  }
+
+  // Sample the same altitude and azimuth as the skydome, filtered to
+  // clear-coat roughness. Suppress the disc already supplied by the sun.
+  reflectedLight() {
+    const r = reflectVector;
+    const azimuth = atan(r.z, r.x.negate()).div(2 * Math.PI);
+    const altitude = max(0, r.y);
+    const mask = texture(this.strip, vec2(azimuth, altitude.mul(1.21))).level(float(2.4));
+    const base = mix(this.zenith, this.horizon, altitude.mul(-4.83).exp());
+    const layer = mask.r
+      .mul(smoothstep(0.025, 0.116, altitude))
+      .mul(smoothstep(0.56, 0.81, altitude).oneMinus());
+    const cloud = this.cloud.mul(mask.g.mul(0.85).add(0.29));
+    return mix(base, cloud, layer)
+      .mul(this.night.mul(3.6).add(1))
+      .add(this.light.mul(max(0, dot(r, this.direction)).pow(58)).mul(0.37));
   }
 
   update(
@@ -202,17 +306,18 @@ export class CitySky {
     camera: THREE.Camera,
   ) {
     const p = palettes[stage];
-    this.zenith.value.lerp(this.target.setHex(p.zenith), blend);
-    this.cloud.value.lerp(this.target.setHex(p.cloud), blend);
-    this.light.value.lerp(this.target.setHex(p.sun), blend);
+    this.zenith.value.lerp(p.zenith, blend);
+    this.cloud.value.lerp(p.cloud, blend);
+    this.light.value.lerp(p.sun, blend);
     this.horizon.value.copy(horizon);
     this.night.value += ((stage === 'late_night' ? 1 : 0) - this.night.value) * blend;
     this.direction.value.copy(light).normalize();
     this.dome.position.copy(camera.position);
-    this.tint.value.lerp(this.target.setHex(p.tint), blend);
+    this.tint.value.lerp(p.tint, blend);
     this.scene.environmentIntensity += (p.intensity - this.scene.environmentIntensity) * blend;
   }
   dispose() {
+    this.scene.fogNode = null;
     this.scene.environment = null;
     this.scene.environmentNode = null;
     this.environment.dispose();

@@ -58,7 +58,8 @@ export function buildLamps(
   );
   const indices = spill.geometry.index!;
   const intact = indices.array.slice();
-  let revision = -1;
+  let revision = -1,
+    previousNight = -1;
   group.add(spill);
   disposables.push(spill.geometry, spill.material);
   const glow = lightMaterial(sharp, 0xffda81);
@@ -105,6 +106,8 @@ export function buildLamps(
         }
         indices.needsUpdate = true;
       }
+      if (previousNight === night) return;
+      previousNight = night;
       const strength = night * night;
       glass.color.setHex(0xffddab).multiplyScalar(0.39 + strength * 4.88);
       pool.opacity = strength * 0.308;
@@ -208,4 +211,35 @@ export class VehicleLights {
     this.mesh.geometry.dispose();
     this.map.dispose();
   }
+}
+// One projected distribution instead of another pair of lights. Coordinates
+// are tangent angles in lamp space. Keep a little fill above the cutoff for
+// high reflectors, and extend the right shoulder of the low beam.
+export function dippedBeam() {
+  const halfAngle = 0.76;
+  const lamp = new THREE.SpotLight(0xfff5e6, 0, 142, halfAngle, 0.92, 0.47);
+  const size = 256;
+  const data = new Uint8Array(size * size * 4);
+  const slope = (p: number) => (((p + 0.5) * 2) / size - 1) * Math.tan(halfAngle);
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const a = slope(x),
+        b = slope(y);
+      const shoulder = Math.max(-0.09, Math.min(0.09, a)) * 0.265;
+      const fill = Math.exp(-4.8 * a * a - 14 * b * b);
+      const spot = (c: number) => Math.exp(-172 * (a - c) ** 2 - 91 * (b - 0.012) ** 2);
+      const cutoff = 1 / (1 + Math.exp((b - 0.077 - shoulder) * 58));
+      const energy = Math.min(
+        1,
+        0.034 + 0.13 * fill + (0.49 * fill + 0.353 * (spot(-0.091) + spot(0.091))) * cutoff,
+      );
+      const i = (y * size + x) * 4;
+      data[i] = data[i + 1] = data[i + 2] = Math.round(energy * 255);
+      data[i + 3] = 255;
+    }
+  const map = new THREE.DataTexture(data, size, size);
+  map.magFilter = map.minFilter = THREE.LinearFilter;
+  map.needsUpdate = true;
+  lamp.map = map;
+  return lamp;
 }

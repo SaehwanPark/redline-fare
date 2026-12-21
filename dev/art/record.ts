@@ -1,3 +1,4 @@
+import { fixedCamera } from './fixed-camera';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { writeFileSync, readFileSync } from 'node:fs';
@@ -10,6 +11,14 @@ import { sourceRevision } from '../headless/revision';
 import type {} from './trace';
 
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+export function captureBuild() {
+  return {
+    ...fixedCamera,
+    revision: sourceRevision(),
+    version,
+    zip: sha(readFileSync('artifacts/redline-fare-' + version + '.zip')),
+  };
+}
 export async function record(page: Page, base: string, pack: string, scenario: object) {
   const { sight, inputs, trajectory, camera, vehicle } = await page.evaluate(() =>
     window.artTrace(),
@@ -40,8 +49,7 @@ export async function record(page: Page, base: string, pack: string, scenario: o
     camera,
     vehicle,
   };
-  const zip = 'artifacts/redline-fare-' + version + '.zip';
-  const build = { revision: sourceRevision(), version, zip: sha(readFileSync(zip)) };
+  const build = captureBuild();
   writeFileSync(base + '.sight.json', JSON.stringify(sight));
   writeFileSync(base + '.f64.gz', gzipSync(input));
   writeFileSync(base + '.trace.json', JSON.stringify({ build, state }));
