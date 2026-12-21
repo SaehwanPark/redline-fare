@@ -7,7 +7,11 @@ const shape = [
   -0.62, -0.33, 0, 0.02, 0.62, -0.33, -0.62, 0.15, 0, 0.53, 0.62, 0.15, -0.675, -0.437, 0, -0.055,
   0.675, -0.437, -0.675, 0.19, 0, 0.612, 0.675, 0.19,
 ];
-const border = new THREE.Color(0x0b2430);
+const border = new THREE.Color(0x051423);
+// At 100 m the original border covers less than half a pixel. Ramp the
+// outer bevel with distance. Keep the coloured face and sampled track
+// positions unchanged. The front and back thicknesses follow the bank.
+const bevel = [-0.091, -0.09, 0, -0.092, 0.091, -0.09, -0.091, 0.065, 0, 0.084, 0.091, 0.065];
 const contour = [0, 1, 2, 5, 4, 3, 0];
 const tint = [0x60e5d6, 0xffcc3b, 0xff6243].map((c) => new THREE.Color(c));
 
@@ -71,18 +75,19 @@ export class GuideMarks {
       const metres = p.s >= loc.s ? p.s - loc.s : loc.track.length - loc.s + p.s;
       const t = Math.min(1, Math.max(0, (metres - 12) / 88));
       const fade = Math.min(1, Math.max(0, (122 - metres) / 12));
-      const rise = 0.8 * t * t * (3 - 2 * t) * fade * fade * (3 - 2 * fade);
+      const distance = t * t * (3 - 2 * t);
+      const rise = 0.8 * distance * fade * fade * (3 - 2 * fade);
       const ratio = pace / advice.limits[j]!;
       const color = tint[ratio > 1.03 ? 2 : ratio > 0.91 ? 1 : 0]!;
       for (let v = 0; v < 12; v++) {
         const c = v < 6 ? color : border;
-        const side = shape[v * 2]!,
-          along = shape[v * 2 + 1]!,
+        const side = shape[v * 2]! + (v < 6 ? 0 : bevel[2 * v - 12]! * distance),
+          along = shape[v * 2 + 1]! + (v < 6 ? 0 : bevel[2 * v - 11]! * distance),
           k = i * 12 + v;
         this.pos.setXYZ(
           k,
           p.x + p.rx * side + p.rz * along,
-          p.y + p.bank * side + p.grade * along + 0.05 + rise * (along - shape[13]!),
+          p.y + p.bank * side + p.grade * along + 0.05 + rise * (shape[v * 2 + 1]! - shape[13]!),
           p.z + p.rz * side - p.rx * along,
         );
         if (changeTint) this.rgb.setXYZ(k, c.r, c.g, c.b);

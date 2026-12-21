@@ -125,6 +125,51 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/road-deck.ts",
+      "purpose": "Road surfaces cut at merging streets, with curved turning aprons and shoulder joins",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/paint-film.ts",
+      "purpose": "Worn centre lines, approach bars and crossings cut around rail grooves",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/embedded-track.ts",
+      "purpose": "Flush trolley rails with independent running faces, grooves, bedding and slab joints",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/street-damage.ts",
+      "purpose": "Tyre contact pothole footprints and view-dependent sidewall and aggregate relief",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/driveways.ts",
+      "purpose": "Flush concrete aprons and drainage strips at open kerbs",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/traffic-signals.ts",
       "purpose": "Traffic signal masts and independent directional lights",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",

@@ -163,27 +163,9 @@ export class CityOverlays {
       graph,
       this.group,
       this.disposables,
-      layout?.street?.borders,
+      layout,
       !!layout?.landmarks?.length && useNodes,
     );
-
-    if (layout?.potholes && layout.potholes.length > 0) {
-      const phGeom = new THREE.CircleGeometry(1, 10);
-      phGeom.rotateX(-Math.PI * 0.5);
-      const phMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
-      const phMesh = new THREE.InstancedMesh(phGeom, phMat, layout.potholes.length);
-      for (let i = 0; i < layout.potholes.length; i += 1) {
-        const ph = layout.potholes[i]!;
-        this.dummyQuat.identity();
-        this.dummyPos.set(ph.x, 0.022, ph.z);
-        this.dummyScale.set(ph.radiusM, 1, ph.radiusM);
-        this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
-        phMesh.setMatrixAt(i, this.dummyMat);
-      }
-      phMesh.instanceMatrix.needsUpdate = true;
-      this.group.add(phMesh);
-      this.disposables.push(phGeom, phMat, phMesh);
-    }
 
     // 0b. Iconic Landmarks
     if (layout?.landmarks && layout.landmarks.length > 0) {

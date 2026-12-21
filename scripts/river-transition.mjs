@@ -10,7 +10,7 @@ const counts = {
 };
 export function riverTransition(original, candidate) {
   assert(['1.28.0', '1.29.0', '1.30.0', '1.30.1'].includes(original.build.version));
-  assert(['1.31.0', '1.31.1'].includes(candidate.build.version));
+  assert(['1.31.0', '1.31.1', '1.32.0', '1.32.1'].includes(candidate.build.version));
   const a = original.state,
     b = candidate.state;
   if (!a.scenario.view) {

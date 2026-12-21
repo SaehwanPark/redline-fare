@@ -1,3 +1,10 @@
+import { driveways } from './driveways';
+import { throughNodes } from '../shared/street-paint';
+import { addHoles } from './street-damage';
+import { buildTracks } from './embedded-track';
+import { addPaint, laneStamps } from './paint-film';
+import type { WorldLayout } from '../shared/world-layout';
+import { roadGeometry } from './road-deck';
 import { surfaceGrain } from './surface-grain';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import {
@@ -13,53 +20,10 @@ import {
 import { groundMap } from './civic-ground';
 import { streetBorder, streets } from '../shared/street-border';
 import * as THREE from 'three';
-import type { RoadEdge, RoadGraph } from '../shared/road-graph';
+import type { RoadGraph } from '../shared/road-graph';
 import type { Disposable } from './mesh-batch';
 import { NearbyInstances, type Placement } from './nearby-instances';
 import { createRoadMaps } from './textures';
-
-class RoadDeck {
-  readonly vertices: number[] = [];
-  private readonly uvs: number[] = [];
-  private readonly colors: number[] = [];
-  private readonly origins: number[] = [];
-  private readonly lanes: number[] = [];
-  private readonly indices: number[] = [];
-  add(edge: RoadEdge) {
-    const half = edge.roadHalfWidthM;
-    const start = -edge.setbackM - half * 0.7;
-    const end = edge.lengthM - start;
-    const tint = new THREE.Color(edge.district === 'highway' ? 0xabb5c4 : 0xffffff);
-    const i = this.vertices.length / 3;
-    for (const d of [start, end]) {
-      for (const side of [-1, 1]) {
-        const x = edge.startX + edge.dirX * d + edge.rightX * half * side;
-        const z = edge.startZ + edge.dirZ * d + edge.rightZ * half * side;
-        this.vertices.push(x, 0.01, z);
-        // World-space coordinates keep crossing roads aligned regardless of length.
-        this.uvs.push(x / 10, z / 10);
-        this.origins.push(
-          edge.lanes[0]!.lateralOffsetM,
-          edge.oneWay ? -edge.laneCount : edge.laneCount,
-        );
-        this.lanes.push(d - edge.lengthM / 2, edge.lengthM / 2, side * half, edge.laneWidthM);
-        this.colors.push(tint.r, tint.g, tint.b);
-      }
-    }
-    this.indices.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
-  }
-  build() {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(this.vertices, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(this.uvs, 2));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
-    geo.setAttribute('outerLane', new THREE.Float32BufferAttribute(this.origins, 2));
-    geo.setAttribute('deck', new THREE.Float32BufferAttribute(this.lanes, 4));
-    geo.setIndex(this.indices);
-    geo.computeVertexNormals();
-    return geo;
-  }
-}
 
 // Carry the shoulder across the unused side of a straight highway
 // junction. The joining ramp and all of the signal approaches stay open.
@@ -109,53 +73,67 @@ export function buildRoadway(
   graph: RoadGraph,
   group: THREE.Group,
   disposables: Disposable[],
-  borders?: ReturnType<typeof streetBorder>,
+  layout?: WorldLayout,
   useNodes = false,
 ) {
-  const deck = new RoadDeck();
-  const { paint, props } = borders ?? streetBorder(graph);
-  for (const e of streets(graph)) deck.add(e);
+  const street = layout?.street;
+  const { paint, props } = street?.borders ?? streetBorder(graph);
 
   const maps = createRoadMaps();
-  const material = useNodes
-    ? pavement(maps, disposables)
+  const noise = useNodes ? surfaceGrain() : null;
+  if (noise) disposables.push(noise);
+  const material = noise
+    ? pavement(maps, noise)
     : new THREE.MeshStandardMaterial({
         ...maps,
         vertexColors: true,
         roughness: 0.95,
         metalness: 0.095,
       });
-  const geo = deck.build();
+  const roads = streets(graph);
+  const through = street ? throughNodes(graph, roads) : new Set<number>();
+  const geo = roadGeometry(graph, !!street, through);
   const mesh = new THREE.Mesh(geo, material);
   mesh.receiveShadow = true;
   group.add(mesh);
   disposables.push(geo, material, maps.map, maps.roughnessMap);
 
-  const stripes = new NearbyInstances(
-    [...paint, ...highwayShoulders(graph)],
-    new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-    new THREE.MeshStandardMaterial({ roughness: 0.81 }),
-  );
-  const concrete = borders ? groundMap('sidewalk') : null;
+  const nearby: NearbyInstances[] = [];
+  const roadPaint = [...paint, ...highwayShoulders(graph)];
+  if (street) {
+    const rails = roads.filter((e) => e.surface === 'trolley_rail');
+    buildTracks(rails, group, disposables, noise);
+    addPaint(roadPaint, rails, group, disposables, noise, false);
+    addPaint(laneStamps(street.lanes), rails, group, disposables, noise, true);
+  } else {
+    const stripes = new NearbyInstances(
+      roadPaint,
+      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+      new THREE.MeshStandardMaterial({ roughness: 0.81 }),
+    );
+    nearby.push(stripes);
+  }
+  if (layout?.potholes) addHoles(layout.potholes, group, disposables, noise);
+  const concrete = street ? groundMap('sidewalk') : null;
   if (concrete) disposables.push(concrete);
   const paving = new NearbyInstances(
-    props,
+    street && layout ? [...props, ...driveways(graph, layout, through)] : props,
     new THREE.BoxGeometry(),
     new THREE.MeshStandardMaterial({ roughness: 0.84, map: concrete }),
   );
-  stripes.mesh.receiveShadow = true;
-  paving.mesh.receiveShadow = true;
-  group.add(stripes.mesh, paving.mesh);
-  disposables.push(stripes, paving);
-  return [stripes, paving];
+  nearby.push(paving);
+  for (const entry of nearby) {
+    entry.mesh.receiveShadow = true;
+    group.add(entry.mesh);
+    disposables.push(entry);
+  }
+  return nearby;
 }
 
 // Interpolate the lane coordinates already used by NPCs. Fade the
 // rubber before intersections, without drawing a new line across them.
-function pavement(maps: ReturnType<typeof createRoadMaps>, resources: Disposable[]) {
+function pavement(maps: ReturnType<typeof createRoadMaps>, noise: THREE.DataTexture) {
   const mat = new MeshStandardNodeMaterial();
-  const noise = surfaceGrain();
-  resources.push(noise);
   const deck = attribute('deck', 'vec4');
   const color = attribute('color', 'vec3');
   const weather = texture(noise, positionWorld.xz.mul(0.0362));
@@ -163,7 +141,7 @@ function pavement(maps: ReturnType<typeof createRoadMaps>, resources: Disposable
   const base = texture(maps.map, uv()).rgb;
   const patch = texture(maps.roughnessMap, uv().mul(vec2(0.63, 0.42))).g;
   const along = smoothstep(0.01, 6, deck.y.sub(deck.x.abs()));
-  const outer = attribute('outerLane', 'vec2');
+  const outer = attribute('outerLane', 'vec3');
   const lateral = outer.y.lessThan(0).select(deck.z, deck.z.abs());
   const index = outer.x.sub(lateral).div(deck.w);
   const lane = index.round().clamp(0, outer.y.abs().sub(1));
@@ -174,7 +152,16 @@ function pavement(maps: ReturnType<typeof createRoadMaps>, resources: Disposable
   const polished = track.mul(grain.g.mul(0.65).add(0.562)).mul(weather.a);
   const soot = weather.a.sub(0.5).mul(0.38).add(grain.a.sub(0.5).mul(0.235));
   const mottled = base.mul(color).mul(grit.mul(0.34).add(soot).add(1));
-  mat.colorNode = mottled.mul(polished.mul(-0.421).add(0.956));
+  // Sand along the gutter and tar at its cut line fade out before
+  // intersections. The worn wheel paths remain aligned to lane centres.
+  const edge = outer.z.sub(deck.z.abs());
+  const margin = along.mul(smoothstep(0.62, 1.0, outer.z));
+  const lip = smoothstep(0.026, 0.075, edge.sub(0.253).abs()).oneMinus().mul(margin);
+  const dirt = smoothstep(0.006, 0.583, edge.add(weather.g.mul(0.16)))
+    .oneMinus()
+    .mul(margin);
+  const gutter = vec3(0.309, 0.256, 0.205).mul(dirt).add(1).mul(lip.mul(-0.39).add(1));
+  mat.colorNode = mottled.mul(polished.mul(-0.421).add(0.956)).mul(gutter);
   mat.roughnessNode = patch
     .mul(0.462)
     .add(0.413)

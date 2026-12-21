@@ -1,3 +1,4 @@
+import { roadSpan, sectors } from './street-paint';
 import type { RoadEdge, RoadGraph } from './road-graph';
 import type { CurbDef, WallDef } from './world-layout';
 export interface Placement {
@@ -76,6 +77,7 @@ function border(
   curbs: CurbDef[],
   rails: WallDef[],
   poles: readonly WallDef[],
+  through: ReadonlySet<number>,
 ) {
   const length = edge.lengthM;
   const half = edge.roadHalfWidthM;
@@ -103,8 +105,20 @@ function border(
   }
 
   if (length < 9) return;
+  const junction = sectors(edge, edges);
   for (const side of [-1, 1]) {
-    add(paint, length * 0.5, side * (half - 0.32), 0.105, 1, length - 0.2, 0.018, 0xb9c1bc);
+    const span = roadSpan(edge, through, 0.1, junction, side * (half - 0.32), 0.105);
+    if (span.to > span.from)
+      add(
+        paint,
+        (span.from + span.to) * 0.5,
+        side * (half - 0.32),
+        0.105,
+        1,
+        span.to - span.from,
+        0.018,
+        0xb9c1bc,
+      );
     // A broken-up kerb leaves turn openings where another deck crosses
     // the segment away from a node, particularly on flyover approaches.
     const count = Math.ceil(length / 5);
@@ -194,17 +208,26 @@ function border(
   }
   if (highway || length < 21) return;
   for (const side of [-1, 1]) {
-    const count = Math.floor((2 * half - 1.2) / 0.87);
+    if (through.has(side < 0 ? edge.fromNodeIndex : edge.toNodeIndex)) continue;
+    const limits = side < 0 ? junction.start : junction.end;
+    const left = Math.min(half - 0.6, limits.space(-1, -2.225));
+    const right = Math.min(half - 0.6, limits.space(1, -2.225));
+    const count = Math.floor((left + right) / 0.87);
     for (let k = 0; k < count; k++) {
-      const lateral = (k - (count - 1) * 0.5) * 0.87;
+      const lateral = (right - left) / 2 + (k - (count - 1) * 0.5) * 0.87;
       add(paint, side < 0 ? -1.155 : length + 1.155, lateral, 0.495, 1, 2.14, 0.019, 0xd7d7cb);
     }
     if (side === 1 || !edge.oneWay) {
+      const lo =
+        side === 1 && !edge.oneWay ? 0.36 : -Math.min(half - 0.45, limits.space(-1, 0.685));
+      const hi =
+        side === -1 && !edge.oneWay ? -0.36 : Math.min(half - 0.45, limits.space(1, 0.685));
+      if (hi <= lo) continue;
       add(
         paint,
         side < 0 ? 0.84 : length - 0.84,
-        edge.oneWay ? 0 : side * half * 0.5,
-        (edge.oneWay ? 2 : 1) * half - 0.66,
+        (lo + hi) * 0.5,
+        hi - lo,
         1,
         0.31,
         0.02,
@@ -214,12 +237,16 @@ function border(
   }
 }
 
-export function streetBorder(graph: RoadGraph, poles: readonly WallDef[] = []) {
+export function streetBorder(
+  graph: RoadGraph,
+  poles: readonly WallDef[] = [],
+  through: ReadonlySet<number> = new Set(),
+) {
   const edges = streets(graph);
   const props: Placement[] = [],
     paint: Placement[] = [],
     curbs: CurbDef[] = [],
     rails: WallDef[] = [];
-  for (const edge of edges) border(edge, edges, props, paint, curbs, rails, poles);
+  for (const edge of edges) border(edge, edges, props, paint, curbs, rails, poles, through);
   return { props, paint, curbs, rails };
 }

@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.32.0] - 2026-12-21
+
+- Carry the edge lines and lane dividers across long blocks, keeping crossings and stop bars at actual junctions. Round the asphalt into side streets and remove overlapping surfaces at merges.
+- Embed a pair of grooved trolley rails per lane. Preserve the grip zones and let the steel run through the worn paint at each crossing.
+- Show the chipped edge, side wall and exposed aggregate of potholes at their mapped depths. Strengthen the outline of distant driving cues on banked circuits.
+
 ## [1.31.0] - 2026-12-21
 
 - Reflect the trees, lit club windows and steel arch in the Schuylkill. Let the paired beams catch the river wall and keep road light off the water.

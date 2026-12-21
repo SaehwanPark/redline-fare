@@ -1,3 +1,4 @@
+import { guideMask } from './guide-mask';
 import { rearIntensity } from '../../src/renderer/vehicle-rig';
 import type { RendererController } from '../../src/renderer/renderer-controller';
 import * as THREE from 'three';
@@ -100,12 +101,18 @@ export function lightProbe(get: () => RendererController) {
     const human = solo(accent);
     const headlights = solo(beam ?? pools);
     const ghost = solo(active['ghostCar']?.mesh);
+    const guide = guideMask(active, normal, () => {
+      paint();
+      return pixels();
+    });
     try {
       sun.castShadow = false;
       return {
         backend: backend.backendName,
         lights,
         baseline,
+        guide,
+        size: [canvas.width, canvas.height],
         partialAlpha,
         repeat,
         ...hidden(),

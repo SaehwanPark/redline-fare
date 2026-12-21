@@ -5,6 +5,14 @@ import { PerfStatsTracker } from '../../src/renderer/perf-stats';
 import type { TimeOfDay } from '../../src/shared';
 
 export const approaches = [
+  { id: 'stripe-broad', x: 2.4, z: 355, yaw: 0, stage: 'midday' },
+  { id: 'stripe-rail', x: -217.3, z: -270, yaw: 0, stage: 'midday' },
+  { id: 'stripe-night', x: -222.7, z: 158, yaw: Math.PI, stage: 'late_night' },
+  { id: 'stripe-market', x: -263, z: 2.4, yaw: -Math.PI / 2, stage: 'evening_rush' },
+  { id: 'stripe-crater', x: 0.9, z: 565, yaw: 0, stage: 'morning_rush' },
+  { id: 'stripe-skew', x: -417.4, z: -375, yaw: 0, stage: 'evening_rush' },
+  { id: 'stripe-cross', x: -222.7, z: 58, yaw: Math.PI, stage: 'evening_rush' },
+
   { id: 'mirror-dusk', x: -741.4473, z: -415.472, yaw: 0, stage: 'evening_rush' },
   { id: 'mirror-club', x: -813, z: -733, yaw: -Math.PI / 2, stage: 'midday' },
   { id: 'mirror-night', x: -813, z: -733, yaw: -Math.PI / 2, stage: 'late_night' },
@@ -92,6 +100,9 @@ function watch() {
       rotation: { ...v.rotation },
       speed: v.speedKmh,
       first,
+      ...(view.id.startsWith('stripe-')
+        ? { potholes: v.potholesHit, surface: v.dominantSurface }
+        : {}),
       calls,
       backend,
     };

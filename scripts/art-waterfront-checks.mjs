@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 const [version, dir, original, red, uncorrected, invalid, previous, priorWater] =
   process.argv.slice(2);
 const first = version === '1.31.0';
-assert(first || version === '1.31.1');
+assert(first || ['1.31.1', '1.32.0', '1.32.1'].includes(version));
 const metrics = (v) => join('docs', 'metrics', v + '-waterfront.json.gz');
 const read = (root, file) => JSON.parse(readFileSync(join(root, file + '.json'), 'utf8'));
 function rejected() {

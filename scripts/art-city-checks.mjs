@@ -109,7 +109,7 @@ assert(
 assert.equal(shops.length, 8);
 assert.equal(new Set(shops.map((row) => row.name)).size, 8);
 for (const row of shops) {
-  const fixed = ['1.31.0', '1.31.1'].includes(version);
+  const fixed = ['1.31.0', '1.31.1', '1.32.0', '1.32.1'].includes(version);
   assert.deepEqual(
     row.after,
     fixed ? { ...build, cameraRevision: 'b086436e2ea29a263c858c8a7395071c5d54b72e' } : build,
