@@ -1,3 +1,4 @@
+import { WebGPURenderer } from 'three/webgpu';
 import * as THREE from 'three';
 import type { RendererController } from '../../src/renderer/renderer-controller';
 
@@ -5,11 +6,20 @@ import type { RendererController } from '../../src/renderer/renderer-controller'
 // terrain and railings in place. Difference two opposite colours to count
 // even the partially covered edge samples of distant chevrons.
 export function drsProbe(get: () => RendererController) {
-  return () => {
+  const draw = WebGPURenderer.prototype.render;
+  const active: { gpu?: WebGPURenderer } = {};
+  WebGPURenderer.prototype.render = function (...args) {
+    active.gpu = this;
+    return draw.apply(this, args);
+  };
+  return async () => {
     const renderer = get();
     const { scene, batches } = renderer['built'];
     const camera = renderer['cameraRig'].camera;
     const backend = renderer['renderer'];
+    const { gpu } = active;
+    if (!gpu || gpu.domElement !== backend.domElement) throw Error('Wrong DRS renderer');
+    const raw = gpu;
     const guide = renderer['marks']?.['mesh'] ?? renderer['cityOverlays']?.['chevronMesh'];
     if (!guide?.visible) throw Error('Guide missing');
     const surfaces: THREE.Mesh[] = [];
@@ -22,16 +32,25 @@ export function drsProbe(get: () => RendererController) {
     } else
       scene.traverseVisible((o) => {
         if (o instanceof THREE.Mesh && o.geometry.getAttribute('deck')) surfaces.push(o);
+        // The angle and extent of each cobble/rail pad are in the
+        // instance matrix. Its top sits 2 mm over the regular deck.
+        if (
+          o.parent === scene &&
+          o instanceof THREE.InstancedMesh &&
+          o.geometry instanceof THREE.PlaneGeometry &&
+          o.count > 0 &&
+          Math.abs(o.instanceMatrix.array[13]! - 0.012) < 1e-6
+        )
+          surfaces.push(o);
       });
     if (!surfaces.length) throw Error('Road geometry missing');
-    const canvas = document.createElement('canvas');
-    const width = (canvas.width = backend.domElement.width),
-      height = (canvas.height = backend.domElement.height);
-    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-    ctx.globalCompositeOperation = 'copy';
-    function mask(meshes: THREE.Mesh[]) {
+    const { width, height } = backend.domElement;
+    // The screen output passes through ACES and sRGB. Read linear
+    // coverage from an equal-size four-sample buffer before grading.
+    const target = new THREE.RenderTarget(width, height, { samples: 4 });
+    async function mask(meshes: THREE.Mesh[]) {
       const saved = meshes.map((m) => m.material);
-      function paint(color: number) {
+      async function paint(color: number) {
         const mat = new THREE.MeshBasicMaterial({
           color,
           side: THREE.DoubleSide,
@@ -42,16 +61,18 @@ export function drsProbe(get: () => RendererController) {
         });
         for (const m of meshes) m.material = mat;
         try {
-          backend.render(scene, camera.clone());
-          ctx.drawImage(backend.domElement, 0, 0);
-          return ctx.getImageData(0, 0, width, height).data;
+          raw.setRenderTarget(target);
+          raw.render(scene, camera.clone());
+          const out = await raw.readRenderTargetPixelsAsync(target, 0, 0, width, height);
+          return new Uint8Array(out.buffer, out.byteOffset, out.byteLength);
         } finally {
+          raw.setRenderTarget(null);
           for (const [i, m] of meshes.entries()) m.material = saved[i]!;
           mat.dispose();
         }
       }
-      const a = paint(0xff00ff),
-        b = paint(0x00ff00);
+      const a = await paint(0xff00ff),
+        b = await paint(0x00ff00);
       let area = 0;
       // 80 by 45 cells of 16 CSS pixels. Integrate the overlap with the
       // cell edges because 1024 pixels do not divide evenly by 80.
@@ -77,12 +98,19 @@ export function drsProbe(get: () => RendererController) {
         }
       return { area, tiles: Array.from(cells, (n) => Math.round(65535 * n)) };
     }
-    const road = mask(surfaces);
+
+    // Three waits for the WebGL fence via RAF. Keep the game callbacks
+    // in the replay queue and service only the new readback requests.
+    const frame = window.requestAnimationFrame;
+    if (window.nativeFrame) window.requestAnimationFrame = window.nativeFrame;
     const colors = guide instanceof THREE.InstancedMesh ? guide.instanceColor : null;
-    if (guide instanceof THREE.InstancedMesh) guide.instanceColor = null;
     try {
-      return { width, height, road, guide: mask([guide]) };
+      const road = await mask(surfaces);
+      if (guide instanceof THREE.InstancedMesh) guide.instanceColor = null;
+      return { width, height, road, guide: await mask([guide]) };
     } finally {
+      window.requestAnimationFrame = frame;
+      target.dispose();
       if (guide instanceof THREE.InstancedMesh) guide.instanceColor = colors;
     }
   };

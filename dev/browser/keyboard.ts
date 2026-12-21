@@ -90,6 +90,7 @@ export async function record(philly: boolean, minimumSeconds = 0) {
 
 declare global {
   interface Window {
+    nativeFrame?: typeof requestAnimationFrame;
     replayKeys: (entries: string[]) => void;
   }
 }
@@ -108,6 +109,7 @@ export function installClock(frameMs: number) {
   let id = 0,
     time = 100000,
     keys = '';
+  window.nativeFrame = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (callback) => {
     queued.set(++id, callback);
     return id;
