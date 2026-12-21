@@ -9,10 +9,12 @@ export interface Section {
   to: number;
 }
 
+// End each drill after the exit curve so stronger acceleration or a wider
+// line out of a linked turn is reflected in the timing and final speed.
 const turns: Record<CourseId, Section[]> = {
   gp: [
-    { name: 'Arena', from: 445, to: 1160 },
-    { name: 'Goodyear', from: 2160, to: 2530 },
+    { name: 'Arena', from: 445, to: 1305 },
+    { name: 'Goodyear', from: 2160, to: 2630 },
     { name: 'Schumacher S', from: 2670, to: 3140 },
     { name: 'Schikane', from: 4310, to: 4700 },
   ],
@@ -20,7 +22,7 @@ const turns: Record<CourseId, Section[]> = {
     { name: 'Karussell', from: 11825, to: 12295 },
     { name: 'Flugplatz', from: 2070, to: 2640 },
     { name: 'Fuchsröhre', from: 4050, to: 4850 },
-    { name: 'Adenauer Forst', from: 4840, to: 5270 },
+    { name: 'Adenauer Forst', from: 4840, to: 5400 },
     { name: 'Pflanzgarten', from: 14740, to: 15590 },
     { name: 'Döttinger Höhe', from: 17820, to: 20240 },
   ],
