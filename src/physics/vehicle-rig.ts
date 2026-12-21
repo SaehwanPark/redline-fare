@@ -1,3 +1,4 @@
+import { MasonryContact } from './masonry-contact';
 import { CircuitGrip } from './circuit-grip';
 import { CircuitTerrain } from './circuit-terrain';
 import { trackRotation, type Station } from '../shared/circuit/track';
@@ -150,6 +151,7 @@ function createZeroWheelSnapshot(index: WheelIndex): WheelSnapshot {
  * All per-tick vectors and outputs are pre-allocated to keep the 120Hz loop allocation-free.
  */
 export class VehiclePhysicsRig {
+  private readonly masonry?: MasonryContact;
   private readonly terrain?: CircuitTerrain;
   private readonly circuitGrip?: CircuitGrip;
   readonly limits = { speed: 0, vertical: 0, legacySpeed: 0, legacyVertical: 0 };
@@ -289,6 +291,7 @@ export class VehiclePhysicsRig {
     this.eventBus = eventBus;
     this.world = new RAPIER.World({ x: 0, y: -GRAVITY, z: 0 });
     this.world.timestep = FIXED_DT;
+    if (layout.street) this.masonry = new MasonryContact(layout.walls, this.world);
     this.eventQueue = new RAPIER.EventQueue(true);
     this.scratchRay = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
 
@@ -687,6 +690,7 @@ export class VehiclePhysicsRig {
       if (rem > 0) this.potholeCooldowns[i] = Math.max(0, rem - dt);
     }
 
+    this.masonry?.update(currPos, this.chassisBody, this.world);
     if (this.kinematicOverride) {
       stepRigidWorld(this.world, this.eventQueue);
       this.drainCollisionEvents();

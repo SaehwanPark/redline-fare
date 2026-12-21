@@ -5,6 +5,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [1.31.0] - 2026-12-21
 
+- Predict contact with the new river walls and masonry a tick ahead to keep bumpers from entering the stone at speed.
 - Give the Schuylkill River solid banks and continuous edges at bridges, including the I-676 ramp. Keep the sidewalks and breakaway signals accessible.
 - Light the boathouse roofs, windows and bays after dusk. Give the Friendship Gate swept tile roofs and hanging lanterns. Add stone courses, water stains and reflectors to the river wall.
 - Match individual Boathouse Row buildings and the Chinatown gate pillars to the space occupied by the car. Keep the central crossing and gaps between houses open.

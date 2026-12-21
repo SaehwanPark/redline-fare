@@ -1,3 +1,4 @@
+import { boxDepth } from './box-depth';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,6 +11,8 @@ import { makeInput } from '../headless/scenarios';
 import { sourceRevision } from '../headless/revision';
 import { sample } from './contact-sample';
 
+const stress = process.argv.includes('--stress');
+const beforeFix = process.argv.includes('--before');
 const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/waterfront';
 const coast = makeInput(),
   seed = 20261219;
@@ -103,6 +106,10 @@ function strike(
   assert(!wet(v.position.x, v.position.z), 'Wet start ' + point.name);
   const start = sample(v);
   rig['chassisBody'].setLinvel({ x: dx * speed, y: 0, z: dz * speed }, true);
+  const car = sim.getPreset();
+  let depth = -Infinity,
+    deepest = 0,
+    approach = -Infinity;
   let contact = null,
     before = sample(v),
     hit = null,
@@ -126,8 +133,28 @@ function strike(
       }
     }
     sim.step(coast);
+    for (const face of point.faces) {
+      const d = boxDepth(v, car, face);
+      if (d > depth) {
+        depth = d;
+        deepest = v.tick;
+      }
+    }
     overWater ||= wet(v.position.x, v.position.z);
-    if (!hit && v.totalCollisions) hit = sample(v);
+    if (!hit && v.totalCollisions) {
+      hit = sample(v);
+      // Even when the bumper rebounds within this tick, it must be able
+      // to reach the target along the initial line at the entry speed.
+      const projected = {
+        rotation: before.rotation,
+        position: {
+          x: before.p.x + (dx * speed) / 120,
+          y: before.p.y,
+          z: before.p.z + (dz * speed) / 120,
+        },
+      };
+      for (const face of point.faces) approach = Math.max(approach, boxDepth(projected, car, face));
+    }
     if (hit && v.tick - hit.tick === 36) break;
   }
   assert.equal(sim.getPoseRevision(), pose);
@@ -141,6 +168,9 @@ function strike(
     hit,
     after: sample(v),
     minGap,
+    depth,
+    deepest,
+    approach,
     contact,
     overWater,
   };
@@ -152,15 +182,30 @@ for (const presetId of VEHICLE_PRESET_ORDER) {
   const sim = await HeadlessSimulation.create({ layout, seed, presetId });
   try {
     for (const p of points)
-      for (const speed of [6, 34, 55])
-        for (const angle of p.faces.length > 1 ? [0] : [-0.45, 0, 0.45])
+      for (const speed of stress ? [12, 26, 48, 68] : [6, 34, 55])
+        for (const angle of p.faces.length > 1
+          ? [0]
+          : stress
+            ? [-0.54, -0.16, 0, 0.16, 0.54]
+            : [-0.45, 0, 0.45])
           rows.push(strike(sim, p, speed, angle));
   } finally {
     sim.dispose();
   }
   console.log(presetId, rows.length);
 }
-const failed = rows.filter((r) => !r.hit || !r.contact || r.contact.error > 0.002 || r.overWater);
+const missed = rows.filter((r) => !r.hit || !r.contact || r.contact.error > 0.002 || r.overWater);
+const failed = rows.filter(
+  (r) => !Number.isFinite(r.depth) || r.depth > 0.002 || r.approach < -0.002,
+);
+console.log(
+  'geometry',
+  missed.length,
+  'depth mm',
+  Math.max(...rows.map((r) => r.depth)) * 1000,
+  'unreachable mm',
+  Math.max(0, ...rows.map((r) => -r.approach)) * 1000,
+);
 console.log(
   rows.length,
   'failed',
@@ -173,7 +218,10 @@ console.log(
 if (failed.length) console.log([...new Set(failed.map((r) => r.name))], JSON.stringify(failed[0]));
 mkdirSync(dir, { recursive: true });
 writeFileSync(
-  join(dir, 'water-contacts.json.gz'),
+  join(dir, stress ? 'water-stress.json.gz' : 'water-contacts.json.gz'),
   gzipSync(JSON.stringify({ seed, revision: sourceRevision(), points, rows })),
 );
-assert.equal(failed.length, 0);
+assert.equal(rows.length, stress ? 9728 : 4800);
+assert.equal(missed.length, 0);
+if (beforeFix) assert(failed.length > 0);
+else assert.equal(failed.length, 0);
