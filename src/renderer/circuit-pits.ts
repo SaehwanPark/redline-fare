@@ -49,6 +49,34 @@ export function trackSide(track: Track, scene: THREE.Scene, resources: Disposabl
   box(start, red, 0, 8.4, 0, span * 2 + 1, 0.15, 1.6);
   box(start, navy, 0, 5.9, 0, 4.5, 0.85, 0.4);
   for (let i = -2; i <= 2; i++) box(start, 0x4bf99e, i * 0.82, 5.9, -0.24, 0.49, 0.48, 0.1);
+  if (track.id === 'north') {
+    // T13 timing stand. The GP access and old pit bypass remain fenced off.
+    for (let j = -3; j < 7; j++) {
+      const p = points[(points.length + j * 2) % points.length]!;
+      box(p, steel, -17, -2, 0, 10, 10, 6.6);
+      for (let row = 0; row < 7; row++)
+        box(p, row % 2 ? white : red, -13 - row, 3 + row * 0.56, 0, 1.2, 0.8, 6.5);
+      box(p, navy, -20, 6, 0, 0.4, 7, 6.5);
+      box(p, white, -16, 9.7, 0, 9, 0.28, 6.51);
+      box(p, red, -11.5, 9.7, 0, 0.15, 0.42, 6.51);
+    }
+    for (const i of [705, 1279, 1548, 2377, 3742, 4419, 4629, 5583, 6252]) {
+      const p = points[i]!;
+      const r = p.right + p.runoff + 2.75;
+      box(p, white, r, -1, 0, 3.2, 7, 4.6);
+      box(p, glass, r, 3.15, 0, 3.18, 1.4, 4.56);
+      box(p, red, r, 4.03, 0, 3.6, 0.38, 5);
+      box(p, steel, r, 5.6, 0, 0.09, 3, 0.09);
+      box(p, 0xffb933, r, 6.4, 0.79, 0.05, 0.85, 1.6);
+    }
+    for (const i of [583, 2493, 5579]) {
+      const p = points[i]!;
+      for (const side of [-1, 1]) {
+        box(p, steel, side * 12, -4, 0, 1.2, 8, 21);
+        box(p, 0x9cabb1, side * 11, 1.1, 0, 0.24, 1.9, 19);
+      }
+    }
+  }
   if (track.id === 'gp') {
     for (let j = 0; j < 28; j++) {
       const p = points[(points.length - 3 - j * 2) % points.length]!;
@@ -183,6 +211,32 @@ function signage(track: Track, scene: THREE.Scene, resources: Disposable[]) {
   }
   const p = track.points[0]!;
   label(offset(p, -8, 6.32, -0.75), offset(p, 8, 6.32, -0.75), 1.95, 0.998, 0.753);
+  // The remaining atlas holds the distance and name of each section.
+  g.font = 'bold 29px Arial';
+  g.textAlign = 'left';
+  for (const [i, [name, station]] of track.landmarks.entries()) {
+    if (i === 0 || i > 27) continue;
+    const m = track.points[station]!;
+    const x = 256 + ((i - 1) % 3) * 256,
+      y = 128 + Math.floor((i - 1) / 3) * 42;
+    g.fillStyle = '#15263c';
+    g.fillRect(x, y, 256, 42);
+    g.fillStyle = '#ffce36';
+    g.fillRect(x, y, 6, 42);
+    g.fillStyle = '#fff';
+    g.fillText(name, x + 14, y + 31, 230);
+    const r = m.right + m.runoff;
+    const a = offset(m, r - 0.2, 2.5),
+      b = offset(m, r + 5.8, 2.5);
+    const k = positions.length / 3;
+    positions.push(...a, ...b, a[0], a[1] + 1, a[2], b[0], b[1] + 1, b[2]);
+    const left = (x + 1) / 1024,
+      right = (x + 255) / 1024,
+      top = 1 - (y + 1) / 512,
+      bottom = 1 - (y + 41) / 512;
+    uv.push(left, bottom, right, bottom, left, top, right, top);
+    indices.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
+  }
   let last = -200;
   for (let i = 0; i < track.points.length; i++) {
     const a = track.points[i]!,
@@ -192,7 +246,7 @@ function signage(track: Track, scene: THREE.Scene, resources: Disposable[]) {
     const sign = a.rx * b.rz - a.rz * b.rx > 0 ? -1 : 1;
     for (let k = 0; k < 3; k++) {
       const m = track.points[(i + track.points.length - 47 + 16 * k) % track.points.length]!;
-      const r = sign * ((sign > 0 ? m.right : m.left) + m.runoff - 1.1);
+      const r = sign * ((sign > 0 ? m.right : m.left) + m.runoff + 0.8);
       label(offset(m, r - 1, 1.22), offset(m, r + 1, 1.22), 1, 0.248, 0.503 - 0.25 * k);
     }
   }

@@ -1,3 +1,4 @@
+import { TrackTelemetry } from './telemetry';
 import { LapClock, PHYSICS_VERSION } from '../../src/shared/circuit/timing';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { HeadlessSimulation } from '../../src/core/simulation';
@@ -41,6 +42,7 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     seed,
   });
   sim.loadPreset(spec, true);
+  const metrics = new TrackTelemetry(track);
   const driver = new Driver(track, spec, seed);
   const loc = new TrackPosition(track, start);
   const clock = new LapClock(track, start);
@@ -57,6 +59,11 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     ticks = 0,
     status = 'timeout',
     gates = 0;
+  const profile = args.includes('--profile') && !replay;
+  const chunkMs: number[] = [],
+    heapBytes: number[] = [];
+  let cx = v.currentChunkCx,
+    cz = v.currentChunkCz;
   let previous = track.points[start]!.s;
   for (let t = 0; t < maxTicks; t++) {
     const u = driver.input;
@@ -71,10 +78,17 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     tape[3 * t] = u.throttle;
     tape[3 * t + 1] = u.brake;
     tape[3 * t + 2] = u.steer;
+    const before = profile ? performance.now() : 0;
     sim.step(u);
+    if (profile && (cx !== v.currentChunkCx || cz !== v.currentChunkCz)) {
+      chunkMs.push(performance.now() - before);
+      cx = v.currentChunkCx;
+      cz = v.currentChunkCz;
+    }
     ticks = t + 1;
     loc.update(v.position);
     clock.tick(v);
+    metrics.sample(v, loc);
     const ds = loc.s - previous;
     distance += ds - Math.round(ds / track.length) * track.length;
     previous = loc.s;
@@ -86,6 +100,8 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     maxAir = Math.max(maxAir, air);
     if (
       !Number.isFinite(distance + v.speedMs + loc.height + v.uprightDot) ||
+      !v.activeStaticColliders ||
+      v.activeChunkCount > 9 ||
       v.uprightDot < 0.7 ||
       loc.height < 0.3 ||
       air > 120 ||
@@ -99,7 +115,13 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
       status = 'off';
       break;
     }
-    if (ds < -track.length / 2) gates++;
+    if (ds < -track.length / 2) {
+      gates++;
+      if (profile) {
+        global.gc?.();
+        heapBytes.push(process.memoryUsage().heapUsed);
+      }
+    }
     if (gates > laps) {
       status = distance > track.length * laps && clock.valid === laps ? 'pass' : 'shortcut';
       break;
@@ -114,7 +136,7 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     sectors: clock.best?.splits,
     reason: clock.lastFault,
     revision,
-    driver: 1,
+    driver: 2,
     seed,
     device: 'analog',
     assists: 'default',
@@ -132,7 +154,13 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     maxHeight,
     maxAir,
     limits: sim.limitCounts,
+    telemetry: metrics.result(),
   };
+  if (profile)
+    writeFileSync(
+      folder + '/' + car + '-' + mode + '-' + Number(tuned) + '-profile.json',
+      JSON.stringify({ gc: !!global.gc, heapBytes, chunkMs }),
+    );
   sim.dispose();
   return { report, tape: tape.subarray(0, ticks * 3) };
 }

@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.22.0] - 2026-12-21
+
+- Run flying laps from T13 on the 20.832 km Nordschleife with banked concrete, crest-aware cameras, forest landmarks and timed sector recovery.
+
 ## [1.21.0] - 2026-12-21
 
 - Drive the full GP course from the title without a license. Try every car and part, compare flying laps and sector splits, and return to an untouched career.

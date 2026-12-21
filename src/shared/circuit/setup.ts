@@ -4,7 +4,10 @@ import { isUpgradeLoadout, DEFAULT_UPGRADE_LOADOUT, type UpgradeLoadout } from '
 import type { TimeOfDay } from '../phase2-types';
 import { PHYSICS_VERSION } from './timing';
 
-export const courses = [{ id: 'gp', name: 'GP-Strecke', year: 'Grand Prix' }] as const;
+export const courses = [
+  { id: 'gp', name: 'GP-Strecke', year: 'Grand Prix' },
+  { id: 'north', name: 'Nordschleife', year: 'T13 · Flying lap' },
+] as const;
 export type CourseId = (typeof courses)[number]['id'];
 export interface Setup {
   id: CourseId;

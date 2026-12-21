@@ -69,10 +69,13 @@ async function check(url: string, fallback: boolean) {
     assert.equal((await page.evaluate(() => window.circuitProbe.read())).speed, 0);
     await shot('invalid');
     const invalid = await drive(2, 8);
-    assert.equal(invalid.lastFault, 'recovery');
+    assert.equal(invalid.lastFault, 'recovery', JSON.stringify(invalid));
     assert.equal(invalid.valid, 0);
     assert.equal(invalid.best, undefined);
-    const scenes = course.id === 'gp' ? [600, 2380, 4510] : [];
+    const scenes =
+      course.id === 'gp'
+        ? [600, 2380, 4510]
+        : [2240, 4550, 4930, 11990, 12060, 12140, 15100, 18900];
     for (const d of scenes) {
       await drive(2, d);
       await shot(String(d));
