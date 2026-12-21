@@ -65,7 +65,7 @@ export class ChaseClearance {
       );
     }
     for (const w of layout.walls) {
-      if (!w.fixture && w.heightM > 1.8)
+      if ((!w.fixture || w.fixture === 'masonry') && w.heightM > 1.8)
         this.add(w.centerX, w.centerZ, w.halfWidthX, w.halfLengthZ, w.heightM, w.yawRad);
     }
     for (const m of layout.landmarks ?? []) {

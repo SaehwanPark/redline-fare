@@ -262,6 +262,8 @@ GP 피트와 북쪽 금속 방호벽, 남쪽 목재 벽과 볏짚 등 시설을 
 
 ### Phase 17 · 최종 후보와 검증 보고서
 
+[1.31.0의 강변 검증](art-waterfront.md)에서 초기 후보의 수면 주행 결함과 도심 재시작 수치를 바로잡았다. #114에서 새 ZIP으로 전체 검사를 반복한다.
+
 **통과 조건** — 동일 후보의 화면·장거리 회귀·음향 포함 영상과 배포 자료를 대조한다.
 
 기존 검사 · `npm run package:release` · `npm run test:browser:circuit-production -- --track=north --minutes=30` · `npm run test:browser:endurance -- chrome` · `npm run capture:circuit` · `npm run test:browser:pace`

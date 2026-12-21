@@ -1,3 +1,4 @@
+import { perimeter, cutStone, QuayBeam } from './quay';
 import { CircuitReflection } from './circuit-reflection';
 import { BodyReflections } from './body-reflection';
 import { configureShadow } from './sun-shadow';
@@ -21,6 +22,7 @@ import {
 import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 
 export interface BuiltWhiteboxScene {
+  readonly quayBeam: QuayBeam | undefined;
   readonly skyline: CircuitReflection | undefined;
   readonly reflections: BodyReflections | undefined;
   readonly rear: ReturnType<typeof buildCircuitRoad>;
@@ -179,19 +181,31 @@ export function buildWhiteboxScene(
   // transforms can share a mesh even when many chunks fit in an ultrawide view.
   const barrierGeom = new THREE.BoxGeometry(1, 1, 1);
   disposables.push(barrierGeom);
-  for (const [segments, color, roughness, castShadow] of [
-    [layout.street ? [] : layout.curbs, 0xf97316, 0.72, true],
-    [layout.walls.filter((w) => !w.fixture), 0x64748b, 0.85, false],
+  const kerbs = layout.street
+    ? []
+    : layout.curbs.map((w) => ({
+        center: [w.centerX, w.heightM * 0.5, w.centerZ] as const,
+        size: [w.halfWidthX * 2, w.heightM, w.halfLengthZ * 2] as const,
+        yaw: w.yawRad,
+        color: 0xf97316,
+      }));
+  const quayBeam = layout.street && useNodes ? new QuayBeam() : undefined;
+  for (const [segments, roughness, castShadow] of [
+    [kerbs, 0.72, true],
+    [perimeter(layout.walls), 0.85, !!layout.street],
   ] as const) {
     if (!segments.length) continue;
-    const material = new THREE.MeshStandardMaterial({ color, roughness });
+    const material = quayBeam
+      ? cutStone(disposables, roughness, quayBeam)
+      : new THREE.MeshStandardMaterial({ roughness });
     const mesh = new THREE.InstancedMesh(barrierGeom, material, segments.length);
     for (const [i, segment] of segments.entries()) {
-      dummy.position.set(segment.centerX, segment.heightM * 0.5, segment.centerZ);
-      dummy.rotation.set(0, segment.yawRad, 0);
-      dummy.scale.set(segment.halfWidthX * 2, segment.heightM, segment.halfLengthZ * 2);
+      dummy.position.set(...segment.center);
+      dummy.rotation.set(0, segment.yaw, 0);
+      dummy.scale.set(...segment.size);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
+      mesh.setColorAt(i, color.setHex(segment.color));
     }
     mesh.receiveShadow = true;
     mesh.castShadow = castShadow;
@@ -251,6 +265,7 @@ export function buildWhiteboxScene(
   if (track && track.id !== 'lab')
     trackSide(track, scene, disposables, batches!, skyline, clearance);
   return {
+    quayBeam,
     rear,
     skyline,
     reflections,

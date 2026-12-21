@@ -1,7 +1,9 @@
+import { riverPlane } from './quay';
 import { waitingPlaces } from './boarding';
 import { WaitingPassenger } from './waiting-passenger';
 import { lawn } from './civic-ground';
-import { buildSkyline, riverFinish } from './riverfront';
+import { buildSkyline } from './city-skyline';
+import { riverFinish } from './riverfront';
 import * as THREE from 'three';
 import type {
   ActiveTrouble,
@@ -89,17 +91,20 @@ export class CityOverlays {
 
     // 0. World Water (Schuylkill River), Parks, Road Deck (clean bridges & curves), & Potholes
     if (layout?.waterZones && layout.waterZones.length > 0) {
-      const wGeom = new THREE.PlaneGeometry(1, 1);
-      wGeom.rotateX(-Math.PI * 0.5);
       this.waves = riverNormals();
       const river = layout.waterZones[0]!;
+      const surface = layout.street?.rivers[0];
+      const bounded = surface && layout.waterZones.length === 1;
+      const wGeom = bounded
+        ? riverPlane(river, surface.cells)
+        : new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI * 0.5);
       const night = this.facades.night;
       const banks =
         layout.waterZones.length === 1 && river.yawRad === 0 && layout.landmarks?.length;
       if (banks && night)
         buildSkyline(this.group, layout.halfExtentM, river, horizon, night, this.disposables);
       const wMat =
-        banks && night
+        banks && night && surface
           ? riverFinish(layout, river, this.waves, horizon, night, this.disposables)
           : new THREE.MeshStandardMaterial({
               normalMap: this.waves,
@@ -113,7 +118,9 @@ export class CityOverlays {
         const wz = layout.waterZones[i]!;
         this.dummyEuler.set(0, wz.yawRad, 0);
         this.dummyQuat.setFromEuler(this.dummyEuler);
-        this.dummyPos.set(wz.x, 0.005, wz.z);
+        // Within the masonry the water surface occludes road light
+        // decals (up to 42 mm). Never lift an uncut plane over a road.
+        this.dummyPos.set(wz.x, bounded ? 0.069 : 0.005, wz.z);
         this.dummyScale.set(wz.halfWidthX * 2, 1, wz.halfLengthZ * 2);
         this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
         wMesh.setMatrixAt(i, this.dummyMat);
@@ -180,7 +187,7 @@ export class CityOverlays {
 
     // 0b. Iconic Landmarks
     if (layout?.landmarks && layout.landmarks.length > 0) {
-      this.builtLandmarks = buildLandmarks(layout.landmarks);
+      this.builtLandmarks = buildLandmarks(layout.landmarks, this.facades.night);
       this.group.add(this.builtLandmarks.group);
     } else {
       this.builtLandmarks = null;

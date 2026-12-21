@@ -1,3 +1,4 @@
+import { sample } from './contact-sample';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -10,7 +11,7 @@ import { VEHICLE_PRESET_ORDER } from '../../src/shared/presets';
 import { circuitLayout, parseTrack, type Track } from '../../src/shared/circuit/track';
 import { edge } from '../../src/shared/circuit/ribbon';
 import type { WallDef } from '../../src/shared/world-layout';
-import type { Vec3, VehicleSnapshot } from '../../src/shared/types';
+import type { Vec3 } from '../../src/shared/types';
 import { fixture } from '../../src/shared/street-layout';
 import { makeInput } from '../headless/scenarios';
 
@@ -18,26 +19,6 @@ const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/contacts';
 mkdirSync(dir, { recursive: true });
 const seed = 71;
 const coast = makeInput();
-function sample(v: Readonly<VehicleSnapshot>) {
-  return {
-    tick: v.tick,
-    speed: v.speedKmh,
-    p: { ...v.position },
-    rotation: { ...v.rotation },
-    omega: { ...v.angularVelocity },
-    pitch: v.weightTransfer.pitchRad,
-    roll: v.weightTransfer.rollRad,
-    impulse: v.lastImpulseNs,
-    wheels: v.wheels.map((w) => [
-      w.grounded,
-      w.surface,
-      w.normalLoadN,
-      w.slipAngleRad,
-      w.slipRatio,
-      w.suspensionLength,
-    ]),
-  };
-}
 function incident(
   sim: HeadlessSimulation,
   speed: number,

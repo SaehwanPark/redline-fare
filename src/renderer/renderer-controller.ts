@@ -101,7 +101,7 @@ export class RendererController {
       this.headlights = dippedBeam();
       built.scene.add(this.headlights, this.headlights.target);
     }
-    this.lights = cityOverlays ? new VehicleLights(cityOverlays.group) : null;
+    this.lights = cityOverlays ? new VehicleLights(cityOverlays.group, built.quayBeam) : null;
     this.sky =
       (cityOverlays || road) && renderer.backendName !== 'WebGL2'
         ? new CitySky(built.scene, renderer, !!road)

@@ -1,3 +1,4 @@
+import { riverTransition } from './river-transition.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
@@ -12,7 +13,9 @@ const rows = [];
 const moving = options.includes('--camera');
 const identical = options.includes('--repeat');
 const migration = options.includes('--rail-rebase');
+const river = options.includes('--waterfront');
 assert(!migration || (!identical && !moving));
+assert(!river || (!migration && !identical && !moving));
 const load = (path) => JSON.parse(readFileSync(path, 'utf8'));
 function frame(dir, name) {
   const base = join(dir, name);
@@ -54,7 +57,12 @@ for (const backend of ['webgpu', 'webgl2'])
       assert.equal(a.build.version, '1.27.0');
       assert.equal(b.build.version, '1.27.1');
     }
-    match(a.state, b.state);
+    const expected = river ? riverTransition(a, b) : a.state;
+    match(expected, b.state);
+    if (river) {
+      const vehicle = { ...b.state.vehicle, tick: b.state.vehicle.tick + 1 };
+      assert.throws(() => match(expected, { ...b.state, vehicle }));
+    }
     if (identical) assert.deepEqual(a.build, b.build);
     const altered = { ...a.state, scenario: { ...a.state.scenario } };
     altered.scenario.seed++;

@@ -109,7 +109,11 @@ assert(
 assert.equal(shops.length, 8);
 assert.equal(new Set(shops.map((row) => row.name)).size, 8);
 for (const row of shops) {
-  assert.deepEqual(row.after, build);
+  const fixed = ['1.31.0', '1.31.1'].includes(version);
+  assert.deepEqual(
+    row.after,
+    fixed ? { ...build, cameraRevision: 'b086436e2ea29a263c858c8a7395071c5d54b72e' } : build,
+  );
   assert.deepEqual(compareMasks(row.a, row.b), { missing: row.missing, ok: true });
   if (views) assert.equal(row.input, views.files[row.name].trace.state.input);
   if (row.name.startsWith('broad-')) {
