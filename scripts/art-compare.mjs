@@ -46,7 +46,7 @@ for (const backend of ['webgpu', 'webgl2'])
     assert(a.result.backend.toLowerCase().endsWith(backend));
     match(a.state, b.state);
     if (identical) assert.deepEqual(a.build, b.build);
-    const altered = structuredClone(a.state);
+    const altered = { ...a.state, scenario: { ...a.state.scenario } };
     altered.scenario.seed++;
     assert.throws(() => match(a.state, altered));
     if (!moving) assert.throws(() => match(a.state, { ...a.state, camera: [] }));

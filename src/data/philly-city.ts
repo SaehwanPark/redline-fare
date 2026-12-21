@@ -372,7 +372,7 @@ function buildCityPackFromJson(json: CityPackJson): CityDataPack {
 
   const buildings: readonly BuildingBlockDef[] = graph.buildings;
   const street = streetLayout(graph, json);
-  walls.push(...street.obstacles);
+  walls.push(...street.obstacles, ...street.borders.rails);
   const curbs = street.borders.curbs;
   const { gridCount, chunks } = buildSpatialChunks(
     halfExtentM,

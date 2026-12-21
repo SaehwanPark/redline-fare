@@ -11,11 +11,12 @@ import { crown, canopyForm } from './tree-canopy';
 function trunk() {
   const wood = new MeshBatch();
   wood.add(
-    new THREE.CylinderGeometry(0.126, fixture.treeRadius, fixture.treeHeight, 7).translate(
-      0,
-      2.769,
-      0,
-    ),
+    new THREE.CylinderGeometry(
+      fixture.treeRadius,
+      fixture.treeRadius,
+      fixture.treeHeight,
+      16,
+    ).translate(0, 2.769, 0),
     0x644336,
   );
   for (let i = 0; i < 3; i++) {
@@ -34,12 +35,16 @@ function parkSeat() {
   const seat = new MeshBatch();
   const black = 0x27313a;
   for (const s of [-1, 1]) {
-    seat.box(black, [0.092, 0.479, 0.717], [0.075, 0.238, s * 0.8]);
-    seat.box(black, [0.092, 0.613, 0.061], [0.395, 0.661, s * 0.8]);
+    seat.box(black, [0.092, 0.479, 0.36], [0.075, 0.24, s * 0.81]);
+    seat.box(black, [0.092, 0.613, 0.061], [0.314, 0.661, s * 0.8]);
   }
   for (let i = -1; i < 2; i++) {
-    seat.box(0x935633, [0.18, 0.081, fixture.benchLength], [i * 0.207, 0.462, 0]);
-    seat.box(0xa86b3b, [0.088, 0.11, fixture.benchLength], [0.344, 0.809 + 0.139 * i, 0]);
+    seat.box(0x935633, [0.224, 0.081, fixture.benchLength], [i * 0.248, 0.462, 0]);
+    seat.box(
+      0xa86b3b,
+      [0.088, 0.11, fixture.benchLength],
+      [0.316, fixture.benchHeight - 0.194 - 0.127 + 0.139 * i, 0],
+    );
   }
   return seat.build();
 }

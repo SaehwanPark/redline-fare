@@ -140,7 +140,7 @@ function incident(
 type Row = ReturnType<typeof incident>;
 async function street() {
   const rows: Row[] = [];
-  for (const kind of ['tree', 'lamp', 'signal', 'bench', 'wall', 'curb']) {
+  for (const kind of ['tree', 'lamp', 'signal', 'bench', 'rail', 'wall', 'curb']) {
     const wall: WallDef = {
       ...(kind === 'curb'
         ? city.curbs[0]!
@@ -275,7 +275,7 @@ const run = async () => [
   ...(await barriers('south')),
 ];
 const rows = await run();
-assert.equal(rows.length, 960);
+assert.equal(rows.length, 1056);
 assert(JSON.stringify(rows) === JSON.stringify(await run()), 'non-repeatable contact');
 
 writeFileSync(join(dir, 'impacts.json.gz'), gzipSync(JSON.stringify(rows)));

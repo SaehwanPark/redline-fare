@@ -112,3 +112,26 @@ it('indexes each physical street fixture once per overlapping chunk, excluding f
       .sort(),
   ).toEqual(['boathouse_row', 'chinatown_gate']);
 });
+
+it('fits every highway rail to the same slab and cap the driver sees', () => {
+  const { props, rails } = layout.street!.borders;
+  const solids = layout.walls.filter((w) => w.fixture === 'rail');
+  expect(solids.length).toBeGreaterThan(0);
+  expect(solids).toEqual(rails);
+  const panels = props.filter((p) => p.size[0] === 0.45);
+  for (const rail of rails) {
+    const parts = panels.filter(
+      ({ center: [x, , z], yaw }) =>
+        x === rail.centerX && z === rail.centerZ && yaw === rail.yawRad,
+    );
+    expect(parts).toHaveLength(2);
+    let top = 0;
+    for (const part of parts) {
+      expect(part.size[0]).toBe(2 * rail.halfWidthX);
+      expect(part.size[2]).toBe(2 * rail.halfLengthZ);
+      expect(part.center[1] - part.size[1] / 2).toBeCloseTo(top, 6);
+      top += part.size[1];
+    }
+    expect(top).toBeCloseTo(rail.heightM, 6);
+  }
+});

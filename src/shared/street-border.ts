@@ -1,5 +1,5 @@
 import type { RoadEdge, RoadGraph } from './road-graph';
-import type { CurbDef } from './world-layout';
+import type { CurbDef, WallDef } from './world-layout';
 export interface Placement {
   readonly poleId?: string;
   readonly center: readonly [number, number, number];
@@ -26,12 +26,56 @@ export function inRoad(edges: readonly RoadEdge[], x: number, z: number, clearan
   return false;
 }
 
+// Trim one continuous rail at junctions and breakaway mast openings.
+function railSpans(
+  edge: RoadEdge,
+  poles: readonly WallDef[],
+  lateralOffset: number,
+  first: number,
+  last: number,
+) {
+  const spans: { from: number; to: number; length: number }[] = [];
+  const cuts: { from: number; to: number }[] = [];
+
+  for (const pole of poles) {
+    if (pole.fixture !== 'lamp' && pole.fixture !== 'signal') continue;
+    const dx = pole.centerX - edge.startX,
+      dz = pole.centerZ - edge.startZ;
+    // A diagonal junction may place a mast facing along this rail.
+    // Clear the swept bumper on both sides of the breakaway support.
+    const ux = Math.cos(pole.yawRad),
+      uz = -Math.sin(pole.yawRad);
+    const lateral = dx * edge.rightX + dz * edge.rightZ - lateralOffset;
+    if (Math.abs(lateral) > 5.6) continue;
+    const across = ux * edge.rightX + uz * edge.rightZ;
+    const along = ux * edge.dirX + uz * edge.dirZ;
+    const t = dx * edge.dirX + dz * edge.dirZ;
+    for (let d = -3.5; d <= 4; d += 0.5) {
+      if (Math.abs(lateral + d * across) > 1.6) continue;
+      const center = t + d * along;
+      if (center > first - 1.5 && center < last + 1.5)
+        cuts.push({ from: center - 1.5, to: center + 1.5 });
+    }
+  }
+  cuts.sort((a, b) => a.from - b.from);
+  let from = first;
+  for (const cut of [...cuts, { from: last, to: last }]) {
+    const to = cut.from;
+    const length = to - from;
+    if (length > 1) spans.push({ from, to, length });
+    from = Math.max(from, cut.to);
+  }
+  return spans;
+}
+
 function border(
   edge: RoadEdge,
   edges: readonly RoadEdge[],
   props: Placement[],
   paint: Placement[],
   curbs: CurbDef[],
+  rails: WallDef[],
+  poles: readonly WallDef[],
 ) {
   const length = edge.lengthM;
   const half = edge.roadHalfWidthM;
@@ -86,6 +130,32 @@ function border(
         heightM: kerb.height,
         yawRad: edge.yawRad,
       });
+      if (highway) {
+        for (const { from, to, length } of railSpans(
+          edge,
+          poles,
+          side * reach,
+          start * step + 0.0175,
+          end * step - 0.0175,
+        )) {
+          const mid = (from + to) / 2;
+          rails.push({
+            id: 'rail_' + edge.index + '_' + side + '_' + rails.length,
+            fixture: 'rail',
+            centerX: edge.startX + edge.dirX * mid + edge.rightX * side * reach,
+            centerZ: edge.startZ + edge.dirZ * mid + edge.rightZ * side * reach,
+            halfWidthX: 0.225,
+            halfLengthZ: length / 2,
+            heightM: 1.08,
+            yawRad: edge.yawRad,
+          });
+          add(props, mid, side * reach, 0.45, 1, length, 0.5, 0xb2ac9f);
+          add(props, mid, side * reach, 0.45, 0.08, length, 1.04, 0xe7dfcf);
+          for (let d = from + 0.5; d < to - 0.15; d += 7.5) {
+            add(props, d, side * (reach - 0.211), 0.032, 0.105, 0.281, 0.82, 0xffc34f);
+          }
+        }
+      }
       start = -1;
     }
     for (let i = 0; i < count; i++) {
@@ -107,11 +177,7 @@ function border(
         kerb.height / 2,
         highway ? 0x787c86 : 0xc2bdaf,
       );
-      if (highway) {
-        add(props, d, side * reach, 0.38, 0.56, step - 0.035, 0.28, 0xb2ac9f);
-        add(props, d, side * reach, 0.45, 0.088, step - 0.035, 0.603, 0xe7dfcf);
-        if (i % 2 === 0) add(props, d, side * (reach - 0.203), 0.032, 0.105, 0.281, 0.43, 0xffc34f);
-      } else {
+      if (!highway) {
         add(
           props,
           d,
@@ -148,11 +214,12 @@ function border(
   }
 }
 
-export function streetBorder(graph: RoadGraph) {
+export function streetBorder(graph: RoadGraph, poles: readonly WallDef[] = []) {
   const edges = streets(graph);
   const props: Placement[] = [],
     paint: Placement[] = [],
-    curbs: CurbDef[] = [];
-  for (const edge of edges) border(edge, edges, props, paint, curbs);
-  return { props, paint, curbs };
+    curbs: CurbDef[] = [],
+    rails: WallDef[] = [];
+  for (const edge of edges) border(edge, edges, props, paint, curbs, rails, poles);
+  return { props, paint, curbs, rails };
 }
