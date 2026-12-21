@@ -126,7 +126,7 @@ export class ChaseCameraRig {
     }
 
     const yawDelta = shortestAngleDelta(this.smoothedYaw, desiredYaw);
-    this.smoothedYaw += yawDelta * (1 - Math.exp(-7.5 * dt));
+    this.smoothedYaw += yawDelta * (1 - Math.exp(-10 * dt));
 
     const viewYaw = this.smoothedYaw + snapshot.freelookYaw;
     const speedT = clamp01(snapshot.speedKmh / 150);
