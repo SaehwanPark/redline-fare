@@ -1,5 +1,5 @@
 import { configureShadow } from './sun-shadow';
-import { groundMap } from './civic-ground';
+import { groundMap, setts } from './civic-ground';
 import { CircuitBatches } from './circuit-batches';
 import { landscape } from './circuit-landscape';
 import { trackSide } from './circuit-pits';
@@ -18,6 +18,7 @@ import {
 import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 
 export interface BuiltWhiteboxScene {
+  readonly rear: ReturnType<typeof buildCircuitRoad>;
   readonly batches: CircuitBatches | undefined;
   readonly forest: ReturnType<typeof landscape> | undefined;
   readonly scene: THREE.Scene;
@@ -74,18 +75,25 @@ export function buildWhiteboxScene(
   const floorMesh = new THREE.Mesh(floorGeom, floorMat);
   floorMesh.receiveShadow = true;
   const batches = layout.circuit ? new CircuitBatches() : undefined;
-  if (layout.circuit) buildCircuitRoad(layout.circuit, scene, disposables, batches!, useNodes);
-  else scene.add(floorMesh);
+  const rear = layout.circuit
+    ? buildCircuitRoad(layout.circuit, scene, disposables, batches!, useNodes)
+    : undefined;
+  if (!layout.circuit) scene.add(floorMesh);
   disposables.push(floorGeom, floorMat);
 
   // Surface test pads (cobblestone / trolley rail)
   const cobbleTex = createCobblestoneTexture();
   const railTex = createTrolleyRailTexture();
-  const cobbleMat = new THREE.MeshStandardMaterial({
-    map: cobbleTex,
-    roughness: 0.92,
-    metalness: 0.05,
-  });
+  const cobbleMat =
+    useNodes &&
+    layout.landmarks?.length &&
+    layout.surfacePads.some((p) => p.surface === 'cobblestone')
+      ? setts(disposables)
+      : new THREE.MeshStandardMaterial({
+          map: cobbleTex,
+          roughness: 0.92,
+          metalness: 0.05,
+        });
   const railMat = new THREE.MeshStandardMaterial({
     map: railTex,
     roughness: 0.38,
@@ -225,6 +233,7 @@ export function buildWhiteboxScene(
       : undefined;
   if (track && track.id !== 'lab') trackSide(track, scene, disposables, batches!);
   return {
+    rear,
     forest,
     batches,
     scene,

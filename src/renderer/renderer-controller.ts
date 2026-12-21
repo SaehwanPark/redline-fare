@@ -346,6 +346,14 @@ export class RendererController {
         .applyQuaternion(this.interpQuat)
         .add(this.interpPos);
       const surface = veh.blobShadow.quaternion;
+      this.built.rear?.update(
+        veh.blobShadow.position,
+        surface,
+        veh.footprint.x,
+        veh.footprint.y,
+        this.glow,
+        snapshot.brakingLightsOn,
+      );
       beam.shadow.camera.up.set(0, 1, 0).applyQuaternion(surface);
       beam.target.position.set(0, -0.65, -29).applyQuaternion(surface).add(this.interpPos);
     }

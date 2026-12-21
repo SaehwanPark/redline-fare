@@ -110,7 +110,8 @@ export function buildCircuitRoad(
     geo = expanded;
   }
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  const mat = nodes ? trackFinish(track, dispose) : simpleFinish(dispose);
+  const finish = nodes ? trackFinish(track, dispose) : undefined;
+  const mat = finish?.mat ?? simpleFinish(dispose);
   batches.surfaces.surface(scene, geo, mat, dispose);
   dispose.push(geo, mat);
   barriers(
@@ -120,4 +121,5 @@ export function buildCircuitRoad(
     dispose,
     batches,
   );
+  return finish?.rear;
 }

@@ -152,7 +152,13 @@ export class CityOverlays {
       this.disposables.push(pGeom, pMat, pMesh);
     }
 
-    this.nearby = buildRoadway(graph, this.group, this.disposables, layout?.street?.borders);
+    this.nearby = buildRoadway(
+      graph,
+      this.group,
+      this.disposables,
+      layout?.street?.borders,
+      !!layout?.landmarks?.length && useNodes,
+    );
 
     if (layout?.potholes && layout.potholes.length > 0) {
       const phGeom = new THREE.CircleGeometry(1, 10);
