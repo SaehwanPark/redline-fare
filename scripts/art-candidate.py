@@ -27,13 +27,13 @@ def compare(reference, actual):
       raise ValueError(f"Missing, extra or changed file {name}")
 
 
-def check_candidate(folder):
-  version = json.loads((ROOT / "package.json").read_text())["version"]
-  archive = ROOT / "artifacts" / f"redline-fare-{version}.zip"
+def check_candidate(folder, root):
+  version = json.loads((root / "package.json").read_text())["version"]
+  archive = root / "artifacts" / f"redline-fare-{version}.zip"
   digest = sha256(archive.read_bytes()).hexdigest()
   if archive.with_suffix(".zip.sha256").read_text().split() != [digest, archive.name]:
     raise ValueError("Release digest mismatch")
-  dist = files_at(ROOT / "dist")
+  dist = files_at(root / "dist")
   with ZipFile(archive) as bundle:
     if not dist or bundle.namelist() != list(dist):
       raise ValueError("Release file list mismatch")
@@ -59,10 +59,15 @@ def check_candidate(folder):
       if candidate != saved:
         raise ValueError("Use a new evidence directory for a different candidate")
     else:
-      revision = check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    sources = ["src", "public", "package-lock.json", "package.json", "index.html", "vite.config.ts",
-               "assets-manifest.json", "scripts/shipping.ts", "scripts/generate-licenses.mjs"]
-    run(["git", "diff", "--quiet", revision, "--", *sources], cwd=ROOT, check=True)
+      revision = check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    sources = [
+      "src", "public", "package-lock.json", "package.json", "index.html", "vite.config.ts",
+      "assets-manifest.json", "LICENSE", "scripts/shipping.ts", "scripts/generate-licenses.mjs",
+      "scripts/pack-assets.mjs", "tsconfig.json",
+    ]
+    if check_output(["git", "ls-files", "--others", "--exclude-standard", "--", *sources], cwd=root):
+      raise ValueError("Untracked production input")
+    run(["git", "diff", "--quiet", revision, "--", *sources], cwd=root, check=True)
     if first:
       site.mkdir(parents=True, exist_ok=False)
       bundle.extractall(site)
@@ -76,4 +81,6 @@ def check_candidate(folder):
 if __name__ == "__main__":
   parser = ArgumentParser(description=__doc__)
   parser.add_argument("directory", type=Path, help="candidate evidence directory")
-  check_candidate(parser.parse_args().directory)
+  parser.add_argument("--source", type=Path, default=ROOT, help="matching checkout of a past release")
+  args = parser.parse_args()
+  check_candidate(args.directory, args.source.resolve())
