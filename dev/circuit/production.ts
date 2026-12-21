@@ -3,6 +3,7 @@ import { SETTINGS_KEY } from '../../src/settings-store';
 import { installClock, saveKey } from '../browser/keyboard';
 import { installDrawCounter } from '../browser/draw-calls';
 import { chromium } from 'playwright';
+import { createHash } from 'node:crypto';
 import { preview } from 'vite';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,20 +20,22 @@ const route = courses.find((c) => c.id === track);
 assert(route);
 const device = option('device') ?? 'pad';
 assert(device === 'pad' || device === 'keyboard' || device === 'mouse');
-// Round 60 Hz up to a nanosecond so repeated RAF additions never fall a
-// fraction of a microsecond short of the second fixed step.
-const period = device === 'pad' ? 25 : 16.666667;
 const minutes = Number(option('minutes') ?? 0);
 assert(Number.isFinite(minutes) && minutes >= 0);
+const refresh = args.includes('--refresh');
+assert(!refresh || (device === 'pad' && !minutes), '--refresh uses the single-lap pad test');
+// Each 100 ms sample starts on a frame boundary at all four refresh rates.
+// Holding the same stick and trigger values preserves the 120 Hz input stream.
+const inputHz = refresh ? 10 : device === 'pad' ? 40 : 60;
 const folder =
   option('out') ??
   'artifacts/browser/circuit-production/' +
     route.id +
     (device === 'pad' ? '' : '-' + device) +
-    (minutes ? '-' + minutes + 'min' : '');
+    (minutes ? '-' + minutes + 'min' : refresh ? '-refresh' : '');
 const revision = sourceRevision();
 mkdirSync(folder, { recursive: true });
-const tape = await recordInputs(route.id, minutes * 60, device);
+const tape = await recordInputs(route.id, minutes * 60, device, refresh ? 12 : 3);
 console.log('reference', device, route.id, tape.car, tape.seconds, tape.laps, tape.ghost.length);
 writeFileSync(join(folder, device + '.f64.gz'), gzipSync(new Float64Array(tape.axes)));
 const server = await preview({
@@ -40,8 +43,18 @@ const server = await preview({
   preview: { host: '127.0.0.1', port: 4197 },
 });
 const url = server.resolvedUrls!.local[0]!;
-async function check(fallback: boolean) {
-  const prefix = fallback ? 'gl' : 'gpu';
+async function check(fallback: boolean, hz: number) {
+  const prefix = (fallback ? 'gl' : 'gpu') + (refresh ? '-' + hz + 'hz' : '');
+  // Round up to a nanosecond to avoid missing a fixed step due to RAF clock drift.
+  const period = Math.ceil(1e9 / hz) / 1e6;
+  const repeats = hz / inputHz;
+  assert(Number.isInteger(repeats) && repeats >= 1);
+  const values = refresh
+    ? Array.from(
+        { length: tape.axes.length * repeats },
+        (_, i) => tape.axes[3 * Math.floor(i / (3 * repeats)) + (i % 3)]!,
+      )
+    : tape.axes;
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
@@ -95,7 +108,7 @@ async function check(fallback: boolean) {
       drawn = 0;
     const samples = [];
     const started = Date.now();
-    for (let i = 0; i < tape.axes.length; i += 360) {
+    for (let i = 0; i < values.length; i += 360) {
       const r = await page.evaluate(
         async ({ axes, period, device }) => {
           const pad = device === 'pad' ? navigator.getGamepads()[0]! : null;
@@ -142,13 +155,13 @@ async function check(fallback: boolean) {
             invalid: document.querySelector('.ct-fault')?.textContent,
           };
         },
-        { axes: tape.axes.slice(i, i + 360), period: minutes ? period : 0, device },
+        { axes: values.slice(i, i + 360), period: minutes ? period : 0, device },
       );
       if (r.max > calls) {
         calls = r.max;
         peakAt = i / 3 + r.at;
       }
-      drawn = Math.min(i + 360, tape.axes.length) / 3;
+      drawn = Math.min(i + 360, values.length) / 3;
       if (i % 3600 === 0) samples.push({ drawn, heap: r.heap, calls, hud: r.hud });
       if (i % 14400 === 0)
         console.log(backend, drawn, Math.round((Date.now() - started) / 1000), r.hud);
@@ -156,6 +169,7 @@ async function check(fallback: boolean) {
     }
     const wallSeconds = (Date.now() - started) / 1000;
     assert(wallSeconds >= minutes * 60);
+    assert.equal(drawn / hz, tape.seconds);
     await page.screenshot({ path: join(folder, prefix + '-finish.png') });
     const best = await page.evaluate(
       (k) => JSON.parse(localStorage.getItem(k) ?? 'null'),
@@ -202,6 +216,10 @@ async function check(fallback: boolean) {
       splits: best.splits,
       key: tape.key,
       ghostBytes: bytes.length,
+      ghostSha256: createHash('sha256').update(tape.ghost).digest('hex'),
+      lapSha256: createHash('sha256').update(JSON.stringify(best)).digest('hex'),
+      inputHz,
+      hz,
       frames: drawn,
       period,
       simulated: tape.seconds,
@@ -218,8 +236,10 @@ async function check(fallback: boolean) {
   }
 }
 try {
-  if (!args.includes('--gl')) await check(false);
-  if (!args.includes('--gpu')) await check(true);
+  for (const hz of refresh ? [20, 30, 60, 120] : [inputHz]) {
+    if (!args.includes('--gl')) await check(false, hz);
+    if (!args.includes('--gpu')) await check(true, hz);
+  }
 } finally {
   await server.close();
 }

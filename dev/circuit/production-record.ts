@@ -17,7 +17,12 @@ const cars: Record<CourseId, VehicleId> = {
   north: 'rr_classic',
   south: 'awd_hatch',
 };
-export async function recordInputs(id: CourseId, minimumSeconds: number, device: ReplayDevice) {
+export async function recordInputs(
+  id: CourseId,
+  minimumSeconds: number,
+  device: ReplayDevice,
+  padTicks: 3 | 12 = 3,
+) {
   const car = cars[id];
   const track = parseTrack(JSON.parse(readFileSync('public/circuits/' + id + '.json', 'utf8')), id);
   const start = track.points.length - 36;
@@ -34,7 +39,7 @@ export async function recordInputs(id: CourseId, minimumSeconds: number, device:
       c = new LapClock(track, start);
     const recorder = new GhostRecorder();
     const keys = device === 'pad' ? null : new DeviceInput(device, sim.getPreset());
-    const frameTicks = keys ? 2 : 3;
+    const frameTicks = keys ? 2 : padTicks;
     const axes: number[] = [],
       laps: number[] = [];
     let ghost: Uint8Array | undefined;

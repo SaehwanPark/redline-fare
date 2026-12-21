@@ -1,0 +1,34 @@
+[
+  {
+    "version": "1.24.0",
+    "input": "previous-gp-keyboard.f64.gz",
+    "key": "redline-fare:lap:gp:1:1:ff_compact:Sport:0:0:0:0:100:100:100:keyboard:100:75",
+    "seconds": 235.51666666666668,
+    "time": 224.9561656186329,
+    "splits": [
+      75.35116978045836,
+      74.46417580454899,
+      75.14082003362554
+    ],
+    "inputSha256": "6087c057911ebdb96e2d82d0fe7f030419eef4a6a58f7c217fb75c1096013cb4",
+    "lapSha256": "be7e43f57b98129865c31c2171827d4dfd3b2ed3f15942423c7511715664cf8e",
+    "ghostSha256": "fe03e0a56f77a4591d14704706d5e1c9e09be8d0d4e9afd5581862803a851b30",
+    "ghostBytes": 31542
+  },
+  {
+    "version": "1.25.0",
+    "input": "gp-keyboard.f64.gz",
+    "key": "redline-fare:lap:gp:1:2:ff_compact:Sport:0:0:0:0:100:100:100:keyboard:100:75",
+    "seconds": 235.6,
+    "time": 225.0385188745353,
+    "splits": [
+      75.4095031137917,
+      74.47100447014945,
+      75.15801129059415
+    ],
+    "inputSha256": "7287f67189c7a21a26d6e67bad4724231fb984c5fa33717154726d1f22edfbe0",
+    "lapSha256": "6de9d7992ef202bff73c3ef4d00e6201482a6b5deceaaab5290a8b43def01b62",
+    "ghostSha256": "4d144e9f5ece1586022c32bce70e0e9afedef9650857f2c4a0ed989a2b8b1b12",
+    "ghostBytes": 31556
+  }
+]
