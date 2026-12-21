@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { RoadEdge, RoadGraph } from '../shared/road-graph';
-import { createSignTexture } from './textures';
+import { streetSignTexture } from './textures';
 
 interface Signal {
   readonly edge: RoadEdge;
@@ -32,10 +32,7 @@ export class StreetNames {
   constructor(graph: RoadGraph, signals: readonly Signal[], group: THREE.Group) {
     const streets = signals.map(({ edge }) => crossing(graph, edge));
     const names = [...new Set(streets)];
-    const texture = createSignTexture(
-      names.map((name) => [name, '#00634d']),
-      true,
-    );
+    const texture = streetSignTexture(names.map((name) => [name, '#00634d']));
     const positions: number[] = [],
       uvs: number[] = [];
     const vertex = new THREE.Vector3();

@@ -2,97 +2,17 @@ import * as THREE from 'three';
 import { shopBays, type BlockDesign } from './block-design';
 import { MeshBatch, type Disposable, type Point } from './mesh-batch';
 import { NearbyInstances, type Placement } from './nearby-instances';
-import { createSignTexture } from './textures';
+import { Awnings, frontage } from './shop-awning';
+import { DisplayWindows, type Night } from './shop-glass';
+import { stores } from './retail-atlas';
 
-// One local atlas. Original shop names are decoration, never route data.
-const signs = [
-  ['MORNING STAR', '#1e5154'],
-  ['FRESH  •  DELI', '#ae432e'],
-  ['CHAPTERS', '#4c3544'],
-  ['CUT   +   COLOR', '#294572'],
-  ['CITY  COFFEE', '#604035'],
-  ['MERCANTILE', '#1f5c4e'],
-  ['VINYL  ROOM', '#262f3a'],
-  ['LUNCHETTE', '#cb633d'],
-  ['CORNER  STORE', '#2b4e61'],
-  ['BAKEHOUSE', '#995742'],
-  ['PETAL  &  STEM', '#456649'],
-  ['FINE   PRINT', '#264861'],
-  ['NIGHT  SHIFT', '#93424f'],
-  ['ORCHARD', '#35523d'],
-  ['NOODLES', '#983024'],
-  ['POST   &   INK', '#1d313f'],
-] as const;
-
-class SignBatch {
-  private readonly points: number[] = [];
-  private readonly uvs: number[] = [];
-  private readonly indices: number[] = [];
-  add(center: Point, yaw: number, width: number, id: number, awning: boolean) {
-    const i = this.points.length / 3;
-    const x = Math.cos(yaw) * width * 0.5,
-      z = -Math.sin(yaw) * width * 0.5;
-    for (const [u, v] of [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1],
-    ] as const) {
-      this.points.push(
-        center[0] + x * u,
-        center[1] + v * (awning ? 0.4 : 0.292),
-        center[2] + z * u,
-      );
-      this.uvs.push(0.5 + u * 0.494, 1 - (id + 0.5 - v * 0.466) / signs.length);
-    }
-    if (!awning) {
-      this.indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
-      return;
-    }
-    const reach = 1.61;
-    // Close the top and ends all the way to the wall at distant LOD.
-    for (const u of [-1, 1]) {
-      this.points.push(
-        center[0] + x * u - Math.sin(yaw) * reach,
-        center[1] + 0.944,
-        center[2] + z * u - Math.cos(yaw) * reach,
-      );
-      this.uvs.push(0.5 + u * 0.494, 1 - (id + 0.066) / signs.length);
-    }
-    this.indices.push(
-      i,
-      i + 1,
-      i + 2,
-      i,
-      i + 2,
-      i + 3,
-      i + 3,
-      i + 2,
-      i + 5,
-      i + 3,
-      i + 5,
-      i + 4,
-      i,
-      i + 3,
-      i + 4,
-      i + 1,
-      i + 5,
-      i + 2,
-    );
-  }
-  build(group: THREE.Group, disposables: Disposable[]) {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(this.points, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(this.uvs, 2));
-    geo.setIndex(this.indices);
-    const map = createSignTexture(signs);
-    const mat = new THREE.MeshBasicMaterial({ map });
-    group.add(new THREE.Mesh(geo, mat));
-    disposables.push(geo, map, mat);
-  }
-}
-
-function shopRow(b: BlockDesign, side: number, trim: Placement[], labels: SignBatch) {
+export function shopRow(
+  b: BlockDesign,
+  side: number,
+  trim: Placement[],
+  labels: Awnings,
+  glass: DisplayWindows,
+) {
   const yaw = (b.yawRad ?? 0) + (side * Math.PI) / 2;
   const w = side % 2 === 0 ? b.halfWidthX : b.halfLengthZ;
   const d = side % 2 === 0 ? b.halfLengthZ : b.halfWidthX;
@@ -114,30 +34,29 @@ function shopRow(b: BlockDesign, side: number, trim: Placement[], labels: SignBa
   function piece(offset: number, height: number, depth: number, size: Point, color: number) {
     trim.push({ center: at(offset, height, depth), size, color, yaw });
   }
-  for (const { sign, width, offset, door, awning } of shopBays(b, side, signs.length)) {
-    const edge = offset - width * 0.5;
-    const post = b.district === 'old_city' ? 0.32 : awning ? 0.45 : 0.58;
-    piece(edge + post / 2, 2.19, 0.091, [post, 4.332, 0.344], cornice);
-    const shopColor = Number.parseInt(signs[sign]![1].slice(1), 16);
-    const span = Math.min(width - post - 0.32, awning ? 8.34 : 5.92);
-    const y = awning ? 3.24 : 3.67;
-    const center = offset + post / 2;
-    if (awning) {
-      piece(center, y, 0.721, [span, 0.29, 1.59], shopColor);
-      piece(center, y - 0.412, 1.536, [span, 0.091, 0.133], 0xf9ead1);
-    } else {
-      piece(center, y, 0.07, [width - post, 1.04, 0.195], sign % 2 === 0 ? 0x283840 : 0x564a44);
-      piece(center, y - 0.52, 0.16, [width - post, 0.11, 0.36], cornice);
+  for (const shop of shopBays(b, side, stores.length)) {
+    glass.add(at, shop);
+    labels.add(at, shop);
+    const { offset, profile, sign } = shop;
+    const { depth, top, bottom, width } = frontage(shop);
+    const metal = sign % 2 ? 0x373734 : 0x203342;
+    piece(offset, bottom, depth, [width + 0.066, 0.061, 0.083], sign % 3 ? 0xe1c593 : 0xced7d4);
+    if (profile === 'marquee' || profile === 'framed') {
+      piece(offset, top + 0.041, depth * 0.5, [width + 0.136, 0.121, depth + 0.194], metal);
+      piece(offset, bottom - 0.057, depth * 0.5, [width + 0.115, 0.096, depth + 0.12], metal);
     }
-    labels.add(at(center, y, awning ? 1.556 : 0.19), yaw, span, sign, awning);
-    const entry = offset + door;
-    const doorWidth = width < 9 ? 1.34 : 1.76;
-    piece(entry, 1.635, 0.041, [doorWidth, 2.92, 0.135], 0x222c36);
-    // Glazed doors with a short kick plate and contrasting pull rail.
-    piece(entry, 1.81, 0.12, [doorWidth - 0.23, 2.28, 0.041], sign % 3 ? 0x46565e : 0x534a3b);
-    piece(entry + doorWidth * 0.27, 1.31, 0.168, [0.061, 0.83, 0.076], 0xcab592);
-    piece(entry, 0.223, 0.411, [doorWidth + 0.35, 0.155, 1.074], cornice);
-    piece(center, 0.285, 0.04, [width - post, 0.36, 0.084], shopColor);
+    if (profile === 'arcade' || profile === 'transom') {
+      for (const side of [-1, 1]) {
+        const x = offset + side * (width / 2 + 0.138);
+        piece(
+          x,
+          (bottom + top) / 2,
+          depth * 0.5,
+          [0.151, top - bottom + 0.162, depth + 0.097],
+          cornice,
+        );
+      }
+    }
   }
 }
 
@@ -145,12 +64,14 @@ export function buildShopfronts(
   blocks: readonly BlockDesign[],
   group: THREE.Group,
   disposables: Disposable[],
+  night: Night,
 ) {
   const roofs = new MeshBatch();
   const trim: Placement[] = [],
-    labels = new SignBatch();
+    labels = new Awnings(),
+    glass = new DisplayWindows();
   for (const [i, b] of blocks.entries()) {
-    for (let side = 0; side < 4; side++) shopRow(b, side, trim, labels);
+    for (let side = 0; side < 4; side++) shopRow(b, side, trim, labels, glass);
     // Rooftops remain visible far beyond the sidewalk detail radius.
     if (b.heightM > 36) {
       const h = b.heightM * 0.118;
@@ -173,7 +94,8 @@ export function buildShopfronts(
   );
   group.add(roof);
   disposables.push(roof.geometry, roof.material);
-  labels.build(group, disposables);
+  glass.build(group, disposables, night);
+  labels.build(group, disposables, night);
   const moulding = new THREE.BoxGeometry();
   // Every box faces local +Z, with its back against the wall or another piece.
   moulding.setDrawRange(0, 30);

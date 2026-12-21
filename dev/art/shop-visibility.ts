@@ -16,7 +16,7 @@ function fronts() {
         district: b.district,
         label: shop.sign,
         awning: shop.awning,
-        profile: 'profile' in shop ? String(shop.profile) : shop.awning ? 'sloped' : 'flat',
+        profile: (shop as { profile?: string }).profile ?? (shop.awning ? 'sloped' : 'flat'),
       })),
     ),
   );
@@ -111,7 +111,8 @@ async function measure(controller: RendererController) {
     const id = atlas ? -1 : (targets.get(o) ?? 0);
     if (!id && (!src.depthWrite || !src.visible)) return;
     if (atlas) panels++;
-    const key = id * 10 + src.side;
+    const cutout = src instanceof THREE.MeshLambertMaterial && src.alphaTest > 0 && src.alphaMap;
+    const key = cutout ? -100 - src.id : id * 10 + src.side;
     if (!materials.has(key))
       materials.set(
         key,
@@ -119,6 +120,8 @@ async function measure(controller: RendererController) {
           color: id === -1 ? 0xffffff : id ? ink(id) : 0,
           vertexColors: atlas,
           side: src.side,
+          alphaMap: cutout || null,
+          alphaTest: cutout ? src.alphaTest : 0,
         }),
       );
     const material = materials.get(key)!;

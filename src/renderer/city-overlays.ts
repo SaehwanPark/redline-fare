@@ -65,7 +65,7 @@ export class CityOverlays {
 
   constructor(graph: RoadGraph, layout?: WorldLayout, useNodes = true) {
     const blocks = designBlocks(graph);
-    this.facades = buildFacades(blocks, useNodes);
+    this.facades = buildFacades(blocks, useNodes, !!layout?.landmarks?.length);
     this.group.add(this.facades.walls);
     this.disposables.push(this.facades);
     this.signals = new TrafficSignals(
@@ -156,7 +156,7 @@ export class CityOverlays {
     }
 
     if (layout?.landmarks?.length) {
-      this.nearby.push(buildShopfronts(blocks, this.group, this.disposables));
+      this.nearby.push(buildShopfronts(blocks, this.group, this.disposables, this.facades.night));
       this.streetLights = buildStreetscape(graph, layout, this.group, this.disposables);
       this.nearby.push(...this.streetLights.layers);
     }

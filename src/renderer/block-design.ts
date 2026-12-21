@@ -7,7 +7,7 @@ import {
 } from '../shared/road-graph';
 import { Color } from 'three';
 
-export const plinth = { depth: 2.8, height: 0.24 };
+export const plinth = { depth: 2.8, height: 0.018 };
 
 export interface BlockDesign extends BuildingBlockDef {
   readonly district: DistrictTag;
@@ -48,7 +48,30 @@ export function windowCount(b: BlockDesign, length: number) {
   return Math.max(1, Math.round(length / b.spacing));
 }
 
-interface Shop {
+// The storefront is solid up to the outer glass plane. Only the canopy
+// and high fascia may cross it. Profiles describe shape, independently of paint.
+export const shopHeight = 4.32;
+export const styles = ['canvas', 'barrel', 'marquee', 'transom', 'arcade', 'framed'] as const;
+export type Profile = (typeof styles)[number];
+
+const preferredStyle: Record<DistrictTag, readonly [number, number]> = {
+  old_city: [1, 0],
+  center_city: [0, 2],
+  highway: [2, 2],
+  parkway: [2, 1],
+};
+
+function profileFor(b: BlockDesign, side: number, index: number, shade: boolean, last?: Shop) {
+  const rng = new SeededRng(b.seed * 181 + side * 3049 + index * 3323);
+  const preferred = preferredStyle[b.district][shade ? 1 : 0];
+  const start = shade ? 0 : 3;
+  let k = rng.next() < 0.58 ? preferred : (preferred + (rng.next() < 0.5 ? 1 : 2)) % 3;
+  if (styles[start + k] === last?.profile) k = (k + (rng.next() < 0.5 ? 1 : 2)) % 3;
+  return styles[start + k]!;
+}
+
+export interface Shop {
+  readonly profile: Profile;
   readonly offset: number;
   readonly width: number;
   readonly awning: boolean;
@@ -76,6 +99,7 @@ export function shopBays(b: BlockDesign, side: number, signCount: number) {
     const sign = Math.floor(rng.next() * signCount);
     const door = count <= 2 ? 0 : (Math.floor(rng.next() * 3) - 1) * (count - 1) * 0.5 * step;
     shops.push({
+      profile: profileFor(b, side, shops.length, awning, prev),
       width: count * step,
       offset: (start + count / 2) * step - half,
       sign: sign === prev?.sign ? (sign + 1) % signCount : sign,

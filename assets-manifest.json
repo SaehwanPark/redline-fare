@@ -161,6 +161,33 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/retail-atlas.ts",
+      "purpose": "Original Philadelphia shop lettering, counters, pendants and display shelves",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/shop-glass.ts",
+      "purpose": "Recessed shop interiors, doors, joinery, highlights and parallax in TSL",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/shop-awning.ts",
+      "purpose": "Sloped, barrel and flat canopies with folded fabric and individual fasciae",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/streetscape.ts",
       "purpose": "Procedural trees, street lamps, benches and clock tower banners",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",

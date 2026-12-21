@@ -10,6 +10,7 @@ it('fills each wall with reproducible shop bays and avoids repeating the same ru
   let maxError = 0;
   let minDoorClearance = Infinity;
   let repeats = 0;
+  let consecutive = 0;
   for (const block of blocks) {
     for (let side = 0; side < 4; side++) {
       const half = side % 2 === 0 ? block.halfWidthX : block.halfLengthZ;
@@ -18,6 +19,8 @@ it('fills each wall with reproducible shop bays and avoids repeating the same ru
       let left = -half;
       if (new Set(row.map((shop) => shop.width)).size > 1) mixed++;
       for (const [index, shop] of row.entries()) {
+        const prev = row[index - 1];
+        if (prev && (prev.profile === shop.profile || prev.sign === shop.sign)) consecutive++;
         const columns = shop.width / grid;
         maxError = Math.max(
           maxError,
@@ -40,6 +43,7 @@ it('fills each wall with reproducible shop bays and avoids repeating the same ru
   expect(maxError).toBeLessThan(0.00001);
   expect(minDoorClearance).toBeGreaterThan(1);
   expect(repeats).toBe(0);
+  expect(consecutive).toBe(0);
   expect(mixed).toBeGreaterThan(0.9 * blocks.length * 4);
 });
 

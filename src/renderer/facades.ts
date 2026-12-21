@@ -21,11 +21,11 @@ import {
   vec2,
   vec3,
 } from 'three/tsl';
-import { windowCount, type BlockDesign } from './block-design';
+import { shopHeight, windowCount, type BlockDesign } from './block-design';
 
 /** The four wall quads each have an integer number of bays and storeys.
  * UVs are local to a facade, so the last room never wraps around a corner. */
-function wallGeometry(blocks: readonly BlockDesign[]) {
+function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
   const pos: number[] = [],
     uvs: number[] = [],
     tints: number[] = [],
@@ -44,7 +44,8 @@ function wallGeometry(blocks: readonly BlockDesign[]) {
       new THREE.Color(brick ? 0xc98862 : curtain ? 0x435d78 : 0xbfb6a1),
       brick ? 0.14 : curtain ? 0.35 : 0.38 + (i % 4) * 0.067,
     );
-    const floors = Math.max(2, Math.round(b.heightM / (brick ? 3.39 : 3.89)));
+    const bottom = retail ? shopHeight : 0;
+    const floors = Math.max(2, Math.round((b.heightM - bottom) / (brick ? 3.39 : 3.89)));
     for (const [x, z, dx, dz] of [
       [-w, l, w * 2, 0],
       [w, l, 0, -l * 2],
@@ -61,8 +62,12 @@ function wallGeometry(blocks: readonly BlockDesign[]) {
       ] as const) {
         const px = x + dx * u,
           pz = z + dz * u;
-        pos.push(b.centerX + cos * px + sin * pz, b.heightM * v, b.centerZ + cos * pz - sin * px);
-        uvs.push(u * bays, v * floors);
+        pos.push(
+          b.centerX + cos * px + sin * pz,
+          bottom + (b.heightM - bottom) * v,
+          b.centerZ + cos * pz - sin * px,
+        );
+        uvs.push(u * bays, v * floors + Number(retail));
         tints.push(tint.r, tint.g, tint.b);
         styles.push(Number(brick), Number(curtain), i * 391 + Math.abs(x + z), b.frame);
       }
@@ -181,16 +186,17 @@ function facadeShader() {
   return { material, night };
 }
 
-export function buildFacades(blocks: readonly BlockDesign[], useNodes: boolean) {
+export function buildFacades(blocks: readonly BlockDesign[], useNodes: boolean, retail = false) {
   // WebGPURenderer's WebGL2 backend runs the same TSL graph. The emergency
   // legacy WebGLRenderer path still gets solid vertex-coloured walls.
   const nodes = useNodes ? facadeShader() : null;
   const material =
     nodes?.material ?? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84 });
-  const walls = new THREE.Mesh(wallGeometry(blocks), material);
+  const walls = new THREE.Mesh(wallGeometry(blocks, retail), material);
   walls.castShadow = walls.receiveShadow = true;
   return {
     walls,
+    night: nodes?.night,
     update(glow: number) {
       if (nodes) nodes.night.value = glow;
     },
