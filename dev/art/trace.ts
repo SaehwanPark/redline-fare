@@ -1,3 +1,4 @@
+import { drsProbe } from './drs-probe';
 import { lightProbe } from './light-probe';
 import { visibility, type Target } from './sight';
 import { ChaseCameraRig } from '../../src/renderer/camera-rig';
@@ -23,8 +24,10 @@ export function trace(v: () => Readonly<VehicleSnapshot>, targets: () => Target[
   const precise = new URLSearchParams(location.search).has('mesh');
   let vehicle: BuiltVehicleMeshes;
   const lights = new URLSearchParams(location.search).has('lights');
-  if (precise || lights) {
+  const coverage = new URLSearchParams(location.search).has('coverage');
+  if (precise || lights || coverage) {
     const active: { controller?: RendererController } = {};
+    if (coverage) window.artCoverage = drsProbe(() => active.controller!);
     if (lights) window.artLights = lightProbe(() => active.controller!);
     const render = RendererController.prototype.renderFrame;
     RendererController.prototype.renderFrame = function (...args) {

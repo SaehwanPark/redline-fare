@@ -1,3 +1,4 @@
+import { inspectDrs } from '../art/drs';
 import { boarding } from '../art/boarding';
 import { cameraControl } from '../art/fixed-camera';
 import { record } from '../art/record';
@@ -92,6 +93,7 @@ async function captureView(
         (art ? '&art&camera' : '') +
         (requested.includes('--shops') ? '&shops' : '') +
         (floor ? '&floor=1' : '') +
+        (art && checkDrs && dpr === 1 ? '&coverage' : '') +
         (art && requested.includes('--mesh') ? '&mesh' : ''),
     );
     await page.locator('.title-drive').evaluate((button: HTMLButtonElement) => button.click());
@@ -172,6 +174,10 @@ async function captureView(
     if (requested.includes('--boarding') && view.id === 'old-city') {
       assert(art && requested.includes('--lights') && !checkDrs);
       await boarding(page, base);
+      assert.deepEqual(errors, []);
+    }
+    if (art && checkDrs && dpr === 1) {
+      await inspectDrs(page, base, result.scale, false);
       assert.deepEqual(errors, []);
     }
     return checkDrs ? await hudPixels(page, base, result.scale) : undefined;
