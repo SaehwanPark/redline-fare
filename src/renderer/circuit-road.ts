@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { circuitTiles, type Strip } from '../circuit/ribbon';
-import type { Track } from '../circuit/track';
+import { circuitTiles, type Strip } from '../shared/circuit/ribbon';
+import type { Track } from '../shared/circuit/track';
 import type { Disposable } from './mesh-batch';
 
 // One repeating atlas across the whole road. UV seams follow the physical bands.

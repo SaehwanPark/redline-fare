@@ -2,7 +2,7 @@ import { runCenter } from '../../src/center-session';
 import { HeadlessSimulation } from '../../src/core/simulation';
 import { RendererController } from '../../src/renderer';
 import { DEFAULT_SETTINGS, CONTROL_SCHEMES } from '../../src/shared/driver-settings';
-import { parseTrack, TrackPosition, circuitLayout } from '../../src/circuit/track';
+import { parseTrack, TrackPosition, circuitLayout } from '../../src/shared/circuit/track';
 import lab from '../circuit/lab.json';
 const track = parseTrack(lab, 'lab');
 const params = new URLSearchParams(location.search);

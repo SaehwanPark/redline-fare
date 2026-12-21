@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { HeadlessSimulation } from '../../src/core/simulation';
-import { parseTrack, circuitLayout, TrackPosition } from '../../src/circuit/track';
+import { parseTrack, circuitLayout, TrackPosition } from '../../src/shared/circuit/track';
 import {
   VEHICLE_PRESET_ORDER,
   DRIVING_MODE_ORDER,

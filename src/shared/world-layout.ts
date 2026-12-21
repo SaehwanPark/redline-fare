@@ -1,4 +1,4 @@
-import type { Track } from '../circuit/track';
+import type { Track } from './circuit/track';
 import type { streetLayout } from './street-layout';
 import type { CityChunkDef, LandmarkDef, ParkZoneDef, PotholeDef, WaterZoneDef } from './city-pack';
 import type { BuildingBlockDef } from './road-graph';

@@ -1,6 +1,6 @@
 import RAPIER from '@dimforge/rapier3d-compat';
-import { circuitTiles } from '../circuit/ribbon';
-import { TrackPosition, type Track } from '../circuit/track';
+import { circuitTiles } from '../shared/circuit/ribbon';
+import { TrackPosition, type Track } from '../shared/circuit/track';
 import type { SurfaceTag, Vec3 } from '../shared/types';
 import type { ChunkActivationStats } from './chunk-collider-manager';
 

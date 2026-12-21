@@ -1,5 +1,5 @@
-import type { Quat, Vec3 } from '../shared/types';
-import type { WorldLayout } from '../shared/world-layout';
+import type { Quat, Vec3 } from '../types';
+import type { WorldLayout } from '../world-layout';
 
 export interface Station extends Vec3 {
   s: number;

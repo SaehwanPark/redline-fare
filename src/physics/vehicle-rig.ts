@@ -1,5 +1,5 @@
 import { CircuitTerrain } from './circuit-terrain';
-import { trackRotation, type Station } from '../circuit/track';
+import { trackRotation, type Station } from '../shared/circuit/track';
 import { driveLoadBlend, rollingGrip, tireCue } from '../shared/tire-feedback';
 import {
   cornerSupport,

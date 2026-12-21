@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.20.1] - 2026-12-21
+
+- Add a development-only banked test circuit, terrain-aware wheel contact, headless driving and input replay. Keep the existing city limits and saves intact.
+
 ## [1.20.0] - 2026-12-20
 
 - Ease back onto the accelerator after lifting W or Up. Allow for the lightest driven wheel during turns and for changing wheel loads on uneven roads.

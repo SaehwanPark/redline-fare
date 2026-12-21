@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import lab from '../dev/circuit/lab.json';
-import { parseTrack, circuitLayout, TrackPosition } from '../src/circuit/track';
-import { circuitTiles } from '../src/circuit/ribbon';
+import { parseTrack, circuitLayout, TrackPosition } from '../src/shared/circuit/track';
+import { circuitTiles } from '../src/shared/circuit/ribbon';
 import { HeadlessSimulation } from '../src/core/simulation';
 import { makeInput } from '../dev/headless/scenarios';
 

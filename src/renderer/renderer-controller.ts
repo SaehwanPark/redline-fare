@@ -1,4 +1,4 @@
-import { TrackPosition } from '../circuit/track';
+import { TrackPosition } from '../shared/circuit/track';
 import * as THREE from 'three';
 import type {
   ActiveTrouble,

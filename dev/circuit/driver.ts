@@ -2,7 +2,7 @@ import { computeMaxSteerAngleRad } from '../../src/physics/input-assist';
 import { clamp, yawFromQuat, smoothstep } from '../../src/shared/math';
 import type { VehiclePreset } from '../../src/shared/presets';
 import type { VehicleSnapshot } from '../../src/shared/types';
-import type { Track, TrackPosition } from '../../src/circuit/track';
+import type { Track, TrackPosition } from '../../src/shared/circuit/track';
 import { makeInput } from '../headless/scenarios';
 
 export class Driver {
