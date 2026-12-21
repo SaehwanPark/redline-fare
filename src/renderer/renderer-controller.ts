@@ -106,6 +106,7 @@ export class RendererController {
     this.cameraRig = new ChaseCameraRig(
       Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
       !!road,
+      built.clearance,
     );
     this.skidMarks = new SkidMarkPool();
     this.drs = new DrsController();

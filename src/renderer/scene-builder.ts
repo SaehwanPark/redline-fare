@@ -1,3 +1,4 @@
+import { ChaseClearance } from './chase-clearance';
 import { groundMap } from './civic-ground';
 import { CircuitBatches } from './circuit-batches';
 import { landscape } from './circuit-landscape';
@@ -17,6 +18,7 @@ import {
 import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 
 export interface BuiltWhiteboxScene {
+  readonly clearance: ChaseClearance;
   readonly batches: CircuitBatches | undefined;
   readonly forest: ReturnType<typeof landscape> | undefined;
   readonly scene: THREE.Scene;
@@ -231,8 +233,10 @@ export function buildWhiteboxScene(
     track && track.id !== 'lab'
       ? landscape(track, scene, disposables, batches!, useNodes)
       : undefined;
-  if (track && track.id !== 'lab') trackSide(track, scene, disposables, batches!);
+  const clearance = new ChaseClearance(layout);
+  if (track && track.id !== 'lab') trackSide(track, scene, disposables, batches!, clearance);
   return {
+    clearance,
     forest,
     batches,
     scene,

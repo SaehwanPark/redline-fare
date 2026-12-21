@@ -3,6 +3,7 @@ import { clamp01, expDamp, lerp } from '../shared/math';
 import { SURFACES } from '../shared/surfaces';
 import type { VehicleSnapshot } from '../shared/types';
 import { chaseProfile } from './chase-profile';
+import type { ChaseClearance } from './chase-clearance';
 import { HoodCamera } from './hood-camera';
 
 /**
@@ -29,6 +30,7 @@ export class ChaseCameraRig {
   constructor(
     aspect: number,
     private readonly circuit = false,
+    private readonly clearance?: ChaseClearance,
   ) {
     this.camera = new THREE.PerspectiveCamera(chaseProfile.lowFov, aspect, 0.2, 960);
   }
@@ -61,6 +63,7 @@ export class ChaseCameraRig {
 
   resetToSnapshot(snapshot: Readonly<VehicleSnapshot>): void {
     this.hood.reset();
+    this.clearance?.reset();
     this.shakePhase = 0;
     this.camera.up.set(0, 1, 0);
     this.camera.fov = this.motion?.matches ? 64 : chaseProfile.lowFov;
@@ -85,7 +88,10 @@ export class ChaseCameraRig {
       snapshot.position.z - Math.cos(this.smoothedYaw) * 6,
     );
     this.camera.position.copy(this.currentPos);
-    this.camera.lookAt(this.currentLook);
+    this.camera.lookAt(
+      this.clearance?.resolve(this.lastTarget, this.camera.position, this.currentLook, 0) ??
+        this.currentLook,
+    );
     this.initialized = true;
   }
 
@@ -192,7 +198,10 @@ export class ChaseCameraRig {
     } else {
       this.hood.reset();
       this.camera.up.set(0, 1, 0);
-      this.camera.lookAt(this.currentLook);
+      this.camera.lookAt(
+        this.clearance?.resolve(interpPos, this.camera.position, this.currentLook, dt) ??
+          this.currentLook,
+      );
     }
 
     // Speed-linked FOV (55° -> 68° per render-perf-budget SSOT)
