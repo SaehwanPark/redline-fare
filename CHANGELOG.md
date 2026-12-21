@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.24.1] - 2026-12-21
+
+- Record per-corner wheel loads, slip, corrections and yaw error, and replay separate braking, steering, kerb and corner-exit exercises with three device profiles.
+
 ## [1.24.0] - 2026-12-21
 
 - Repeat 24 corners and sectors, compare your exit speed, and chase your best ghost with optional braking cues, controller menus and surface-specific tire sound.

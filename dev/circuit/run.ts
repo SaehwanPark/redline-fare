@@ -1,3 +1,4 @@
+import { FlyingLap } from './reports';
 import { TrackTelemetry } from './telemetry';
 import { LapClock, PHYSICS_VERSION } from '../../src/shared/circuit/timing';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -20,6 +21,9 @@ const option = (key: string) => args.find((a) => a.startsWith('--' + key + '='))
 const id = option('track') ?? 'lab',
   seed = Number(option('seed') ?? 71),
   laps = Number(option('laps') ?? 1);
+assert(
+  Number.isInteger(laps) && laps > 0 && Number.isInteger(seed) && seed >= 0 && seed <= 4294967295,
+);
 const folder = option('out') ?? 'artifacts/circuits/' + id;
 mkdirSync(folder, { recursive: true });
 const track = parseTrack(
@@ -48,6 +52,7 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
   const clock = new LapClock(track, start);
   const v = sim.getSnapshot();
   const maxTicks = Math.ceil((track.length / 7) * 120 * (laps + 0.25));
+  const diagnostics = args.includes('--diagnose') ? new FlyingLap(track, maxTicks) : null;
   const tape = new Float64Array(maxTicks * 3);
   let distance = 0,
     peak = 0,
@@ -89,6 +94,7 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     loc.update(v.position);
     clock.tick(v);
     metrics.sample(v, loc);
+    if (clock.lap === 1) diagnostics?.sample(v, loc);
     const ds = loc.s - previous;
     distance += ds - Math.round(ds / track.length) * track.length;
     previous = loc.s;
@@ -155,6 +161,7 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     maxAir,
     limits: sim.limitCounts,
     telemetry: metrics.result(),
+    analysis: diagnostics?.result(),
   };
   if (profile)
     writeFileSync(
@@ -186,6 +193,11 @@ for (const car of VEHICLE_PRESET_ORDER)
         r.maxAir,
         r.ticks,
       );
+      if (args.includes('--repeat')) {
+        const second = await run(car, mode, tuned);
+        assert.deepEqual(second.report, r);
+        assert.deepEqual(second.tape, tape);
+      }
       if (r.status !== 'pass' || args.includes('--record')) {
         writeFileSync(key + '.f64', tape);
         writeFileSync(key + '.json', JSON.stringify(r));
