@@ -34,3 +34,37 @@
 - `npm run test:circuit -- --track=gp --record` 순정 24/24 유효, 205.540~223.710초. 고정 입력 재생 포함. `tests/circuit-time.test.ts`에서 20Hz와 120Hz의 랩·구간·델타 일치, 정지·역방향·고도·누락·복구를 확인한다.
 - `npm run test:browser:circuit` Chrome 159, 800×500, 한국어 신규 WebGPU 및 영어 기취득 WebGL2. 순정 RR Classic Sport. 실제 세션에 임시 빌드에서만 120Hz 운전자 입력을 주입한다. 네트워크 오류 재시도, 일시정지 후 복구 무효, 다음 유효 랩 206.016633초 일치, 재접속, 재시작, 자유 주행 복귀와 커리어 원문 불변. `artifacts/browser/circuits/gp`에 양쪽의 출발선·헤어핀·시케인 화면과 계측을 남긴다.
 - `redline-fare:lap`은 코스·팩·물리 버전, 차종·모드·부품·보조·조작 설정으로 구분한다. 시간대는 시각 차이만 있어 통합한다. 초기 랩이나 최고 기록이 없을 때 델타를 숨긴다. 손상·용량 부족 시 해당 기록을 생략하거나 세션에만 유지한다. `tests/circuit-store.test.ts`로 검증한다.
+
+## Phase 8 · 1.22.0
+
+### T13과 표고
+
+[북쪽 원본 표본](../tools/circuits/north.csv)은 OSM 41395670의 9번째 점을 시작점으로 순방향 연결을 따라갔다. Boxengasse·Anbindung은 제외했다. Touristenfahrten의 단축 기록과 구분한다. 34~54, 575~601, 2485~2505, 5567~5589, 6456~6476의 상판을 보간했다. 20,815.960m에 +0.077%를 적용해 20,832.000m, 고저차 292m. 뱅크의 최대 횡경사는 34%다. 경계 밖 GP나 일반 도로는 충돌체와 진행 경로에 포함하지 않는다.
+
+### 이탈 재현과 수정
+
+- 초기 운전자 1은 순정 20/24. 시드 71에서 RR Targa Sport·Drift는 각각 10,691.2m·10,609.2m, RR Classic Sport·Drift는 10,543.7m·10,487.6m에서 이탈했다. 커밋 d19b407의 RR Classic Sport 48,086틱 입력을 재생해 145km/h 부근 수정 조향이 커지는 현상을 확인했다.
+- 운전자 2는 속도 22~38m/s에 따라 현재 회전율로 최대 0.16초 앞을 예측한다. 목표 속도와 차량 물리는 유지했다. 바뀐 운전자로 시험장과 GP 순정 각 24조건을 다시 통과했다.
+- RR Classic Sport 전 부품 2단계에서 Karussell·Hohe Acht 두 바퀴 동안 네 바퀴 동시 접지에서 빠진 틱이 1+4개였다. 뱅크 연결을 14에서 25개 단면으로 늘려 0+0개가 됐다. Karussell 피크 바퀴 하중 9,813→7,308N, 피치·롤 합성 각속도 최댓값 0.465→0.252rad/s. 레이가 노면에 닿아도 순간 수직 하중은 0까지 내려갈 수 있다.
+
+### 연속 주행
+
+`node --expose-gc --import tsx dev/circuit/run.ts --track=north --laps=2 --profile --car=rr_classic --mode=Sport --all --out=artifacts/circuits/profile2`
+
+| 조건 | 유효 랩 | 틱 | Döttinger Höhe 최고 | 청크 변경 275틱 비용 p95 / 최대 | 첫·둘째 랩 후 GC 힙 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 순정 | 2 | 184,663 | 199.1km/h | 0.070 / 0.158ms | 21,145,160 / 21,165,696B |
+| 전 부품 2 | 2 | 178,906 | 226.0km/h | 0.034 / 0.047ms | 21,325,200 / 21,348,232B |
+
+충돌체 비활성 공백·순서 누락·상한 개입 0회. 시간은 해당 틱의 시뮬레이션 전체 비용이다. 힙은 Node의 GC 후 값이며 WASM·GPU 메모리는 제외한다.
+
+| 순정 구간 | 네 바퀴 접지 틱 / 전체 | 바퀴 하중 범위 N | 상향 벡터 Y 최소 | 피치·롤 최대 rad/s |
+| --- | ---: | ---: | ---: | ---: |
+| Flugplatz | 5888 / 5888 | 735~5325 | 0.9968 | 0.065 |
+| Fuchsröhre | 6370 / 6370 | 717~5789 | 0.9935 | 0.073 |
+| Adenauer Forst | 5918 / 5918 | 184~5822 | 0.9956 | 0.152 |
+| Karussell | 2694 / 2694 | 0~6683 | 0.9456 | 0.237 |
+| Hohe Acht | 12798 / 12798 | 0~7811 | 0.9684 | 0.334 |
+| Pflanzgarten | 7407 / 7407 | 727~5628 | 0.9941 | 0.096 |
+
+최종 팩에서 `npm run test:circuit -- --track=north --record --out=artifacts/circuits/north-final` 순정 8차종 × 3모드 24/24 유효, 저장한 120Hz 입력 재생 일치. `npm run test:browser:circuit -- --track=north`의 Chrome 두 경로 모두 복귀로 무효 처리한 뒤 T13에서 765.292491초 유효, 184,977틱의 위치 및 기록 일치. 최대 26콜, 전체 dist 9.38MiB. 구간별 PNG와 상태는 `artifacts/browser/circuits/north`, 차량별 입력은 지정한 실행 폴더에 생성한다.
