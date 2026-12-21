@@ -129,7 +129,13 @@ export class ChaseCameraRig {
 
     // Blend gently toward velocity vector at speed so corner exits are clearly framed
     let desiredYaw = bodyYaw;
-    const horizSpeed = Math.hypot(snapshot.linearVelocity.x, snapshot.linearVelocity.z);
+    // Scale first to keep the same rounding as Chrome's two-component
+    // hypot without entering the general variable-argument routine.
+    const vx = Math.abs(snapshot.linearVelocity.x),
+      vz = Math.abs(snapshot.linearVelocity.z);
+    const peak = Math.max(vx, vz);
+    const ratio = peak > 0 ? Math.min(vx, vz) / peak : 0;
+    const horizSpeed = peak * Math.sqrt(1 + ratio * ratio);
     if (horizSpeed > 4.5 && snapshot.forwardSpeedMs > 1.0) {
       const velYaw = Math.atan2(-snapshot.linearVelocity.x, -snapshot.linearVelocity.z);
       const blend = clamp01((horizSpeed - 4.5) / 14) * chaseProfile.velocityWeight;

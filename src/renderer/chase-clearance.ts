@@ -95,7 +95,7 @@ export class ChaseClearance {
   resolve(car: Vector3, eye: Vector3, look: Vector3, dt: number) {
     const dx = eye.x - car.x,
       dz = eye.z - car.z;
-    const length = Math.hypot(dx, dz);
+    const length = Math.sqrt(dx * dx + dz * dz);
     let limit = 1,
       awning = 0;
     for (let i = 0; i < this.walls.length; i++) {

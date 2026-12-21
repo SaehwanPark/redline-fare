@@ -267,7 +267,9 @@ export class WaitingPassenger {
     if (!place || !zone.active || zone.purpose !== 'pickup') return;
     const dx = x - place.x,
       dz = z - place.z;
-    const distance = Math.hypot(dx, dz);
+    const squared = dx * dx + dz * dz;
+    if (squared >= 128 * 128 || squared <= 2.81 * 2.81) return;
+    const distance = Math.sqrt(squared);
     const boarding = zone.boarding ?? 0;
     const fade = Math.min(
       1 - THREE.MathUtils.smoothstep(boarding, 0.34, 1),
