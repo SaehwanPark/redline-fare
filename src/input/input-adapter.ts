@@ -156,9 +156,10 @@ export class InputAdapter {
       }
     }
 
-    // Don't resurrect the previous mouse turn after a brief key or wheel correction.
-    if (steer !== 0 && this.mouse.position !== 0) this.mouse.reset();
-    this.useMouseAxis = this.scheme === 'mouse_steer' && steer === 0;
+    // Keep showing mouse movement during a key or wheel correction. Once
+    // released, only a fresh horizontal movement can steer the car again.
+    if (steer !== 0) this.useMouseAxis = false;
+    else if (!this.useMouseAxis && this.mouse.position !== 0) this.mouse.reset();
     if (this.useMouseAxis) {
       steer = this.mouse.steer;
       isDigitalSteer = false;
@@ -353,6 +354,7 @@ export class InputAdapter {
   private readonly handleMouseMove = (event: MouseEvent): void => {
     if (!event.buttons) this.draggingCanvas = false;
     if (this.scheme === 'mouse_steer' && (this.pointerLocked || this.draggingCanvas)) {
+      if (event.movementX) this.useMouseAxis = true;
       this.mouse.move(event.movementX, this.mouseResponse);
       return;
     }

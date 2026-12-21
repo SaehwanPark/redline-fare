@@ -4,6 +4,7 @@ import { WHITEBOX_TEST_TRACK } from '../../src/data/whitebox-track';
 import { MouseSteering } from '../../src/input/mouse-steering';
 import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
 import { radToDeg } from '../../src/shared/math';
+import { DRIVING_MODE_ORDER, VEHICLE_PRESET_ORDER } from '../../src/shared/presets';
 import { FIXED_DT } from '../../src/shared/types';
 import { makeInput } from './scenarios';
 
@@ -78,7 +79,7 @@ function run(speed: number, dx: number, device: Device, sweep = false) {
   };
 }
 
-try {
+function compareReturns() {
   const rows = [];
   for (const speed of [0, 35, 50, 65])
     for (const dx of [120, 300, 560, -120, -300, -560]) {
@@ -113,7 +114,12 @@ try {
     const right = rows.find((r) => r.speed === left.speed && r.dx === -left.dx)!;
     assert(Math.abs(left.mouse - right.mouse) <= 10 && Math.abs(left.nudge - right.nudge) <= 10);
   }
-  console.table(rows.filter((r) => r.dx > 0));
+  return rows;
+}
+
+try {
+  // A real 100 ms key press produces different angles on different cars.
+  // Use the starter car for gestures, and match the angles for fleet tests.
   for (const dx of [-300, 300]) {
     const key = run(50, dx, 'key', true);
     const wheel = run(50, dx, 'wheel', true);
@@ -127,6 +133,23 @@ try {
     assert(mouse.ms - wheel.ms < 100);
     console.log({ dx, key, wheel, mouse, nudge });
   }
+  if (process.argv.includes('--all')) {
+    const rows = [];
+    for (const id of VEHICLE_PRESET_ORDER) {
+      sim.setPresetById(id);
+      for (const mode of DRIVING_MODE_ORDER) {
+        sim.setDrivingMode(mode);
+        rows.push(...compareReturns());
+      }
+    }
+    console.log({
+      runs: rows.length,
+      maxMouseMs: Math.max(...rows.map((r) => r.mouse)),
+      maxNudgeMs: Math.max(...rows.map((r) => r.nudge)),
+      maxNeutralMs: Math.max(...rows.map((r) => r.neutral)),
+      maxOvershootDeg: Math.max(...rows.map((r) => r.overshoot)),
+    });
+  } else console.table(compareReturns().filter((r) => r.dx > 0));
 } finally {
   sim.dispose();
 }

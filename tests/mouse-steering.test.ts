@@ -150,5 +150,6 @@ it('uses the same return at 20 and 120 Hz, including during a pad override', asy
   expect(slow[0]).toBeCloseTo(0.6);
   expect(slow[119]).toBe(0);
   expect(sample(1, 0)).toEqual(slow);
-  expect(sample(6, -1)).toEqual(sample(1, -1));
+  expect(sample(6, -1)).toEqual(slow);
+  expect(sample(1, -1)).toEqual(slow);
 });
