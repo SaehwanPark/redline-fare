@@ -3,7 +3,7 @@ import { TrackTelemetry } from './telemetry';
 import { LapClock, PHYSICS_VERSION } from '../../src/shared/circuit/timing';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { HeadlessSimulation } from '../../src/core/simulation';
-import { parseTrack, circuitLayout, TrackPosition } from '../../src/shared/circuit/track';
+import { parseTrack, circuitLayout } from '../../src/shared/circuit/track';
 import {
   VEHICLE_PRESET_ORDER,
   DRIVING_MODE_ORDER,
@@ -59,8 +59,10 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
   const driver = new Driver(track, spec, seed);
   const input = device === 'analog' ? null : new DeviceInput(device, spec);
   driver.input.isDigitalSteer = device === 'keyboard';
-  const loc = new TrackPosition(track, start);
   const clock = new LapClock(track, start);
+  // Use the out-lap spawn distance even on the first steering sample, as
+  // the browser reference and exercises do. A new projection starts at 0.
+  const loc = clock.loc;
   const v = sim.getSnapshot();
   const maxTicks = Math.ceil((track.length / 7) * 120 * (laps + 0.25));
   const diagnostics = args.includes('--diagnose') ? new FlyingLap(track, maxTicks) : null;
@@ -108,7 +110,6 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
       cz = v.currentChunkCz;
     }
     ticks = t + 1;
-    loc.update(v.position);
     clock.tick(v);
     metrics.sample(v, loc);
     if (clock.lap === 1) diagnostics?.sample(v, loc);
@@ -159,7 +160,8 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     sectors: clock.best?.splits,
     reason: clock.lastFault,
     revision,
-    driver: 2,
+    driver: 3,
+    startS: track.points[start]!.s,
     seed,
     device,
     assists: 'default',
