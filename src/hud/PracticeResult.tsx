@@ -2,6 +2,7 @@ import type { PracticeTimer } from '../shared/circuit/practice';
 import { formatTime } from '../shared/circuit/timing';
 
 interface Props {
+  pad: boolean;
   en: boolean;
   run: PracticeTimer;
   previous: PracticeTimer | null;
@@ -11,7 +12,7 @@ interface Props {
   attack: () => void;
 }
 
-export function PracticeResult({ en, run, previous, fault, leave, restart, attack }: Props) {
+export function PracticeResult({ pad, en, run, previous, fault, leave, restart, attack }: Props) {
   const t = (ko: string, eng: string) => (en ? eng : ko);
   const delta = previous && !fault ? run.elapsed - previous.elapsed : null;
   return (
@@ -56,13 +57,13 @@ export function PracticeResult({ en, run, previous, fault, leave, restart, attac
         </div>
         <button class="ct-go" onClick={restart} autoFocus>
           {t('한 번 더', 'Try again')}
-          <span>R</span>
+          <span>{pad ? 'Y' : 'R'}</span>
         </button>
         <button class="ct-to-attack" onClick={attack}>
           {t('이 차로 타임 어택', 'Time attack with this car')}
         </button>
         <button onClick={leave}>
-          {t('구간 선택으로', 'Choose a section')} <span>Esc</span>
+          {t('구간 선택으로', 'Choose a section')} <span>{pad ? 'B' : 'Esc'}</span>
         </button>
       </section>
     </div>

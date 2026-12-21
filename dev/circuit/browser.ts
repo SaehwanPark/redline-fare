@@ -72,15 +72,23 @@ async function check(url: string, fallback: boolean) {
     assert.equal(invalid.lastFault, 'recovery', JSON.stringify(invalid));
     assert.equal(invalid.valid, 0);
     assert.equal(invalid.best, undefined);
+    await page.keyboard.press('p');
+    assert.equal(await page.locator('.ct-report tr .ct-loss[colspan="3"]').count(), 1);
+    assert.equal(await page.locator('.ct-report tbody tr').count(), 1);
+    await page.keyboard.press('p');
     const scenes =
       course.id === 'gp'
         ? [600, 2380, 4510]
         : course.id === 'south'
           ? [600, 1020, 3450, 3910, 5440, 6150, 7300]
           : [2240, 4550, 4930, 11990, 12060, 12140, 15100, 18900];
+    const marker = course.id === 'gp' ? 1720 : course.id === 'north' ? 6950 : 2590;
+    scenes.push(marker);
+    scenes.sort((a, b) => a - b);
     for (const d of scenes) {
       await drive(2, d);
       await shot(String(d));
+      if (d === marker) assert.match(await page.innerText('.ct-split'), /S1/);
       if (d === 600 || d === 12060 || d === 5440) {
         const before = await page.evaluate(() => window.circuitProbe.read());
         await page.keyboard.press('v');
@@ -100,6 +108,16 @@ async function check(url: string, fallback: boolean) {
     assert.equal(end.valid, 1, JSON.stringify(end));
     assert.equal(end.best, end.time);
     await shot('finish');
+    await page.keyboard.press('p');
+    assert.equal(await page.locator('.ct-report tbody td').count(), 8);
+    assert(
+      await page.evaluate(() => {
+        const modal = document.querySelector('.ct-stop section')!;
+        return modal.scrollHeight <= modal.clientHeight && modal.scrollWidth <= modal.clientWidth;
+      }),
+    );
+    await shot('splits');
+    await page.keyboard.press('p');
     const ghost = () => page.evaluate(() => window.circuitProbe.ghost());
     const audio = await page.evaluate(() => window.circuitProbe.sound());
     assert(audio.every((b) => b.left > 0 && b.right > 0));

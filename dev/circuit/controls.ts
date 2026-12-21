@@ -61,6 +61,10 @@ async function check(url: string, fallback: boolean) {
         {},
         { timeout: 4000 },
       );
+    await page.keyboard.press('m');
+    await page.waitForSelector('.ct-sound[aria-pressed=true]');
+    await tap(11);
+    await page.waitForSelector('.ct-sound[aria-pressed=false]');
     await hold(7, 0.8);
     await moving();
     await tap(3);

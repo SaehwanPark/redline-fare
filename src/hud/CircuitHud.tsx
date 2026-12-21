@@ -1,3 +1,5 @@
+import { Icon } from './Icons';
+import { Sectors, LapTable, SplitNotice } from './LapFeedback';
 import type { CornerGuide } from '../shared/circuit/guide';
 import type { PracticeTimer } from '../shared/circuit/practice';
 import { PracticeResult } from './PracticeResult';
@@ -17,6 +19,9 @@ interface Props {
   ghostUnsaved: boolean;
   toggleGhost: () => void;
   toggleView: () => void;
+  toggleGuide: () => void;
+  toggleMute: () => void;
+  muted: boolean;
   previous: PracticeTimer | null;
   attackNow: () => void;
   settings: DriverSettings;
@@ -40,6 +45,9 @@ export function CircuitHud({
   ghostUnsaved,
   toggleGhost,
   toggleView,
+  toggleGuide,
+  toggleMute,
+  muted,
   previous,
   attackNow,
   settings,
@@ -107,11 +115,7 @@ export function CircuitHud({
               <small>{t('개인 최고', 'Best')}</small>
               {formatTime(c.best?.time ?? Infinity)}
             </div>
-            <div class="ct-sectors">
-              {[0, 1, 2].map((i) => (
-                <span class={c.lap && i === c.sector ? 'current' : ''}>S{i + 1}</span>
-              ))}
-            </div>
+            <Sectors clock={c} />
             {c.sector > 0 && (
               <div class="ct-best">
                 <small>
@@ -138,24 +142,46 @@ export function CircuitHud({
         )}
       </div>
       <div class="ct-buttons" inert={paused || !!practice?.done}>
-        <button
-          class="ct-view"
-          onClick={toggleView}
-          aria-pressed={setup.hood}
-          aria-keyshortcuts="V"
-          title={t('보닛 시점', 'Hood camera')}
-        >
-          <svg aria-hidden="true" viewBox="0 0 20 16" width="16" height="14">
-            <path
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              d="M2 4h4l2-2h4l2 2h4v10H2z"
-            />
-            <circle cx="10" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />
-          </svg>
-          {t('시점', 'View')} {gamepad ? 'LB' : 'V'}
-        </button>
+        <div class="ct-tools">
+          <button
+            class="ct-sound"
+            title={muted ? t('소리 켜기', 'Unmute') : t('음소거', 'Mute')}
+            aria-pressed={muted}
+            aria-keyshortcuts="M"
+            onClick={toggleMute}
+          >
+            <Icon name={muted ? 'muted' : 'audio'} />
+            {gamepad ? 'RS' : 'M'}
+          </button>
+          <button
+            class="ct-nav"
+            title={t('코너 안내', 'Corner guide')}
+            aria-pressed={guide.enabled}
+            aria-keyshortcuts="N"
+            onClick={toggleGuide}
+          >
+            <Icon name="right" />
+            {gamepad ? 'RB' : 'N'}
+          </button>
+          <button
+            class="ct-view"
+            onClick={toggleView}
+            aria-pressed={setup.hood}
+            aria-keyshortcuts="V"
+            title={t('보닛 시점', 'Hood camera')}
+          >
+            <svg aria-hidden="true" viewBox="0 0 20 16" width="16" height="14">
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                d="M2 4h4l2-2h4l2 2h4v10H2z"
+              />
+              <circle cx="10" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            {gamepad ? 'LB' : 'V'}
+          </button>
+        </div>
         {attack && (
           <button
             class="ct-ghost"
@@ -181,7 +207,7 @@ export function CircuitHud({
         {practice ? (
           <div class={practice.fault ? 'ct-fault' : ''}>
             {practice.fault ? (
-              faults[practice.fault] + ' · ' + t('다시 시작 R', 'Retry R')
+              faults[practice.fault] + ' · ' + t('다시 시작 ', 'Retry ') + (gamepad ? 'Y' : 'R')
             ) : (
               <>
                 {practice.started ? t('남은 거리', 'To finish') : t('계측 시작까지', 'Timing in')}{' '}
@@ -202,13 +228,15 @@ export function CircuitHud({
               ? t('이전 랩 무효', 'Last lap invalid')
               : c.personal
                 ? t('개인 최고 기록', 'Personal best')
-                : t('이전 랩', 'Last lap')}
+                : t('이전 랩', 'Last lap')}{' '}
             {formatTime(c.last)}
           </div>
         ) : attack && !c.lap ? (
           <div>
             {t('출발선까지', 'Flying start in')} {Math.ceil(track.length - loc.s)} m
           </div>
+        ) : attack ? (
+          <SplitNotice clock={c} />
         ) : null}
       </div>
       <div class="ct-hud ct-mini">
@@ -284,6 +312,7 @@ export function CircuitHud({
       {practice?.done && (
         <PracticeResult
           en={en}
+          pad={gamepad}
           run={practice}
           previous={previous}
           fault={practice.fault ? faults[practice.fault] : null}
@@ -299,20 +328,7 @@ export function CircuitHud({
               {course.name} / {setup.mode}
             </small>
             <h2>{t('일시정지', 'Paused')}</h2>
-            {attack && c.last > 0 && (
-              <p>
-                {c.lastFault ? faults[c.lastFault] : t('이전 랩', 'Last lap')} {formatTime(c.last)}
-              </p>
-            )}
-            {attack && c.best && (
-              <p>
-                {c.best.splits.map((s, i) => (
-                  <span>
-                    S{i + 1} {formatTime(s)}
-                  </span>
-                ))}
-              </p>
-            )}
+            {attack && <LapTable clock={c} en={en} />}
             <button class="ct-go" onClick={toggle} autoFocus>
               {t('계속 주행', 'Resume')} <span>{gamepad ? 'B' : 'Esc'}</span>
             </button>

@@ -190,6 +190,9 @@ async function drive(
         ghostUnsaved={replay?.unsaved ?? false}
         toggleGhost={toggleGhost}
         toggleView={toggleView}
+        toggleGuide={toggleGuide}
+        toggleMute={session.toggleMute}
+        muted={session.isMuted()}
         attackNow={() => {
           session.dispose();
           attack();
@@ -280,5 +283,6 @@ async function drive(
     } else if (pressed & 4) toggleGhost();
     else if (pressed & (1 << 5)) toggleGuide();
     else if (pressed & (1 << 4)) toggleView();
+    else if (pressed & (1 << 11)) session.toggleMute();
   };
 }

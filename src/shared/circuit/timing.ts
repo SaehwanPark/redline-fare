@@ -67,6 +67,14 @@ export class LapClock {
   get split() {
     return this.splits[this.sector - 1] ?? 0;
   }
+  sectorTime(i: number) {
+    if (this.fault || i < 0 || i >= this.sector) return null;
+    return this.splits[i]! - (this.splits[i - 1] ?? 0);
+  }
+  sectorDelta(i: number) {
+    const actual = this.sectorTime(i);
+    return actual === null || !this.best ? null : actual - this.best.splits[i]!;
+  }
   recover(index: number) {
     this.loc.index = index;
     this.previous = this.loc.s = this.track.points[index]!.s;

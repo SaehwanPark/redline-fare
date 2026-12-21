@@ -640,7 +640,7 @@
   font-size: 0.72em;
   letter-spacing: 0;
 }
-.ct-buttons .ct-view {
+.ct-tools {
   position: absolute;
   top: calc(100% + 0.55em);
   right: 0;
@@ -648,6 +648,68 @@
   align-items: center;
   gap: 0.4em;
 }
+.ct-tools button {
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+  padding: 0.65em 0.95em;
+  font-size: 0.89em;
+  white-space: nowrap;
+}
+.ct-tools svg {
+  width: 1.22em;
+  height: 1.22em;
+}
+.ct-sound[aria-pressed='true'] {
+  color: #ffbd8a;
+}
+.ct-nav[aria-pressed='true'],
 .ct-view[aria-pressed='true'] {
   color: var(--aqua);
+}
+
+.ct-report {
+  font-size: 0.88em;
+  border-spacing: 0;
+  text-align: right;
+  background: #071423;
+  padding: 0.65em;
+  border-radius: 8px;
+}
+.ct-report th,
+.ct-report td {
+  padding: 0.25em;
+  white-space: nowrap;
+}
+.ct-report th:first-child {
+  text-align: left;
+}
+.ct-report thead {
+  color: var(--muted);
+}
+.ct-sectors .faster {
+  background: #136358;
+  color: #b2ffef;
+}
+.ct-sectors .slower {
+  background: #803126;
+  color: #ffe2d9;
+}
+.ct-report .faster,
+.ct-banner .ct-split .ct-gain {
+  color: var(--aqua);
+}
+.ct-report .slower,
+.ct-banner .ct-split .ct-loss {
+  color: #ff9786;
+}
+@media (max-height: 560px) {
+  .ct-stop section {
+    max-height: 95vh;
+    overflow: auto;
+  }
+  .ct-stop:not(.ct-result) section {
+    gap: 0.48em;
+    padding: 1.25em;
+  }
 }
