@@ -73,7 +73,7 @@ export function catchFence(
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(indices);
-  batches.add(geo, 3);
+  batches.add(geo);
   scene.add(new THREE.Mesh(geo, mat));
   resources.push(geo, mat, tex);
 }

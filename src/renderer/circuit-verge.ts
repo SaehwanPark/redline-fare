@@ -41,8 +41,6 @@ export function hillside(geo: THREE.BufferGeometry, resources: Disposable[]) {
   map.anisotropy = 4;
   map.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.receiveShadow = true;
   resources.push(map, mat);
-  return mesh;
+  return mat;
 }

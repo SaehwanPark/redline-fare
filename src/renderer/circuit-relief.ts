@@ -12,7 +12,7 @@ type Sample = { y: number; d: number; next: number };
 // Sample the centreline on a coarse lattice beyond the maximum daylight
 // fog range. Diffusion across the watershed prevents cliffs where the
 // nearest arm of a valley changes by hundreds of metres in elevation.
-function uplands({ points }: Track) {
+function uplands({ points, id }: Track) {
   const land = new Map<number, Sample>();
   for (let i = 0; i < points.length; i += 8) {
     const p = points[i]!,
@@ -47,12 +47,15 @@ function uplands({ points }: Track) {
     const gx = Math.round(k / stride),
       x = gx * step,
       z = (k - gx * stride) * step;
+    // Broad rolling ridges beyond the forest. The GP paddock sits on
+    // flatter ground, with distant spurs of the surrounding uplands.
     const ridge =
-      0.133 +
-      Math.cos(0.013 * x + 0.009 * z) * 0.094 +
-      Math.sin(0.015 * z - 0.005 * x) * 0.126 +
-      Math.sin(0.042 * x + 0.026 * z) * 0.032;
-    h.y += Math.min(h.d, 500) * ridge;
+      0.117 +
+      Math.cos(0.008 * x + 0.007 * z) * 0.056 +
+      Math.sin(0.011 * z - 0.003 * x) * 0.071 +
+      Math.sin(0.022 * x + 0.018 * z) * 0.014;
+    const extent = 332 * Math.tanh(h.d / 332);
+    h.y += extent * ridge * (id === 'gp' ? 0.49 : id === 'south' ? 1.1 : 0.91);
   }
   return land;
 }

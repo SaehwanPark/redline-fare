@@ -185,7 +185,7 @@ export function trackSide(
   signage(track, scene, resources, box);
   const geo = batch.build(),
     mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  batches.add(geo, 4);
+  batches.add(geo);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
   mesh.castShadow = true;

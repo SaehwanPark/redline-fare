@@ -6,9 +6,6 @@ import type { RendererController } from '../../src/renderer/renderer-controller'
 export function maskPass(renderer: RendererController) {
   const { scene } = renderer['built'];
   const camera = renderer['cameraRig'].camera;
-  const trees = scene.children.filter(
-    (o) => o instanceof THREE.InstancedMesh && o.visible && o.count > 0,
-  );
   const mask = new THREE.MeshBasicMaterial({
     color: 0xff00ff,
     side: THREE.DoubleSide,
@@ -33,6 +30,9 @@ export function maskPass(renderer: RendererController) {
           ? renderer['marks']?.['mesh']
           : renderer['ghostCar']?.mesh;
     if (!(mesh instanceof THREE.Mesh) || !mesh.visible) throw Error('No visible ' + target);
+    const trees = scene.children.filter(
+      (o) => o instanceof THREE.InstancedMesh && o.visible && o.count > 0,
+    );
     const mat = mesh.material;
     mesh.material = mask;
     for (const tree of trees) tree.visible = !bare;

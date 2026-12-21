@@ -158,13 +158,14 @@ async function passage(
 }
 
 function mask(image: Buffer, sign: boolean) {
+  // The solid diagnostic swatch reads 250,46,230 after the renderer output transform.
   const rgb = pixels(image),
     points = [];
   for (let y = 0; y < 720; y++)
     for (let x = 0; x < 1280; x++) {
       if (sign && (x > 340 || x < 70 || y > 431 || y < 210)) continue;
       const i = (y * 1280 + x) * 3;
-      if (rgb[i]! > 235 && rgb[i + 1]! < 32 && rgb[i + 2]! > 235) points.push(y * 1280 + x);
+      if (rgb[i]! > 239 && rgb[i + 1]! < 54 && rgb[i + 2]! > 220) points.push(y * 1280 + x);
     }
   assert(points.length > 10, 'Missing protected pixels');
   return points;

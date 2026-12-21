@@ -11,8 +11,8 @@ export function railError(track: Track, index: number, side: number, contact: Ve
     closest = new Vector3();
   let min = Infinity;
   for (let i = index - 6; i <= index + 6; i++) {
-    const a = track.points[i]!,
-      b = track.points[i + 1]!;
+    const a = track.points[(i + track.points.length) % track.points.length]!,
+      b = track.points[(i + 1 + track.points.length) % track.points.length]!;
     const low = side < 0 ? -5 : 4;
     const l = roadPoint(a, low),
       r = roadPoint(a, low + 1),

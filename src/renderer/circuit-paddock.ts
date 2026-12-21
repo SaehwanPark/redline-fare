@@ -171,7 +171,7 @@ export function paddock(
     [geo, sign],
     [windows, glass],
   ] as const) {
-    batches.add(geometry, 4);
+    batches.add(geometry);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.receiveShadow = true;
     scene.add(mesh);

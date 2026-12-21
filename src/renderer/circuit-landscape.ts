@@ -5,7 +5,8 @@ import { hillside } from './circuit-verge';
 import type { CircuitBatches } from './circuit-batches';
 import type { Track, Station } from '../shared/circuit/track';
 import type { Disposable, Point } from './mesh-batch';
-import { NearbyInstances } from './nearby-instances';
+import { instanceCellSize } from './nearby-instances';
+import { CircuitRegions } from './circuit-regions';
 import { grove, woodland } from './circuit-grove';
 import { relief } from './circuit-relief';
 import { treeForm } from './circuit-tree';
@@ -24,6 +25,8 @@ export function offset(p: Station, r: number, h: number, along = 0): Point {
 // chase offset, body motion and the outer branches of a crown. Never swap
 // a live tree's representation when crossing a grid boundary.
 export const forestRadius = 9;
+export const forestRegions = () =>
+  new CircuitRegions(instanceCellSize, forestRadius, 2 * forestRadius + 1, 0.5);
 
 export function landscape(
   track: Track,
@@ -36,15 +39,12 @@ export function landscape(
   const stands = grove(track, field);
   const side = cuttings(track, field);
   const valley = hillside(field.geometry, resources);
-  batches.add(field.geometry);
-  batches.add(side);
-  const banks = new THREE.Mesh(side, valley.material);
-  banks.receiveShadow = true;
-  scene.add(banks, valley);
+  batches.surfaces.surface(scene, field.geometry, valley, resources);
+  batches.surfaces.surface(scene, side, valley, resources);
   resources.push(side, field.geometry);
   const maps = foliageMaps();
   resources.push(...Object.values(maps));
-  const layers: NearbyInstances[] = [];
+  const layers = forestRegions();
   for (const species of woodland) {
     if (!stands[species].length) continue;
     const rock = species === 'scree';
@@ -63,18 +63,7 @@ export function landscape(
       // the corner can still be visible after crossing a 720 m boundary.
       material.opacityNode = smoothstep(528, 680, positionView.length()).oneMinus();
     }
-    const forest = new NearbyInstances(stands[species], treeForm(species), material, forestRadius);
-    forest.mesh.name = species;
-    const near = species !== 'beech' && species !== 'fir';
-    forest.mesh.castShadow = near;
-    forest.mesh.receiveShadow = near;
-    scene.add(forest.mesh);
-    resources.push(forest);
-    layers.push(forest);
+    layers.plants(scene, species, stands[species], treeForm(species), material, resources);
   }
-  return {
-    update(x: number, z: number) {
-      for (let i = 0; i < layers.length; i++) layers[i]!.update(x, z);
-    },
-  };
+  return layers;
 }

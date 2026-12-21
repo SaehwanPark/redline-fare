@@ -4,12 +4,13 @@ import { join } from 'node:path';
 import * as THREE from 'three';
 import { parseTrack, type Track } from '../../src/shared/circuit/track';
 import { edge } from '../../src/shared/circuit/ribbon';
-import { NearbyInstances, instanceCellSize } from '../../src/renderer/nearby-instances';
+import { instanceCellSize } from '../../src/renderer/nearby-instances';
 import { grove, woodland } from '../../src/renderer/circuit-grove';
 import { treeForm } from '../../src/renderer/circuit-tree';
 import { relief } from '../../src/renderer/circuit-relief';
 import { cuttings } from '../../src/renderer/circuit-cut';
-import { forestRadius } from '../../src/renderer/circuit-landscape';
+import type { Disposable } from '../../src/renderer/mesh-batch';
+import { forestRadius, forestRegions } from '../../src/renderer/circuit-landscape';
 import { roadVolume } from './track-clearance';
 import { sourceRevision } from '../headless/revision';
 
@@ -111,20 +112,37 @@ function inspect(track: Track) {
       radial = Math.max(radial, Math.hypot(v.getX(i), v.getZ(i)));
       top = Math.max(top, v.getY(i));
     }
-    const capacities = new NearbyInstances(
+    const layer = forestRegions();
+    const scene = new THREE.Scene();
+    const resources: Disposable[] = [];
+    layer.plants(
+      scene,
+      species,
       populations[species],
       form,
       new THREE.MeshBasicMaterial(),
-      forestRadius,
+      resources,
     );
-    const capacity = capacities.mesh.instanceMatrix.count;
+    const groups = scene.children.filter(
+      (o): o is THREE.InstancedMesh => o instanceof THREE.InstancedMesh,
+    );
+    const capacity = groups.reduce((total, p) => total + p.count, 0);
+    assert.equal(capacity, populations[species].length);
     let peak = 0;
     for (const point of track.points) {
-      capacities.update(point.x, point.z);
-      peak = Math.max(peak, capacities.mesh.count);
+      layer.update(point.x, point.z);
+      let active = 0,
+        count = 0;
+      for (const group of groups)
+        if (group.visible) {
+          active += group.count;
+          count++;
+        }
+      assert(count <= 4);
+      peak = Math.max(peak, active);
     }
     assert(peak <= capacity);
-    capacities.dispose();
+    for (const asset of resources) asset.dispose();
     assert(radial <= 0.46);
     let closest = Infinity,
       first = null,
@@ -154,6 +172,7 @@ function inspect(track: Track) {
       first,
       width,
       height,
+      groups: groups.length,
     };
   });
   return {
