@@ -180,7 +180,7 @@
     padding-inline: 2px;
   }
 }
-.title-menu .title-center {
+.title-secondary .title-link {
   font-size: clamp(16px, 2.2vh, 21px);
   padding: 10px 14px;
   border: 1px solid #fff6;
@@ -214,7 +214,7 @@
   background: repeating-conic-gradient(currentColor 0 25%, transparent 25% 50%) 0 0/0.45em 0.45em;
 }
 @media (max-width: 900px) {
-  .title-menu .title-center {
+  .title-secondary .title-link {
     padding-inline: 10px;
   }
 }
