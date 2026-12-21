@@ -1,3 +1,4 @@
+import { MouseSteering } from './mouse-steering';
 import { keyThrottle } from './key-throttle';
 import { clamp, clamp01, expDamp } from '../shared/math';
 import { applyMouseSteerCurve } from '../shared/mouse-curve';
@@ -30,7 +31,8 @@ export class InputAdapter {
   private readonly keysDown = new Set<string>();
 
   private scheme: InputScheme = 'keyboard';
-  private mouseSteerAccum = 0;
+  private readonly mouse = new MouseSteering();
+  private useMouseAxis = false;
   private mouseSteerSensitivity = 1.1;
   private mouseSteerExponent = 1.65;
   private keyboardResponse = 100;
@@ -56,13 +58,18 @@ export class InputAdapter {
     this.element = element;
   }
 
+  get mousePosition(): number {
+    return this.mouse.position;
+  }
+
   getScheme(): InputScheme {
     return this.scheme;
   }
 
   setScheme(scheme: InputScheme): void {
     this.scheme = scheme;
-    this.mouseSteerAccum = 0;
+    this.mouse.reset();
+    this.useMouseAxis = false;
     this.freelookYaw = 0;
     this.freelookPitch = 0;
     this.draggingCanvas = false;
@@ -113,7 +120,8 @@ export class InputAdapter {
   clearKeys(): void {
     this.keysDown.clear();
     this.pedal = this.trigger = 0;
-    this.mouseSteerAccum = 0;
+    this.mouse.reset();
+    this.useMouseAxis = false;
     this.pendingShift = 0;
     this.draggingCanvas = false;
   }
@@ -148,16 +156,11 @@ export class InputAdapter {
       }
     }
 
-    if (this.scheme === 'mouse_steer') {
-      // Allow keyboard arrows/WASD to override momentarily if pressed
-      if (steer === 0) {
-        steer = applyMouseSteerCurve(
-          -this.mouseSteerAccum,
-          this.mouseSteerSensitivity,
-          this.mouseSteerExponent,
-        );
-        isDigitalSteer = false;
-      }
+    // The keyboard and pad override the mouse until their steering axis is released.
+    this.useMouseAxis = this.scheme === 'mouse_steer' && steer === 0;
+    if (this.useMouseAxis) {
+      steer = this.mouseCommand();
+      isDigitalSteer = false;
     }
 
     // Smoothly return freelook to center when mouse button isn't actively held
@@ -170,7 +173,7 @@ export class InputAdapter {
     out.brake = brake;
     out.steer = clamp(steer, -1, 1);
     out.handbrake = handbrake;
-    out.mouseSteerNorm = this.mouseSteerAccum;
+    out.mouseSteerNorm = this.mouse.position;
     out.freelookYaw = this.freelookYaw;
     out.freelookPitch = this.freelookPitch;
     out.isDigitalSteer = isDigitalSteer;
@@ -179,8 +182,21 @@ export class InputAdapter {
     this.pendingShift = 0;
   }
 
+  private mouseCommand(): number {
+    return applyMouseSteerCurve(
+      -this.mouse.position,
+      this.mouseSteerSensitivity,
+      this.mouseSteerExponent,
+    );
+  }
+
   // The browser samples gamepads once per frame, but a frame may advance zero or many ticks.
-  advancePedal(out: RawInputFrame, vehicle: Readonly<VehicleSnapshot>): void {
+  advanceTick(out: RawInputFrame, vehicle: Readonly<VehicleSnapshot>): void {
+    if (this.scheme === 'mouse_steer') {
+      this.mouse.advance();
+      out.mouseSteerNorm = this.mouse.position;
+      if (this.useMouseAxis) out.steer = this.mouseCommand();
+    }
     const held = this.keysDown.has('KeyW') || this.keysDown.has('ArrowUp');
     this.pedal = held && out.brake === 0 ? keyThrottle(this.pedal, vehicle, out.steer) : 0;
     out.throttle = Math.max(this.trigger, this.pedal);
@@ -341,11 +357,7 @@ export class InputAdapter {
   private readonly handleMouseMove = (event: MouseEvent): void => {
     if (!event.buttons) this.draggingCanvas = false;
     if (this.scheme === 'mouse_steer' && (this.pointerLocked || this.draggingCanvas)) {
-      this.mouseSteerAccum = clamp(
-        this.mouseSteerAccum + event.movementX * 0.0024 * this.mouseResponse,
-        -1,
-        1,
-      );
+      this.mouse.move(event.movementX, this.mouseResponse);
       return;
     }
     if (this.scheme === 'mouse_freelook' && this.draggingCanvas) {

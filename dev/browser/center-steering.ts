@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import type { Page } from 'playwright';
+import { SETTINGS_KEY } from '../../src/settings-store';
+import { installDrawCounter } from './draw-calls';
+import { installClock } from './keyboard';
+import { chromeBuild } from './production';
+import { useLicense } from './licensed';
+
+const folder = 'artifacts/browser/center-steering';
+mkdirSync(folder, { recursive: true });
+
+async function read(page: Page, frames: number, dx = 0) {
+  return page.evaluate(
+    ({ frames, dx }) => {
+      window.dispatchEvent(
+        new MouseEvent('mousemove', { movementX: dx, movementY: 10, buttons: 1 }),
+      );
+      window.replayKeys(Array<string>(frames).fill(''));
+      const rows = document.querySelectorAll<HTMLElement>('.hud-steering .steering-axis i');
+      if (rows.length !== 2) throw Error('Missing steering readout');
+      return {
+        mouse: Math.round(2 * parseFloat(rows[0]!.style.left) - 100),
+        wheel: (parseFloat(rows[1]!.style.left) - 50) * 0.8,
+      };
+    },
+    { frames, dx },
+  );
+}
+
+await chromeBuild(async (browser, url, fallback) => {
+  const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  try {
+    await useLicense(page);
+    await page.addInitScript(
+      ({ key, language }) => {
+        localStorage.setItem(key, JSON.stringify({ scheme: 'mouse_steer', language }));
+        Element.prototype.requestPointerLock = () => Promise.reject(new Error('Drag only'));
+      },
+      { key: SETTINGS_KEY, language: fallback ? 'en' : 'ko' },
+    );
+    await page.addInitScript(installClock, 50);
+    await page.addInitScript(installDrawCounter, fallback);
+    await page.goto(url + '?center=practice&subject=free&surface=asphalt&skip=1');
+    const gauge = page.locator('.dc .hud-steering');
+    await gauge.waitFor({ state: 'attached' });
+    const center = await read(page, 10);
+    assert.equal(center.mouse, 0);
+    assert(Math.abs(center.wheel) < 0.05);
+    await page.mouse.move(400, 245);
+    await page.mouse.down();
+    const first = await read(page, 1, 300);
+    assert.equal(first.mouse, 54);
+    assert(first.wheel > 0 && first.wheel < 20);
+    const idle = await read(page, 3);
+    assert(idle.mouse < first.mouse && idle.mouse > 30);
+    const labels = await gauge.innerText();
+    assert(
+      labels.includes(fallback ? 'Mouse' : '마우스') &&
+        labels.includes(fallback ? 'Wheels' : '앞바퀴'),
+    );
+    for (const width of [800, 1280, 640]) {
+      await page.setViewportSize({ width, height: width === 1280 ? 720 : 500 });
+      // Resize events arrive outside the controlled animation clock.
+      await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+      await read(page, 2, 12);
+      assert(
+        await gauge.evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          return (
+            box.left >= 0 &&
+            box.right <= innerWidth &&
+            box.bottom <= innerHeight &&
+            Array.from(document.querySelectorAll('.dc footer .dc-card')).every((other) => {
+              const b = other.getBoundingClientRect();
+              return (
+                b.right <= box.left ||
+                b.left >= box.right ||
+                b.bottom <= box.top ||
+                b.top >= box.bottom
+              );
+            })
+          );
+        }),
+      );
+      await page.screenshot({
+        path: folder + '/' + (fallback ? 'gl' : 'gpu') + '-' + width + '.png',
+      });
+    }
+    const released = await read(page, 16);
+    assert.equal(released.mouse, 0);
+    assert(Math.abs(released.wheel) < 0.05);
+    const left = await read(page, 1, -300);
+    assert.equal(left.mouse, -first.mouse);
+    assert(Math.abs(left.wheel + first.wheel) < 0.05);
+    const quick = await read(page, 3, 3);
+    assert(quick.mouse <= 0 && Math.abs(quick.mouse) < idle.mouse / 2);
+    assert(Math.abs(quick.wheel) < idle.wheel);
+    await read(page, 1, 300);
+    await page.keyboard.press('p');
+    assert.equal(await gauge.count(), 0);
+    await page.keyboard.press('p');
+    assert.equal((await read(page, 2)).mouse, 0);
+    const counts = await page.evaluate(() => window.drawCount);
+    assert(fallback ? counts.webgl2 > 0 : counts.webgpu > 0);
+    assert.deepEqual(errors, []);
+    console.log({ fallback, first, idle, quick, released });
+  } finally {
+    await page.close();
+  }
+});

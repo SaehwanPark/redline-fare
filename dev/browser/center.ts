@@ -51,6 +51,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await page.waitForURL(/subject=launch/);
     await page.locator('.dc').waitFor({ state: 'attached' });
     await play(Array(25).fill('W'));
+    assert.equal(await page.locator('.hud-steering').count(), 0);
     await page.keyboard.press('p');
     assert.match(await page.locator('.dc-panel').innerText(), /Sport/);
     await page.keyboard.press('r');

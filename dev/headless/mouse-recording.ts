@@ -5,7 +5,7 @@ import { SkillsTest } from '../../src/core/skills-test';
 import { CENTER_SEED, skillsLayout } from '../../src/data/skills-course';
 import { keyThrottle } from '../../src/input/key-throttle';
 import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
-import { clamp } from '../../src/shared/math';
+import { MouseSteering, MOUSE_STEP } from '../../src/input/mouse-steering';
 import { applyMouseSteerCurve } from '../../src/shared/mouse-curve';
 import { skillsCommand } from './skills-driver';
 import { roadCommand } from './road-driver';
@@ -25,17 +25,20 @@ export interface MouseFrame {
 function mouse(sim: HeadlessSimulation, step: (input: RawInputFrame) => void) {
   const { mouseSteerSensitivity: s, mouseSteerExponent: e } = sim.getPreset().assist;
   const frames: MouseFrame[] = [];
-  let axis = 0,
-    pedal = 0;
+  const axis = new MouseSteering();
+  let pedal = 0;
   const sensitivity = DEFAULT_SETTINGS.mouse / 100;
-  const scale = 0.0024 * sensitivity;
+  const scale = MOUSE_STEP * sensitivity;
   function advance({ turn, gas, brake }: { turn: number; gas: boolean; brake: boolean }) {
     const desired = (-Math.sign(turn) * Math.abs(turn) ** (1 / e)) / s;
-    const dx = Math.round((desired - axis) / scale);
-    axis = clamp(axis + dx * 0.0024 * sensitivity, -1, 1);
-    const input = makeInput(0, Number(brake), applyMouseSteerCurve(-axis, s, e), 0, false);
+    const dx = Math.round((desired - axis.position) / scale);
+    axis.move(dx, sensitivity);
+    const input = makeInput(0, Number(brake), 0, 0, false);
     frames.push({ dx, key: brake ? 'S' : gas ? 'W' : '' });
     for (let i = 0; i < 6; i++) {
+      axis.advance();
+      input.mouseSteerNorm = axis.position;
+      input.steer = applyMouseSteerCurve(-axis.position, s, e);
       pedal = gas && !brake ? keyThrottle(pedal, sim.getSnapshot(), input.steer) : 0;
       input.throttle = pedal;
       step(input);

@@ -44,6 +44,11 @@ await chromeBuild(async (browser, url, fallback) => {
         },
         frames.slice(i, i + 40),
       );
+      if (i === 0 && frames !== trip.frames) {
+        const gauge = page.locator('.dc .hud-steering');
+        assert(await gauge.isVisible());
+        assert.match(await gauge.innerText(), fallback ? /Wheels/ : /앞바퀴/);
+      }
       peak = Math.max(peak, draws);
     }
     // Let the HUD refresh on the release frame after an accelerated recording.
@@ -66,11 +71,13 @@ await chromeBuild(async (browser, url, fallback) => {
     await press('.title-drive');
     await ready('[data-section=launch]');
     await play(skills.frames);
+    assert.equal(await page.locator('.hud-steering').count(), 0);
     assert.match(await page.locator('.dc-panel h1').innerText(), new RegExp('S ' + skills.score));
     await press('.dc-panel .dc-main');
     await ready('[data-road=offered]');
     await press('.dc-panel .dc-main');
     await play(road.frames);
+    assert.equal(await page.locator('.hud-steering').count(), 0);
     assert.match(await page.locator('.dc-panel h1').innerText(), new RegExp('S ' + road.score));
     const state = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), saveKey);
     assert.equal(state.license, 'issued');

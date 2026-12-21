@@ -1,3 +1,4 @@
+import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
 import { ExamNotice } from './ExamNotice';
 import type { SchoolActions } from '../driving-school';
@@ -65,6 +66,7 @@ interface Props {
   issue: SaveIssue;
   test: Readonly<SkillsTest>;
   v: Readonly<VehicleSnapshot>;
+  mousePosition: number;
   practice: boolean;
   settings: DriverSettings;
   vehicles: readonly VehicleId[];
@@ -81,6 +83,7 @@ export function CenterHud({
   issue,
   test,
   v,
+  mousePosition,
   practice,
   settings,
   vehicles,
@@ -153,6 +156,13 @@ export function CenterHud({
             </>
           )}
         </div>
+        {!modal && settings.scheme === 'mouse_steer' && (
+          <SteeringGauge
+            language={settings.language}
+            mousePosition={mousePosition}
+            frontWheelRad={v.wheels[0].steerAngleRad}
+          />
+        )}
         <div class="dc-card dc-speed">
           <div class="dc-tires">
             <TireStatus cue={v.tireCue} language={settings.language} />
@@ -195,8 +205,8 @@ export function CenterHud({
               <p>
                 {settings.scheme === 'mouse_steer'
                   ? t(
-                      'W로 가속하고 S로 제동하세요. 마우스를 움직이거나 도로를 드래그해 조향합니다. 시간 제한은 없습니다.',
-                      'Use W to accelerate and S to brake. Move the mouse or drag on the road to steer. No time limit.',
+                      'W로 가속하고 S로 제동하세요. 마우스를 움직이거나 도로를 드래그해 조향하세요. 좌우 움직임을 멈추면 핸들이 돌아오고, 반대로 살짝 움직이면 더 빨리 돌아옵니다. 시간 제한은 없습니다.',
+                      'Use W to accelerate and S to brake. Move the mouse or drag on the road to steer. Stop moving sideways to center the wheel, or nudge back to center it faster. No time limit.',
                     )
                   : t(
                       'W로 가속하고 S로 제동하세요. A와 D로 조향합니다. 시간 제한은 없습니다.',

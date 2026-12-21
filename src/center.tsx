@@ -92,6 +92,7 @@ export async function openCenter(
         issue={issue}
         {...{ practice, vehicles, surface, settings, intro, paused, test, change, begin }}
         v={sim.getSnapshot()}
+        mousePosition={session.input.mousePosition}
         retry={() => apply(session.restart)}
         toggle={() => apply(session.toggle)}
       />,

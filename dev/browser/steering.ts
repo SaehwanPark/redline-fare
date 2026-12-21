@@ -129,10 +129,18 @@ export async function checkMouseGauge(
         await page.mouse.move(400, 240);
         await page.mouse.down();
       } else await page.waitForFunction(() => document.pointerLockElement !== null);
-      const move = (movementX: number) =>
-        page.evaluate((movementX) => {
-          window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, movementX }));
-        }, movementX);
+      // Keep feeding horizontal motion while measuring full lock. A single
+      // movement now unwinds before the wheels can travel between both limits.
+      const hold = (direction: number) =>
+        page.evaluate((direction) => {
+          window.dispatchEvent(
+            new MouseEvent('mousemove', { buttons: 1, movementX: 1200 * direction }),
+          );
+          return window.setInterval(() => {
+            window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, movementX: direction }));
+          }, 25);
+        }, direction);
+      const release = (id: number) => page.evaluate((id) => window.clearInterval(id), id);
       const wait = (mouse: string, wheel: string) =>
         page.waitForFunction(
           ([m, w]) => {
@@ -141,7 +149,7 @@ export async function checkMouseGauge(
           },
           [mouse, wheel],
         );
-      await move(600);
+      const right = await hold(1);
       await wait('→ 100%', '→ 35.0°');
       await page.keyboard.down('a');
       await wait('→ 100%', '← 35.0°');
@@ -157,12 +165,18 @@ export async function checkMouseGauge(
           );
         }),
       );
+      await release(right);
+      await wait('· 0%', '← 35.0°');
       await page.keyboard.up('a');
-      await move(-1200);
+      const left = await hold(-1);
       await wait('← 100%', '← 35.0°');
+      await release(left);
+      await wait('· 0%', '· 0.0°');
+      const again = await hold(1);
+      await wait('→ 100%', '→ 35.0°');
+      await release(again);
       if (drag) {
         await page.mouse.up();
-        await move(600);
         await page.keyboard.press('p');
       } else await page.evaluate(() => document.exitPointerLock());
       await page.getByRole('button', { name: 'Resume', exact: true }).click();

@@ -193,7 +193,7 @@ const CONTROLS: Record<ControlScheme, { name: Message; help: Message }> = {
   },
   mouse_steer: {
     name: 'Mouse steering',
-    help: 'Move the mouse to steer. Click the road to lock the pointer or hold and drag. Use W and S for speed.',
+    help: 'Click the road to lock the pointer or hold and drag to steer. Stop moving sideways to center the wheel, or nudge back for a quicker return. Use W and S for speed.',
   },
   mouse_freelook: {
     name: 'Free look',

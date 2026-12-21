@@ -249,7 +249,7 @@ async function bootstrap(): Promise<void> {
     license: savedProgression.license,
     onTitle: !!title,
     mousePosition: 0,
-    frontWheelDeg: 0,
+    frontWheelRad: 0,
     speedKmh: 0,
     gear: 1,
     engineRpm: getSim().getPreset().drivetrain.idleRpm,
@@ -626,9 +626,8 @@ async function bootstrap(): Promise<void> {
     const preset = VEHICLE_PRESETS[snap.presetId];
     hudSnapshot.license = savedProgression.license;
     hudSnapshot.onTitle = !!title;
-    // Screen coordinates increase to the right. The rig uses positive left yaw.
     hudSnapshot.mousePosition = rawInput.mouseSteerNorm;
-    hudSnapshot.frontWheelDeg = -snap.wheels[0].steerAngleRad * (180 / Math.PI);
+    hudSnapshot.frontWheelRad = snap.wheels[0].steerAngleRad;
     hudSnapshot.speedKmh = snap.speedKmh;
     hudSnapshot.gear = snap.gear;
     hudSnapshot.engineRpm = snap.engineRpm;
@@ -820,7 +819,7 @@ async function bootstrap(): Promise<void> {
   refreshHud(true);
 
   const stepPhysics = (dt: number) => {
-    inputAdapter.advancePedal(rawInput, getSim().getSnapshot());
+    inputAdapter.advanceTick(rawInput, getSim().getSnapshot());
     if (citySim) citySim.step(rawInput, dt);
     else whiteboxSim?.step(rawInput, dt);
   };

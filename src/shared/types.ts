@@ -251,7 +251,7 @@ export interface HudSnapshot {
   license: LicenseStage;
   onTitle: boolean;
   mousePosition: number;
-  frontWheelDeg: number;
+  frontWheelRad: number;
   speedKmh: number;
   gear: number;
   engineRpm: number;

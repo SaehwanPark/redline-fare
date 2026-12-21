@@ -73,6 +73,7 @@
     "test:skills": "tsx dev/headless/skills.ts",
     "test:browser:center": "tsx dev/browser/center.ts",
     "test:browser:pedal": "tsx dev/browser/center-pedal.ts",
+    "test:browser:steering": "tsx dev/browser/center-steering.ts",
     "test:road": "tsx dev/headless/road-exam.ts",
     "test:browser:road": "tsx dev/browser/road.ts",
     "test:browser:license": "tsx dev/browser/license.ts",

@@ -94,7 +94,7 @@ it('ramps by physics tick and releases immediately across focus and pedal change
   const frame = makeInput();
   function tick() {
     adapter.readInto(frame, 1 / 60);
-    adapter.advancePedal(frame, v);
+    adapter.advanceTick(frame, v);
     return frame.throttle;
   }
   for (const scheme of ['keyboard', 'mouse_steer'] as const) {
@@ -107,7 +107,7 @@ it('ramps by physics tick and releases immediately across focus and pedal change
     keys('KeyW', 'keyup');
     keys('ArrowUp');
     expect(tick()).toBe(tap);
-    for (let i = 1; i < 120; i++) adapter.advancePedal(frame, v);
+    for (let i = 1; i < 120; i++) adapter.advanceTick(frame, v);
     expect(frame.throttle).toBe(1);
     keys('KeyS');
     expect(tick()).toBe(0);

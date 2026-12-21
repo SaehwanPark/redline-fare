@@ -63,8 +63,8 @@ export const messages = {
   'W to drive, S to brake or reverse, A and D to steer. Space applies the handbrake.':
     'W 가속, S 제동 및 후진, A와 D 좌우 조향, 스페이스바 핸드브레이크',
   'Mouse steering': '마우스 조향',
-  'Move the mouse to steer. Click the road to lock the pointer or hold and drag. Use W and S for speed.':
-    '도로를 클릭해 마우스를 잠그거나 드래그해 조향하세요. W와 S로 속도를 조절합니다.',
+  'Click the road to lock the pointer or hold and drag to steer. Stop moving sideways to center the wheel, or nudge back for a quicker return. Use W and S for speed.':
+    '도로를 클릭해 마우스를 잠그거나 드래그해 조향하세요. 좌우 움직임을 멈추면 핸들이 돌아오고, 반대로 살짝 움직이면 더 빨리 돌아옵니다. W와 S로 속도를 조절합니다.',
   'Free look': '자유 시점',
   'Drive with WASD. Drag on the road to look around. Release to center the camera.':
     'WASD로 운전하고 도로를 드래그해 주변을 둘러보세요. 놓으면 정면을 봅니다.',

@@ -164,3 +164,30 @@
 .dc-speed .dc-tires b.is-red {
   color: #ff916e;
 }
+.dc footer:has(.hud-steering) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-items: start;
+}
+.dc footer:has(.hud-steering) .dc-card {
+  max-width: 100%;
+}
+.dc footer .hud-steering {
+  position: static;
+  transform: none;
+}
+.dc footer .dc-speed {
+  justify-self: end;
+}
+.dc footer .dc-stats span {
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .dc footer:has(.hud-steering) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dc footer .hud-steering {
+    grid-area: 2 / 1 / auto / -1;
+    justify-self: center;
+  }
+}
