@@ -55,6 +55,14 @@ export function computeAntiRollForce(
   return (leftCompression - rightCompression) * maxTravelM * stiffnessNm;
 }
 
+// On a rough road the spring load can alternate every 8 ms. The driven wheel
+// responds to sustained load changes (~65 ms at 120 Hz). Loss of contact is
+// immediate and a landing must not inherit the old contact's load.
+export function nextDriveLoad(previousN: number, currentN: number): number {
+  if (previousN <= 0 || currentN <= 0) return currentN;
+  return previousN + (currentN - previousN) * 0.12;
+}
+
 export interface WeightTransferState {
   pitchRad: number;
   rollRad: number;

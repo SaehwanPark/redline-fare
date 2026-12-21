@@ -30,6 +30,38 @@ it('protects the whole displayed 65 km/h band and fades continuously to unassist
   }
 });
 
+it('clears scrub on regaining elastic grip even when combined utilization stays high', async ({
+  onTestFinished,
+}) => {
+  const sim = await HeadlessSimulation.create({ layout: track });
+  onTestFinished(() => sim.dispose());
+  const v = structuredClone(sim.getSnapshot());
+  v.speedMs = 25;
+  v.groundedWheels = 4;
+  v.engineLoad = 1;
+  v.maxGripUtilization = 1;
+  for (const w of v.wheels) w.grounded = true;
+  const wheel = v.wheels[0];
+  wheel.gripUtilization = 1;
+  for (const limit of [0.1, 0.12]) {
+    const sequence = [limit, limit + 0.02, limit + 0.005, limit, 0.06].map((slip) => {
+      wheel.slipRatio = slip;
+      return (v.tireCue = tireCue(v, 1, limit));
+    });
+    expect(sequence).toEqual(['quiet', 'scrub', 'scrub', 'quiet', 'quiet']);
+  }
+  // Loading one tire and steering another is not a single slipping contact.
+  const other = v.wheels[1];
+  other.slipAngleRad = 0.07;
+  expect(tireCue(v, 1, 0.1)).toBe('quiet');
+  other.gripUtilization = 0.8;
+  expect(tireCue(v, 1, 0.1)).toBe('scrub');
+  other.slipAngleRad = 0;
+  other.slipRatio = -0.07;
+  v.brakingLightsOn = true;
+  expect(tireCue(v, 1, 0.1)).toBe('scrub');
+});
+
 it('recovers tuned cars already spinning as they decelerate across 65 km/h', async ({
   onTestFinished,
 }) => {
@@ -135,13 +167,13 @@ it('keeps the skills course quiet and leaves real high-speed slides and locking 
     }
     const observed = [0.19, 0.21, 0.19, 0.205, 0.17, 0.14].map((r) => {
       v.wheels[0].slipRatio = r;
-      return (v.tireCue = tireCue(v, 1));
+      return (v.tireCue = tireCue(v, 1, 0.1));
     });
     expect(observed).toEqual(['scrub', 'spin', 'spin', 'spin', 'spin', 'scrub']);
     v.tireCue = 'slide';
     v.slipAngleDeg = 21;
     v.speedMs = 65 / 3.6;
-    expect(tireCue(v, 1)).toBe('quiet');
+    expect(tireCue(v, 1, 0.1)).toBe('quiet');
   } finally {
     marks.dispose();
     sim.dispose();

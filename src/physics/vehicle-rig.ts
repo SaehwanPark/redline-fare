@@ -1,4 +1,4 @@
-import { rollingGrip, tireCue } from '../shared/tire-feedback';
+import { driveLoadBlend, rollingGrip, tireCue } from '../shared/tire-feedback';
 import {
   rollingDemand,
   rollingSteer,
@@ -7,7 +7,15 @@ import {
   reverseSteer,
 } from './rolling-grip';
 import RAPIER from '@dimforge/rapier3d-compat';
-import { clamp, isFiniteNumber, radToDeg, sign, smoothstep, yawFromQuat } from '../shared/math';
+import {
+  clamp,
+  isFiniteNumber,
+  lerp,
+  radToDeg,
+  sign,
+  smoothstep,
+  yawFromQuat,
+} from '../shared/math';
 import {
   DRIVING_MODES,
   cloneVehiclePreset,
@@ -43,6 +51,7 @@ import { createInputAssistState, stepInputAssist, type InputAssistState } from '
 import {
   computeAntiRollForce,
   computeSuspensionForce,
+  nextDriveLoad,
   stepWeightTransfer,
   type SuspensionForceResult,
   type WeightTransferState,
@@ -166,7 +175,7 @@ export class VehiclePhysicsRig {
   private readonly wheelCompressions = new Float64Array(WHEEL_COUNT);
   private readonly wheelGrounded = new Uint8Array(WHEEL_COUNT);
   private readonly wheelSpringForces = new Float64Array(WHEEL_COUNT);
-  private readonly wheelNormalLoads = new Float64Array(WHEEL_COUNT);
+  private readonly wheelDriveLoads = new Float64Array(WHEEL_COUNT);
   private readonly wheelSlipRatios = new Float64Array(WHEEL_COUNT);
   private readonly wheelSpinAngles = new Float64Array(WHEEL_COUNT);
   private readonly wheelAngularVels = new Float64Array(WHEEL_COUNT);
@@ -794,6 +803,10 @@ export class VehiclePhysicsRig {
     let groundedCount = 0;
     let frontGripN = 0,
       rearGripN = 0;
+    let wheelThrottleLimit = Infinity;
+    const loadBlend = processed.brake || processed.handbrake ? 0 : driveLoadBlend(forwardSpeed);
+    // Divide out TCS as well as the pedal. A torque cut is not extra grip.
+    const drivePedal = processed.throttle * this.drivetrainState.tcsFactor;
     let drivenSlipAccum = 0;
     let drivenCount = 0;
     let maxLockSlip = 0;
@@ -803,6 +816,7 @@ export class VehiclePhysicsRig {
       const idx = i as WheelIndex;
       const wheelSnap = this.snapshot.wheels[idx];
       if ((this.wheelGrounded[idx] ?? 0) === 0) {
+        this.wheelDriveLoads[idx] = 0;
         wheelSnap.grounded = false;
         wheelSnap.compression = 0;
         wheelSnap.suspensionLength = this.preset.suspension.restLengthM;
@@ -837,7 +851,6 @@ export class VehiclePhysicsRig {
         staticSuspN * 0.35,
         staticSuspN * 1.75,
       );
-      this.wheelNormalLoads[idx] = tireNormalLoadN;
 
       const attach = this.wheelAttachWorld[idx];
       const contactNormal = this.wheelContactNormal[idx];
@@ -908,11 +921,23 @@ export class VehiclePhysicsRig {
         this.wheelSurfaces[idx] === 'trolley_rail'
           ? surfaceDef.gripMultiplier * this.wetRailGripMult
           : surfaceDef.gripMultiplier;
-      const peakAvailableN = Math.max(
-        tireNormalLoadN * this.preset.tire.peakMu * effSurfaceGrip,
-        250,
-      );
+      // Only the estimate of powered slip needs a short load history.
+      // Surface grip changes immediately. Tire forces below still use
+      // this tick's actual load, even on the first bump after a landing.
+      const load = nextDriveLoad(this.wheelDriveLoads[idx] ?? 0, tireNormalLoadN);
+      this.wheelDriveLoads[idx] = load;
+      const driveLoad =
+        wheelTorqueNm > 0 && surfaceDef.bumpAmplitudeM > 0.003
+          ? lerp(tireNormalLoadN, load, loadBlend)
+          : tireNormalLoadN;
+      const peakAvailableN = Math.max(driveLoad * this.preset.tire.peakMu * effSurfaceGrip, 250);
       const requested = wheelTorqueNm / Math.max(this.preset.wheelRadiusM, 0.1);
+      if (requested > 0) {
+        wheelThrottleLimit = Math.min(
+          wheelThrottleLimit,
+          (drivePedal * peakAvailableN) / requested,
+        );
+      }
       if (isFront) frontGripN += peakAvailableN;
       else rearGripN += peakAvailableN;
       // Reserve torque for the requested turn, even where a rolling tire
@@ -1016,8 +1041,8 @@ export class VehiclePhysicsRig {
       // Update wheel visual spin
       const spinOmega = vLong / Math.max(this.preset.wheelRadiusM, 0.1);
       const extraSpin =
-        Math.abs(driveForceN) > peakAvailableN * 0.85
-          ? sign(driveForceN) * 8 * Math.abs(slipRatio)
+        driveForceN * slipRatio > 0
+          ? sign(driveForceN) * 8 * Math.max(0, Math.abs(slipRatio) - plateauStart)
           : 0;
       const wheelOmega =
         !isFront && processed.handbrake > 0.5
@@ -1062,12 +1087,13 @@ export class VehiclePhysicsRig {
 
     // Torque is split equally across each axle. Estimate its pedal budget
     // from both loads so unloading an inside wheel cannot cut all power.
-    const perWheel = processed.throttle * this.preset.wheelRadiusM * 0.94 * 0.5;
+    const perWheel = drivePedal * this.preset.wheelRadiusM * 0.94 * 0.5;
     this.snapshot.tractionThrottle = Math.min(
       1,
       driveOut.frontLeftTorqueNm > 0 ? (perWheel * frontGripN) / driveOut.frontLeftTorqueNm : 1,
       driveOut.rearLeftTorqueNm > 0 ? (perWheel * rearGripN) / driveOut.rearLeftTorqueNm : 1,
     );
+    this.snapshot.wheelThrottleLimit = Number.isFinite(wheelThrottleLimit) ? wheelThrottleLimit : 1;
     this.avgDrivenSlipRatio = drivenCount > 0 ? drivenSlipAccum / drivenCount : 0;
     this.maxLockSlipRatio = maxLockSlip;
 
@@ -1594,7 +1620,10 @@ export class VehiclePhysicsRig {
       this.drivetrainState.gear === -1
         ? this.scratchProcessedInput.brake
         : this.scratchProcessedInput.throttle;
-    if (this.kinematicOverride || this.tick === 0) snap.tractionThrottle = 1;
+    if (this.kinematicOverride || this.tick === 0) {
+      snap.tractionThrottle = 1;
+      snap.wheelThrottleLimit = 1;
+    }
     snap.maxRpm = this.preset.drivetrain.maxRpm;
     snap.drivetrain = this.preset.drivetrain.type;
     snap.drivingMode = this.drivingMode;
@@ -1609,7 +1638,11 @@ export class VehiclePhysicsRig {
     snap.hazardLightsOn = this.hazardLightsOn;
     snap.autoStopActive = this.autoStopActive;
     snap.groundedWheels = groundedCount;
-    snap.tireCue = tireCue(snap, this.preset.drivetrain.frontTorqueSplit);
+    snap.tireCue = tireCue(
+      snap,
+      this.preset.drivetrain.frontTorqueSplit,
+      this.preset.tire.slipRatioPlateauStart,
+    );
     snap.uprightDot = this.scratchUp.y;
     snap.antiFlipTorqueActive = this.antiFlipActive;
     snap.lastImpulseNs = this.lastImpulseNs;
@@ -1806,7 +1839,7 @@ export class VehiclePhysicsRig {
       this.wheelCompressions[i] = eqComp / Math.max(this.preset.suspension.maxTravelM, 1e-4);
       this.wheelGrounded[i] = 0;
       this.wheelSpringForces[i] = 0;
-      this.wheelNormalLoads[i] = 0;
+      this.wheelDriveLoads[i] = 0;
       this.wheelSlipRatios[i] = 0;
       this.wheelSpinAngles[i] = 0;
       this.wheelAngularVels[i] = 0;
@@ -2094,6 +2127,7 @@ export class VehiclePhysicsRig {
       engineRpm: this.preset.drivetrain.idleRpm,
       engineLoad: 0,
       tractionThrottle: 1,
+      wheelThrottleLimit: 1,
       maxRpm: this.preset.drivetrain.maxRpm,
       drivetrain: this.preset.drivetrain.type,
       drivingMode: this.drivingMode,

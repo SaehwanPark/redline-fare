@@ -37,12 +37,23 @@ await checkChrome('turns', async (page, url, backend, base) => {
     const changes = [];
     let prev = false,
       braking = false,
-      samples = 0;
+      samples = 0,
+      straight = 0,
+      pedal70 = 0,
+      pedal95 = 0;
     for (let i = 0; i < 270; i++) {
       window.replayKeys([braking ? 'S' : 'W']);
       const car = window.readTurn();
       const sample = window.readSkid();
       if (sample.hud !== sample.audio) throw Error(JSON.stringify({ car, sample }));
+      if (!braking && car.speed > 65.5) {
+        straight++;
+        const status = document.querySelector('.hud-status-row')?.textContent;
+        if (status !== '' || car.cue !== 'quiet' || sample.audio || sample.scrub)
+          throw Error('Straight acceleration ' + JSON.stringify({ car, sample, status }));
+        if (!pedal70 && car.speed >= 70) pedal70 = car.pedal;
+        if (car.speed >= 95) pedal95 = car.pedal;
+      }
       if (Math.round(car.speed) <= 65) {
         samples++;
         if (sample.hud || sample.scrub || car.cue !== 'quiet' || car.lowWarnings)
@@ -51,12 +62,14 @@ await checkChrome('turns', async (page, url, backend, base) => {
       if (sample.hud !== prev) changes.push({ ...sample, speed: car.speed, cue: car.cue });
       prev = sample.hud;
       if (car.speed >= 95) braking = true;
-      if (braking && car.speed <= 30) return { changes, samples };
+      if (braking && car.speed <= 30) return { changes, samples, straight, pedal70, pedal95 };
     }
     throw Error('Acceleration or braking timed out');
   });
   console.log('Braking', braking);
   assert(braking.samples > 65);
+  assert(braking.straight > 40 && braking.pedal70 > 0.9 && braking.pedal70 < 0.98);
+  assert.equal(braking.pedal95, 1);
   assert.deepEqual(
     braking.changes.map((s) => s.hud),
     [true, false],
