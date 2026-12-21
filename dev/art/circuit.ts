@@ -8,7 +8,7 @@ import { courses } from '../../src/shared/circuit/setup';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import { record } from './record';
 
-const shots = [
+const standard = [
   ['S1', 'gp', 5050],
   ['S2', 'gp', 2270],
   ['S3', 'north', 19000],
@@ -16,6 +16,15 @@ const shots = [
   ['S5', 'north', 11000],
   ['S6', 'south', 5365],
 ] as const;
+const sites = [
+  ['south-stand', 'south', 7640],
+  ['south-bales', 'south', 5650],
+  ['south-bridge', 'south', 6135],
+  ['north-meadow', 'north', 18385],
+  ['north-rise', 'north', 13365],
+  ['gp-box', 'gp', 110],
+] as const;
+const shots = process.argv.includes('--sites') ? sites : standard;
 const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/current';
 mkdirSync(dir, { recursive: true });
 const floor = process.argv.includes('--floor');

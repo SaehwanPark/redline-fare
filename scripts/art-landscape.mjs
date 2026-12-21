@@ -1,0 +1,180 @@
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { gzipSync, gunzipSync } from 'node:zlib';
+import assert from 'node:assert/strict';
+import { contactSheet } from './art-sheets.mjs';
+
+const [before, after] = process.argv.slice(2);
+const inputs = [
+  'gp-box',
+  'north-meadow',
+  'north-rise',
+  'south-stand',
+  'south-bales',
+  'south-bridge',
+];
+const turns = ['arena', 'hairpin', 'fast', 'bank', 'crest'];
+const signals = ['sign', 'exit', 'ghost'];
+const png = (dir, k) => join(dir, k + '.png');
+const load = (dir, k) => JSON.parse(readFileSync(join(dir, k + '.json'), 'utf8'));
+const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const zipped = (file) => JSON.parse(gunzipSync(readFileSync(file)));
+const metrics = (v, k) => join('docs', 'metrics', v + '-' + k + '.json.gz');
+function readCampaign(root) {
+  const { build } = load(root, 'S1-webgpu.trace');
+  const passages = {},
+    masks = {},
+    sites = {};
+  for (const gpu of ['webgpu', 'webgl2']) {
+    const path = join(root, 'sites');
+    for (const scene of inputs) {
+      const k = scene + '-' + gpu;
+      const trace = load(path, k + '.trace'),
+        result = load(path, k).result;
+      assert.deepEqual(trace.build, build);
+      assert.equal(trace.state.trajectory.length, 64);
+      assert.equal(
+        trace.state.input,
+        createHash('sha256')
+          .update(gunzipSync(readFileSync(join(path, k + '.f64.gz'))))
+          .digest('hex'),
+      );
+      assert(result.calls > 0 && result.calls <= 100 && result.tick === trace.state.vehicle.tick);
+      sites[k] = { state: trace.state, result, png: sha(png(path, k)) };
+    }
+    const d = join(root, 'transitions');
+    for (const id of [...turns, ...signals]) {
+      const suffix = signals.includes(id)
+        ? ['']
+        : ['-tree-in', '-tree-out', '-ground-in', '-ground-out'];
+      for (const name of suffix) {
+        const k = id + name + '-' + gpu;
+        const data = load(d, k);
+        assert.equal(data.revision, build.revision);
+        assert.equal(data.rows.length, 7);
+        for (const [i, r] of data.rows.entries()) {
+          assert.equal(r.image, sha(png(d, k + '-' + i)));
+          if (r.control) {
+            assert.equal(r.control.before, sha(png(d, k + '-previous')));
+            assert.equal(r.control.repeat, sha(png(d, k + '-repeat')));
+          }
+        }
+        if (name) passages[k] = data;
+        else masks[k] = data;
+      }
+    }
+  }
+  return { build, passages, masks, sites };
+}
+function save(a, b) {
+  const out = join('docs', 'images', 'art', b.build.version);
+  mkdirSync(out, { recursive: true });
+  const pair = (type, key) => [before, after].map((dir) => png(join(dir, type), key));
+  const sheet = (name, files, w = 480, h = 270) =>
+    contactSheet(out, name + '.jpg', files, 2, w, h, 'scale=' + w + ':' + h + ':flags=lanczos');
+  for (const gpu of ['webgpu', 'webgl2']) {
+    for (const scene of inputs) sheet(scene + '-' + gpu, pair('sites', scene + '-' + gpu));
+    for (const id of turns) {
+      const views = [];
+      for (const kind of ['tree', 'ground'])
+        for (const heading of ['in', 'out']) {
+          const name = [id, kind, heading, gpu].join('-');
+          views.push(...pair('transitions', name + '-3'));
+        }
+      sheet('cells-' + id + '-' + gpu, views);
+    }
+    const masks = signals.flatMap((t) =>
+      ['', '-mask'].flatMap((end) => pair('transitions', t + '-' + gpu + '-3' + end)),
+    );
+    sheet('protected-' + gpu, masks);
+  }
+  const forest = load(after, 'forest'),
+    pavement = load(after, 'pavement');
+  assert.equal(a.build.version, '1.27.1');
+  for (const sample of [forest, pavement]) assert.equal(sample.revision, b.build.revision);
+  for (const f of ['rail-surface', 'skims']) {
+    const file = f + '.json.gz';
+    assert.equal(sha(join(before, file)), sha(join(after, file)));
+  }
+  copyFileSync(join(after, 'rail-surface.json.gz'), metrics(b.build.version, 'rail-surface'));
+  writeFileSync(
+    metrics(b.build.version, 'landscape'),
+    gzipSync(
+      JSON.stringify({
+        a,
+        b,
+        forest,
+        pavement,
+        rails: sha(join(after, 'rail-surface.json.gz')),
+        skims: createHash('sha256')
+          .update(gunzipSync(readFileSync(join(after, 'skims.json.gz'))))
+          .digest('hex'),
+      }),
+      { level: 9 },
+    ),
+  );
+}
+if (before && after) save(readCampaign(before), readCampaign(after));
+const version = after ? load(after, 'S1-webgpu.trace').build.version : before;
+assert(version);
+const { a, b, pavement, forest, rails, skims } = zipped(metrics(version, 'landscape'));
+assert.equal(version, b.build.version);
+assert.equal(sha(metrics(version, 'rail-surface')), rails);
+assert(
+  skims ===
+    createHash('sha256')
+      .update(JSON.stringify(zipped(metrics('1.27.1', 'rail-skims')).corrected))
+      .digest('hex'),
+);
+for (const c of [a, b]) {
+  assert.deepEqual(c.build, zipped(metrics(c.build.version, 'art')).build);
+  assert.equal(Object.keys(c.sites).length, 12);
+  assert.equal(Object.keys(c.passages).length, 40);
+  assert.equal(Object.keys(c.masks).length, 6);
+}
+for (const [k, r] of Object.entries(b.sites)) {
+  assert.deepEqual(r.state, a.sites[k].state, k);
+  assert(r.result.calls <= 100);
+}
+for (const [k, data] of Object.entries(b.passages)) {
+  const prior = a.passages[k];
+  assert.deepEqual(data.start, prior.start);
+  let crossed = 0;
+  for (const [i, r] of data.rows.entries()) {
+    assert.equal(r.state.tick, i + 1);
+    assert.deepEqual(r.state, prior.rows[i].state, k);
+    assert(!r.state.collisions && r.calls > 0 && r.calls <= 100);
+    if (r.control) {
+      crossed++;
+      assert(r.state.from !== r.state.to);
+      for (const d of [r.control.seam, r.control.same]) assert(d.delta <= 1 && d.changed <= 128);
+    }
+  }
+  assert.equal(crossed, 1, k);
+}
+for (const [k, data] of Object.entries(b.masks)) {
+  const prior = a.masks[k];
+  assert.deepEqual(data.start, prior.start);
+  for (const [i, r] of data.rows.entries()) {
+    assert.deepEqual(r.state, prior.rows[i].state);
+    assert(r.shown > 0 && r.lost.every((j) => prior.rows[i].lost.includes(j)));
+  }
+  console.log(
+    k,
+    Math.min(...data.rows.map((r) => r.shown)),
+    Math.max(...data.rows.map((r) => r.shown)),
+    data.rows.reduce((s, r) => s + r.lost.length, 0),
+  );
+}
+assert.equal(pavement.results.length, 6);
+for (const p of pavement.results) {
+  assert(!p.wrong && p.max <= 0.002 && !p.fixtures.count);
+  assert(p.crossings.every((c) => c.rms > 0 && c.height <= 0.002));
+}
+assert.equal(forest.results.length, 3);
+for (const f of forest.results) {
+  assert(f.land.border > 750);
+  assert(f.stands.every((s) => (s.count === 0 || s.closest > 0) && s.peak <= s.capacity));
+}
+console.log(version, '12 sites, 280 consecutive frames, 42 mask pairs');

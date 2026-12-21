@@ -21,7 +21,8 @@ export function maskPass(renderer: RendererController) {
       o.material instanceof THREE.MeshBasicMaterial &&
       o.material.map?.image instanceof HTMLCanvasElement &&
       o.material.map.image.width === 1024 &&
-      o.material.map.image.height === 1024,
+      o.material.map.image.height === 1024 &&
+      o.geometry.getAttribute('uv').getX(1) > 0.98,
   );
   return (target: 'sign' | 'exit' | 'ghost', bare: boolean) => {
     if (target === 'sign' && signs.length !== 1) throw Error('Sign atlas count ' + signs.length);
