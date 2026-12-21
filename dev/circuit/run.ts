@@ -1,3 +1,4 @@
+import { TrackTelemetry } from './telemetry';
 import { LapClock, PHYSICS_VERSION } from '../../src/shared/circuit/timing';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { HeadlessSimulation } from '../../src/core/simulation';
@@ -41,6 +42,7 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     seed,
   });
   sim.loadPreset(spec, true);
+  const metrics = new TrackTelemetry(track);
   const driver = new Driver(track, spec, seed);
   const loc = new TrackPosition(track, start);
   const clock = new LapClock(track, start);
@@ -75,6 +77,7 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     ticks = t + 1;
     loc.update(v.position);
     clock.tick(v);
+    metrics.sample(v, loc);
     const ds = loc.s - previous;
     distance += ds - Math.round(ds / track.length) * track.length;
     previous = loc.s;
@@ -86,6 +89,8 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     maxAir = Math.max(maxAir, air);
     if (
       !Number.isFinite(distance + v.speedMs + loc.height + v.uprightDot) ||
+      !v.activeStaticColliders ||
+      v.activeChunkCount > 9 ||
       v.uprightDot < 0.7 ||
       loc.height < 0.3 ||
       air > 120 ||
@@ -114,7 +119,7 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     sectors: clock.best?.splits,
     reason: clock.lastFault,
     revision,
-    driver: 1,
+    driver: 2,
     seed,
     device: 'analog',
     assists: 'default',
@@ -132,6 +137,7 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     maxHeight,
     maxAir,
     limits: sim.limitCounts,
+    telemetry: metrics.result(),
   };
   sim.dispose();
   return { report, tape: tape.subarray(0, ticks * 3) };

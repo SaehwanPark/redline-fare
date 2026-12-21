@@ -44,7 +44,7 @@ export class Driver {
     const offset = 0.13 * Math.sin(loc.s * 0.018 + this.seed);
     const x = a.x + f * (b.x - a.x) + offset * a.rx - v.position.x,
       z = a.z + f * (b.z - a.z) + offset * a.rz - v.position.z;
-    const yaw = yawFromQuat(v.rotation);
+    const yaw = yawFromQuat(v.rotation) + v.yawRateRadS * 0.16 * smoothstep(22, 38, speed);
     const k = (2 * (z * Math.sin(yaw) - x * Math.cos(yaw))) / Math.max(x * x + z * z, 1);
     const wheelbase = this.spec.frontAxleZM + this.spec.rearAxleZM;
     const norm =
