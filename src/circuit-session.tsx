@@ -138,6 +138,7 @@ async function drive(
     sim.dispose();
     throw error;
   }
+  if (section) renderer.markPractice(section);
   renderer.circuitTime = setup.time;
   renderer.hoodView = setup.hood;
   function toggleView() {

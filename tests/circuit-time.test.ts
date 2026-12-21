@@ -77,3 +77,9 @@ it('compares individual sectors with the same best lap and hides unfinished or i
   expect(c.sectorDelta(1)).toBeNull();
   expect(c.best).toBe(ref);
 });
+it('reports the timing line at zero even if the previous segment also ends there', () => {
+  const loc = new TrackPosition(track, track.points.length - 1);
+  loc.update(track.points[0]!);
+  expect(loc.s).toBe(0);
+  expect(loc.index).toBe(0);
+});

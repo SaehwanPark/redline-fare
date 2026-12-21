@@ -1,3 +1,5 @@
+import { practiceGates } from './circuit-practice';
+import type { Section } from '../shared/circuit/practice';
 import { GuideMarks } from './circuit-guide';
 import type { CornerGuide } from '../shared/circuit/guide';
 import { GhostCar } from './circuit-ghost';
@@ -148,6 +150,12 @@ export class RendererController {
     );
   }
 
+  private gates?: ReturnType<typeof practiceGates>;
+  markPractice(section: Section) {
+    if (!this.road) return;
+    this.gates?.dispose();
+    this.gates = practiceGates(this.road.track, section, this.built.scene);
+  }
   private ghostCar: GhostCar | null = null;
   private playback: GhostPlayback | null = null;
   followGhost(view: GhostPlayback) {
@@ -432,6 +440,7 @@ export class RendererController {
     this.lights?.dispose();
     this.sky?.dispose();
     this.marks?.dispose();
+    this.gates?.dispose();
     this.ghostCar?.dispose();
     this.skidMarks.dispose();
     this.cityOverlays?.dispose();

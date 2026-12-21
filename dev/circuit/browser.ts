@@ -1,3 +1,5 @@
+import { sections } from '../../src/shared/circuit/practice';
+import index from '../../src/data/generated/circuit-index.json';
 import { installPad } from './gamepad';
 import { storageFaults } from './storage';
 import { withPreview } from './preview';
@@ -213,13 +215,27 @@ async function check(url: string, fallback: boolean) {
     await page.waitForSelector('.ct-live');
     await shot('practice');
     const run = () => page.evaluate(() => window.circuitProbe.practice());
+    const section = sections(course.id, index[course.id])[0]!;
+    for (const [name, mark] of [
+      ['entry', section.from],
+      ['finish', section.to],
+    ] as const) {
+      await page.evaluate((d) => window.circuitProbe.practice(d), mark - 32);
+      await shot('practice-' + name);
+      assert((await page.evaluate(() => window.circuitProbe.stats())).drawCalls <= 100);
+    }
     const drill = await run();
     await page.waitForSelector('.ct-result');
+    assert.equal(await page.locator('.ct-speed-change').count(), 0);
     await shot('times');
     await page.keyboard.press('r');
     assert.deepEqual(await page.evaluate(() => window.circuitProbe.rest()), [0, 0, 0, 0, 0, 0]);
     assert.deepEqual(await run(), drill);
     assert.deepEqual(await lapSaves(), preserved);
+    assert.deepEqual(
+      await page.locator('.ct-speed-change').allTextContents(),
+      Array(3).fill('0.0 km/h'),
+    );
     await shot('retry');
     if (pad) {
       if (!(await page.locator('.ct-result .ct-go:focus').count())) await pad.tap(13);

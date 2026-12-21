@@ -713,3 +713,8 @@
     padding: 1.25em;
   }
 }
+.ct-metrics .ct-speed-change {
+  display: block;
+  margin-top: 0.25em;
+  color: var(--muted);
+}

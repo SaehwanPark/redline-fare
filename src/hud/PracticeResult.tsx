@@ -15,6 +15,10 @@ interface Props {
 export function PracticeResult({ pad, en, run, previous, fault, leave, restart, attack }: Props) {
   const t = (ko: string, eng: string) => (en ? eng : ko);
   const delta = previous && !fault ? run.elapsed - previous.elapsed : null;
+  function change(speed: number) {
+    const rounded = Number(speed.toFixed(1));
+    return (rounded > 0 ? '+' : '') + rounded.toFixed(1);
+  }
   return (
     <div class="ct-stop ct-result">
       <section role="dialog" aria-modal="true" aria-label={t('연습 결과', 'Practice result')}>
@@ -52,6 +56,9 @@ export function PracticeResult({ pad, en, run, previous, fault, leave, restart, 
             <div>
               <small>{label}</small>
               <b>{run[key].toFixed(1)}</b> km/h
+              {previous && !fault && (
+                <small class="ct-speed-change">{change(run[key] - previous[key])} km/h</small>
+              )}
             </div>
           ))}
         </div>

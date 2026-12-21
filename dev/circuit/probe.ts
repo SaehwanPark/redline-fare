@@ -115,10 +115,17 @@ export function attach(hooks: SessionHooks, get: () => LapClock, replay: Circuit
       renderer.resetVisuals(v);
       hooks.draw(false);
     },
-    practice() {
+    practice(mark?: number) {
       const c = get();
-      for (let tick = 0; tick < 130000 && !hooks.blocked(); tick++) step(driver.drive(v, c.loc));
-      if (!hooks.blocked()) throw Error('No practice result');
+      for (
+        let tick = 0;
+        tick < 130000 && !hooks.blocked() && (mark === undefined || c.loc.s < mark);
+        tick++
+      )
+        step(driver.drive(v, c.loc));
+      if (mark === undefined && !hooks.blocked()) throw Error('No practice result');
+      if (mark !== undefined && (hooks.blocked() || Math.abs(c.loc.s - mark) > 0.6))
+        throw Error('Missed practice gate');
       renderer.resetVisuals(v);
       hooks.draw(false);
       return { tick: v.tick, s: c.loc.s, speed: v.speedMs };
@@ -175,7 +182,7 @@ declare global {
         bytes: number;
       };
       coast: (ticks: number) => void;
-      practice: () => { tick: number; s: number; speed: number };
+      practice: (mark?: number) => { tick: number; s: number; speed: number };
       rest: () => number[];
       stats: () => SessionHooks['renderer']['stats'];
       sound: () => ReturnType<typeof soundCheck>;
