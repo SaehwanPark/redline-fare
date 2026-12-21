@@ -20,6 +20,7 @@ def write_index():
         dots = [[round((x-(a+b)/2)*scale+300, 1), round((z-(c+d)/2)*scale+180, 1)]
                 for _,x,_,z,*_ in points[:-1:max(3,len(points)//450)]]
         heights = [round((p[2]-low)/(high-low)*48) for p in points[::len(points)//140]]
-        data[pack['id']] = dict(version=pack['version'], length=points[-1][0], relief=round(high-low),
+        sectors = [points[i][0] for i in pack['sectors']]
+        data[pack['id']] = dict(sectors=sectors,version=pack['version'], length=points[-1][0], relief=round(high-low),
                                 x=(a+b)/2,z=(c+d)/2,scale=scale,dots=dots,heights=heights)
     (ROOT / 'src/data/generated/circuit-index.json').write_text(json.dumps(data,separators=(',',':'))+'\n')
