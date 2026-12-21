@@ -1,3 +1,4 @@
+import { TrackPosition } from '../shared/circuit/track';
 import * as THREE from 'three';
 import type {
   ActiveTrouble,
@@ -77,6 +78,8 @@ export class RendererController {
     renderer: ActiveRenderer,
     built: BuiltWhiteboxScene,
     cityOverlays: CityOverlays | null,
+    private readonly road?: TrackPosition,
+    private readonly radius = 0.317,
   ) {
     this.container = container;
     this.renderer = renderer;
@@ -116,9 +119,24 @@ export class RendererController {
     const cityOverlays = roadGraph
       ? new CityOverlays(roadGraph, layout, renderer.backendName !== 'WebGL2')
       : null;
-    return new RendererController(container, renderer, built, cityOverlays);
+    return new RendererController(
+      container,
+      renderer,
+      built,
+      cityOverlays,
+      layout.circuit
+        ? new TrackPosition(
+            layout.circuit,
+            layout.circuit.points.findIndex((p) => p === layout.spawnPos),
+          )
+        : undefined,
+      initialPreset.wheelRadiusM,
+    );
   }
 
+  get stats() {
+    return this.perf.stats;
+  }
   getDomElement(): HTMLCanvasElement {
     return this.renderer.domElement;
   }
@@ -135,6 +153,19 @@ export class RendererController {
 
   resetVisuals(snapshot: Readonly<VehicleSnapshot>): void {
     this.skidMarks.clear();
+    if (this.road) {
+      let best = Infinity;
+      const points = this.road.track.points,
+        pos = snapshot.position;
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i]!,
+          d = (p.x - pos.x) ** 2 + (p.y - pos.y) ** 2 + (p.z - pos.z) ** 2;
+        if (d < best) {
+          best = d;
+          this.road.index = i;
+        }
+      }
+    }
     this.cameraRig.resetToSnapshot(snapshot);
   }
 
@@ -188,9 +219,14 @@ export class RendererController {
 
     updateSignalLights(veh, snapshot);
 
+    const road = this.road?.update(this.interpPos);
+    const station = road?.track.points[road.index];
+    const roadY = road ? this.interpPos.y - road.height : 0;
     // Grounded blob shadow tracks car XZ
-    veh.blobShadow.position.set(this.interpPos.x, 0.028, this.interpPos.z);
-    veh.blobShadow.quaternion.setFromEuler(this.tiltEuler.set(0, yawOfQuat(this.interpQuat), 0));
+    veh.blobShadow.position.set(this.interpPos.x, roadY + 0.035, this.interpPos.z);
+    if (road) veh.blobShadow.quaternion.copy(this.interpQuat);
+    else
+      veh.blobShadow.quaternion.setFromEuler(this.tiltEuler.set(0, yawOfQuat(this.interpQuat), 0));
 
     // Articulated 4 wheels
     for (let i = 0; i < 4; i += 1) {
@@ -247,7 +283,7 @@ export class RendererController {
     if (count > 0) this.built.coneInstances.instanceMatrix.needsUpdate = true;
 
     // Skid marks pool
-    if (frameDtSec > 0) this.skidMarks.update(snapshot);
+    if (frameDtSec > 0) this.skidMarks.update(snapshot, road ? this.radius : 0);
 
     // Optional Phase 2/3 city overlays & 4-stage time-of-day lighting cycle
     const timeOfDay: TimeOfDay = city?.timeOfDay ?? 'midday';
@@ -312,15 +348,25 @@ export class RendererController {
     // Track directional sun shadow frustum around vehicle for crisp shadows everywhere
     this.built.sunLight.position.set(
       this.interpPos.x + this.sunlight.x,
-      Math.max(10, this.sunlight.y),
+      Math.max(10, this.sunlight.y) + roadY,
       this.interpPos.z + this.sunlight.z,
     );
-    this.built.sunLight.target.position.set(this.interpPos.x, 0, this.interpPos.z);
+    this.built.sunLight.target.position.set(this.interpPos.x, roadY, this.interpPos.z);
 
     // Camera follow
     if (city?.titleTime !== undefined)
       this.cameraRig.titleView(this.interpPos, this.interpQuat, city.titleTime);
-    else this.cameraRig.update(snapshot, this.interpPos, this.interpQuat, frameDtSec);
+    else
+      this.cameraRig.update(
+        snapshot,
+        this.interpPos,
+        this.interpQuat,
+        frameDtSec,
+        station
+          ? station.grade *
+              Math.cos(yawOfQuat(this.interpQuat) - Math.atan2(-station.rz, station.rx))
+          : 0,
+      );
 
     this.sky?.update(timeOfDay, blend, this.currentSkyColor, this.sunlight, this.cameraRig.camera);
 

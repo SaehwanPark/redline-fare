@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redline Fare · Circuit Lab</title>
+    <style>
+      body {
+        margin: 0;
+        background: #101823;
+        color: white;
+        font: 16px system-ui;
+      }
+      main {
+        position: fixed;
+        inset: 0;
+      }
+      aside {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        background: #0a1522dc;
+        padding: 18px;
+      }
+      button,
+      a {
+        font: inherit;
+        color: white;
+        background: #345;
+        padding: 6px 12px;
+        border: 0;
+        cursor: pointer;
+      }
+      output {
+        display: block;
+        margin-bottom: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+    <aside>
+      <output>준비 중</output><button id="pause">일시정지 · P</button>
+      <button id="reset">복구 · R</button> <a href="/">종료</a>
+    </aside>
+    <script type="module" src="./circuit.ts"></script>
+  </body>
+</html>

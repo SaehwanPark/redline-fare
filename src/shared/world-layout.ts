@@ -1,3 +1,4 @@
+import type { Track } from './circuit/track';
 import type { streetLayout } from './street-layout';
 import type { CityChunkDef, LandmarkDef, ParkZoneDef, PotholeDef, WaterZoneDef } from './city-pack';
 import type { BuildingBlockDef } from './road-graph';
@@ -51,6 +52,7 @@ export interface LaneMarkerDef {
 }
 
 export interface WorldLayout {
+  readonly circuit?: Track;
   readonly street?: ReturnType<typeof streetLayout>;
   readonly name: string;
   readonly halfExtentM: number;

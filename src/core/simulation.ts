@@ -142,6 +142,17 @@ export class HeadlessSimulation {
     return this.poseRevision;
   }
 
+  get limitCounts() {
+    return this.rig.limits;
+  }
+  recoverCircuit(index: number) {
+    const p = this.layout.circuit?.points[index];
+    if (!p) throw new Error('Missing recovery point');
+    this.poseRevision++;
+    this.rig.teleportToPose(p.x, p.z, 0, p);
+    this.loop.reset();
+  }
+
   teleportToPose(x: number, z: number, yawRad: number): void {
     this.poseRevision += 1;
     this.rig.teleportToPose(x, z, yawRad);

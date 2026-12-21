@@ -225,7 +225,7 @@ export class InputAdapter {
     document.addEventListener('pointerlockchange', this.handlePointerLockChange);
   }
 
-  private readActiveGamepad(): Gamepad | null {
+  readActiveGamepad(): Gamepad | null {
     if (typeof navigator.getGamepads !== 'function') return null;
     // A cross-origin embed may deny Gamepad API access while keyboard input remains valid.
     let pads;

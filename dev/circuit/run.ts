@@ -1,0 +1,164 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { HeadlessSimulation } from '../../src/core/simulation';
+import { parseTrack, circuitLayout, TrackPosition } from '../../src/shared/circuit/track';
+import {
+  VEHICLE_PRESET_ORDER,
+  DRIVING_MODE_ORDER,
+  VEHICLE_PRESETS,
+  type VehicleId,
+  type DrivingMode,
+} from '../../src/shared/presets';
+import { applyUpgradeLoadout, DEFAULT_UPGRADE_LOADOUT } from '../../src/shared/upgrades';
+import { sourceRevision } from '../headless/revision';
+import { Driver } from './driver';
+import assert from 'node:assert/strict';
+
+const args = process.argv.slice(2);
+const option = (key: string) => args.find((a) => a.startsWith('--' + key + '='))?.split('=')[1];
+const id = option('track') ?? 'lab',
+  seed = Number(option('seed') ?? 71),
+  laps = Number(option('laps') ?? 1);
+const folder = option('out') ?? 'artifacts/circuits/' + id;
+mkdirSync(folder, { recursive: true });
+const track = parseTrack(
+  JSON.parse(
+    readFileSync((id === 'lab' ? 'dev/circuit/' : 'public/circuits/') + id + '.json', 'utf8'),
+  ),
+  id,
+);
+const start = track.points.length - 36,
+  revision = sourceRevision();
+async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: Float64Array) {
+  const spec = applyUpgradeLoadout(
+    VEHICLE_PRESETS[car],
+    tuned ? { turbo: 2, brakes: 2, tires: 2, suspension: 2 } : DEFAULT_UPGRADE_LOADOUT,
+  ).preset;
+  const sim = await HeadlessSimulation.create({
+    layout: circuitLayout(track, start),
+    presetId: car,
+    drivingMode: mode,
+    seed,
+  });
+  sim.loadPreset(spec, true);
+  const driver = new Driver(track, spec, seed);
+  const loc = new TrackPosition(track, start);
+  const v = sim.getSnapshot();
+  const maxTicks = Math.ceil((track.length / 7) * 120 * (laps + 0.25));
+  const tape = new Float64Array(maxTicks * 3);
+  let distance = 0,
+    peak = 0,
+    maxSide = 0,
+    air = 0,
+    maxAir = 0,
+    minHeight = 10,
+    maxHeight = 0,
+    ticks = 0,
+    status = 'timeout',
+    gates = 0;
+  let previous = track.points[start]!.s;
+  for (let t = 0; t < maxTicks; t++) {
+    const u = driver.input;
+    if (replay) {
+      u.throttle = replay[3 * t]!;
+      u.brake = replay[3 * t + 1]!;
+      u.steer = replay[3 * t + 2]!;
+    } else if (args.includes('--fault')) {
+      u.throttle = 1;
+      u.steer = t > 360 ? 1 : 0;
+    } else driver.drive(v, loc);
+    tape[3 * t] = u.throttle;
+    tape[3 * t + 1] = u.brake;
+    tape[3 * t + 2] = u.steer;
+    sim.step(u);
+    ticks = t + 1;
+    loc.update(v.position);
+    const ds = loc.s - previous;
+    distance += ds - Math.round(ds / track.length) * track.length;
+    previous = loc.s;
+    peak = Math.max(peak, v.speedKmh);
+    maxSide = Math.max(maxSide, Math.abs(loc.lateral));
+    minHeight = Math.min(minHeight, loc.height);
+    maxHeight = Math.max(maxHeight, loc.height);
+    air = v.groundedWheels === 0 ? air + 1 : 0;
+    maxAir = Math.max(maxAir, air);
+    if (
+      !Number.isFinite(distance + v.speedMs + loc.height + v.uprightDot) ||
+      v.uprightDot < 0.7 ||
+      loc.height < 0.3 ||
+      air > 120 ||
+      v.tick !== ticks ||
+      sim.getPoseRevision() !== 0
+    ) {
+      status = 'physics';
+      break;
+    }
+    if (Math.abs(loc.lateral) > loc.width || v.totalCollisions) {
+      status = 'off';
+      break;
+    }
+    if (ds < -track.length / 2) gates++;
+    if (gates > laps) {
+      status = distance > track.length * laps ? 'pass' : 'shortcut';
+      break;
+    }
+  }
+  const report = {
+    id,
+    pack: track.version,
+    physics: 1,
+    revision,
+    driver: 1,
+    seed,
+    device: 'analog',
+    assists: 'default',
+    car,
+    drive: spec.drivetrain.type,
+    mode,
+    tuned,
+    status,
+    ticks,
+    distance,
+    s: loc.s,
+    peak,
+    maxSide,
+    minHeight,
+    maxHeight,
+    maxAir,
+    limits: sim.limitCounts,
+  };
+  sim.dispose();
+  return { report, tape: tape.subarray(0, ticks * 3) };
+}
+const reports = [];
+for (const car of VEHICLE_PRESET_ORDER)
+  for (const mode of DRIVING_MODE_ORDER)
+    for (const tuned of args.includes('--all') ? [false, true] : [false]) {
+      if (args.includes('--one') && reports.length) continue;
+      if ((option('car') && option('car') !== car) || (option('mode') && option('mode') !== mode))
+        continue;
+      const { report: r, tape } = await run(car, mode, tuned);
+      const key = folder + '/' + car + '-' + mode + '-' + Number(tuned);
+      reports.push(r);
+      console.log(
+        car,
+        mode,
+        tuned,
+        r.status,
+        r.s.toFixed(1),
+        r.peak.toFixed(1),
+        r.maxSide.toFixed(2),
+        r.minHeight.toFixed(2),
+        r.maxAir,
+        r.ticks,
+      );
+      if (r.status !== 'pass' || args.includes('--record')) {
+        writeFileSync(key + '.f64', tape);
+        writeFileSync(key + '.json', JSON.stringify(r));
+        const replay = await run(car, mode, tuned, tape);
+        assert.deepEqual(replay.report, r);
+      }
+    }
+writeFileSync(folder + '/results.json', JSON.stringify(reports, null, 2));
+assert.ok(
+  reports.length && reports.every((r) => r.status === (args.includes('--fault') ? 'off' : 'pass')),
+);

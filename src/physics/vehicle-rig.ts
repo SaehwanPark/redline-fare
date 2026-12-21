@@ -1,3 +1,5 @@
+import { CircuitTerrain } from './circuit-terrain';
+import { trackRotation, type Station } from '../shared/circuit/track';
 import { driveLoadBlend, rollingGrip, tireCue } from '../shared/tire-feedback';
 import {
   cornerSupport,
@@ -135,6 +137,8 @@ function createZeroWheelSnapshot(index: WheelIndex): WheelSnapshot {
  * All per-tick vectors and outputs are pre-allocated to keep the 120Hz loop allocation-free.
  */
 export class VehiclePhysicsRig {
+  private readonly terrain?: CircuitTerrain;
+  readonly limits = { speed: 0, vertical: 0, legacySpeed: 0, legacyVertical: 0 };
   private readonly world: RAPIER.World;
   private readonly eventQueue: RAPIER.EventQueue;
   private readonly layout: WorldLayout;
@@ -299,9 +303,16 @@ export class VehiclePhysicsRig {
     this.streetContacts = new StreetContacts(this.chunkManager, this.poleList);
     this.chunkManager.update(layout.spawnPos.x, layout.spawnPos.z, true);
     this.potholeCooldowns = new Float64Array(layout.potholes?.length ?? 0);
-    this.createNpcProxyPool();
+    if (layout.circuit) {
+      this.terrain = new CircuitTerrain(this.world, layout.circuit, (handle, kind) =>
+        this.colliderMeta.set(handle, { kind, surface: 'asphalt' }),
+      );
+      this.terrain.center.index = layout.circuit.points.indexOf(layout.spawnPos as Station);
+      this.terrain.update(layout.spawnPos.x, layout.spawnPos.z);
+    } else this.createNpcProxyPool();
     this.syncRapierQueries();
     this.testBoxBody = this.createTestBox();
+    if (this.terrain) this.testBoxBody.setEnabled(false);
     const { body, collider } = this.createChassisBody();
     this.chassisBody = body;
     this.chassisCollider = collider;
@@ -404,12 +415,16 @@ export class VehiclePhysicsRig {
   }
 
   /** Cleanly repositions the vehicle upright at equilibrium height with zero residual velocity. */
-  teleportToPose(x: number, z: number, yawRad: number): void {
+  teleportToPose(x: number, z: number, yawRad: number, station?: Station): void {
     this.kinematicOverride = false;
     this.autoStopActive = false;
     this.hazardLightsOn = false;
-    const eqY = this.computeEquilibriumChassisY();
-    writeYaw(this.scratchRotQuat, yawRad);
+    const eqY = this.computeEquilibriumChassisY() + (station?.y ?? 0);
+    if (station && this.terrain) {
+      this.terrain.center.index = this.terrain.center.track.points.indexOf(station);
+      this.terrain.update(x, z);
+      Object.assign(this.scratchRotQuat, trackRotation(station));
+    } else writeYaw(this.scratchRotQuat, yawRad);
     this.chassisBody.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
     this.chassisBody.setTranslation({ x, y: eqY, z }, true);
     this.chassisBody.setRotation(this.scratchRotQuat, true);
@@ -429,6 +444,11 @@ export class VehiclePhysicsRig {
     this.scratchPrevLinVel.y = 0;
     this.scratchPrevLinVel.z = 0;
     this.resetWheelBuffers();
+    if (station) {
+      this.lastImpulseNs = 0;
+      this.collisionCooldownSec = 0;
+      for (const w of this.snapshot.wheels) Object.assign(w, createZeroWheelSnapshot(w.index));
+    }
     // The road vibration phase and pothole cooldowns belong to the previous run.
     this.distanceTraveledM = 0;
     this.potholeCooldowns.fill(0);
@@ -561,9 +581,14 @@ export class VehiclePhysicsRig {
       slot.body.setEnabled(false);
     }
     const { spawnPos, spawnYawRad, testBoxSpawnPos } = this.layout;
-    writeYaw(this.scratchRotQuat, spawnYawRad);
+    if (this.terrain) {
+      const start = spawnPos as Station;
+      this.terrain.center.index = this.terrain.center.track.points.indexOf(start);
+      this.terrain.update(start.x, start.z);
+      Object.assign(this.scratchRotQuat, trackRotation(start));
+    } else writeYaw(this.scratchRotQuat, spawnYawRad);
 
-    const eqY = this.computeEquilibriumChassisY();
+    const eqY = this.computeEquilibriumChassisY() + (this.terrain ? spawnPos.y : 0);
     this.chassisBody.setTranslation({ x: spawnPos.x, y: eqY, z: spawnPos.z }, true);
     this.chassisBody.setRotation(this.scratchRotQuat, true);
     this.chassisBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
@@ -612,6 +637,7 @@ export class VehiclePhysicsRig {
     this.collisionCooldownSec = 0;
     this.chunkManager.update(spawnPos.x, spawnPos.z, true);
     if (reason === 'api_reset') {
+      if (this.terrain) this.syncRapierQueries();
       this.tick = 0;
       this.simTimeSec = 0;
     }
@@ -675,7 +701,7 @@ export class VehiclePhysicsRig {
     const angvel = released ? this.chassisBody.angvel() : this.snapshot.angularVelocity;
 
     // Zero-alloc 200m x 200m spatial chunk toggle (only switches bodies on boundary crossings)
-    const chStats = this.chunkManager.update(pos.x, pos.z);
+    const chStats = (this.terrain ?? this.chunkManager).update(pos.x, pos.z);
     if (chStats.changed) {
       this.eventBus.emitChunkTransition(
         this.tick,
@@ -765,6 +791,7 @@ export class VehiclePhysicsRig {
     this.scratchComWorld.z = pos.z + this.scratchUp.z * comY + this.scratchForward.z * -com;
 
     // Step 1: Raycast all 4 wheels and compute suspension spring/damper forces
+    this.terrain?.center.update(pos);
     this.castSuspensionRays(pos, dt, horizSpeed);
 
     const yawRate = dot3(angvel, this.scratchUp);
@@ -914,6 +941,19 @@ export class VehiclePhysicsRig {
       this.scratchWheelRight.z = this.scratchRight.z * cosD + this.scratchForward.z * sinD;
       normalize3(this.scratchWheelRight);
 
+      if (this.terrain) {
+        const f = this.scratchWheelFwd,
+          r = this.scratchWheelRight,
+          n = contactNormal;
+        const lift = dot3(f, n);
+        f.x -= lift * n.x;
+        f.y -= lift * n.y;
+        f.z -= lift * n.z;
+        normalize3(f);
+        r.x = f.y * n.z - f.z * n.y;
+        r.y = f.z * n.x - f.x * n.z;
+        r.z = f.x * n.y - f.y * n.x;
+      }
       const vLong = dot3(this.scratchPointVel, this.scratchWheelFwd);
       const vLat = dot3(this.scratchPointVel, this.scratchWheelRight);
       const slipAngleRad = Math.atan2(vLat, Math.max(Math.abs(vLong), 1.35));
@@ -1209,10 +1249,24 @@ export class VehiclePhysicsRig {
     let postLinvel = this.chassisBody.linvel();
     let postSpeedMag = Math.hypot(postLinvel.x, postLinvel.y, postLinvel.z);
     // Pileups can launch a chassis vertically at less than the horizontal cap.
-    if (postSpeedMag > MAX_PHYSICS_SPEED_MS || postLinvel.y < -12 || postLinvel.y > 8) {
-      const s = postSpeedMag > MAX_PHYSICS_SPEED_MS ? MAX_PHYSICS_SPEED_MS / postSpeedMag : 1;
+    const cap = this.terrain ? 96 : MAX_PHYSICS_SPEED_MS;
+    // Protect vertical velocity relative to the local tangent, including a crest launch.
+    let slope = 0;
+    if (this.terrain) {
+      const center = this.terrain.center,
+        p = center.track.points[center.index]!;
+      slope =
+        p.grade * (p.rz * postLinvel.x - p.rx * postLinvel.z) +
+        p.bank * (p.rx * postLinvel.x + p.rz * postLinvel.z);
+      if (postSpeedMag > MAX_PHYSICS_SPEED_MS) this.limits.legacySpeed++;
+      if (postLinvel.y < -12 || postLinvel.y > 8) this.limits.legacyVertical++;
+    }
+    if (postSpeedMag > cap || postLinvel.y < slope - 12 || postLinvel.y > slope + 8) {
+      if (postSpeedMag > cap) this.limits.speed++;
+      if (postLinvel.y < slope - 12 || postLinvel.y > slope + 8) this.limits.vertical++;
+      const s = postSpeedMag > cap ? cap / postSpeedMag : 1;
       this.scratchVecB.x = postLinvel.x * s;
-      this.scratchVecB.y = clamp(postLinvel.y * s, -12, 8);
+      this.scratchVecB.y = clamp(postLinvel.y * s, slope * s - 12, slope * s + 8);
       this.scratchVecB.z = postLinvel.z * s;
       this.chassisBody.setLinvel(this.scratchVecB, true);
       postLinvel = this.chassisBody.linvel();
@@ -1349,7 +1403,7 @@ export class VehiclePhysicsRig {
       normal.y = hit.normal.y;
       normal.z = hit.normal.z;
 
-      const surface = this.querySurfaceAt(cx, cz);
+      const surface = this.terrain?.surface(contact) ?? this.querySurfaceAt(cx, cz);
       this.wheelSurfaces[idx] = surface;
       const surfDef = SURFACES[surface];
       // Deterministic procedural micro-bump excitation for cobblestone/rail feel + chunked potholes
@@ -1573,7 +1627,7 @@ export class VehiclePhysicsRig {
     const rot = this.chassisBody.rotation();
 
     // Zero-alloc 200m x 200m spatial chunk toggle (only switches bodies on boundary crossings)
-    const chStats = this.chunkManager.update(pos.x, pos.z);
+    const chStats = (this.terrain ?? this.chunkManager).update(pos.x, pos.z);
     if (chStats.changed) {
       this.eventBus.emitChunkTransition(
         this.tick,
@@ -1591,6 +1645,7 @@ export class VehiclePhysicsRig {
 
     let groundedCount = 0;
     let maxGripUtil = 0;
+    let special: SurfaceTag | undefined;
     let cobbleCount = 0;
     let railCount = 0;
     for (let i = 0; i < WHEEL_COUNT; i += 1) {
@@ -1598,12 +1653,20 @@ export class VehiclePhysicsRig {
       if (!w.grounded) continue;
       groundedCount += 1;
       if (w.gripUtilization > maxGripUtil) maxGripUtil = w.gripUtilization;
+      if (
+        this.terrain &&
+        w.surface !== 'asphalt' &&
+        (special === undefined ||
+          SURFACES[special].gripMultiplier > SURFACES[w.surface].gripMultiplier)
+      )
+        special = w.surface;
       if (w.surface === 'cobblestone') cobbleCount += 1;
       if (w.surface === 'trolley_rail') railCount += 1;
     }
 
     const dominantSurface: SurfaceTag =
-      railCount >= 2
+      special ??
+      (railCount >= 2
         ? 'trolley_rail'
         : cobbleCount >= 2
           ? 'cobblestone'
@@ -1611,7 +1674,7 @@ export class VehiclePhysicsRig {
             ? 'trolley_rail'
             : cobbleCount === 1 && groundedCount === 1
               ? 'cobblestone'
-              : this.layout.baseSurface;
+              : this.layout.baseSurface);
 
     if (dominantSurface !== this.lastDominantSurface) {
       this.eventBus.emitSurfaceChange(
@@ -1682,12 +1745,12 @@ export class VehiclePhysicsRig {
     snap.totalCollisions = this.totalCollisions;
     snap.destructiblesHit = this.destructiblesHit;
     snap.potholesHit = this.potholesHit;
-    snap.currentChunkCx = this.chunkManager.stats.cx;
-    snap.currentChunkCz = this.chunkManager.stats.cz;
-    snap.activeChunkCount = this.chunkManager.stats.activeChunkCount;
-    snap.totalChunkCount = this.chunkManager.stats.totalChunkCount;
-    snap.activeStaticColliders = this.chunkManager.stats.activeStaticColliders;
-    snap.totalStaticColliders = this.chunkManager.stats.totalStaticColliders;
+    snap.currentChunkCx = chStats.cx;
+    snap.currentChunkCz = chStats.cz;
+    snap.activeChunkCount = chStats.activeChunkCount;
+    snap.totalChunkCount = chStats.totalChunkCount;
+    snap.activeStaticColliders = chStats.activeStaticColliders;
+    snap.totalStaticColliders = chStats.totalStaticColliders;
     snap.weightTransfer.pitchRad = this.weightState.pitchRad;
     snap.weightTransfer.rollRad = this.weightState.rollRad;
     snap.weightTransfer.visualPitchRad = this.weightState.visualPitchRad;
@@ -1896,6 +1959,7 @@ export class VehiclePhysicsRig {
     const curbBodies: RAPIER.RigidBody[] = [];
     const landmarkBodies: (RAPIER.RigidBody | null)[] = [];
 
+    if (this.layout.circuit) return { buildings: [], walls: [], curbs: [], landmarks: [] };
     const groundBody = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
     const groundCol = this.world.createCollider(
       RAPIER.ColliderDesc.cuboid(this.layout.halfExtentM, 0.5, this.layout.halfExtentM)
@@ -2098,10 +2162,14 @@ export class VehiclePhysicsRig {
       RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(
           this.layout.spawnPos.x,
-          this.computeEquilibriumChassisY(),
+          this.computeEquilibriumChassisY() + (this.terrain ? this.layout.spawnPos.y : 0),
           this.layout.spawnPos.z,
         )
-        .setRotation({ x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) })
+        .setRotation(
+          this.terrain
+            ? trackRotation(this.layout.spawnPos as Station)
+            : { x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) },
+        )
         .setCcdEnabled(true)
         .setLinearDamping(0.04)
         .setAngularDamping(0.12),

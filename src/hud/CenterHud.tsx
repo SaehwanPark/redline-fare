@@ -168,7 +168,14 @@ export function CenterHud({
             <TireStatus cue={v.tireCue} language={settings.language} />
           </div>
           <small>
-            {v.drivingMode} · {surfaces[v.dominantSurface][en]}
+            {v.drivingMode} ·{' '}
+            {
+              surfaces[
+                v.dominantSurface === 'cobblestone' || v.dominantSurface === 'trolley_rail'
+                  ? v.dominantSurface
+                  : 'asphalt'
+              ][en]
+            }
           </small>
           <b class={!free && v.speedKmh > test.limit ? 'dc-warn' : ''}>{Math.round(v.speedKmh)}</b>{' '}
           km/h{' '}

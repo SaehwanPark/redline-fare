@@ -1,3 +1,4 @@
+import { buildCircuitRoad } from './circuit-road';
 import * as THREE from 'three';
 import type { VehiclePreset } from '../shared/presets';
 import { SURFACES } from '../shared/surfaces';
@@ -73,7 +74,8 @@ export function buildWhiteboxScene(
   }
   const floorMesh = new THREE.Mesh(floorGeom, floorMat);
   floorMesh.receiveShadow = true;
-  scene.add(floorMesh);
+  if (layout.circuit) buildCircuitRoad(layout.circuit, scene, disposables);
+  else scene.add(floorMesh);
   disposables.push(floorGeom, floorMat);
 
   // Surface test pads (cobblestone / trolley rail)
@@ -209,7 +211,7 @@ export function buildWhiteboxScene(
     layout.testBoxSpawnPos.y,
     layout.testBoxSpawnPos.z,
   );
-  scene.add(testBoxMesh);
+  if (!layout.circuit) scene.add(testBoxMesh);
   disposables.push(boxGeom, boxMat);
 
   // Player vehicle rig
