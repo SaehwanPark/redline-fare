@@ -66,7 +66,9 @@ export class PracticeTimer {
     readonly section: Section,
   ) {
     const target = (section.from + track.length - 180) % track.length;
-    this.start = track.points.findLastIndex((p) => p.s <= target);
+    let start = track.points.length - 1;
+    while (start > 0 && track.points[start]!.s > target) start--;
+    this.start = start;
     this.previous = track.points[this.start]!.s;
     this.distance = -((section.from - this.previous + track.length) % track.length);
   }

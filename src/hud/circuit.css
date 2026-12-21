@@ -509,3 +509,54 @@
     font-size: 12px;
   }
 }
+.ct-drills .ct-setup {
+  padding-block: 2vh;
+  gap: 1.1vh;
+}
+.ct-section > span {
+  color: var(--muted);
+  font-size: 0.9em;
+  padding-left: 0.25em;
+}
+.ct-section b {
+  display: block;
+  color: var(--gold);
+  font-size: 1.4em;
+  margin-top: 0.9vh;
+}
+.ct-result h2 {
+  font-size: 2.1em;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.ct-result h2 span {
+  font-size: 0.53em;
+}
+.ct-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #071423;
+  border-radius: 8px;
+  gap: 0.4em;
+  padding: 1em;
+  margin-bottom: 0.5em;
+  font-size: 0.9em;
+}
+.ct-metrics b {
+  font-size: 1.52em;
+}
+@media (max-height: 620px) {
+  .ct-drills .ct-setup {
+    gap: 0.7vh;
+  }
+  .ct-drills .ct-selects select {
+    padding-block: 0.88vh;
+  }
+  .ct-drills .ct-part {
+    padding-block: 0.5vh;
+  }
+  .ct-result section {
+    padding: 1.2em;
+    gap: 0.5em;
+  }
+}

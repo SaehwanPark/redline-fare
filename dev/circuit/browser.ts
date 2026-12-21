@@ -124,14 +124,48 @@ async function check(url: string, fallback: boolean) {
     assert.equal(await page.locator('.ct-sectors').count(), 0);
     await page.keyboard.press('p');
     await page.click('.ct-stop button:last-child');
+    const lapSaves = () =>
+      page.evaluate(() =>
+        Object.keys(localStorage)
+          .filter((k) => k.startsWith('redline-fare:lap:'))
+          .sort()
+          .map((k) => localStorage.getItem(k)),
+      );
+    const preserved = await lapSaves();
+    await page.click('.ct-setup > .ct-choice:first-child button:nth-child(3)');
+    await page.waitForSelector('.ct-drills');
+    assert(
+      await page.evaluate(
+        () => document.querySelector('.ct-go')!.getBoundingClientRect().bottom <= innerHeight,
+      ),
+    );
+    await shot('practice-setup');
+    await page.click('.ct-go');
+    await page.waitForSelector('.ct-live');
+    await shot('practice');
+    const run = () => page.evaluate(() => window.circuitProbe.practice());
+    const drill = await run();
+    await page.waitForSelector('.ct-result');
+    await shot('times');
+    await page.keyboard.press('r');
+    assert.deepEqual(await page.evaluate(() => window.circuitProbe.rest()), [0, 0, 0, 0, 0, 0]);
+    assert.deepEqual(await run(), drill);
+    assert.deepEqual(await lapSaves(), preserved);
+    await shot('retry');
+    await page.click('.ct-to-attack');
+    await page.waitForSelector('.ct-sectors');
+    assert.equal((await page.evaluate(() => window.circuitProbe.read())).best, end.best);
+    assert.deepEqual(await lapSaves(), preserved);
+    await page.keyboard.press('p');
+    await page.click('.ct-stop button:last-child');
     await page.click('.ct-back');
     await page.waitForSelector('.title-track');
     assert.equal(await save(), prior);
     assert.deepEqual(errors, []);
-    const result = { version: browser.version(), stats, invalid, end, crashes };
+    const result = { version: browser.version(), stats, invalid, end, crashes, drill };
     writeFileSync(output + '/' + backend + '.json', JSON.stringify(result, null, 2));
     console.log(stats.backendName, stats.drawCalls, end);
-    return { end, crashes };
+    return { end, crashes, drill };
   } finally {
     await browser.close();
   }

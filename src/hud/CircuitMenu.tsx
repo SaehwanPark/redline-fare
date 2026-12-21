@@ -1,3 +1,4 @@
+import { sections, type Section } from '../shared/circuit/practice';
 import index from '../data/generated/circuit-index.json';
 import { courses, times, type Setup, type CourseId } from '../shared/circuit/setup';
 import { DRIVING_MODE_ORDER, VEHICLE_PRESET_ORDER, VEHICLE_PRESETS } from '../shared/presets';
@@ -21,7 +22,17 @@ const drawings = new Map(
     ];
   }),
 );
-export function CourseMap({ id, x, z }: { id: CourseId; x?: number; z?: number }) {
+export function CourseMap({
+  id,
+  x,
+  z,
+  section = null,
+}: {
+  section?: Section | null;
+  id: CourseId;
+  x?: number;
+  z?: number;
+}) {
   const map = index[id],
     drawing = drawings.get(id)!,
     small = x !== undefined && z !== undefined;
@@ -31,24 +42,35 @@ export function CourseMap({ id, x, z }: { id: CourseId; x?: number; z?: number }
       <g fill="none" stroke-linejoin="round" stroke-linecap="round">
         <path d={drawing.plan} stroke="#061321" stroke-width={small ? 22 : 14} />
         <path d={drawing.plan} stroke="#f9f6ed" stroke-width={small ? 10 : 7} />
-        {!small && (
-          <>
-            <path
-              d={drawing.plan}
-              stroke="#ffca35"
-              stroke-width="7"
-              pathLength="300"
-              stroke-dasharray="100 200"
-            />
-            <path
-              d={drawing.plan}
-              stroke="#5ee1d6"
-              stroke-width="7"
-              pathLength="300"
-              stroke-dasharray="100 200"
-              stroke-dashoffset="-100"
-            />
-          </>
+        {section ? (
+          <path
+            d={drawing.plan}
+            stroke="#ffca35"
+            stroke-width={small ? 20 : 13}
+            pathLength={map.length}
+            stroke-dasharray={String(section.to - section.from) + ' ' + map.length}
+            stroke-dashoffset={-section.from}
+          />
+        ) : (
+          !small && (
+            <>
+              <path
+                d={drawing.plan}
+                stroke="#ffca35"
+                stroke-width="7"
+                pathLength="300"
+                stroke-dasharray="100 200"
+              />
+              <path
+                d={drawing.plan}
+                stroke="#5ee1d6"
+                stroke-width="7"
+                pathLength="300"
+                stroke-dasharray="100 200"
+                stroke-dashoffset="-100"
+              />
+            </>
+          )
         )}
       </g>
       <circle cx={sx} cy={sy} r={small ? 13 : 10} fill="#fff" stroke="#0b1b2e" stroke-width="6" />
@@ -89,6 +111,8 @@ export function CircuitMenu({
     t = (ko: string, eng: string) => (en ? eng : ko);
   const course = courses.find((c) => c.id === s.id)!,
     map = index[s.id];
+  const practice = sections(s.id, map);
+  const section = s.practice === null ? null : practice[s.practice]!;
   const labels = [
     t('서스펜션', 'Suspension'),
     t('터보', 'Turbo'),
@@ -97,7 +121,7 @@ export function CircuitMenu({
   ];
   const light = [t('아침', 'Morning'), t('낮', 'Midday'), t('노을', 'Sunset'), t('심야', 'Night')];
   return (
-    <main class="ct-menu">
+    <main class={section ? 'ct-menu ct-drills' : 'ct-menu'}>
       <header>
         <button class="ct-back" onClick={back} disabled={loading}>
           ← {t('메인 메뉴', 'Main menu')}
@@ -115,7 +139,7 @@ export function CircuitMenu({
                 key={c.id}
                 disabled={loading}
                 aria-pressed={s.id === c.id}
-                onClick={() => change({ ...s, id: c.id })}
+                onClick={() => change({ ...s, id: c.id, practice: section ? 0 : null })}
               >
                 0{i + 1} {c.name}
               </button>
@@ -123,7 +147,7 @@ export function CircuitMenu({
           </div>
           <div class="ct-art">
             <div class="ct-stamp">EIFEL / DE</div>
-            <CourseMap id={s.id} />
+            <CourseMap id={s.id} section={section} />
             <div class="ct-track-name">
               <small>{course.year}</small>
               <h1>{course.name}</h1>
@@ -156,8 +180,16 @@ export function CircuitMenu({
               </b>
             </div>
             <div>
-              <small>{t('개인 최고', 'Personal best')}</small>
-              <b>{formatTime(best)}</b>
+              <small>{section ? t('연습 거리', 'Section') : t('개인 최고', 'Personal best')}</small>
+              <b>
+                {section ? (
+                  <>
+                    {Math.round(section.to - section.from)} <em>m</em>
+                  </>
+                ) : (
+                  formatTime(best)
+                )}
+              </b>
             </div>
           </div>
           <span class="ct-credit">
@@ -167,11 +199,44 @@ export function CircuitMenu({
         <fieldset class="ct-setup" disabled={loading}>
           <div class="ct-choice">
             {[true, false].map((attack) => (
-              <button aria-pressed={s.attack === attack} onClick={() => change({ ...s, attack })}>
+              <button
+                aria-pressed={!section && s.attack === attack}
+                onClick={() => change({ ...s, attack, practice: null })}
+              >
                 {attack ? t('타임 어택', 'Time attack') : t('자유 주행', 'Free drive')}
               </button>
             ))}
+            <button
+              aria-pressed={!!section}
+              onClick={() => change({ ...s, attack: false, practice: s.practice ?? 0 })}
+            >
+              {t('구간 연습', 'Practice')}
+            </button>
           </div>
+          {section && (
+            <div class="ct-selects ct-section">
+              <label>
+                {t('코너 또는 섹터', 'Corner or sector')}
+                <select
+                  value={s.practice!}
+                  onChange={(e) => change({ ...s, practice: e.currentTarget.selectedIndex })}
+                >
+                  {practice.map((item, i) => (
+                    <option value={i}>
+                      {item.name.startsWith('S') && item.name.length === 2
+                        ? t('섹터 ', 'Sector ') + item.name[1]
+                        : item.name}{' '}
+                      · {Math.round(item.to - item.from)} m
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <span>
+                {t('준비 거리', 'Run-up')}
+                <b>180 m</b>
+              </span>
+            </div>
+          )}
           <div class="ct-selects">
             <label>
               {t('차량', 'Vehicle')}
@@ -231,15 +296,20 @@ export function CircuitMenu({
                   '코스를 불러오지 못했습니다. 연결을 확인해 주세요.',
                   'Could not load this course. Check your connection.',
                 )
-              : s.id === 'south'
+              : section && s.id !== 'south'
                 ? t(
-                    '1968년 복원판입니다. 옛 피트와 분기, Bocksberg와 Müllenbach 일부는 추정해 만들었습니다.',
-                    '1968 reconstruction. The pits, junctions and parts of Bocksberg and Müllenbach are estimated.',
+                    'R로 구간을 반복합니다. 연습 시간은 랩 기록에 포함되지 않습니다.',
+                    'Press R to retry. Practice times stay out of your lap records.',
                   )
-                : t(
-                    '면허 없이 모든 차량과 부품을 사용할 수 있습니다. 차고와 잔액은 그대로 유지됩니다.',
-                    'All cars and parts are available without a license. Your garage and balance stay unchanged.',
-                  )}
+                : s.id === 'south'
+                  ? t(
+                      '1968년 복원판입니다. 옛 피트와 분기, Bocksberg와 Müllenbach 일부는 추정해 만들었습니다.',
+                      '1968 reconstruction. The pits, junctions and parts of Bocksberg and Müllenbach are estimated.',
+                    )
+                  : t(
+                      '면허 없이 모든 차량과 부품을 사용할 수 있습니다. 차고와 잔액은 그대로 유지됩니다.',
+                      'All cars and parts are available without a license. Your garage and balance stay unchanged.',
+                    )}
           </p>
           <button class="ct-go" onClick={go}>
             {loading

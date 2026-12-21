@@ -1,3 +1,5 @@
+import type { PracticeTimer } from '../shared/circuit/practice';
+import { PracticeResult } from './PracticeResult';
 import type { VehicleSnapshot } from '../shared/types';
 import type { DriverSettings } from '../shared/driver-settings';
 import { formatTime, type Fault, type LapClock } from '../shared/circuit/timing';
@@ -8,6 +10,9 @@ import { TireStatus } from './TireStatus';
 
 interface Props {
   setup: Setup;
+  practice: PracticeTimer | null;
+  previous: PracticeTimer | null;
+  attackNow: () => void;
   settings: DriverSettings;
   clock: LapClock;
   v: Readonly<VehicleSnapshot>;
@@ -22,6 +27,9 @@ interface Props {
 }
 export function CircuitHud({
   setup,
+  practice,
+  previous,
+  attackNow,
   settings,
   clock: c,
   v,
@@ -63,8 +71,22 @@ export function CircuitHud({
             ? c.lap
               ? 'LAP ' + String(c.lap).padStart(2, '0')
               : t('준비 주행', 'Out lap')
-            : t('자유 주행', 'Free drive')}
+            : practice
+              ? t('구간 연습', 'Practice')
+              : t('자유 주행', 'Free drive')}
         </small>
+        {practice && (
+          <>
+            <strong>{formatTime(practice.elapsed)}</strong>
+            <div class="ct-best">{practice.section.name}</div>
+            {practice.started && (
+              <small>
+                {t('진입', 'Entry')} {Math.round(practice.entry)} · {t('최저', 'Min')}{' '}
+                {Math.round(practice.minimum)}
+              </small>
+            )}
+          </>
+        )}
         {attack && (
           <>
             <strong>{formatTime(c.elapsed)}</strong>
@@ -100,13 +122,26 @@ export function CircuitHud({
         )}
       </div>
       <div class="ct-buttons">
-        <button onClick={recover}>{t('복구', 'Recover')} R</button>
+        <button onClick={recover}>
+          {practice ? t('재시작', 'Retry') : t('복구', 'Recover')} R
+        </button>
         <button aria-label={t('일시정지', 'Pause')} onClick={toggle}>
           Ⅱ Esc
         </button>
       </div>
       <div class="ct-banner" role="status">
-        {attack && c.fault ? (
+        {practice ? (
+          <div class={practice.fault ? 'ct-fault' : ''}>
+            {practice.fault ? (
+              faults[practice.fault] + ' · ' + t('다시 시작 R', 'Retry R')
+            ) : (
+              <>
+                {practice.started ? t('남은 거리', 'To finish') : t('계측 시작까지', 'Timing in')}{' '}
+                {Math.max(0, Math.ceil(practice.remaining))} m
+              </>
+            )}
+          </div>
+        ) : attack && c.fault ? (
           <div class="ct-fault">
             {faults[c.fault]} · {t('무효 랩', 'Invalid lap')}
             <small>
@@ -129,7 +164,12 @@ export function CircuitHud({
         ) : null}
       </div>
       <div class="ct-hud ct-mini">
-        <CourseMap id={setup.id} x={v.position.x} z={v.position.z} />
+        <CourseMap
+          section={practice?.section ?? null}
+          id={setup.id}
+          x={v.position.x}
+          z={v.position.z}
+        />
         <b>
           {next[0]} {Math.round(remaining)} m
         </b>
@@ -165,6 +205,17 @@ export function CircuitHud({
           />
         )
       )}
+      {practice?.done && (
+        <PracticeResult
+          en={en}
+          run={practice}
+          previous={previous}
+          fault={practice.fault ? faults[practice.fault] : null}
+          leave={leave}
+          restart={restart}
+          attack={attackNow}
+        />
+      )}
       {paused && (
         <div class="ct-stop">
           <section role="dialog" aria-modal="true" aria-label={t('일시정지', 'Paused')}>
@@ -189,8 +240,17 @@ export function CircuitHud({
             <button class="ct-go" onClick={toggle}>
               {t('계속 주행', 'Resume')} <span>Esc</span>
             </button>
-            <button onClick={recover}>{t('가까운 지점으로 복구', 'Recover nearby')} R</button>
-            <button onClick={restart}>{t('처음부터 다시 시작', 'Restart session')}</button>
+            {practice ? (
+              <>
+                <button onClick={restart}>{t('구간 다시 시작', 'Retry section')} R</button>
+                <button onClick={attackNow}>{t('타임 어택으로', 'Time attack')}</button>
+              </>
+            ) : (
+              <>
+                <button onClick={recover}>{t('가까운 지점으로 복구', 'Recover nearby')} R</button>
+                <button onClick={restart}>{t('처음부터 다시 시작', 'Restart session')}</button>
+              </>
+            )}
             <button onClick={leave}>{t('서킷 선택으로', 'Circuit menu')}</button>
           </section>
         </div>

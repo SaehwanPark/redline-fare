@@ -83,6 +83,7 @@
     "test:browser:license-mouse": "tsx dev/browser/license-mouse.ts",
     "test:low-speed": "tsx dev/headless/low-speed.ts",
     "test:circuit": "tsx dev/circuit/run.ts",
+    "test:circuit:practice": "tsx dev/circuit/practice.ts",
     "test:browser:circuit": "tsx dev/circuit/browser.ts"
   },
   "dependencies": {

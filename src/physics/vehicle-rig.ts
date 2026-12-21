@@ -70,6 +70,18 @@ import { fixture } from '../shared/street-layout';
 import { PoleContact, StreetContacts } from './street-contacts';
 import { ChunkColliderManager } from './chunk-collider-manager';
 
+const NEUTRAL_INPUT: Readonly<ProcessedInputFrame> = {
+  throttle: 0,
+  brake: 0,
+  steerAngleRad: 0,
+  steerNorm: 0,
+  handbrake: 0,
+  absActive: false,
+  tcsActive: false,
+  countersteerRad: 0,
+  freelookYaw: 0,
+  freelookPitch: 0,
+};
 const AIR_DENSITY = 1.225;
 const GRAVITY = 9.81;
 
@@ -217,18 +229,7 @@ export class VehiclePhysicsRig {
   ];
 
   private readonly scratchRay: RAPIER.Ray;
-  private readonly scratchProcessedInput: ProcessedInputFrame = {
-    throttle: 0,
-    brake: 0,
-    steerAngleRad: 0,
-    steerNorm: 0,
-    handbrake: 0,
-    absActive: false,
-    tcsActive: false,
-    countersteerRad: 0,
-    freelookYaw: 0,
-    freelookPitch: 0,
-  };
+  private readonly scratchProcessedInput: ProcessedInputFrame = { ...NEUTRAL_INPUT };
   private readonly scratchDriveOut: DrivetrainOutput = {
     frontLeftTorqueNm: 0,
     frontRightTorqueNm: 0,
@@ -445,6 +446,7 @@ export class VehiclePhysicsRig {
     this.scratchPrevLinVel.z = 0;
     this.resetWheelBuffers();
     if (station) {
+      Object.assign(this.scratchProcessedInput, NEUTRAL_INPUT);
       this.lastImpulseNs = 0;
       this.collisionCooldownSec = 0;
       for (const w of this.snapshot.wheels) Object.assign(w, createZeroWheelSnapshot(w.index));
@@ -582,6 +584,7 @@ export class VehiclePhysicsRig {
     }
     const { spawnPos, spawnYawRad, testBoxSpawnPos } = this.layout;
     if (this.terrain) {
+      Object.assign(this.scratchProcessedInput, NEUTRAL_INPUT);
       const start = spawnPos as Station;
       this.terrain.center.index = this.terrain.center.track.points.indexOf(start);
       this.terrain.update(start.x, start.z);
@@ -645,6 +648,8 @@ export class VehiclePhysicsRig {
       this.simTimeSec = 0;
     }
     this.world.propagateModifiedBodyPositionsToColliders();
+    // Complete broad-phase updates before the first suspension query of a retry.
+    if (this.terrain && reason === 'api_reset') this.syncRapierQueries();
     this.syncSnapshot(FIXED_DT);
     this.snapshot.prevPosition.x = this.snapshot.position.x;
     this.snapshot.prevPosition.y = this.snapshot.position.y;

@@ -50,8 +50,26 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
         fault: c.fault,
       };
     },
+    practice() {
+      const c = get();
+      for (let tick = 0; tick < 130000 && !hooks.blocked(); tick++) step(driver.drive(v, c.loc));
+      if (!hooks.blocked()) throw Error('No practice result');
+      renderer.resetVisuals(v);
+      hooks.draw(false);
+      return { tick: v.tick, s: c.loc.s, speed: v.speedMs };
+    },
     stats() {
       return renderer.stats;
+    },
+    rest() {
+      return [
+        v.tick,
+        v.speedMs,
+        v.steeringAngleRad,
+        v.freelookYaw,
+        v.freelookPitch,
+        Number(v.brakingLightsOn),
+      ];
     },
     read() {
       return { tick: v.tick, best: get().best?.time, speed: v.speedMs };
@@ -82,6 +100,8 @@ declare global {
         grade: number;
         fault: string | null;
       };
+      practice: () => { tick: number; s: number; speed: number };
+      rest: () => number[];
       stats: () => SessionHooks['renderer']['stats'];
       read: () => { tick: number; best: number | undefined; speed: number };
     };

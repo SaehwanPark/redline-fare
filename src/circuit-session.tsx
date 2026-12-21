@@ -9,6 +9,7 @@ import { VEHICLE_PRESETS } from './shared/presets';
 import { applyUpgradeLoadout } from './shared/upgrades';
 import type { DriverSettings } from './shared/driver-settings';
 import { recordKey, type Setup } from './shared/circuit/setup';
+import { PracticeTimer, sections } from './shared/circuit/practice';
 import { LapClock } from './shared/circuit/timing';
 import { parseTrack, circuitLayout, type Track } from './shared/circuit/track';
 import index from './data/generated/circuit-index.json';
@@ -62,7 +63,10 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
         if (!response.ok) throw new Error('Track unavailable');
         const track = parseTrack(await response.json(), setup.id);
         if (track.length !== index[setup.id].length) throw new Error('Unexpected layout');
-        await drive(canvas, hud, settings, setup, track, menu);
+        await drive(canvas, hud, settings, setup, track, menu, () => {
+          setup = { ...setup, practice: null, attack: true };
+          void go();
+        });
         window.removeEventListener('keydown', key);
       } catch {
         failed = true;
@@ -82,8 +86,13 @@ async function drive(
   setup: Setup,
   track: Track,
   menu: () => void,
+  attack: () => void,
 ) {
-  const start = track.points.length - 36;
+  const section =
+    setup.practice === null ? null : sections(setup.id, index[setup.id])[setup.practice]!;
+  let practice = section ? new PracticeTimer(track, section) : null;
+  let previous: PracticeTimer | null = null;
+  const start = practice?.start ?? track.points.length - 36;
   const layout = circuitLayout(track, start);
   const sim = await HeadlessSimulation.create({
     layout,
@@ -92,6 +101,7 @@ async function drive(
     seed: 71,
   });
   sim.loadPreset(applyUpgradeLoadout(VEHICLE_PRESETS[setup.car], setup.parts).preset, true);
+  if (practice) sim.reset();
   let renderer: RendererController;
   try {
     renderer = await RendererController.create(canvas, layout, sim.getPreset());
@@ -125,6 +135,12 @@ async function drive(
     render(
       <CircuitHud
         setup={setup}
+        practice={practice}
+        previous={previous}
+        attackNow={() => {
+          session.dispose();
+          attack();
+        }}
         settings={settings}
         paused={paused}
         idle={idle}
@@ -145,17 +161,31 @@ async function drive(
     sim,
     draw,
     exit: leave,
-    blocked: () => false,
+    blocked: () => practice?.done ?? false,
+    menu(e) {
+      if (!practice?.done || e.repeat) return false;
+      if (e.code === 'Escape') leave();
+      else if (e.code === 'Enter') session.restart();
+      else return false;
+      return true;
+    },
     step(raw) {
       if (idle && !raw.throttle && !raw.brake) return;
       idle = false;
       sim.step(raw);
-      if (setup.attack) clock.tick(v);
+      if (practice) {
+        clock.tick(v);
+        practice.advance(v.tick, clock.loc.s, v.speedKmh, clock.fault);
+      } else if (setup.attack) clock.tick(v);
       else clock.loc.update(v.position);
     },
     restart() {
       idle = true;
-      if (reset) {
+      if (reset || practice) {
+        if (practice) {
+          if (practice.done && !practice.fault) previous = practice;
+          practice = new PracticeTimer(track, practice.section);
+        }
         reset = false;
         sim.reset();
         const best = clock.best;
