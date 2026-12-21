@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import type { Browser } from 'playwright';
 import { installClock } from './keyboard';
 import { views } from './streets-observer';
+import { pickupPin } from '../art/pickup-pin';
+import { captureBuild } from '../art/record';
 
 type Frame = ReturnType<Window['readStreetView']>;
 const variants = ['default', 'wide', 'far', 'velocity'] as const;
@@ -16,6 +18,7 @@ async function run(
   view: (typeof views)[number],
   variant: string,
   dir: string,
+  backend?: 'WebGPU' | 'WebGL2',
 ) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
   const errors: string[] = [];
@@ -24,12 +27,15 @@ async function run(
     if (m.type() === 'error' || /validation error|shader error/i.test(m.text()))
       errors.push(m.text());
   });
+  if (backend === 'WebGL2')
+    await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
   await page.addInitScript(installClock, 1000 / 60);
   await useLicense(page);
-  await page.goto(url + '?view=' + view.id + '&camera=' + variant);
+  await page.goto(url + '?view=' + view.id + '&camera=' + variant + (backend ? '&pins' : ''));
   await page.locator('.title-drive').evaluate((button: HTMLButtonElement) => button.click());
   await page.locator('.hud-speed').waitFor({ state: 'attached' });
   const samples: Frame[] = [];
+  const pins = [];
   let time = 0;
   const base = join(dir, view.id + '-' + variant);
   for (let delta = -120; delta <= 120; delta += 10) {
@@ -48,10 +54,26 @@ async function run(
         sample.impacts === 0,
     );
     if (!delta) assert(Math.hypot(sample.x - view.x, sample.z - view.z) < 0.01);
+    if (backend) assert(sample.backend.endsWith(backend));
+    if (backend && view.id === 'old-city') {
+      assert(sample.projection.pin);
+      const pin = await pickupPin(
+        page,
+        base + '-pin-' + sample.tick + '.png',
+        sample.projection.pin,
+      );
+      pins.push({ tick: sample.tick, ...pin });
+    }
     if (delta % 120 === 0) await page.screenshot({ path: base + '-' + target + '.png' });
     samples.push(sample);
   }
   writeFileSync(base + '.json', JSON.stringify(samples, null, 2) + '\n');
+  if (pins.length) {
+    writeFileSync(base + '.pins.json', JSON.stringify(pins));
+    assert.equal(pins.length, 25);
+    for (const p of pins)
+      assert(p.contrast >= 75 && p.blue >= 24, base + ' pickup pin at ' + p.tick);
+  }
   assert.deepEqual(errors, []);
   await page.close();
   return samples;
@@ -73,13 +95,18 @@ function summarize(samples: Frame[]) {
     hiddenStop: stops.filter((s) => s !== 'clear').length,
   };
 }
-export async function compareCameras(browser: Browser, url: string, dir: string) {
+export async function compareCameras(
+  browser: Browser,
+  url: string,
+  dir: string,
+  backend?: 'WebGPU' | 'WebGL2',
+) {
   mkdirSync(dir, { recursive: true });
   const summary = [];
   for (const view of views) {
     let original: Frame[] = [];
     for (const variant of variants) {
-      const samples = await run(browser, url, view, variant, dir);
+      const samples = await run(browser, url, view, variant, dir, backend);
       if (variant === 'default') original = samples;
       for (const [i, sample] of samples.entries()) {
         const reference = original[i]!;
@@ -101,4 +128,9 @@ export async function compareCameras(browser: Browser, url: string, dir: string)
   }
   console.table(summary);
   writeFileSync(join(dir, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
+  if (backend)
+    writeFileSync(
+      join(dir, 'browser.json'),
+      JSON.stringify({ chrome: browser.version(), build: captureBuild() }),
+    );
 }

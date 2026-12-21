@@ -9,9 +9,9 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 - Reflect course scenery in the car and carry the haze up the slopes. Remove dark speckling around distant tree crowns.
 - Shape the twin headlight beams around the road grade and bank. Brighten running lights and separate ghost cars and guide arrows from the lit tarmac.
 - Show a waiting passenger at sidewalk pickups. Refresh the route and speed as the vehicle enters and leaves automatic alignment.
-
 - Keep the chase camera closer at speed and ease it forward near walls and overhangs. Raise the hood view above each car’s nose and damp its pitch and roll. Respect reduced motion when reversing and switching views.
 - Keep the distant guide arrows visible over crests by tilting their tips up gradually.
+- Outline city arrows against reflective roads. Reuse the curb anchor, sky palette and sun direction between changes.
 
 ## [1.29.0] - 2026-12-21
 

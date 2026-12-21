@@ -1,3 +1,4 @@
+import { hold } from './hold';
 import { inspectDrs } from './drs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -137,6 +138,14 @@ await withPreview(async (url) => {
             );
             await page.waitForTimeout(180);
             await page.screenshot({ path: base + '.png' });
+            if (process.argv.includes('--hold')) {
+              const stats = await hold(page);
+              writeFileSync(base + '.hold.json', JSON.stringify(stats));
+              assert(
+                stats.rows.every((r) => r.changed === 0),
+                'Unstable fixed camera ' + base,
+              );
+            }
             if (process.argv.includes('--lights')) {
               const report = await page.evaluate(() => window.artLights());
               assert(report.backend.includes(backend));

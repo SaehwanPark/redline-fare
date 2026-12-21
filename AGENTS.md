@@ -8,7 +8,7 @@
 
 Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 주행 모드다. [검증 기록](docs/circuit-validation.md)에 세 코스의 계측·연습·고스트, [자료 대조](docs/circuit-sources.md)에 원자료와 역사 복원의 범위, 상업 출시 전에 확인할 사항을 기록한다. 1.25.0의 [코너 탈출과 제동 조정](docs/circuit-tuning.md)은 서킷에만 적용한다. 물리 버전이 다른 기록과 고스트는 섞지 않는다. [1.25.0 통합 검증](docs/circuit-release.md)에서 입력별 장거리 주행, 기록 호환성, 주야간과 두 해상도의 프레임 간격, 도심 회귀를 확인한다.
 
-[주행 화면 개선 계획](docs/artwork.md)의 단계별 선행 조건을 따른다. [1.26.0 기준선](docs/art-baseline.md)과 [1.27.0의 차량과 접지](docs/art-vehicles.md)는 같은 입력의 정지 화면과 물리 기록을 대조한다. Phase 14부터 [방호벽 수정 후 1.27.1의 물리 3 기준선](docs/art-rails.md)을 쓴다. [1.28.0의 노면·서킷 환경](docs/art-circuits.md)에서 보이는 면과 접촉면, 제동판 시야와 원경 전환을 대조한다. [1.29.0의 도심](docs/art-city.md)에서 점포 반복, 거리명과 표식의 가림, 소품의 충돌과 파손·복구 및 교통·운송 회귀를 확인한다. 영상은 Phase 17 최종 후보에서 검증한다.
+[주행 화면 개선 계획](docs/artwork.md)의 단계별 선행 조건을 따른다. [1.26.0 기준선](docs/art-baseline.md)과 [1.27.0의 차량과 접지](docs/art-vehicles.md)는 같은 입력의 정지 화면과 물리 기록을 대조한다. Phase 14부터 [방호벽 수정 후 1.27.1의 물리 3 기준선](docs/art-rails.md)을 쓴다. [1.28.0의 노면·서킷 환경](docs/art-circuits.md)에서 보이는 면과 접촉면, 제동판 시야와 원경 전환을 대조한다. [1.29.0의 도심](docs/art-city.md)에서 점포 반복, 거리명과 표식의 가림, 소품의 충돌과 파손·복구 및 교통·운송 회귀를 확인한다. [1.30.0의 빛과 카메라](docs/art-light.md)에서 같은 조명과 시점으로 비교한 뒤 통합한 10장면, 주야간과 동적 해상도, 승차·서킷 안내를 확인한다. 영상은 Phase 17 최종 후보에서 검증한다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
@@ -55,6 +55,7 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 - `node --import tsx dev/circuit/versions.ts <1.24.0 폴더> <1.25.0 폴더>` — 두 배포 ZIP을 푼 경로를 지정해 같은 탭의 물리 버전별 기록과 고스트를 대조한다.
 - `npm run art:pavement` / `npm run art:rail-surface` / `npm run art:forest` — 세 코스의 표면·바퀴와 접촉음, 모든 방호벽 이음매, 수관 반경과 주행 공간을 대조한다. [재현 절차](docs/art-circuits.md#replay)에 필요한 원본과 환경 변수를 정리했다.
 - `npm run art:architecture` / `npm run art:fixtures` — 전체 점포의 돌출과 통행 공간, 도시 소품 3,897개의 위치·형상과 근접 통과를 대조한다. [도심 검증](docs/art-city.md#replay)의 `art:city -- --shops`는 같은 시점의 간판과 안내 가림, `test:browser:poles -- --stills`는 주야간 그림자·등화·충격과 복구를 확인한다.
+- `npm run art:city -- --mesh --lights --boarding --shops` / `npm run art:circuit -- --mesh --lights` — [빛과 카메라 검증](docs/art-light.md#replay)의 실제 차체 가림과 조명·승차를 확인한다. 두 명령에 `--drs`를 쓰면 100%와 80%를 비교한다. 이때 `--boarding`과 `--shops`는 빼고 실행한다. `test:browser:streets -- --camera --pins`는 승차 아이콘을, `art:circuit -- --drs --mesh --lights --hold S2`는 고정된 카메라에서 화면 갱신 사이의 밝기 변화를 검사한다.
 - `npm run art:transitions` — 주행 중 지형·수목 묶음을 바꾸는 틱의 픽셀과 제동판·안내·고스트 가림을 검사한다. `art:circuit -- --sites`와 `--boards`는 피트·계곡 6곳과 보조 표지 16곳이다. `test:browser:allocations -- --circuit`은 북쪽 패드 입력 3,920프레임을 표집한다.
 - `npm run art:skims -- --stress` — 세 코스의 직선 방호벽에서 3,456조건의 접촉점과 이음매 통과를 대조한다. `node --import tsx dev/circuit/versions.ts --rails <1.27.0 폴더> <1.27.1 폴더>`로 물리 2·3의 기록 격리를 확인한다.
 - `npm run test:browser:circuit-production -- --track=gp --refresh` — 100ms마다 갱신한 패드 입력을 20·30·60·120Hz에서 재생하고 전체 기록과 고스트를 120Hz 물리 기준 주행과 대조한다.

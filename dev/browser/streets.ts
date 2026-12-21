@@ -192,6 +192,10 @@ async function captureView(
 async function capture(url: string) {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
+    if (compare && requested.includes('--pins')) {
+      await compareCameras(browser, url, join(dir, 'camera'), 'WebGPU');
+      return await compareCameras(browser, url, join(dir, 'camera-webgl2'), 'WebGL2');
+    }
     if (compare) return await compareCameras(browser, url, join(dir, 'camera'));
     for (const backend of ['WebGPU', 'WebGL2']) {
       if (requested.includes('--primary') && backend !== 'WebGPU') continue;
