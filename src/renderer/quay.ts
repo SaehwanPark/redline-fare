@@ -1,3 +1,8 @@
+import { MeshStandardNodeMaterial } from 'three/webgpu';
+import { positionWorld, texture, vec2 } from 'three/tsl';
+import { SeededRng } from '../shared/math';
+import { createCanvas } from './textures';
+import type { Disposable } from './mesh-batch';
 import * as THREE from 'three';
 import type { WaterZoneDef } from '../shared/city-pack';
 import type { WallDef, WorldLayout } from '../shared/world-layout';
@@ -83,4 +88,70 @@ export function perimeter(walls: readonly WallDef[]) {
     }
   }
   return parts;
+}
+
+// A continuous course of scored stone. Project in metres so the colour
+// of each pier can change without stretching the stonework to fit it.
+export function cutStone(resources: Disposable[], roughness: number) {
+  const { canvas, ctx } = createCanvas(512);
+  canvas.height = 128;
+  const rng = new SeededRng(932);
+  const bevel = (x: number, y: number, w: number, h: number) => {
+    const shade = rng.range(209, 245);
+    ctx.fillStyle = 'rgb(' + (shade + 4) + ',' + shade + ',' + (shade - 4) + ')';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#282724ac';
+    ctx.fillRect(x, y, 1.1, h);
+    ctx.fillRect(x, y, w, 1.3);
+    ctx.fillStyle = '#fffde99b';
+    ctx.fillRect(x + 1.2, y + 1.3, w - 1.2, 1.7);
+    ctx.fillRect(x + 1.2, y + 1.3, 1.25, h - 1.3);
+    ctx.fillStyle = '#230d093e';
+    ctx.fillRect(x, y + h - 1.3, w, 1.3);
+    ctx.fillRect(x + w - 1.25, y, 1.25, h);
+  };
+  for (const [y, h, w, offset] of [
+    [0, 15, 128, 0],
+    [15, 6, 128, 0],
+    [21, 27, 64, 0],
+    [48, 27, 64, 32],
+    [75, 28, 64, 0],
+    [103, 25, 128, 64],
+  ] as const) {
+    for (let x = -offset; x < 512; x += w) bevel(x, y, w, h);
+  }
+  for (let i = 0; i < 103; i++) {
+    const x = rng.range(0, 512),
+      y = 21,
+      d = rng.range(8, 73);
+    const drip = ctx.createLinearGradient(x, y, x, y + d);
+    drip.addColorStop(0, '#39363445');
+    drip.addColorStop(1, '#1a191600');
+    ctx.fillStyle = drip;
+    ctx.fillRect(x, y, rng.range(1.13, 8), d);
+  }
+  const stain = ctx.createLinearGradient(0, 0, 0, 128);
+  stain.addColorStop(0, '#0000');
+  stain.addColorStop(0.153, '#0000');
+  stain.addColorStop(0.171, '#241a1382');
+  stain.addColorStop(0.31, '#0000');
+  stain.addColorStop(0.74, '#0000');
+  stain.addColorStop(1, '#1c160fab');
+  ctx.fillStyle = stain;
+  ctx.fillRect(0, 0, 512, 128);
+  const image = ctx.getImageData(0, 0, 512, 128);
+  for (let i = 0; i < image.data.length; i += 4) {
+    const grain = (rng.next() + rng.next() - 1) * 34;
+    for (let j = i; j < i + 3; j++) image.data[j] = image.data[j]! + grain;
+  }
+  ctx.putImageData(image, 0, 0);
+  const map = new THREE.CanvasTexture(canvas);
+  map.wrapS = THREE.RepeatWrapping;
+  map.anisotropy = 4;
+  map.colorSpace = THREE.SRGBColorSpace;
+  resources.push(map);
+  const along = positionWorld.x.sub(positionWorld.z).div(4.76);
+  const material = new MeshStandardNodeMaterial({ roughness });
+  material.colorNode = texture(map, vec2(along, positionWorld.y.div(1.19))).rgb.mul(1.325);
+  return material;
 }

@@ -184,7 +184,7 @@ export class CityOverlays {
 
     // 0b. Iconic Landmarks
     if (layout?.landmarks && layout.landmarks.length > 0) {
-      this.builtLandmarks = buildLandmarks(layout.landmarks);
+      this.builtLandmarks = buildLandmarks(layout.landmarks, this.facades.night);
       this.group.add(this.builtLandmarks.group);
     } else {
       this.builtLandmarks = null;

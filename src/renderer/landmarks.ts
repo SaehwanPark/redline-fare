@@ -1,4 +1,6 @@
-import { landmarkParts } from '../shared/landmark-parts';
+import type { Night } from './shop-glass';
+import { boathouses } from './boathouses';
+import { friendshipGate } from './friendship-gate';
 import { civicHall } from './civic-hall';
 import * as THREE from 'three';
 import type { LandmarkDef } from '../shared/city-pack';
@@ -15,43 +17,7 @@ function landmark(lm: LandmarkDef, wall: MeshBatch, glow: MeshBatch) {
   if (lm.kind === 'city_hall' || lm.kind === 'independence_hall') {
     civicHall(lm, wall, glow);
   } else if (lm.kind === 'chinatown_gate') {
-    const parts = landmarkParts(lm);
-    const gap = parts[1]!.x;
-    for (const { x, width, height, length } of parts) {
-      wall.add(
-        new THREE.CylinderGeometry(0.67, 0.791, h * 0.721, 10).translate(x, h * 0.36, 0),
-        main,
-      );
-      wall.box(0x746d61, [width, height, length], [x, height / 2, 0]);
-      wall.box(0x9f9280, [width + 0.001, 0.142, length + 0.001], [x, height - 0.124, 0]);
-      wall.box(accent, [1.85, 0.54, 1.72], [x, h * 0.57, 0]);
-    }
-    wall.box(0x134f64, [2 * gap + 1.96, 1.484, l * 1.83], [0, h * 0.651, 0]);
-    wall.box(main, [2 * gap + 3, 0.365, l * 2.189], [0, h * 0.727, 0]);
-    for (let i = -4; i <= 4; i++) {
-      wall.box(accent, [2.24, 0.921, l * 2.68], [i * 2.215, h * 0.79 + i * i * 0.052, 0]);
-      wall.box(0x337375, [1.711, 0.467, l * 2.21], [i * 1.708, h * 0.862 + i * i * 0.048, 0]);
-      glow.box(0xffca6b, [0.86, 0.74, l * 1.92], [i * 1.433, h * 0.65, 0]);
-    }
-  } else if (lm.kind === 'boathouse_row') {
-    const step = l / 3;
-    for (const [i, { z, width, length, height: base }] of landmarkParts(lm).entries()) {
-      wall.box(i % 2 === 0 ? main : 0x986658, [width, base, length], [0, base * 0.5, z]);
-      wall.add(
-        new THREE.ConeGeometry(0.76, 0.36 * h, 4)
-          .rotateY(Math.PI / 4)
-          .scale(w * 1.615, 1, step * 0.84)
-          .translate(0, base + 0.17 * h, z),
-        accent,
-      );
-      glow.box(0xffe5ad, [1.744 * w, 0.31, 0.924 * step], [0, base, z]);
-      for (let j = -1; j <= 1; j++)
-        wall.box(
-          shadow,
-          [width + 0.002, h * 0.332, step * 0.145],
-          [0, base * 0.38, z + j * step * 0.217],
-        );
-    }
+    friendshipGate(lm, wall, glow);
   } else {
     const station = lm.kind === 'station_30th';
     wall.box(main, [w * 2, h * 0.203, l * 2], [0, h * 0.1015, 0]);
@@ -74,19 +40,23 @@ function landmark(lm: LandmarkDef, wall: MeshBatch, glow: MeshBatch) {
   }
 }
 
-export function buildLandmarks(landmarks: readonly LandmarkDef[]) {
+export function buildLandmarks(landmarks: readonly LandmarkDef[], night: Night) {
   const group = new THREE.Group();
   const resources: Disposable[] = [];
   const masonry = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72 });
   const lamps = new THREE.MeshBasicMaterial({ vertexColors: true });
-  resources.push(masonry, lamps);
+  const lanterns = lamps.clone();
+  resources.push(masonry, lamps, lanterns);
   for (const lm of landmarks) {
     const wall = new MeshBatch(),
       glow = new MeshBatch();
-    landmark(lm, wall, glow);
-    const solid = new THREE.Mesh(wall.build(), masonry);
+    const row = lm.kind === 'boathouse_row';
+    if (!row) landmark(lm, wall, glow);
+    const solid = row
+      ? boathouses(lm, glow, resources, night)
+      : new THREE.Mesh(wall.build(), masonry);
     solid.castShadow = solid.receiveShadow = true;
-    const light = new THREE.Mesh(glow.build(), lamps);
+    const light = new THREE.Mesh(glow.build(), row ? lanterns : lamps);
     const root = new THREE.Group();
     root.position.set(lm.x, 0, lm.z);
     root.rotation.y = lm.yawRad;
@@ -97,6 +67,7 @@ export function buildLandmarks(landmarks: readonly LandmarkDef[]) {
   return {
     group,
     setNightGlow(value: number) {
+      lanterns.color.setScalar(0.28 + value * 2.79);
       lamps.color.setScalar(0.68 + value * 1.816);
     },
     dispose() {

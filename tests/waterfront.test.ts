@@ -1,3 +1,7 @@
+import * as THREE from 'three';
+import { MeshBatch } from '../src/renderer/mesh-batch';
+import { clubGeometry } from '../src/renderer/boathouses';
+import { friendshipGate } from '../src/renderer/friendship-gate';
 import { expect, it } from 'vitest';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as city } from '../src/data/philly-city';
 import { riverPlane, perimeter } from '../src/renderer/quay';
@@ -98,5 +102,48 @@ it('keeps the Chinatown crossing and five boathouse gaps open', () => {
     const a = houses[i - 1]!,
       b = houses[i]!;
     expect(b.centerZ - a.centerZ - a.halfLengthZ - b.halfLengthZ).toBeGreaterThan(4);
+  }
+});
+
+it('puts the visible triangles on each solid face at bumper, sill and roof height', () => {
+  for (const type of ['chinatown_gate', 'boathouse_row']) {
+    const lm = city.landmarks!.find((l) => l.kind === type)!;
+    const wall = new MeshBatch(),
+      glow = new MeshBatch();
+    if (type === 'chinatown_gate') friendshipGate(lm, wall, glow);
+    const geo = type === 'boathouse_row' ? clubGeometry(lm, glow) : wall.build();
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial());
+    mesh.rotation.y = lm.yawRad;
+    mesh.position.set(lm.x, 0, lm.z);
+    mesh.updateMatrixWorld();
+    const walls = city.walls.filter((w) => w.id.startsWith(lm.id + '_'));
+    expect(walls.length).toEqual(type === 'chinatown_gate' ? 2 : 6);
+    for (const w of walls) {
+      const ray = new THREE.Raycaster();
+      const q = mesh.quaternion;
+      for (const y of [0.32, 0.91, 1.39, 1.82]) {
+        for (const side of [-1, 1])
+          for (const t of [-0.98, -0.54, 0, 0.54, 0.98]) {
+            for (const zFace of [false, true]) {
+              const x = (zFace ? t : side) * w.halfWidthX;
+              const z = (zFace ? side : t) * w.halfLengthZ;
+              const dir = new THREE.Vector3(
+                zFace ? 0 : -side,
+                0,
+                zFace ? -side : 0,
+              ).applyQuaternion(q);
+              const origin = new THREE.Vector3(x, y, z)
+                .applyQuaternion(q)
+                .add(new THREE.Vector3(w.centerX, 0, w.centerZ))
+                .sub(dir);
+              ray.set(origin, dir);
+              const [hit] = ray.intersectObject(mesh);
+              expect(Math.abs(1 - (hit?.distance ?? 0)), w.id).toBeLessThan(0.002);
+            }
+          }
+      }
+    }
+    geo.dispose();
+    mesh.material.dispose();
   }
 });

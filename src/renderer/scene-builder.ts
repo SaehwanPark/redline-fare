@@ -1,4 +1,4 @@
-import { perimeter } from './quay';
+import { perimeter, cutStone } from './quay';
 import { CircuitReflection } from './circuit-reflection';
 import { BodyReflections } from './body-reflection';
 import { configureShadow } from './sun-shadow';
@@ -190,10 +190,13 @@ export function buildWhiteboxScene(
       }));
   for (const [segments, roughness, castShadow] of [
     [kerbs, 0.72, true],
-    [perimeter(layout.walls), 0.85, false],
+    [perimeter(layout.walls), 0.85, !!layout.street],
   ] as const) {
     if (!segments.length) continue;
-    const material = new THREE.MeshStandardMaterial({ roughness });
+    const material =
+      layout.street && useNodes
+        ? cutStone(disposables, roughness)
+        : new THREE.MeshStandardMaterial({ roughness });
     const mesh = new THREE.InstancedMesh(barrierGeom, material, segments.length);
     for (const [i, segment] of segments.entries()) {
       dummy.position.set(...segment.center);
