@@ -1,3 +1,4 @@
+import { trackTargets } from '../art/sight';
 import { trace } from '../art/trace';
 import type { SessionHooks } from '../../src/center-session';
 import type { LapClock } from '../../src/shared/circuit/timing';
@@ -13,7 +14,12 @@ export function attach(hooks: SessionHooks, get: () => LapClock, ghost: CircuitR
     clock = get(),
     blank = new Float32Array(0);
   const driver = new Driver(clock.track, sim.getPreset(), 71);
-  const log = new URLSearchParams(location.search).has('art') ? trace(() => v) : null;
+  const log = new URLSearchParams(location.search).has('art')
+    ? trace(
+        () => v,
+        () => trackTargets(clock.loc),
+      )
+    : null;
   const step = () => {
     const input = driver.drive(v, clock.loc);
     hooks.step(input);

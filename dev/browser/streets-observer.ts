@@ -1,3 +1,4 @@
+import { streetTargets } from '../art/sight';
 import { trace } from '../art/trace';
 import { DrsController } from '../../src/renderer/create-renderer';
 import { CitySimulation } from '../../src/core';
@@ -68,7 +69,10 @@ function observe(view: View) {
   const record = PerfStatsTracker.prototype.record;
   let city: CitySimulation;
   const log = new URLSearchParams(location.search).has('art')
-    ? trace(() => city.getVehicleSnapshot())
+    ? trace(
+        () => city.getVehicleSnapshot(),
+        () => streetTargets(city),
+      )
     : null;
   let revision = 0;
   let status: Readonly<RenderPerfStats>;

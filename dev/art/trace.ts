@@ -1,3 +1,4 @@
+import { visibility, type Target } from './sight';
 import { ChaseCameraRig } from '../../src/renderer/camera-rig';
 import type { RawInputFrame, VehicleSnapshot } from '../../src/shared/types';
 
@@ -9,19 +10,23 @@ function bytes(values: number[]) {
   return btoa(data);
 }
 
-export function trace(v: () => Readonly<VehicleSnapshot>) {
+export function trace(v: () => Readonly<VehicleSnapshot>, targets: () => Target[]) {
   const inputs: number[] = [],
     states: number[] = [];
+  const sight: ReturnType<typeof visibility>[] = [];
+  let frame = 0;
   let camera: ChaseCameraRig['camera'];
   const update = ChaseCameraRig.prototype.update;
   ChaseCameraRig.prototype.update = function (...args) {
     camera = this.camera;
-    return update.apply(this, args);
+    update.apply(this, args);
+    if (++frame % 5 === 0) sight.push(visibility(camera, v(), targets()));
   };
   window.artTrace = async () => {
     const vehicle = v();
     const hash = await crypto.subtle.digest('SHA-256', new Float64Array(states));
     return {
+      sight,
       inputs: bytes(inputs),
       trajectory: Array.from(new Uint8Array(hash)),
       camera: [camera.fov, ...camera.matrixWorld.elements],
@@ -64,6 +69,7 @@ export function trace(v: () => Readonly<VehicleSnapshot>) {
 declare global {
   interface Window {
     artTrace: () => Promise<{
+      sight: ReturnType<typeof visibility>[];
       inputs: string;
       trajectory: number[];
       camera: number[];

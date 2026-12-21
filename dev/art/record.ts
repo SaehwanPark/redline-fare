@@ -11,7 +11,9 @@ import type {} from './trace';
 
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 export async function record(page: Page, base: string, pack: string, scenario: object) {
-  const { inputs, trajectory, camera, vehicle } = await page.evaluate(() => window.artTrace());
+  const { sight, inputs, trajectory, camera, vehicle } = await page.evaluate(() =>
+    window.artTrace(),
+  );
   const input = Buffer.from(inputs, 'base64');
   assert.equal(input.length, vehicle.tick * 9 * 8);
   assert.equal(vehicle.totalCollisions, 0);
@@ -40,6 +42,7 @@ export async function record(page: Page, base: string, pack: string, scenario: o
   };
   const zip = 'artifacts/redline-fare-' + version + '.zip';
   const build = { revision: sourceRevision(), version, zip: sha(readFileSync(zip)) };
+  writeFileSync(base + '.sight.json', JSON.stringify(sight));
   writeFileSync(base + '.f64.gz', gzipSync(input));
   writeFileSync(base + '.trace.json', JSON.stringify({ build, state }));
 }

@@ -95,7 +95,9 @@
     "art:city": "node --import tsx dev/browser/streets.ts --art",
     "art:circuit": "node --import tsx dev/art/circuit.ts",
     "art:compare": "node scripts/art-compare.mjs",
-    "art:contacts": "node --import tsx dev/art/contacts.ts"
+    "art:contacts": "node --import tsx dev/art/contacts.ts",
+    "art:gate": "node scripts/art-gate.mjs",
+    "art:package": "node scripts/art-package.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

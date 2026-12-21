@@ -64,6 +64,7 @@ for (const backend of ['webgpu', 'webgl2'])
       peak = Math.max(peak, delta);
     }
     const mae = total / a.pixels.length;
+    if (identical) assert(peak <= 1 && changed <= 128, name + ' exceeds repeat drift');
     const row = {
       name,
       tick: b.result.tick,
