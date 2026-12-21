@@ -46,13 +46,13 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 - `npm run test` — Vitest 유닛/계약 테스트 (`tests/**/*.test.ts`)
 - `npm run check:boundaries` — 모듈 경계·개발 전용 패키지/MCP 번들 격리·COOP/COEP·초기 번들 예산(≤20MiB) 검사
 - `npm run licenses:generate` — `assets-manifest.json` → `ASSETS_LICENSE.md` 생성
-- `npm run test:circuit -- --track=north --all --diagnose --record --repeat` — [구간별 하중과 슬립](docs/circuit-tuning.md), 조향과 회전 오차를 수집하고 입력 재생과 재주행을 비교한다. `npm run test:circuit:diagnostics -- --case=exit`로 세 장치의 별도 기동을 검사한다.
+- `npm run test:circuit -- --track=north --all --diagnose --record --repeat` — [구간별 하중과 슬립](docs/circuit-tuning.md), 조향과 회전 오차를 수집하고 입력 재생과 재주행을 비교한다. `--device=analog|keyboard|mouse`로 조작을 선택하고 `--laps=5 --seed=14729`로 연속 랩을 확인한다. `npm run test:circuit:diagnostics -- --case=exit`로 세 장치의 별도 기동을 검사한다.
 - `npm run compare:circuits` — 저장소의 구간별 계측 자료로 후보 선정 전에 정한 차종별 허용폭과 별도 검증 구간의 개선 폭을 다시 계산한다.
 - `npm run circuit:cars` — 게임에 쓰는 차체와 바퀴로 서킷 선택 화면의 8차종 WebP를 다시 만든다.
 - `npm run test:circuit:practice -- --all` — 24개 코너·섹터와 8차종에서 재시작 후 시간·속도·초기 접지를 대조한다.
 - `npm run test:browser:circuit-controls` — 프로덕션 빌드에서 가상 표준 패드, 키보드와 마우스로 첫 화면부터 주행·복구·종료, 패드만 연결한 첫 방문의 소리 켜기와 차량별 부품 수치를 검사한다. `-- --repeat`는 렌더러별 코스 재진입 48회와 메모리 점검을 추가한다.
-- `npm run test:browser:circuit-production -- --track=north --minutes=30` — 배포용 빌드에서 Chrome 두 경로에 가상 패드 입력을 넣고 랩과 섹터, 개인 최고 궤적과 고스트 바이트를 대조한다. `--minutes` 생략 시 첫 유효 랩까지 빠르게 재생한다. `REDLINE_BUILD_DIR`에 ZIP을 푼 경로를 지정할 수 있다.
-- `npm run test:browser:circuit-budget` — Chrome 주야간 두 경로에서 고스트와 음향을 켠 북쪽 코스 3분씩의 프레임·힙·로딩·콜을 기록한다. `-- --quick`은 10초 사전 검사다.
+- `npm run test:browser:circuit-production -- --track=north --minutes=30` — 배포용 빌드에서 Chrome 두 경로의 [랩과 섹터, 개인 최고 궤적과 고스트 바이트](docs/circuit-release.md)를 대조한다. `--device=pad|keyboard|mouse`로 가상 패드, 키, 드래그를 고른다. `--minutes` 생략 시 첫 유효 랩까지 빠르게 재생한다. `REDLINE_BUILD_DIR`에 ZIP을 푼 경로를 지정할 수 있다.
+- `npm run test:browser:circuit-budget` — Chrome 주야간 두 경로에서 고스트와 음향을 켠 북쪽 코스 3분씩의 프레임·힙·로딩·콜을 기록한다. `-- --quick`은 10초 사전 검사, `-- --1080p`는 1920×1080이다.
 - `npm run capture:circuit` — Chrome과 FFmpeg로 세 코스 8차종의 AI 주행과 게임 음향을 60fps로 녹화한다. `-- --1080p`로 1920×1080을 선택하고 `-- --quick`으로 장면별 24프레임만 확인할 수 있다.
 - `npm run test:browser:circuit` — [서킷 주행](docs/circuit-validation.md) 800×500에서 무효 랩, 정상 기록, 재접속과 저장 격리를 검증한다. 두 서킷 명령에 `--track=gp|north|south`로 코스를 지정한다. 남쪽에서 방호벽 충돌과 경사 복구도 확인한다. `--storage`는 IndexedDB 손상·용량 초과와 패드 결과 메뉴를 추가한다.
 - `npm run test:circuit -- --record` — [솔로 서킷 검증](docs/circuit-validation.md) 개발용 시험장 24조건의 120Hz 입력을 저장하고 재생한다.

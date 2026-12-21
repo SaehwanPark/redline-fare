@@ -1,0 +1,155 @@
+# 솔로 서킷 1.25.0 통합 검증
+
+[플레이](https://saehwanpark.github.io/redline-fare/) · [첫 주행과 조작](circuit-driving.md) · [코스와 계측 판정](circuit-validation.md) · [조정 전후 비교](circuit-tuning.md) · [자료 권리와 복원 범위](circuit-sources.md)
+
+2026-12-21 · [#88](https://github.com/SaehwanPark/redline-fare/issues/88) · [#89](https://github.com/SaehwanPark/redline-fare/issues/89) · [PR #96](https://github.com/SaehwanPark/redline-fare/pull/96)
+
+검증 대상은 데스크톱 Chrome용 웹 게임이다. Apple M3 Max, 메모리 64GiB, macOS 27.3, Chrome 159.0.8154.108, Node 26.15.1에서 검사했다. 세 코스, 8차종, 네 구동 방식과 세 주행 모드의 검증 결과를 아래에 나눠 기록했다. 주행 판단은 개발용 자동 운전자가 했고, 배포본에는 이 운전자가 없다.
+
+## 채택한 주행 설정
+
+지속적인 강한 제동 중에는 바퀴별 접지 한도에 맞춰 제동력을 조절한다. 회전 중에는 옆으로 버틸 힘을 남기도록 구동력을 줄이며 핸드브레이크·후진에는 개입하지 않는다. [후보 17개](circuit-tuning.md#채택과-기각--1250--88)에서 첫 제동을 지나치게 바꾸거나 구동 방식의 차이를 지우는 후보를 제외했다. 서킷 물리 버전을 2로 올렸다. 구버전 개인 최고와 고스트는 삭제하지 않고 비교에서 제외한다.
+
+| 표본 | 급제동 중 큰 슬립 시간 비율 중앙값 | 130→80km/h 제동거리 중앙값 | 탈출 중 큰 구동 슬립 시간 비율 p95 | 탈출 속도 중앙값 |
+| --- | ---: | ---: | ---: | ---: |
+| GP, 시드 71 | 92.40% → 8.29% | 33.11 → 31.88m | 29.66% → 0% | 114.49 → 114.49km/h |
+| 별도 구간, 시드 8039 | 92.81% → 8.55% | 32.37 → 30.61m | 28.16% → 0% | 118.55 → 118.55km/h |
+
+위 표는 같은 운전자에게 다시 판단시킨 결과다. 비율은 슬립률이 −0.16 미만 또는 +0.16 초과인 바퀴가 하나라도 있는 틱의 비중이다. 0%는 95백분위수다. 별도 구간의 최악 탈출에서는 3.49%가 남았다. 제동 초기에 순간 슬립률이 1.20까지 올라가고 일부 짧은 제동과 회전 오차가 소폭 나빠진 조건도 있다. [원입력 재생과 차종별 보호 기준](circuit-tuning.md#두-변경을-함께-적용한-결과)을 함께 확인한다.
+
+## 랩 기준과 재현 키
+
+한 조건은 코스 ID·팩 버전·물리 버전·차량 ID·모드·부품·장치·시드·보조 설정의 조합이다. 개발용 러너는 처음 배치한 뒤 120Hz로 입력하며 운전 중 이동 보정과 리셋을 허용하지 않는다. 같은 운전자의 두 주행에서 매 틱 입력과 결과가 일치해야 하고, 저장 입력을 넣은 세 번째 주행에서도 같은 결과를 요구한다. **표의 조건과 랩 수에 반복 검사용 주행은 중복 합산하지 않는다.**
+
+- [시드 71의 최초 144쌍](circuit-tuning.md#플라잉-랩)은 운전자 v2로 정한 후보 검증 기준이다. 한 코스당 순정·전 부품 2단계로 8차종과 Comfort·Sport·Drift를 한 번씩 대조했다. 유효 랩, 최고 속도, 상한 개입과 네 바퀴 접지를 비교했다.
+- [시드 14729의 연속 주행](metrics/1.25.0-five-laps-matrix.json.gz)에서는 같은 144조건마다 5랩 연속으로 계측했다. 36,122,938틱, 시뮬레이션 83.62시간, 출발선 전 구간 포함 8,111.12km다. 위치 보정·복구·충돌·계측 누락·타임아웃·속력 및 수직 보호 상한 개입은 0회였다. 각 행의 `analysis`는 첫 번째 계측 랩, `valid`와 `peak`, `maxSide`, `limits`는 준비 구간을 포함한 전체 주행 기준이다.
+
+| 코스 | 유효 랩 / 시도 | 준비 구간 포함 km | 최고 km/h | 최대 중심 이탈 m | 네 바퀴 동시 비접지 틱 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GP | 240 / 240 | 1,241.09 | 207.74 | 1.095 | 0 |
+| 북쪽 | 240 / 240 | 5,005.21 | 229.46 | 1.066 | 0 |
+| 남쪽 | 240 / 240 | 1,864.83 | 220.51 | 0.865 | 0 |
+
+### 검사 도구에서 발견한 차이
+
+북쪽 순정 RR Classic, Sport, 키보드, 시드 71에서 전체 랩 일괄 검사와 배포본용 기준 운전자의 기록이 각각 773.683333초와 773.877797초였다. [6ed2d0c의 러너](https://github.com/SaehwanPark/redline-fare/blob/6ed2d0c/dev/circuit/run.ts)는 출발 전 첫 틱에 인덱스만 설정한 투영점의 거리 0을 참조했다. 브라우저·구간 검사에서는 계측기가 20,716.894m로 초기화한 위치를 읽었다. [55aaab9](https://github.com/SaehwanPark/redline-fare/commit/55aaab9)에서 전체 랩 운전자도 같은 계측기의 위치를 사용한다. 주행 중 위치를 바꾸거나 게임의 기록을 수정하지 않았다. 초기값이 달라진 전체 랩 러너를 v3로 구분하고, 처음 설정한 채택 기준과 v2 결과도 남겼다.
+
+## 연습, 복구와 저장
+
+[세션·메모리·패키지 원자료](metrics/1.25.0-circuit-runs.json.gz)의 `practice`, `profile`, `probes`, `revisit`에 개별 결과가 있다.
+
+- 24개 구간 × 순정 8차종의 192조건에서 바로 재시작해 초기 속도·앞바퀴 각도·접지와 시간, 진입·최저·탈출 속도를 대조했다. 비유효 연습과 전체 랩의 저장을 분리했다.
+- 개발 전용 계측 빌드에서 두 Chrome 경로와 한국어·영어 800×500으로 코스 파일을 한 번 차단한 후 재시도를 확인했다. 복구로 첫 랩을 무효화한 뒤 정상 랩을 만들고 재접속했다. 같은 RR Classic의 기록은 GP 206.025829초, 북쪽 765.284890초, 남쪽 267.940629초였다. 고스트를 표시하면 코스별 콜이 35→36, 35→36, 34→35로 늘었다. 저장된 북쪽 고스트는 107,184바이트였다. 아래의 실제 입력 검사와는 운전자 조작 주기가 다르다.
+- 북쪽에서는 경사와 연석을, 남쪽에서는 세 곳의 방호벽 충돌 뒤 정차 복구를 확인했다. GP에서는 손상된 IndexedDB 값과 용량 부족을 각각 만들었다. 고스트를 생략하고 개인 최고 기록을 유지했다. 차고·면허·잔액·영업 백업을 분리했다.
+- 패드만으로 들어가면 오디오가 준비되지 않던 문제를 재현했다. 이제 브라우저의 재생 허용 여부에 따라 소리를 시작하거나 **클릭해 소리 켜기** 버튼을 표시한다. 자동화가 사용자 동작을 먼저 발생시키지 않도록 페이지 안에서 패드 입력을 시작했다. 실제 AudioContext의 중단·재생·종료와 다시 들어갈 때의 자동 재생을 확인했다.
+- 같은 탭에서 한 경로당 48번 코스를 열고 출발·시점 변경·일시정지·메뉴 복귀를 했다. 매 6회마다 첫 화면으로 돌아갔다. 총 96회에서 주행 캔버스 잔류, 영업 기록·설정 변경, 페이지 오류는 없었다. 자동화 도구가 과거 화면을 붙잡으면 측정치가 커지므로 DOM 핸들을 보관하지 않고 메뉴에서 GC 후 표본을 수집했다.
+
+| 렌더러 | 24회 → 48회 JS 힙 MiB | 외부 버퍼 바이트 | DOM 노드 | 이벤트 리스너 |
+| --- | ---: | ---: | ---: | ---: |
+| WebGPU | 24.232 → 24.553 | 6,853,793 → 6,853,793 | 340 → 340 | 48 → 48 |
+| WebGL2 | 24.247 → 24.562 | 6,853,167 → 6,853,167 | 340 → 340 | 46 → 46 |
+
+## 배포본의 주행 입력과 기록
+
+[코스·장치별 원입력](metrics/1.25.0-inputs) · [구간 기록과 프레임별 표본](metrics/1.25.0-circuit-controllers.json.gz) · [재현 도구](../dev/circuit/production.ts)
+
+압축을 푼 게임을 HTTP로 제공하고 960×600의 WebGPU와 WebGL2에 같은 입력을 전달했다. 순정 Sport와 기본 보조, 시드 71이다. 테스트는 브라우저의 프레임 시계, 표준 패드, 키보드·마우스 이벤트, 드로우 콜 카운터를 제어한다. 게임 코드에 주행 명령이나 위치 보정 경로를 추가하지 않는다.
+
+9조건 × 2경로 각각에서 120Hz 기준 주행과 **랩, 세 섹터, 10m마다 저장한 경과 시간 전체, IndexedDB 고스트의 모든 바이트**가 일치했다. 비교 시 반올림하지 않았다. 아래 시간은 초, 괄호 안은 고스트 바이트다. 각 장치의 보조와 입력 주기가 다르므로 장치 사이의 기록 차이를 순위로 해석하지 않는다.
+
+| 코스 / 차 | 표준 패드 | 키보드 | 마우스 조향 | 최대 콜 |
+| --- | ---: | ---: | ---: | ---: |
+| GP / ff_compact | 221.831756 (31,108) | 225.038519 (31,556) | 223.555828 (31,346) | 36 |
+| 북쪽 / rr_classic | 765.501106 (107,226) | 773.877797 (108,388) | 770.002040 (107,856) | 36 |
+| 남쪽 / awd_hatch | 280.165628 (39,270) | 282.557950 (39,606) | 280.794686 (39,354) | 35 |
+
+원입력은 gzip을 푼 뒤 리틀 엔디언 Float64 세 값씩 읽는다. 패드는 40Hz로 왼쪽 스틱 가로축·RT·LT, 키보드는 60Hz로 A(+1)·D(−1) 또는 중립과 W·S, 마우스는 왼쪽 드래그 중 60Hz 상대 가로 이동 픽셀과 W·S다. 패드와 키보드는 설정에서 키보드 조작, 마우스는 마우스 조향을 사용했다. 파일 이름과 압축 해제 후의 SHA-256을 결과에 기록했다. 한 랩 검사는 빠르게 재생하므로 실제 프레임 간격을 측정하지 않는다.
+
+## 도시와 면허
+
+[1.20.0과 물리 변경 직후의 비교 목록](metrics/1.25.0-city.json.gz)을 남겼다. 기존 `6b652f0`과 변경한 `0b233f8`에 같은 Node와 잠금 파일을 사용했다. 390개 JSON, 65,104,636바이트에서 커밋과 매번 새로 뽑는 `sweepId`만 정규화했다. 5개는 파일 자체가 같고 나머지도 정규화한 바이트가 모두 같았다. 키 이름, 순서, 수치나 입력은 바꾸지 않았다.
+
+| 검사 | 결과 |
+| --- | --- |
+| 직선·노면 | 1,944회와 전환 768회, 경고 0회, 전환 후 회복 최대 13틱 |
+| 저속·조향·코너 | 저속 576조건 2,572,442틱, 키·축·마우스 복귀 576조건 중립 최대 408ms, 반대 방향 초과 0°, 기존 코너 검사 통과 |
+| 재가속 | 1,296회, 일정한 조향 1,296회, 두 차례 가속 해제 4,320회 통과 |
+| 연습·시험 | 72조건과 1.20.0 입력 재생의 차이 0건. 기능 100점, 도로 97점, 면허 복원 후 첫 운송 21,659틱과 152달러 |
+| 영업·구매·저장 | 조작 216조건, 연속 운송, 배차 256회, 앵커 44회 통과. 44회 중 교착 탐지 48건은 모두 회복 |
+| Chrome | 연습·도로·페달·조향·회전·설정·첫 호출·한영 정산·언어·백업·면허·저장 용량 부족·마우스 응시·기본 조작·대기 화면 16종 통과 |
+
+기존 검사에서 서킷 진입 버튼도 연습 버튼으로 선택하던 문제는 선택자를 분리했다. 마우스 드래그는 기존 버전도 500ms 후 이미 중립에 가까워져 있었다. 조향 반응은 100ms, 복귀는 500ms, HUD에서 시작한 드래그는 두 시점 모두 확인한다. 재가속의 `--balance`와 `--repeat`를 함께 지정한 첫 명령은 실행 전 거부돼 두 검사를 각각 실행했다.
+
+## 배포 파일과 한계
+
+- `npm run verify`에서 47개 파일, 207개 테스트를 통과했다. 개발 도구·MCP·모듈 경계 위반은 0건이다. 빌드 예산 검사 10.03MiB/20MiB, Chrome의 캐시를 끈 첫 화면은 양쪽 모두 HTTP 응답 9건, 네트워크 전송 2,170,489바이트였다. 첫 화면에서 코스 JSON과 라디오를 요청하지 않았다. Vite의 2,500kB 초과 청크 경고가 남는다.
+- [게임 코드 e15ea5a](https://github.com/SaehwanPark/redline-fare/commit/e15ea5a)로 만든 배포용 ZIP과 별도 Python QA ZIP은 파일 32개, 5,001,898바이트/50MiB다. SHA-256 `e34708733369f1f7d792c06b93b03d69df0f065a7ea1d12c69e71382c9795e84`로 두 ZIP 자체가 같았다. 압축 해제 후 배포 파일과 대조했다. JS·CSS 누락, 등록하지 않은 JS·CSS·WASM, 연결되지 않은 청크와 깨진 의존성 등 변형 7건을 거부했다.
+- Chrome 두 경로에서 에셋 44건, 고지 6종, 지도·자료 목록과 라이선스 다운로드를 원본과 대조했다. [원자료 이용 조건](circuit-sources.md)을 참고한다. 화면에 쓰는 차량 미리보기는 주행용 메시에서 생성한 WebP다.
+- 42초의 주행 영상은 1920×1080, 60fps, 2,520프레임이다. 각 차종으로 한 장면씩 주행하고 120Hz 물리 두 틱당 한 프레임을 캡처했다. 엔진·노면음을 같은 계측값으로 합성한 48kHz 스테레오다. 이 영상의 인코딩 속도는 성능 판정에 사용하지 않았다.
+- 작업 범위는 Chrome과 웹 배포다. 실제 컨트롤러·휠, 다른 GPU와 운영체제, Steam 클라이언트·Steam Deck, Safari·Firefox, 실차 비교와 사람의 손맛·재미는 평가하지 않았다. 남쪽 복원판에는 소실 구간과 옛 시설의 추정이 포함된다. [코스 명칭·윤곽 및 차량 권리](circuit-sources.md#상업-출시-검토)의 판매 허락이나 Steam 심사·상점 등록은 진행하지 않았다.
+
+## 재실행
+
+저장소 루트에서 실행한다. `test:driving`이 생성하는 저장 기록을 정산과 백업 검사에서 사용한다. 한 장치의 재현 키 예시는 `north-rr_classic-Sport-0-keyboard`이며 0은 순정, 1은 네 부품 모두 2단계다. `--all`을 생략하면 순정만 실행한다.
+
+```bash
+npm ci
+npm run verify
+npm run compare:circuits
+npm run test:circuit -- --track=north --device=keyboard --car=rr_classic --mode=Sport --diagnose --record --repeat
+npm run test:circuit:practice -- --all
+node --expose-gc --import tsx dev/circuit/run.ts --track=north --car=rr_classic --mode=Sport --all --laps=4 --profile --out=artifacts/circuits/profile11
+for track in gp north south
+do
+  for device in analog keyboard mouse
+  do
+    npm run test:circuit -- --track="$track" --device="$device" --all --diagnose --record --repeat --out="artifacts/circuits/$device/$track"
+  done
+  npm run test:circuit -- --track="$track" --all --diagnose --record --repeat --seed=14729 --laps=5 --out="artifacts/circuits/sustained/$track"
+done
+npm run test:straight -- --stress
+npm run test:cornering
+npm run test:steering -- --all
+npm run test:low-speed -- --stress
+npm run test:reaccel -- --stress
+npm run test:reaccel -- --stress --balance
+npm run test:reaccel -- --stress --repeat
+npm run test:assists
+npm run test:skills
+npm run test:road
+npm run test:courses
+npm run test:license
+npm run test:driving
+npm run package:release
+python3 scripts/package-qa.py
+export REDLINE_BUILD_DIR="$(mktemp -d)"
+python3 -m zipfile -e artifacts/redline-fare-1.25.0.zip "$REDLINE_BUILD_DIR"
+npm run test:browser:cold
+npm run test:browser:credits
+npm run test:browser:circuit-controls -- --repeat
+for track in gp north south
+do
+  for device in pad keyboard mouse
+  do
+    npm run test:browser:circuit-production -- --track="$track" --device="$device"
+  done
+done
+npm run test:browser:circuit-production -- --track=north --minutes=30
+npm run test:browser:endurance -- chrome
+npm run test:browser:endurance -- chrome --webgl2
+for suite in center road pedal steering turns settings first rides languages backups license-mouse idle
+do
+  npm run "test:browser:$suite"
+done
+npm run test:browser:rides -- --ko
+npm run test:browser:license -- --full
+npm run test:browser:license -- --quota
+npm run test:browser -- chrome fallback
+unset REDLINE_BUILD_DIR
+npm run test:browser:circuit -- --track=gp --storage
+npm run test:browser:circuit -- --track=north
+npm run test:browser:circuit -- --track=south
+npm run test:browser:circuit-budget
+npm run test:browser:circuit-budget -- --1080p
+npm run capture:circuit -- --1080p
+```
