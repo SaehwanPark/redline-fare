@@ -32,6 +32,7 @@ export interface BuiltWhiteboxScene {
 export function buildWhiteboxScene(
   layout: WorldLayout,
   initialPreset: VehiclePreset,
+  useNodes = true,
 ): BuiltWhiteboxScene {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xdbeafe);
@@ -80,7 +81,7 @@ export function buildWhiteboxScene(
   const floorMesh = new THREE.Mesh(floorGeom, floorMat);
   floorMesh.receiveShadow = true;
   const batches = layout.circuit ? new CircuitBatches() : undefined;
-  if (layout.circuit) buildCircuitRoad(layout.circuit, scene, disposables, batches!);
+  if (layout.circuit) buildCircuitRoad(layout.circuit, scene, disposables, batches!, useNodes);
   else scene.add(floorMesh);
   disposables.push(floorGeom, floorMat);
 
@@ -226,7 +227,9 @@ export function buildWhiteboxScene(
 
   const track = layout.circuit;
   const forest =
-    track && track.id !== 'lab' ? landscape(track, scene, disposables, batches!) : undefined;
+    track && track.id !== 'lab'
+      ? landscape(track, scene, disposables, batches!, useNodes)
+      : undefined;
   if (track && track.id !== 'lab') trackSide(track, scene, disposables, batches!);
   return {
     forest,

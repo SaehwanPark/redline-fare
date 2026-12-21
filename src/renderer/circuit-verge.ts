@@ -1,10 +1,58 @@
 import * as THREE from 'three';
+import { MeshLambertNodeMaterial } from 'three/webgpu';
+import { mix, positionWorld, texture, vec2, vec3 } from 'three/tsl';
+import { woodland, type grove } from './circuit-grove';
 import { SeededRng } from '../shared/math';
 import type { Disposable } from './mesh-batch';
 
+// Bake a single red channel of ambient occlusion from the actual stands.
+// Unlike a projected sun shadow the cool patch beneath a tree remains
+// visible on the unlit side. It never reaches the pavement material.
+function undergrowth(
+  geo: THREE.BufferGeometry,
+  stands: ReturnType<typeof grove>,
+  resources: Disposable[],
+) {
+  geo.computeBoundingBox();
+  const { min, max } = geo.boundingBox!;
+  const step = Math.max(2, (max.x - min.x) / 4095, (max.z - min.z) / 4095);
+  const w = Math.ceil((max.x - min.x) / step) + 1,
+    h = Math.ceil((max.z - min.z) / step) + 1;
+  const data = new Uint8Array(w * h).fill(255);
+  for (const type of woodland) {
+    const low = type === 'bracken' || type === 'scree' || type === 'hazel';
+    for (const e of stands[type]) {
+      const x = (e.center[0] - min.x) / step,
+        z = (e.center[2] - min.z) / step;
+      const r = Math.max(1.18, ((low ? 0.48 : 0.4) * e.size[0]) / step);
+      const strength = type === 'bracken' ? 0.32 : 0.75;
+      for (let j = Math.max(0, Math.ceil(z - r)); j <= Math.min(h - 1, z + r); j++) {
+        for (let i = Math.max(0, Math.ceil(x - r)); i <= Math.min(w - 1, x + r); i++) {
+          const t = 1 - ((i - x) ** 2 + (j - z) ** 2) / (r * r);
+          if (t <= 0) continue;
+          const k = j * w + i;
+          data[k] = Math.max(16, Math.round(data[k]! * (1 - t * t * strength)));
+        }
+      }
+    }
+  }
+  const mask = new THREE.DataTexture(data, w, h, THREE.RedFormat);
+  mask.minFilter = mask.magFilter = THREE.LinearFilter;
+  mask.needsUpdate = true;
+  resources.push(mask);
+  const coords = positionWorld.xz.sub(vec2(min.x, min.z)).div(step).add(0.5).div(vec2(w, h));
+  const canopy = texture(mask, coords).r;
+  return mix(vec3(0.19, 0.28, 0.48), vec3(1), canopy);
+}
+
 // A seamless patch of turf projected onto all the surrounding hills. The UVs
 // stay in world metres so there are no seams or scale changes between cells.
-export function hillside(geo: THREE.BufferGeometry, resources: Disposable[]) {
+export function hillside(
+  geo: THREE.BufferGeometry,
+  stands: ReturnType<typeof grove>,
+  resources: Disposable[],
+  nodes: boolean,
+) {
   const uv: number[] = [];
   const pos = geo.getAttribute('position');
   for (let i = 0; i < pos.count; i++) uv.push(pos.getX(i) / 24, pos.getZ(i) / 24);
@@ -40,9 +88,14 @@ export function hillside(geo: THREE.BufferGeometry, resources: Disposable[]) {
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
   map.anisotropy = 4;
   map.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.receiveShadow = true;
+  const mat = nodes
+    ? new MeshLambertNodeMaterial({ vertexColors: true, side: THREE.DoubleSide })
+    : new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide });
+  if (mat instanceof MeshLambertNodeMaterial) {
+    const roots = undergrowth(geo, stands, resources);
+    const fine = texture(map, positionWorld.xz.mul(0.136)).r;
+    mat.colorNode = texture(map).rgb.mul(fine.mul(0.74).add(0.61)).mul(roots);
+  }
   resources.push(map, mat);
-  return mesh;
+  return mat;
 }

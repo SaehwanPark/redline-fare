@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.28.0] - 2026-12-21
+
+- Match painted track edges, kerbs, concrete seams and worn shoulders to the surfaces under the tyres on all three circuits.
+- Rebuild the GP pit straight, update the steel barriers and fences, and add timber, straw bales and period-inspired facilities on the southern course.
+- Blend continuous hills, layered woodland, stone and undergrowth into the distance. Keep trackside markers legible over crests and through hairpins.
+
 ## [1.27.1] - 2026-12-21
 
 - Fix abrupt stops when sliding along a circuit barrier. Keep earlier lap times and ghosts in their original slots and start a separate personal best for physics version 3.

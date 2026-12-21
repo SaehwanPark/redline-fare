@@ -281,7 +281,52 @@
     },
     {
       "path": "src/renderer/circuit-road.ts",
-      "purpose": "Procedural asphalt, kerb, grass, concrete and barrier atlas",
+      "purpose": "Track surface mesh and non-node fallback palette on the physical ribbon",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-asphalt.ts",
+      "purpose": "Projected aggregate, concrete joints, edge lines, turf and rumble strip finishes",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/surface-grain.ts",
+      "purpose": "Seamless multiscale grain for procedural surface materials",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-wear.ts",
+      "purpose": "Coverage maps for tar repairs, loose rubber and crushed grass",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-rubber.ts",
+      "purpose": "Track-aligned burnishing and faded tyre deposits",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-barrier.ts",
+      "purpose": "Galvanised rails, concrete barriers and historic timber on the physical wall faces",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -333,8 +378,89 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/circuit-paddock.ts",
+      "purpose": "GP pit lane with numbered stalls, observation gallery, garage furniture and roof trusses",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-stands.ts",
+      "purpose": "Seated groups on the GP grandstand with varied dress, pose and occupancy",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/circuit-landscape.ts",
       "purpose": "Procedural valley terrain, tree forms and trackside vegetation",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-relief.ts",
+      "purpose": "Subdivided valley terrain extending past the horizon with shared edge samples",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-cut.ts",
+      "purpose": "Drainage shelves and embankments joined to both edges of the circuit",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-grove.ts",
+      "purpose": "Deterministic species bands with clearances on both sides of each hairpin",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-scree.ts",
+      "purpose": "Tilted stone shelves with granular fracture seams and mottled lichen",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-tree.ts",
+      "purpose": "Tapered stems with forks reaching each spray, grass tufts and conifer whorls",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-leaves.ts",
+      "purpose": "Tapered needle sprays, leaves, bark, bracken and corresponding distant silhouettes",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-verge.ts",
+      "purpose": "Seamless meadow and hillside ground cover",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -403,7 +529,43 @@
     },
     {
       "path": "src/renderer/circuit-historic.ts",
-      "purpose": "1968 paddock, wooden grandstands, road bridges and tied straw bales",
+      "purpose": "Imagined 1968 timber paddock, stands, braced crossings and tied straw bales",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-boards.ts",
+      "purpose": "Braking, sector, distance and landmark board sightlines",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-enamel.ts",
+      "purpose": "Original period pit number and crossing enamel signs",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-overpass.ts",
+      "purpose": "Historic bridge fascia, railings and stepped masonry",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-location.ts",
+      "purpose": "Shared trackside station offsets and historic span profiles",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -421,7 +583,7 @@
     },
     {
       "path": "src/renderer/circuit-fence.ts",
-      "purpose": "Catch fence mesh and wire pattern",
+      "purpose": "Catch mesh, steel uprights, tension wires and rail-mounted reflectors",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -439,7 +601,7 @@
     },
     {
       "path": "src/renderer/circuit-signs.ts",
-      "purpose": "Start, sector, kilometre, braking and corner signs on a shared atlas",
+      "purpose": "Circuit, distance and sector boards with separate fronts, fasteners and backs",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",

@@ -62,44 +62,49 @@ export async function wheelStudy(page: Page, out: string, track: CourseId, backe
     const report = reports.find(
       (r) => r.summary.car === 'ff_compact' && r.summary.incident === event,
     )!;
-    await page.evaluate(async ({ index, speed, incident }) => {
-      const { sim: session, renderer } = window.circuitHooks;
-      // Match the headless fixture's initial tile and collider activation order.
-      const p = session.layout.circuit!.points[index]!;
-      const launcher = session.constructor as typeof HeadlessSimulation;
-      const sim = await launcher.create({
-        seed: 71,
-        layout: { ...session.layout, spawnPos: p, spawnYawRad: Math.atan2(-p.rz, p.rx) },
-      });
-      window.wheelRun = sim;
-      sim.reset(71, 'ff_compact', 'Comfort');
-      sim.recoverCircuit(index);
+    await page.evaluate(
+      async ({ index, speed, incident, front }) => {
+        const { sim: session, renderer } = window.circuitHooks;
+        // Match the headless fixture's initial tile and collider activation order.
+        const p = session.layout.circuit!.points[index]!;
+        const launcher = session.constructor as typeof HeadlessSimulation;
+        const sim = await launcher.create({
+          seed: 71,
+          layout: { ...session.layout, spawnPos: p, spawnYawRad: Math.atan2(-p.rz, p.rx) },
+        });
+        window.wheelRun = sim;
+        sim.reset(71, 'ff_compact', 'Comfort');
+        sim.recoverCircuit(index);
 
-      const body = sim['rig']['chassisBody'],
-        pos = body.translation();
-      const r = incident === 'kerb' ? p.right - sim.getPreset().halfTrackM - 0.085 : 0;
-      const side = incident === 'kerb' ? 2.12 : 0;
-      body.setTranslation(
-        { x: pos.x + p.rx * r, y: pos.y + p.bank * r, z: pos.z + p.rz * r },
-        true,
-      );
-      body.setLinvel(
-        { x: p.rz * speed + p.rx * side, y: speed * p.grade, z: -p.rx * speed + p.rz * side },
-        true,
-      );
-      renderer.guide = null;
-      const rig = renderer['cameraRig'];
-      rig.update = (_v, centre, q) => {
-        const c = rig.camera;
-        c.position.set(4.9, -0.13, 1.68).applyQuaternion(q).add(centre);
-        c.up.set(0, 1, 0).applyQuaternion(q);
-        c.up.y += 0.4;
-        c.up.normalize();
-        c.lookAt(c.position.clone().set(0, -0.38, 0).applyQuaternion(q).add(centre));
-        c.fov = 33;
-        c.updateProjectionMatrix();
-      };
-    }, report.summary);
+        const body = sim['rig']['chassisBody'],
+          pos = body.translation();
+        const r = incident === 'kerb' ? p.right - sim.getPreset().halfTrackM - 0.085 : 0;
+        const side = incident === 'kerb' ? 2.12 : 0;
+        body.setTranslation(
+          { x: pos.x + p.rx * r, y: pos.y + p.bank * r, z: pos.z + p.rz * r },
+          true,
+        );
+        body.setLinvel(
+          { x: p.rz * speed + p.rx * side, y: speed * p.grade, z: -p.rx * speed + p.rz * side },
+          true,
+        );
+        renderer.guide = null;
+        const rig = renderer['cameraRig'];
+        rig.update = (_v, centre, q) => {
+          const c = rig.camera;
+          if (front) c.position.set(3.85, 0.15, -5.05);
+          else c.position.set(4.9, -0.13, 1.68);
+          c.position.applyQuaternion(q).add(centre);
+          c.up.set(0, 1, 0).applyQuaternion(q);
+          c.up.y += 0.4;
+          c.up.normalize();
+          c.lookAt(c.position.clone().set(0, -0.38, 0).applyQuaternion(q).add(centre));
+          c.fov = 33;
+          c.updateProjectionMatrix();
+        };
+      },
+      { ...report.summary, front: process.argv.includes('--front') },
+    );
     let cursor = 0;
     for (const tick of ticks) {
       const inputs = Array.from({ length: tick - cursor }, (_, i) =>

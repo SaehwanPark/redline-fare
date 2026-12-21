@@ -1,0 +1,123 @@
+import * as THREE from 'three';
+import { MeshStandardNodeMaterial } from 'three/webgpu';
+import {
+  attribute,
+  float,
+  fract,
+  fwidth,
+  mix,
+  normalWorldGeometry,
+  positionWorld,
+  smoothstep,
+  texture,
+  transformNormalToView,
+  uv,
+  vec2,
+  vec3,
+} from 'three/tsl';
+import type { Track } from '../shared/circuit/track';
+import { pavementBoundary, stationTable } from './circuit-projection';
+import { surfaceWear } from './circuit-wear';
+import { surfaceGrain } from './surface-grain';
+import { tyreImprints } from './circuit-rubber';
+import type { Disposable } from './mesh-batch';
+
+export function trackFinish(track: Track, resources: Disposable[]) {
+  const mat = new MeshStandardNodeMaterial({ side: THREE.DoubleSide });
+  const table = stationTable(track),
+    grain = surfaceGrain(),
+    rubber = tyreImprints();
+  const coverage = surfaceWear();
+  resources.push(table, grain, rubber, coverage);
+  const { beyond, concrete, kerb } = pavementBoundary(table);
+  const wear = attribute('wear', 'vec3');
+  const historic = track.id === 'south';
+  const cycles = (span: number) => Math.round(track.length / span) / track.length;
+  const stone = texture(grain, positionWorld.xz.mul(0.193));
+  const weather = texture(grain, positionWorld.xz.mul(0.0385));
+  const lateral = uv().x,
+    s = uv().y;
+  const rake = texture(grain, vec2(lateral.mul(0.19), s.mul(cycles(53))));
+  const damage = texture(coverage, vec2(lateral.mul(0.083), s.mul(cycles(18.38))));
+  const fleck = stone.r.sub(0.5);
+  const mottling = stone.g
+    .sub(0.5)
+    .mul(0.24)
+    .add(weather.b.sub(0.5).mul(0.195))
+    .add(weather.a.sub(0.5).mul(0.17));
+  const aggregate = fleck
+    .mul(historic ? 0.95 : 0.77)
+    .add(mottling)
+    .add(1);
+  const sweep = lateral.sub(wear.x).add(rake.b.sub(0.5).mul(0.17));
+  const prints = texture(rubber, vec2(sweep.div(6.25).add(0.5), s.mul(cycles(43)))).r;
+  const polish = prints.mul(wear.y).mul(1.12).clamp(0, 1);
+  const rubberShade = polish.mul(mix(0.72, 0.84, concrete)).oneMinus();
+  const deposit = rake.g.mul(0.62).add(rake.r.mul(0.38));
+  const asphalt = historic ? vec3(0.152, 0.137, 0.114) : vec3(0.099, 0.098, 0.098);
+  const repair = damage.r.mul(smoothstep(0.26, 0.75, weather.a)).mul(historic ? 0.68 : 0.43);
+  const road = asphalt.mul(deposit.mul(0.39).add(0.805)).mul(aggregate).mul(repair.oneMinus());
+  // Expansion joints, aggregate chips and trowel marks cross the bank. Use
+  // the sound pulse spacing in metres, closing exactly on the timing line.
+  const joint = fract(s.mul(cycles(2.25)).add(stone.g.mul(0.014)))
+    .sub(0.5)
+    .abs();
+  const soft = fwidth(s).mul(0.22).clamp(0.002, 0.087);
+  const gap = smoothstep(float(0.008).sub(soft), soft.add(0.01), joint).oneMinus();
+  const spall = smoothstep(0.006, 0.082, joint).oneMinus().mul(stone.g);
+  const slab = vec3(0.365, 0.333, 0.272)
+    .mul(aggregate)
+    .mul(gap.mul(0.78).add(spall.mul(0.41)).oneMinus())
+    .mul(rake.r.mul(0.162).add(0.919));
+  const base = mix(road, slab, concrete).mul(rubberShade);
+  const aa = fwidth(beyond).mul(0.63).clamp(0.001, 0.15);
+  const fade = smoothstep(aa.negate(), aa, beyond);
+  // Paint always lies inside the legal width. Distress the pigment without
+  // moving either the tyre boundary or the white line towards the grass.
+  const paintDepth = historic ? 0.115 : 0.165;
+  const dist = beyond.add(0.034 + paintDepth / 2).abs();
+  const paint = smoothstep(float(paintDepth / 2).sub(aa), aa.add(paintDepth / 2), dist).oneMinus();
+  const intact = smoothstep(0.148, 0.37, deposit.add(fleck.mul(0.53))).mul(historic ? 0.71 : 0.94);
+  const pigment = vec3(0.838, 0.814, 0.734).mul(aggregate).mul(polish.mul(0.53).oneMinus());
+  const apronDirt = smoothstep(-2.34, -0.26, beyond);
+  const marbles = apronDirt.mul(smoothstep(0.06, 0.22, stone.r).oneMinus().add(damage.g).min(1));
+  const dirt = apronDirt.mul(smoothstep(0.36, 0.81, stone.b)).mul(0.27);
+  const paved = mix(mix(base, vec3(0.19, 0.148, 0.097), dirt), pigment, paint.mul(intact)).mul(
+    marbles.mul(0.86).oneMinus(),
+  );
+
+  const block = fract(s.mul(cycles(3.1)))
+    .sub(0.5)
+    .abs();
+  const flag = smoothstep(float(0.25).sub(soft), soft.add(0.25), block);
+  const groove = smoothstep(0, 0.036, block.sub(0.25).abs()).mul(0.29).add(0.71);
+  const line = smoothstep(0, 0.4, beyond).mul(0.24).add(0.74);
+  const scuff = rake.r.add(rake.g).mul(0.5).add(fleck.mul(0.32));
+  const enamel = mix(vec3(0.58, 0.018, 0.014), vec3(0.741, 0.704, 0.631), flag);
+  const blockColor = mix(vec3(0.212, 0.191, 0.161), enamel, smoothstep(0.14, 0.36, scuff))
+    .mul(groove)
+    .mul(aggregate)
+    .mul(line)
+    .mul(rubberShade);
+  const apron = smoothstep(float(0.85).sub(aa), aa.add(0.85), beyond).oneMinus().mul(kerb);
+
+  const mud = smoothstep(0.54, 0.8, weather.b.mul(0.42).add(stone.b.mul(0.58)))
+    .add(smoothstep(0.04, 0.49, beyond).oneMinus().mul(0.68))
+    .min(1);
+  const field = mix(vec3(0.044, 0.083, 0.021), vec3(0.15, 0.182, 0.047), weather.a);
+  const turf = mix(field, vec3(0.126, 0.083, 0.043), mud)
+    .mul(wear.z)
+    .mul(stone.g.mul(1.123).add(stone.b.mul(0.82)).add(stone.r.mul(1.24)).sub(0.59).max(0.12));
+  const blades = texture(coverage, positionWorld.xz.mul(0.152)).b;
+  const clippings = blades.mul(smoothstep(0.15, 0.74, weather.g)).mul(1.25);
+  const verge = mix(turf.mul(clippings.add(0.89)), blockColor, apron);
+  mat.colorNode = mix(paved, verge, fade);
+  mat.roughnessNode = mix(
+    float(0.8).add(fleck.mul(0.22)).sub(polish.mul(0.34)),
+    mix(0.964, 0.676, apron),
+    fade,
+  );
+  const grainSlope = vec3(fleck, 0, rake.r.sub(0.5)).mul(mix(0.139, 0.47, fade));
+  mat.normalNode = transformNormalToView(normalWorldGeometry.add(grainSlope).normalize());
+  return mat;
+}

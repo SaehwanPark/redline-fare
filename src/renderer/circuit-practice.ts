@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Section } from '../shared/circuit/practice';
 import type { Track } from '../shared/circuit/track';
 import { MeshBatch, type Point } from './mesh-batch';
-import { offset } from './circuit-landscape';
+import { offset } from './circuit-location';
 
 // Place the stripe on the timing plane, even when the gate falls between two
 // samples. The flags sit behind the barrier and don't change the collision mesh.

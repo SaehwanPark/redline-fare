@@ -1,11 +1,14 @@
+import { enamel } from './circuit-enamel';
+import { grandstand } from './circuit-stands';
+import { paddock } from './circuit-paddock';
 import { signage } from './circuit-signs';
-import { catchFence } from './circuit-fence';
+import { catchFence, fenceHardware } from './circuit-fence';
 import type { CircuitBatches } from './circuit-batches';
 import * as THREE from 'three';
 import type { Track, Station } from '../shared/circuit/track';
 import { MeshBatch, type Disposable } from './mesh-batch';
 import { historicPaddock } from './circuit-historic';
-import { offset } from './circuit-landscape';
+import { offset } from './circuit-location';
 
 export function trackSide(
   track: Track,
@@ -50,8 +53,10 @@ export function trackSide(
       paint(start, x, 0.036, j * 0.32, start.left / 20, 0.32, (i + j) % 2 ? navy : white);
   }
   const historic = track.id === 'south';
-  if (historic) historicPaddock(track, box);
-  else {
+  if (historic) {
+    historicPaddock(track, box, batch);
+    enamel(track, scene, resources);
+  } else {
     const span = start.right + start.runoff + 0.65;
     for (const sign of [-1, 1]) {
       box(start, navy, span * sign, 3.25, 0, 0.65, 7.5, 1);
@@ -97,6 +102,7 @@ export function trackSide(
     }
   }
   if (track.id === 'gp') {
+    paddock(track, batch, box, scene, resources, batches);
     for (let j = 0; j < 28; j++) {
       const p = points[(points.length - 3 - j * 2) % points.length]!;
       const x = j % 2 ? 3.8 : -3.8;
@@ -104,6 +110,7 @@ export function trackSide(
       for (const side of [-1, 1]) paint(p, x + side * 1.23, 0.032, -1.1, 0.14, 1.1, white);
       paint(p, x, 0.032, -0.48, 0.6, 0.15, 0xffbf27);
     }
+    const spectators = grandstand(batch);
     // Garage bays and a cantilevered glazed hospitality deck, following the gradient.
     for (let j = -20; j < 47; j++) {
       const p = points[(points.length + j * 2) % points.length]!;
@@ -128,13 +135,14 @@ export function trackSide(
             ? 0xadada5
             : (j + 24) % 12 < 6
               ? k % 2
-                ? 0xcf3425
-                : 0xf24b33
+                ? 0x94291f
+                : 0xbf382a
               : k % 2
                 ? 0x334760
-                : 0x486887;
+                : 0x375473;
         const h = 3 + k * 0.59;
-        box(p, color, 22 + k, h, 0, 1.05, 0.8, 6.46);
+        box(p, j % 6 === 0 ? color : 0x424954, 22 + k, h, 0, 1.05, 0.8, 6.46);
+        spectators(p, k, j, h);
         if (j % 6 !== 0) {
           // Short seat backs leave a visible gap between rows.
           for (let z = -2.88; z < 3.15; z += 0.64) {
@@ -175,79 +183,12 @@ export function trackSide(
       }
     }
   }
-  for (let i = 0; i < points.length; i++) {
-    const a = points[i]!,
-      b = points[(i + 1) % points.length]!;
-    for (const side of [-1, 1]) {
-      const w = side * ((side > 0 ? a.right : a.left) + a.runoff),
-        u = side * ((side > 0 ? b.right : b.left) + b.runoff);
-      if (historic) {
-        if (i % 2 === 0) {
-          box(a, 0x503c2a, w + side * 0.08, 0.7, 0, 0.17, 1.64, 0.22);
-          box(a, 0xe6e0ce, w + side * 0.08, 1.43, 0, 0.19, 0.24, 0.23);
-        }
-        continue;
-      }
-      const high = track.id === 'gp' && (i < 155 || i > points.length - 58);
-      if (i % 2 === 0) {
-        const height = high ? 5.4 : 2.9;
-        batch.quad(
-          steel,
-          offset(a, w, 0, -0.075),
-          offset(a, w, height, -0.075),
-          offset(a, w, height, 0.075),
-          offset(a, w, 0, 0.075),
-        );
-        batch.quad(
-          0xffba40,
-          offset(a, w - 0.07 * side, 1.25, -0.085),
-          offset(a, w - 0.07 * side, 1.55, -0.085),
-          offset(a, w - 0.07 * side, 1.55, 0.085),
-          offset(a, w - 0.07 * side, 1.25, 0.085),
-        );
-      }
-      for (const y of high ? [1.4, 2.4, 3.4, 4.4, 5.3] : [1.4, 2.85]) {
-        batch.quad(
-          steel,
-          offset(a, w, y),
-          offset(b, u, y),
-          offset(b, u, y + 0.045),
-          offset(a, w, y + 0.045),
-        );
-      }
-      if (a.kerb || high) {
-        const r = w - 0.09 * side,
-          t = u - 0.09 * side;
-        // Light lip and rubber base distinguish concrete from the flat kerb paint.
-        batch.quad(
-          0x302f32,
-          offset(a, r, 0),
-          offset(b, t, 0),
-          offset(b, t, 0.145),
-          offset(a, r, 0.145),
-        );
-        batch.quad(
-          steel,
-          offset(a, r, 1.19),
-          offset(b, t, 1.19),
-          offset(b, t + side * 0.31, 1.19),
-          offset(a, r + side * 0.31, 1.19),
-        );
-        batch.quad(
-          Math.floor(i / 2) % 2 ? white : red,
-          offset(a, r, 0.145),
-          offset(b, t, 0.145),
-          offset(b, t, 1.19),
-          offset(a, r, 1.19),
-        );
-      }
-    }
-  }
+  fenceHardware(track, batch, box);
   catchFence(track, scene, resources, batches);
   signage(track, scene, resources, box);
   const geo = batch.build(),
     mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  batches.add(geo, 4);
+  batches.add(geo);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
   mesh.castShadow = true;

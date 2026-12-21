@@ -1,3 +1,4 @@
+import { attachCells } from '../art/cell-probe';
 import { trackTargets } from '../art/sight';
 import { trace } from '../art/trace';
 import type { SessionHooks } from '../../src/center-session';
@@ -65,6 +66,20 @@ export function attach(hooks: SessionHooks, get: () => LapClock, ghost: CircuitR
       engine = new DriveSound(audio, master, master);
       return { tick: v.tick, lap: clock.lap, s: clock.loc.s, car: sim.getPreset().id };
     },
+    still() {
+      step();
+      hooks.draw(false);
+      const stats = renderer.renderFrame(v, 1, 1 / 120, 1000 / 120, 0, blank, blank, 0);
+      const cam = renderer['cameraRig'].camera;
+      return {
+        tick: v.tick,
+        s: clock.loc.s,
+        speed: v.speedKmh,
+        position: { ...v.position },
+        camera: [cam.fov, ...cam.matrixWorld.elements],
+        backend: stats.backendName,
+      };
+    },
     next() {
       const stats = render();
       engine.update(v, frame++ / 60);
@@ -95,6 +110,7 @@ export function attach(hooks: SessionHooks, get: () => LapClock, ghost: CircuitR
     },
   };
   window.circuitFootage = capture;
+  if (location.search.includes('canopy')) attachCells(hooks);
   return capture;
 }
 
