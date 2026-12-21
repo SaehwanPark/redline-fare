@@ -139,6 +139,11 @@ async function drive(
     throw error;
   }
   renderer.circuitTime = setup.time;
+  renderer.hoodView = setup.hood;
+  function toggleView() {
+    renderer.hoodView = setup.hood = !setup.hood;
+    if (!writeSetup(setup)) unsaved = true;
+  }
   const guide = new CornerGuide(track, setup.guide);
   renderer.guide = guide;
   function toggleGuide() {
@@ -184,6 +189,7 @@ async function drive(
         ghostReady={replay?.available ?? false}
         ghostUnsaved={replay?.unsaved ?? false}
         toggleGhost={toggleGhost}
+        toggleView={toggleView}
         attackNow={() => {
           session.dispose();
           attack();
@@ -211,6 +217,10 @@ async function drive(
     blocked: () => practice?.done ?? false,
     controls: { onToggleNav3d: toggleGuide },
     menu(e) {
+      if (e.code === 'KeyV' && !e.repeat && !practice?.done) {
+        toggleView();
+        return true;
+      }
       if (replay && e.code === 'KeyG' && !e.repeat) {
         toggleGhost();
         return true;
@@ -269,5 +279,6 @@ async function drive(
       moveInMenu(dialog, pressed, practice?.done ? leave : primary, primary);
     } else if (pressed & 4) toggleGhost();
     else if (pressed & (1 << 5)) toggleGuide();
+    else if (pressed & (1 << 4)) toggleView();
   };
 }

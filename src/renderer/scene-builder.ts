@@ -221,7 +221,7 @@ export function buildWhiteboxScene(
   disposables.push(boxGeom, boxMat);
 
   // Player vehicle rig
-  const vehicle = buildVehicleMeshes(initialPreset, disposables);
+  const vehicle = buildVehicleMeshes(initialPreset, disposables, !!layout.circuit);
   scene.add(vehicle.root);
 
   const track = layout.circuit;

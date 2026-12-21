@@ -640,3 +640,14 @@
   font-size: 0.72em;
   letter-spacing: 0;
 }
+.ct-buttons .ct-view {
+  position: absolute;
+  top: calc(100% + 0.55em);
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.ct-view[aria-pressed='true'] {
+  color: var(--aqua);
+}

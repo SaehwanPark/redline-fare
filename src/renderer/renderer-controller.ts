@@ -100,7 +100,7 @@ export class RendererController {
     this.lights = cityOverlays ? new VehicleLights(cityOverlays.group) : null;
     this.sky =
       (cityOverlays || road) && renderer.backendName !== 'WebGL2'
-        ? new CitySky(built.scene, renderer)
+        ? new CitySky(built.scene, renderer, !!road)
         : null;
     this.cameraRig = new ChaseCameraRig(
       Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
@@ -155,6 +155,7 @@ export class RendererController {
     this.ghostCar ??= new GhostCar(this.built.vehicle, this.built.scene);
   }
   circuitTime: TimeOfDay = 'midday';
+  hoodView = false;
   get stats() {
     return this.perf.stats;
   }
@@ -399,7 +400,15 @@ export class RendererController {
     // Camera follow
     if (city?.titleTime !== undefined)
       this.cameraRig.titleView(this.interpPos, this.interpQuat, city.titleTime);
-    else this.cameraRig.update(snapshot, this.interpPos, this.interpQuat, frameDtSec, grade);
+    else
+      this.cameraRig.update(
+        snapshot,
+        this.interpPos,
+        this.interpQuat,
+        frameDtSec,
+        grade,
+        this.hoodView,
+      );
 
     this.sky?.update(timeOfDay, blend, this.currentSkyColor, this.sunlight, this.cameraRig.camera);
 

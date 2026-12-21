@@ -91,6 +91,12 @@ async function check(url: string, fallback: boolean) {
     assert.equal((await setup()).ghost, false);
     await tap(2);
     await tap(5);
+    await tap(4);
+    assert.equal((await setup()).hood, true);
+    await page.waitForSelector('.ct-view[aria-pressed=true]');
+    await shot('hood');
+    await page.keyboard.press('v');
+    assert.equal((await setup()).hood, false);
     assert.equal((await setup()).guide, true);
     assert.equal((await setup()).ghost, true);
     await page.keyboard.down('w');

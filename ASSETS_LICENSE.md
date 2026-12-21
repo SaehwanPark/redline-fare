@@ -46,3 +46,4 @@ Source code is licensed separately under the MIT License in [`LICENSE`](LICENSE)
 | `src/renderer/circuit-ghost.ts` | Translucent replay body from player coachwork | Redline Fare contributors | MIT (first-party procedural art) | No | Yes | https://github.com/SaehwanPark/redline-fare |
 | `src/renderer/circuit-fence.ts` | Catch fence mesh and wire pattern | Redline Fare contributors | MIT (first-party procedural art) | No | Yes | https://github.com/SaehwanPark/redline-fare |
 | `src/renderer/circuit-guide.ts` | Grade-following pace chevrons | Redline Fare contributors | MIT (first-party procedural art) | No | Yes | https://github.com/SaehwanPark/redline-fare |
+| `src/renderer/circuit-signs.ts` | Start, sector, kilometre, braking and corner signs on a shared atlas | Redline Fare contributors | MIT (first-party procedural art) | No | Yes | https://github.com/SaehwanPark/redline-fare |

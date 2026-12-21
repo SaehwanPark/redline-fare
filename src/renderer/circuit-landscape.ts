@@ -67,6 +67,8 @@ export function landscape(
   const vertices = new Map<number, number>(),
     trees: Placement[] = [],
     broadleaf: Placement[] = [],
+    nearPine: Placement[] = [],
+    nearLeaf: Placement[] = [],
     shrubs: Placement[] = [];
   const p0 = points[0]!;
   function inPits(x: number, z: number) {
@@ -81,7 +83,9 @@ export function landscape(
   for (const [key, { x, y, z, d }] of grid) {
     vertices.set(key, pos.length / 3);
     pos.push(x, y, z);
-    c.setHex(0x809648).multiplyScalar(0.75 + 0.23 * Math.cos(z * 0.029) + rng.range(0, 0.12));
+    // Ambient occlusion under the tree line, open grass on the sunny ridges.
+    const shade = d > 12 && (id !== 'gp' || d > 72) ? 0.48 : 0.8;
+    c.setHex(0x667637).multiplyScalar(shade + 0.17 * Math.cos(z * 0.029) + rng.range(0, 0.12));
     colors.push(c.r, c.g, c.b);
     if (d < 16.5 || inPits(x, z)) continue;
     const dense = id !== 'gp' || d > 72;
@@ -127,7 +131,7 @@ export function landscape(
       if (!cell || cell.d < 12 || Math.abs(cell.y - y) > 6) continue;
       const wide = rng.next() < 0.54;
       const h = wide ? rng.range(11, 19) : rng.range(16, 26);
-      (wide ? broadleaf : trees).push({
+      (wide ? nearLeaf : nearPine).push({
         center: [x, Math.min(y, cell.y - 1.6), z],
         size: [h, h, h],
         color: wide
@@ -170,6 +174,8 @@ export function landscape(
   const layers = [
     stand(trees, pine, 0.235, 5, 2, false),
     stand(broadleaf, canopy, 0.37, 5, 2, false),
+    stand(nearPine, pine, 0.26, 4, 3, true),
+    stand(nearLeaf, canopy, 0.37, 4, 3, true),
     stand(shrubs, canopy, 0.37, 2, 3, true),
   ];
   return {

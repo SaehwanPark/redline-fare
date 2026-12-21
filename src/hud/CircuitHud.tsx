@@ -16,6 +16,7 @@ interface Props {
   ghostReady: boolean;
   ghostUnsaved: boolean;
   toggleGhost: () => void;
+  toggleView: () => void;
   previous: PracticeTimer | null;
   attackNow: () => void;
   settings: DriverSettings;
@@ -38,6 +39,7 @@ export function CircuitHud({
   ghostReady,
   ghostUnsaved,
   toggleGhost,
+  toggleView,
   previous,
   attackNow,
   settings,
@@ -136,6 +138,24 @@ export function CircuitHud({
         )}
       </div>
       <div class="ct-buttons" inert={paused || !!practice?.done}>
+        <button
+          class="ct-view"
+          onClick={toggleView}
+          aria-pressed={setup.hood}
+          aria-keyshortcuts="V"
+          title={t('보닛 시점', 'Hood camera')}
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 16" width="16" height="14">
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              d="M2 4h4l2-2h4l2 2h4v10H2z"
+            />
+            <circle cx="10" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          {t('시점', 'View')} {gamepad ? 'LB' : 'V'}
+        </button>
         {attack && (
           <button
             class="ct-ghost"

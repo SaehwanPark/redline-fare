@@ -436,6 +436,15 @@
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-signs.ts",
+      "purpose": "Start, sector, kilometre, braking and corner signs on a shared atlas",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
     }
   ]
 }

@@ -81,6 +81,14 @@ async function check(url: string, fallback: boolean) {
     for (const d of scenes) {
       await drive(2, d);
       await shot(String(d));
+      if (d === 600 || d === 12060 || d === 5440) {
+        const before = await page.evaluate(() => window.circuitProbe.read());
+        await page.keyboard.press('v');
+        await page.waitForSelector('.ct-view[aria-pressed=true]');
+        await shot('hood-' + d);
+        await page.keyboard.press('v');
+        assert.deepEqual(await page.evaluate(() => window.circuitProbe.read()), before);
+      }
       const clear = await page.evaluate(() => {
         const cue = document.querySelector('.ct-coach')?.getBoundingClientRect();
         const speed = document.querySelector('.ct-speed')!.getBoundingClientRect();

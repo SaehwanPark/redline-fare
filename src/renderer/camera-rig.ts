@@ -17,6 +17,8 @@ export class ChaseCameraRig {
   private targetLook = new THREE.Vector3();
   private carForward = new THREE.Vector3(0, 0, -1);
   private tempQuat = new THREE.Quaternion();
+  private readonly eye = new THREE.Vector3();
+  private readonly sight = new THREE.Vector3();
   private shakePhase = 0;
   private initialized = false;
 
@@ -82,6 +84,7 @@ export class ChaseCameraRig {
     interpQuat: THREE.Quaternion,
     dt: number,
     slope = 0,
+    hood = false,
   ): void {
     if (!this.initialized) {
       this.resetToSnapshot(snapshot);
@@ -153,7 +156,24 @@ export class ChaseCameraRig {
       this.currentPos.y + shakeY,
       this.currentPos.z,
     );
-    this.camera.lookAt(this.currentLook);
+    // Keep the chase damper warm when switching views. A chassis-mounted
+    // camera uses the interpolated pose, including the actual grade and bank.
+    if (hood) {
+      const yaw = snapshot.freelookYaw;
+      this.eye.set(0, 0.53, -0.725).applyQuaternion(interpQuat).add(interpPos);
+      this.sight
+        .set(-Math.sin(yaw), -0.083 + snapshot.freelookPitch, -Math.cos(yaw))
+        .applyQuaternion(interpQuat)
+        .add(this.eye);
+      this.camera.position.copy(this.eye);
+      this.camera.up.set(0, 1, 0).applyQuaternion(interpQuat);
+      this.camera.up.y += 0.35;
+      this.camera.up.normalize();
+      this.camera.lookAt(this.sight);
+    } else {
+      this.camera.up.set(0, 1, 0);
+      this.camera.lookAt(this.currentLook);
+    }
 
     // Speed-linked FOV (55° -> 68° per render-perf-budget SSOT)
     const targetFov = lerp(chaseProfile.lowFov, chaseProfile.highFov, speedT);
