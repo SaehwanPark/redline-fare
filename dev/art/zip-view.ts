@@ -1,3 +1,4 @@
+import { servedFiles } from './served';
 import { chromium, type Page } from 'playwright';
 import { preview } from 'vite';
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -88,41 +89,12 @@ async function replay(page: Page, url: string, key: string) {
   const tape = gunzipSync(readFileSync(join(dir, key + '.f64.gz')));
   assert.equal(hash(tape), state.input);
   assert.equal(tape.length, state.vehicle.tick * 72);
-  const requests: Promise<void>[] = [];
-  const ranges: string[] = [];
-  const files: Record<string, string> = {};
+  const collect = servedFiles(page, url, manifest);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
     if (m.type() === 'error' || /validation error|shader error/i.test(m.text()))
       errors.push(m.text());
-  });
-  page.on('response', (r) => {
-    if (!r.url().startsWith(url)) return;
-    const name = new URL(r.url()).pathname.slice(1) || 'index.html';
-    // Chrome may discard the bytes of a media range once buffered. Check
-    // the requested interval and the complete file served at the same URL.
-    async function verify() {
-      if (r.status() === 206) {
-        const range = r.headers()['content-range'] ?? '';
-        const m = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(range);
-        assert(m && name.endsWith('.ogg'));
-        assert.equal(Number(m[3]), manifest.files[name].bytes);
-        assert(Number(m[1]) <= Number(m[2]) && Number(m[2]) < Number(m[3]));
-        ranges.push(name + ' ' + range);
-        const full = await page.request.get(r.url());
-        assert.equal(full.status(), 200);
-        files[name] = hash(await full.body());
-      } else {
-        assert.equal(r.status(), 200);
-        files[name] = hash(await r.body());
-      }
-    }
-    requests.push(
-      verify().catch((e) => {
-        errors.push(name + ' ' + e.message);
-      }),
-    );
   });
   if (key.endsWith('webgl2'))
     await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
@@ -174,15 +146,9 @@ async function replay(page: Page, url: string, key: string) {
   const probe = layers
     ? await page.evaluate(isolateLayers, changedPixels(dir, key, output))
     : undefined;
-  await Promise.all(requests);
+  const { files, ranges } = await collect();
   assert.deepEqual(errors, []);
-  for (const name of Object.keys(files))
-    assert.equal(files[name], manifest.files[name]?.sha256, name);
-  assert(
-    files[entry] &&
-      files['index.html'] &&
-      Object.keys(files).some((n) => n.includes('vendor-rapier')),
-  );
+  assert(files[entry]);
   assert.equal(result.backend, backend);
   assert.equal(result.scale, 1);
   assert(

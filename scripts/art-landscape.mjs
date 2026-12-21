@@ -5,7 +5,9 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { contactSheet } from './art-sheets.mjs';
 
-const [before, after] = process.argv.slice(2);
+const [before, after, reference] = process.argv.slice(2);
+const cameraRevision = 'b086436e2ea29a263c858c8a7395071c5d54b72e';
+const target = reference ? join(after, 'fixed') : after;
 const inputs = [
   'gp-box',
   'north-meadow',
@@ -84,36 +86,50 @@ function readCampaign(root) {
       assert(stats.drawCalls <= 100 && stats.backendName.toLowerCase().endsWith(gpu));
       front[k] = { data, stats, png: sha(png(views, k)) };
     }
-    const d = join(root, 'transitions');
-    for (const id of [...turns, ...peaks, ...signals]) {
-      const suffix = signals.includes(id)
-        ? ['']
-        : peaks.includes(id)
-          ? ['-tree-in', '-tree-out']
-          : ['-tree-in', '-tree-out', '-ground-in', '-ground-out'];
-      for (const name of suffix) {
-        const k = id + name + '-' + gpu;
-        const data = load(d, k);
-        assert.equal(data.revision, build.revision);
-        assert.equal(data.rows.length, 7);
-        for (const [i, r] of data.rows.entries()) {
-          assert.equal(r.image, sha(png(d, k + '-' + i)));
-          if (r.control) {
-            assert.equal(r.control.before, sha(png(d, k + '-previous')));
-            assert.equal(r.control.repeat, sha(png(d, k + '-repeat')));
-          }
-        }
-        if (name) passages[k] = data;
-        else masks[k] = data;
-      }
-    }
+    transitions(root, gpu, build, passages, masks);
   }
   return { build, passages, masks, sites, front };
 }
+function transitions(root, gpu, build, passages, masks) {
+  const d = join(root, 'transitions');
+  for (const id of [...turns, ...peaks, ...signals]) {
+    const suffix = signals.includes(id)
+      ? ['']
+      : peaks.includes(id)
+        ? ['-tree-in', '-tree-out']
+        : ['-tree-in', '-tree-out', '-ground-in', '-ground-out'];
+    for (const name of suffix) {
+      const k = id + name + '-' + gpu;
+      const data = load(d, k);
+      assert.equal(data.revision, build.revision);
+      assert.equal(data.rows.length, 7);
+      for (const [i, r] of data.rows.entries()) {
+        assert.equal(r.image, sha(png(d, k + '-' + i)));
+        if (r.control) {
+          assert.equal(r.control.before, sha(png(d, k + '-previous')));
+          assert.equal(r.control.repeat, sha(png(d, k + '-repeat')));
+        }
+      }
+      if (name) passages[k] = data;
+      else masks[k] = data;
+    }
+  }
+}
+
+function actual(dir) {
+  const { build } = load(dir, 'S1-webgpu.trace');
+  assert(!build.cameraRevision);
+  const passages = {},
+    masks = {};
+  for (const gpu of ['webgpu', 'webgl2'])
+    transitions(join(dir, 'live'), gpu, build, passages, masks);
+  return { build, passages, masks };
+}
+
 function save(a, b) {
   const out = join('docs', 'images', 'art', b.build.version);
   mkdirSync(out, { recursive: true });
-  const pair = (type, key) => [before, after].map((dir) => png(join(dir, type), key));
+  const pair = (type, key) => [before, target].map((dir) => png(join(dir, type), key));
   const sheet = (name, files, w = 480, h = 270) =>
     contactSheet(out, name + '.jpg', files, 2, w, h, 'scale=' + w + ':' + h + ':flags=lanczos');
   for (const gpu of ['webgpu', 'webgl2']) {
@@ -162,6 +178,7 @@ function save(a, b) {
       JSON.stringify({
         a,
         b,
+        actual: reference ? [actual(reference), actual(after)] : undefined,
         forest,
         pavement,
         rails: sha(join(after, 'rail-surface.json.gz')),
@@ -173,10 +190,18 @@ function save(a, b) {
     ),
   );
 }
-if (before && after) save(readCampaign(before), readCampaign(after));
+if (before && after) save(readCampaign(before), readCampaign(target));
 const version = after ? load(after, 'S1-webgpu.trace').build.version : before;
 assert(version);
-const { a, b, pavement, forest, rails, skims } = zipped(metrics(version, 'landscape'));
+const {
+  a,
+  b,
+  pavement,
+  forest,
+  rails,
+  skims,
+  actual: live,
+} = zipped(metrics(version, 'landscape'));
 assert.equal(version, b.build.version);
 assert.equal(sha(metrics(version, 'rail-surface')), rails);
 assert(
@@ -186,7 +211,8 @@ assert(
       .digest('hex'),
 );
 for (const c of [a, b]) {
-  assert.deepEqual(c.build, zipped(metrics(c.build.version, 'art')).build);
+  const production = zipped(metrics(c.build.version, 'art')).build;
+  assert.deepEqual(c.build, c === b && live ? { ...production, cameraRevision } : production);
   assert.equal(Object.keys(c.sites).length, 44);
   assert.equal(Object.keys(c.passages).length, 52);
   assert.equal(Object.keys(c.front).length, 24);
@@ -200,47 +226,71 @@ for (const [k, r] of Object.entries(b.front)) {
   assert.deepEqual(r.data, a.front[k].data, k);
   assert(r.stats.drawCalls <= 100);
 }
-for (const [k, data] of Object.entries(b.passages)) {
-  const prior = a.passages[k];
-  assert.deepEqual(data.start, prior.start);
-  let crossed = 0;
-  for (const [i, r] of data.rows.entries()) {
-    assert.equal(r.state.tick, i + 1);
-    assert.deepEqual(r.state, prior.rows[i].state, k);
-    assert(!r.state.collisions && r.calls > 0 && r.calls <= 100);
-    if (r.control) {
-      crossed++;
-      assert(r.state.from !== r.state.to);
-      const peak = peaks.find((id) => k.startsWith(id + '-'));
-      if (peak) {
-        const largest = forest.results.find((f) => f.id + '-peak' === peak).switches[0];
-        assert(Math.abs(largest.s - data.start.marker.s) < 1e-6, k);
-        assert.equal(r.control.switchedGroups.instances, largest.instances, k);
-        assert.equal(r.control.switchedGroups.groups, largest.groups, k);
+function movement(a, b) {
+  assert.equal(Object.keys(a.passages).length, 52);
+  assert.equal(Object.keys(b.passages).length, 52);
+  assert.equal(Object.keys(a.masks).length, 6);
+  assert.equal(Object.keys(b.masks).length, 6);
+  for (const [k, data] of Object.entries(b.passages)) {
+    const prior = a.passages[k];
+    assert.deepEqual(data.start, prior.start);
+    let crossed = 0;
+    for (const [i, r] of data.rows.entries()) {
+      assert.equal(r.state.tick, i + 1);
+      assert.deepEqual(r.state, prior.rows[i].state, k);
+      assert(!r.state.collisions && r.calls > 0 && r.calls <= 100);
+      if (r.control) {
+        crossed++;
+        assert(r.state.from !== r.state.to);
+        const peak = peaks.find((id) => k.startsWith(id + '-'));
+        if (peak) {
+          const largest = forest.results.find((f) => f.id + '-peak' === peak).switches[0];
+          assert(Math.abs(largest.s - data.start.marker.s) < 1e-6, k);
+          assert.equal(r.control.switchedGroups.instances, largest.instances, k);
+          assert.equal(r.control.switchedGroups.groups, largest.groups, k);
+        }
+        for (const d of [r.control.seam, r.control.same]) assert(d.delta <= 1 && d.changed <= 128);
       }
-      for (const d of [r.control.seam, r.control.same]) assert(d.delta <= 1 && d.changed <= 128);
     }
+    assert.equal(crossed, 1, k);
   }
-  assert.equal(crossed, 1, k);
-}
-for (const [k, data] of Object.entries(b.masks)) {
-  const prior = a.masks[k];
-  assert.deepEqual(data.start, prior.start);
-  for (const [i, r] of data.rows.entries()) {
-    assert.deepEqual(r.state, prior.rows[i].state);
-    assert(
-      r.shown > 0 &&
-        r.shown >= prior.rows[i].shown &&
-        r.lost.every((j) => prior.rows[i].lost.includes(j)),
+  for (const [k, data] of Object.entries(b.masks)) {
+    const prior = a.masks[k];
+    assert.deepEqual(data.start, prior.start);
+    for (const [i, r] of data.rows.entries()) {
+      assert.deepEqual(r.state, prior.rows[i].state);
+      assert(
+        r.shown > 0 &&
+          r.shown >= prior.rows[i].shown &&
+          r.lost.every((j) => prior.rows[i].lost.includes(j)),
+      );
+    }
+    console.log(
+      k,
+      Math.min(...data.rows.map((r) => r.shown)),
+      Math.max(...data.rows.map((r) => r.shown)),
+      data.rows.reduce((s, r) => s + r.lost.length, 0),
     );
   }
-  console.log(
-    k,
-    Math.min(...data.rows.map((r) => r.shown)),
-    Math.max(...data.rows.map((r) => r.shown)),
-    data.rows.reduce((s, r) => s + r.lost.length, 0),
-  );
 }
+movement(a, b);
+if (live) {
+  const [control, release] = live;
+  assert.equal(control.build.version, '1.31.0');
+  assert.equal(release.build.version, version);
+  for (const run of live)
+    assert.deepEqual(run.build, zipped(metrics(run.build.version, 'art')).build);
+  movement(control, release);
+  // Different projection is deliberate. Every other field of the
+  // car, wheels and track location must match across camera passes.
+  for (const kind of ['passages', 'masks'])
+    for (const [key, view] of Object.entries(release[kind])) {
+      const locked = b[kind][key];
+      assert.deepEqual(view.start, locked.start);
+      for (const [i, r] of view.rows.entries())
+        assert.deepEqual({ ...r.state, camera: locked.rows[i].state.camera }, locked.rows[i].state);
+    }
+} else assert.equal(version, '1.28.0');
 assert.equal(pavement.results.length, 6);
 for (const p of pavement.results) {
   assert(!p.wrong && p.max <= 0.002 && !p.fixtures.count);

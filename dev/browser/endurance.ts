@@ -1,3 +1,4 @@
+import { candidateRun } from '../art/served';
 import { useLicense } from './licensed';
 import { useEnglish } from './language';
 import { startShift } from './start-shift';
@@ -37,6 +38,7 @@ async function run(engine: string, launcher: BrowserType, host: string) {
   try {
     const errors: string[] = [];
     const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+    const proof = candidateRun(page, url!);
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('crash', () => errors.push('crash'));
     page.on('console', (message) => {
@@ -165,6 +167,7 @@ async function run(engine: string, launcher: BrowserType, host: string) {
     );
     assert.deepEqual(errors, []);
     const final = {
+      candidate: await proof?.(),
       engine,
       backend,
       browser: browser.version(),

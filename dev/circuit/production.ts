@@ -1,3 +1,4 @@
+import { candidateRun } from '../art/served';
 import { recordInputs } from './production-record';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import { installClock, saveKey } from '../browser/keyboard';
@@ -59,6 +60,7 @@ async function check(fallback: boolean, hz: number) {
   try {
     const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
     const errors: string[] = [];
+    const proof = candidateRun(page, url!);
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('crash', () => errors.push('crash'));
     page.on('console', (m) => {
@@ -205,6 +207,7 @@ async function check(fallback: boolean, hz: number) {
     assert.equal(await career(), before);
     assert.deepEqual(errors, []);
     const summary = {
+      candidate: await proof?.(),
       backend,
       device,
       revision,
