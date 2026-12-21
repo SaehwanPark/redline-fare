@@ -1,3 +1,4 @@
+import { arch, hatchLenses, tailFinish } from './vehicle-finish';
 import * as THREE from 'three';
 import { circuitTrim, rims, tailLamps } from './circuit-coachwork';
 import type { VehicleId, VehiclePreset } from '../shared/presets';
@@ -62,8 +63,9 @@ function sill(paint: MeshBatch, trim: MeshBatch, p: VehiclePreset, side: number)
     belt = -0.28;
   const outline: [number, number][] = [[-l + 0.16, low]];
   for (const z of [-p.frontAxleZM, p.rearAxleZM]) {
-    for (let i = 0; i <= 12; i++) {
-      const t = (i * Math.PI) / 12;
+    arch(p, side, z, paint, trim);
+    for (let i = 0; i <= 16; i++) {
+      const t = (i * Math.PI) / 16;
       outline.push([z - r * Math.cos(t), -0.706 + r * Math.sin(t)]);
     }
   }
@@ -79,7 +81,6 @@ function sill(paint: MeshBatch, trim: MeshBatch, p: VehiclePreset, side: number)
       topB = face(w, belt, zb);
     if (side > 0) paint.quad(0xe4e8f4, bottomA, topA, topB, bottomB);
     else paint.quad(0xe4e8f4, bottomB, topB, topA, bottomA);
-    if (zb - za < 0.2) beam(trim, rubber, face(w - 0.014, ya, za), face(w - 0.014, yb, zb), 0.043);
   }
   trim.box(
     rubber,
@@ -128,7 +129,7 @@ export function buildCoachwork(p: VehiclePreset, circuit = false) {
     const z = end * (l - 0.26);
     if (end > 0) rearValance(paint, w, l);
     else paint.box(0xd6ddea, [2 * w - 0.034, 0.37, 0.54], [0, -0.485, z], 0.088);
-    trim.box(rubber, [2 * w - 0.052, 0.145, 0.53], [0, -0.728, z], 0.056);
+    trim.box(rubber, [2 * w - 0.134, 0.145, 0.46], [0, -0.728, z], 0.056);
     trim.box(0x10151e, [w * 1.87, 0.195, 0.085], [0, -0.215, end * (l - 0.029)], 0.04);
   }
   buildCabin(paint, glass, trim, w, roof, baseFront, baseRear, topFront, topRear, lip, hatch);
@@ -172,18 +173,7 @@ export function buildCoachwork(p: VehiclePreset, circuit = false) {
     heads.box(white, [w * 0.43, 0.108, 0.068], [side * w * 0.568, -0.206, -l - 0.01], 0.027);
     trim.box(0x161a21, [0.32, 0.084, 0.066], [side * w * 0.686, -0.56, -l + 0.004], 0.02);
     if (circuit && p.id !== 'ff_compact') tailLamps(p, side, trim, brakes, reverse);
-    else {
-      // Two independently shaped lenses on one circuit. The thin gasket and
-      // the inboard lower edge follow the dark panel behind the main strip.
-      const outer = side * w * 0.682;
-      const inner = side * w * 0.475;
-      brakes.box(white, [w * 0.199, 0.082, 0.056], [outer, -0.18, l + 0.019], 0.018);
-      brakes.box(white, [w * 0.184, 0.057, 0.056], [inner, -0.1675, l + 0.019], 0.015);
-      trim.box(0x962536, [w * 0.177, 0.019, 0.046], [inner, -0.212, l + 0.018]);
-      trim.box(0x536071, [w * 0.615, 0.014, 0.027], [side * w * 0.48, -0.11, l + 0.013]);
-      brakes.box(white, [w * 0.195, 0.031, 0.054], [side * w * 0.683, -0.253, l + 0.018], 0.009);
-      reverse.box(white, [w * 0.169, 0.032, 0.055], [side * w * 0.455, -0.253, l + 0.018], 0.008);
-    }
+    else hatchLenses(w, l, side, trim, brakes, reverse);
     trim.box(0x9c202b, [0.235, 0.038, 0.029], [side * w * 0.69, -0.603, l + 0.001]);
     if (sport || side < 0) {
       for (const [radius, col, offset] of [
@@ -203,7 +193,7 @@ export function buildCoachwork(p: VehiclePreset, circuit = false) {
   for (let i = 0; i < 3; i++)
     trim.box(0x626a76, [w * 0.84, 0.013, 0.032], [0, -0.613 + i * 0.065, -l - 0.026]);
   trim.box(rubber, [0.57, 0.195, 0.064], [0, -0.477, l + 0.008], 0.03);
-  trim.box(alloy, [0.096, 0.042, 0.026], [0, -0.19, l + 0.024], 0.009);
+  tailFinish(p, trim, paint, hatch, roof, lip);
   if (hatch) {
     trim.box(0x202733, [0.49, 0.047, 0.028], [0, roof - 0.03, lip - 0.009]);
     brakes.box(white, [0.42, 0.029, 0.039], [0, roof - 0.026, lip - 0.005]);

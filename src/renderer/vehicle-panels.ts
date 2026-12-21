@@ -143,7 +143,7 @@ export function buildCabin(
   lip: number,
   hatch: boolean,
 ) {
-  const span = (v: number) => w - 0.075 - 0.147 * v + 0.021 * 4 * v * (1 - v);
+  const span = (v: number) => w - 0.075 - 0.147 * v + 0.035 * 4 * v * (1 - v);
   const high = (v: number) => -0.026 + (roof - 0.004) * v;
   const radius = (v: number) => 0.13 - 0.025 * v;
   // Compound curvature changes the reflected skyline across the pane and
@@ -152,8 +152,8 @@ export function buildCabin(
     const back = end > 0;
     const start = back ? baseRear : baseFront,
       finish = back ? topRear : topFront;
-    const bulge = back && hatch ? 0.046 : 0.031;
-    const sweep = back ? 0.091 : 0.052;
+    const bulge = back && hatch ? 0.058 : 0.04;
+    const sweep = back ? 0.112 : 0.061;
     const z = start + (finish - start) * v + end * (4 * bulge * v * (1 - v) - sweep * u * u);
     return [u * (span(v) - radius(v)), high(v), z];
   }
@@ -189,6 +189,14 @@ export function buildCabin(
     });
   }
 
+  // Heater traces lie on the curved rear pane. Keep them under a pixel wide
+  // at normal chase distance so they do not obscure the reflected horizon.
+  for (let row = 1; row <= 5; row++) {
+    panel(trim, 0x39414b, 16, 1, (u, v) => {
+      const [x, y, z] = pane((u * 2 - 1) * 0.958, 0.105 + 0.137 * row + 0.007 * v, 1);
+      return [x, y, z + 0.002];
+    });
+  }
   // Slightly arched roof with a rolled edge. The skirt meets the glazing
   // below the lip and covers the gap above the hatch's centre stop lamp.
   // The old 135 mm C-pillar ended 22 mm below the roof datum. Carry
@@ -206,7 +214,7 @@ export function buildCabin(
       roof +
         0.02 +
         crown * (1 - a * a) * (1 - b * b) -
-        0.022 * a * a -
+        0.036 * a * a -
         0.02 * a ** 8 -
         0.02 * b * b -
         0.01 * b ** 8,

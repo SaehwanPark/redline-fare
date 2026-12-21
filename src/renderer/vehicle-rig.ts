@@ -38,17 +38,17 @@ export function buildVehicleMeshes(
 
   const bodyMat = new THREE.MeshPhysicalMaterial({
     color: preset.bodyColorHex,
-    roughness: circuit ? 0.26 : 0.32,
-    metalness: 0.36,
-    clearcoat: 0.65,
-    clearcoatRoughness: circuit ? 0.115 : 0.18,
+    roughness: circuit ? 0.218 : 0.234,
+    metalness: 0.52,
+    clearcoat: 0.91,
+    clearcoatRoughness: 0.082,
     vertexColors: true,
   });
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x273943,
-    roughness: 0.088,
+    color: 0x122433,
+    roughness: 0.052,
     metalness: 0.1,
-    ior: 2.12,
+    ior: 1.76,
     clearcoat: 0.52,
     clearcoatRoughness: 0.07,
   });
@@ -58,7 +58,11 @@ export function buildVehicleMeshes(
     metalness: 0.21,
   });
   const headMat = new THREE.MeshStandardMaterial({ color: 0xfff8de, emissive: 0xfff2cc });
-  const brakeMat = new THREE.MeshStandardMaterial({ color: 0xd22118, emissive: 0xff2314 });
+  const brakeMat = new THREE.MeshStandardMaterial({
+    color: 0xc60e1a,
+    emissive: 0xff1823,
+    roughness: 0.19,
+  });
   const reverseMat = new THREE.MeshStandardMaterial({ color: 0xaabccc, emissive: 0xffffff });
   const hazardMat = new THREE.MeshStandardMaterial({ color: 0x78350f, emissive: 0xff9f11 });
   type Part = keyof ReturnType<typeof buildCoachwork>;
