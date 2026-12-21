@@ -72,7 +72,7 @@ npm run dev
 
 **마우스 조향**은 `C`로 선택한 뒤 도로를 클릭해 시작하세요. 포인터 잠금이 차단되면 도로에서 왼쪽 버튼을 누른 채 좌우로 끌어 조향하세요. 화면 하단 흰 원은 마우스 위치, 노란 마름모는 보정 후 앞바퀴 각도입니다. 새 기기의 기본 감도는 75%입니다. 저장한 값은 유지됩니다. `P`를 누르고 **키보드로 전환**을 선택하면 키보드로 돌아갑니다.
 
-**가속할 때** `W`나 `↑`를 계속 누르면 출발할 때 페달을 서서히 밟고, 코너에 들어가면 조금 덜 밟습니다. 핸들을 풀면 노면과 구동 바퀴에 실리는 무게에 맞춰 다시 가속합니다. 키를 놓거나 브레이크를 밟으면 가속 입력은 바로 끊깁니다. 마우스 조향에서도 같은 방식으로 작동합니다. 게임패드 가속은 트리거를 누른 깊이로 직접 조절합니다.
+**가속할 때** `W`나 `↑`를 계속 누르면 출발할 때 페달을 서서히 밟습니다. 직선에서 한쪽 구동 바퀴가 미끄러지기 시작하거나 코너에 들어가면 페달을 덜 밟습니다. 접지가 돌아오거나 변속 후 여유가 생기면 키를 떼지 않아도 다시 가속합니다. 키를 놓거나 브레이크를 밟으면 가속 입력은 바로 끊깁니다. 마우스 조향에서도 같은 방식으로 작동합니다. 게임패드 가속은 트리거를 누른 깊이로 직접 조절합니다.
 
 **저속 주행**에서는 계기판 기준 65km/h까지 모든 차종과 주행 모드에서 바퀴가 헛돌거나 미끄러지지 않도록 접지를 유지합니다. 드라이빙 센터와 두 시험, 시내 운행에서 후진과 `Space` 제동에도 적용됩니다. 이 속도를 넘으면 보조가 서서히 줄어 85km/h부터는 모드별 고속 주행 특성이 온전히 나타납니다. 급제동과 충돌은 여전히 승차감에 영향을 줍니다.
 
@@ -159,6 +159,8 @@ npm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
 npm run test:browser:languages                     # 언어 전환·저장과 작은 창 배치
 npm run test:browser:distribution                  # 새 접속과 고정 시드의 첫 호출
 npm run test:grip                                  # 시빅 접지 측정·동일 입력 재생
+npm run test:straight                              # 직선 가속·재가속과 자갈·선로 진입 후 접지 회복
+npm run test:straight -- --stress                  # 27개 부품 조합의 40초 직선 가속·노면 전환 768건
 npm run test:low-speed                             # 8차종의 순정·2단계 부품 저속 접지 576조건
 npm run test:low-speed -- --stress                 # 65km/h 경계·연속 전타·후진과 고속 미끄러짐 후 복귀
 npm run test:skills && npm run test:road           # 기능·도로주행 시험과 구간 재시작
@@ -166,7 +168,7 @@ npm run test:courses                               # 순정 8차종 × 3모드 �
 npm run test:courses -- --compare=artifacts/courses # 이전 입력과 결과의 차이
 npm run test:license                               # 두 시험 재응시·면허 백업 복원·첫 정산
 npm run test:browser:center && npm run test:browser:road
-npm run test:browser:pedal                         # 자유 연습에서 W·↑를 유지하고 20~120Hz 비교
+npm run test:browser:pedal                         # 자유 연습에서 W·↑로 코너와 130km/h 직선 비교
 npm run test:browser:license-mouse                 # 마우스 조향으로 두 시험과 첫 정산
 npm run test:browser:license -- --full             # 신규 운전자, 두 렌더러와 한영 첫 정산
 npm run test:browser:license -- --quota            # 진행 저장 불가 시 같은 탭에서 발급·첫 호출

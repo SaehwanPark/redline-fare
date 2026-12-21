@@ -43,6 +43,38 @@ it('carries a held accelerator through a real corner without a lift or a second 
   expect(v.totalCollisions).toBe(0);
 });
 
+it('backs off under load before 70 km/h and returns to full gas in third on a single press', async ({
+  onTestFinished,
+}) => {
+  const sim = await HeadlessSimulation.create({
+    layout: { ...WHITEBOX_TEST_TRACK, curbs: [], cones: [], surfacePads: [] },
+    presetId: 'ff_compact',
+    drivingMode: 'Comfort',
+    seed: 20261219,
+  });
+  onTestFinished(() => sim.dispose());
+  const v = sim.getSnapshot();
+  const input = makeInput();
+  for (let i = 0; i < 120; i++) sim.step(input);
+  let second = 0,
+    third = 0,
+    peakSlip = 0;
+  for (let i = 0; i < 960; i++) {
+    input.throttle = keyThrottle(input.throttle, v, 0);
+    sim.step(input);
+    if (v.tireCue !== 'quiet' || v.tcsActive) throw Error('Grip lost at tick ' + v.tick);
+    if (v.gear === 2 && v.speedKmh >= 68 && v.speedKmh < 70) second = input.throttle;
+    if (v.gear === 3 && v.speedKmh >= 95) third = input.throttle;
+    if (v.speedKmh > 65.5) for (const w of v.wheels) peakSlip = Math.max(peakSlip, w.slipRatio);
+  }
+  expect(second).toBeGreaterThan(0.9);
+  expect(second).toBeLessThan(0.98);
+  expect(third).toBe(1);
+  expect(peakSlip).toBeLessThan(sim.getPreset().tire.slipRatioPlateauStart);
+  expect(v.speedKmh).toBeGreaterThan(100);
+  expect(v.totalCollisions).toBe(0);
+});
+
 it('ramps by physics tick and releases immediately across focus and pedal changes', async ({
   onTestFinished,
 }) => {

@@ -159,6 +159,8 @@ export interface VehicleSnapshot {
   engineLoad: number; // 0..1
   /** Available forward pedal at the current torque, gearing and wheel loads. */
   tractionThrottle: number;
+  /** Pedal limit before TCS at the most constrained driven tire, including the surface ahead. May exceed 1. */
+  wheelThrottleLimit: number;
   maxRpm: number;
   drivetrain: DrivetrainType;
   drivingMode: DrivingMode;

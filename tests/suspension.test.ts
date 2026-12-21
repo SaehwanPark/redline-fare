@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   computeAntiRollForce,
   computeSuspensionForce,
+  nextDriveLoad,
   stepWeightTransfer,
   type SuspensionForceResult,
   type WeightTransferState,
@@ -10,6 +11,18 @@ import { VEHICLE_PRESETS } from '../src/shared/presets';
 
 describe('suspension & weight transfer contracts', () => {
   const susp = VEHICLE_PRESETS.fr_coupe.suspension;
+
+  it('filters alternating contact loads but releases an airborne wheel immediately', () => {
+    let load = 3000;
+    for (let i = 0; i < 120; i++) {
+      load = nextDriveLoad(load, i % 2 ? 4000 : 2000);
+      expect(Math.abs(load - 3000)).toBeLessThan(150);
+    }
+    for (let i = 0; i < 30; i++) load = nextDriveLoad(load, 2000);
+    expect(Math.abs(load - 2000)).toBeLessThan(30);
+    expect(nextDriveLoad(load, 0)).toBe(0);
+    expect(nextDriveLoad(0, 3500)).toBe(3500);
+  });
 
   it('never produces negative spring force and applies higher force when compressing', () => {
     const compOut: SuspensionForceResult = { springForceN: 0, compression: 0 };

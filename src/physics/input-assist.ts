@@ -42,6 +42,22 @@ export function computeMaxSteerAngleRad(speedMs: number, config: Readonly<Assist
   );
 }
 
+// Small disturbances in straight running can grow into lift-off oversteer
+// long before the slide assist engages. Fade out once the car is turning.
+export function straightStability(
+  steerAngleRad: number,
+  slipRad: number,
+  yawRate: number,
+  rollingGrip: number,
+): number {
+  return (
+    (1 - rollingGrip) *
+    (1 - smoothstep(0, 0.04, Math.abs(slipRad))) *
+    (1 - smoothstep(0, 0.04, Math.abs(steerAngleRad))) *
+    (1 - smoothstep(0.1, 0.4, Math.abs(yawRate)))
+  );
+}
+
 /**
  * Pure input-assist pipeline converting raw keyboard/mouse/gamepad controls
  * into smoothed wheel steering, auto countersteer, drift-angle cap, and ABS modulation.
