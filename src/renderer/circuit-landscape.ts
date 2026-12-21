@@ -61,6 +61,7 @@ export function landscape({ points, id }: Track, scene: THREE.Scene, resources: 
     const dx = x - p0.x,
       dz = z - p0.z;
     const s = dx * p0.rz - dz * p0.rx;
+    if (id === 'north' && Math.abs(s) < 75 && Math.abs(dx * p0.rx + dz * p0.rz) < 40) return true;
     return id === 'gp' && s > -175 && s < 425 && Math.abs(dx * p0.rx + dz * p0.rz) < 72;
   }
   for (const [key, { x, y, z, d }] of grid) {
@@ -94,6 +95,13 @@ export function landscape({ points, id }: Track, scene: THREE.Scene, resources: 
       const r = side * (p.runoff + (side < 0 ? p.left : p.right) + rng.range(5, 11));
       const [x, y, z] = offset(p, r, -10);
       if (inPits(x, z) || (id === 'gp' && i % 36 < 18)) continue;
+      if (
+        id === 'north' &&
+        ((p.s > 17800 && p.s < 19600 && side < 0) ||
+          (p.s > 13200 && p.s < 14300 && side > 0) ||
+          i % 140 < 22)
+      )
+        continue;
       const cell = grid.get(Math.round(x / step) * step * 65536 + Math.round(z / step) * step);
       if (!cell || cell.d < 3 || Math.abs(cell.y - y) > 5) continue;
       const h = rng.range(16, 27);

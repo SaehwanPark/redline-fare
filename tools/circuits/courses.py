@@ -49,7 +49,7 @@ def north():
     rows = []
     for i, (pos,k) in enumerate(zip(path, turns)):
         # Ramp cant through the transitions instead of stepping the wheels at a join.
-        bowl = max(0, min(1, (i-3736)/14, (3796-i)/14))
+        bowl = max(0, min(1, (i-3727)/25, (3807-i)/25))
         mix = bowl*bowl*(3-2*bowl)
         width = 5.1+.9*max(0,1-min(i,len(path)-i)/50)
         rows.append([*pos,width,width,bank[i]*(1-mix)+.34*mix,3.65+max(0,1-abs(k)*110)*1.4,
