@@ -6,15 +6,26 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { chromium, type Page } from 'playwright';
-import versions from '../../docs/metrics/1.25.0-versions.json';
+import history from '../../docs/metrics/1.25.0-versions.json';
 import { formatTime } from '../../src/shared/circuit/timing';
 import { installClock, saveKey } from '../browser/keyboard';
 import { installDrawCounter } from '../browser/draw-calls';
 
-const directories = process.argv.slice(2);
-assert.equal(directories.length, 2, 'Pass the unpacked 1.24.0 and 1.25.0 directories');
+const rails = process.argv.includes('--rails');
+const directories = process.argv.slice(2).filter((x) => x !== '--rails');
+assert.equal(directories.length, 2, 'Pass the two unpacked release directories');
+// This input never reaches a barrier. Its lap, sectors and ghost must be
+// identical, but each physics version must read only its own storage keys.
+const unimpeded = history[1]!;
+const versions = rails
+  ? [
+      { ...unimpeded, version: '1.27.0' },
+      { ...unimpeded, version: '1.27.1', key: unimpeded.key.replace(':gp:1:2:', ':gp:1:3:') },
+    ]
+  : history;
+assert.notEqual(versions[0]!.key, versions[1]!.key);
 const url = 'http://127.0.0.1:4196/';
-const out = 'artifacts/browser/circuit-versions';
+const out = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/browser/circuit-versions';
 mkdirSync(out, { recursive: true });
 const hash = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
 const frames = versions.map((v) => {

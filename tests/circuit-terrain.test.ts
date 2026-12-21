@@ -56,3 +56,10 @@ it('hits the outside barrier under power, resets on bank and climbs without losi
     sim.dispose();
   }
 });
+
+it('glances off either GP barrier without catching a triangle or a 200 m tile joint', async () => {
+  const { skimCases, clearedJoint } = await import('../dev/art/rail-contact');
+  const rows = await skimCases(false, true);
+  expect(rows).toHaveLength(8);
+  for (const row of rows) expect(clearedJoint(row), JSON.stringify(row)).toBe(true);
+});

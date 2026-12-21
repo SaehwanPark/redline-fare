@@ -2,18 +2,13 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
-import { Vector3, Triangle } from 'three';
+import { railError } from './rail-distance';
 import { HeadlessSimulation } from '../../src/core/simulation';
 import { PHILLY_WORLD_LAYOUT as city, PHILLY_GRAPH } from '../../src/data/philly-city';
 import { buildSpatialChunks } from '../../src/shared/city-pack';
 import { VEHICLE_PRESET_ORDER } from '../../src/shared/presets';
-import {
-  circuitLayout,
-  parseTrack,
-  type Track,
-  type Station,
-} from '../../src/shared/circuit/track';
-import { edge, rise } from '../../src/shared/circuit/ribbon';
+import { circuitLayout, parseTrack, type Track } from '../../src/shared/circuit/track';
+import { edge } from '../../src/shared/circuit/ribbon';
 import type { WallDef } from '../../src/shared/world-layout';
 import type { Vec3, VehicleSnapshot } from '../../src/shared/types';
 import { fixture } from '../../src/shared/street-layout';
@@ -42,27 +37,6 @@ function sample(v: Readonly<VehicleSnapshot>) {
       w.suspensionLength,
     ]),
   };
-}
-function roadPoint(p: Station, band: number) {
-  const r = edge(p, band);
-  return new Vector3(p.x + r * p.rx, p.y + rise(p, band), p.z + r * p.rz);
-}
-function railError(track: Track, index: number, side: number, contact: Vec3) {
-  const target = new Vector3().copy(contact),
-    closest = new Vector3();
-  let min = Infinity;
-  for (let i = index - 6; i <= index + 6; i++) {
-    const a = track.points[i]!,
-      b = track.points[i + 1]!;
-    const low = side < 0 ? -5 : 4;
-    const l = roadPoint(a, low),
-      r = roadPoint(a, low + 1),
-      u = roadPoint(b, low + 1),
-      v = roadPoint(b, low);
-    for (const tri of [new Triangle(l, r, u), new Triangle(l, u, v)])
-      min = Math.min(min, tri.closestPointToPoint(target, closest).distanceTo(target));
-  }
-  return min;
 }
 function incident(
   sim: HeadlessSimulation,

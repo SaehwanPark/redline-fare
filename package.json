@@ -99,6 +99,7 @@
     "art:pavement": "node --import tsx dev/art/pavement.ts",
     "art:forest": "node --import tsx dev/art/forest.ts",
     "art:transitions": "node --import tsx dev/art/transitions.ts",
+    "art:skims": "node --import tsx dev/art/rail-skims.ts",
     "art:wheels": "node --import tsx dev/art/wheels.ts",
     "art:fleet": "node --import tsx dev/art/fleet.ts",
     "art:gate": "node scripts/art-gate.mjs",
