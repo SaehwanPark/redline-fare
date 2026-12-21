@@ -1,3 +1,4 @@
+import { fixedCamera } from './fixed-camera';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { writeFileSync, readFileSync } from 'node:fs';
@@ -41,7 +42,12 @@ export async function record(page: Page, base: string, pack: string, scenario: o
     vehicle,
   };
   const zip = 'artifacts/redline-fare-' + version + '.zip';
-  const build = { revision: sourceRevision(), version, zip: sha(readFileSync(zip)) };
+  const build = {
+    ...fixedCamera,
+    revision: sourceRevision(),
+    version,
+    zip: sha(readFileSync(zip)),
+  };
   writeFileSync(base + '.sight.json', JSON.stringify(sight));
   writeFileSync(base + '.f64.gz', gzipSync(input));
   writeFileSync(base + '.trace.json', JSON.stringify({ build, state }));

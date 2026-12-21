@@ -1,3 +1,4 @@
+import { fixedCamera } from './fixed-camera';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -109,6 +110,7 @@ async function visit(
         const png = await page.screenshot({ path: base + '.png' });
         const item = {
           name,
+          ...fixedCamera,
           revision,
           start,
           ...data,
