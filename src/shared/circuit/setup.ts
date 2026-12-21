@@ -19,6 +19,7 @@ export interface Setup {
   time: TimeOfDay;
   attack: boolean;
   ghost: boolean;
+  guide: boolean;
   practice: number | null;
 }
 export const times: readonly TimeOfDay[] = ['morning_rush', 'midday', 'evening_rush', 'late_night'];
@@ -30,6 +31,7 @@ export function parseSetup(value: unknown): Setup {
     id,
     practice,
     ghost: r.ghost !== false,
+    guide: r.guide !== false,
     car: isVehicleId(r.car) ? r.car : 'ff_compact',
     mode: isDrivingMode(r.mode) ? r.mode : 'Sport',
     parts: isUpgradeLoadout(r.parts) ? r.parts : DEFAULT_UPGRADE_LOADOUT,

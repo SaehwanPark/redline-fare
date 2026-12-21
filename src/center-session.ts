@@ -40,6 +40,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     last = performance.now(),
     lastHUD = -Infinity;
   const input = new InputAdapter(renderer.getDomElement(), {
+    onToggleAudioMute: () => audio.setMuted(!audio.isMuted()),
     ...hooks.controls,
     onReset: restart,
     onPauseToggle: toggle,

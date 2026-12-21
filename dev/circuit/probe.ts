@@ -1,3 +1,4 @@
+import { soundCheck } from './sound';
 import type { CircuitReplay } from '../../src/circuit-replay';
 import { encodeGhost } from '../../src/shared/circuit/ghost';
 import { Driver } from './driver';
@@ -52,6 +53,49 @@ export function attach(hooks: SessionHooks, get: () => LapClock, replay: Circuit
         fault: c.fault,
       };
     },
+    measure(ticks) {
+      const c = get(),
+        start = v.tick;
+      const frames = new Float64Array((ticks * 3 + 300) * 6);
+      let n = 0,
+        then = 0;
+      return new Promise((resolve, reject) => {
+        hooks.step = () => {
+          if (v.tick < start + ticks) step(driver.drive(v, c.loc));
+        };
+        const sample = (now: number) => {
+          const stats = renderer.stats;
+          if (then) {
+            frames[n++] = now - then;
+            frames[n++] = stats.drawCalls;
+            frames[n++] = stats.triangles;
+            frames[n++] = stats.drsScale;
+            frames[n++] = c.loc.s;
+            frames[n++] = stats.jsHeapMb ?? 0;
+          }
+          then = now;
+          if (n >= frames.length || c.fault || !replay?.lap) {
+            hooks.step = () => {};
+            reject(new Error('invalid budget sample at ' + c.loc.s + ' ' + c.fault));
+          } else if (v.tick >= start + ticks) {
+            hooks.step = () => {};
+            resolve({
+              frames: Array.from(frames.subarray(0, n)),
+              end: [
+                v.tick,
+                c.loc.s,
+                v.position.x,
+                v.position.y,
+                v.position.z,
+                v.speedKmh,
+                c.elapsed,
+              ],
+            });
+          } else requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      });
+    },
     ghost() {
       return {
         enabled: replay?.enabled,
@@ -92,6 +136,7 @@ export function attach(hooks: SessionHooks, get: () => LapClock, replay: Circuit
         Number(v.brakingLightsOn),
       ];
     },
+    sound: () => soundCheck(v),
     read() {
       return { tick: v.tick, best: get().best?.time, speed: v.speedMs };
     },
@@ -121,6 +166,7 @@ declare global {
         grade: number;
         fault: string | null;
       };
+      measure: (ticks: number) => Promise<{ frames: number[]; end: number[] }>;
       ghost: () => {
         enabled: boolean | undefined;
         available: boolean | undefined;
@@ -132,6 +178,7 @@ declare global {
       practice: () => { tick: number; s: number; speed: number };
       rest: () => number[];
       stats: () => SessionHooks['renderer']['stats'];
+      sound: () => ReturnType<typeof soundCheck>;
       read: () => { tick: number; best: number | undefined; speed: number };
     };
   }

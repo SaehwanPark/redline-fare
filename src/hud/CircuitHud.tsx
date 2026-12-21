@@ -1,3 +1,4 @@
+import type { CornerGuide } from '../shared/circuit/guide';
 import type { PracticeTimer } from '../shared/circuit/practice';
 import { PracticeResult } from './PracticeResult';
 import type { VehicleSnapshot } from '../shared/types';
@@ -11,6 +12,7 @@ import { TireStatus } from './TireStatus';
 interface Props {
   setup: Setup;
   practice: PracticeTimer | null;
+  guide: Readonly<CornerGuide>;
   ghostReady: boolean;
   ghostUnsaved: boolean;
   toggleGhost: () => void;
@@ -31,6 +33,7 @@ interface Props {
 export function CircuitHud({
   setup,
   practice,
+  guide,
   ghostReady,
   ghostUnsaved,
   toggleGhost,
@@ -200,17 +203,43 @@ export function CircuitHud({
           {(loc.s / 1000).toFixed(2)} / {(track.length / 1000).toFixed(3)} km
         </small>
       </div>
-      <div class="ct-hud ct-speed">
-        <TireStatus language={settings.language} cue={v.tireCue} />
-        <small>
-          {v.drivetrain} · {setup.mode}
-        </small>
-        <div>
-          <i>{v.gear === -1 ? 'R' : v.gear || 'N'}</i> <strong>{Math.round(v.speedKmh)}</strong>{' '}
-          km/h
-        </div>
-        <div class="ct-revs">
-          <div style={{ width: Math.min(100, (v.engineRpm / v.maxRpm) * 100) + '%' }} />
+      <div class="ct-instruments">
+        {guide.enabled && guide.direction !== 0 && !idle && (
+          <div class={guide.brake ? 'ct-coach ct-brake' : 'ct-coach'}>
+            <svg
+              viewBox="0 0 40 40"
+              aria-label={guide.direction > 0 ? t('우회전', 'Right') : t('좌회전', 'Left')}
+              style={{ transform: guide.direction > 0 ? 'none' : 'scaleX(-1)' }}
+            >
+              <path
+                d="M8 35V23Q8 14 17 14H34M25 5L34 14L25 23"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="5"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
+            </svg>
+            <div>
+              <small>
+                {guide.brake ? t('감속', 'Brake') : t('권장', 'Target')} · {guide.distance} m
+              </small>
+              <b>{guide.targetKmh}</b> km/h
+            </div>
+          </div>
+        )}
+        <div class="ct-hud ct-speed">
+          <TireStatus language={settings.language} cue={v.tireCue} />
+          <small>
+            {v.drivetrain} · {setup.mode}
+          </small>
+          <div>
+            <i>{v.gear === -1 ? 'R' : v.gear || 'N'}</i> <strong>{Math.round(v.speedKmh)}</strong>{' '}
+            km/h
+          </div>
+          <div class="ct-revs">
+            <div style={{ width: Math.min(100, (v.engineRpm / v.maxRpm) * 100) + '%' }} />
+          </div>
         </div>
       </div>
       {hint ? (

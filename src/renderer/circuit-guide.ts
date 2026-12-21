@@ -1,0 +1,75 @@
+import * as THREE from 'three';
+import type { CornerGuide } from '../shared/circuit/guide';
+import type { TrackPosition } from '../shared/circuit/track';
+
+const COUNT = 18;
+const shape = [-0.62, -0.33, 0, 0.02, 0.62, -0.33, -0.62, 0.15, 0, 0.53, 0.62, 0.15];
+const tint = [0x60e5d6, 0xffcc3b, 0xff6243].map((c) => new THREE.Color(c));
+
+// A short strip of chevrons anchored to the same banked cross-sections as the wheels.
+export class GuideMarks {
+  private readonly pos = new THREE.Float32BufferAttribute(COUNT * 18, 3);
+  private readonly rgb = new THREE.Float32BufferAttribute(COUNT * 18, 3);
+  private readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  private cell = -1;
+  private pace = -1;
+  constructor(scene: THREE.Scene) {
+    const geo = new THREE.BufferGeometry(),
+      idx: number[] = [];
+    for (let i = 0; i < COUNT; i++) {
+      const k = i * 6;
+      idx.push(k, k + 1, k + 3, k + 3, k + 1, k + 4, k + 1, k + 2, k + 4, k + 4, k + 2, k + 5);
+    }
+    this.pos.setUsage(THREE.DynamicDrawUsage);
+    this.rgb.setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute('position', this.pos);
+    geo.setAttribute('color', this.rgb);
+    geo.setIndex(idx);
+    const mat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+      forceSinglePass: true,
+    });
+    this.mesh = new THREE.Mesh(geo, mat);
+    this.mesh.frustumCulled = false;
+    this.mesh.visible = false;
+    scene.add(this.mesh);
+  }
+  update(advice: Readonly<CornerGuide> | null, loc: Readonly<TrackPosition>, speed: number) {
+    this.mesh.visible = !!advice?.enabled;
+    if (!advice?.enabled) return;
+    const cell = loc.index - (loc.index % 2),
+      pace = Math.round(speed);
+    if (this.cell === cell && this.pace === pace) return;
+    this.pace = pace;
+    this.cell = cell;
+    const { points } = loc.track;
+    for (let i = 0; i < COUNT; i++) {
+      const j = (cell + 4 + 2 * i) % points.length;
+      const p = points[j]!;
+      const ratio = pace / advice.limits[j]!;
+      const c = tint[ratio > 1.03 ? 2 : ratio > 0.91 ? 1 : 0]!;
+      for (let v = 0; v < 6; v++) {
+        const side = shape[v * 2]!,
+          along = shape[v * 2 + 1]!,
+          k = i * 6 + v;
+        this.pos.setXYZ(
+          k,
+          p.x + p.rx * side + p.rz * along,
+          p.y + p.bank * side + p.grade * along + 0.05,
+          p.z + p.rz * side - p.rx * along,
+        );
+        this.rgb.setXYZ(k, c.r, c.g, c.b);
+      }
+    }
+    this.pos.needsUpdate = true;
+    this.rgb.needsUpdate = true;
+  }
+  dispose() {
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
+  }
+}

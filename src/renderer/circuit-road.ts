@@ -1,3 +1,4 @@
+import type { CircuitBatches } from './circuit-batches';
 import * as THREE from 'three';
 import { circuitTiles, type Strip } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
@@ -39,7 +40,7 @@ function roadTexture(historic: boolean) {
     for (const u of [0.31, 0.47, 0.53, 0.69]) {
       const grad = g.createLinearGradient(x + w * u - 55, 0, x + w * u + 55, 0);
       grad.addColorStop(0, '#17192300');
-      grad.addColorStop(0.5, '#17192355');
+      grad.addColorStop(0.5, '#1719233f');
       grad.addColorStop(1, '#17192300');
       g.fillStyle = grad;
       g.fillRect(x + w * u - 55, 0, 110, 512);
@@ -59,6 +60,19 @@ function roadTexture(historic: boolean) {
     );
   }
   for (let i = 0; i < 45; i++) rect('#26381822', 1536, random() * 512, 256, random() * 24);
+  // Guardrail bolts, rubber flecks at the edge and light abrasion on the paint.
+  for (let k = 0; k < 1200; k++) {
+    const r = random();
+    const x = k % 2 ? 48 + 115 * r * r : 975 - 115 * r * r;
+    rect('#14151a55', x, random() * 512, random() * 2.1, random() * 5.4);
+  }
+  if (!historic)
+    for (let y = 0; y < 512; y += 128) {
+      for (let x = 1815; x < 1920; x += 42) {
+        rect('#444f55', x, y, 6, 3);
+        rect('#eeeeed', x + 2, y, 3, 1);
+      }
+    }
   const pixels = g.getImageData(0, 0, 2048, 512);
   for (let i = 0; i < pixels.data.length; i += 4) {
     const x = (i / 4) % 2048;
@@ -73,7 +87,12 @@ function roadTexture(historic: boolean) {
   return tex;
 }
 
-export function buildCircuitRoad(track: Track, scene: THREE.Scene, dispose: Disposable[]) {
+export function buildCircuitRoad(
+  track: Track,
+  scene: THREE.Scene,
+  dispose: Disposable[],
+  batches: CircuitBatches,
+) {
   const tex = roadTexture(track.id === 'south');
   const mat = new THREE.MeshStandardMaterial({
     map: tex,
@@ -108,7 +127,14 @@ export function buildCircuitRoad(track: Track, scene: THREE.Scene, dispose: Disp
           const t = (base + l) * 3;
           xyz.push(strip.xyz[t]!, strip.xyz[t + 1]!, strip.xyz[t + 2]!);
           uv.push((l < 2 ? u0 : u1) / 2048, l % 2 ? v1 : v0);
-          colors.push(color.r, color.g, color.b);
+          const grass = !wall && !road && !kerb;
+          const atWall = (j === 0 && l < 2) || (j === 7 && l >= 2);
+          const shade = grass
+            ? (atWall ? 0.61 : 1) * (0.92 + 0.065 * Math.cos(i * 0.6))
+            : wall
+              ? 0.95
+              : 1;
+          colors.push(color.r * shade, color.g * shade, color.b * shade);
         }
         indices.push(start, start + 2, start + 3, start, start + 3, start + 1);
       }
@@ -124,6 +150,7 @@ export function buildCircuitRoad(track: Track, scene: THREE.Scene, dispose: Disp
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
+  batches.add(geo);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
   scene.add(mesh);

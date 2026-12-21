@@ -1,16 +1,13 @@
+import { withPreview } from './preview';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { build, preview } from 'vite';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import { SAVE_KEY } from '../../src/progression-store';
 import { useLicense } from '../browser/licensed';
 import { courses } from '../../src/shared/circuit/setup';
 import type {} from './probe';
 const course = courses.find((c) => process.argv.includes('--track=' + c.id)) ?? courses[0];
-const outDir = mkdtempSync(join(tmpdir(), 'redline-circuit-'));
 const output = 'artifacts/browser/circuits/' + course.id;
 mkdirSync(output, { recursive: true });
 async function check(url: string, fallback: boolean) {
@@ -81,12 +78,22 @@ async function check(url: string, fallback: boolean) {
     for (const d of scenes) {
       await drive(2, d);
       await shot(String(d));
+      const clear = await page.evaluate(() => {
+        const cue = document.querySelector('.ct-coach')?.getBoundingClientRect();
+        const speed = document.querySelector('.ct-speed')!.getBoundingClientRect();
+        return !cue || (cue.bottom < speed.top && cue.right <= innerWidth);
+      });
+      assert(clear, course.id + ' HUD ' + d);
     }
     const end = await drive(3, 5);
     assert.equal(end.valid, 1, JSON.stringify(end));
     assert.equal(end.best, end.time);
     await shot('finish');
     const ghost = () => page.evaluate(() => window.circuitProbe.ghost());
+    const audio = await page.evaluate(() => window.circuitProbe.sound());
+    assert(audio.every((b) => b.left > 0 && b.right > 0));
+    assert(audio[3]!.right > audio[3]!.left * 2 && audio[4]!.left > audio[4]!.right * 2);
+    assert(audio[1]!.left > audio[0]!.left && audio[2]!.left > audio[1]!.left);
     const recorded = await ghost();
     assert.equal(recorded.time, end.time);
     const crashes = [];
@@ -197,6 +204,7 @@ async function check(url: string, fallback: boolean) {
     assert.deepEqual(errors, []);
     const result = {
       version: browser.version(),
+      audio,
       stats,
       invalid,
       end,
@@ -213,41 +221,8 @@ async function check(url: string, fallback: boolean) {
     await browser.close();
   }
 }
-try {
-  await build({
-    logLevel: 'error',
-    build: { outDir },
-    plugins: [
-      {
-        name: 'circuit-test-only',
-        enforce: 'pre',
-        transform(code, id) {
-          if (id.endsWith('/src/center-session.ts'))
-            return code.replace(
-              '  const { sim, renderer } = hooks;',
-              '  window.circuitHooks=hooks;const { sim, renderer } = hooks;',
-            );
-          if (id.endsWith('/src/circuit-session.tsx'))
-            return (
-              "import {attach} from '/dev/circuit/probe.ts';\n" +
-              code.replace(
-                'draw(false)',
-                'attach(window.circuitHooks,()=>clock,replay);draw(false)',
-              )
-            );
-        },
-      },
-    ],
-  });
-  const server = await preview({ build: { outDir }, preview: { host: '127.0.0.1', port: 4198 } });
-  try {
-    const url = server.resolvedUrls!.local[0]!;
-    const gpu = await check(url, false);
-    const gl = await check(url, true);
-    assert.deepEqual(gl, gpu);
-  } finally {
-    await server.close();
-  }
-} finally {
-  rmSync(outDir, { recursive: true, force: true });
-}
+await withPreview(async (url) => {
+  const gpu = await check(url, false);
+  const gl = await check(url, true);
+  assert.deepEqual(gl, gpu);
+});

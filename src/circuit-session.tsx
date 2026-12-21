@@ -1,3 +1,4 @@
+import { CornerGuide } from './shared/circuit/guide';
 import { CircuitReplay } from './circuit-replay';
 import { render } from 'preact';
 import { runCenter } from './center-session';
@@ -111,6 +112,12 @@ async function drive(
     throw error;
   }
   renderer.circuitTime = setup.time;
+  const guide = new CornerGuide(track, setup.guide);
+  renderer.guide = guide;
+  function toggleGuide() {
+    guide.enabled = setup.guide = !setup.guide;
+    if (!writeSetup(setup)) unsaved = true;
+  }
   const key = recordKey(setup, track.version, settings);
   let idle = true,
     unsaved = !writeSetup(setup),
@@ -140,11 +147,13 @@ async function drive(
     session.restart();
   }
   function draw(paused: boolean) {
+    guide.update(clock.loc, v.speedMs);
     render(
       <CircuitHud
         setup={setup}
         practice={practice}
         previous={previous}
+        guide={guide}
         ghostReady={replay?.available ?? false}
         ghostUnsaved={replay?.unsaved ?? false}
         toggleGhost={toggleGhost}
@@ -173,6 +182,7 @@ async function drive(
     draw,
     exit: leave,
     blocked: () => practice?.done ?? false,
+    controls: { onToggleNav3d: toggleGuide },
     menu(e) {
       if (replay && e.code === 'KeyG' && !e.repeat) {
         toggleGhost();

@@ -290,16 +290,26 @@ export function CircuitMenu({
               </div>
             ))}
           </div>
-          {s.attack && (
+          <div class="ct-driver-options">
+            {s.attack && (
+              <label class="ct-ghost-toggle">
+                <input
+                  type="checkbox"
+                  checked={s.ghost}
+                  onChange={() => change({ ...s, ghost: !s.ghost })}
+                />
+                {t('최고 기록 고스트', 'Best ghost')} <kbd>G</kbd>
+              </label>
+            )}
             <label class="ct-ghost-toggle">
               <input
                 type="checkbox"
-                checked={s.ghost}
-                onChange={() => change({ ...s, ghost: !s.ghost })}
+                checked={s.guide}
+                onChange={() => change({ ...s, guide: !s.guide })}
               />
-              {t('개인 최고 고스트', 'Personal best ghost')} <kbd>G</kbd>
+              {t('코너 안내', 'Corner guide')} <kbd>N</kbd>
             </label>
-          )}
+          </div>
           <p role="status" class={failed ? 'ct-error' : ''}>
             {failed
               ? t(

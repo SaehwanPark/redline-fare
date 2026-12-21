@@ -407,9 +407,18 @@
 .ct-hint {
   bottom: var(--pad);
 }
-.ct-mini,
-.ct-speed {
+.ct-mini {
   bottom: var(--pad);
+}
+.ct-instruments {
+  position: absolute;
+  right: var(--pad);
+  bottom: var(--pad);
+  display: grid;
+  gap: 0.5em;
+}
+.ct-instruments .ct-speed {
+  position: static;
 }
 .ct-mini {
   left: var(--pad);
@@ -583,4 +592,41 @@
 .ct-buttons .ct-ghost[aria-pressed='true'] {
   color: var(--aqua);
   box-shadow: inset 0 0 0 1px #65e8d166;
+}
+.ct-driver-options {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  justify-content: space-between;
+}
+.ct-coach {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  width: 100%;
+  padding: 0.66em 1em;
+  color: var(--aqua);
+  background: #07182cde;
+  border-radius: 10px;
+}
+.ct-coach svg {
+  width: 2.35em;
+}
+.ct-coach b {
+  font-size: 1.42em;
+}
+.ct-coach.ct-brake {
+  background: #962a18eb;
+  color: white;
+}
+.ct-coach.ct-brake small {
+  color: #ffebba;
+}
+@media (max-height: 600px) {
+  .ct-coach {
+    font-size: 0.95em;
+  }
+  .ct-drills .ct-ghost-toggle {
+    font-size: 0.85em;
+  }
 }

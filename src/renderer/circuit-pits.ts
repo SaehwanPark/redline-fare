@@ -1,10 +1,17 @@
+import { catchFence } from './circuit-fence';
+import type { CircuitBatches } from './circuit-batches';
 import * as THREE from 'three';
 import type { Track, Station } from '../shared/circuit/track';
 import { MeshBatch, type Disposable, type Point } from './mesh-batch';
 import { historicPaddock } from './circuit-historic';
 import { offset } from './circuit-landscape';
 
-export function trackSide(track: Track, scene: THREE.Scene, resources: Disposable[]) {
+export function trackSide(
+  track: Track,
+  scene: THREE.Scene,
+  resources: Disposable[],
+  batches: CircuitBatches,
+) {
   const batch = new MeshBatch(),
     points = track.points;
   const start = points[0]!;
@@ -183,9 +190,11 @@ export function trackSide(track: Track, scene: THREE.Scene, resources: Disposabl
       }
     }
   }
+  catchFence(track, scene, resources, batches);
   signage(track, scene, resources, box);
   const geo = batch.build(),
     mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  batches.add(geo, 4);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
   mesh.castShadow = true;
@@ -235,7 +244,8 @@ function signage(
   g.textAlign = 'left';
   for (const [i, [name, station]] of track.landmarks.entries()) {
     if (i === 0 || i > 27) continue;
-    const m = track.points[station]!;
+    // Keep the placard on the approach side of the marshal's post.
+    const m = track.points[Math.max(0, station - 7)]!;
     const x = 256 + ((i - 1) % 3) * 256,
       y = 128 + Math.floor((i - 1) / 3) * 42;
     g.fillStyle = historic ? '#224738' : '#15263c';
