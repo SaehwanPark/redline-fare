@@ -149,6 +149,13 @@ for (const [key, a] of initial) {
   }
 }
 
+function inputFrames(name, hash) {
+  const tape = gunzipSync(readFileSync(join(root, '1.25.0-inputs', name)));
+  assert.equal(tape.length % 24, 0, name);
+  assert.equal(createHash('sha256').update(tape).digest('hex'), hash, name);
+  return tape.length / 24;
+}
+
 const cases = new Set();
 for (const { records, input, inputSha256 } of archive('circuit-controllers').conditions) {
   const { gpu, gl } = records;
@@ -159,9 +166,7 @@ for (const { records, input, inputSha256 } of archive('circuit-controllers').con
   assert(!cases.has(id), id);
   cases.add(id);
   assert.equal(input, id + '.f64.gz');
-  const tape = gunzipSync(readFileSync(join(root, '1.25.0-inputs', input)));
-  assert.equal(tape.length, gpu.frames * 24, input);
-  assert.equal(createHash('sha256').update(tape).digest('hex'), inputSha256, input);
+  assert.equal(inputFrames(input, inputSha256), gpu.frames, input);
   for (const k of [
     'id',
     'car',
@@ -188,11 +193,50 @@ for (const { records, input, inputSha256 } of archive('circuit-controllers').con
   }
 }
 assert.equal(cases.size, 9);
+// Samples are held for exactly 12 physics ticks at every simulated display
+// rate. The stored lap includes the whole distance trace as well as splits.
+const refresh = new Set();
+for (const { runs, input, inputSha256 } of archive('circuit-refresh').groups) {
+  const ref = runs[0];
+  assert(Object.hasOwn(tracks, ref.id) && ref.device === 'pad');
+  assert.equal(input, ref.id + '-refresh.f64.gz');
+  const frames = inputFrames(input, inputSha256);
+  assert.equal(runs.length, 8, input);
+  for (const r of runs) {
+    const id = [r.id, r.backend, r.hz].join('-');
+    assert(!refresh.has(id), id);
+    refresh.add(id);
+    assert(['webgpu', 'webgl2'].includes(r.backend) && [20, 30, 60, 120].includes(r.hz), id);
+    assert.equal(r.inputHz, 10);
+    assert.equal(r.frames / r.hz, frames / r.inputHz, id);
+    assert.equal(r.simulated, r.frames / r.hz, id);
+    assert(r.calls > 0 && r.calls <= 100 && r.ghostBytes > 0 && r.best > 0, id);
+    assert.deepEqual(r.errors, []);
+    assert.deepEqual(r.laps, [r.best], id);
+    assert.match(r.lapSha256, /^[a-f0-9]{64}$/);
+    assert.match(r.ghostSha256, /^[a-f0-9]{64}$/);
+    for (const key of [
+      'id',
+      'key',
+      'device',
+      'car',
+      'best',
+      'splits',
+      'ghostBytes',
+      'lapSha256',
+      'ghostSha256',
+    ])
+      assert.deepEqual(r[key], ref[key], id + ' ' + key);
+  }
+}
+assert.equal(refresh.size, 24);
 console.log(
   revised.size,
   'lap pairs,',
   sustained.size,
   'five-lap runs,',
   cases.size,
-  'browser inputs',
+  'browser inputs,',
+  refresh.size,
+  'refresh-rate comparisons',
 );

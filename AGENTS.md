@@ -47,7 +47,7 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 - `npm run check:boundaries` — 모듈 경계·개발 전용 패키지/MCP 번들 격리·COOP/COEP·초기 번들 예산(≤20MiB) 검사
 - `npm run licenses:generate` — `assets-manifest.json` → `ASSETS_LICENSE.md` 생성
 - `npm run test:circuit -- --track=north --all --diagnose --record --repeat` — [구간별 하중과 슬립](docs/circuit-tuning.md), 조향과 회전 오차를 수집하고 입력 재생과 재주행을 비교한다. `--device=analog|keyboard|mouse`로 조작을 선택하고 `--laps=5 --seed=14729`로 연속 랩을 확인한다. `npm run test:circuit:diagnostics -- --case=exit`로 세 장치의 별도 기동을 검사한다.
-- `npm run compare:circuits` — 저장소의 계측 자료로 차종별 허용폭과 별도 검증 구간의 개선 폭을 다시 계산한다. [1.25.0의 장치별 주행](docs/circuit-release.md) 432쌍, 연속 5랩 144조건과 브라우저 입력 9개도 대조한다.
+- `npm run compare:circuits` — 저장소의 계측 자료로 차종별 허용폭과 별도 검증 구간의 개선 폭을 다시 계산한다. [1.25.0의 장치별 주행](docs/circuit-release.md) 432쌍, 연속 5랩 144조건, 브라우저 입력 9개와 화면 갱신 속도 검사 24건도 대조한다.
 - `node --import tsx dev/circuit/versions.ts <1.24.0 폴더> <1.25.0 폴더>` — 두 배포 ZIP을 푼 경로를 지정해 같은 탭의 물리 버전별 기록과 고스트를 대조한다.
 - `npm run test:browser:circuit-production -- --track=gp --refresh` — 100ms마다 갱신한 패드 입력을 20·30·60·120Hz에서 재생하고 전체 기록과 고스트를 120Hz 물리 기준 주행과 대조한다.
 - `npm run circuit:cars` — 게임에 쓰는 차체와 바퀴로 서킷 선택 화면의 8차종 WebP를 다시 만든다. 같은 Chrome·GPU의 원본 바이트와 대조할 때는 파일을 쓰지 않는 `-- --check`를 덧붙인다.
