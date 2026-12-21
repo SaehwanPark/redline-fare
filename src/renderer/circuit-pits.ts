@@ -200,10 +200,10 @@ export function trackSide(
         );
         batch.quad(
           0xffba40,
-          offset(a, w - 0.07 * side, 1.25, -0.085),
-          offset(a, w - 0.07 * side, 1.55, -0.085),
-          offset(a, w - 0.07 * side, 1.55, 0.085),
-          offset(a, w - 0.07 * side, 1.25, 0.085),
+          offset(a, w + 0.01 * side, 1.25, -0.085),
+          offset(a, w + 0.01 * side, 1.55, -0.085),
+          offset(a, w + 0.01 * side, 1.55, 0.085),
+          offset(a, w + 0.01 * side, 1.25, 0.085),
         );
       }
       for (const y of high ? [1.4, 2.4, 3.4, 4.4, 5.3] : [1.4, 2.85]) {
@@ -216,29 +216,12 @@ export function trackSide(
         );
       }
       if (a.kerb || high) {
-        const r = w - 0.09 * side,
-          t = u - 0.09 * side;
-        // Light lip and rubber base distinguish concrete from the flat kerb paint.
-        batch.quad(
-          0x302f32,
-          offset(a, r, 0),
-          offset(b, t, 0),
-          offset(b, t, 0.145),
-          offset(a, r, 0.145),
-        );
         batch.quad(
           steel,
-          offset(a, r, 1.19),
-          offset(b, t, 1.19),
-          offset(b, t + side * 0.31, 1.19),
-          offset(a, r + side * 0.31, 1.19),
-        );
-        batch.quad(
-          Math.floor(i / 2) % 2 ? white : red,
-          offset(a, r, 0.145),
-          offset(b, t, 0.145),
-          offset(b, t, 1.19),
-          offset(a, r, 1.19),
+          offset(a, w, 1.18),
+          offset(b, u, 1.18),
+          offset(b, u + side * 0.27, 1.18),
+          offset(a, w + side * 0.27, 1.18),
         );
       }
     }

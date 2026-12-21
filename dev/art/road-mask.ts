@@ -4,23 +4,29 @@ import { vec3 } from 'three/tsl';
 import { pavementBoundary, stationTable } from '../../src/renderer/circuit-projection';
 import { TrackPosition, type Track } from '../../src/shared/circuit/track';
 import { edge, rise } from '../../src/shared/circuit/ribbon';
-import type { Vec3 } from '../../src/shared/types';
+import type { Vec3, SurfaceTag } from '../../src/shared/types';
 
 // Render the exact TSL inputs as one floating point texel per sample. The
 // fourth channel is reserved for alpha. Keep this out of the game scene.
 export class SurfaceStudy {
-  samples: { face: number; position: Vec3; boundary: number; kerb: boolean; concrete: boolean }[] =
-    [];
+  samples: {
+    face: number;
+    position: Vec3;
+    boundary: number;
+    kerb: boolean;
+    concrete: boolean;
+    tag: SurfaceTag | undefined;
+  }[] = [];
   previous = 0;
   private readonly loc: TrackPosition;
   constructor(readonly track: Track) {
     this.loc = new TrackPosition(track, 0);
   }
-  point(face: number, position: Vec3) {
+  point(face: number, position: Vec3, tag?: SurfaceTag) {
     const q = this.loc.update(position, face);
     const p = this.track.points[q.index]!;
     const boundary = Math.abs(q.lateral) - q.width;
-    this.samples.push({ face, position, boundary, kerb: p.kerb, concrete: p.concrete });
+    this.samples.push({ face, position, boundary, kerb: p.kerb, concrete: p.concrete, tag });
   }
   survey() {
     const { points } = this.track;
@@ -86,7 +92,17 @@ export class SurfaceStudy {
         const k = 4 * (flip ? (height - 1 - Math.floor(i / width)) * width + (i % width) : i);
         const delta = Math.abs(values[k]! - 20 - s.boundary);
         max = Math.max(max, delta);
+        const edge = values[k]! - 20;
+        const tag =
+          edge <= 0
+            ? values[k + 2]! > 0.5
+              ? 'concrete'
+              : 'asphalt'
+            : edge <= 0.85 && values[k + 1]! > 0.5
+              ? 'kerb'
+              : 'grass';
         if (
+          (s.tag !== undefined && s.tag !== tag) ||
           delta > 0.002 ||
           values[k + 1]! > 0.5 !== s.kerb ||
           values[k + 2]! > 0.5 !== s.concrete

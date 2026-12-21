@@ -281,7 +281,52 @@
     },
     {
       "path": "src/renderer/circuit-road.ts",
-      "purpose": "Procedural asphalt, kerb, grass, concrete and barrier atlas",
+      "purpose": "Track surface mesh and non-node fallback palette on the physical ribbon",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-asphalt.ts",
+      "purpose": "Projected aggregate, concrete joints, edge lines, turf and rumble strip finishes",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/surface-grain.ts",
+      "purpose": "Seamless multiscale grain for procedural surface materials",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-wear.ts",
+      "purpose": "Coverage maps for tar repairs, loose rubber and crushed grass",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-rubber.ts",
+      "purpose": "Track-aligned burnishing and faded tyre deposits",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-barrier.ts",
+      "purpose": "Galvanised rails, concrete barriers and historic timber on the physical wall faces",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",

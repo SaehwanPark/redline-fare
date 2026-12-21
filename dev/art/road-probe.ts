@@ -1,3 +1,4 @@
+import { crossEdges } from './track-crossings';
 import { WebGPURenderer } from 'three/webgpu';
 import { parseTrack } from '../../src/shared/circuit/track';
 import { SurfaceStudy } from './road-mask';
@@ -13,8 +14,9 @@ async function probe(fallback: boolean) {
       const track = parseTrack(await (await fetch('/circuits/' + id + '.json')).json(), id);
       const mask = new SurfaceStudy(track);
       mask.survey();
+      const crossings = await crossEdges(mask);
       const summary = await mask.compare(renderer);
-      results.push({ id, webgpu, ...summary });
+      results.push({ id, webgpu, ...summary, crossings });
     }
     return results;
   } finally {

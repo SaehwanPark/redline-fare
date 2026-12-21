@@ -24,7 +24,13 @@ try {
       await page.waitForFunction(() => !!window.studyRoad);
       for (const item of await page.evaluate((f) => window.studyRoad(f), fallback)) {
         results.push(item);
-        console.log(JSON.stringify(item));
+        console.log(
+          JSON.stringify({
+            ...item,
+            crossings: item.crossings.length,
+            height: Math.max(...item.crossings.map((c) => c.height)),
+          }),
+        );
       }
       await page.close();
     }
