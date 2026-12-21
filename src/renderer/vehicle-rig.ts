@@ -1,5 +1,6 @@
+import { wheelContacts, type WheelContact } from './wheel-contact';
 import * as THREE from 'three';
-import type { VehicleSnapshot, WheelSnapshot } from '../shared/types';
+import type { VehicleSnapshot } from '../shared/types';
 import type { VehiclePreset } from '../shared/presets';
 import { buildCoachwork, buildWheel } from './vehicle-coachwork';
 import type { Disposable } from './mesh-batch';
@@ -108,6 +109,8 @@ export function buildVehicleMeshes(
   const wheelPivots: THREE.Group[] = [];
   const wheelSpinners: THREE.Group[] = [];
   const wheelOffsets: THREE.Vector3[] = [];
+  const contact = wheelContacts(root, disposables);
+  let radius = preset.wheelRadiusM;
   let restLength = preset.suspension.restLengthM;
   for (let i = 0; i < 4; i++) {
     const pivot = new THREE.Group();
@@ -133,6 +136,7 @@ export function buildVehicleMeshes(
       wheelGeometry = buildWheel(wheelId);
       for (const wheel of wheels) wheel.geometry = wheelGeometry;
     }
+    radius = next.wheelRadiusM;
     restLength = next.suspension.restLengthM;
     footprint.set(next.halfWidthM * 2, next.halfLengthM * 2);
     const parts = buildCoachwork(next, circuit);
@@ -151,26 +155,25 @@ export function buildVehicleMeshes(
       );
     }
   }
-  function positionWheel(
-    i: number,
-    wheel: Pick<WheelSnapshot, 'grounded' | 'suspensionLength' | 'worldPos'>,
-  ) {
-    const out = wheelPivots[i]!.position;
-    if (wheel.grounded && !circuit) {
-      out.copy(wheel.worldPos);
-      return;
+  function positionWheels(wheels: readonly Readonly<WheelContact>[]) {
+    for (let i = 0; i < 4; i++) {
+      contact.place(
+        wheelPivots[i]!,
+        wheelSpinners[i]!,
+        wheelOffsets[i]!,
+        restLength,
+        radius,
+        wheels[i]!,
+      );
     }
-    // On a bank the suspension ray follows the vehicle down axis. Rebuild
-    // the centre along that axis, in the same interpolated pose as the body.
-    out.copy(wheelOffsets[i]!);
-    if (wheel.grounded) out.y += restLength - wheel.suspensionLength;
-    out.applyQuaternion(root.quaternion).add(root.position);
+    blobMat.opacity = 0.39 + 0.132 * contact.finish();
   }
   applyDimensions(preset);
   return {
     root,
     applyDimensions,
-    positionWheel,
+    positionWheels,
+    tyreShadows: contact.mesh,
     footprint,
     wheelOffsets,
     bodyTiltGroup,

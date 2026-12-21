@@ -53,11 +53,14 @@ function bodyBand(batch: MeshBatch, rows: readonly Section[], bow: number) {
       const x = 2 * u - 1;
       return [end * x * (w - r), y, (end === 1 ? b : a) - end * bow * x * x];
     });
-    wall(4, (u, v) => {
-      const [y, w, a, b, r] = rows[Math.round(v * n)]!;
+    // The sculpted lower flank below the shoulder is cut around both wheels.
+    const side: Profile = (u, v) => {
+      const [y, w, a, b, r] = rows[2 + Math.round(v * (n - 2))]!;
       const z = (a + b) * 0.5 - end * (u - 0.5) * (b - a - 2 * (r + bow));
       return [end * w, y, z];
-    });
+    };
+    panel(batch, white, 4, n - 2, side);
+    lid.push(0, y, (front + back) * 0.5, ...side(0, 1), ...side(1, 1));
     for (const side of [1, -1]) {
       wall(5, (u, v) => {
         const [y, w, a, b, r] = rows[Math.round(v * n)]!;
@@ -125,7 +128,7 @@ export function rearValance(paint: MeshBatch, w: number, l: number) {
     panel(paint, 0xd6ddea, 3, sections.length - 1, (u, v) => {
       const [y, offset, z] = sections[Math.round(v * (sections.length - 1))]!;
       const t = side > 0 ? u : 1 - u;
-      return [side * (w - offset - 0.01 * t * t), y, l + z - 0.148 - t * (0.382 + z)];
+      return [side * (w - offset - 0.01 * t * t), y, l + z - 0.148 - t * (0.206 + z)];
     });
   }
 }

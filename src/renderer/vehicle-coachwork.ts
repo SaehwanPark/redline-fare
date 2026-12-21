@@ -1,4 +1,5 @@
-import { arch, hatchLenses, tailFinish } from './vehicle-finish';
+import { lowerFlank } from './vehicle-arches';
+import { hatchLenses, tailFinish } from './vehicle-finish';
 import * as THREE from 'three';
 import { circuitTrim, rims, tailLamps } from './circuit-coachwork';
 import type { VehicleId, VehiclePreset } from '../shared/presets';
@@ -53,42 +54,6 @@ function beam(batch: MeshBatch, tint: number, p: Point, q: Point, thickness: num
   batch.add(geo.translate((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2), tint);
 }
 
-// Keep the body above the tyre at the axles. A short flared lip follows
-// each opening, with dark inner wells behind the articulated wheels.
-function sill(paint: MeshBatch, trim: MeshBatch, p: VehiclePreset, side: number) {
-  const w = p.halfWidthM,
-    l = p.halfLengthM;
-  const r = p.wheelRadiusM + 0.068;
-  const low = -0.77,
-    belt = -0.28;
-  const outline: [number, number][] = [[-l + 0.16, low]];
-  for (const z of [-p.frontAxleZM, p.rearAxleZM]) {
-    arch(p, side, z, paint, trim);
-    for (let i = 0; i <= 16; i++) {
-      const t = (i * Math.PI) / 16;
-      outline.push([z - r * Math.cos(t), -0.706 + r * Math.sin(t)]);
-    }
-  }
-  outline.push([l - 0.16, low]);
-  const face = (s: number, y: number, z: number): Point => [s * side, y, z];
-  for (let i = 1; i < outline.length; i++) {
-    const [za, ya] = outline[i - 1]!,
-      [zb, yb] = outline[i]!;
-    const x = w - 0.03;
-    const bottomA = face(x, ya, za),
-      bottomB = face(x, yb, zb);
-    const topA = face(w, belt, za),
-      topB = face(w, belt, zb);
-    if (side > 0) paint.quad(0xe4e8f4, bottomA, topA, topB, bottomB);
-    else paint.quad(0xe4e8f4, bottomB, topB, topA, bottomA);
-  }
-  trim.box(
-    rubber,
-    [0.095, 0.088, p.frontAxleZM + p.rearAxleZM - 2 * r],
-    [side * (w - 0.054), low + 0.02, (p.rearAxleZM - p.frontAxleZM) / 2],
-  );
-}
-
 export function buildCoachwork(p: VehiclePreset, circuit = false) {
   const paint = new MeshBatch(),
     glass = new MeshBatch(),
@@ -123,18 +88,18 @@ export function buildCoachwork(p: VehiclePreset, circuit = false) {
         );
     }
   }
-  trim.box(rubber, [2 * w - 0.42, 0.49, 2 * l - 0.17], [0, -0.53, 0], 0.07);
+  trim.box(rubber, [2 * p.halfTrackM - 0.38, 0.49, 2 * l - 0.17], [0, -0.53, 0], 0.07);
   // Lower valances and inset tail panel.
   for (const end of [-1, 1]) {
-    const z = end * (l - 0.26);
+    const z = end * (l - 0.172);
     if (end > 0) rearValance(paint, w, l);
-    else paint.box(0xd6ddea, [2 * w - 0.034, 0.37, 0.54], [0, -0.485, z], 0.088);
-    trim.box(rubber, [2 * w - 0.134, 0.145, 0.46], [0, -0.728, z], 0.056);
+    else paint.box(0xd6ddea, [2 * w - 0.034, 0.37, 0.364], [0, -0.485, z], 0.088);
+    trim.box(rubber, [2 * w - 0.134, 0.145, 0.306], [0, -0.728, z], 0.056);
     trim.box(0x10151e, [w * 1.87, 0.195, 0.085], [0, -0.215, end * (l - 0.029)], 0.04);
   }
   buildCabin(paint, glass, trim, w, roof, baseFront, baseRear, topFront, topRear, lip, hatch);
   for (const side of [-1, 1]) {
-    sill(paint, trim, p, side);
+    lowerFlank(p, side, paint, trim);
     beam(
       trim,
       rubber,
@@ -152,15 +117,6 @@ export function buildCoachwork(p: VehiclePreset, circuit = false) {
     trim.box(0x637282, [0.178, 0.081, 0.022], [side * (w + 0.12), 0.066, baseFront + 0.328], 0.01);
     trim.box(0x273244, [0.019, 0.04, 0.164], [side * w, -0.168, 0.134]);
     if (!sport) trim.box(0x273244, [0.019, 0.04, 0.164], [side * w, -0.168, 1.01]);
-    if (circuit) {
-      const arch = p.wheelRadiusM + 0.036;
-      const span = p.frontAxleZM + p.rearAxleZM - 2 * arch;
-      trim.box(
-        0x252d3a,
-        [0.028, 0.044, span],
-        [side * (w - 0.017), -0.434, (p.rearAxleZM - p.frontAxleZM) / 2],
-      );
-    } else trim.box(0x252d3a, [0.028, 0.052, 2 * l - 0.44], [side * (w - 0.017), -0.434, 0]);
     // Independent front, stop, reverse and hazard circuits.
     for (const end of [-1, 1]) {
       hazards.box(

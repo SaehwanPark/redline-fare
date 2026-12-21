@@ -97,17 +97,47 @@ it('keeps the tyre centres on their suspension axes and the shadow tangent to a 
     const shadowUp = new THREE.Vector3(0, 1, 0).applyQuaternion(car.blobShadow.quaternion);
     expect(shadowUp.distanceTo(normal)).toBeLessThan(1e-6);
     const inverse = car.root.quaternion.clone().invert();
+    const wheels = car.wheelOffsets.map((offset, i) => {
+      const travel = 0.025 + i * 0.015;
+      const pos = offset.clone();
+      pos.y += travel;
+      pos.applyQuaternion(car.root.quaternion).add(car.root.position);
+      // Start the measured contact behind the mount, as on a moving car.
+      const tangent = new THREE.Vector3(0, 0, 0.23).applyQuaternion(car.blobShadow.quaternion);
+      const worldPos = pos.add(tangent).addScaledVector(normal, -spec.wheelRadiusM);
+      worldPos.y += spec.wheelRadiusM;
+      return {
+        grounded: true,
+        contactNormal: normal,
+        worldPos,
+        suspensionLength: spec.suspension.restLengthM - travel,
+        steerAngleRad: i < 2 ? 0.35 : 0,
+        spinAngleRad: 1.23,
+      };
+    });
+    car.positionWheels(wheels);
+    expect(car.tyreShadows.geometry.drawRange.count).toBe(24);
     for (const [i, pivot] of car.wheelPivots.entries()) {
       const travel = 0.025 + i * 0.015;
-      car.positionWheel(i, {
-        grounded: true,
-        suspensionLength: spec.suspension.restLengthM - travel,
-        worldPos: { x: 0, y: 0, z: 0 },
-      });
+      expect(
+        new THREE.Vector3(0, 1, 0).applyQuaternion(pivot.quaternion).distanceTo(normal),
+      ).toBeLessThan(1e-6);
       const local = pivot.position.clone().sub(car.root.position).applyQuaternion(inverse);
       local.y -= travel;
       expect(local.distanceTo(car.wheelOffsets[i]!)).toBeLessThan(1e-6);
     }
+    wheels[0]!.grounded = false;
+    car.positionWheels(wheels);
+    expect(car.tyreShadows.geometry.drawRange.count).toBe(18);
+    expect(
+      car.wheelPivots[0]!.position.clone()
+        .sub(car.root.position)
+        .applyQuaternion(inverse)
+        .distanceTo(car.wheelOffsets[0]!),
+    ).toBeLessThan(1e-6);
+    for (const wheel of wheels) wheel.grounded = false;
+    car.positionWheels(wheels);
+    expect(car.tyreShadows.visible).toBe(false);
   } finally {
     for (const resource of resources) resource.dispose();
     vi.unstubAllGlobals();

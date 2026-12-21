@@ -8,7 +8,17 @@ import { drive } from '../headless/route-driver';
 // the car in the sample and never read the HUD's rolling average as a percentile.
 const warmup = 8 * 120;
 const duration = 180 * 120;
-const fields = ['tick', 'frameMs', 'drawCalls', 'triangles', 'drs', 'physicsMs', 'x', 'z'];
+const fields = [
+  'tick',
+  'frameMs',
+  'drawCalls',
+  'triangles',
+  'drs',
+  'physicsMs',
+  'x',
+  'z',
+  'heapMiB',
+];
 const data = new Float64Array(fields.length * 180 * 500);
 let offset = 0;
 let chunks = 0;
@@ -89,6 +99,7 @@ PerfStatsTracker.prototype.record = function (ms, physics, calls, triangles, drs
   data[offset++] = physics;
   data[offset++] = v.position.x;
   data[offset++] = v.position.z;
+  data[offset++] = stats.jsHeapMb ?? -1;
   backend = name;
   done = v.tick >= warmup + duration;
   return stats;

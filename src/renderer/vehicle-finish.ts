@@ -45,47 +45,6 @@ export function hatchLenses(
   band(trim, 0xb9c4d3, 0.132, 0.776, -0.109, 0.009, 0.029, 0.012);
 }
 
-// Form a continuous rolled edge around each wheel opening, terminating
-// inside the arch. Keep the lip inside the mirror envelope at full lock.
-export function arch(p: VehiclePreset, side: number, z: number, paint: MeshBatch, trim: MeshBatch) {
-  const radius = p.wheelRadiusM + 0.068;
-  const line = (i: number, dr: number, inset: number): Point => {
-    const a = (i * Math.PI) / 16;
-    return [
-      side * (p.halfWidthM - inset),
-      -0.706 + (radius + dr) * Math.sin(a),
-      z - (radius + dr) * Math.cos(a),
-    ];
-  };
-  for (let i = 0; i < 16; i++) {
-    const a = side > 0 ? i : i + 1,
-      b = side > 0 ? i + 1 : i;
-    const dark = p.id.startsWith('awd_');
-    const outer = dark ? trim : paint;
-    outer.quad(
-      dark ? 0x303844 : white,
-      line(a, -0.014, -0.016),
-      line(a, 0.019, 0.001),
-      line(b, 0.019, 0.001),
-      line(b, -0.014, -0.016),
-    );
-    outer.quad(
-      dark ? ink : 0xc5cede,
-      line(a, 0.019, 0.001),
-      line(a, 0.035, 0.036),
-      line(b, 0.035, 0.036),
-      line(b, 0.019, 0.001),
-    );
-    trim.quad(
-      ink,
-      line(a, -0.014, 0.185),
-      line(a, -0.014, -0.016),
-      line(b, -0.014, -0.016),
-      line(b, -0.014, 0.185),
-    );
-  }
-}
-
 export function tailFinish(
   p: VehiclePreset,
   trim: MeshBatch,
