@@ -54,6 +54,36 @@ await chromeBuild(async (browser, url, fallback) => {
     const center = await read(page, 10);
     assert.equal(center.mouse, 0);
     assert(Math.abs(center.wheel) < 0.05);
+    // In mouse mode a released key should still return like a key. Match
+    // its angle with a simulated Gamepad API axis and check both directions.
+    for (const sign of [-1, 1]) {
+      const key = sign < 0 ? 'a' : 'd';
+      await page.keyboard.down(key);
+      const keyed = await read(page, 2);
+      await page.keyboard.up(key);
+      assert(keyed.wheel * sign > 15);
+      assert(Math.abs((await read(page, 2)).wheel) < 0.05);
+      const pad = await page.evaluateHandle((x) => {
+        const device = { connected: true, axes: [x], buttons: [] };
+        Object.defineProperty(navigator, 'getGamepads', {
+          configurable: true,
+          value() {
+            return [device];
+          },
+        });
+        return device;
+      }, sign * 0.6);
+      const analog = await read(page, 2);
+      assert(Math.abs(analog.wheel - keyed.wheel) < 1);
+      await pad.evaluate((device) => {
+        device.axes[0] = 0;
+      });
+      const returning = await read(page, 2);
+      assert(returning.wheel * sign > 0.5 && returning.wheel * sign < 2);
+      assert(Math.abs((await read(page, 4)).wheel) < 0.05);
+      await page.evaluate(() => Reflect.deleteProperty(navigator, 'getGamepads'));
+      await pad.dispose();
+    }
     await page.mouse.move(400, 245);
     await page.mouse.down();
     const first = await read(page, 1, 300);
@@ -112,6 +142,13 @@ await chromeBuild(async (browser, url, fallback) => {
     const quick = await read(page, 1, 3);
     assert(quick.mouse <= 0 && Math.abs(quick.mouse) < idle.mouse / 2);
     assert(Math.abs(quick.wheel) < idle.wheel);
+    await read(page, 1, 300);
+    await page.keyboard.down('a');
+    await read(page, 1);
+    await page.keyboard.up('a');
+    const handoff = await read(page, 1);
+    assert.equal(handoff.mouse, 0);
+    assert(Math.abs(handoff.wheel) < 0.05);
     await read(page, 1, 300);
     await page.keyboard.press('p');
     assert.equal(await gauge.count(), 0);

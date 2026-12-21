@@ -33,6 +33,7 @@ export class InputAdapter {
   private scheme: InputScheme = 'keyboard';
   private readonly mouse = new MouseSteering();
   private useMouseAxis = false;
+  private digitalSteer = true;
   private keyboardResponse = 100;
   private mouseResponse = 1;
   private lookResponse = 1;
@@ -68,6 +69,7 @@ export class InputAdapter {
     this.scheme = scheme;
     this.mouse.reset();
     this.useMouseAxis = false;
+    this.digitalSteer = scheme !== 'mouse_steer';
     this.freelookYaw = 0;
     this.freelookPitch = 0;
     this.draggingCanvas = false;
@@ -119,6 +121,7 @@ export class InputAdapter {
     this.pedal = this.trigger = 0;
     this.mouse.reset();
     this.useMouseAxis = false;
+    this.digitalSteer = this.scheme !== 'mouse_steer';
     this.pendingShift = 0;
     this.draggingCanvas = false;
   }
@@ -153,7 +156,8 @@ export class InputAdapter {
       }
     }
 
-    // The keyboard and pad override the mouse until their steering axis is released.
+    // Don't resurrect the previous mouse turn after a brief key or wheel correction.
+    if (steer !== 0 && this.mouse.position !== 0) this.mouse.reset();
     this.useMouseAxis = this.scheme === 'mouse_steer' && steer === 0;
     if (this.useMouseAxis) {
       steer = this.mouse.steer;
@@ -173,7 +177,10 @@ export class InputAdapter {
     out.mouseSteerNorm = this.mouse.position;
     out.freelookYaw = this.freelookYaw;
     out.freelookPitch = this.freelookPitch;
-    out.isDigitalSteer = isDigitalSteer;
+    // Keep the return curve of the device that made the turn. A neutral
+    // wheel or a released key must not switch to the menu's default curve.
+    if (steer !== 0) this.digitalSteer = isDigitalSteer;
+    out.isDigitalSteer = this.digitalSteer;
     out.keyboardResponse = this.keyboardResponse;
     out.gearShiftRequest = this.pendingShift;
     this.pendingShift = 0;

@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 import { makeInput } from '../dev/headless/scenarios';
 import { InputAdapter } from '../src/input/input-adapter';
 import { HeadlessSimulation } from '../src/core/simulation';
@@ -56,10 +56,26 @@ it.each([-1, 1])('keeps unwinding during a slow continuous return, direction %i'
   expect(axis.position).toBe(0);
 });
 
-it('uses the same return at 20 and 120 Hz, including during a pad override', async ({
-  onTestFinished,
-}) => {
-  const sim = await HeadlessSimulation.create({ layout: WHITEBOX_TEST_TRACK });
+it('never pauses an ongoing return when the driver nudges back late', () => {
+  for (const delay of [4, 6, 7, 9, 12, 17, 21]) {
+    const idle = new MouseSteering();
+    const nudged = new MouseSteering();
+    for (const axis of [idle, nudged]) {
+      axis.move(560, 0.75);
+      tick(axis, delay);
+    }
+    nudged.move(-3, 0.75);
+    for (let i = 0; i < 30 && idle.position; i++) {
+      idle.advance();
+      nudged.advance();
+      expect(nudged.position).toBeGreaterThanOrEqual(0);
+      expect(nudged.position).toBeLessThanOrEqual(idle.position);
+    }
+    expect(idle.position).toBe(0);
+  }
+});
+
+function controls() {
   const target = new EventTarget();
   const pad = { connected: true, axes: [0], buttons: [] };
   vi.stubGlobal('window', target);
@@ -68,9 +84,52 @@ it('uses the same return at 20 and 120 Hz, including during a pad override', asy
   const adapter = new InputAdapter(target as HTMLElement);
   onTestFinished(() => {
     adapter.dispose();
-    sim.dispose();
     vi.unstubAllGlobals();
   });
+  return { adapter, target, pad };
+}
+
+it('keeps the last steering device through neutral even in a different control scheme', () => {
+  const { adapter, target, pad } = controls();
+  const frame = makeInput();
+  const check = (direction: number, digital: boolean) => {
+    adapter.readInto(frame, 1 / 60);
+    expect(Math.sign(frame.steer)).toBeCloseTo(direction, 6);
+    expect(frame.isDigitalSteer).toBe(digital);
+  };
+  for (const scheme of ['keyboard', 'mouse_steer'] as const) {
+    adapter.setScheme(scheme);
+    for (const direction of [-1, 1]) {
+      pad.axes[0] = -direction;
+      check(direction, false);
+      pad.axes[0] = 0.05; // inside the wheel's dead zone
+      check(0, false);
+      const code = direction === 1 ? 'KeyA' : 'KeyD';
+      target.dispatchEvent(Object.assign(new Event('keydown'), { code }));
+      check(direction, true);
+      target.dispatchEvent(Object.assign(new Event('keyup'), { code }));
+      check(0, true);
+    }
+  }
+  target.dispatchEvent(Object.assign(new Event('mousedown'), { button: 0, buttons: 1 }));
+  for (const device of ['key', 'axis']) {
+    target.dispatchEvent(Object.assign(new Event('mousemove'), { movementX: 250, buttons: 1 }));
+    check(-1, false);
+    if (device === 'key')
+      target.dispatchEvent(Object.assign(new Event('keydown'), { code: 'KeyA' }));
+    else pad.axes[0] = -1;
+    check(1, device === 'key');
+    target.dispatchEvent(Object.assign(new Event('keyup'), { code: 'KeyA' }));
+    pad.axes[0] = 0;
+    check(0, device === 'key'); // A quick correction cannot reapply the previous mouse turn.
+    expect(frame.mouseSteerNorm).toBe(0);
+  }
+});
+
+it('uses the same return at 20 and 120 Hz, including during a pad override', async () => {
+  const sim = await HeadlessSimulation.create({ layout: WHITEBOX_TEST_TRACK });
+  onTestFinished(() => sim.dispose());
+  const { adapter, target, pad } = controls();
   const frame = makeInput();
   function sample(ticks: number, padSteer: number) {
     adapter.setScheme('mouse_steer');
@@ -91,5 +150,5 @@ it('uses the same return at 20 and 120 Hz, including during a pad override', asy
   expect(slow[0]).toBeCloseTo(0.6);
   expect(slow[119]).toBe(0);
   expect(sample(1, 0)).toEqual(slow);
-  expect(sample(6, -1)).toEqual(slow);
+  expect(sample(6, -1)).toEqual(sample(1, -1));
 });
