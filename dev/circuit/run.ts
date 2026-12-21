@@ -14,6 +14,7 @@ import {
 import { applyUpgradeLoadout, DEFAULT_UPGRADE_LOADOUT } from '../../src/shared/upgrades';
 import { sourceRevision } from '../headless/revision';
 import { Driver } from './driver';
+import { DeviceInput, devices } from './devices';
 import assert from 'node:assert/strict';
 
 const args = process.argv.slice(2);
@@ -21,10 +22,18 @@ const option = (key: string) => args.find((a) => a.startsWith('--' + key + '='))
 const id = option('track') ?? 'lab',
   seed = Number(option('seed') ?? 71),
   laps = Number(option('laps') ?? 1);
+function readDevice(value: string) {
+  const device = devices.find((d) => d === value);
+  assert(device, 'Unknown device ' + value);
+  return device;
+}
+const device = readDevice(option('device') ?? 'analog');
+const stride = device === 'mouse' ? 4 : 3;
 assert(
   Number.isInteger(laps) && laps > 0 && Number.isInteger(seed) && seed >= 0 && seed <= 4294967295,
 );
-const folder = option('out') ?? 'artifacts/circuits/' + id;
+const folder =
+  option('out') ?? 'artifacts/circuits/' + (device === 'analog' ? '' : device + '/') + id;
 mkdirSync(folder, { recursive: true });
 const track = parseTrack(
   JSON.parse(
@@ -48,12 +57,14 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
   sim.loadPreset(spec, true);
   const metrics = new TrackTelemetry(track);
   const driver = new Driver(track, spec, seed);
+  const input = device === 'analog' ? null : new DeviceInput(device, spec);
+  driver.input.isDigitalSteer = device === 'keyboard';
   const loc = new TrackPosition(track, start);
   const clock = new LapClock(track, start);
   const v = sim.getSnapshot();
   const maxTicks = Math.ceil((track.length / 7) * 120 * (laps + 0.25));
   const diagnostics = args.includes('--diagnose') ? new FlyingLap(track, maxTicks) : null;
-  const tape = new Float64Array(maxTicks * 3);
+  const tape = new Float64Array(maxTicks * stride);
   let distance = 0,
     peak = 0,
     maxSide = 0,
@@ -72,17 +83,23 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
   let previous = track.points[start]!.s;
   for (let t = 0; t < maxTicks; t++) {
     const u = driver.input;
+    const at = stride * t;
     if (replay) {
-      u.throttle = replay[3 * t]!;
-      u.brake = replay[3 * t + 1]!;
-      u.steer = replay[3 * t + 2]!;
+      u.throttle = replay[at]!;
+      u.brake = replay[at + 1]!;
+      u.steer = replay[at + 2]!;
+      if (device === 'mouse') u.mouseSteerNorm = replay[at + 3]!;
     } else if (args.includes('--fault')) {
       u.throttle = 1;
       u.steer = t > 360 ? 1 : 0;
-    } else driver.drive(v, loc);
-    tape[3 * t] = u.throttle;
-    tape[3 * t + 1] = u.brake;
-    tape[3 * t + 2] = u.steer;
+    } else {
+      driver.drive(v, loc);
+      input?.update(u, v);
+    }
+    tape[at] = u.throttle;
+    tape[at + 1] = u.brake;
+    tape[at + 2] = u.steer;
+    if (device === 'mouse') tape[at + 3] = u.mouseSteerNorm;
     const before = profile ? performance.now() : 0;
     sim.step(u);
     if (profile && (cx !== v.currentChunkCx || cz !== v.currentChunkCz)) {
@@ -144,7 +161,7 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
     revision,
     driver: 2,
     seed,
-    device: 'analog',
+    device,
     assists: 'default',
     car,
     drive: spec.drivetrain.type,
@@ -169,7 +186,7 @@ async function run(car: VehicleId, mode: DrivingMode, tuned: boolean, replay?: F
       JSON.stringify({ gc: !!global.gc, heapBytes, chunkMs }),
     );
   sim.dispose();
-  return { report, tape: tape.subarray(0, ticks * 3) };
+  return { report, tape: tape.subarray(0, ticks * stride) };
 }
 const reports = [];
 for (const car of VEHICLE_PRESET_ORDER)
