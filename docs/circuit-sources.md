@@ -26,3 +26,19 @@ DGM은 교량 상판을 보장하지 않는다. 교량·터널 입구는 양쪽 
 ## 상업 출시 검토
 
 [운영사 라이선스 안내](https://www.nuerburgring.de/business/vip-business/licensing?locale=en)는 로고와 코스 실루엣의 등록상표, 게임 라이선스 문의 창구를 명시한다. 공식 로고, 광고, 후원 표시와 원본 안내판을 넣지 않는다. Steam 판매·상점 이미지 공개 전 코스 명칭, 윤곽, 게임 내 사용과 기존 차량 명칭·외관의 권리 범위를 별도로 확인해야 한다. 이 작업에는 라이선스 취득이나 판매 등록이 포함되지 않는다.
+
+## Südschleife 1968 · Historic Reconstruction
+
+[구간별 설명](https://www.pro-steilstrecke.de/suedschleife/nuerburgring_suedschleife.php)의 1965 도면 설명, 1968 경기, 1972년 이전 분기와 [1936년 지도 해설](https://www.kuladig.de/Objektansicht/O-84161-20140124-3)을 기준으로 1968년 긴 코스를 선택했다. 짧은 시험용 Stichstraße, 1970년대 이후 변경점 및 GP 피트는 제외했다. 550m와 700m로 다른 남쪽 진입 설명은 각각 제동 진입과 분기로 해석했다. 옛 자료는 고저차도 [143m](https://de.wikipedia.org/wiki/S%C3%BCdschleife)와 [153m](https://www.pro-steilstrecke.de/suedschleife/nuerburgring_suedschleife.php)로 다르다. 게임에서의 값은 149.02m다. 1968년 당시 직접 측량한 자료는 없다.
+
+| 출발선 기준 거리 | 평면 형상의 근거 |
+| --- | --- |
+| 0~1,011m | 공통 출발선과 Südkehre 좌회전, 분기와 다리 통과 순서를 사료에 맞춰 설계. 현재 GP 구역의 위치는 추정 |
+| 1,011~3,475m | 현재 K72의 OSM way 34260996, 0부터 센 노드 4~103. Bränkekopf에서 Seifgen까지 현 도로를 근사치로 사용 |
+| 3,475~3,683m | 신설 도로에 가려진 Bocksberg 우회전의 반경과 접속부 창작 |
+| 3,683~3,974m | 잔존 도로 34430313의 0~17번 노드 |
+| 3,974~4,244m | 사료의 Müllenbach 저점과 우회전을 따라 완만한 출구 창작 |
+| 4,244~5,494m | 31009361의 0~1, 849678201의 0~18번 노드로 오르막과 Rassrück 재구성 |
+| 5,494~7,747m | Scharfer Kopf 우·좌, 약 1.3km Gegengerade, Nordkehre와 콘크리트 Betonkurve 순서에 맞춘 복원. 반경과 피트 위치·뱅크는 설계값 |
+
+평면 선형은 잔존 도로와 복원 제어점을 주기적 3차 스플라인으로 연결하고 3.2m마다 표본을 얻어 가우스 평활(σ 1.95표본)했다. [고정 원본](../tools/circuits/south.csv)에 평면과 DGM1 현재 표고를 함께 제공한다. 현대 공사 구역의 현재 지면을 그대로 쓰면 1,869번 부근에 20% 넘는 내리막이 생긴다. [고도 보간 구간](../tools/circuits/courses.py)은 GP 부지의 절토·성토와 두 직선의 교량 접속부를 별도 처리한다. 완성 선형의 경사(3차원 주행거리 기준)는 −7.86~+16.15%, 폭은 일반 8m에서 출발선 20m까지 이어진다. 2,413개 구간의 정규화 전 3D 길이 7,734.809m에 동일 배율(+0.158%)을 적용했다. 저장소 루트에서 `uv run tools/circuits/generate.py`로 인터넷과 외부 지리 라이브러리 없이 폐곡선과 미리보기를 재생성한다.

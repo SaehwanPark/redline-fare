@@ -54,5 +54,6 @@ if __name__ == '__main__':
     import courses
     compile_pack('gp', *courses.gp(), reference=5148)
     compile_pack('north', *courses.north(), reference=20832)
+    compile_pack('south', *courses.south(), reference=7747)
     import preview
     preview.write_index()
