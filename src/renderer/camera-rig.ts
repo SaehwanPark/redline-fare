@@ -131,7 +131,7 @@ export class ChaseCameraRig {
     const viewYaw = this.smoothedYaw + snapshot.freelookYaw;
     const speedT = clamp01(snapshot.speedKmh / 150);
     const dist = lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT);
-    const height = lerp(2.5, 2.95, speedT) + snapshot.freelookPitch * 2.2;
+    const height = lerp(2.7, 3.03, speedT) + snapshot.freelookPitch * 2.2;
 
     this.targetPos.set(
       interpPos.x + Math.sin(viewYaw) * dist,
