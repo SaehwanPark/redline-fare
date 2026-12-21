@@ -25,26 +25,32 @@ import type { ActiveRenderer } from './create-renderer';
 
 const palettes = {
   morning_rush: {
-    zenith: 0x599cc7,
-    cloud: 0xffddba,
-    tint: 0xffe4cc,
+    zenith: new THREE.Color(0x599cc7),
+    cloud: new THREE.Color(0xffddba),
+    tint: new THREE.Color(0xffe4cc),
     intensity: 0.228,
-    sun: 0xffc368,
+    sun: new THREE.Color(0xffc368),
   },
-  midday: { zenith: 0x0e5da4, cloud: 0xfffdf6, tint: 0xd8eeff, intensity: 0.249, sun: 0xfff8c7 },
+  midday: {
+    zenith: new THREE.Color(0x0e5da4),
+    cloud: new THREE.Color(0xfffdf6),
+    tint: new THREE.Color(0xd8eeff),
+    intensity: 0.249,
+    sun: new THREE.Color(0xfff8c7),
+  },
   evening_rush: {
-    zenith: 0x344888,
-    cloud: 0xffb278,
-    tint: 0xffd6b8,
+    zenith: new THREE.Color(0x344888),
+    cloud: new THREE.Color(0xffb278),
+    tint: new THREE.Color(0xffd6b8),
     intensity: 0.205,
-    sun: 0xff9534,
+    sun: new THREE.Color(0xff9534),
   },
   late_night: {
-    zenith: 0x061129,
-    cloud: 0x233358,
-    tint: 0x98bcff,
+    zenith: new THREE.Color(0x061129),
+    cloud: new THREE.Color(0x233358),
+    tint: new THREE.Color(0x98bcff),
     intensity: 0.094,
-    sun: 0x94b4ec,
+    sun: new THREE.Color(0x94b4ec),
   },
 } as const;
 
@@ -209,7 +215,6 @@ export class CitySky {
   private readonly light = uniform(new THREE.Color());
   private readonly direction = uniform(new THREE.Vector3());
   private readonly night = uniform(0);
-  private readonly target = new THREE.Color();
   private readonly strip = cloudStrip();
   private readonly environment;
   private readonly dome;
@@ -301,14 +306,14 @@ export class CitySky {
     camera: THREE.Camera,
   ) {
     const p = palettes[stage];
-    this.zenith.value.lerp(this.target.setHex(p.zenith), blend);
-    this.cloud.value.lerp(this.target.setHex(p.cloud), blend);
-    this.light.value.lerp(this.target.setHex(p.sun), blend);
+    this.zenith.value.lerp(p.zenith, blend);
+    this.cloud.value.lerp(p.cloud, blend);
+    this.light.value.lerp(p.sun, blend);
     this.horizon.value.copy(horizon);
     this.night.value += ((stage === 'late_night' ? 1 : 0) - this.night.value) * blend;
     this.direction.value.copy(light).normalize();
     this.dome.position.copy(camera.position);
-    this.tint.value.lerp(this.target.setHex(p.tint), blend);
+    this.tint.value.lerp(p.tint, blend);
     this.scene.environmentIntensity += (p.intensity - this.scene.environmentIntensity) * blend;
   }
   dispose() {

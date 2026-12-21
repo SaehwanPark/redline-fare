@@ -60,7 +60,7 @@ RendererController.prototype.renderFrame = function (...args) {
       npcs.colorHex[0] = 0xff3010;
       npcs.brakeOn[0] = 1;
       npcs.blinkerCode[0] = 3;
-      this['lit'] = false;
+      this['lightStage'] = undefined;
       // Several renders share one frozen animation frame. WebGPU counts
       // submissions cumulatively until the animation clock advances.
       const prior = this['renderer'].getDrawCalls();

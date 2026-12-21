@@ -58,7 +58,8 @@ export function buildLamps(
   );
   const indices = spill.geometry.index!;
   const intact = indices.array.slice();
-  let revision = -1;
+  let revision = -1,
+    previousNight = -1;
   group.add(spill);
   disposables.push(spill.geometry, spill.material);
   const glow = lightMaterial(sharp, 0xffda81);
@@ -105,6 +106,8 @@ export function buildLamps(
         }
         indices.needsUpdate = true;
       }
+      if (previousNight === night) return;
+      previousNight = night;
       const strength = night * night;
       glass.color.setHex(0xffddab).multiplyScalar(0.39 + strength * 4.88);
       pool.opacity = strength * 0.308;

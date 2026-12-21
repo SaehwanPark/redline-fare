@@ -81,7 +81,8 @@ export class RendererController {
   private readonly shadow = new SunShadow();
   private readonly sunlight = new THREE.Vector3(35, 68, 32);
   private glow = 0;
-  private lit = false;
+  private readonly targetSunlight = new THREE.Vector3();
+  private lightStage: TimeOfDay | undefined;
 
   private constructor(
     container: HTMLElement,
@@ -307,17 +308,31 @@ export class RendererController {
     // Optional Phase 2/3 city overlays & 4-stage time-of-day lighting cycle
     const timeOfDay: TimeOfDay = city?.timeOfDay ?? this.circuitTime;
     const stageLighting = TIME_STAGE_META[timeOfDay].lighting;
-    const blend = this.lit ? Math.min(1, frameDtSec * 1.4) : 1;
-    this.lit = true;
+    const blend = this.lightStage === undefined ? 1 : Math.min(1, frameDtSec * 1.4);
     this.glow += (stageLighting.nightGlowFactor - this.glow) * blend;
 
     updateSignalLights(veh, snapshot, this.glow);
 
-    this.targetSkyColor.setHex(stageLighting.skyHex);
-    this.targetFogColor.setHex(stageLighting.fogHex);
-    this.targetSunColor.setHex(stageLighting.sunHex);
-    this.targetHemiSkyColor.setHex(stageLighting.hemiSkyHex);
-    this.targetHemiGroundColor.setHex(stageLighting.hemiGroundHex);
+    // Convert the palette and sun angles only on stage changes. Keep interpolating from the current light even
+    // when a new time stage interrupts an earlier transition.
+    if (timeOfDay !== this.lightStage) {
+      this.lightStage = timeOfDay;
+      this.targetSkyColor.setHex(stageLighting.skyHex);
+      this.targetFogColor.setHex(stageLighting.fogHex);
+      this.targetSunColor.setHex(stageLighting.sunHex);
+      this.targetHemiSkyColor.setHex(stageLighting.hemiSkyHex);
+      this.targetHemiGroundColor.setHex(stageLighting.hemiGroundHex);
+
+      const elevation = road && timeOfDay === 'midday' ? 42 : stageLighting.sunElevationDeg;
+      const elevRad = (elevation * Math.PI) / 180;
+      const azRad = (stageLighting.sunAzimuthDeg * Math.PI) / 180;
+      const sunDist = 85;
+      this.targetSunlight.set(
+        Math.cos(elevRad) * Math.sin(azRad) * sunDist,
+        Math.sin(elevRad) * sunDist,
+        Math.cos(elevRad) * Math.cos(azRad) * sunDist,
+      );
+    }
 
     this.currentSkyColor.lerp(this.targetSkyColor, blend);
     this.built.scene.background = this.currentSkyColor;
@@ -334,13 +349,7 @@ export class RendererController {
     veh.headMat.emissiveIntensity +=
       (stageLighting.headlightIntensity - veh.headMat.emissiveIntensity) * blend;
 
-    const elevation = road && timeOfDay === 'midday' ? 42 : stageLighting.sunElevationDeg;
-    const elevRad = (elevation * Math.PI) / 180;
-    const azRad = (stageLighting.sunAzimuthDeg * Math.PI) / 180;
-    const sunDist = 85;
-    this.sunlight.x += (Math.cos(elevRad) * Math.sin(azRad) * sunDist - this.sunlight.x) * blend;
-    this.sunlight.y += (Math.sin(elevRad) * sunDist - this.sunlight.y) * blend;
-    this.sunlight.z += (Math.cos(elevRad) * Math.cos(azRad) * sunDist - this.sunlight.z) * blend;
+    this.sunlight.lerp(this.targetSunlight, blend);
 
     if (this.headlights) {
       const beam = this.headlights;
