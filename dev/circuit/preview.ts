@@ -1,3 +1,4 @@
+import { cameraControl } from '../art/fixed-camera';
 import { build, preview } from 'vite';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,6 +10,7 @@ export async function withPreview(run: (url: string) => Promise<void>, film = fa
       logLevel: 'error',
       build: { outDir },
       plugins: [
+        cameraControl(),
         {
           name: 'circuit-test-only',
           enforce: 'pre',

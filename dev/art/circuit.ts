@@ -52,6 +52,7 @@ const shots = process.argv.includes('--boards')
 const selection = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/current';
 mkdirSync(dir, { recursive: true });
+const hood = process.argv.includes('--hood');
 const floor = process.argv.includes('--floor');
 const car = process.env.REDLINE_CAR ?? 'ff_compact';
 const viewport = { width: 1280, height: 720 };
@@ -62,7 +63,11 @@ await withPreview(async (url) => {
       if (backend === 'WebGL2' && process.argv.includes('--primary')) continue;
       for (const [id, track, s] of shots) {
         if (selection.length && !selection.includes(id)) continue;
-        const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+        const page = await browser.newPage({
+          viewport,
+          deviceScaleFactor: 1,
+          reducedMotion: process.argv.includes('--reduced') ? 'reduce' : 'no-preference',
+        });
         const errors: string[] = [];
         page.on('pageerror', (e) => errors.push(e.message));
         page.on('console', (m) => {
@@ -96,6 +101,8 @@ await withPreview(async (url) => {
           await page.click('.ct-go');
           await page.waitForSelector('.ct-live');
           await page.mouse.move(0, 0);
+          if (hood) await page.keyboard.press('v');
+          assert.equal(await page.evaluate(() => window.circuitHooks.renderer.hoodView), hood);
           await page.evaluate(() => document.fonts.ready);
           const start = await page.evaluate(
             ({ s, lap }) => window.circuitFootage.prepare(lap, s, 60),
@@ -131,6 +138,7 @@ await withPreview(async (url) => {
             scale: result.scale,
             lap,
             ghost: result.ghost,
+            ...(hood && { viewMode: 'hood' }),
           });
           writeFileSync(base + '.json', JSON.stringify({ start, result }));
           console.log(id, backend, result.tick, result.s, result.calls);

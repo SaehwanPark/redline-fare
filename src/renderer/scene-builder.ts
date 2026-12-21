@@ -2,6 +2,7 @@ import { CircuitReflection } from './circuit-reflection';
 import { BodyReflections } from './body-reflection';
 import { configureShadow } from './sun-shadow';
 import { groundMap, setts } from './civic-ground';
+import { ChaseClearance } from './chase-clearance';
 import { CircuitBatches } from './circuit-batches';
 import { landscape } from './circuit-landscape';
 import { trackSide } from './circuit-pits';
@@ -23,6 +24,7 @@ export interface BuiltWhiteboxScene {
   readonly skyline: CircuitReflection | undefined;
   readonly reflections: BodyReflections | undefined;
   readonly rear: ReturnType<typeof buildCircuitRoad>;
+  readonly clearance: ChaseClearance;
   readonly batches: CircuitBatches | undefined;
   readonly forest: ReturnType<typeof landscape> | undefined;
   readonly scene: THREE.Scene;
@@ -245,11 +247,14 @@ export function buildWhiteboxScene(
     track && track.id !== 'lab'
       ? landscape(track, scene, disposables, batches!, useNodes, skyline)
       : undefined;
-  if (track && track.id !== 'lab') trackSide(track, scene, disposables, batches!, skyline);
+  const clearance = new ChaseClearance(layout);
+  if (track && track.id !== 'lab')
+    trackSide(track, scene, disposables, batches!, skyline, clearance);
   return {
     rear,
     skyline,
     reflections,
+    clearance,
     forest,
     batches,
     scene,

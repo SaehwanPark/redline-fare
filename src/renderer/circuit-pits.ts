@@ -1,4 +1,5 @@
 import type { CircuitReflection } from './circuit-reflection';
+import type { ChaseClearance } from './chase-clearance';
 import { enamel } from './circuit-enamel';
 import { grandstand } from './circuit-stands';
 import { paddock } from './circuit-paddock';
@@ -17,6 +18,7 @@ export function trackSide(
   resources: Disposable[],
   batches: CircuitBatches,
   skyline?: CircuitReflection,
+  clearance?: ChaseClearance,
 ) {
   const batch = new MeshBatch(),
     points = track.points;
@@ -33,6 +35,12 @@ export function trackSide(
   ) {
     skyline?.building(p, x, h, s, w, y, l);
     const geo = new THREE.BoxGeometry(w, y, l);
+    // Include the bridge abutments, pit buildings and stand cores, using
+    // the same station transform as their visible geometry.
+    if (clearance && y >= 1.7 && h - y / 2 < 3.6 && h + y / 2 > 1.5 && w * l > 1.5) {
+      const [cx, cy, cz] = offset(p, x, h, s);
+      clearance.add(cx, cz, w / 2, l / 2, cy + y / 2, Math.atan2(-p.rz, p.rx));
+    }
     geo.rotateY(Math.atan2(-p.rz, p.rx));
     batch.add(geo.translate(...offset(p, x, h, s)), color);
   }

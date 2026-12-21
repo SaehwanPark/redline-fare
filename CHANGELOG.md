@@ -10,6 +10,9 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 - Shape the twin headlight beams around the road grade and bank. Brighten running lights and separate ghost cars and guide arrows from the lit tarmac.
 - Show a waiting passenger at sidewalk pickups. Refresh the route and speed as the vehicle enters and leaves automatic alignment.
 
+- Keep the chase camera closer at speed and ease it forward near walls and overhangs. Raise the hood view above each car’s nose and damp its pitch and roll. Respect reduced motion when reversing and switching views.
+- Keep the distant guide arrows visible over crests by tilting their tips up gradually.
+
 ## [1.29.0] - 2026-12-21
 
 - Split long ground floors into individual shopfronts with curved, sloped and projecting canopies, lit displays, door frames and after-hours blinds. Keep the glass on the collision plane.

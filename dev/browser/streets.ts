@@ -1,4 +1,5 @@
 import { boarding } from '../art/boarding';
+import { cameraControl } from '../art/fixed-camera';
 import { record } from '../art/record';
 import { useLicense } from './licensed';
 import assert from 'node:assert/strict';
@@ -67,7 +68,11 @@ async function captureView(
   view: (typeof views)[number],
   floor = false,
 ) {
-  const page = await browser.newPage({ viewport, deviceScaleFactor: dpr });
+  const page = await browser.newPage({
+    viewport,
+    deviceScaleFactor: dpr,
+    reducedMotion: requested.includes('--reduced') ? 'reduce' : 'no-preference',
+  });
   try {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
@@ -205,6 +210,7 @@ try {
   await build({
     build: { outDir },
     plugins: [
+      cameraControl(),
       {
         name: 'redline-reference-views',
         enforce: 'pre',

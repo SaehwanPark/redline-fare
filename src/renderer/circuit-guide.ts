@@ -18,6 +18,7 @@ export class GuideMarks {
   private readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private cell = -1;
   private pace = -1;
+  private lastS = -1;
   constructor(scene: THREE.Scene) {
     const geo = new THREE.BufferGeometry(),
       idx: number[] = [];
@@ -55,13 +56,22 @@ export class GuideMarks {
     if (!advice?.enabled) return;
     const cell = loc.index - (loc.index % 2),
       pace = Math.round(speed);
-    if (this.cell === cell && this.pace === pace) return;
+    const changeTint = this.cell !== cell || this.pace !== pace;
+    if (!changeTint && loc.s === this.lastS) return;
+    this.lastS = loc.s;
     this.pace = pace;
     this.cell = cell;
     const { points } = loc.track;
     for (let i = 0; i < COUNT; i++) {
       const j = (cell + 4 + 2 * i) % points.length;
       const p = points[j]!;
+      // At a grazing angle paint can drop below even an MSAA sample.
+      // Incline the distant tips continuously, leaving the roots on the
+      // surveyed surface. Ease in over the final two stations at the horizon.
+      const metres = p.s >= loc.s ? p.s - loc.s : loc.track.length - loc.s + p.s;
+      const t = Math.min(1, Math.max(0, (metres - 12) / 88));
+      const fade = Math.min(1, Math.max(0, (122 - metres) / 12));
+      const rise = 0.8 * t * t * (3 - 2 * t) * fade * fade * (3 - 2 * fade);
       const ratio = pace / advice.limits[j]!;
       const color = tint[ratio > 1.03 ? 2 : ratio > 0.91 ? 1 : 0]!;
       for (let v = 0; v < 12; v++) {
@@ -72,14 +82,14 @@ export class GuideMarks {
         this.pos.setXYZ(
           k,
           p.x + p.rx * side + p.rz * along,
-          p.y + p.bank * side + p.grade * along + 0.05,
+          p.y + p.bank * side + p.grade * along + 0.05 + rise * (along - shape[13]!),
           p.z + p.rz * side - p.rx * along,
         );
-        this.rgb.setXYZ(k, c.r, c.g, c.b);
+        if (changeTint) this.rgb.setXYZ(k, c.r, c.g, c.b);
       }
     }
     this.pos.needsUpdate = true;
-    this.rgb.needsUpdate = true;
+    if (changeTint) this.rgb.needsUpdate = true;
   }
   dispose() {
     this.mesh.geometry.dispose();
