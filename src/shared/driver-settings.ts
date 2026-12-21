@@ -4,7 +4,17 @@ export const CONTROL_SCHEMES = ['keyboard', 'mouse_steer', 'mouse_freelook'] as 
 export type ControlScheme = (typeof CONTROL_SCHEMES)[number];
 export type GraphicsPreset = 'adaptive' | 'performance' | 'quality';
 
+export interface DriverAssists {
+  readonly response: number;
+  readonly countersteer: number;
+  readonly stability: number;
+}
+export const STOCK_ASSISTS: DriverAssists = { response: 100, countersteer: 100, stability: 100 };
+
+export type Language = 'ko' | 'en';
 export interface DriverSettings {
+  readonly language: Language;
+  readonly assists: DriverAssists;
   readonly graphics: GraphicsPreset;
   readonly guide: boolean;
   readonly scheme: ControlScheme;
@@ -17,11 +27,13 @@ export interface DriverSettings {
 }
 
 export const DEFAULT_SETTINGS: DriverSettings = {
+  language: 'ko',
+  assists: STOCK_ASSISTS,
   graphics: 'adaptive',
   guide: true,
   scheme: 'keyboard',
   keyboard: 100,
-  mouse: 100,
+  mouse: 75,
   freelook: 100,
   muted: false,
   mix: DEFAULT_MIX,
@@ -35,6 +47,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function isAssistLevel(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 100;
+}
+export function isDriverAssists(value: unknown): value is DriverAssists {
+  return (
+    isRecord(value) &&
+    isResponsePercent(value.response) &&
+    isAssistLevel(value.countersteer) &&
+    isAssistLevel(value.stability)
+  );
+}
+
 function volume(value: unknown, fallback: number) {
   return typeof value === 'number' && value >= 0 && value <= 1 ? value : fallback;
 }
@@ -43,7 +67,16 @@ function volume(value: unknown, fallback: number) {
 export function parseDriverSettings(data: unknown): DriverSettings {
   if (!isRecord(data)) return DEFAULT_SETTINGS;
   const { graphics, guide, scheme, keyboard, mouse, freelook, muted, mix } = data;
+  const assists = isRecord(data.assists) ? data.assists : undefined;
   return {
+    language: data.language === 'en' ? 'en' : 'ko',
+    assists: {
+      response: isResponsePercent(assists?.response) ? assists.response : STOCK_ASSISTS.response,
+      countersteer: isAssistLevel(assists?.countersteer)
+        ? assists.countersteer
+        : STOCK_ASSISTS.countersteer,
+      stability: isAssistLevel(assists?.stability) ? assists.stability : STOCK_ASSISTS.stability,
+    },
     graphics:
       graphics === 'performance' || graphics === 'quality' ? graphics : DEFAULT_SETTINGS.graphics,
     guide: typeof guide === 'boolean' ? guide : DEFAULT_SETTINGS.guide,

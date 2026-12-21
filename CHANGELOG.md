@@ -1,11 +1,155 @@
 # Changelog
 
-All notable changes to **Philly Fare** (`redline-fare`) are documented in this file.
+All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
+
+## [1.25.0] - 2026-12-21
+
+- Reduce wheel lock during sustained circuit braking and reserve traction on corner exits. Keep physics version 2 lap times and ghosts separate from earlier runs.
+- Give the eight cars individual lamps, trim and wheels. Preview each car with live part specifications and align its wheels and shadow on banks.
+- Start audio on controller entry and offer a sound button when the browser requires a click.
+- Verify lap times, splits and ghost bytes with a virtual pad, keyboard and mouse in production Chrome builds. Reopen old and new records in the same tab and compare existing city saves.
+
+## [1.24.1] - 2026-12-21
+
+- Record per-corner wheel loads, slip, corrections and yaw error, and replay separate braking, steering, kerb and corner-exit exercises with three device profiles.
+
+## [1.24.0] - 2026-12-21
+
+- Repeat 24 corners and sectors, compare your exit speed, and chase your best ghost with optional braking cues, controller menus and surface-specific tire sound.
+
+## [1.23.0] - 2026-12-21
+
+- Explore the 1968 Südschleife reconstruction with a period paddock, narrow forest roads and an independent 7.747 km timing loop.
+
+## [1.22.0] - 2026-12-21
+
+- Run flying laps from T13 on the 20.832 km Nordschleife with banked concrete, crest-aware cameras, forest landmarks and timed sector recovery.
+
+## [1.21.0] - 2026-12-21
+
+- Drive the full GP course from the title without a license. Try every car and part, compare flying laps and sector splits, and return to an untouched career.
+
+## [1.20.1] - 2026-12-21
+
+- Add a development-only banked test circuit, terrain-aware wheel contact, headless driving and input replay. Keep the existing city limits and saves intact.
+
+## [1.20.0] - 2026-12-20
+
+- Ease back onto the accelerator after lifting W or Up. Allow for the lightest driven wheel during turns and for changing wheel loads on uneven roads.
+- Reduce front push and rear slip during ordinary cornering. Keep tight parking turns, hard braking and deliberate high-speed slides available.
+- Return mouse steering to center when horizontal movement stops. Nudge back to unwind faster. Show the mouse position and front wheel angle in practice and both exams.
+- Compare steering return across input methods, test repeated acceleration in turns and check straight-line stability on cobblestones after waiting at the start.
+
+## [1.19.1] - 2026-12-20
+
+- Clear the tire scrub warning and sound when a driven wheel regains grip. Keep real wheelspin, lateral slip and brake lockup visible.
+- Ease off W and Up when one driven tire runs out of traction or the front tires encounter a slippery strip ahead of the driven rear wheels. Feed the power back in after a shift or a change of surface. Settle small yaw disturbances with the steering centred.
+- Test continuous acceleration, lift and reapplication, and changes of surface in `test:straight`. Extend Chrome keyboard checks through 130 km/h.
+
+## [1.19.0] - 2026-12-20
+
+- Keep all four wheels rolling through 65 km/h in the driving center, both exams and the city. Ease back into high-speed slides by 85 km/h.
+- Meter W and Up like a pedal using driven axle load, road surface, steering and lateral acceleration. Preserve analog trigger input and immediate key release.
+- Stop counting tight low-speed turns as drifts or tire skids. Keep hard braking and collision penalties.
+
+## [1.18.1] - 2026-12-20
+
+- Compare 72 stock driving course conditions and replay their recorded inputs with per-car handling limits.
+- Check license retries, backup recovery and the first fare in Node, and replay both exams with mouse steering in Chrome.
+- Show mouse steering instructions when selected and identify the road test checkpoint where a retry starts.
+
+## [1.18.0] - 2026-12-20
+
+- Earn a license in the Civic before accepting the first fare. Practice or retake tests from the main menu and pause menu without losing an active shift.
+- Save each license milestone, keep passing results in memory if storage fills up, and carry valid earlier saves and backups forward as licensed drivers.
+
+## [1.17.0] - 2026-12-20
+
+- Take the Philadelphia road test with an examiner, checkpoint retries and automatic pickup and drop-off. Exam trips leave earnings and ratings untouched.
+
+## [1.16.0] - 2026-12-20
+
+- Drive the seven-part Civic skills course and retry a section without repeating earlier gates.
+- Practice in owned cars with fitted parts, compare acceleration and braking, and select a mode, surface or exercise without spending money.
+
+## [1.15.0] - 2026-12-20
+
+- Ease into the accelerator with W or Up and limit Comfort drive force as wheel load and steering change.
+- Distinguish tire scrub, wheelspin, slides and brake lock. Share the warning timing with the tire sound.
+
+## [1.14.1] - 2026-12-20
+
+- Record and replay stock Civic launches and turns in a standalone developer grip lab.
+
+## [1.14.0] - 2026-12-20
+
+- Rename the game to Redline Fare, including its wordmark, packages, downloads and REDLINE_* environment variables. Existing saves, settings and backup files remain readable.
+
+## [1.13.0] - 2026-12-20
+
+- Count one sustained impact per street object, including trees and benches.
+- Stop at signal posts and lamp posts or knock them down on stronger impacts. Switch their lights and signs off until the street is clear and out of sight. Keep the intended turn where a route loops back through a diagonal junction.
+- Stop short when a passenger stop is already occupied and keep yielding while another driver is still in the way. Keep traffic in its new lane when a lane change ends at a junction.
+- Wait behind stopped traffic, leave space at blocked intersections and give trucks room to signal around parked cars.
+- Keep traffic ahead on long drives by filling side streets behind buildings. Leave room between vehicles that appear together at the start of a shift and preserve the first route for a given seed.
+
+## [1.12.0] - 2026-12-20
+
+- Keep traffic and wrecks in view through turns and freelook. Delay replacement until out of sight, keeping each car paired with its physical body.
+
+## [1.11.0] - 2026-12-20
+
+- Brake for crossing, reversing and oncoming traffic using relative motion, leave room within the lane and recheck gaps during the turn signal.
+
+## [1.10.0] - 2026-12-20
+
+- Ease power into sustained keyboard turns according to front slip and yaw response. Keep short taps precise and recover from abrupt steering reversals.
+
+## [1.9.1] - 2026-12-20
+
+- Expose the driving view, pickup and drop-off, minimap markers, gear and speed to assistive technology in the selected language.
+- Reproduce the route overlap check with a chosen seed. The test driver now checks predicted gaps in cross traffic and brakes correctly when rolling backwards.
+
+## [1.9.0] - 2026-12-20
+
+- Carry warm street light across the kerb and pavement to nearby shop windows after dark. Follow the existing lamp positions and building setbacks in a single extra draw.
+
+## [1.8.0] - 2026-12-20
+
+- Break up long storefronts with district-specific shop widths, doors, awnings and window frames. Vary the skyline of street trees while keeping their trunks on the same collision shapes.
+
+## [1.7.0] - 2026-12-20
+
+- Curve the player car's roof, glazing and rear shoulders. Give glass and clear-coated paint distinct highlights. Reuse a single outward-facing wheel mesh across both axles.
+
+## [1.6.0] - 2026-12-20
+
+- Start in Korean and switch instantly between 한국어 and English on the title screen or in settings. Keep your language on this device, including directions, rider dialogue, garage upgrades and backup messages.
+
+## [1.5.0] - 2026-12-20
+
+- Adjust steering response, automatic countersteering and stability assistance from the title or pause menu. Keep them across cars, separately from purchased parts. Preserve non-default settings in driving replays.
+
+## [1.4.0] - 2026-12-20
+
+- Vary first fares between sessions and prefer pickups and trips away from recently driven streets. Use `?seed=20261219` to repeat a drive.
+
+## [1.3.0] - 2026-12-20
+
+- Give street trees, lamp posts and benches physical contact at their visible positions. Let wheels ride over raised kerbs, with junction openings and stop zones kept clear.
+
+## [1.2.0] - 2026-12-20
+
+- Reduce front tyre scrub at urban speeds, rebalance the starter FF and damp residual yaw on high-speed steering reversals. Add a repeatable left and right cornering sweep.
+
+## [1.1.0] - 2026-12-20
+
+- Show the mouse position and the actual front wheel angle separately during mouse steering. Start new drivers at 75% sensitivity and preserve saved values.
 
 ## [1.0.0] - 2026-12-20
 
-- Ship Philly Fare for desktop Chrome with a live Philadelphia title, eight cars, the complete fare and garage loop, driver settings, backups, credits and an original soundtrack.
+- Ship Redline Fare for desktop Chrome with a live Philadelphia title, eight cars, the complete fare and garage loop, driver settings, backups, credits and an original soundtrack.
 - Package the same static build for GitHub Pages and the release ZIP. Check public responses against the extracted files and keep Pages retry artifacts distinct.
 - Exercise all 1,892 ordered routes in two headless sweeps. Validate repeated fares and real-time endurance in Chrome on WebGPU and WebGL2. Human driving feedback remains optional and asynchronous.
 

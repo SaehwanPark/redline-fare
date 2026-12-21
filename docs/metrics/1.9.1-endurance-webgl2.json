@@ -1,0 +1,342 @@
+{
+  "engine": "chrome",
+  "backend": "webgl2",
+  "browser": "159.0.8154.108",
+  "accelerated": false,
+  "elapsed": 1940.64,
+  "frameMs": 50,
+  "frames": 38750,
+  "peakCalls": 88,
+  "firstPeakFrame": 36843,
+  "samples": [
+    {
+      "frame": 1000,
+      "elapsed": 50.609,
+      "peakCalls": 79,
+      "jsHeapBytes": 57813223
+    },
+    {
+      "frame": 2000,
+      "elapsed": 100.671,
+      "peakCalls": 79,
+      "jsHeapBytes": 58454399
+    },
+    {
+      "frame": 3000,
+      "elapsed": 150.732,
+      "peakCalls": 79,
+      "jsHeapBytes": 58115196
+    },
+    {
+      "frame": 4000,
+      "elapsed": 200.771,
+      "peakCalls": 82,
+      "jsHeapBytes": 58805971
+    },
+    {
+      "frame": 4090,
+      "elapsed": 205.276,
+      "peakCalls": 82,
+      "jsHeapBytes": 63917084
+    },
+    {
+      "frame": 5090,
+      "elapsed": 255.312,
+      "peakCalls": 82,
+      "jsHeapBytes": 60898385
+    },
+    {
+      "frame": 6090,
+      "elapsed": 305.353,
+      "peakCalls": 82,
+      "jsHeapBytes": 58288389
+    },
+    {
+      "frame": 7090,
+      "elapsed": 355.389,
+      "peakCalls": 82,
+      "jsHeapBytes": 54941965
+    },
+    {
+      "frame": 8090,
+      "elapsed": 405.433,
+      "peakCalls": 82,
+      "jsHeapBytes": 53842122
+    },
+    {
+      "frame": 8129,
+      "elapsed": 407.387,
+      "peakCalls": 82,
+      "jsHeapBytes": 52969448
+    },
+    {
+      "frame": 9029,
+      "elapsed": 452.427,
+      "peakCalls": 83,
+      "jsHeapBytes": 64811879
+    },
+    {
+      "frame": 10029,
+      "elapsed": 502.48,
+      "peakCalls": 83,
+      "jsHeapBytes": 55154271
+    },
+    {
+      "frame": 11029,
+      "elapsed": 552.574,
+      "peakCalls": 83,
+      "jsHeapBytes": 65977323
+    },
+    {
+      "frame": 11955,
+      "elapsed": 598.947,
+      "peakCalls": 83,
+      "jsHeapBytes": 65604651
+    },
+    {
+      "frame": 12055,
+      "elapsed": 603.958,
+      "peakCalls": 83,
+      "jsHeapBytes": 53481524
+    },
+    {
+      "frame": 13055,
+      "elapsed": 654.073,
+      "peakCalls": 83,
+      "jsHeapBytes": 63490986
+    },
+    {
+      "frame": 14055,
+      "elapsed": 704.163,
+      "peakCalls": 83,
+      "jsHeapBytes": 56667721
+    },
+    {
+      "frame": 15055,
+      "elapsed": 754.263,
+      "peakCalls": 83,
+      "jsHeapBytes": 54685496
+    },
+    {
+      "frame": 15272,
+      "elapsed": 765.14,
+      "peakCalls": 83,
+      "jsHeapBytes": 55864896
+    },
+    {
+      "frame": 16072,
+      "elapsed": 805.215,
+      "peakCalls": 83,
+      "jsHeapBytes": 60324442
+    },
+    {
+      "frame": 17072,
+      "elapsed": 855.278,
+      "peakCalls": 83,
+      "jsHeapBytes": 58634737
+    },
+    {
+      "frame": 18072,
+      "elapsed": 905.337,
+      "peakCalls": 83,
+      "jsHeapBytes": 66362848
+    },
+    {
+      "frame": 19072,
+      "elapsed": 955.4,
+      "peakCalls": 83,
+      "jsHeapBytes": 61081648
+    },
+    {
+      "frame": 20072,
+      "elapsed": 1005.446,
+      "peakCalls": 83,
+      "jsHeapBytes": 56629854
+    },
+    {
+      "frame": 21072,
+      "elapsed": 1055.558,
+      "peakCalls": 83,
+      "jsHeapBytes": 61910369
+    },
+    {
+      "frame": 21188,
+      "elapsed": 1061.377,
+      "peakCalls": 83,
+      "jsHeapBytes": 62666447
+    },
+    {
+      "frame": 22088,
+      "elapsed": 1106.449,
+      "peakCalls": 83,
+      "jsHeapBytes": 63401352
+    },
+    {
+      "frame": 23088,
+      "elapsed": 1156.527,
+      "peakCalls": 83,
+      "jsHeapBytes": 54468588
+    },
+    {
+      "frame": 24088,
+      "elapsed": 1206.578,
+      "peakCalls": 83,
+      "jsHeapBytes": 55725291
+    },
+    {
+      "frame": 25088,
+      "elapsed": 1256.645,
+      "peakCalls": 83,
+      "jsHeapBytes": 57475093
+    },
+    {
+      "frame": 26088,
+      "elapsed": 1306.709,
+      "peakCalls": 83,
+      "jsHeapBytes": 59448061
+    },
+    {
+      "frame": 26128,
+      "elapsed": 1308.73,
+      "peakCalls": 83,
+      "jsHeapBytes": 64007636
+    },
+    {
+      "frame": 27028,
+      "elapsed": 1353.808,
+      "peakCalls": 83,
+      "jsHeapBytes": 70918627
+    },
+    {
+      "frame": 28028,
+      "elapsed": 1403.948,
+      "peakCalls": 83,
+      "jsHeapBytes": 55484243
+    },
+    {
+      "frame": 29028,
+      "elapsed": 1454.02,
+      "peakCalls": 83,
+      "jsHeapBytes": 54214603
+    },
+    {
+      "frame": 30028,
+      "elapsed": 1504.133,
+      "peakCalls": 83,
+      "jsHeapBytes": 69599917
+    },
+    {
+      "frame": 31028,
+      "elapsed": 1554.172,
+      "peakCalls": 83,
+      "jsHeapBytes": 61908274
+    },
+    {
+      "frame": 32028,
+      "elapsed": 1604.215,
+      "peakCalls": 83,
+      "jsHeapBytes": 68808558
+    },
+    {
+      "frame": 32150,
+      "elapsed": 1610.323,
+      "peakCalls": 83,
+      "jsHeapBytes": 57157293
+    },
+    {
+      "frame": 33050,
+      "elapsed": 1655.358,
+      "peakCalls": 83,
+      "jsHeapBytes": 67059501
+    },
+    {
+      "frame": 34050,
+      "elapsed": 1705.399,
+      "peakCalls": 83,
+      "jsHeapBytes": 59133961
+    },
+    {
+      "frame": 35050,
+      "elapsed": 1755.445,
+      "peakCalls": 83,
+      "jsHeapBytes": 73554885
+    },
+    {
+      "frame": 36050,
+      "elapsed": 1805.493,
+      "peakCalls": 83,
+      "jsHeapBytes": 53159934
+    },
+    {
+      "frame": 37050,
+      "elapsed": 1855.545,
+      "peakCalls": 88,
+      "jsHeapBytes": 59065766
+    },
+    {
+      "frame": 38050,
+      "elapsed": 1905.591,
+      "peakCalls": 88,
+      "jsHeapBytes": 66327235
+    },
+    {
+      "frame": 38750,
+      "elapsed": 1940.632,
+      "peakCalls": 88,
+      "jsHeapBytes": 57467876
+    }
+  ],
+  "simulatedSeconds": 1937.5,
+  "checks": [
+    {
+      "call": 1,
+      "wallet": 102,
+      "net": 102,
+      "frame": 4090
+    },
+    {
+      "call": 2,
+      "wallet": 215,
+      "net": 113,
+      "frame": 8129
+    },
+    {
+      "call": 3,
+      "wallet": 287,
+      "net": 72,
+      "frame": 11955
+    },
+    {
+      "call": 4,
+      "wallet": 397,
+      "net": 110,
+      "frame": 15272
+    },
+    {
+      "call": 5,
+      "wallet": 668,
+      "net": 271,
+      "frame": 21188
+    },
+    {
+      "call": 6,
+      "wallet": 768,
+      "net": 100,
+      "frame": 26128
+    },
+    {
+      "call": 7,
+      "wallet": 941,
+      "net": 173,
+      "frame": 32150
+    },
+    {
+      "call": 8,
+      "wallet": 1077,
+      "net": 136,
+      "frame": 38750
+    }
+  ],
+  "reload": true,
+  "errors": []
+}

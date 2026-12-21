@@ -105,11 +105,11 @@ async function measure(url: string, fallback: boolean, source: string) {
   }
 }
 
-const remote = process.env.PHILLY_URL;
+const remote = process.env.REDLINE_URL;
 const server = remote
   ? null
   : await preview({
-      build: { outDir: process.env.PHILLY_BUILD_DIR ?? 'dist' },
+      build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
       preview: { host: '127.0.0.1', port: 0 },
     });
 try {

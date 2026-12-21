@@ -160,6 +160,18 @@ describe('Dynamic A* navigation contracts', () => {
     expect(departure.uturnRerouteCount).toBe(0);
   });
 
+  it('keeps the first exit when a later diagonal returns to the same junction', () => {
+    const nav = new NavigationController(PHILLY_GRAPH, new SimEventBus(64));
+    const weights = new Float32Array(PHILLY_GRAPH.edges.length).fill(1);
+    expect(nav.setTargetAnchor('anc_pk_logan_n', -455, -419.3, 1, 0, weights, 0, 0)).toBe(true);
+    const original = [...nav.getRouteEdgeIndices()];
+    expect(original.length).toBeGreaterThan(2);
+    const crossing = nav.update(-422.36, -421.58, 0.795, -0.606, 5.5, weights, 200, 2);
+    expect(crossing.routeEdgeIndices).toEqual(original);
+    const turned = nav.update(-419, -436, 0, -1, 8, weights, 480, 4);
+    expect(turned.routeEdgeIndices).toEqual(original.slice(1));
+  });
+
   it('does not skip a loop just because the destination is on the opposite curb', () => {
     const nav = new NavigationController(PHILLY_GRAPH, new SimEventBus(64));
     const weights = new Float32Array(PHILLY_GRAPH.edges.length).fill(1);

@@ -1,6 +1,12 @@
-# AGENTS.md — Philly Fare (`redline-fare`)
+# AGENTS.md — Redline Fare (`redline-fare`)
 
 웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Chrome v1.0.0 · Phase 5 완료**. [검증 기록](docs/validation-1.0.0.md), [로드맵](docs/roadmap.md), [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)를 함께 확인한다. Phase 3 기능 동결을 유지한 채 Phase 4의 시청각 개선과 Phase 5의 출시 작업을 마쳤다.
+
+출시 이후 #20~#28의 동작과 재현 조건은 [주행·설정·언어 개선 검증](docs/quality.md), [화면·성능 비교](docs/visual-comparison.md), [1.9.1 통합 검증](docs/validation-1.9.1.md)을 확인한다. #40~#43의 키보드 조향·교통·기둥 충돌과 1.13.0 통합 결과는 [도심 주행 검증](docs/road-tests.md)에 있다.
+
+[드라이빙 센터와 면허 검증](docs/driving-center.md)에 #50~#60의 접지 측정·연습·시험·면허 이전과 첫 운행 조건, 1.19.0의 저속 접지와 키보드 가속 보정, 1.19.1의 직선 가속과 노면 전환 후 접지 회복, 1.20.0의 코너 재가속과 마우스 복귀를 기록한다.
+
+Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 주행 모드다. [검증 기록](docs/circuit-validation.md)에 세 코스의 계측·연습·고스트, [자료 대조](docs/circuit-sources.md)에 원자료와 역사 복원의 범위, 상업 출시 전에 확인할 사항을 기록한다. 1.25.0의 [코너 탈출과 제동 조정](docs/circuit-tuning.md)은 서킷에만 적용한다. 물리 버전이 다른 기록과 고스트는 섞지 않는다. [1.25.0 통합 검증](docs/circuit-release.md)에서 입력별 장거리 주행, 기록 호환성, 주야간과 두 해상도의 프레임 간격, 도심 회귀를 확인한다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
@@ -32,7 +38,7 @@
 
 - `npm run dev` — Vite 개발 서버 실행
 - `npm run build` — `typecheck` + 프로덕션 `vite build` + 지도·라이선스 동봉 + 모듈 경계/번들 격리 검사(`check:boundaries`)
-- `npm run package:release` — 같은 검사를 거쳐 `artifacts/philly-fare-<버전>.zip`과 SHA-256을 생성한다. `PHILLY_BUILD_DIR`에 압축 해제 경로를 지정하고 `npm run check:pages`로 공개 응답과 대조한다.
+- `npm run package:release` — 같은 검사를 거쳐 `artifacts/redline-fare-<버전>.zip`과 SHA-256을 생성한다. `REDLINE_BUILD_DIR`에 압축 해제 경로를 지정하고 `npm run check:pages`로 공개 응답과 대조한다.
 - `npm run package:qa` — 빌드 후 Python 3 표준 라이브러리로 파일 목록과 내용을 대조한 QA용 ZIP과 SHA-256 파일 생성
 - `npm run typecheck` — 프로덕션(`tsconfig.json`) 및 개발/테스트(`tsconfig.dev.json`) 타입 체크
 - `npm run lint` — ESLint 검사
@@ -40,20 +46,57 @@
 - `npm run test` — Vitest 유닛/계약 테스트 (`tests/**/*.test.ts`)
 - `npm run check:boundaries` — 모듈 경계·개발 전용 패키지/MCP 번들 격리·COOP/COEP·초기 번들 예산(≤20MiB) 검사
 - `npm run licenses:generate` — `assets-manifest.json` → `ASSETS_LICENSE.md` 생성
+- `npm run test:circuit -- --track=north --all --diagnose --record --repeat` — [구간별 하중과 슬립](docs/circuit-tuning.md), 조향과 회전 오차를 수집하고 입력 재생과 재주행을 비교한다. `--device=analog|keyboard|mouse`로 조작을 선택하고 `--laps=5 --seed=14729`로 연속 랩을 확인한다. `npm run test:circuit:diagnostics -- --case=exit`로 세 장치의 별도 기동을 검사한다.
+- `npm run compare:circuits` — 저장소의 계측 자료로 차종별 허용폭과 별도 검증 구간의 개선 폭을 다시 계산한다. [1.25.0의 장치별 주행](docs/circuit-release.md) 432쌍, 연속 5랩 144조건, 브라우저 입력 9개와 화면 갱신 속도 검사 24건도 대조한다.
+- `node --import tsx dev/circuit/versions.ts <1.24.0 폴더> <1.25.0 폴더>` — 두 배포 ZIP을 푼 경로를 지정해 같은 탭의 물리 버전별 기록과 고스트를 대조한다.
+- `npm run test:browser:circuit-production -- --track=gp --refresh` — 100ms마다 갱신한 패드 입력을 20·30·60·120Hz에서 재생하고 전체 기록과 고스트를 120Hz 물리 기준 주행과 대조한다.
+- `npm run circuit:cars` — 게임에 쓰는 차체와 바퀴로 서킷 선택 화면의 8차종 WebP를 다시 만든다. 같은 Chrome·GPU의 원본 바이트와 대조할 때는 파일을 쓰지 않는 `-- --check`를 덧붙인다.
+- `npm run test:circuit:practice -- --all` — 24개 코너·섹터와 8차종에서 재시작 후 시간·속도·초기 접지를 대조한다.
+- `npm run test:browser:circuit-controls` — 프로덕션 빌드에서 가상 표준 패드, 키보드와 마우스로 첫 화면부터 주행·복구·종료, 패드만 연결한 첫 방문의 소리 켜기와 차량별 부품 수치를 검사한다. `-- --repeat`는 렌더러별 코스 재진입 48회와 메모리 점검을 추가한다.
+- `npm run test:browser:circuit-production -- --track=north --minutes=30` — 배포용 빌드에서 Chrome 두 경로의 [랩과 섹터, 개인 최고 궤적과 고스트 바이트](docs/circuit-release.md)를 대조한다. `--device=pad|keyboard|mouse`로 가상 패드, 키, 드래그를 고른다. `--minutes` 생략 시 첫 유효 랩까지 빠르게 재생한다. `REDLINE_BUILD_DIR`에 ZIP을 푼 경로를 지정할 수 있다.
+- `npm run test:browser:circuit-budget` — Chrome 주야간 두 경로에서 고스트와 음향을 켠 북쪽 코스 3분씩의 프레임·힙·로딩·콜을 기록한다. `-- --quick`은 10초 사전 검사, `-- --1080p`는 1920×1080이다.
+- `npm run capture:circuit` — Chrome과 FFmpeg로 세 코스 8차종의 AI 주행과 게임 음향을 60fps로 녹화한다. `-- --1080p`로 1920×1080을 선택하고 `-- --quick`으로 장면별 24프레임만 확인할 수 있다.
+- `npm run test:browser:circuit` — [서킷 주행](docs/circuit-validation.md) 800×500에서 무효 랩, 정상 기록, 재접속과 저장 격리를 검증한다. 두 서킷 명령에 `--track=gp|north|south`로 코스를 지정한다. 남쪽에서 방호벽 충돌과 경사 복구도 확인한다. `--storage`는 IndexedDB 손상·용량 초과와 패드 결과 메뉴를 추가한다.
+- `npm run test:circuit -- --record` — [솔로 서킷 검증](docs/circuit-validation.md) 개발용 시험장 24조건의 120Hz 입력을 저장하고 재생한다.
+
 - `npm run headless:smoke` — Phase 0 헤드리스 120Hz 스모크 러너 (`dev/headless/smoke.ts`)
 - `npm run playtest` — Phase 1 화이트박스 + Phase 2 미니 시티 AI 테스트 플레이어 스위프 (`dev/headless/playtest.ts`, `--phase=1|2|all`)
 - `npm run soak` — Phase 3 필라델피아 2×2km 구역·시간대 16개 표본(8차종 분산)·청크(3×3)·모의 경제·트레이드오프 검사 (`dev/headless/soak.ts`)
+- `npm run test:grip` — [순정 시빅 접지 측정과 재생](docs/driving-center.md). 개발 서버에서는 `/dev/browser/grip.html`을 연다.
+- `npm run test:reaccel -- --stress` — 8차종·3모드·3노면·순정과 2단계의 코너 재가속 1,296건을 확인한다. `--balance`를 추가하면 일정한 조향의 앞뒤 슬립각 차이와 회전 오차를, `--repeat`를 추가하면 두 번 가속 키를 놓는 4,320건을 확인한다.
+- `npm run test:steering` / `npm run test:browser:steering` — 같은 앞바퀴 각도에서 키·가상 아날로그 축·마우스의 좌우 복귀를 비교하고 Chrome 두 경로에서 드라이빙 센터의 눈금과 회전 중 재가속을 확인한다. `test:steering -- --all`은 8차종·3모드 576조건을 비교한다.
+- `npm run test:straight` — [직선 키 가속·재가속](docs/driving-center.md) 144건과 자갈·선로 진입 후 회복 96건에서 바퀴별 슬립률, 경고와 가속 시간을 확인한다. `-- --stress`는 서스펜션·터보·타이어 27개 조합을 포함한 직선 1,944건을 40초씩 주행하고 노면 전환을 8개 진입 지점의 768건으로 늘린다.
+- `npm run test:low-speed` — 순정과 전 부품 2단계에서 차종·모드·노면·조작·좌우 576조건의 바퀴별 슬립률·슬립각·회전과 경고를 검사한다. `-- --stress`로 계기판 65km/h 경계, 연속 전타·후진·핸드브레이크와 고속 미끄러짐 후 저속 복귀를 추가한다.
+- `npm run test:browser:pedal` — 자유 연습에서 Chrome 두 경로와 화면 갱신 20·30·60·120Hz의 W·↑ 출발·회전·탈출·제동, 14초간 직선 가속과 타이어 경고를 비교한다. 60Hz에서는 자갈과 선로도 검사한다.
+- `npm run test:skills` / `npm run test:browser:center` — [기능 시험과 연습](docs/driving-center.md)의 관문·정차·재시작과 보유 차량·저장 격리를 확인한다.
+- `npm run test:road` / `npm run test:browser:road` — [도로주행](docs/driving-center.md)의 경유지·재시작·자동 정차와 정산 격리를 확인한다.
+- `npm run test:courses` — [시험장 72조건](docs/driving-center.md)의 120Hz 입력과 계측을 저장하고 재생한다. `-- --compare=artifacts/courses`로 기존 입력을 다시 비교한다.
+- `npm run test:license` — 순정 시빅으로 두 시험에서 실패 후 다시 응시하고, 발급한 면허를 백업에서 복원해 첫 운송과 정산을 확인한다.
+- `npm run test:cornering` — 50km/h 좌우 조향·도심 코너와 70/90/120km/h 원호·차선 변경·역조향 28건을 확인한다.
+- `npm run test:browser:turns` — [키보드 코너링](docs/road-tests.md)을 Chrome 두 경로에서 검증한다. `test:cornering`은 디지털 좌우 10건과 전 차종·모드의 유턴·S자·반전도 확인한다.
+- `npm run test:conflicts` / `npm run test:browser:conflicts` — [NPC 위험 접근](docs/road-tests.md) 88건과 차로 변경 예고·제동등을 재생한다.
+- `npm run test:continuity` / `npm run test:browser:continuity` — [시드 1의 교통 연속성](docs/road-tests.md), 시야 밖 복구와 밀도 전환을 검증한다. 초기 배치 2,000회에서 차체 겹침도 검사한다. 브라우저 검사에 `-- --routes`를 추가하면 8차종 × 8시드의 16:9·21:9 카메라 투영과 건물 뒤 생성·제거 전후 픽셀을 대조한다.
+- `npm run test:queues` — 첫 호출을 받은 뒤 75초간 조작하지 않는 192회와 교통 단독 128시드에서 대기 행렬의 차간거리·재출발을 확인한다.
+- `npm run test:density` — 시간대를 고정한 192회 주행에서 100m·350m 안의 차량과 전방 화면에 투영되는 대수를 4Hz로 기록한다.
+- `npm run test:assists` — 8차종과 세 주행 모드에서 개인 보조 설정의 응답 변화를 검사한다.
+- `npm run test:variety` / `npm run test:browser:distribution` — 8차종의 구간별 중복률과 두 Chrome 경로의 첫 호출 분포를 검사한다. `test:variety`에 `-- --seed=0`처럼 0~4294967295 사이의 정수를 지정할 수 있다.
+- `npm run test:contacts` — 도시 소품·연석, 후방 추돌과 청크 경계 고속 접근, 기둥의 접촉·파손·복구와 8차종 파손 경계를 확인한다. `-- --all-poles`를 더하면 실제 지도에 표시되는 모든 신호등·가로등에 저속·고속으로 접근한다.
+- `npm run test:browser:poles` — Chrome 두 렌더링 경로의 주간·심야에서 신호등과 가로등의 파손·복구 영상, 등화·조명·효과음·카메라 반응을 대조한다.
 - `npm run test:driving` — `test:handling`(8차종×9설정×3노면·VIP 감점), `test:journeys`(연속 운송·구매·저장), `test:matrix`(256회), `test:anchors`(44회). 기존 위치 보정·모의 수입 검사와 분리한다.
 - `npm run test:anchors -- --all` — 필라델피아 44개 앵커의 서로 다른 순서쌍 1,892개를 실제 입력으로 주행한다. 첫 배치 이후 보정·리셋·시간 초과를 실패로 기록한다.
 - `npm run test:anchors -- --mixed` — 1,892개 경로에 차종·시간대·모드·승객 티어·부품의 864조건을 분산한다.
 - `npm run test:long-journeys` — 기본 시작점·자연 배차로 8차종×3시드에서 각 2시간 이상 연속 주행한다.
-- `npm run test:browser:first` — Chrome 두 경로에서 시작 전 26초 대기, 모션 줄이기, 조작 안내와 첫 호출을 확인한다. [첫 운송 검증](docs/phase-5.md)에 근거 화면을 남긴다.
+- `npm run test:browser:languages` — 두 Chrome 경로의 한국어 기본값, 영어 전환·저장, 800×500의 차고·설정·백업·호출을 확인한다. `test:browser:rides -- --ko`로 한국어 정산을 확인한다.
+- `npm run test:browser:license -- --full` — 신규 운전자로 800×500 한영 화면에서 기능·도로주행·발급·첫 정산을 확인한다. `--full` 대신 `--quota`로 저장 실패 시 같은 탭의 진행을 확인한다.
+- `npm run test:browser:license-mouse` — Chrome 두 경로에서 마우스 드래그와 W·S로 두 시험의 점수, 발급과 첫 정산을 확인한다.
+- `npm run test:browser:first` — 기취득 상태에서 Chrome 두 경로의 시작 전 26초 대기, 모션 줄이기, 조작 안내와 첫 호출을 확인한다. [첫 운송 검증](docs/phase-5.md)에 근거 화면을 남긴다.
 - `npm run test:browser:idle` — 동작 줄이기, 창 크기 변경, 일시정지·메뉴와 복귀 시 그리기와 정지 화면을 검사한다.
-- `npm run test:browser:credits` — Chrome 두 경로에서 에셋별 출처, 고지문과 지도 다운로드를 원본과 대조한다. `PHILLY_BUILD_DIR`로 압축 해제 경로를 지정할 수 있다.
+- `npm run test:browser:credits` — Chrome 두 경로에서 에셋별 출처, 고지문과 지도 다운로드를 원본과 대조한다. `REDLINE_BUILD_DIR`로 압축 해제 경로를 지정할 수 있다.
 - `npm run test:browser:backups` — `test:journeys`에서 생성한 두 저장 파일을 비교하고 실제 다운로드·불러오기·손상·용량 부족·탭 간 변경·이전 기록 복원을 검사한다.
 - `npm run test:browser:settings` — 프리셋별 캔버스와 HUD, 실측 조향 반응, 음소거·복귀·리스폰·설정 저장을 확인한다.
 - `npm run test:browser -- chrome fallback` / `npm run test:browser:rides` — 프로덕션 빌드와 `test:journeys`의 저장 파일로 UI·입력·정산을 확인한다. 개발 서버 `/dev/browser/blind.html`은 사람의 차종 비교 전용이다.
 - `npm run test:browser:streets` — [Phase 4](docs/phase-4.md)의 네 장면을 Chrome 두 렌더링 경로에서 같은 입력으로 재현한다.
+- `npm run compare:streets -- <이전 폴더> <이후 폴더>` — `REDLINE_VIEWS_DIR`로 남긴 두 빌드의 기본 장면과 차량 위치·카메라를 맞춰 픽셀과 비용을 대조한다. FFmpeg가 필요하다. `--markers`는 신호·거리명·승차 표식, `--light`는 조명 변경 전후의 심야·주간 픽셀을 검사한다.
 - `npm run test:browser:streets -- --camera` — 4개 장면의 기본·시야각·추적 거리·방향 추종별 안내 가림을 대조한다.
 - `npm run test:browser:pace` — Chrome과 FFmpeg(`ffmpeg`, `ffprobe`)로 거리별 60km/h와 구간별 40·80·120km/h 영상을 만든다.
 - `npm run test:browser:audio` — Chrome 임시 빌드에서 음원 수·좌우 신호·일시정지·재개·라디오 지연 전송을 확인한다. `npm run radio:render`는 FFmpeg와 libopus로 원곡을 다시 합성한다.

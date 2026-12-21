@@ -1,3 +1,5 @@
+import { makePilot } from './route-driver';
+import { keyThrottle } from '../../src/input/key-throttle';
 import { sourceRevision } from './revision';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -60,7 +62,7 @@ async function consecutive(seed: number, tier: PassengerTier) {
     timeOfDay: tier === 'thrill' ? 'late_night' : 'midday',
     drivingMode: tier === 'thrill' ? 'Sport' : 'Comfort',
   });
-  const run = new ContinuousRun(city, mini[0][0]);
+  const run = new ContinuousRun(city, mini[0][0], makePilot([]));
   try {
     for (const [pickupAnchorId, dropoffAnchorId] of mini)
       check(run, { pickupAnchorId, dropoffAnchorId, tier }, tier + seed);
@@ -136,8 +138,17 @@ async function compareGarage(beforePurchase: ProgressionState) {
 }
 
 async function economy() {
-  const city = await start(createInitialProgression('ff_compact', 0));
-  const run = new ContinuousRun(city, loop[0][0]);
+  const city = await start({ ...createInitialProgression('ff_compact', 0), license: 'issued' });
+  // Use the same pedal envelope before and after buying the turbo. The
+  // route pilot can always ask for less power to follow traffic or stop.
+  const pilot = makePilot([]);
+  let pedal = 0;
+  const run = new ContinuousRun(city, loop[0][0], (current) => {
+    const input = pilot(current);
+    pedal = Math.min(input.throttle, keyThrottle(pedal, current.getVehicleSnapshot(), input.steer));
+    input.throttle = pedal;
+    return input;
+  });
   let income = 0,
     spent = 0;
   let state: ProgressionState;

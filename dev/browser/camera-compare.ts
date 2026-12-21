@@ -1,3 +1,4 @@
+import { useLicense } from './licensed';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,7 +25,9 @@ async function run(
       errors.push(m.text());
   });
   await page.addInitScript(installClock, 1000 / 60);
+  await useLicense(page);
   await page.goto(url + '?view=' + view.id + '&camera=' + variant);
+  await page.locator('.title-drive').evaluate((button: HTMLButtonElement) => button.click());
   await page.locator('.hud-speed').waitFor({ state: 'attached' });
   const samples: Frame[] = [];
   let time = 0;

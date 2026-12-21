@@ -68,6 +68,7 @@ export function computeTireForces(
   slipRatio: number,
   isFront: boolean,
   out: TireForceOutput,
+  stiffness = 1,
 ): TireForceOutput {
   if (normalLoadN <= 1e-3 || surfaceGripMult <= 1e-4) {
     out.lateralForceN = 0;
@@ -80,8 +81,13 @@ export function computeTireForces(
   const effectiveMu = computeEffectiveMu(config, surfaceGripMult, normalLoadN, isFront);
   const maxForceN = effectiveMu * normalLoadN;
 
+  const angle = Math.abs(slipAngleRad);
+  // Reach the same peak with less lateral deflection. Keep the existing
+  // plateau and falloff on large slides.
+  const elastic = config.slipAnglePlateauStartRad / config.lateralStiffness;
+  const demand = Math.max(angle, Math.min(elastic, angle * stiffness));
   const latCurve = evaluateWideSlipPlateau(
-    Math.abs(slipAngleRad),
+    demand,
     config.slipAnglePlateauStartRad,
     config.slipAnglePlateauEndRad,
     config.slipAngleFloorFactor,

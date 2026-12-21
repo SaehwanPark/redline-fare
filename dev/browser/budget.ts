@@ -1,3 +1,4 @@
+import { useLicense } from './licensed';
 import { startShift } from './start-shift';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -6,7 +7,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 
-const outDir = mkdtempSync(join(tmpdir(), 'philly-local-budget-'));
+const outDir = mkdtempSync(join(tmpdir(), 'redline-local-budget-'));
 const exercise = process.argv.includes('--drs');
 const dir = exercise ? 'artifacts/browser/budget/drs' : 'artifacts/browser/budget';
 mkdirSync(dir, { recursive: true });
@@ -29,7 +30,8 @@ async function measure(url: string, fallback: boolean) {
     });
     if (fallback)
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
-    await page.goto(url + (exercise ? '#drs' : ''));
+    await useLicense(page);
+    await page.goto(url + '?seed=20261219' + (exercise ? '#drs' : ''));
     // The trusted Enter gesture starts the simulation and unlocks audio.
     await startShift(page);
     const handle = await page.waitForFunction(() => window.readDriveBudget(), null, {
@@ -129,7 +131,7 @@ try {
     build: { outDir },
     plugins: [
       {
-        name: 'philly-local-budget',
+        name: 'redline-local-budget',
         transformIndexHtml: {
           order: 'pre',
           handler: () => [

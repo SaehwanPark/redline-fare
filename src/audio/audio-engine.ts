@@ -91,7 +91,7 @@ class Mixer {
     const now = this.ctx.currentTime;
     const duck =
       (mix.guidance > 0 && now < this.cues.quietUntil) ||
-      (mix.drive > 0 && v.groundedWheels > 0 && v.speedMs > 3 && v.maxGripUtilization > 0.81);
+      (mix.drive > 0 && v.tireCue !== 'quiet' && v.maxGripUtilization > 0.81);
     if (duck !== this.ducked) {
       this.ducked = duck;
       this.balance(mix, now, duck ? 0.016 : 0.24);
@@ -121,6 +121,14 @@ export class ProceduralAudioEngine {
     if (mixer.ctx.state === 'suspended') void mixer.ctx.resume().catch(() => {});
     if (!existing || (mixer.needsGesture && navigator.userActivation.isActive))
       mixer.apply(this.mix, this.live, true);
+  }
+
+  // Polling a controller does not deliver a key or pointer gesture. Try once
+  // on entry, then let the HUD offer a real click if Chrome suspended audio.
+  startForController() {
+    if (!this.live) return true;
+    if (!this.mixer) this.unlock();
+    return this.mixer?.ctx.state !== 'suspended';
   }
 
   private get live() {

@@ -1,3 +1,5 @@
+import { useLicense } from './licensed';
+import { useEnglish } from './language';
 import { startShift, quickControls } from './start-shift';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -45,7 +47,7 @@ async function measure(page: Page, path: string) {
 }
 
 const server = await preview({
-  build: { outDir: process.env.PHILLY_BUILD_DIR ?? 'dist' },
+  build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
   preview: { host: '127.0.0.1', port: 4196 },
 });
 try {
@@ -68,7 +70,9 @@ try {
         await page.addInitScript(() =>
           Object.defineProperty(navigator, 'gpu', { value: undefined }),
         );
-      await page.goto(url);
+      await useEnglish(page);
+      await useLicense(page);
+      await page.goto(url + '?seed=20261219');
       await startShift(page);
       await page.keyboard.press('f');
       await page.locator('.hud-nav-banner').waitFor();

@@ -1,3 +1,4 @@
+import { isRollingSpeed } from '../shared/tire-feedback';
 import type { SimEventBus } from '../shared/events';
 import { clamp, type SeededRng } from '../shared/math';
 import type {
@@ -41,6 +42,11 @@ export interface CurbKinematicCommand {
   cancelledByThrottle: boolean;
 }
 
+type RouteEstimator = (
+  from: string,
+  to: string,
+) => number | { distance: number; weight: number } | null;
+
 export interface DispatchStepInput {
   readonly dt: number;
   readonly tick: number;
@@ -65,7 +71,7 @@ export interface DispatchStepInput {
   readonly surface?: SurfaceTag;
   readonly timeOfDay?: TimeOfDay;
   readonly currentEdgeIndex: number;
-  readonly routeEstimator: (fromAnchorId: string, toAnchorId: string) => number | null;
+  readonly routeEstimator: RouteEstimator;
 }
 
 interface MutableCallOffer extends CallOffer {
@@ -167,7 +173,12 @@ export class DispatchController {
     cancelledByThrottle: false,
   };
 
-  constructor(graph: RoadGraph, eventBus: SimEventBus, readDrivingMode: () => DrivingMode) {
+  constructor(
+    graph: RoadGraph,
+    eventBus: SimEventBus,
+    readDrivingMode: () => DrivingMode,
+    private readonly examination = false,
+  ) {
     this.graph = graph;
     this.eventBus = eventBus;
     this.readDrivingMode = readDrivingMode;
@@ -316,7 +327,7 @@ export class DispatchController {
     },
     tick: number,
     simTimeSec: number,
-    routeEstimator: (fromAnchorId: string, toAnchorId: string) => number | null,
+    routeEstimator: RouteEstimator,
     callbacks: DispatchCallbacks,
   ): CallOffer | null {
     if (this.curbPhase !== 'idle' || this.phase === 'to_pickup' || this.phase === 'to_dropoff')
@@ -362,20 +373,49 @@ export class DispatchController {
 
     let routeDistM = 0;
     if (!pickup || !dropoff) {
-      for (let attempt = 0; attempt < 32; attempt += 1) {
-        const pCand = pickup ?? anchors[Math.floor(rng.next() * anchors.length)]!;
-        const dCand = dropoff ?? allAnchors[Math.floor(rng.next() * allAnchors.length)]!;
+      const fixedPickup = pickup,
+        fixedDropoff = dropoff;
+      let weightSum = 0,
+        valid = 0;
+      // Weighted reservoir sampling keeps one candidate. The first offer keeps
+      // the original seeded draw and explicit requests never enter this lottery.
+      const destinations = fixedDropoff ? 1 : allAnchors.length;
+      const pairs = (fixedPickup ? 1 : anchors.length) * destinations;
+      for (let attempt = 0; attempt < 32 + pairs && valid < 5; attempt += 1) {
+        // On sparse graphs, exhaust the permitted pairs only if every
+        // random draw failed. Stop at the first feasible route.
+        const fallback = attempt - 32;
+        if (fallback >= 0 && valid) break;
+        const pCand =
+          fixedPickup ??
+          anchors[
+            fallback < 0
+              ? Math.floor(rng.next() * anchors.length)
+              : Math.floor(fallback / destinations)
+          ]!;
+        const dCand =
+          fixedDropoff ??
+          allAnchors[
+            fallback < 0 ? Math.floor(rng.next() * destinations) : fallback % destinations
+          ]!;
         if (pCand.id === dCand.id) continue;
-        const est = routeEstimator(pCand.id, dCand.id);
-        if (est !== null && Number.isFinite(est) && est >= 110) {
+        const estimate = routeEstimator(pCand.id, dCand.id);
+        if (estimate === null) continue;
+        const metres = typeof estimate === 'number' ? estimate : estimate.distance;
+        if (!Number.isFinite(metres) || metres < 110) continue;
+        const weight = typeof estimate === 'number' ? 1 : estimate.weight;
+        weightSum += weight;
+        if (valid === 0 || rng.next() * weightSum < weight) {
           pickup = pCand;
           dropoff = dCand;
-          routeDistM = est;
-          break;
+          routeDistM = metres;
         }
+        valid++;
+        if (typeof estimate === 'number') break;
       }
     } else {
-      routeDistM = routeEstimator(pickup.id, dropoff.id) ?? 0;
+      const estimate = routeEstimator(pickup.id, dropoff.id);
+      routeDistM = typeof estimate === 'number' ? estimate : (estimate?.distance ?? 0);
     }
 
     if (!pickup || !dropoff || !Number.isFinite(routeDistM) || routeDistM <= 0) return null;
@@ -456,6 +496,13 @@ export class DispatchController {
     return true;
   }
 
+  resumeExamRide(callbacks: DispatchCallbacks): void {
+    if (!this.examination || this.phase !== 'to_pickup' || !this.activeDropoff)
+      throw Error('Invalid exam checkpoint');
+    this.phase = 'to_dropoff';
+    callbacks.onTargetAnchorChanged(this.activeDropoff.id);
+  }
+
   declineOffer(tick: number, simTimeSec: number, callbacks: DispatchCallbacks): void {
     if (this.phase !== 'offered' || !this.offer) return;
     const oldId = this.offer.callId;
@@ -487,9 +534,18 @@ export class DispatchController {
     }
 
     const decay = Math.exp(-input.dt * 0.65);
-    this.recentPeakSlipDeg = Math.max(Math.abs(input.slipAngleDeg), this.recentPeakSlipDeg * decay);
+    // Tight rolling turns can use all the grip and turn the nose across the
+    // centre of mass trajectory. Keep real braking G and prior high-speed skids.
+    const rolling = isRollingSpeed(input.speedMs);
+    this.recentPeakSlipDeg = Math.max(
+      rolling ? 0 : Math.abs(input.slipAngleDeg),
+      this.recentPeakSlipDeg * decay,
+    );
     this.recentMinLongG = Math.min(input.longG, this.recentMinLongG * decay);
-    this.recentMaxGripUtil = Math.max(input.maxGripUtilization, this.recentMaxGripUtil * decay);
+    this.recentMaxGripUtil = Math.max(
+      rolling ? 0 : input.maxGripUtilization,
+      this.recentMaxGripUtil * decay,
+    );
 
     if (this.comfortPenaltyCooldownSec > 0) {
       this.comfortPenaltyCooldownSec = Math.max(0, this.comfortPenaltyCooldownSec - input.dt);
@@ -516,6 +572,7 @@ export class DispatchController {
     // Advance dispatch phases outside curb stop
     switch (this.phase) {
       case 'idle':
+        if (this.examination) break;
         this.idleOfferCooldownSec -= input.dt;
         if (this.idleOfferCooldownSec <= 0) {
           this.spawnCall(
@@ -531,6 +588,7 @@ export class DispatchController {
         break;
 
       case 'offered':
+        if (this.examination) break;
         if (this.offer) {
           const nextExp = this.offer.offerExpiresInSec - input.dt;
           if (nextExp <= 0) {
@@ -835,6 +893,19 @@ export class DispatchController {
         this.activeTier ?? 'standard_vip',
       );
     } else if (purpose === 'dropoff' && this.activeTier !== null) {
+      if (this.examination) {
+        this.phase = 'settled';
+        this.activePickup = this.activeDropoff = null;
+        callbacks.onTargetAnchorChanged(null);
+        this.eventBus.emitCallUpdate(
+          input.tick,
+          input.simTimeSec,
+          'settled',
+          this.activeCallId,
+          this.activeTier,
+        );
+        return;
+      }
       // One reward per ride for bypassing at least one blockage and beating the quoted ETA.
       const durationSec = this.rideTicks * FIXED_DT;
       this.smartDetourAwarded = this.smartDetourPending && durationSec < this.activeEtaSec;
@@ -921,7 +992,7 @@ export class DispatchController {
       }
     }
 
-    if (input.speedMs > 6.5 && Math.abs(input.slipAngleDeg) >= 9.0) {
+    if (!isRollingSpeed(input.speedMs) && Math.abs(input.slipAngleDeg) >= 9.0) {
       this.driftTicks += input.dt / FIXED_DT;
       if (this.activeTier === 'thrill') {
         // Settlement keeps total drift time. Only drift since the last impact builds this combo.

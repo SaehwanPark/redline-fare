@@ -6,3 +6,4 @@ artifacts/
 *.log
 .DS_Store
 tools/osm-pipeline/.venv/
+tools/circuits/__pycache__/

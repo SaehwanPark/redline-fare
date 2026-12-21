@@ -1,4 +1,4 @@
-// After Hours • Philly Fare. All instruments are synthesized here from the score.
+// After Hours • Redline Fare. All instruments are synthesized here from the score.
 // Rendering is an offline authoring step. No samples or synthesizer ship in the JS bundle.
 import { spawnSync } from 'node:child_process';
 import { Buffer } from 'node:buffer';
@@ -281,7 +281,7 @@ const result = spawnSync(
     '-metadata',
     'title=After Hours',
     '-metadata',
-    'artist=Philly Fare contributors',
+    'artist=Redline Fare contributors',
     '-metadata',
     'license=MIT',
     fileURLToPath(new URL('after-hours.ogg', folder)),

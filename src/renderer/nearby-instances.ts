@@ -1,18 +1,15 @@
 import * as THREE from 'three';
-import type { Point } from './mesh-batch';
-
-export interface Placement {
-  readonly center: Point;
-  readonly size: Point;
-  readonly yaw: number;
-  readonly color: number;
-}
+import type { PoleSnapshot } from '../shared/types';
+import { fallenPole, bendPole, FALL_SEC } from './fallen-pole';
+import type { Placement } from '../shared/street-border';
+export type { Placement } from '../shared/street-border';
 
 interface Tile {
   readonly x: number;
   readonly z: number;
   readonly matrices: Float32Array;
   readonly colors: Float32Array;
+  readonly poles: string[] | undefined;
 }
 
 const block = 80;
@@ -44,6 +41,7 @@ function tiles(placements: readonly Placement[]) {
       z: Math.round(items[0]!.center[2] / block),
       matrices,
       colors,
+      poles: items[0]!.poleId ? items.map((item) => item.poleId!) : undefined,
     });
   }
   return tiles;
@@ -56,13 +54,19 @@ export class NearbyInstances {
   private readonly tiles: Tile[];
   private cx = Infinity;
   private cz = Infinity;
+  private revision = -1;
+  private falling = false;
+  private readonly base = new THREE.Matrix4();
+  private readonly hasPoles: boolean;
 
   constructor(
     entries: readonly Placement[],
     geometry: THREE.BufferGeometry,
     material: THREE.Material,
     private readonly radius = 5,
+    private readonly mast = false,
   ) {
+    this.hasPoles = !!entries[0]?.poleId;
     this.tiles = tiles(entries);
     this.mesh = new THREE.InstancedMesh(geometry, material, entries.length);
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -75,10 +79,13 @@ export class NearbyInstances {
     this.mesh.count = 0;
   }
 
-  update(x: number, z: number) {
+  update(x: number, z: number, time = 0, poles?: PoleSnapshot) {
     const cx = Math.round(x / block),
       cz = Math.round(z / block);
-    if (cx === this.cx && cz === this.cz) return;
+    const revision = this.hasPoles ? (poles?.revision ?? 0) : 0;
+    if (cx === this.cx && cz === this.cz && this.revision === revision && !this.falling) return;
+    this.revision = revision;
+    this.falling = false;
     this.cx = cx;
     this.cz = cz;
     let count = 0;
@@ -86,6 +93,20 @@ export class NearbyInstances {
     for (let i = 0; i < this.tiles.length; i++) {
       const tile = this.tiles[i]!;
       if (Math.abs(tile.x - cx) > this.radius || Math.abs(tile.z - cz) > this.radius) continue;
+      if (tile.poles && poles?.fallen.length) {
+        // Compact the accessory batches, but keep a tilting metal mast.
+        for (let j = 0; j < tile.poles.length; j++) {
+          const broken = fallenPole(poles, tile.poles[j]!);
+          if (broken && !this.mast) continue;
+          this.base.fromArray(tile.matrices, j * 16);
+          mesh.setMatrixAt(count, broken ? bendPole(this.base, broken, time, false) : this.base);
+          if (broken && time - broken.at < FALL_SEC) this.falling = true;
+          for (let k = 0; k < 3; k++)
+            mesh.instanceColor!.array[count * 3 + k] = tile.colors[j * 3 + k]!;
+          count++;
+        }
+        continue;
+      }
       mesh.instanceMatrix.array.set(tile.matrices, count * 16);
       mesh.instanceColor!.array.set(tile.colors, count * 3);
       count += tile.colors.length / 3;

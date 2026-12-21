@@ -1,3 +1,5 @@
+import { useLicense } from './licensed';
+import { useEnglish } from './language';
 import { startShift } from './start-shift';
 import { installDrawCounter } from './draw-calls';
 import assert from 'node:assert/strict';
@@ -16,7 +18,7 @@ mkdirSync(dir, { recursive: true });
 const recording = await record(true, 1800);
 writeFileSync(dir + '/inputs.json', JSON.stringify(recording));
 const server = await preview({
-  build: { outDir: process.env.PHILLY_BUILD_DIR ?? 'dist' },
+  build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
   preview: { host: '127.0.0.1', port: 4191 },
 });
 const url = server.resolvedUrls?.local[0];
@@ -46,6 +48,8 @@ async function run(engine: string, launcher: BrowserType, host: string) {
     });
     await page.addInitScript(installDrawCounter, fallback);
     await page.addInitScript(installClock, frameMs);
+    await useEnglish(page);
+    await useLicense(page);
     await page.goto(host);
     const game = page.frames().find((f) => f !== page.mainFrame());
     assert(game);

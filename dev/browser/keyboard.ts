@@ -1,3 +1,5 @@
+import { issued } from './licensed';
+import { keyThrottle } from '../../src/input/key-throttle';
 import assert from 'node:assert/strict';
 import { CitySimulation } from '../../src/core';
 import { PHILLY_GRAPH, PHILLY_CITY_PACK, PHILLY_WORLD_LAYOUT } from '../../src/data/philly-city';
@@ -8,7 +10,7 @@ import { makeInput, detectSnapshotAnomalies } from '../headless/scenarios';
 const seed = 20261219;
 export const frameMs = 50;
 const ticksPerFrame = 6;
-export const saveKey = 'philly-fare:progression:v1';
+export const saveKey = 'redline-fare:progression:v1';
 
 // Record only keys from the actual spawn and default offer, including the trip
 // between each drop-off and the next pickup. No test poses or preset calls.
@@ -24,7 +26,9 @@ export async function record(philly: boolean, minimumSeconds = 0) {
     timeOfDay: 'midday',
     drivingMode: 'Comfort',
     freeVehicleMode: !philly,
+    ...(philly ? { startingProgression: issued } : {}),
   });
+  let pedal = 0;
   const frames: string[] = [];
   const trips = [];
   const milestones: Record<string, number> = {};
@@ -53,7 +57,10 @@ export async function record(philly: boolean, minimumSeconds = 0) {
             (steer > 0 ? 'A' : steer < 0 ? 'D' : '') +
             (frames.length === start ? 'F' : ''),
         );
+        const gas = input.throttle > 0;
         for (let k = 0; k < ticksPerFrame; k++) {
+          pedal = gas && !input.brake ? keyThrottle(pedal, v, steer) : 0;
+          input.throttle = pedal;
           city.step(input);
           assert.equal(detectSnapshotAnomalies(v).length, 0);
         }
@@ -75,7 +82,7 @@ export async function record(philly: boolean, minimumSeconds = 0) {
       assert.equal(city.getProgression().completedCalls, n + 1);
       trips.push({ frame: frames.length, offer, report, progression: city.getProgression() });
     }
-    return { seed, frameMs, frames, trips, milestones };
+    return { seed, frameMs, frames, trips, milestones, issued };
   } finally {
     city.dispose();
   }
@@ -90,6 +97,13 @@ declare global {
 // Control only the presentation clock and keyboard. The production game has
 // no automation hooks and shares no mutable state with the reference run.
 export function installClock(frameMs: number) {
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    const url = new URL(location.href);
+    if (!url.searchParams.has('seed')) {
+      url.searchParams.set('seed', '20261219');
+      history.replaceState(history.state, '', url);
+    }
+  }
   const queued = new Map<number, FrameRequestCallback>();
   let id = 0,
     time = 100000,

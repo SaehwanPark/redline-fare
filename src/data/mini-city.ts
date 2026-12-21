@@ -1,3 +1,4 @@
+import { signalMasts } from '../shared/street-layout';
 import {
   buildRoadGraph,
   type BuildingBlockDef,
@@ -431,7 +432,7 @@ function buildMiniCityDef(): RoadGraphDef {
   }
 
   return {
-    name: 'Philly Fare 4×4 Mini City',
+    name: 'Redline Fare 4×4 Mini City',
     halfExtentM: HALF_EXTENT_M,
     intersectionSetbackM: INTERSECTION_SETBACK_M,
     nodes,
@@ -535,6 +536,7 @@ function buildWorldLayoutFromGraph(graph: RoadGraph): WorldLayout {
   const thick = 2.0;
   const wallH = 3.2;
   const walls: WallDef[] = [
+    ...signalMasts(graph),
     {
       id: 'city_wall_n',
       centerX: 0,

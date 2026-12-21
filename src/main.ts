@@ -1,3 +1,5 @@
+import { runSchool, schoolPage, type SchoolPage } from './driving-school';
+import { sessionSeed } from './session-seed';
 import { SettingsStore } from './settings-store';
 import { CONTROL_SCHEMES, type DriverSettings } from './shared/driver-settings';
 import { TitleTraffic } from './title-traffic';
@@ -7,7 +9,7 @@ import { MINI_CITY_GRAPH, MINI_CITY_WORLD_LAYOUT } from './data/mini-city';
 import { PHILLY_CITY_PACK, PHILLY_GRAPH, PHILLY_WORLD_LAYOUT } from './data/philly-city';
 import { WHITEBOX_TEST_TRACK } from './data/whitebox-track';
 import type { TuningPanel } from './debug/tuning-panel';
-import { HudController } from './hud';
+import { HudController, setDocumentLanguage } from './hud';
 import type { MinimapData } from './hud/Minimap';
 import { InputAdapter } from './input/input-adapter';
 import { ProgressionStore, SAVE_KEY } from './progression-store';
@@ -36,13 +38,34 @@ async function bootstrap(): Promise<void> {
   }
 
   const params = new URLSearchParams(window.location.search);
+  const seed = sessionSeed(params.get('seed'));
   const trackParam = params.get('track');
   let activeScene: SceneId =
     trackParam === 'whitebox' ? 'whitebox' : trackParam === 'mini_city' ? 'mini_city' : 'philly';
   const settings = new SettingsStore(() => window.localStorage);
+  setDocumentLanguage(settings.current.language);
   let lastRerouteFlashTick = -99999;
   const store = new ProgressionStore(() => window.localStorage);
   let savedProgression = store.load();
+  const licensed = () => savedProgression.license === 'issued';
+  const school = (page: SchoolPage, pausedShift = false, skip = false) =>
+    runSchool(
+      canvasRoot,
+      hudRoot,
+      settings.current,
+      () => savedProgression,
+      (exam) => {
+        savedProgression = store.completeExam(savedProgression, exam);
+        return store.saveIssue;
+      },
+      page,
+      pausedShift,
+      skip,
+    );
+  const direct = schoolPage(params.get('center'));
+  // Keep the development comparison track independent of Philadelphia saves.
+  if (direct || (!import.meta.env.DEV && !licensed())) activeScene = 'philly';
+  const issuedHere = direct && (await school(direct)) === 'shift';
 
   const audio = new ProceduralAudioEngine();
   audio.setMuted(settings.current.muted);
@@ -65,7 +88,7 @@ async function bootstrap(): Promise<void> {
 
   const syncMouseParams = () => {
     const assist = getSim().getPreset().assist;
-    input?.setMouseParams(assist.mouseSteerSensitivity, assist.mouseSteerExponent);
+    input?.setSteeringAssist(assist);
   };
   let switching = false;
   const attachScene = async (sceneId: SceneId): Promise<void> => {
@@ -83,7 +106,7 @@ async function bootstrap(): Promise<void> {
         layout: PHILLY_WORLD_LAYOUT,
         roadGraph: PHILLY_GRAPH,
         cityPack: PHILLY_CITY_PACK,
-        seed: 20261219,
+        seed,
         presetId: savedProgression.activeVehicleId,
         drivingMode: 'Comfort',
         timeOfDay: 'midday',
@@ -100,7 +123,7 @@ async function bootstrap(): Promise<void> {
           store.save(savedProgression);
         }
       });
-      citySim.spawnCall({ tier: 'standard_vip', autoAccept: false });
+      if (licensed()) citySim.spawnCall({ tier: 'standard_vip', autoAccept: false });
       renderer = await RendererController.create(
         canvasRoot,
         PHILLY_WORLD_LAYOUT,
@@ -126,7 +149,7 @@ async function bootstrap(): Promise<void> {
           lastRerouteFlashTick = event.tick;
         }
       });
-      citySim.spawnCall({ tier: 'standard_vip', autoAccept: false });
+      if (licensed()) citySim.spawnCall({ tier: 'standard_vip', autoAccept: false });
       renderer = await RendererController.create(
         canvasRoot,
         MINI_CITY_WORLD_LAYOUT,
@@ -164,11 +187,14 @@ async function bootstrap(): Promise<void> {
 
   await attachScene(activeScene);
 
-  const hasOffer = (city: CitySimulation | null) => city?.dispatch.getPhase() === 'offered';
-  let title = activeScene === 'philly' && hasOffer(citySim) ? new TitleTraffic(PHILLY_GRAPH) : null;
+  let title = activeScene === 'philly' && !issuedHere ? new TitleTraffic(PHILLY_GRAPH) : null;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const startShift = () => {
     if (!title || switching || panel) return;
+    if (!licensed()) {
+      void visitSchool(savedProgression.license === 'learner' ? 'skills' : 'road', true);
+      return;
+    }
     title = null;
     cityInput = undefined;
     input?.clearKeys();
@@ -220,7 +246,10 @@ async function bootstrap(): Promise<void> {
   }
 
   const hudSnapshot: HudSnapshot = {
+    license: savedProgression.license,
     onTitle: !!title,
+    mousePosition: 0,
+    frontWheelRad: 0,
     speedKmh: 0,
     gear: 1,
     engineRpm: getSim().getPreset().drivetrain.idleRpm,
@@ -235,6 +264,7 @@ async function bootstrap(): Promise<void> {
     longG: 0,
     latG: 0,
     slipAngleDeg: 0,
+    tireCue: 'quiet',
     maxGripUtilization: 0,
     absActive: false,
     tcsActive: false,
@@ -337,6 +367,7 @@ async function bootstrap(): Promise<void> {
   };
 
   function applyControls(value: DriverSettings) {
+    rawInput.assists = value.assists;
     if (input?.getScheme() !== value.scheme) input?.setScheme(value.scheme);
     input?.setControlResponse(value.keyboard, value.mouse, value.freelook);
   }
@@ -345,6 +376,7 @@ async function bootstrap(): Promise<void> {
     const prior = settings.current;
     const next = { ...prior, ...changes };
     settings.save(next);
+    if (next.language !== prior.language) setDocumentLanguage(next.language);
     if (prior.graphics !== next.graphics) renderer?.setGraphics(next.graphics);
     if (prior.graphics !== next.graphics || (!title && prior.guide !== next.guide)) redraw();
     if (prior.mix !== next.mix) audio.setMix(next.mix);
@@ -381,7 +413,7 @@ async function bootstrap(): Promise<void> {
     lastRerouteFlashTick = -99999;
     if (citySim) {
       citySim.reset();
-      citySim.spawnCall({ tier: 'standard_vip', autoAccept: false });
+      if (licensed()) citySim.spawnCall({ tier: 'standard_vip', autoAccept: false });
     } else {
       whiteboxSim?.reset();
     }
@@ -404,6 +436,11 @@ async function bootstrap(): Promise<void> {
     if (!issue) {
       savedProgression = next;
       citySim.setProgression(next);
+      if (!licensed()) {
+        title ??= new TitleTraffic(PHILLY_GRAPH);
+        returnToPause = false;
+        cityInput = undefined;
+      }
       returnToStart();
       renderer?.applyPresetVisuals(citySim.sim.getPreset());
       syncMouseParams();
@@ -414,7 +451,7 @@ async function bootstrap(): Promise<void> {
   };
 
   const acceptOrRequestCall = (): void => {
-    if (!citySim || panel || switching) return;
+    if (!citySim || panel || switching || !licensed()) return;
     const phase = citySim.dispatch.getPhase();
     if (phase === 'offered') {
       citySim.acceptOffer();
@@ -459,7 +496,8 @@ async function bootstrap(): Promise<void> {
         if (event.code === 'KeyP') closePanel();
         else if (panel === 'pause' && event.code === 'KeyR') resetVehicle();
         else if (panel === 'pause' && event.code === 'KeyM') toggleMute();
-      } else if (event.code === 'KeyF') {
+      } else if (event.code === 'KeyC') void visitSchool('circuit');
+      else if (event.code === 'KeyF') {
         startShift();
         acceptOrRequestCall();
       } else if (event.code === 'Enter' && !(event.target instanceof HTMLButtonElement))
@@ -474,8 +512,58 @@ async function bootstrap(): Promise<void> {
   applyControls(settings.current);
   syncMouseParams();
 
+  // Keep the shift simulation frozen, including the original offer and its RNG.
+  const visitSchool = async (page: SchoolPage | 'circuit', skip = false) => {
+    if (switching || !citySim || activeScene !== 'philly' || !renderer) return;
+    const before = savedProgression;
+    switching = true;
+    audio.setPaused(true);
+    inputAdapter.suspend();
+    inputAdapter.dispose();
+    hud.dispose();
+    renderer.dispose();
+    renderer = null;
+    const destination =
+      page === 'circuit'
+        ? await import('./circuit-session')
+            .then((m) => m.visitCircuit(canvasRoot, hudRoot, settings.current))
+            .catch(() =>
+              window.alert(
+                settings.current.language === 'ko'
+                  ? '서킷을 불러오지 못했습니다.'
+                  : 'Could not load circuit menu.',
+              ),
+            )
+        : await school(page, !title, skip);
+    if (before !== savedProgression) {
+      citySim.setProgression(savedProgression);
+      if (licensed() && citySim.dispatch.getPhase() === 'idle')
+        citySim.spawnCall({ tier: 'standard_vip', autoAccept: false });
+    }
+    renderer = await RendererController.create(
+      canvasRoot,
+      PHILLY_WORLD_LAYOUT,
+      citySim.sim.getPreset(),
+      PHILLY_GRAPH,
+    );
+    renderer.resetVisuals(citySim.getVehicleSnapshot());
+    renderer.setGraphics(settings.current.graphics);
+    inputAdapter.setElement(renderer.getDomElement());
+    inputAdapter.attach();
+    switching = false;
+    dirty = firstFrame = true;
+    alpha = 1;
+    if (destination === 'shift' && title) startShift();
+    else {
+      resumeFrames();
+      refreshHud(true);
+    }
+  };
+
   const hud = new HudController(hudRoot, {
     onStart: startShift,
+    onCircuit: () => void visitSchool('circuit'),
+    onPractice: () => void visitSchool('practice'),
     onOpenSettings: () => openPanel('settings'),
     onOpenCredits: () => openPanel('credits'),
     onOpenBackup: () => {
@@ -491,7 +579,7 @@ async function bootstrap(): Promise<void> {
     onSelectMode: setDrivingMode,
     onCycleInputScheme: cycleControls,
     onSelectScene: (scene) => {
-      if (switching || scene === activeScene) return;
+      if (switching || scene === activeScene || !licensed()) return;
       switching = true;
       input.clearKeys();
       panel = null;
@@ -535,7 +623,7 @@ async function bootstrap(): Promise<void> {
       getDrivingMode: () => getSim().getDrivingMode(),
       onApplyPreset: (preset) => {
         getSim().loadPreset(preset, false);
-        input.setMouseParams(preset.assist.mouseSteerSensitivity, preset.assist.mouseSteerExponent);
+        input.setSteeringAssist(preset.assist);
         renderer?.applyPresetVisuals(preset);
       },
       onSelectPresetId: selectOrBuyPreset,
@@ -549,7 +637,10 @@ async function bootstrap(): Promise<void> {
     const snap = getSim().getSnapshot();
     const surf = SURFACES[snap.dominantSurface];
     const preset = VEHICLE_PRESETS[snap.presetId];
+    hudSnapshot.license = savedProgression.license;
     hudSnapshot.onTitle = !!title;
+    hudSnapshot.mousePosition = rawInput.mouseSteerNorm;
+    hudSnapshot.frontWheelRad = snap.wheels[0].steerAngleRad;
     hudSnapshot.speedKmh = snap.speedKmh;
     hudSnapshot.gear = snap.gear;
     hudSnapshot.engineRpm = snap.engineRpm;
@@ -564,6 +655,7 @@ async function bootstrap(): Promise<void> {
     hudSnapshot.longG = snap.weightTransfer.longG;
     hudSnapshot.latG = snap.weightTransfer.latG;
     hudSnapshot.slipAngleDeg = snap.slipAngleDeg;
+    hudSnapshot.tireCue = snap.tireCue;
     hudSnapshot.maxGripUtilization = snap.maxGripUtilization;
     hudSnapshot.absActive = snap.absActive;
     hudSnapshot.tcsActive = snap.tcsActive;
@@ -740,6 +832,7 @@ async function bootstrap(): Promise<void> {
   refreshHud(true);
 
   const stepPhysics = (dt: number) => {
+    inputAdapter.advanceTick(rawInput, getSim().getSnapshot());
     if (citySim) citySim.step(rawInput, dt);
     else whiteboxSim?.step(rawInput, dt);
   };
@@ -756,7 +849,12 @@ async function bootstrap(): Promise<void> {
     const frameDtSec = Math.min(frameMs / 1000, 0.05);
 
     const sim = getSim();
-    if (!title && !paused && renderer) {
+    if (
+      !title &&
+      !paused &&
+      renderer &&
+      (licensed() || (import.meta.env.DEV && activeScene !== 'philly'))
+    ) {
       inputAdapter.readInto(rawInput, frameDtSec);
       const t0 = performance.now();
       alpha = sim.loop.advance(frameDtSec, stepPhysics);
@@ -801,7 +899,7 @@ async function bootstrap(): Promise<void> {
 
     if (!title && !paused) {
       audio.update(sim.getSnapshot(), false, cityInput?.npcs);
-      refreshHud(false);
+      refreshHud(hudSnapshot.tireCue !== sim.getSnapshot().tireCue);
     }
     // The first WebGPU submission can still be in flight at the next RAF.
     // Settle a still title once when it finishes, without blocking a live drive.

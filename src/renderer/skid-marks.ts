@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { clamp01 } from '../shared/math';
+import { isSkidding } from '../shared/tire-feedback';
 import type { VehicleSnapshot } from '../shared/types';
 
 const MAX_MARKS = 600;
 
 /**
  * Zero-allocation ring-buffered InstancedMesh pool rendering tire skid marks
- * when wheel grip utilization crosses into scrubbing/skid range (> 0.88).
+ * for loaded tires during a skid. Normal rolling contact never paints marks.
  */
 export class SkidMarkPool {
   readonly mesh: THREE.InstancedMesh;
@@ -45,8 +46,11 @@ export class SkidMarkPool {
     this.mesh.instanceMatrix.needsUpdate = true;
   }
 
-  update(snapshot: Readonly<VehicleSnapshot>): void {
-    if (snapshot.speedMs < 2.5) return;
+  update(snapshot: Readonly<VehicleSnapshot>, radius = 0): void {
+    if (!isSkidding(snapshot.tireCue)) {
+      this.hasLast.fill(0);
+      return;
+    }
     let dirty = false;
     const vx = snapshot.linearVelocity.x;
     const vz = snapshot.linearVelocity.z;
@@ -71,8 +75,9 @@ export class SkidMarkPool {
       this.hasLast[i] = 1;
 
       const intensity = clamp01((wheel.gripUtilization - 0.86) / 0.35);
-      this.dummyPos.set(cx, 0.024, cz);
-      this.dummyQuat.setFromAxisAngle(this.yAxis, headingYaw);
+      this.dummyPos.set(cx, radius ? wheel.worldPos.y - radius + 0.025 : 0.024, cz);
+      if (radius) this.dummyQuat.copy(snapshot.rotation);
+      else this.dummyQuat.setFromAxisAngle(this.yAxis, headingYaw);
       this.dummyScale.set(0.22 + intensity * 0.09, 1, Math.min(Math.max(dist * 1.15, 0.55), 1.35));
       this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
       this.mesh.setMatrixAt(this.writeIndex, this.dummyMat);

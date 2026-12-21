@@ -3,7 +3,7 @@ import { PHILLY_GRAPH, PHILLY_CITY_PACK, PHILLY_WORLD_LAYOUT } from '../../src/d
 import { computeAnchorRoute } from '../../src/navigation';
 import { DRIVING_MODE_ORDER, TIME_STAGE_ORDER, VEHICLE_PRESET_ORDER } from '../../src/shared';
 import { ContinuousRun } from './continuous';
-import { drive, driveInTraffic } from './route-driver';
+import { makePilot } from './route-driver';
 import { sweep, sweepId } from './shards';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { sourceRevision } from './revision';
@@ -64,13 +64,14 @@ async function runShard(count: number, index: number) {
       drivingMode: assignment?.drivingMode ?? 'Comfort',
       upgrades: assignment?.upgrades,
     });
-    const run = new ContinuousRun(city, a.id, mixed ? driveInTraffic : drive);
+    const reversals: number[] = [];
+    const run = new ContinuousRun(city, a.id, makePilot(reversals));
     try {
       const result = run.ride(
         { pickupAnchorId: a.id, dropoffAnchorId: b.id, tier: assignment?.tier ?? 'standard_vip' },
         Math.round(120 * (90 + route.totalDistanceM / 6)),
       );
-      const row = { commit, sweepId, seed, id, assignment, ...result };
+      const row = { commit, sweepId, seed, id, assignment, reversals, ...result };
       writeFileSync(
         dir + '/' + id + '.json',
         JSON.stringify(result.passed ? row : { ...row, ...run.evidence() }),

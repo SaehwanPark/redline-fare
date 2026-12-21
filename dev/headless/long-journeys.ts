@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { CitySimulation } from '../../src/core';
 import { PHILLY_GRAPH, PHILLY_CITY_PACK, PHILLY_WORLD_LAYOUT } from '../../src/data/philly-city';
 import { VEHICLE_PRESET_ORDER } from '../../src/shared';
-import { drive } from './route-driver';
+import { makePilot } from './route-driver';
 import { ContinuousRun } from './continuous';
 import { sweep, sweepId } from './shards';
 
@@ -14,36 +14,6 @@ const sessions = [20261219, 1337, 99999].flatMap((seed) =>
 );
 const duration = 2 * 3600 * 120;
 mkdirSync(dir, { recursive: true });
-
-// Ordinary driving inputs only. If accelerating against an obstacle, make one
-// reversing attempt. Never restart the independent 10-second stationary timer.
-function makePilot(reversals: number[]) {
-  let blocked = 0;
-  let reverseUntil = -1;
-  let cooldownUntil = 0;
-  return (city: CitySimulation) => {
-    const u = drive(city);
-    const v = city.getVehicleSnapshot();
-    if (city.dispatch.isAutoStopping()) {
-      blocked = 0;
-      reverseUntil = -1;
-      return u;
-    }
-    blocked = v.speedMs < 0.4 && u.throttle > 0.6 && v.tick >= cooldownUntil ? blocked + 1 : 0;
-    if (blocked >= 6 * 120) {
-      reversals.push(v.tick);
-      reverseUntil = v.tick + 160;
-      cooldownUntil = v.tick + 30 * 120;
-      blocked = 0;
-    }
-    if (v.tick < reverseUntil) {
-      u.throttle = 0;
-      u.brake = 0.7;
-      u.steer = -u.steer;
-    }
-    return u;
-  };
-}
 
 async function runShard(count: number, index: number) {
   for (const [id, { seed, presetId }] of sessions.entries()) {

@@ -4,10 +4,21 @@ import {
   computeMaxSteerAngleRad,
   createInputAssistState,
   stepInputAssist,
+  straightStability,
 } from '../src/physics/input-assist';
 import { radToDeg } from '../src/shared/math';
 import { DRIVING_MODES, VEHICLE_PRESETS } from '../src/shared/presets';
 import type { ProcessedInputFrame, RawInputFrame } from '../src/shared/types';
+
+it('only damps small straight-line disturbances outside the rolling range', () => {
+  const left = straightStability(0.01, 0.008, 0.06, 0);
+  expect(left).toBeGreaterThan(0);
+  expect(left).toBe(straightStability(-0.01, -0.008, -0.06, 0));
+  expect(straightStability(0, 0, 0, 1)).toBe(0);
+  expect(straightStability(0.05, 0, 0, 0)).toBe(0);
+  expect(straightStability(0, 0.08, 0, 0)).toBe(0);
+  expect(straightStability(0, 0, 0.5, 0)).toBe(0);
+});
 
 function makeRaw(overrides: Partial<RawInputFrame> = {}): RawInputFrame {
   return {
@@ -107,4 +118,49 @@ it('changes keyboard rate without changing full lock or analog response', () => 
   expect(sample(150, 5)).toBeCloseTo(sample(100, 5) * 1.5);
   expect(sample(50, 60)).toBeCloseTo(sample(150, 60));
   expect(sample(50, 5, false)).toEqual(sample(150, 5, false));
+});
+
+it('only eases power on sustained digital understeer and clears the hold across devices and reversals', () => {
+  const state = createInputAssistState(),
+    out = makeProcessed();
+  function tick(
+    steer: number,
+    digital = true,
+    slip = 0.15,
+    yaw = 0.45,
+    mode = DRIVING_MODES.Comfort,
+  ) {
+    return stepInputAssist(
+      state,
+      makeRaw({ throttle: 1, steer, isDigitalSteer: digital }),
+      VEHICLE_PRESETS.ff_compact.assist,
+      mode,
+      14,
+      0,
+      0,
+      0,
+      1 / 120,
+      out,
+      slip,
+      yaw,
+    ).throttle;
+  }
+  for (let i = 0; i < 18; i++) expect(tick(1)).toBe(1);
+  for (let i = 0; i < 80; i++) tick(1);
+  expect(out.throttle).toBeLessThan(0.2);
+  expect(out.brake).toBe(0);
+  expect(tick(0)).toBeGreaterThan(0.05);
+  expect(tick(1)).toBe(1);
+  for (let i = 0; i < 80; i++) expect(tick(1, true, 0)).toBe(1);
+  expect(out.steerAngleRad).toBeGreaterThan(
+    computeMaxSteerAngleRad(14, VEHICLE_PRESETS.ff_compact.assist),
+  );
+  for (let i = 0; i < 80; i++) expect(tick(1, true, 0.15, 1)).toBe(1);
+  expect(tick(1)).toBeLessThan(1);
+  expect(tick(-1)).toBe(1);
+  for (let i = 0; i < 80; i++) tick(-1, true, 0.15, -0.45, DRIVING_MODES.Sport);
+  expect(out.throttle).toBeGreaterThan(0.6);
+  expect(out.throttle).toBeLessThan(0.8);
+  expect(tick(-1, false)).toBe(1);
+  expect(tick(-1)).toBe(1);
 });

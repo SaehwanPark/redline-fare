@@ -1,9 +1,28 @@
+import { Locale, textFor } from './messages';
+import type { Language } from '../shared/driver-settings';
 import { render } from 'preact';
 import type { HudSnapshot } from '../shared/types';
 import { HudApp, type HudActions } from './App';
 import type { MinimapData } from './Minimap';
 import './styles.css';
 import './drive.css';
+
+export function setDocumentLanguage(language: Language) {
+  const t = textFor(language);
+  document.documentElement.lang = language;
+  document.title = 'Redline Fare · ' + t('Drive Philadelphia');
+  document
+    .querySelector('meta[name="description"]')
+    ?.setAttribute(
+      'content',
+      t(
+        'Drive the streets of Philadelphia, meet riders and build your garage in a browser driving game.',
+      ),
+    );
+  document.getElementById('canvas-root')?.setAttribute('aria-label', t('3D driving viewport'));
+  const loading = document.querySelector('#loading span');
+  if (loading) loading.textContent = t('Loading Philadelphia…');
+}
 
 /** Manages the decoupled Preact DOM HUD overlay outside the WebGPU/WebGL2 render resolution. */
 export class HudController {
@@ -35,12 +54,14 @@ export class HudController {
 
     this.lastRenderMs = now;
     render(
-      <HudApp
-        snapshot={snapshot}
-        minimap={minimap}
-        showPerf={this.showPerf}
-        actions={this.actions}
-      />,
+      <Locale.Provider value={snapshot.settings.language}>
+        <HudApp
+          snapshot={snapshot}
+          minimap={minimap}
+          showPerf={this.showPerf}
+          actions={this.actions}
+        />
+      </Locale.Provider>,
       this.root,
     );
   }

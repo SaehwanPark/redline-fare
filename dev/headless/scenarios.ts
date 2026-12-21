@@ -497,6 +497,7 @@ export async function runPhase1ScenarioSuite(seed = 20261219): Promise<ScenarioR
             next.isDigitalSteer,
           );
           active.keyboardResponse = next.keyboardResponse ?? 100;
+          if (next.assists) active.assists = next.assists;
           sampleIdx += 1;
         }
         sim.step(active, parsed.dtSec);

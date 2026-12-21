@@ -4,37 +4,30 @@ import type { WorldLayout } from '../shared/world-layout';
 import { buildLamps } from './light-pools';
 import { MeshBatch, type Disposable } from './mesh-batch';
 import { NearbyInstances, type Placement } from './nearby-instances';
-import { streetLayout } from './street-layout';
+import { fixture, streetLayout } from '../shared/street-layout';
+import { leafTexture, leafSprays } from './foliage';
+import { crown, canopyForm } from './tree-canopy';
 
-function crown() {
-  const leaves = new MeshBatch();
-  const colors = [0x9fafa6, 0xe3eee7, 0xd3e1d4, 0xc3d0b8, 0xe6e1d3, 0xfff8dc, 0xfffef2];
-  for (let i = 0; i < 7; i++) {
-    const theta = i * 2.4;
-    const size = 1.816 + 0.262 * Math.cos(i * 3.642);
-    const distance = i === 6 ? 0 : 1.258;
-    const geo = new THREE.IcosahedronGeometry(size, 0);
-    geo
-      .scale(1, 0.94 + 0.181 * i, 1)
-      .rotateY(theta)
-      .translate(Math.sin(theta) * distance, 5.047 + 0.51 * i, Math.cos(theta) * distance);
-    leaves.add(geo, colors[i]!);
-  }
-  return leaves.build();
-}
 function trunk() {
   const wood = new MeshBatch();
-  wood.add(new THREE.CylinderGeometry(0.126, 0.246, 5.538, 7).translate(0, 2.769, 0), 0x644336);
+  wood.add(
+    new THREE.CylinderGeometry(0.126, fixture.treeRadius, fixture.treeHeight, 7).translate(
+      0,
+      2.769,
+      0,
+    ),
+    0x644336,
+  );
   for (let i = 0; i < 3; i++) {
     wood.add(
-      new THREE.CylinderGeometry(0.069, 0.123, 2.982, 5)
+      new THREE.CylinderGeometry(0.069, 0.123, 2.982, 5, 1, true)
         .rotateZ(0.535)
         .translate(-0.728, 4.246 + i * 0.287, 0)
         .rotateY(i * 2.33),
       0x674b39,
     );
   }
-  wood.add(new THREE.CylinderGeometry(0.983, 0.988, 0.178, 12).translate(0, 0.094, 0), 0x443b38);
+  wood.add(new THREE.CylinderGeometry(0.983, 0.988, 0.142, 10).translate(0, 0.081, 0), 0x443b38);
   return wood.build();
 }
 function parkSeat() {
@@ -45,8 +38,8 @@ function parkSeat() {
     seat.box(black, [0.092, 0.613, 0.061], [0.395, 0.661, s * 0.8]);
   }
   for (let i = -1; i < 2; i++) {
-    seat.box(0x935633, [0.18, 0.081, 2.1], [i * 0.207, 0.462, 0]);
-    seat.box(0xa86b3b, [0.088, 0.11, 2.1], [0.344, 0.809 + 0.139 * i, 0]);
+    seat.box(0x935633, [0.18, 0.081, fixture.benchLength], [i * 0.207, 0.462, 0]);
+    seat.box(0xa86b3b, [0.088, 0.11, fixture.benchLength], [0.344, 0.809 + 0.139 * i, 0]);
   }
   return seat.build();
 }
@@ -54,8 +47,12 @@ function parkSeat() {
 function pole() {
   const solid = new MeshBatch();
   const dark = 0x233042;
-  solid.box(dark, [0.141, 7.632, 0.141], [0, 3.816, 0]);
-  solid.box(0x364354, [0.325, 0.93, 0.325], [0, 0.465, 0]);
+  solid.box(dark, [fixture.lampShaft, 7.632, fixture.lampShaft], [0, 3.816, 0]);
+  solid.box(
+    0x364354,
+    [fixture.poleWidth, fixture.poleHeight, fixture.poleWidth],
+    [0, fixture.poleHeight / 2, 0],
+  );
   solid.box(dark, [3.384, 0.101, 0.138], [-1.601, 7.585, 0]);
   solid.box(dark, [0.165, 0.37, 0.165], [0, 7.685, 0]);
   solid.box(dark, [0.997, 0.209, 0.591], [-3.27, 7.511, 0]);
@@ -93,11 +90,19 @@ export function buildStreetscape(
   group: THREE.Group,
   disposables: Disposable[],
 ) {
-  const details = streetLayout(graph, layout);
+  const details = layout.street ?? streetLayout(graph, layout);
   const layers: NearbyInstances[] = [];
-  function layer(entries: Placement[], geo: THREE.BufferGeometry, range: number, shadow = false) {
-    const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 });
-    const objects = new NearbyInstances(entries, geo, material, range);
+  function layer(
+    entries: Placement[],
+    geo: THREE.BufferGeometry,
+    range: number,
+    shadow = false,
+    material: THREE.Material = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.86,
+    }),
+  ) {
+    const objects = new NearbyInstances(entries, geo, material, range, entries === details.lamps);
     objects.mesh.receiveShadow = true;
     objects.mesh.castShadow = shadow;
     group.add(objects.mesh);
@@ -106,11 +111,42 @@ export function buildStreetscape(
   }
   const neutral = details.trees.map((tree) => ({ ...tree, color: 0xffffff }));
   layer(neutral, trunk(), 4);
-  layer(details.trees, crown(), 4, true);
+  const crowns = new Map<ReturnType<typeof canopyForm>, Placement[]>();
+  for (const tree of details.trees) {
+    const form = canopyForm(tree.district, tree.seed);
+    const group = crowns.get(form);
+    if (group) group.push(tree);
+    else crowns.set(form, [tree]);
+  }
+  const map = leafTexture();
+  disposables.push(map);
+  for (const [form, trees] of crowns) {
+    const core = crown(form);
+    layer(trees, core, 4, true);
+    layer(
+      trees,
+      leafSprays(core),
+      2,
+      false,
+      new THREE.MeshLambertMaterial({
+        alphaMap: map,
+        side: THREE.DoubleSide,
+        alphaTest: 0.42,
+        alphaToCoverage: true,
+        vertexColors: true,
+      }),
+    );
+  }
   layer(details.benches, parkSeat(), 2);
   layer(details.lamps, pole(), 4);
   layer(details.flags, flag(), 3);
-  const lamps = buildLamps(details.lamps, group, disposables);
+  const lamps = buildLamps(
+    details.lamps,
+    details.borders.curbs,
+    graph.buildings,
+    group,
+    disposables,
+  );
   layers.push(...lamps.layers);
   return { layers, update: lamps.update };
 }

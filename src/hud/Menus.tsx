@@ -1,3 +1,5 @@
+import { useText, type Message } from './messages';
+import { LanguagePicker } from './LanguagePicker';
 import { useState } from 'preact/hooks';
 import type { AudioMix } from '../shared/audio-mix';
 import {
@@ -19,18 +21,19 @@ interface MenuProps {
 }
 
 export function PauseMenu({ snapshot, actions }: MenuProps) {
+  const t = useText();
   const { onClosePanel: resume } = actions;
   const mouse = snapshot.settings.scheme === 'mouse_steer';
   return (
     <HudDialog titleId="pause-title" onDismiss={resume}>
       <section class="menu-card pause-menu">
         <h2 id="pause-title">
-          {snapshot.pointerLockLost && mouse ? 'Pointer Lock Released' : 'Paused'}
+          {snapshot.pointerLockLost && mouse ? t('Pointer Lock Released') : t('Paused')}
         </h2>
         <p>
           {mouse
-            ? 'Resume to lock the pointer. If your browser blocks it, drag on the road to steer.'
-            : snapshot.presetName + ' · ' + snapshot.drivingMode}
+            ? t('Resume to lock the pointer. If your browser blocks it, drag on the road to steer.')
+            : snapshot.presetName + ' · ' + t(snapshot.drivingMode)}
         </p>
         <div class="pause-actions">
           <button
@@ -38,9 +41,9 @@ export function PauseMenu({ snapshot, actions }: MenuProps) {
             class="hud-btn-primary"
             onClick={resume}
             aria-keyshortcuts="P"
-            aria-label="Resume"
+            aria-label={t('Resume')}
           >
-            Resume <kbd aria-hidden="true">P</kbd>
+            {t('Resume')} <kbd aria-hidden="true">P</kbd>
           </button>
           {mouse && (
             <button
@@ -51,15 +54,15 @@ export function PauseMenu({ snapshot, actions }: MenuProps) {
                 resume();
               }}
             >
-              Use Keyboard
+              {t('Use Keyboard')}
             </button>
           )}
           <button type="button" class="hud-btn-secondary" onClick={actions.onOpenSettings}>
-            Settings <Icon name="controls" />
+            {t('Settings')} <Icon name="controls" />
           </button>
           {snapshot.phase2?.progression && (
             <button type="button" class="hud-btn-secondary" onClick={actions.onToggleGarage}>
-              Garage <kbd aria-hidden="true">G</kbd>
+              {t('Garage')} <kbd aria-hidden="true">G</kbd>
             </button>
           )}
           <button
@@ -68,26 +71,32 @@ export function PauseMenu({ snapshot, actions }: MenuProps) {
             onClick={actions.onReset}
             aria-describedby="respawn-description"
           >
-            Respawn <kbd aria-hidden="true">R</kbd>
+            {t('Respawn')} <kbd aria-hidden="true">R</kbd>
           </button>
         </div>
         <p id="respawn-description">
-          Respawn returns you to the start
-          {snapshot.phase2?.progression ? ' and ends your current ride' : ''}.
+          {snapshot.phase2?.progression
+            ? t('Respawn returns you to the start and ends your current ride.')
+            : t('Respawn returns you to the start.')}
         </p>
         <div class="pause-links">
           {snapshot.phase2?.sceneId === 'philly' && (
+            <button type="button" onClick={actions.onPractice}>
+              {t('Driving center')}
+            </button>
+          )}
+          {snapshot.phase2?.sceneId === 'philly' && (
             <button type="button" onClick={actions.onOpenBackup}>
-              Backups
+              {t('Backups')}
             </button>
           )}
           <button type="button" onClick={actions.onOpenCredits}>
-            Credits
+            {t('Credits')}
           </button>
         </div>
         {snapshot.phase2?.sceneId === 'philly' && (
           <small class="hud-map-credit">
-            Map data ©{' '}
+            {t('Map data ©')}{' '}
             <a
               href="https://www.openstreetmap.org/copyright"
               target="_blank"
@@ -108,29 +117,30 @@ type PreferencesProps = {
   change: HudActions['onChangeSettings'];
 };
 
-const GRAPHICS: readonly { id: GraphicsPreset; label: string; detail: string }[] = [
+const GRAPHICS: readonly { id: GraphicsPreset; label: Message; detail: Message }[] = [
   { id: 'performance', label: 'Performance', detail: '80% resolution, contact shadows only.' },
   { id: 'adaptive', label: 'Adaptive', detail: '80–100% resolution, adjusts to frame time.' },
   { id: 'quality', label: 'Quality', detail: '100% resolution, full shadows.' },
 ];
 
 function DisplaySettings({ value, change }: PreferencesProps) {
+  const t = useText();
   return (
     <>
       <fieldset>
-        <legend>Graphics preset</legend>
+        <legend>{t('Graphics preset')}</legend>
         <div class="menu-options">
           {GRAPHICS.map(({ id, label, detail }) => (
             <label key={id}>
               <input
                 type="radio"
                 name="preset"
-                aria-label={label}
+                aria-label={t(label)}
                 checked={value.graphics === id}
                 onChange={() => change({ graphics: id })}
               />
-              <b>{label}</b>
-              <span>{detail}</span>
+              <b>{t(label)}</b>
+              <span>{t(detail)}</span>
             </label>
           ))}
         </div>
@@ -141,7 +151,7 @@ function DisplaySettings({ value, change }: PreferencesProps) {
           checked={value.guide}
           onChange={() => change({ guide: !value.guide })}
         />{' '}
-        Show route arrows on the road <kbd aria-hidden="true">N</kbd>
+        {t('Show route arrows on the road')} <kbd aria-hidden="true">N</kbd>
       </label>
     </>
   );
@@ -176,14 +186,14 @@ function Slider({
   );
 }
 
-const CONTROLS: Record<ControlScheme, { name: string; help: string }> = {
+const CONTROLS: Record<ControlScheme, { name: Message; help: Message }> = {
   keyboard: {
     name: 'Keyboard',
     help: 'W to drive, S to brake or reverse, A and D to steer. Space applies the handbrake.',
   },
   mouse_steer: {
     name: 'Mouse steering',
-    help: 'Move the mouse to steer. Click the road to lock the pointer or hold and drag. Use W and S for speed.',
+    help: 'Click the road to lock the pointer or hold and drag to steer. Stop moving sideways to center the wheel, or nudge back for a quicker return. Use W and S for speed.',
   },
   mouse_freelook: {
     name: 'Free look',
@@ -192,10 +202,11 @@ const CONTROLS: Record<ControlScheme, { name: string; help: string }> = {
 };
 
 function ControlSettings({ value, change }: PreferencesProps) {
+  const t = useText();
   return (
     <>
       <fieldset>
-        <legend>Controls</legend>
+        <legend>{t('Controls')}</legend>
         <div class="menu-options is-compact">
           {CONTROL_SCHEMES.map((scheme) => (
             <label key={scheme}>
@@ -205,26 +216,26 @@ function ControlSettings({ value, change }: PreferencesProps) {
                 checked={scheme === value.scheme}
                 onChange={() => change({ scheme })}
               />
-              <b>{CONTROLS[scheme].name}</b>
+              <b>{t(CONTROLS[scheme].name)}</b>
             </label>
           ))}
         </div>
       </fieldset>
-      <p class="scheme-help">{CONTROLS[value.scheme].help}</p>
+      <p class="scheme-help">{t(CONTROLS[value.scheme].help)}</p>
       <Slider
-        label="Keyboard steering"
+        label={t('Keyboard steering')}
         value={value.keyboard}
         control
         onValue={(keyboard) => change({ keyboard })}
       />
       <Slider
-        label="Mouse sensitivity"
+        label={t('Mouse sensitivity')}
         value={value.mouse}
         control
         onValue={(mouse) => change({ mouse })}
       />
       <Slider
-        label="Free look speed"
+        label={t('Free look speed')}
         value={value.freelook}
         control
         onValue={(freelook) => change({ freelook })}
@@ -233,7 +244,7 @@ function ControlSettings({ value, change }: PreferencesProps) {
   );
 }
 
-const LEVELS: readonly [keyof AudioMix, string][] = [
+const LEVELS: readonly [keyof AudioMix, Message][] = [
   ['master', 'Master'],
   ['drive', 'Engine & tires'],
   ['traffic', 'Traffic'],
@@ -242,6 +253,7 @@ const LEVELS: readonly [keyof AudioMix, string][] = [
 ];
 
 function AudioSettings({ value, change }: PreferencesProps) {
+  const t = useText();
   return (
     <>
       <label class="menu-check">
@@ -250,12 +262,12 @@ function AudioSettings({ value, change }: PreferencesProps) {
           checked={value.muted}
           onChange={() => change({ muted: !value.muted })}
         />
-        Mute all audio <kbd aria-hidden="true">M</kbd>
+        {t('Mute all audio')} <kbd aria-hidden="true">M</kbd>
       </label>
       {LEVELS.map(([id, label]) => (
         <Slider
           key={id}
-          label={label}
+          label={t(label)}
           value={Math.round(value.mix[id] * 100)}
           onValue={(percent) => change({ mix: { ...value.mix, [id]: percent / 100 } })}
         />
@@ -264,16 +276,58 @@ function AudioSettings({ value, change }: PreferencesProps) {
   );
 }
 
-const PANES = { Display: DisplaySettings, Controls: ControlSettings, Audio: AudioSettings };
-const TABS = ['Display', 'Controls', 'Audio'] as const;
+function AssistSettings({ value, change }: PreferencesProps) {
+  const t = useText();
+  const { assists } = value;
+  return (
+    <>
+      <p class="scheme-help">
+        {t(
+          'Applies to every car after its driving mode. 100% uses the stock response. The spin limit stays active.',
+        )}
+      </p>
+      <Slider
+        label={t('Steering response')}
+        value={assists.response}
+        control
+        onValue={(response) => change({ assists: { ...assists, response } })}
+      />
+      <Slider
+        label={t('Countersteering')}
+        value={assists.countersteer}
+        onValue={(countersteer) => change({ assists: { ...assists, countersteer } })}
+      />
+      <Slider
+        label={t('Stability assist')}
+        value={assists.stability}
+        onValue={(stability) => change({ assists: { ...assists, stability } })}
+      />
+    </>
+  );
+}
+const PANES = {
+  Display: DisplaySettings,
+  Controls: ControlSettings,
+  Assists: AssistSettings,
+  Audio: AudioSettings,
+};
+const TABS = ['Display', 'Controls', 'Assists', 'Audio'] as const;
 const { graphics, guide, scheme, keyboard, mouse, freelook, muted, mix } = DEFAULT_SETTINGS;
+const RESET_LABEL = {
+  Display: 'Reset display',
+  Controls: 'Reset controls',
+  Assists: 'Reset assists',
+  Audio: 'Reset audio',
+} as const;
 const RESET = {
   Display: { graphics, guide },
   Controls: { scheme, keyboard, mouse, freelook },
+  Assists: { assists: DEFAULT_SETTINGS.assists },
   Audio: { muted, mix },
 };
 
 export function SettingsMenu({ snapshot, actions }: MenuProps) {
+  const t = useText();
   const [tab, setTab] = useState<keyof typeof PANES>('Display');
   const Pane = PANES[tab];
   return (
@@ -290,17 +344,18 @@ export function SettingsMenu({ snapshot, actions }: MenuProps) {
         }}
       >
         <header>
-          <h2 id="settings-title">Settings</h2>
+          <h2 id="settings-title">{t('Settings')}</h2>
+          <LanguagePicker value={snapshot.settings.language} change={actions.onChangeSettings} />
           <button
             class="menu-close"
             type="button"
-            aria-label="Close settings"
+            aria-label={t('Close settings')}
             onClick={actions.onClosePanel}
           >
             <Icon name="close" />
           </button>
         </header>
-        <nav class="settings-tabs" aria-label="Settings pages">
+        <nav class="settings-tabs" aria-label={t('Settings pages')}>
           {TABS.map((name) => (
             <button
               type="button"
@@ -308,7 +363,7 @@ export function SettingsMenu({ snapshot, actions }: MenuProps) {
               aria-pressed={tab === name}
               onClick={() => setTab(name)}
             >
-              {name}
+              {t(name)}
             </button>
           ))}
         </nav>
@@ -321,15 +376,15 @@ export function SettingsMenu({ snapshot, actions }: MenuProps) {
             class="reset-settings"
             onClick={() => actions.onChangeSettings(RESET[tab])}
           >
-            Reset {tab.toLowerCase()}
+            {t(RESET_LABEL[tab])}
           </button>
           <span role="status">
             {snapshot.settingsTemporary
-              ? 'Session only · Storage unavailable'
-              : 'Saved on this device'}
+              ? t('Session only · Storage unavailable')
+              : t('Saved on this device')}
           </span>
           <button type="button" class="hud-btn-primary" onClick={actions.onClosePanel}>
-            Done
+            {t('Done')}
           </button>
         </footer>
       </section>

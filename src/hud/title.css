@@ -36,6 +36,12 @@
   align-items: flex-start;
   gap: 12px;
 }
+.title-license {
+  font-size: clamp(14px, 2vh, 19px);
+  font-weight: 750;
+  color: #bffff0;
+  text-shadow: 0 1px 5px #061324;
+}
 .title-menu button {
   font-family: inherit;
   display: flex;
@@ -103,7 +109,8 @@
 .title-warning {
   position: absolute;
   right: var(--gutter);
-  top: 4vh;
+  top: calc(4vh + 52px);
+  max-width: min(44vw, 530px);
   background: #0e1a2df2;
   border-radius: 8px;
   padding: 10px 16px;
@@ -159,5 +166,55 @@
   }
   .title-content {
     width: min(54vw, 65vh);
+  }
+}
+
+@media (max-width: 970px), (max-height: 550px) {
+  .title-links {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .title-links .title-link {
+    font-size: 16px;
+    gap: 6px;
+    padding-inline: 2px;
+  }
+}
+.title-secondary .title-link {
+  font-size: clamp(16px, 2.2vh, 21px);
+  padding: 10px 14px;
+  border: 1px solid #fff6;
+  background: #0c1729cc;
+  border-radius: 8px;
+}
+@media (max-height: 600px) {
+  .title-menu {
+    gap: 6px;
+  }
+  .title-content h1 {
+    margin-bottom: 16px;
+  }
+}
+.title-secondary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  white-space: nowrap;
+}
+.title-menu .title-track {
+  color: #86f4db;
+  border-color: #72dbc9;
+  gap: 9px;
+}
+.title-track i {
+  display: block;
+  width: 1.3em;
+  height: 0.9em;
+  transform: skew(-12deg);
+  background: repeating-conic-gradient(currentColor 0 25%, transparent 25% 50%) 0 0/0.45em 0.45em;
+}
+@media (max-width: 900px) {
+  .title-secondary .title-link {
+    padding-inline: 10px;
   }
 }

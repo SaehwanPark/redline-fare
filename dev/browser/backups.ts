@@ -1,19 +1,21 @@
+import { useEnglish } from './language';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { SAVE_KEY, PREVIOUS_SAVE_KEY } from '../../src/progression-store';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
-import type { ProgressionState } from '../../src/shared/progression';
-import { MAX_BACKUP_BYTES, decodeBackup } from '../../src/shared/save-backup';
+import { createHash } from 'node:crypto';
+import { createInitialProgression, type ProgressionState } from '../../src/shared/progression';
+import { MAX_BACKUP_BYTES, decodeBackup, encodeBackup } from '../../src/shared/save-backup';
 import { installDrawCounter } from './draw-calls';
 import { chromeBuild } from './production';
 
-const dir = process.env.PHILLY_BACKUPS_DIR ?? 'artifacts/browser/backups';
+const dir = process.env.REDLINE_BACKUPS_DIR ?? 'artifacts/browser/backups';
 mkdirSync(dir, { recursive: true });
 const after = readFileSync('artifacts/progression.json', 'utf8');
 const before = readFileSync('artifacts/before-rr.json', 'utf8');
 const progress: ProgressionState = JSON.parse(after);
-const settings = JSON.stringify({ ...DEFAULT_SETTINGS, muted: true, keyboard: 70 });
+const settings = JSON.stringify({ ...DEFAULT_SETTINGS, language: 'en', muted: true, keyboard: 70 });
 assert.equal(progress.activeVehicleId, 'rr_classic');
 assert.equal(progress.upgradesByVehicle.ff_compact.turbo, 1);
 
@@ -63,7 +65,7 @@ await chromeBuild(async (browser, url, fallback) => {
       page.waitForEvent('download'),
       button('Download backup').click(),
     ]);
-    assert.match(download.suggestedFilename(), /^philly-fare-.*\.json$/);
+    assert.match(download.suggestedFilename(), /^redline-fare-.*\.json$/);
     const text = readFileSync(await download.path(), 'utf8');
     const parsed = await decodeBackup(text);
     assert.deepEqual(parsed, { ok: true, progress, legacy: false });
@@ -83,6 +85,7 @@ await chromeBuild(async (browser, url, fallback) => {
     assert.equal(await read(SETTINGS_KEY), settings);
   };
   try {
+    await useEnglish(page);
     await page.goto(url);
     await page.evaluate(({ key, value }) => localStorage.setItem(key, value), {
       key: SETTINGS_KEY,
@@ -96,7 +99,7 @@ await chromeBuild(async (browser, url, fallback) => {
     const changed = JSON.parse(data);
     changed.progress.wallet += 1;
     const invalid = [
-      ['{', 'valid Philly Fare'],
+      ['{', 'valid Redline Fare'],
       [JSON.stringify(changed), 'changed since'],
       [JSON.stringify({ ...changed, version: 99 }), 'different version'],
       [
@@ -104,7 +107,7 @@ await chromeBuild(async (browser, url, fallback) => {
           ...progress,
           ownedVehicleIds: [...progress.ownedVehicleIds, 'rr_classic'],
         }),
-        'valid Philly Fare',
+        'valid Redline Fare',
       ],
       [' '.repeat(MAX_BACKUP_BYTES + 1), 'too large'],
     ] as const;
@@ -179,7 +182,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await choose(before);
     await preview.waitFor();
     const peer = await context.newPage();
-    await peer.goto(new URL('./philly-fare.svg', url).href);
+    await peer.goto(new URL('./redline-fare.svg', url).href);
     await peer.evaluate(({ key, value }) => localStorage.setItem(key, value), {
       key: SAVE_KEY,
       value: before,
@@ -201,6 +204,37 @@ await chromeBuild(async (browser, url, fallback) => {
     assert.deepEqual(JSON.parse((await read())!), progress);
     await button('Close backups').click();
     assert.equal(await page.locator('.title-warning').count(), 0);
+    // Importing a learner during a shift must close dispatch and the pause menu.
+    await page.keyboard.press('f');
+    await page.getByText(/Pick up ·/).waitFor();
+    await page.keyboard.press('p');
+    await open();
+    const learner = createInitialProgression();
+    await choose(await encodeBackup(learner));
+    await replace();
+    await button('Close backups').click();
+    await page.locator('[data-license=learner]').waitFor();
+    assert.equal(await page.locator('.hud-call-card, .hud-ride-card, .pause-menu').count(), 0);
+    assert.deepEqual(JSON.parse((await read(PREVIOUS_SAVE_KEY))!), progress);
+    await open();
+    await choose(await encodeBackup({ ...learner, license: 'skills' }));
+    await replace();
+    await button('Close backups').click();
+    await page.reload();
+    await page.locator('[data-license=skills]').waitFor();
+    const { schema, license, ...v1 } = progress;
+    assert.equal(schema, 2);
+    assert.equal(license, 'issued');
+    const sha256 = createHash('sha256').update(JSON.stringify(v1)).digest('hex');
+    await open();
+    await choose(JSON.stringify({ format: 'philly-fare', version: 1, progress: v1, sha256 }));
+    await replace();
+    assert.deepEqual(JSON.parse((await read())!), progress);
+    assert.equal(JSON.parse((await read(PREVIOUS_SAVE_KEY))!).license, 'skills');
+    await button('Close backups').click();
+    await page.locator('[data-license=issued]').waitFor();
+    await page.locator('.title-drive').press('Enter');
+    await button('Accept (F)').waitFor();
     const draws = await page.evaluate(() => window.drawCount);
     assert(draws[backend] > 0);
     assert.deepEqual(errors, []);
@@ -212,7 +246,7 @@ await chromeBuild(async (browser, url, fallback) => {
       wallet: progress.wallet,
       completed: progress.completedCalls,
       totalStars: progress.totalStars,
-      restore: 'confirmed, cancel, undo, reload',
+      restore: 'confirmed, cancel, undo, reload, learner, skills, v1 issued',
       protected: ['quota', 'other tab', 'corrupt local save', 'device settings'],
       errors,
     };

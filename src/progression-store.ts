@@ -1,11 +1,13 @@
+import { readStoredValue } from './migrate-storage';
 import type { SaveIssue } from './shared/phase2-types';
 import {
   createInitialProgression,
   parseProgressionState,
+  passExam,
   type ProgressionState,
 } from './shared/progression';
 
-export const SAVE_KEY = 'philly-fare:progression:v1';
+export const SAVE_KEY = 'redline-fare:progression:v1';
 export const PREVIOUS_SAVE_KEY = SAVE_KEY + ':previous';
 type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -28,7 +30,7 @@ export class ProgressionStore {
 
   previous(): ProgressionState | null {
     try {
-      const previous = this.getStorage().getItem(PREVIOUS_SAVE_KEY);
+      const previous = readStoredValue(this.getStorage(), PREVIOUS_SAVE_KEY);
       return previous === null ? null : parseProgressionState(JSON.parse(previous));
     } catch {
       return null;
@@ -40,7 +42,10 @@ export class ProgressionStore {
     this.issue = null;
     this.needsRecovery = false;
     try {
-      this.expected = this.getStorage().getItem(SAVE_KEY);
+      const storage = this.getStorage();
+      this.expected = readStoredValue(storage, SAVE_KEY);
+      readStoredValue(storage, PREVIOUS_SAVE_KEY);
+      readStoredValue(storage, SAVE_KEY + ':recovery');
     } catch {
       this.issue = 'unavailable';
       return createInitialProgression();
@@ -59,10 +64,17 @@ export class ProgressionStore {
 
   checkForChange(): void {
     try {
-      if (this.getStorage().getItem(SAVE_KEY) !== this.expected) this.issue = 'changed';
+      if (readStoredValue(this.getStorage(), SAVE_KEY) !== this.expected) this.issue = 'changed';
     } catch {
       this.issue = 'unavailable';
     }
+  }
+
+  /** The caller keeps the advanced state even if storage is unavailable or stale. */
+  completeExam(state: ProgressionState, exam: 'skills' | 'road'): ProgressionState {
+    const next = passExam(state, exam);
+    if (next !== state) this.save(next);
+    return next;
   }
 
   save(state: Readonly<ProgressionState>): void {
@@ -81,7 +93,7 @@ export class ProgressionStore {
       const storage = this.getStorage();
       const next = JSON.stringify(state);
       // The storage event can arrive after this input or settlement.
-      const current = storage.getItem(SAVE_KEY);
+      const current = readStoredValue(storage, SAVE_KEY);
       if (current !== this.expected && (restore || current !== next)) {
         this.issue = 'changed';
         return;
@@ -100,7 +112,7 @@ export class ProgressionStore {
             storage.setItem(copyKey, current);
             copied = true;
           }
-          if (restore && storage.getItem(SAVE_KEY) !== current) {
+          if (restore && readStoredValue(storage, SAVE_KEY) !== current) {
             this.issue = 'changed';
             return;
           }

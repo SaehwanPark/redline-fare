@@ -8,7 +8,7 @@ import { chromium, type Browser } from 'playwright';
 import { build, preview } from 'vite';
 import { clips, segment, type PaceClip } from './pace-driver';
 
-const outDir = mkdtempSync(join(tmpdir(), 'philly-pace-'));
+const outDir = mkdtempSync(join(tmpdir(), 'redline-pace-'));
 const dir = 'artifacts/browser/pace';
 const viewport = { width: 1280, height: 720 };
 mkdirSync(dir, { recursive: true });
@@ -67,7 +67,7 @@ async function capture(browser: Browser, base: string, clip: PaceClip) {
       '-color_primaries',
       'bt709',
       '-metadata',
-      'title=Philly Fare · ' + clip,
+      'title=Redline Fare · ' + clip,
       '-metadata',
       'comment=Map data © OpenStreetMap contributors, ODbL 1.0 · https://www.openstreetmap.org/copyright',
       path + '.mp4',
@@ -136,7 +136,7 @@ try {
     build: { outDir },
     plugins: [
       {
-        name: 'philly-pace',
+        name: 'redline-pace',
         transformIndexHtml: {
           order: 'pre',
           handler: (html) => html.replace('/src/main.ts', '/dev/browser/pace-scene.ts'),

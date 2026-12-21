@@ -67,3 +67,41 @@ it('rejects malformed, unrelated, ambiguous and oversize records', async () => {
     reason: 'size',
   });
 });
+
+it('writes the new format and verifies checksums on previous branded backups', async () => {
+  const file = JSON.parse(await encodeBackup(tuned));
+  expect(file.format).toBe('redline-fare');
+  file.format = 'philly-fare';
+  expect(await decodeBackup(JSON.stringify(file))).toEqual({
+    ok: true,
+    progress: tuned,
+    legacy: false,
+  });
+  file.progress.wallet++;
+  expect(await decodeBackup(JSON.stringify(file))).toEqual({ ok: false, reason: 'checksum' });
+});
+
+it('verifies version 1 before granting an existing driver a license', async () => {
+  const { schema, license, ...original } = tuned;
+  expect(schema).toBe(2);
+  expect(license).toBe('learner');
+  const sha256 = (await import('node:crypto'))
+    .createHash('sha256')
+    .update(JSON.stringify(original))
+    .digest('hex');
+  const backup = { format: 'philly-fare', version: 1, progress: original, sha256 };
+  expect(await decodeBackup(JSON.stringify(backup))).toEqual({
+    ok: true,
+    legacy: false,
+    progress: { ...tuned, license: 'issued' },
+  });
+  backup.progress.wallet++;
+  expect(await decodeBackup(JSON.stringify(backup))).toEqual({ ok: false, reason: 'checksum' });
+  for (const raw of [
+    { ...tuned, license: undefined },
+    { ...tuned, schema: undefined },
+    { ...original, licence: 'issued' },
+    { ...tuned, license: 2 },
+  ])
+    expect(await decodeBackup(JSON.stringify(raw))).toEqual({ ok: false, reason: 'format' });
+});

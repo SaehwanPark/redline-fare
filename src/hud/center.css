@@ -1,0 +1,193 @@
+.dc {
+  color: white;
+  position: fixed;
+  inset: 0;
+  --ink: #101c2c;
+  --mint: #76f5d2;
+  font-size: clamp(14px, 1.7vh, 19px);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.dc header,
+.dc footer {
+  position: absolute;
+  inset: 3vh 2.4vw auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.dc footer {
+  inset: auto 2.4vw 3vh;
+  align-items: flex-end;
+}
+.dc-card,
+.dc-actions button,
+.dc-actions a,
+.dc select {
+  border: 1px solid #ffffff30;
+  background: #101c2cf2;
+  box-shadow: 0 4px 12px #04080f22;
+  padding: 12px 16px;
+  border-radius: 12px;
+}
+.dc-guide,
+.dc-stats,
+.dc-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.dc-guide strong {
+  font: 900 34px/1 system-ui;
+  color: var(--accent);
+}
+.dc-guide > b {
+  padding-left: 14px;
+  border-left: 1px solid #fff4;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.dc small {
+  display: block;
+  color: var(--mint);
+  font-size: 0.88em;
+  margin-bottom: 4px;
+  font-weight: 750;
+}
+.dc-speed {
+  text-align: right;
+}
+.dc-speed b {
+  font-size: 2.25em;
+}
+.dc-speed span {
+  border-left: 1px solid #fff5;
+  margin-left: 7px;
+  padding-left: 10px;
+}
+.dc-warn {
+  color: #ff916e;
+}
+.dc-actions a,
+.dc-actions button,
+.dc select {
+  font: inherit;
+  text-decoration: none;
+  color: white;
+  cursor: pointer;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+.dc-actions {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.dc-actions .dc-main {
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 850;
+}
+.dc-actions :is(button, a):hover,
+.dc-actions :is(button, a):focus-visible {
+  outline: 2px solid var(--mint);
+}
+.dc-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #060e1b88;
+  pointer-events: auto;
+}
+.dc-panel {
+  width: min(548px, 92vw);
+  max-height: 96vh;
+  overflow: auto;
+  padding: clamp(18px, 3vh, 36px);
+  background: var(--ink);
+  border-top: 4px solid var(--accent);
+}
+.dc-panel h1 {
+  font-size: clamp(23px, 3.5vh, 36px);
+  margin: 10px 0;
+}
+.dc-panel p {
+  line-height: 1.6;
+  margin: 9px 0;
+  color: #e2eaf6;
+  word-break: keep-all;
+}
+.dc-panel .dc-actions {
+  margin-top: 20px;
+}
+.dc-stats {
+  color: #cedbf0;
+  flex-wrap: wrap;
+}
+.dc-stats b {
+  color: white;
+}
+.dc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+  color: var(--mint);
+}
+.dc select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px;
+  background: #1d3046;
+  color: white;
+}
+@media (max-width: 950px) {
+  .dc-actions button,
+  .dc-actions a {
+    padding: 10px;
+  }
+  .dc-guide {
+    gap: 7px;
+  }
+  .dc-stats {
+    font-size: 13px;
+  }
+}
+.dc-speed .dc-tires b {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-size: 1em;
+  color: var(--accent);
+}
+.dc-speed .dc-tires b.is-red {
+  color: #ff916e;
+}
+.dc footer:has(.hud-steering) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-items: start;
+}
+.dc footer:has(.hud-steering) .dc-card {
+  max-width: 100%;
+}
+.dc footer .hud-steering {
+  position: static;
+  transform: none;
+}
+.dc footer .dc-speed {
+  justify-self: end;
+}
+.dc footer .dc-stats span {
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .dc footer:has(.hud-steering) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dc footer .hud-steering {
+    grid-area: 2 / 1 / auto / -1;
+    justify-self: center;
+  }
+}

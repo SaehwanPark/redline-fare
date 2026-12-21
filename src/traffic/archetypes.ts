@@ -136,17 +136,12 @@ export const TIME_OF_DAY_PROFILES: Readonly<Record<TimeOfDay, TimeOfDayTrafficPr
 
 /** Selects an NPC archetype deterministically from a uniform sample in [0, 1). */
 export function pickNpcArchetype(sample01: number, doubleParkedScale = 1.0): NpcArchetype {
-  const adjustedWeights: number[] = NPC_ARCHETYPE_ORDER.map((key) => {
-    const base = NPC_ARCHETYPES[key].spawnWeight;
-    return key === 'double_parked' ? base * doubleParkedScale : base;
-  });
-  const total = adjustedWeights.reduce((acc, w) => acc + w, 0);
+  const total = 1 + NPC_ARCHETYPES.double_parked.spawnWeight * (doubleParkedScale - 1);
   let target = Math.max(0, Math.min(0.999999, sample01)) * total;
-  for (let i = 0; i < NPC_ARCHETYPE_ORDER.length; i += 1) {
-    target -= adjustedWeights[i] ?? 0;
-    if (target <= 0) {
-      return NPC_ARCHETYPE_ORDER[i] ?? 'commuter';
-    }
+  for (let i = 0; i < NPC_ARCHETYPE_ORDER.length; i++) {
+    const key = NPC_ARCHETYPE_ORDER[i]!;
+    target -= NPC_ARCHETYPES[key].spawnWeight * (key === 'double_parked' ? doubleParkedScale : 1);
+    if (target <= 0) return key;
   }
   return 'commuter';
 }

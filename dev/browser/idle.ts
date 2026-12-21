@@ -1,3 +1,5 @@
+import { useLicense } from './licensed';
+import { useEnglish } from './language';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Page } from 'playwright';
@@ -5,7 +7,7 @@ import { installDrawCounter } from './draw-calls';
 import { chromeBuild } from './production';
 
 const baseline = process.argv.includes('--baseline');
-const dir = process.env.PHILLY_IDLE_DIR ?? 'artifacts/browser/idle';
+const dir = process.env.REDLINE_IDLE_DIR ?? 'artifacts/browser/idle';
 mkdirSync(dir, { recursive: true });
 
 async function observe(page: Page, frames = 120) {
@@ -43,6 +45,8 @@ await chromeBuild(async (browser, url, fallback) => {
   await page.addInitScript(installDrawCounter, fallback);
   page.setDefaultTimeout(10_000);
   try {
+    await useEnglish(page);
+    await useLicense(page);
     await page.goto(url);
     await button('Start shift').waitFor();
     const reduced = await observe(page);

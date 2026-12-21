@@ -163,7 +163,7 @@ const CURBS: readonly CurbDef[] = [
 ];
 
 export const WHITEBOX_TEST_TRACK: WorldLayout = {
-  name: 'Philly Fare Whitebox Test Track',
+  name: 'Redline Fare Whitebox Test Track',
   halfExtentM: 200,
   baseSurface: 'asphalt',
   spawnPos: { x: 0, y: 0.85, z: 80 },

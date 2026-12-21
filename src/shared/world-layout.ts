@@ -1,3 +1,5 @@
+import type { Track } from './circuit/track';
+import type { streetLayout } from './street-layout';
 import type { CityChunkDef, LandmarkDef, ParkZoneDef, PotholeDef, WaterZoneDef } from './city-pack';
 import type { BuildingBlockDef } from './road-graph';
 import type { SurfaceTag, Vec3 } from './types';
@@ -24,6 +26,7 @@ export interface CurbDef {
 }
 
 export interface WallDef {
+  readonly fixture?: 'tree' | 'lamp' | 'bench' | 'signal';
   readonly id: string;
   readonly centerX: number;
   readonly centerZ: number;
@@ -49,6 +52,8 @@ export interface LaneMarkerDef {
 }
 
 export interface WorldLayout {
+  readonly circuit?: Track;
+  readonly street?: ReturnType<typeof streetLayout>;
   readonly name: string;
   readonly halfExtentM: number;
   readonly baseSurface: SurfaceTag;

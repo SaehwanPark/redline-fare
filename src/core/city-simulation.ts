@@ -1,5 +1,6 @@
 import { DispatchController, type DispatchCallbacks, type DispatchStepInput } from '../dispatch';
-import { computeAnchorRoute, NavigationController } from '../navigation';
+import { RecentRoads } from './recent-roads';
+import { NavigationController } from '../navigation';
 import {
   DEFAULT_CHUNK_SIZE_M,
   chunkAxis,
@@ -9,6 +10,7 @@ import {
 } from '../shared/city-pack';
 import {
   createNpcRenderBuffer,
+  MAX_NPC_SLOTS,
   type ActiveTrouble,
   type CallOffer,
   type CurbZoneVisual,
@@ -46,6 +48,7 @@ import {
   type UpgradeLoadout,
   type UpgradeSlot,
 } from '../shared/upgrades';
+import { overlapsNpc } from '../shared/vehicle-clearance';
 import type { WorldLayout } from '../shared/world-layout';
 import { TrafficManager } from '../traffic';
 import { HeadlessSimulation } from './simulation';
@@ -62,6 +65,7 @@ export interface CitySimulationOptions {
   readonly autoTroubles?: boolean | undefined;
   readonly upgrades?: UpgradeLoadout | undefined;
   readonly startingProgression?: ProgressionState | undefined;
+  readonly examination?: boolean;
   readonly freeVehicleMode?: boolean | undefined;
 }
 
@@ -93,9 +97,17 @@ export class CitySimulation {
   readonly dispatch: DispatchController;
   readonly npcRenderBuffer: NpcRenderBuffer;
 
-  private readonly routeEstimator = (fromId: string, toId: string): number | null => {
-    const res = computeAnchorRoute(this.roadGraph, fromId, toId, this.traffic.edgeWeights);
-    return res ? res.totalDistanceM : null;
+  private readonly recentRoads: RecentRoads;
+  private readonly routeEstimator = (fromId: string, toId: string) => {
+    const pos = this.sim.getSnapshot().position;
+    return this.recentRoads.estimate(
+      fromId,
+      toId,
+      this.navigation.getCurrentEdgeIndex(),
+      pos.x,
+      pos.z,
+      this.traffic.edgeWeights,
+    );
   };
 
   private readonly dispatchInput: {
@@ -121,6 +133,7 @@ export class CitySimulation {
   private readonly chunkEdgeScratch: number[] = [];
   private readonly activeChunkIdxScratch: number[] = [];
   private navRefreshCounter = 0;
+  private curbBlocked = false;
 
   private readonly timeScratch = advanceTimeCycle('midday', 0, 0, false);
   private readonly forwardScratch = { x: 0, z: -1 };
@@ -141,6 +154,7 @@ export class CitySimulation {
     options: CitySimulationOptions,
   ) {
     this.sim = sim;
+    this.recentRoads = new RecentRoads(roadGraph);
     this.dispatchInput = {
       dt: FIXED_DT,
       tick: 0,
@@ -168,9 +182,18 @@ export class CitySimulation {
     this.roadGraph = roadGraph;
     this.cityPack = options.cityPack ?? null;
     this.navigation = new NavigationController(roadGraph, sim.eventBus);
-    this.traffic = new TrafficManager(roadGraph, sim.eventBus);
-    this.dispatch = new DispatchController(roadGraph, sim.eventBus, () => sim.getDrivingMode());
-    this.npcRenderBuffer = createNpcRenderBuffer(48);
+    this.traffic = new TrafficManager(
+      roadGraph,
+      sim.eventBus,
+      options.examination ? 12 : undefined,
+    );
+    this.dispatch = new DispatchController(
+      roadGraph,
+      sim.eventBus,
+      () => sim.getDrivingMode(),
+      options.examination,
+    );
+    this.npcRenderBuffer = createNpcRenderBuffer(MAX_NPC_SLOTS);
 
     this.autoCycleTime = options.autoCycleTime ?? this.cityPack !== null;
     this.autoTroubles = options.autoTroubles ?? this.cityPack !== null;
@@ -223,6 +246,7 @@ export class CitySimulation {
       } else if (event.type === 'pothole_hit') {
         this.dispatch.notifyPotholeHit(event.severity);
       } else if (event.type === 'settlement') {
+        this.recentRoads.settle();
         this.progression = recordTripEarnings(
           this.progression,
           event.report.totalPayout,
@@ -261,6 +285,7 @@ export class CitySimulation {
       snap.position.z,
     );
     this.dispatch.reset();
+    this.recentRoads.reset();
     this.dispatch.setWallet(this.progression.wallet);
     this.stageElapsedSec = 0;
     this.totalCycleElapsedSec = 0;
@@ -293,7 +318,11 @@ export class CitySimulation {
     }
 
     // 2. Sync hybrid NPC colliders (<=15m kinematic, collided dynamic) before stepping physics
-    const proxies = this.traffic.collectHybridProxies(preSnap.position.x, preSnap.position.z);
+    const proxies = this.traffic.collectHybridProxies(
+      preSnap.position.x,
+      preSnap.position.z,
+      !!preSnap.poles?.fallen.length,
+    );
     this.sim.syncNpcProxies(proxies);
 
     // 3. Step physics (120Hz)
@@ -323,6 +352,11 @@ export class CitySimulation {
       postFwd.z,
       snap.speedMs,
       this.dispatch.isAutoStopping(),
+      snap.linearVelocity.x,
+      snap.linearVelocity.z,
+      this.sim.getPreset().halfLengthM,
+      this.sim.getPreset().halfWidthM,
+      snap.freelookYaw,
     );
 
     // 5. Refresh navigation guidance (~30Hz, chunk-local edge scan when CityDataPack present)
@@ -385,12 +419,23 @@ export class CitySimulation {
     frame.surface = snap.dominantSurface;
     frame.timeOfDay = this.traffic.getTimeOfDay();
     frame.currentEdgeIndex = this.navigation.getCurrentEdgeIndex();
+    const phase = this.dispatch.getPhase();
+    if ((phase === 'to_pickup' || phase === 'to_dropoff') && snap.speedMs > 0.1)
+      this.recentRoads.mark(frame.currentEdgeIndex, frame.carX, frame.carZ);
     const cmd = this.dispatch.step(frame, this.dispatchCallbacks);
 
     if (cmd.justStarted) {
+      this.curbBlocked = false;
       this.sim.beginKinematicPose(cmd.x, cmd.y, cmd.z, cmd.yawRad);
     } else if (cmd.active) {
-      this.sim.setKinematicPose(cmd.x, cmd.y, cmd.z, cmd.yawRad);
+      // The car is already in the pickup zone. Hold the last safe pose
+      // for this stop so a departing NPC cannot cause a jump to the anchor.
+      for (let i = 0; i < proxies.length && !this.curbBlocked; i++) {
+        const n = proxies[i]!;
+        if (n.active)
+          this.curbBlocked = overlapsNpc(cmd.x, cmd.z, cmd.yawRad, this.sim.getPreset(), n, 0.2);
+      }
+      if (!this.curbBlocked) this.sim.setKinematicPose(cmd.x, cmd.y, cmd.z, cmd.yawRad);
     } else if (cmd.justEnded) {
       this.sim.endKinematicPose();
     }
@@ -420,6 +465,10 @@ export class CitySimulation {
   acceptOffer(): boolean {
     const snap = this.sim.getSnapshot();
     return this.dispatch.acceptOffer(snap.tick, snap.simTimeSec, this.dispatchCallbacks);
+  }
+
+  resumeExamRide(): void {
+    this.dispatch.resumeExamRide(this.dispatchCallbacks);
   }
 
   declineOffer(): void {

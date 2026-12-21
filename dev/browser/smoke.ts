@@ -1,3 +1,5 @@
+import { useLicense } from './licensed';
+import { useEnglish } from './language';
 import { checkEmbed } from './iframe';
 import { startShift, quickControls } from './start-shift';
 import assert from 'node:assert/strict';
@@ -6,7 +8,7 @@ import { chromium, firefox, webkit, type Browser } from 'playwright';
 import { productionSite } from './production';
 import { parseProgressionState } from '../../src/shared/progression';
 
-const key = 'philly-fare:progression:v1';
+const key = 'redline-fare:progression:v1';
 const before = readFileSync('artifacts/before-rr.json', 'utf8');
 const restored = parseProgressionState(
   JSON.parse(readFileSync('artifacts/progression.json', 'utf8')),
@@ -27,6 +29,8 @@ async function check(browser: Browser, url: string, engine: string) {
       Object.defineProperty(navigator, 'gpu', { value: undefined }),
     );
   const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await useEnglish(page);
+  await useLicense(page);
   await page.goto(url);
   await startShift(page);
   await button('Accept (F)').waitFor();
@@ -190,9 +194,9 @@ async function check(browser: Browser, url: string, engine: string) {
   const damaged = '{"wallet":12,';
   await page.evaluate(([k, value]) => localStorage.setItem(k!, value!), [key, damaged]);
   await page.reload();
-  await startShift(page);
-  await quickControls(page);
-  await button('FF').click();
+  await page.locator('[data-license=learner]').waitFor();
+  await page.keyboard.press('g');
+  await page.locator('.hud-vehicle-card').first().click();
   assert.equal(await page.evaluate((k) => localStorage.getItem(k + ':recovery'), key), damaged);
   const fresh = parseProgressionState(await read());
   assert(fresh && fresh.completedCalls === 0 && fresh.activeVehicleId === 'ff_compact');

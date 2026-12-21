@@ -6,35 +6,46 @@
 
 <a id="post-launch"></a>
 
-## v1.0 이후 개발 순서
+## Phase 12~17 · 도심과 서킷 주행 품질 개선 계획
 
-출시 후 플레이 피드백을 바탕으로 정리한 우선순위다. 아래 작업의 버전과 배포 일정은 미정이다. [기존 6단계](#1-마일스톤-기반-6단계-로드맵)의 판정은 출시 당시 기록으로 유지한다.
+1.25.0 이후의 제안이다. [고정 장면 10곳과 공통 판정 기준](artwork.md#criteria)을 사용한다. 시각 변경마다 실제 주행 스크린샷을 비교하고 영상은 Phase 17의 최종 검토에만 사용한다. 충돌·접지·시야·성능 기준을 모두 지켜야 한다.
 
-### 먼저 고칠 항목
-
-| 순서 | 작업 | 확인할 결과 |
-|---|---|---|
-| 1 | [#20](https://github.com/SaehwanPark/redline-fare/issues/20) 마우스 조향 표시와 감도 · [#21](https://github.com/SaehwanPark/redline-fare/issues/21) 코너링 · [#22](https://github.com/SaehwanPark/redline-fare/issues/22) 거리 충돌 | 중립과 실제 조향을 읽을 수 있고 50km/h 코너와 고속 복구가 안정적이며 보이는 장애물에 반응한다. |
-| 2 | [#23](https://github.com/SaehwanPark/redline-fare/issues/23) 배차 다양성 · [#24](https://github.com/SaehwanPark/redline-fare/issues/24) 주행 설정 · [#25](https://github.com/SaehwanPark/redline-fare/issues/25) 한국어 기본과 영어 선택 | 첫 호출과 도로 반복을 줄인다. 개인 물리 설정을 저장하고 첫 화면에서 언어를 선택한다. 설정 개편부터 번역 키를 공유한다. |
-| 병행 | [#26](https://github.com/SaehwanPark/redline-fare/issues/26) 차량 후면 · [#27](https://github.com/SaehwanPark/redline-fare/issues/27) 점포와 수관 · [#28](https://github.com/SaehwanPark/redline-fare/issues/28) 심야 조명 | 기존 모델과 위치를 유지하며 [네 장면](artwork.md#네-장면에서-확인한-차이)으로 전후 차이를 확인한다. |
-
-### 차기 미술 로드맵
-
-[미술 방향·증빙·참고자료](artwork.md)를 기준으로 작은 시안부터 검토한다. **Three.js 우선, 실사풍 선호**를 반영하되 데포르메도 같은 조건에서 비교한다. 아래 단계는 즉시 개선 이슈의 완료 조건에 포함하지 않는다.
-
-| 단계 | 산출물과 다음 단계 판단 기준 |
-|---|---|
-| Art 0 · 시안 | 브로드 한 블록과 기본 FF의 두 시안을 낮과 밤에 대조한다. 도로 시야·성능·제작 비용과 스타일 선택 근거를 기록한다. |
-| Art 1 · 차량 | 차종별 실루엣·실내·램프와 NPC 거리별 모델을 만든다. 곡면 품질과 수정 비용을 보고 Blender 제작 실험 여부를 결정한다. |
-| Art 2 · 건축 | 좁은 필지와 입체 점포, 구역별 외벽과 랜드마크를 만든다. 시청 축과 골목 입구를 보존한다. |
-| Art 3 · 거리 | 노면 마모·연석·배수구·거리 소품을 확장한다. 공용 배치와 충돌 경계를 맞춘다. |
-| Art 4 · 자연과 수변 | 식생과 공원, 교량과 강둑, 원경을 거리별로 단순화하고 합류·곡선 출구 가림을 확인한다. |
-| Art 5 · 빛과 재질 | 구역별 반사와 차체 국소광, 대기와 야간 색을 통합한다. 등화와 정차 안내를 구분한다. |
-| Art 6 · 마무리 | 주차 차량·점포·승객 표현의 밀도를 조정하고 Chrome 두 경로의 네 장면과 배포 예산을 재검증한다. 보행자 행동은 별도 기획한다. |
+| 단계 | 범위 | 단계 통과 조건 | 마지막 검증 이슈 |
+| --- | --- | --- | --- |
+| [Phase 12](artwork.md#phase-12) | 비교 도구와 충돌 기준선 | 10장면 반복 촬영과 접촉 감사에서 정상 사례와 실패 사례를 구별한다. | [#100](https://github.com/SaehwanPark/redline-fare/issues/100) |
+| [Phase 13](artwork.md#phase-13) | 차량과 바퀴의 움직임 | 8차종의 외관과 접지 표현을 개선하고 동일 입력의 차체 반응을 유지한다. | [#103](https://github.com/SaehwanPark/redline-fare/issues/103) |
+| [Phase 14](artwork.md#phase-14) | 세 서킷의 노면과 주변 환경 | 6장면, 144조건 완주, 192건 연습 재시작과 고스트 검증을 통과한다. | [#107](https://github.com/SaehwanPark/redline-fare/issues/107) |
+| [Phase 15](artwork.md#phase-15) | 필라델피아 거리와 교통 | 4장면과 기둥 파손·교통·면허·정산을 확인한다. | [#110](https://github.com/SaehwanPark/redline-fare/issues/110) |
+| [Phase 16](artwork.md#phase-16) | 빛과 카메라 | 주야간 가독성과 HUD를 보존하고 양쪽 렌더러에서 프레임 예산을 지킨다. | [#113](https://github.com/SaehwanPark/redline-fare/issues/113) |
+| [Phase 17](artwork.md#phase-17) | 최종 후보와 검증 보고서 | 동일 후보의 화면·장거리 회귀·음향 포함 영상과 배포 자료를 대조한다. | [#116](https://github.com/SaehwanPark/redline-fare/issues/116) |
 
 ## 1. 마일스톤 기반 6단계 로드맵
 
 **v1.0.0 · 데스크톱 Chrome** — [Phase 4](phase-4.md)와 [Phase 5](phase-5.md)를 마쳤다. [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에서 실행할 수 있다. [출시 검증](validation-1.0.0.md)은 WebGPU·WebGL2의 주행과 정산, [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)는 배포 파일과 공개 주소의 대조 결과를 담는다.
+
+**출시 이후 변경 사항**은 [주행·설정·언어 개선 검증](quality.md)과 [차체·거리·야간 조명 전후 비교](visual-comparison.md)에 기록했다. [1.9.1 통합 검증](validation-1.9.1.md)에서 기존 저장 파일과 전체 경로, 실제 시간 주행 결과를 확인할 수 있다. [1.10.0~1.13.0 도심 주행 검증](road-tests.md)에 #40~#43의 키보드 회전, 위험 접근 대응, 화면 내 교통 유지와 기둥 파손 결과를 정리했다.
+
+**1.14.1~1.18.1**에서 [접지와 드라이빙 센터](driving-center.md)를 추가했다. 신규 운전자는 기능 시험과 필라델피아 도로주행을 통과하면 영업을 시작한다. 기존 정상 저장과 백업은 면허를 인정한다. 휠스핀 개선과 연습·시험, 진행 저장을 검증하고 같은 코스에서 8차종의 72개 조건을 비교했다.
+
+**1.19.0**에서 [저속 접지와 키보드 가속](driving-center.md)을 조정했다. 드라이빙 센터와 시내에서 계기판 65km/h까지 네 바퀴가 구르도록 하고 W·↑를 계속 누르면 코너 진입과 탈출에 맞춰 가속량을 조절한다. 순정과 전 부품 2단계의 576조건, 순정 코스 72조건과 Chrome 두 렌더링 경로에서 검증했다.
+
+**1.19.1**에서 [직선 가속과 접지 회복](driving-center.md)을 보완했다. W·↑를 유지한 채 변속하거나 자갈과 선로를 통과할 때 바퀴별 접지 여유에 맞춰 페달을 조절한다. 탄성 범위 안에서 작동하는 구동륜은 접지 이용률이 높아도 마찰 경고를 내지 않는다.
+
+**1.20.0**에서 [코너 재가속과 마우스 복귀](driving-center.md)를 조정했다. 주행 중 다시 가속할 때 가볍게 밟고, 앞이 밀리거나 뒤가 돌아가는 움직임을 줄였다. 마우스를 멈추면 중립으로 돌아오고 반대 방향으로 살짝 움직이면 더 빨리 풀린다. 연습과 두 시험에서도 시내와 같은 마우스·앞바퀴 눈금을 보여 준다.
+
+[솔로 서킷 초기 계획](circuit-roadmap.md)에서 Phase 6~11의 통과 기준과 구현 이슈 19건을 확인할 수 있다. 아래는 단계별 실제 결과다.
+
+**Phase 11 · 1.25.0 완료** · [144회 완주와 720회 기동 기준선, 조정 전후](circuit-tuning.md)에 따라 급제동과 코너 탈출 시 접지를 개선했다. [통합 검증](circuit-release.md)에서 세 종류 입력의 조정 전후 432쌍, 별도 시드의 연속 720랩, 두 Chrome 경로의 기록과 고스트, 주야간 성능, 면허와 영업 저장을 확인했다.
+
+**Phase 10** · [세 코스의 코너와 섹터 연습, 고스트, 코너 안내와 보닛 시점](circuit-driving.md)을 추가하고 [재시작·기록 격리 및 주야간 성능](circuit-validation.md)을 확인했다.
+
+**Phase 9** · [1968년 남쪽 코스](circuit-sources.md)를 복원하고 [급경사 복구](circuit-validation.md)를 확인했다.
+
+**Phase 8** · [북쪽 코스의 T13 계측과 구간별 하중](circuit-validation.md)을 확인했다.
+
+**Phase 7** · [GP 자유 주행과 타임 어택](circuit-validation.md)을 첫 화면에 연결했다.
+
+**Phase 6** · [3D 시험장과 AI 실입력 검증](circuit-validation.md)을 통과했다.
 
 **v0.4.1 당시 판정** — Phase 3에서 게임 시스템을 동결했다. 미니 시티 27건, 필라델피아 256조건과 전체 1,892쌍의 순정 FF·혼합 조건 주행, 자연 배차 24회에서 684건 정산, 실제 정산 기반 최종 차량 구매와 재접속을 확인했다. [검증 기록](validation-0.4.1.md)에 조건·수치·반례·재현 명령을 남겼다. 아래 버전별 수치는 각 버전 당시의 기록이다.
 

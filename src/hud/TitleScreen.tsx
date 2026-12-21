@@ -1,3 +1,7 @@
+import { useEffect } from 'preact/hooks';
+import { connectedPad, watchPad } from '../input/gamepad-menu';
+import { tripCount, useText } from './messages';
+import { LanguagePicker } from './LanguagePicker';
 import type { HudSnapshot } from '../shared/types';
 import type { HudActions } from './App';
 import './title.css';
@@ -9,15 +13,29 @@ export function TitleScreen({
   snapshot: Readonly<HudSnapshot>;
   actions: HudActions;
 }) {
+  const panel = snapshot.panel;
+  useEffect(() => {
+    if (!panel)
+      return watchPad((pressed) => {
+        if (pressed & 4) actions.onCircuit();
+      });
+  }, [actions, panel]);
+  const t = useText();
   const issue = snapshot.phase2?.progression?.saveIssue;
   const rides = snapshot.phase2?.dispatch.completedCalls ?? 0;
   return (
-    <main class="title-screen hud-interactive" aria-label="Main menu">
-      <div class="title-content">
+    <main class="title-screen hud-interactive" aria-label={t('Main menu')}>
+      <LanguagePicker value={snapshot.settings.language} change={actions.onChangeSettings} />
+      <div class="title-content" data-license={snapshot.license}>
         <h1>
-          <img src="./philly-fare.svg" alt="Philly Fare" width="439" height="220" />
+          <img src="./redline-fare.svg" alt="Redline Fare" width="439" height="220" />
         </h1>
-        <nav class="title-menu" aria-label="Drive">
+        <nav class="title-menu" aria-label={t('Driving menu')}>
+          {snapshot.license !== 'issued' && (
+            <div class="title-license">
+              {t('Driver license')} · {snapshot.license === 'learner' ? 1 : 2} / 2
+            </div>
+          )}
           <button
             type="button"
             class="title-drive"
@@ -27,9 +45,28 @@ export function TitleScreen({
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 4h5l7 8-7 8H3l7-8zm8 0h5l7 8-7 8h-5l7-8z" fill="currentColor" />
             </svg>
-            Start shift
+            {snapshot.license === 'issued'
+              ? t('Start shift')
+              : snapshot.license === 'skills'
+                ? t('Road test')
+                : t('Start skills test')}{' '}
             <kbd aria-hidden="true">Enter</kbd>
           </button>
+          <div class="title-secondary">
+            <button type="button" class="title-link title-center" onClick={actions.onPractice}>
+              {snapshot.license === 'issued' ? t('Driving center') : t('Free practice')}
+            </button>
+            <button
+              type="button"
+              class="title-link title-track"
+              onClick={actions.onCircuit}
+              aria-keyshortcuts="C"
+            >
+              <i aria-hidden="true" />
+              {snapshot.settings.language === 'ko' ? '서킷 주행' : 'Circuit driving'}{' '}
+              <kbd aria-hidden="true">{connectedPad() ? 'X' : 'C'}</kbd>
+            </button>
+          </div>
           <div class="title-links">
             <button
               type="button"
@@ -37,16 +74,16 @@ export function TitleScreen({
               onClick={actions.onToggleGarage}
               aria-keyshortcuts="G"
             >
-              Garage <kbd aria-hidden="true">G</kbd>
+              {t('Garage')} <kbd aria-hidden="true">G</kbd>
             </button>
             <button type="button" class="title-link" onClick={actions.onOpenSettings}>
-              Settings
+              {t('Settings')}
             </button>
             <button type="button" class="title-link" onClick={actions.onOpenBackup}>
-              Backups
+              {t('Backups')}
             </button>
             <button type="button" class="title-link" onClick={actions.onOpenCredits}>
-              Credits
+              {t('Credits')}
             </button>
           </div>
         </nav>
@@ -54,10 +91,10 @@ export function TitleScreen({
       {(issue || snapshot.unreadableSave) && (
         <div class="title-warning" role="status">
           {issue === 'changed'
-            ? 'Save changed in another tab · Reload before driving'
+            ? t('Save changed in another tab · Reload before driving')
             : issue === 'unavailable'
-              ? 'Local saving unavailable · Export from Backups'
-              : 'Local save unreadable · Restore from Backups'}
+              ? t('Local saving unavailable · Export from Backups')
+              : t('Local save unreadable · Restore from Backups')}
         </div>
       )}
       <footer class="title-bottom">
@@ -75,7 +112,7 @@ export function TitleScreen({
           <b>{snapshot.presetName}</b>
           {rides > 0 && (
             <span>
-              {rides} {rides === 1 ? 'trip' : 'trips'} · ${snapshot.phase2?.dispatch.wallet}
+              {tripCount(t, rides)} · ${snapshot.phase2?.dispatch.wallet}
             </span>
           )}
         </div>

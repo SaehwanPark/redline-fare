@@ -1,3 +1,5 @@
+import { issued, useLicense } from './licensed';
+import { useEnglish } from './language';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Browser, Page } from 'playwright';
@@ -5,7 +7,7 @@ import { chromeBuild } from './production';
 import { installDrawCounter } from './draw-calls';
 import { saveKey } from './keyboard';
 
-const dir = process.env.PHILLY_FIRST_DIR ?? 'artifacts/browser/first-fare';
+const dir = process.env.REDLINE_FIRST_DIR ?? 'artifacts/browser/first-fare';
 mkdirSync(dir, { recursive: true });
 
 async function checkLayout(page: Page, selectors: string[]) {
@@ -50,7 +52,9 @@ async function firstCall(browser: Browser, url: string, fallback: boolean) {
   });
   await page.addInitScript(installDrawCounter, fallback);
   try {
-    await page.goto(url);
+    await useEnglish(page);
+    await useLicense(page);
+    await page.goto(url + '?seed=20261219');
     const start = page.getByRole('button', { name: 'Start shift' });
     await start.waitFor();
     await page.evaluate(() => document.fonts.ready);
@@ -101,7 +105,10 @@ async function firstCall(browser: Browser, url: string, fallback: boolean) {
     // Exceed the original offer timeout in real time, including user gestures.
     await page.waitForTimeout(Math.max(0, 26000 - (Date.now() - since)));
     const waitedMs = Date.now() - since;
-    assert.equal(await page.evaluate((k) => localStorage.getItem(k), saveKey), null);
+    assert.equal(
+      await page.evaluate((k) => localStorage.getItem(k), saveKey),
+      JSON.stringify(issued),
+    );
     assert.equal(tracks, 0, 'Title started music');
     assert.equal(await page.locator('.hud-call-card').count(), 0);
     if (fallback) await page.keyboard.press('Enter');

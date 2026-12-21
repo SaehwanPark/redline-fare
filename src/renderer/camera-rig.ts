@@ -11,16 +11,23 @@ import { chaseProfile } from './chase-profile';
 export class ChaseCameraRig {
   readonly camera: THREE.PerspectiveCamera;
   private smoothedYaw = 0;
+  private readonly lastTarget = new THREE.Vector3();
+  private readonly travel = new THREE.Vector3();
   private currentPos = new THREE.Vector3(0, 4.2, 90);
   private currentLook = new THREE.Vector3(0, 1.0, 80);
   private targetPos = new THREE.Vector3();
   private targetLook = new THREE.Vector3();
   private carForward = new THREE.Vector3(0, 0, -1);
   private tempQuat = new THREE.Quaternion();
+  private readonly eye = new THREE.Vector3();
+  private readonly sight = new THREE.Vector3();
   private shakePhase = 0;
   private initialized = false;
 
-  constructor(aspect: number) {
+  constructor(
+    aspect: number,
+    private readonly circuit = false,
+  ) {
     this.camera = new THREE.PerspectiveCamera(chaseProfile.lowFov, aspect, 0.2, 960);
   }
 
@@ -53,6 +60,7 @@ export class ChaseCameraRig {
   resetToSnapshot(snapshot: Readonly<VehicleSnapshot>): void {
     this.camera.fov = chaseProfile.lowFov;
     this.camera.updateProjectionMatrix();
+    this.lastTarget.copy(snapshot.position);
     this.tempQuat.set(
       snapshot.rotation.x,
       snapshot.rotation.y,
@@ -81,11 +89,22 @@ export class ChaseCameraRig {
     interpPos: THREE.Vector3,
     interpQuat: THREE.Quaternion,
     dt: number,
+    slope = 0,
+    hood = false,
   ): void {
     if (!this.initialized) {
       this.resetToSnapshot(snapshot);
     }
 
+    if (this.circuit) {
+      // Follow most of the translation before damping. At 200 km/h smoothing
+      // the entire world-space offset used to add over four metres of lag.
+      this.travel.subVectors(interpPos, this.lastTarget);
+      this.travel.y *= 0.6;
+      this.currentPos.addScaledVector(this.travel, 0.76);
+      this.currentLook.addScaledVector(this.travel, 0.53);
+      this.lastTarget.copy(interpPos);
+    }
     this.carForward.set(0, 0, -1).applyQuaternion(interpQuat);
     const bodyYaw = Math.atan2(-this.carForward.x, -this.carForward.z);
 
@@ -108,12 +127,12 @@ export class ChaseCameraRig {
 
     this.targetPos.set(
       interpPos.x + Math.sin(viewYaw) * dist,
-      Math.max(0.85, interpPos.y + height),
+      Math.max(slope ? -Infinity : 0.85, interpPos.y + height - slope * dist),
       interpPos.z + Math.cos(viewYaw) * dist,
     );
     this.targetLook.set(
       interpPos.x - Math.sin(viewYaw) * lerp(5.5, 9.5, speedT),
-      interpPos.y + 0.85 + snapshot.freelookPitch * 1.4,
+      interpPos.y + 0.85 + slope * lerp(5.5, 9.5, speedT) + snapshot.freelookPitch * 1.4,
       interpPos.z - Math.cos(viewYaw) * lerp(5.5, 9.5, speedT),
     );
 
@@ -137,14 +156,39 @@ export class ChaseCameraRig {
         : 0;
     this.shakePhase += dt * (24 + snapshot.speedMs * 1.6);
     const shakeX = Math.sin(this.shakePhase * 1.3) * shakeAmp;
-    const shakeY = Math.cos(this.shakePhase * 2.1) * shakeAmp * 0.85;
+    let shakeY = Math.cos(this.shakePhase * 2.1) * shakeAmp * 0.85;
+    // One short pulse for both the plinth and shaft, sampled in simulation time.
+    const poles = snapshot.poles;
+    if (poles && poles.hitAt >= 0) {
+      const phase = (snapshot.simTimeSec - poles.hitAt) / 0.22;
+      if (phase >= 0 && phase < 1)
+        shakeY +=
+          0.14 * clamp01(poles.impulse / 14000) * (1 - phase) ** 2 * Math.sin(phase * Math.PI * 3);
+    }
 
     this.camera.position.set(
       this.currentPos.x + shakeX,
       this.currentPos.y + shakeY,
       this.currentPos.z,
     );
-    this.camera.lookAt(this.currentLook);
+    // Keep the chase damper warm when switching views. A chassis-mounted
+    // camera uses the interpolated pose, including the actual grade and bank.
+    if (hood) {
+      const yaw = snapshot.freelookYaw;
+      this.eye.set(0, 0.53, -0.725).applyQuaternion(interpQuat).add(interpPos);
+      this.sight
+        .set(-Math.sin(yaw), -0.083 + snapshot.freelookPitch, -Math.cos(yaw))
+        .applyQuaternion(interpQuat)
+        .add(this.eye);
+      this.camera.position.copy(this.eye);
+      this.camera.up.set(0, 1, 0).applyQuaternion(interpQuat);
+      this.camera.up.y += 0.35;
+      this.camera.up.normalize();
+      this.camera.lookAt(this.sight);
+    } else {
+      this.camera.up.set(0, 1, 0);
+      this.camera.lookAt(this.currentLook);
+    }
 
     // Speed-linked FOV (55° -> 68° per render-perf-budget SSOT)
     const targetFov = lerp(chaseProfile.lowFov, chaseProfile.highFov, speedT);

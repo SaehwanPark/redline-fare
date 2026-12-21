@@ -32,6 +32,30 @@ def registered_files():
   return files
 
 
+def build_files(graph, refs):
+  """Trace all Vite imports from the page, including split style sheets."""
+  entry = graph["index.html"]
+  if not entry.get("isEntry") or "./" + entry["file"] not in refs:
+    raise ValueError("The Vite entry does not match index.html")
+  pending = ["index.html"]
+  visited = set()
+  names = set()
+  while pending:
+    key = pending.pop()
+    if key in visited:
+      continue
+    if key not in graph:
+      raise ValueError(f"Missing Vite dependency {key}")
+    visited.add(key)
+    node = graph[key]
+    names.add(node["file"])
+    names.update(node.get("css", []))
+    names.update(node.get("assets", []))
+    pending.extend(node.get("imports", []))
+    pending.extend(node.get("dynamicImports", []))
+  return names
+
+
 def package(release=False):
   version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
   if not re.fullmatch(r"\d+\.\d+\.\d+", version):
@@ -64,12 +88,17 @@ def package(release=False):
   if not refs or any(not ref.startswith("./") or ref[2:] not in files for ref in refs):
     raise ValueError("index.html must load packaged assets through relative paths")
 
-  for name in files.keys() - required:
-    if f"./{name}" not in refs:
-      raise ValueError(f"Unreferenced production file {name}")
+  graph = json.loads((OUT / "vite-manifest.json").read_text(encoding="utf-8"))
+  reachable = build_files(graph, refs)
+  missing = reachable.difference(files)
+  if missing:
+    raise ValueError(f"Missing Vite assets {sorted(missing)}")
+  extra = files.keys() - required - reachable
+  if extra:
+    raise ValueError(f"Unreferenced production files {sorted(extra)}")
   OUT.mkdir(exist_ok=True)
   suffix = "" if release else "-qa"
-  output = OUT / f"philly-fare-{version}{suffix}.zip"
+  output = OUT / f"redline-fare-{version}{suffix}.zip"
   with TemporaryDirectory(dir=OUT) as temp:
     archive = Path(temp) / output.name
     with ZipFile(archive, "w") as bundle:

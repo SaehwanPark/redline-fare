@@ -3,6 +3,7 @@ import { clamp01, lerp } from '../shared/math';
 import type { LandmarkDef, ParkZoneDef, WaterZoneDef } from '../shared/city-pack';
 import type { ActiveTrouble, NpcRenderBuffer } from '../shared/phase2-types';
 import type { RoadGraph } from '../shared/road-graph';
+import { useText } from './messages';
 
 export interface MinimapData {
   readonly graph: RoadGraph;
@@ -27,8 +28,10 @@ const SIZE_PX = 166;
  * Receives read-only road graph & telemetry props from the app shell so HUD never imports Traffic/Nav.
  */
 export function Minimap(props: { data: MinimapData }) {
+  const t = useText();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { data } = props;
+  const marker = data.targetPurpose === 'dropoff' ? 'D' : 'P';
   const size = useRef(SIZE_PX);
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
@@ -214,7 +217,7 @@ export function Minimap(props: { data: MinimapData }) {
       ctx.font = 'bold 8px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(data.targetPurpose === 'dropoff' ? 'D' : 'P', mx, my + 0.5);
+      ctx.fillText(marker, mx, my + 0.5);
     }
 
     // 6. Player arrow centered (heading from -Z forward yawRad)
@@ -234,10 +237,15 @@ export function Minimap(props: { data: MinimapData }) {
     ctx.fill();
     ctx.stroke();
     ctx.restore();
-  }, [data]);
+  }, [data, marker]);
 
+  const name = t('Auto-zoom minimap');
+  const label =
+    data.targetPos && data.targetPurpose
+      ? `${name} · ${marker} ${t(data.targetPurpose === 'dropoff' ? 'Dropoff' : 'Pickup')}`
+      : name;
   return (
-    <div class="hud-minimap" aria-label="Auto-zoom minimap">
+    <div class="hud-minimap" role="img" aria-label={label}>
       <canvas ref={canvasRef} />
       <span class="hud-minimap-compass" aria-hidden="true">
         N

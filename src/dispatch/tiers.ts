@@ -104,7 +104,7 @@ export const PASSENGER_TIERS: Readonly<Record<PassengerTier, PassengerTierSpec>>
     ],
     dropoffLines: {
       Smooth: 'Clean, maybe a little tame next time.',
-      Skid: 'Nice lock-up into the curb!',
+      Skid: 'Now that’s a hard stop!',
       Stylish: 'WHOA — that slide entry was insane!',
     },
   },

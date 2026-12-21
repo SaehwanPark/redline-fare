@@ -21,6 +21,42 @@ export interface SurfaceDefinition {
 }
 
 export const SURFACES: Readonly<Record<SurfaceTag, SurfaceDefinition>> = {
+  kerb: {
+    tag: 'kerb',
+    label: 'Kerb',
+    gripMultiplier: 0.84,
+    rollingResistance: 1.25,
+    bumpAmplitudeM: 0.014,
+    bumpSpatialFreq: 1.4,
+    rumbleGain: 0.96,
+    skidPitchScale: 1.12,
+    colorHex: 0xbf3340,
+    badgeColorCss: '#ff8366',
+  },
+  grass: {
+    tag: 'grass',
+    label: 'Grass',
+    gripMultiplier: 0.48,
+    rollingResistance: 4,
+    bumpAmplitudeM: 0.018,
+    bumpSpatialFreq: 0.8,
+    rumbleGain: 0.72,
+    skidPitchScale: 0.65,
+    colorHex: 0x567331,
+    badgeColorCss: '#a9cf72',
+  },
+  concrete: {
+    tag: 'concrete',
+    label: 'Concrete',
+    gripMultiplier: 0.94,
+    rollingResistance: 1.1,
+    bumpAmplitudeM: 0.005,
+    bumpSpatialFreq: 0.3,
+    rumbleGain: 0.38,
+    skidPitchScale: 1.04,
+    colorHex: 0xb9b5a8,
+    badgeColorCss: '#ddd9ce',
+  },
   asphalt: {
     tag: 'asphalt',
     label: 'Asphalt',

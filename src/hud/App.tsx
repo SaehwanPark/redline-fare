@@ -1,3 +1,6 @@
+import { SteeringGauge } from './SteeringGauge';
+import { TireStatus } from './TireStatus';
+import { useText } from './messages';
 import type { DrivingMode, DrivetrainType, VehicleId } from '../shared/presets';
 import type { ProgressionState } from '../shared/progression';
 import type { SceneId, SaveIssue } from '../shared/phase2-types';
@@ -17,6 +20,8 @@ import { Icon } from './Icons';
 
 export interface HudActions {
   onStart(): void;
+  onPractice(): void;
+  onCircuit(): void;
   onOpenSettings(): void;
   onOpenBackup(): void;
   onOpenCredits(): void;
@@ -42,22 +47,30 @@ export interface HudActions {
   onToggleTuning(): void;
 }
 
-export function HudApp(props: {
+interface HudProps {
   snapshot: Readonly<HudSnapshot>;
   minimap: MinimapData | null;
   showPerf: boolean;
   actions: HudActions;
-}) {
-  const { snapshot, minimap, showPerf, actions } = props;
-  const modal = <ActiveMenu snapshot={snapshot} actions={actions} />;
-  if (snapshot.onTitle)
-    return (
-      <>
-        <TitleScreen snapshot={snapshot} actions={actions} />
-        {modal}
-      </>
-    );
+}
 
+export function HudApp(props: HudProps) {
+  const { snapshot, actions } = props;
+  // A restore can return a driver to the title while Backups is still open.
+  return (
+    <>
+      {snapshot.onTitle ? (
+        <TitleScreen snapshot={snapshot} actions={actions} />
+      ) : (
+        <DriveHud {...props} />
+      )}
+      <ActiveMenu snapshot={snapshot} actions={actions} />
+    </>
+  );
+}
+
+function DriveHud({ snapshot, minimap, showPerf, actions }: HudProps) {
+  const t = useText();
   const p2 = snapshot.phase2;
   return (
     <div class="hud-layer">
@@ -75,21 +88,27 @@ export function HudApp(props: {
             <button
               type="button"
               class="hud-street hud-interactive"
-              title="Advance time of day (L)"
+              title={t('Advance time of day (L)')}
               onClick={actions.onCycleTimeOfDay}
             >
               <span>
                 {p2.nav.currentStreetName ||
-                  (p2.sceneId === 'philly' ? 'Philadelphia' : 'Mini City')}
+                  (p2.sceneId === 'philly' ? 'Philadelphia' : t('Mini City'))}
               </span>
               <Icon name="clock" />
-              {p2.clockLabel}
+              <time>{p2.clockLabel}</time>
             </button>
           </div>
         )}
+        {snapshot.settings.scheme === 'mouse_steer' && !snapshot.panel && (
+          <SteeringGauge
+            language={snapshot.settings.language}
+            mousePosition={snapshot.mousePosition}
+            frontWheelRad={snapshot.frontWheelRad}
+          />
+        )}
         <Speedometer snapshot={snapshot} />
       </div>
-      {modal}
     </div>
   );
 }
@@ -142,37 +161,38 @@ function ActiveMenu({
 }
 
 function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
+  const t = useText();
   const rpmPct = Math.min(
     100,
     Math.max(0, (snapshot.engineRpm / Math.max(snapshot.maxRpm, 1)) * 100),
   );
   const redline = rpmPct > 84;
-  const scrub = snapshot.maxGripUtilization >= 0.75 && snapshot.maxGripUtilization < 0.96;
-  const skid = snapshot.maxGripUtilization >= 0.96;
-
   const gearLabel = snapshot.gear === -1 ? 'R' : snapshot.gear === 0 ? 'N' : String(snapshot.gear);
+  const speed = Math.round(snapshot.speedKmh);
 
   return (
-    <section class="hud-tacho" aria-label={`${snapshot.presetName} instruments`}>
+    <section class="hud-tacho" aria-label={`${snapshot.presetName} ${t('instruments')}`}>
       <div class="hud-status-row">
         {snapshot.absActive && <b>ABS</b>}
         {snapshot.tcsActive && <b>TCS</b>}
-        {snapshot.handbrakeActive && <b class="is-red">Handbrake</b>}
-        {skid ? <b class="is-red">Skid</b> : scrub && <b>Scrub</b>}
+        {snapshot.handbrakeActive && <b class="is-red">{t('Handbrake')}</b>}
+        <TireStatus cue={snapshot.tireCue} language={snapshot.settings.language} />
       </div>
-      <div class="hud-speed-row">
-        <span class="hud-speed">{Math.round(snapshot.speedKmh)}</span>
+      <div
+        class="hud-speed-row"
+        role="img"
+        aria-label={`${speed} km/h · ${t('Gear')} ${gearLabel}`}
+      >
+        <span class="hud-speed">{speed}</span>
         <div class="hud-unit">
-          <span class="hud-gear" aria-label={`Gear ${gearLabel}`}>
-            {gearLabel}
-          </span>
+          <span class="hud-gear">{gearLabel}</span>
           km/h
         </div>
       </div>
       <div
         class="hud-rpm-track"
         role="progressbar"
-        aria-label="Engine speed"
+        aria-label={t('Engine speed')}
         aria-valuenow={Math.round(rpmPct)}
       >
         <div
@@ -182,7 +202,7 @@ function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
       </div>
       <div class="hud-rpm-meta">
         <span>
-          {snapshot.drivetrain} · {snapshot.drivingMode}
+          {snapshot.drivetrain} · {t(snapshot.drivingMode)}
         </span>
         <span>{Math.round(snapshot.engineRpm)} RPM</span>
       </div>

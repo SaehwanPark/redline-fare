@@ -1,4 +1,6 @@
-# Philly Fare v1.0.0 · 데스크톱 Chrome 검증
+# Redline Fare v1.0.0 · 데스크톱 Chrome 검증
+
+> 이 기록은 제목 변경 전 버전을 기준으로 한다. 당시 빌드를 재현할 수 있도록 파일명과 저장 키, 환경 변수는 원래 표기를 유지했다. 현재 빌드 명령은 [README](../README.md)를 참고한다.
 
 [플레이](https://saehwanpark.github.io/redline-fare/) · [운행과 저장 안내](phase-5.md) · [시청각 비교](phase-4.md) · [로드맵](roadmap.md) · [작업 기록](https://github.com/SaehwanPark/redline-fare/issues/6) · [릴리스와 측정 원본](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)
 

@@ -1,3 +1,5 @@
+import { useLicense } from './licensed';
+import { useEnglish } from './language';
 import { createServer } from 'node:http';
 import { startShift, quickControls } from './start-shift';
 import assert from 'node:assert/strict';
@@ -36,6 +38,8 @@ export async function checkEmbed(browser: Browser, url: string, allowLock: boole
   try {
     const addr = host.address();
     assert(addr && typeof addr === 'object');
+    await useEnglish(page);
+    await useLicense(page);
     await page.goto('http://127.0.0.1:' + addr.port + '/');
   } finally {
     host.close();
@@ -148,9 +152,13 @@ async function checkDragOrigin(page: Page, frame: Frame, url: string) {
   const button = await control('Perf').boundingBox();
   assert(button);
   await dragLeft(button.x + button.width / 2, button.y + button.height / 2);
-  assert(Math.abs((await drive(10)).lat) < 0.05, 'HUD drag steered the car');
+  // At 20 Hz the steering response peaks around the second frame.
+  // Checking only after 500 ms misses it once the mouse has self-centred.
+  assert(Math.abs((await drive(2)).lat) < 0.05, 'HUD drag steered the car');
+  assert(Math.abs((await drive(8)).lat) < 0.05, 'HUD drag left a steering input');
   const road = await frame.locator('#canvas-root canvas').boundingBox();
   assert(road);
   await dragLeft(road.x + road.width / 2, road.y + road.height / 2);
-  assert((await drive(10)).lat < -0.1, 'Road drag did not steer the car');
+  assert((await drive(2)).lat < -0.1, 'Road drag did not steer the car');
+  assert(Math.abs((await drive(8)).lat) < 0.1, 'Mouse did not return after road drag');
 }

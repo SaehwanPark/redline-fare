@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { VehicleSnapshot, WheelSnapshot } from '../shared/types';
 import type { VehiclePreset } from '../shared/presets';
 import { buildCoachwork, buildWheel } from './vehicle-coachwork';
 import type { Disposable } from './mesh-batch';
@@ -25,22 +26,31 @@ function plate() {
   return map;
 }
 
-export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposable[]) {
+export function buildVehicleMeshes(
+  preset: VehiclePreset,
+  disposables: Disposable[],
+  circuit = false,
+) {
   const root = new THREE.Group();
   const footprint = new THREE.Vector2();
   const bodyTiltGroup = new THREE.Group();
   root.add(bodyTiltGroup);
 
-  const bodyMat = new THREE.MeshStandardMaterial({
+  const bodyMat = new THREE.MeshPhysicalMaterial({
     color: preset.bodyColorHex,
-    roughness: 0.253,
-    metalness: 0.32,
+    roughness: circuit ? 0.26 : 0.32,
+    metalness: 0.36,
+    clearcoat: 0.65,
+    clearcoatRoughness: circuit ? 0.115 : 0.18,
     vertexColors: true,
   });
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x314561,
-    roughness: 0.148,
-    metalness: 0.44,
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x273943,
+    roughness: 0.088,
+    metalness: 0.1,
+    ior: 2.12,
+    clearcoat: 0.52,
+    clearcoatRoughness: 0.07,
   });
   const trimMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -87,15 +97,23 @@ export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposabl
   const blobShadow = new THREE.Mesh(blobGeom, blobMat);
   disposables.push(blobTex, blobGeom, blobMat);
 
-  const wheelGeometry = buildWheel();
-  disposables.push(wheelGeometry);
+  let wheelId = circuit ? preset.id : undefined;
+  let wheelGeometry = buildWheel(wheelId);
+  disposables.push({ dispose: () => wheelGeometry.dispose() });
+  const wheels: THREE.Mesh[] = [];
   const wheelPivots: THREE.Group[] = [];
   const wheelSpinners: THREE.Group[] = [];
   const wheelOffsets: THREE.Vector3[] = [];
+  let restLength = preset.suspension.restLengthM;
   for (let i = 0; i < 4; i++) {
     const pivot = new THREE.Group();
     const spinner = new THREE.Group();
-    spinner.add(new THREE.Mesh(wheelGeometry, trimMat));
+    const wheel = new THREE.Mesh(wheelGeometry, trimMat);
+    // Turn only the mesh on the left. The pivot steers and the spinner
+    // rotates about the same local X axis on both sides of each axle.
+    if (i % 2 === 0) wheel.rotation.y = Math.PI;
+    spinner.add(wheel);
+    wheels.push(wheel);
     pivot.add(spinner);
     wheelPivots.push(pivot);
     wheelSpinners.push(spinner);
@@ -105,8 +123,15 @@ export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposabl
   // Only rebuild on a garage change. The simulation keeps the same original
   // dimensions, axle centres and steer/spin transforms for every wheel.
   function applyDimensions(next: Readonly<VehiclePreset>) {
+    if (circuit && next.id !== wheelId) {
+      wheelId = next.id;
+      wheelGeometry.dispose();
+      wheelGeometry = buildWheel(wheelId);
+      for (const wheel of wheels) wheel.geometry = wheelGeometry;
+    }
+    restLength = next.suspension.restLengthM;
     footprint.set(next.halfWidthM * 2, next.halfLengthM * 2);
-    const parts = buildCoachwork(next);
+    const parts = buildCoachwork(next, circuit);
     for (const [key, mesh] of components) {
       mesh.geometry.dispose();
       mesh.geometry = parts[key].build();
@@ -122,10 +147,26 @@ export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposabl
       );
     }
   }
+  function positionWheel(
+    i: number,
+    wheel: Pick<WheelSnapshot, 'grounded' | 'suspensionLength' | 'worldPos'>,
+  ) {
+    const out = wheelPivots[i]!.position;
+    if (wheel.grounded && !circuit) {
+      out.copy(wheel.worldPos);
+      return;
+    }
+    // On a bank the suspension ray follows the vehicle down axis. Rebuild
+    // the centre along that axis, in the same interpolated pose as the body.
+    out.copy(wheelOffsets[i]!);
+    if (wheel.grounded) out.y += restLength - wheel.suspensionLength;
+    out.applyQuaternion(root.quaternion).add(root.position);
+  }
   applyDimensions(preset);
   return {
     root,
     applyDimensions,
+    positionWheel,
     footprint,
     wheelOffsets,
     bodyTiltGroup,
@@ -141,3 +182,17 @@ export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposabl
 }
 
 export type BuiltVehicleMeshes = ReturnType<typeof buildVehicleMeshes>;
+
+export function updateSignalLights(
+  veh: BuiltVehicleMeshes,
+  snapshot: Pick<
+    VehicleSnapshot,
+    'brakingLightsOn' | 'reverseLightsOn' | 'hazardLightsOn' | 'simTimeSec'
+  >,
+) {
+  // Brake, reverse, & blinking hazard lights
+  veh.brakeMat.emissiveIntensity = snapshot.brakingLightsOn ? 2.6 : 0.15;
+  veh.reverseMat.emissiveIntensity = snapshot.reverseLightsOn ? 2.2 : 0.0;
+  const hazardBlink = snapshot.hazardLightsOn && Math.floor(snapshot.simTimeSec * 4.8) % 2 === 0;
+  veh.hazardMat.emissiveIntensity = hazardBlink ? 2.8 : 0.0;
+}

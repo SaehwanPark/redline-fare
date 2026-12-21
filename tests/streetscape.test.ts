@@ -1,14 +1,69 @@
 import { expect, it } from 'vitest';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/data/philly-city';
-import { streetLayout } from '../src/renderer/street-layout';
 
-it('keeps street furniture clear of every drive lane, stop rectangle and river', () => {
-  const { trees, benches, lamps, flags } = streetLayout(graph, layout);
+function overRiver(x: number, z: number) {
+  return layout.waterZones!.some((r) => {
+    const dx = x - r.x,
+      dz = z - r.z;
+    const c = Math.cos(r.yawRad),
+      s = Math.sin(r.yawRad);
+    return Math.abs(dx * c - dz * s) < r.halfWidthX && Math.abs(dx * s + dz * c) < r.halfLengthZ;
+  });
+}
+
+it('keeps the three river crossing signals next to their stop lines on concrete supports', () => {
+  const { signals, borders } = layout.street!;
+  const onBridge = signals.filter((s) => overRiver(s.centerX, s.centerZ));
+  expect(onBridge.map((s) => graph.edges[s.edgeIndex]!.id).sort()).toEqual([
+    'ew_0_2_0_f',
+    'ew_0_2_1_r',
+    'i676_ramp_w_0_f',
+  ]);
+  for (const mast of onBridge) {
+    const edge = graph.edges[mast.edgeIndex]!;
+    const id = edge.id;
+    const back = (edge.endX - mast.centerX) * edge.dirX + (edge.endZ - mast.centerZ) * edge.dirZ;
+    expect(back, id).toBeGreaterThanOrEqual(0);
+    expect(back, id).toBeLessThanOrEqual(2);
+    const pad = borders.props.find(({ center: [x, , z], size, yaw }) => {
+      const dx = mast.centerX - x,
+        dz = mast.centerZ - z;
+      return (
+        yaw === edge.yawRad &&
+        Math.abs(dx * edge.rightX + dz * edge.rightZ) + mast.halfWidthX <= size[0] / 2 &&
+        Math.abs(dx * edge.dirX + dz * edge.dirZ) + mast.halfLengthZ <= size[2] / 2
+      );
+    });
+    expect(pad, id).toBeDefined();
+    const [x, , z] = pad!.center;
+    const lateral = (x - edge.endX) * edge.rightX + (z - edge.endZ) * edge.rightZ;
+    // The inner edge of the support must meet the bridge deck.
+    expect(lateral - pad!.size[0] / 2).toBeCloseTo(edge.roadHalfWidthM, 5);
+  }
+});
+
+it('keeps furniture clear of drive lanes, stops and open water', () => {
+  const { trees, benches, lamps, flags } = layout.street!;
   for (const list of [trees, benches, lamps, flags]) expect(list.length).toBeGreaterThan(0);
-  const conflicts: string[] = [];
   for (const {
     center: [x, , z],
   } of [...trees, ...benches, ...lamps]) {
+    expect(overRiver(x, z)).toBe(false);
+  }
+  const signals = layout.street!.signals;
+  expect(signals.length).toBe(
+    graph.nodes.reduce((n, node) => n + (node.hasSignal ? node.incomingEdgeIndices.length : 0), 0),
+  );
+  expect(new Set(signals.map((s) => s.edgeIndex)).size).toBe(signals.length);
+  const conflicts: string[] = [];
+  for (const {
+    center: [x, , z],
+  } of [
+    ...trees,
+    ...benches,
+    ...lamps,
+    ...signals.map((s) => ({ center: [s.centerX, 0, s.centerZ] as const })),
+  ]) {
     for (const edge of graph.edges) {
       const dx = x - edge.startX,
         dz = z - edge.startZ;
@@ -29,10 +84,31 @@ it('keeps street furniture clear of every drive lane, stop rectangle and river',
       )
         conflicts.push(stop.id);
     }
-    for (const river of layout.waterZones ?? []) {
-      if (Math.abs(x - river.x) < river.halfWidthX && Math.abs(z - river.z) < river.halfLengthZ)
-        conflicts.push(river.id);
-    }
   }
   expect(conflicts).toEqual([]);
+});
+
+it('indexes each physical street fixture once per overlapping chunk, excluding flags and pass-through landmarks', () => {
+  const { trees, lamps, benches, obstacles } = layout.street!;
+  expect(obstacles.length).toBe(
+    trees.length + lamps.length + benches.length + layout.street!.signals.length,
+  );
+  const fixtures = new Set(layout.walls.filter((w) => w.fixture));
+  expect(obstacles.every((item) => fixtures.has(item))).toBe(true);
+  const walls = new Set<number>(),
+    curbs = new Set<number>();
+  for (const chunk of layout.chunks!) {
+    expect(new Set(chunk.wallIndices).size).toBe(chunk.wallIndices.length);
+    expect(new Set(chunk.curbIndices).size).toBe(chunk.curbIndices.length);
+    for (const i of chunk.wallIndices) walls.add(i);
+    for (const i of chunk.curbIndices) curbs.add(i);
+  }
+  expect(walls.size).toBe(layout.walls.length);
+  expect(curbs.size).toBe(layout.curbs.length);
+  expect(
+    layout
+      .landmarks!.filter((l) => !l.hasCollider)
+      .map((l) => l.kind)
+      .sort(),
+  ).toEqual(['boathouse_row', 'chinatown_gate']);
 });

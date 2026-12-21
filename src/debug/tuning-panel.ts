@@ -203,7 +203,7 @@ export class TuningPanel {
         input.click();
       },
       exportReplay: () => {
-        downloadJson(`philly-fare-replay-${Date.now()}.json`, this.callbacks.onExportReplay());
+        downloadJson(`redline-fare-replay-${Date.now()}.json`, this.callbacks.onExportReplay());
       },
     };
 

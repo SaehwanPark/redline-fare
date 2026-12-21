@@ -1,3 +1,5 @@
+import type { LicenseStage } from './progression';
+import type { TireCue } from './tire-feedback';
 /**
  * Coordinate convention (right-handed Y-up, matching Three.js and Rapier 3D):
  * - +Y: up
@@ -18,7 +20,7 @@ export const WHEEL_COUNT = 4;
 
 export type WheelIndex = 0 | 1 | 2 | 3; // 0: FL, 1: FR, 2: RL, 3: RR
 
-export type SurfaceTag = 'asphalt' | 'cobblestone' | 'trolley_rail';
+export type SurfaceTag = 'asphalt' | 'cobblestone' | 'trolley_rail' | 'kerb' | 'grass' | 'concrete';
 
 export type DrivetrainType = 'FF' | 'FR' | 'AWD' | 'RR';
 
@@ -67,6 +69,8 @@ export interface RawInputFrame {
   isDigitalSteer: boolean;
   /** Keyboard steering rate as a percentage. Omitted by stock v1 replays. */
   keyboardResponse?: number;
+  /** Omitted by stock v1 inputs. Shared immutable preference object. */
+  assists?: DriverSettings['assists'];
   /** Shift override: 0 = auto, -1 = down, +1 = up. */
   gearShiftRequest: -1 | 0 | 1;
 }
@@ -98,7 +102,7 @@ export interface WheelSnapshot {
   angularVelocity: number;
   slipAngleRad: number;
   slipRatio: number;
-  /** Normalized combined tire utilization (0..1.5+). 0.75-0.95 = scrubbing, >0.95 = skid. */
+  /** Normalized combined tire utilization (0..1.5+). Feedback is computed separately. */
   gripUtilization: number;
   normalLoadN: number;
   lateralForceN: number;
@@ -121,7 +125,21 @@ export interface WeightTransferSnapshot {
   latG: number;
 }
 
+export interface FallenPole {
+  readonly id: string;
+  readonly at: number;
+  readonly dirX: number;
+  readonly dirZ: number;
+}
+export interface PoleSnapshot {
+  readonly fallen: readonly FallenPole[];
+  readonly revision: number;
+  readonly hitAt: number;
+  readonly impulse: number;
+}
+
 export interface VehicleSnapshot {
+  readonly poles?: PoleSnapshot;
   tick: number;
   simTimeSec: number;
   position: Vec3;
@@ -139,11 +157,16 @@ export interface VehicleSnapshot {
   gear: number; // -1 = R, 0 = N, 1..6 = forward
   engineRpm: number;
   engineLoad: number; // 0..1
+  /** Available forward pedal at the current torque, gearing and wheel loads. */
+  tractionThrottle: number;
+  /** Pedal limit before TCS at the most constrained driven tire, including the surface ahead. May exceed 1. */
+  wheelThrottleLimit: number;
   maxRpm: number;
   drivetrain: DrivetrainType;
   drivingMode: DrivingMode;
   presetId: VehicleId;
   dominantSurface: SurfaceTag;
+  tireCue: TireCue;
   maxGripUtilization: number; // 0..1.5+
   absActive: boolean;
   tcsActive: boolean;
@@ -182,6 +205,7 @@ export interface CollisionEvent {
   simTimeSec: number;
   impulseNs: number;
   worldPos: Vec3;
+  targetId?: string | null;
   targetKind: 'wall' | 'curb' | 'cone' | 'ground' | 'npc';
   surface: SurfaceTag;
 }
@@ -224,7 +248,10 @@ export interface RenderPerfStats {
 }
 
 export interface HudSnapshot {
+  license: LicenseStage;
   onTitle: boolean;
+  mousePosition: number;
+  frontWheelRad: number;
   speedKmh: number;
   gear: number;
   engineRpm: number;
@@ -239,6 +266,7 @@ export interface HudSnapshot {
   longG: number;
   latG: number;
   slipAngleDeg: number;
+  tireCue: TireCue;
   maxGripUtilization: number;
   absActive: boolean;
   tcsActive: boolean;

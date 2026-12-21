@@ -5,9 +5,11 @@ import type {
   NavGuideWaypoint,
   NpcRenderBuffer,
 } from '../shared/phase2-types';
+import type { PoleSnapshot } from '../shared/types';
 import type { RoadGraph } from '../shared/road-graph';
 import type { WorldLayout } from '../shared/world-layout';
 import { CurbMarker } from './curb-marker';
+import { designBlocks, plinth } from './block-design';
 import { buildFacades } from './facades';
 import { buildLandmarks, type BuiltLandmarks } from './landmarks';
 import type { NearbyInstances } from './nearby-instances';
@@ -62,10 +64,16 @@ export class CityOverlays {
   private readonly colorOff = new THREE.Color(0x334155);
 
   constructor(graph: RoadGraph, layout?: WorldLayout, useNodes = true) {
-    this.facades = buildFacades(graph.buildings, useNodes);
+    const blocks = designBlocks(graph);
+    this.facades = buildFacades(blocks, useNodes);
     this.group.add(this.facades.walls);
     this.disposables.push(this.facades);
-    this.signals = new TrafficSignals(graph, this.group, !!layout?.landmarks?.length);
+    this.signals = new TrafficSignals(
+      graph,
+      this.group,
+      !!layout?.landmarks?.length,
+      layout?.street?.signals,
+    );
 
     // 0. World Water (Schuylkill River), Parks, Road Deck (clean bridges & curves), & Potholes
     if (layout?.waterZones && layout.waterZones.length > 0) {
@@ -119,7 +127,7 @@ export class CityOverlays {
       this.disposables.push(pGeom, pMat, pMesh);
     }
 
-    this.nearby = buildRoadway(graph, this.group, this.disposables);
+    this.nearby = buildRoadway(graph, this.group, this.disposables, layout?.street?.borders);
 
     if (layout?.potholes && layout.potholes.length > 0) {
       const phGeom = new THREE.CircleGeometry(1, 10);
@@ -148,7 +156,7 @@ export class CityOverlays {
     }
 
     if (layout?.landmarks?.length) {
-      this.nearby.push(buildShopfronts(graph.buildings, this.group, this.disposables));
+      this.nearby.push(buildShopfronts(blocks, this.group, this.disposables));
       this.streetLights = buildStreetscape(graph, layout, this.group, this.disposables);
       this.nearby.push(...this.streetLights.layers);
     }
@@ -156,7 +164,7 @@ export class CityOverlays {
     // Raised sidewalks and cornices.
     const blockCount = graph.buildings.length;
     if (blockCount > 0) {
-      const sidewalkGeom = new THREE.BoxGeometry(1, 0.24, 1);
+      const sidewalkGeom = new THREE.BoxGeometry(1, plinth.height, 1);
       const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x9f9c97, roughness: 0.92 });
       const sidewalkMesh = new THREE.InstancedMesh(sidewalkGeom, sidewalkMat, blockCount);
       sidewalkMesh.receiveShadow = true;
@@ -168,10 +176,14 @@ export class CityOverlays {
       for (let i = 0; i < blockCount; i += 1) {
         const b = graph.buildings[i]!;
         // Sidewalk plinth slightly wider than building footprint
-        this.dummyPos.set(b.centerX, 0.12, b.centerZ);
+        this.dummyPos.set(b.centerX, plinth.height / 2, b.centerZ);
         this.dummyEuler.set(0, b.yawRad ?? 0, 0);
         this.dummyQuat.setFromEuler(this.dummyEuler);
-        this.dummyScale.set(b.halfWidthX * 2 + 5.6, 1, b.halfLengthZ * 2 + 5.6);
+        this.dummyScale.set(
+          (b.halfWidthX + plinth.depth) * 2,
+          1,
+          (b.halfLengthZ + plinth.depth) * 2,
+        );
         this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
         sidewalkMesh.setMatrixAt(i, this.dummyMat);
 
@@ -251,15 +263,16 @@ export class CityOverlays {
     curbZone: Readonly<CurbZoneVisual>,
     troubles: readonly ActiveTrouble[],
     nightGlowFactor = 0,
+    poles?: PoleSnapshot,
   ): void {
-    for (let i = 0; i < this.nearby.length; i++) this.nearby[i]!.update(x, z);
+    for (let i = 0; i < this.nearby.length; i++) this.nearby[i]!.update(x, z, simTimeSec, poles);
     if (this.waves) this.waves.offset.y = simTimeSec * 0.012;
     const blinkOn = Math.floor(simTimeSec * 4.8) % 2 === 0;
-    this.streetLights?.update(nightGlowFactor);
+    this.streetLights?.update(nightGlowFactor, poles);
     this.facades.update(nightGlowFactor);
     this.builtLandmarks?.setNightGlow(nightGlowFactor);
 
-    this.signals.update(x, z, simTimeSec);
+    this.signals.update(x, z, simTimeSec, poles);
     this.traffic.update(npcs, blinkOn, nightGlowFactor);
 
     // 3D Floor Navigation Chevrons

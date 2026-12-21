@@ -1,25 +1,27 @@
-# Philly Fare (`redline-fare`)
+# Redline Fare (`redline-fare`)
 
-필라델피아에서 첫 호출을 받고 차고를 채워 보세요. 2×2km로 압축한 네 구역을 달리며 승객을 태우고, 운임과 팁으로 차량 8종과 부품을 구입하는 오픈월드 심케이드 드라이빙 게임입니다.
+**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [서킷 조작과 첫 바퀴](docs/circuit-driving.md) · [첫 운행과 저장](#첫-운행과-저장)
 
-**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [v1.0.0 다운로드](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0) · [첫 운행과 저장 안내](docs/phase-5.md) · [검증 기록](docs/validation-1.0.0.md) · [작업 이력과 PR](https://github.com/SaehwanPark/redline-fare/issues/6)
+첫 화면에서 **서킷 주행**(`C`, 패드 `X`)을 선택하면 면허 없이 차량 8종과 모든 부품을 쓸 수 있습니다. GP-Strecke에서 제동 시점을 익히고 Nordschleife의 20.832km 한 바퀴에 도전하거나 1968년 Südschleife 복원판을 달려 보세요. 놓친 코너는 **구간 연습**으로 돌아가 탈출 속도를 비교하고, 타임 어택에서는 자신의 최고 랩 고스트를 추격할 수 있습니다.
 
-[![브로드 스트리트의 노을과 시청을 배경으로 출발을 기다리는 파란 소형차](docs/images/phase-5/menu.webp)](https://saehwanpark.github.io/redline-fare/)
+도심 영업에서는 필라델피아를 2×2km로 압축한 네 구역을 달립니다. 승객을 태우고 운임과 팁으로 차고를 채우세요. 서킷에서 어떤 차를 타도 도심의 차고와 잔액, 면허는 그대로입니다.
 
-[미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [거리와 시간대별 화면](docs/phase-4.md)에서 도시를 미리 둘러보세요.
+[![노르트슐라이페 숲길 내리막에서 156km/h로 코너에 접근하는 후륜구동 스포츠카](docs/images/circuits/valley.webp)](https://saehwanpark.github.io/redline-fare/)
+
+[미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [같은 거리의 전후 화면](docs/visual-comparison.md)에서 바뀐 차체와 상점, 가로수와 야간 조명을 볼 수 있습니다.
 
 **사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행, 외부 평가, 차명 비공개 비교는 원할 때 별도로 진행합니다. [로드맵](docs/roadmap.md)에서 단계별 통과 조건을 확인할 수 있습니다.
 
 ## 로컬에서 실행하기
 
-[게임 ZIP](https://github.com/SaehwanPark/redline-fare/releases/download/v1.0.0/philly-fare-1.0.0.zip)을 내려받은 폴더에서 Python 3으로 압축을 풀고 로컬 서버를 실행하세요. Chrome에서 [로컬 게임](http://127.0.0.1:8751/philly-fare-1.0.0/)을 여세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 진행 상황을 옮길 때는 **Backups**를 사용하세요.
+서킷이 포함된 [웹 버전](https://saehwanpark.github.io/redline-fare/)을 바로 열거나 아래 소스 빌드에서 `npm run package:release`를 실행하세요. 1.25.0 ZIP을 내려받았다면 압축 파일이 있는 폴더에서 다음 명령으로 [로컬 게임](http://127.0.0.1:8751/)을 열 수 있습니다.
 
 ```bash
-python3 -m zipfile -e philly-fare-1.0.0.zip game/philly-fare-1.0.0
-python3 -m http.server 8751 --bind 127.0.0.1 --directory game
+python3 -m zipfile -e redline-fare-1.25.0.zip game/redline-fare-1.25.0
+python3 -m http.server 8751 --bind 127.0.0.1 --directory game/redline-fare-1.25.0
 ```
 
-서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요.
+서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 영업 기록은 **백업**(영어판 **Backups**)으로 옮길 수 있습니다. 서킷 기록과 고스트는 주행한 사이트에 남습니다. 이전 타이틀의 영어판 [v1.0.0](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)은 도심 주행만 포함합니다.
 
 ### 소스에서 개발하기
 
@@ -34,24 +36,49 @@ npm run dev
 
 ## 첫 운행과 저장
 
-[첫 화면과 운송 과정](docs/phase-5.md)에서 화면별 조작을 볼 수 있습니다. `Enter` 또는 **Start shift**로 시작해 첫 호출을 `F`로 수락하세요. 타이틀에서 `F`를 누르면 바로 수락합니다. 미니맵과 화살표를 따라 승차 지점으로 이동하세요. 도로와 같은 방향으로 표시 구역에 시속 30km 이하로 진입하면 자동으로 정차합니다. 승객을 태운 뒤 초록색 하차 지점까지 같은 방법으로 가면 정산됩니다. 필라델피아에서 정산하거나 차고에서 차량과 부품을 고르면 이 브라우저에 진행 상황을 저장합니다.
+처음이라면 **자유 연습**에서 조작을 익히거나 `Enter`로 **기능 시험**을 바로 시작하세요. 순정 Civic Hatch로 일곱 과목을 마치고 **도로주행 시험**에서 시험관을 태워 목적지에 내려 주면 영업 면허를 받습니다. 시간 제한은 없습니다. 실패한 구간은 `R`로 다시 도전하세요. 각 시험을 통과하면 단계가 저장됩니다. [드라이빙 센터와 면허 안내](docs/driving-center.md)에서 코스와 채점 기준을 확인할 수 있습니다.
 
-다른 컴퓨터로 옮기려면 타이틀이나 `P` 화면의 **Backups → Download backup**에서 JSON을 저장하세요. 다른 기기에서는 **Choose file**로 파일을 고른 뒤 기록을 비교하고 **Replace progress**를 누르세요. 진행 중이던 운송은 종료됩니다. 직전 기록을 다시 불러오려면 **Review previous**를 선택하세요. [백업·복원 안내](docs/phase-5.md#backups)에서 포함 항목과 복구 방법을 확인할 수 있습니다.
+이미 유효한 기록이 있다면 면허가 있는 상태로 시작합니다. 같은 브라우저에서 같은 주소로 Redline Fare를 열면 이전 타이틀로 저장한 운행 기록과 설정을 자동으로 이어받습니다. 예전에 내려받은 JSON 백업도 **백업** 메뉴에서 불러올 수 있습니다.
 
-지갑에 **Not saving**이 보이면 현재 창의 진행이 저장되지 않습니다. 다른 탭에서 기록이 바뀌었다면 최신 기록이 있는 탭에서 계속하거나 이전 탭을 새로고침하세요. 새로고침하면 그 탭에서 저장하지 못한 내용은 사라집니다. 먼저 **Download backup**으로 보관할 수 있습니다. **Check browser storage**가 보이면 브라우저의 사이트 저장 권한과 여유 공간을 확인하세요. 다음 정산이나 차고 변경 때 저장을 다시 시도합니다.
+첫 화면 오른쪽 위나 **설정**에서 한국어와 English를 바꿀 수 있습니다. 언어는 이 기기에 저장됩니다. 지도와 일치하도록 지명과 도로명은 현지 표기를 유지합니다.
+
+일반 접속은 새 시드로 시작합니다. [고정 시드로 시작](https://saehwanpark.github.io/redline-fare/?seed=20261219)하면 같은 첫 호출을 재현할 수 있습니다. 최근 세 운송에서 달린 길이 덜 겹치는 호출이 더 자주 나옵니다. [변경 사항과 측정값](docs/quality.md)을 참고하세요.
+
+1. 면허 발급 결과에서 **운행 시작**을 선택하고 첫 호출을 `F`로 수락하세요. 면허가 있다면 첫 화면에서 `Enter`로 운행을 시작하거나 `F`로 바로 수락할 수 있습니다.
+2. 미니맵과 화살표를 따라 파란 승차 지점으로 가세요. 도로 방향에 맞춰 표시 구역에 시속 30km 이하로 들어가면 자동으로 정차합니다.
+3. 승객을 태우고 초록색 하차 지점까지 같은 방법으로 이동하면 정산됩니다. 필라델피아에서 운송을 정산하거나 차량과 부품을 고르면 이 브라우저에 기록이 저장됩니다.
+
+면허 취득 후에는 첫 화면과 일시정지 메뉴의 **드라이빙 센터**에서 보유 차량으로 연습하거나 두 시험을 다시 볼 수 있습니다. 같은 탭에서 운행으로 복귀하면 기존 호출과 운송이 이어집니다. 저장할 수 없다는 안내가 나오면 탭을 닫기 전에 면허와 현재 기록을 백업하세요.
+
+**기록 이동과 복원**은 첫 화면이나 일시정지 메뉴의 **백업**에서 할 수 있습니다. **백업 다운로드**로 JSON을 저장하세요. 다른 기기에서는 **파일 선택**을 눌러 기록을 비교한 뒤 **기록 교체**를 선택하세요. 진행 중이던 운송은 종료됩니다. 직전 기록으로 돌아가려면 **이전 기록 보기**를 누르세요. [백업·복원 안내](docs/phase-5.md#backups)에서 포함 항목을 확인할 수 있습니다.
+
+지갑에 **저장 중지**가 보이면 먼저 **백업 다운로드**로 현재 진행 상황을 보관하세요.
+
+- **새로고침 필요**가 보이면 다른 탭에서 기록을 바꾼 상태입니다. 최신 기록이 있는 탭에서 계속하거나 이전 탭을 새로고침하세요. 새로고침하면 그 탭에서 저장하지 못한 내용은 사라집니다.
+- **저장 공간 확인**이 보이면 브라우저의 사이트 저장 권한과 여유 공간을 확인하세요. 다음 정산이나 차고 변경 때 저장을 다시 시도합니다.
 
 | 조작 | 키 |
 | --- | --- |
-| 시작, 첫 호출 즉시 수락 | Enter, F |
+| 시험·운행 시작, 호출 수락 | Enter, F |
 | 가속·제동·조향, 핸드브레이크 | WASD 또는 방향키, Space |
 | 호출 수락·요청, 3D 안내, 차고, 시간대 | F, N, G, L |
 | 주행 모드, 입력 방식, 음소거 | 1~3, C, M |
 | 일시정지, 시작점 복귀와 현재 운송 종료 | P 또는 Esc, R |
 | 물리 튜닝 패널 | 개발 서버에서 T |
 
-타이틀과 일시정지 화면의 **Settings**에서 그래픽, 조작 감도와 음량을 조절하세요. 값은 현재 브라우저에 바로 저장됩니다. **Reset**은 선택한 설정 탭만 초기화합니다. **Respawn**은 진행 중인 운행을 종료하고 시작점으로 복귀합니다. [설정 및 복귀 예시](docs/phase-5.md#settings)를 참고하세요.
+타이틀과 일시정지 화면의 **설정**에서 그래픽, 조작 감도와 음량을 조절하세요. **주행 보조**에서 조향 반응, 자동 역조향과 자세 안정화를 조절할 수 있습니다. 이 값은 모든 차종에 적용되며 차고 부품과 별도로 저장됩니다. **초기화**는 선택한 설정 탭만 초기화합니다. **시작점으로 복귀**를 누르면 진행 중인 운행이 종료됩니다. [설정 및 복귀 예시](docs/phase-5.md#settings)를 참고하세요.
 
-우측 상단 **Quick controls**에서 맵·구동계·모드를 바꾸고 **Perf**로 성능과 노면·가속도를 확인합니다. `C`로 `Mouse Steer`를 고르고 도로 화면을 클릭하면 마우스 좌우 이동으로 조향합니다. 브라우저에서 포인터 잠금을 허용하지 않으면 도로 위에서 왼쪽 버튼을 누른 채 좌우로 끌어 조향하세요. 키보드로 돌아가려면 `P`를 누르고 `Use Keyboard`를 선택하세요.
+오른쪽 위 **빠른 조작**에서 지도·구동 방식·주행 모드를 바꾸고 **성능 정보**로 렌더링 상태와 노면·가속도를 확인합니다.
+
+**마우스 조향**은 설정이나 영업 중 `C`로 선택한 뒤 도로를 클릭해 시작하세요. 포인터 잠금이 차단되면 왼쪽 버튼을 누른 채 도로를 드래그하세요. 좌우 움직임을 멈추면 핸들이 중립으로 돌아옵니다. 코너를 빠져나올 때 반대로 살짝 움직이면 더 빨리 풀립니다. 반대쪽으로 계속 움직이면 그쪽으로 새로 꺾입니다.
+
+드라이빙 센터와 두 시험, 시내 운행에서 화면 하단의 **흰 원**은 마우스 조향 위치, **노란 마름모**는 보정 후 앞바퀴 각도입니다. 가운데 흰 선이 중립입니다. 새 기기의 기본 감도는 75%입니다. 저장한 값은 유지됩니다. `P`를 누르고 **키보드로 전환**을 선택하면 키보드로 돌아갑니다.
+
+**가속할 때** `W`나 `↑`를 계속 누르면 페달을 서서히 밟습니다. 주행 중 키를 뗐다가 다시 눌렀을 때는 처음에 더 가볍게 밟습니다. 코너 안쪽 바퀴가 가벼워지거나 노면이 거칠면 가속을 줄이고, 접지 여유가 생기면 키를 떼지 않아도 다시 가속합니다. 키를 놓거나 브레이크를 밟으면 가속 입력은 바로 끊깁니다. 마우스 조향에서도 같은 방식으로 작동합니다. 게임패드 가속은 트리거를 누른 깊이로 직접 조절합니다.
+
+**저속 주행**에서는 계기판 기준 65km/h까지 모든 차종과 주행 모드에서 바퀴가 헛돌거나 미끄러지지 않도록 접지를 유지합니다. 드라이빙 센터와 두 시험, 시내 운행에서 후진과 `Space` 제동에도 적용됩니다. 일상적인 코너에서는 앞이 밀리거나 뒤가 돌아가는 움직임을 줄여 줍니다. 속도가 높아질수록 보조가 줄어들어 급조향이나 핸드브레이크 조작으로 미끄러질 수 있습니다. 급제동과 충돌은 여전히 승차감에 영향을 줍니다.
+
+**교차로에서는** 주변 차가 접근 속도와 방향을 보고 제동하거나 차로 안에서 비켜 줍니다. 정면으로 빠르게 다가가면 상대가 멈춰도 충돌할 수 있습니다. 신호등과 가로등 기둥은 저속에서 차를 막고, 큰 충격을 받으면 꺾이면서 차의 속도를 줄입니다. 가로수와 벤치에 부딪히면 차가 멈추거나 튕길 수 있습니다. 낮은 연석은 넘어갈 수 있습니다.
 
 차명과 점수 없이 같은 구동 방식의 두 차량을 비교하려면 개발 서버의 `/dev/browser/blind.html`을 엽니다.
 
@@ -71,18 +98,23 @@ npm run dev
 
 ## 로드맵 개요
 
-[v1.0 이후 개선 이슈와 차기 미술 로드맵](docs/roadmap.md#post-launch) · [차량·도시 화면 비교와 제작 도구 검토](docs/artwork.md)
-
 1. **Phase 0:** 엔진 스캐폴딩, 120Hz 루프, 헤드리스 시뮬레이션 경계, `LICENSE` / `assets-manifest.json`, GitHub Pages 자동 배포
 2. **Phase 1:** 화이트박스 테스트 트랙에서 차량 물리·입력 어시스트 동작 검증 + 최소 헤드리스 MCP 서버
 3. **Phase 2:** 미니 시티 코어 루프(도로 그래프, 동적 A*, IDM 교통 AI, 자동 정차, 승객 티어 3종) + MCP 시나리오 자동 검증
 4. **Phase 3:** 필라델피아 2×2km 압축 맵·차량 8종·시간대·랜덤 트러블·전 구역 소크 스위프 (**Feature Freeze**)
 5. **Phase 4:** 필라델피아 실경·게임 화면 비교, 속도감과 시야 검증, 시청각 폴리싱·에셋 압축·실브라우저 성능 최적화
 6. **Phase 5:** 라이브 타이틀·설정·라이선스 모달·AI 회귀 스위트·Chrome QA 및 GitHub Pages v1.0 배포
+7. **Phase 6~11** · 독립 서킷 세 곳, 24개 구간 연습, 개인 고스트와 차종별 제동·탈출 조정
+8. **Phase 12~17 계획** · [도심·서킷의 주행 화면 10장면](docs/artwork.md)과 [단계별 검증 기준](docs/roadmap.md#post-launch)을 바탕으로 차량·환경·조명·카메라 개선과 충돌·접지 검증을 진행할 예정입니다.
 
 ## 문서 안내
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
+- [드라이빙 센터와 면허](docs/driving-center.md) — 접지 측정, 연습, 기능 시험과 도로주행, 저장 호환과 첫 영업
+- [1.25.0 통합 검증](docs/circuit-release.md) · [서킷 계측과 판정](docs/circuit-validation.md) · [차종별 물리 조정](docs/circuit-tuning.md) · [코스 원자료와 역사 복원](docs/circuit-sources.md)
+- [주행·설정·언어 개선 검증](docs/quality.md) · [차체·거리·야간 조명 비교](docs/visual-comparison.md)
+- [1.13.0 도심 주행 검증](docs/road-tests.md) — 키보드 회전, 교통과 충돌 전후 영상, 1,892개 경로를 순정과 혼합 조건으로 각각 달려 1.9.1과 비교한 운송 3,784건
+- [1.9.1 통합 검증](docs/validation-1.9.1.md) — 기존 기록 이전, 다섯 시드의 배차 비교와 두 Chrome 렌더러의 장시간 주행
 - [docs/validation-1.0.0.md](docs/validation-1.0.0.md) — Chrome 양쪽 렌더러, 전체 경로, 장시간 주행과 패키지 대조
 - [docs/phase-5.md](docs/phase-5.md) — 타이틀부터 첫 정산, 설정·복귀, 진행 기록 옮기기와 크레딧
 - [docs/phase-4.md](docs/phase-4.md) — 같은 위치에서 재생한 주행 화면과 드로우 콜 비교
@@ -100,10 +132,23 @@ npm run dev
 npm run verify               # 포맷, 린트, 타입, 단위 테스트, 빌드, 경계·용량
 npm run package:release      # 배포용 정적 ZIP과 SHA-256
 npm run check:pages          # 배포 후 공개 주소와 로컬 빌드의 파일 대조
+npm run test:circuit -- --track=gp --all --diagnose --record --repeat
+npm run test:circuit:practice -- --all   # 24개 구간 재시작
+npm run compare:circuits     # 저장한 원본 수치로 채택 기준 재확인
 npm run package:qa           # Python 3로 라이선스를 동봉한 빌드와 ZIP 대조
 npm run headless:smoke
 npm run playtest -- 20261219 # 트랙과 미니 시티 시나리오
 npm run soak                 # 그래프·청크·정차·모의 수입 등 분리 검사
+npm run test:cornering       # 키보드 가속 회전과 탭, 기존 원호와 역조향
+npm run test:conflicts       # 위험 접근 시 제동·회피와 평행 통과
+npm run test:continuity      # 교착 해제, 시야 내 차량 유지와 초기 배치 겹침
+npm run test:queues          # 호출 뒤 무입력 75초 및 정차 행렬의 재출발
+npm run test:density         # 네 시간대의 근거리 차량과 카메라 안의 교통량
+npm run test:contacts        # 거리 소품·연석, 기둥 파손과 청크 복귀
+npm run test:contacts -- --all-poles   # 전체 기둥 1,547개에 각각 두 속도로 접근
+npm run test:assists         # 8차종의 개인 주행 보조와 모드별 응답
+npm run test:variety         # 최근 세 운송과 겹치는 도로의 비율
+npm run test:variety -- --seed=0  # 지정한 시드의 8차종 × 16회 자연 배차
 npm run test:driving         # 부품, 연속 호출, 실제 정산, 256조건, 앵커 44개
 npm run test:anchors -- --all   # 주간 순정 FF로 1,892개 경로 주행
 npm run test:anchors -- --mixed # 같은 경로에 864개 조건을 분산해 주행
@@ -119,16 +164,47 @@ npm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
 주 대상은 데스크톱 Google Chrome입니다. 설치된 Chrome으로 `npm run verify`의 `dist/`와 `npm run test:journeys`가 만든 저장 파일을 검사합니다. `test:driving`에는 `test:journeys`가 포함됩니다.
 
 ```bash
+npm run test:browser:languages                     # 언어 전환·저장과 작은 창 배치
+npm run test:browser:circuit-controls -- --repeat   # 패드·마우스·키와 코스 변경
+npm run test:browser:circuit-production -- --track=north  # 배포본 기록과 고스트
+npm run test:browser:circuit-budget                # 주야간 3분씩 양쪽 렌더러
+npm run capture:circuit -- --1080p                 # Chrome과 FFmpeg로 8차종 주행 녹화
+npm run test:browser:distribution                  # 새 접속과 고정 시드의 첫 호출
+npm run test:grip                                  # 시빅 접지 측정·동일 입력 재생
+npm run test:straight                              # 직선 가속·재가속과 자갈·선로 진입 후 접지 회복
+npm run test:straight -- --stress                  # 27개 부품 조합의 40초 직선 가속·노면 전환 768건
+npm run test:reaccel -- --stress                   # 가속을 놓고 조향한 뒤 다시 밟는 1,296건
+npm run test:reaccel -- --stress --balance         # 앞뒤 슬립각 차이와 조향각 대비 차체 회전량
+npm run test:reaccel -- --stress --repeat          # 코너에서 가속 키를 두 차례 놓고 다시 밟는 4,320건
+npm run test:steering                              # 키 해제·아날로그 축 중립·마우스 정지와 반대 이동 비교
+npm run test:steering -- --all                      # 8차종 × 3모드에서 좌우 복귀 576조건
+npm run test:low-speed                             # 8차종의 순정·2단계 부품 저속 접지 576조건
+npm run test:low-speed -- --stress                 # 65km/h 경계·연속 전타·후진과 고속 미끄러짐 후 복귀
+npm run test:skills && npm run test:road           # 기능·도로주행 시험과 구간 재시작
+npm run test:courses                               # 순정 8차종 × 3모드 × 3노면과 동일 입력 재생
+npm run test:courses -- --compare=artifacts/courses # 이전 입력과 결과의 차이
+npm run test:license                               # 두 시험 재응시·면허 백업 복원·첫 정산
+npm run test:browser:center && npm run test:browser:road
+npm run test:browser:pedal                         # 자유 연습에서 W·↑로 코너와 130km/h 직선 비교
+npm run test:browser:steering                      # 마우스 복귀, 앞바퀴 눈금과 재가속 중 드래그
+npm run test:browser:license-mouse                 # 마우스 조향으로 두 시험과 첫 정산
+npm run test:browser:license -- --full             # 신규 운전자, 두 렌더러와 한영 첫 정산
+npm run test:browser:license -- --quota            # 진행 저장 불가 시 같은 탭에서 발급·첫 호출
 npm run test:browser:first                         # 시작 전 대기와 타이틀, 조작 안내
 npm run test:browser:idle                          # 정지 상태와 재개 후 실제 그리기 횟수·창 크기 복원
 npm run test:browser:credits                       # 크레딧과 지도·저작권 고지 다운로드 대조
 npm run test:browser:backups                       # 실제 파일 왕복과 복원 취소·저장 실패·다중 탭
 npm run test:browser:settings                      # 해상도·감도·음량, 복귀와 저장 차단
 npm run test:browser -- chrome fallback            # 기본 경로와 WebGL2 폴백
+npm run test:browser:turns                        # 실제 방향키와 WASD로 좌회전
+npm run test:browser:conflicts                    # 제동등과 방향지시등
+npm run test:browser:continuity -- --routes       # 교통 화면과 64회 주행 중 카메라 투영
+npm run test:browser:poles                        # 주간·심야의 기둥 파손과 복구
 npm run test:browser:rides                         # 두 도시의 연속 3건, 초광폭 드로우 콜
-npm run test:browser:rides -- --webgl2
+npm run test:browser:rides -- --webgl2              # 각 경로에 --ko를 추가하면 한국어로 정산
 npm run test:browser:streets                       # 같은 위치에서 네 장면 재촬영
 npm run test:browser:streets -- --camera           # 시야각·추적 거리·이동 방향 추종 비교
+npm run compare:streets -- 이전폴더 이후폴더          # REDLINE_VIEWS_DIR에 담은 장면 대조
 npm run test:browser:pace                          # FFmpeg로 속도별 60fps 영상 녹화
 npm run test:browser:audio                         # 실제 Chrome에서 채널 방향·음량·재생·음원 수 검사
 npm run radio:render                               # 선택 사항. FFmpeg와 libopus로 원곡 다시 합성
@@ -136,7 +212,7 @@ npm run test:browser:visibility                    # 네 시간대의 도로·�
 npm run test:browser:budget                        # WebGPU·WebGL2 각각 3분 주행
 npm run test:browser:budget -- --drs               # DRS 입력을 바꿔 최저 배율과 복귀 프레임 확인
 npm run test:browser:streets -- --drs              # HUD 픽셀 비교. --hidpi로 DPR 2 적용
-npm run test:browser:cold                          # 첫 화면 전송량. PHILLY_URL로 공개 빌드도 지원
+npm run test:browser:cold                          # 첫 화면 전송량. REDLINE_URL로 공개 빌드도 지원
 npm run test:browser:allocations                   # 직전 빌드와 동일한 JS의 Chrome 힙 할당 표본
 npm run assets:pack                                # 등록된 정규화 GLB와 텍스처 압축
 npm run test:browser:endurance -- chrome --fast    # 6건 가속 재생
@@ -161,4 +237,5 @@ Playwright 검사에서 생성한 화면과 수치, 정산별 저장 비교 결�
 ## 배포 및 라이선스
 
 - [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에는 [배포 워크플로](.github/workflows/deploy-pages.yml)가 `main`의 게임을 게시합니다. itch.io 배포는 제품이 충분히 성숙한 다음 별도로 검토합니다.
-- 게임 코드와 자체 제작 에셋은 [MIT](LICENSE), 필라델피아 지도는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Figtree는 [OFL 1.1](public/licenses/figtree/OFL.txt)입니다. 타이틀과 일시정지의 [Credits](docs/phase-5.md#credits)에서 지도·고지문을 내려받을 수 있습니다. [에셋별 출처](ASSETS_LICENSE.md)는 [매니페스트](assets-manifest.json)에서 자동 생성합니다.
+- [서킷 자료와 상업 출시 검토](docs/circuit-sources.md#상업-출시-검토)에서 도로와 표고 원자료, 역사 복원 구간, 코스 명칭·윤곽과 차량 상표에 관한 확인 사항을 볼 수 있습니다.
+- 게임 코드와 자체 제작 에셋은 [MIT](LICENSE), 필라델피아 지도는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Figtree는 [OFL 1.1](public/licenses/figtree/OFL.txt)입니다. 타이틀과 일시정지의 [제작 정보](docs/phase-5.md#credits)에서 지도·고지문을 내려받을 수 있습니다. [에셋별 출처](ASSETS_LICENSE.md)는 [매니페스트](assets-manifest.json)에서 자동 생성합니다.
