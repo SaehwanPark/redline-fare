@@ -171,8 +171,8 @@ export function trafficWheel() {
 export function trafficSignal(turn: boolean) {
   const b = new MeshBatch();
   if (turn) {
-    raisedLens(b, 0xffbf37, [0, 0, 0.507], 0.084, 0.042, 0.014);
-    raisedLens(b, 0xffad17, [0, 0, -0.506], 0.084, 0.042, -0.018);
+    raisedLens(b, 0xffffff, [0, 0, 0.507], 0.104, 0.06, 0.014);
+    raisedLens(b, 0xffffff, [0, 0, -0.506], 0.104, 0.06, -0.018);
   } else {
     raisedLens(b, 0xff5140, [0, 0, 0.506], 0.173, 0.038, 0.012);
     raisedLens(b, 0xff2114, [0, -0.044, 0.506], 0.126, 0.019, 0.012);

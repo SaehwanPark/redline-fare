@@ -58,7 +58,7 @@ export class TrafficModels {
   );
   private readonly signals = instances(
     trafficSignal(true),
-    new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
+    new THREE.MeshBasicMaterial({ color: 0xf59e0b, toneMapped: false }),
     capacity * 2,
   );
   private readonly brakes = instances(
@@ -129,7 +129,7 @@ export class TrafficModels {
       if (blink || npcs.brakeOn[i]) {
         for (let side = -1; side <= 1; side += 2) {
           if (blink & (side === -1 ? 1 : 2)) {
-            this.lamp.makeTranslation(0.422 * side, -0.074, 0).premultiply(t.matrix);
+            this.lamp.makeTranslation(0.425 * side, -0.1, 0).premultiply(t.matrix);
             this.signals.setMatrixAt(this.signals.count++, this.lamp);
           }
           if (npcs.brakeOn[i]) {
