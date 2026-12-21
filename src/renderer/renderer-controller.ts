@@ -1,3 +1,9 @@
+import { practiceGates } from './circuit-practice';
+import type { Section } from '../shared/circuit/practice';
+import { GuideMarks } from './circuit-guide';
+import type { CornerGuide } from '../shared/circuit/guide';
+import { GhostCar } from './circuit-ghost';
+import type { GhostPlayback } from '../shared/circuit/ghost';
 import { TrackPosition } from '../shared/circuit/track';
 import * as THREE from 'three';
 import type {
@@ -67,6 +73,9 @@ export class RendererController {
   private readonly targetHemiSkyColor = new THREE.Color(0xf8fafc);
   private readonly targetHemiGroundColor = new THREE.Color(0x64748b);
   private readonly currentSkyColor = new THREE.Color(0xdbeafe);
+  guide: Readonly<CornerGuide> | null = null;
+  private readonly marks?: GuideMarks;
+  private readonly headlights?: THREE.SpotLight;
   private readonly lights: VehicleLights | null;
   private readonly sky: CitySky | null;
   private readonly sunlight = new THREE.Vector3(35, 68, 32);
@@ -85,13 +94,19 @@ export class RendererController {
     this.renderer = renderer;
     this.built = built;
     this.cityOverlays = cityOverlays;
+    if (road) {
+      this.marks = new GuideMarks(built.scene);
+      this.headlights = new THREE.SpotLight(0xfff4df, 0, 120, 0.49, 0.85, 0.46);
+      built.scene.add(this.headlights, this.headlights.target);
+    }
     this.lights = cityOverlays ? new VehicleLights(cityOverlays.group) : null;
     this.sky =
       (cityOverlays || road) && renderer.backendName !== 'WebGL2'
-        ? new CitySky(built.scene, renderer)
+        ? new CitySky(built.scene, renderer, !!road)
         : null;
     this.cameraRig = new ChaseCameraRig(
       Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
+      !!road,
     );
     this.skidMarks = new SkidMarkPool();
     this.drs = new DrsController();
@@ -136,7 +151,20 @@ export class RendererController {
     );
   }
 
+  private gates?: ReturnType<typeof practiceGates>;
+  markPractice(section: Section) {
+    if (!this.road) return;
+    this.gates?.dispose();
+    this.gates = practiceGates(this.road.track, section, this.built.scene);
+  }
+  private ghostCar: GhostCar | null = null;
+  private playback: GhostPlayback | null = null;
+  followGhost(view: GhostPlayback) {
+    this.playback = view;
+    this.ghostCar ??= new GhostCar(this.built.vehicle, this.built.scene);
+  }
   circuitTime: TimeOfDay = 'midday';
+  hoodView = false;
   get stats() {
     return this.perf.stats;
   }
@@ -222,8 +250,10 @@ export class RendererController {
 
     updateSignalLights(veh, snapshot);
 
+    this.built.batches?.update(this.interpPos.x, this.interpPos.z);
     this.built.forest?.update(this.interpPos.x, this.interpPos.z);
     const road = this.road?.update(this.interpPos);
+    if (road) this.marks?.update(this.guide, road, snapshot.speedMs);
     const station = road?.track.points[road.index];
     const roadY = road ? this.interpPos.y - road.height : 0;
     // Grounded blob shadow tracks car XZ
@@ -317,13 +347,23 @@ export class RendererController {
     veh.headMat.emissiveIntensity +=
       (stageLighting.headlightIntensity - veh.headMat.emissiveIntensity) * blend;
 
-    const elevRad = (stageLighting.sunElevationDeg * Math.PI) / 180;
+    const elevation = road && timeOfDay === 'midday' ? 42 : stageLighting.sunElevationDeg;
+    const elevRad = (elevation * Math.PI) / 180;
     const azRad = (stageLighting.sunAzimuthDeg * Math.PI) / 180;
     const sunDist = 85;
     this.sunlight.x += (Math.cos(elevRad) * Math.sin(azRad) * sunDist - this.sunlight.x) * blend;
     this.sunlight.y += (Math.sin(elevRad) * sunDist - this.sunlight.y) * blend;
     this.sunlight.z += (Math.cos(elevRad) * Math.cos(azRad) * sunDist - this.sunlight.z) * blend;
 
+    if (this.headlights) {
+      const beam = this.headlights;
+      beam.intensity = 92 * this.glow ** 3;
+      beam.position
+        .set(0, 0.19, -veh.footprint.y * 0.49)
+        .applyQuaternion(this.interpQuat)
+        .add(this.interpPos);
+      beam.target.position.set(0, -0.65, -29).applyQuaternion(this.interpQuat).add(this.interpPos);
+    }
     if (this.cityOverlays && city) {
       this.lights?.update(
         this.glow,
@@ -357,6 +397,15 @@ export class RendererController {
     );
     this.built.sunLight.target.position.set(this.interpPos.x, roadY, this.interpPos.z);
 
+    let grade = station?.grade ?? 0;
+    if (road && station) {
+      // Look through the vertical transition, without snapping the camera over a crest.
+      const pts = road.track.points;
+      const ahead = pts[(road.index + 6) % pts.length]!;
+      grade =
+        (grade * 0.7 + ahead.grade * 0.3) *
+        Math.cos(yawOfQuat(this.interpQuat) - Math.atan2(-station.rz, station.rx));
+    }
     // Camera follow
     if (city?.titleTime !== undefined)
       this.cameraRig.titleView(this.interpPos, this.interpQuat, city.titleTime);
@@ -366,12 +415,11 @@ export class RendererController {
         this.interpPos,
         this.interpQuat,
         frameDtSec,
-        station
-          ? station.grade *
-              Math.cos(yawOfQuat(this.interpQuat) - Math.atan2(-station.rz, station.rx))
-          : 0,
+        grade,
+        this.hoodView,
       );
 
+    this.ghostCar?.update(this.playback, this.interpPos, this.cameraRig.camera.position, alpha);
     this.sky?.update(timeOfDay, blend, this.currentSkyColor, this.sunlight, this.cameraRig.camera);
 
     // DRS update & render
@@ -393,6 +441,9 @@ export class RendererController {
     window.removeEventListener('resize', this.handleResize);
     this.lights?.dispose();
     this.sky?.dispose();
+    this.marks?.dispose();
+    this.gates?.dispose();
+    this.ghostCar?.dispose();
     this.skidMarks.dispose();
     this.cityOverlays?.dispose();
     this.built.dispose();

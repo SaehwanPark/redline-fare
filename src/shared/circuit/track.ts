@@ -202,6 +202,12 @@ export class TrackPosition {
       this.height = h;
       this.width = side < 0 ? a.left + t * (b.left - a.left) : a.right + t * (b.right - a.right);
     }
+    // Both faces can share the nearest endpoint. The clock, HUD and the next
+    // turn lookup must agree on the first metre of the new lap.
+    if (this.s === length) {
+      this.s = 0;
+      this.index = 0;
+    }
     this.error = best;
     return this;
   }

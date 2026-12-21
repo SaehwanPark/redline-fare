@@ -59,3 +59,27 @@ it('keeps location on the prior deck and distinguishes setup keys', () => {
   expect(recordKey({ ...s, mode: 'Drift' }, 1, DEFAULT_SETTINGS)).not.toBe(key);
   expect(recordKey(s, 2, DEFAULT_SETTINGS)).not.toBe(key);
 });
+it('compares individual sectors with the same best lap and hides unfinished or invalid times', () => {
+  const c = lap(60);
+  const ref = c.best!;
+  let tick = c.lastTick;
+  const start = (track.points[479]!.s + tick * 0.7) % track.length;
+  expect(c.sectorTime(0)).toBeNull();
+  for (let s = start + 0.6; c.sector < 2 && s < track.length; s += 0.6)
+    c.advance(++tick, s, true, 1);
+  expect(c.sector).toBe(2);
+  expect(c.sectorTime(0)! + c.sectorTime(1)!).toBeCloseTo(c.split, 6);
+  expect(c.sectorDelta(1)).toBeCloseTo(c.sectorTime(1)! - ref.splits[1]!, 6);
+  expect(c.sectorDelta(1)).toBeGreaterThan(0);
+  expect(c.sectorDelta(2)).toBeNull();
+  c.recover(10);
+  expect(c.sectorTime(0)).toBeNull();
+  expect(c.sectorDelta(1)).toBeNull();
+  expect(c.best).toBe(ref);
+});
+it('reports the timing line at zero even if the previous segment also ends there', () => {
+  const loc = new TrackPosition(track, track.points.length - 1);
+  loc.update(track.points[0]!);
+  expect(loc.s).toBe(0);
+  expect(loc.index).toBe(0);
+});

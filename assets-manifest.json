@@ -409,6 +409,42 @@
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-ghost.ts",
+      "purpose": "Translucent replay body from player coachwork",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-fence.ts",
+      "purpose": "Catch fence mesh and wire pattern",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-guide.ts",
+      "purpose": "Grade-following pace chevrons",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-signs.ts",
+      "purpose": "Start, sector, kilometre, braking and corner signs on a shared atlas",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
     }
   ]
 }

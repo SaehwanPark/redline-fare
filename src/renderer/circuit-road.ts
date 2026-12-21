@@ -1,5 +1,7 @@
+import { rubberTraces } from './circuit-rubber';
+import type { CircuitBatches } from './circuit-batches';
 import * as THREE from 'three';
-import { circuitTiles, type Strip } from '../shared/circuit/ribbon';
+import { circuitTiles, edge, type Strip } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
 import type { Disposable } from './mesh-batch';
 
@@ -15,7 +17,7 @@ function roadTexture(historic: boolean) {
   };
   rect(historic ? '#756f66' : '#626266', 0, 0, 1024, 512);
   rect('#b1aa98', 1024, 0, 512, 512);
-  rect('#707f3e', 1536, 0, 256, 512);
+  rect('#627939', 1536, 0, 256, 512);
   rect('#c6c8c7', 1792, 0, 128, 512);
   rect('#b9b5a8', 1920, 0, 128, 512);
   for (let i = 0; i < 3; i++) {
@@ -36,10 +38,10 @@ function roadTexture(historic: boolean) {
   for (let i = 0; i < 512; i += 128) rect('#635f53', 1024, i, 512, 3);
   for (const x of [0, 1024]) {
     const w = x ? 512 : 1024;
-    for (const u of [0.31, 0.47, 0.53, 0.69]) {
+    for (const u of [0.365, 0.46, 0.54, 0.635]) {
       const grad = g.createLinearGradient(x + w * u - 55, 0, x + w * u + 55, 0);
       grad.addColorStop(0, '#17192300');
-      grad.addColorStop(0.5, '#17192355');
+      grad.addColorStop(0.5, '#17192320');
       grad.addColorStop(1, '#17192300');
       g.fillStyle = grad;
       g.fillRect(x + w * u - 55, 0, 110, 512);
@@ -58,11 +60,53 @@ function roadTexture(historic: boolean) {
       random() * 145,
     );
   }
-  for (let i = 0; i < 45; i++) rect('#26381822', 1536, random() * 512, 256, random() * 24);
+  // Tufts, clover and bare patches blend across the shoulder. Long horizontal
+  // strokes tile visibly at driving speed, so vary the footprints in both axes.
+  for (let i = 0; i < 1800; i++) {
+    const x = 1542 + random() * 244,
+      y = random() * 512;
+    const bright = random() > 0.46;
+    const r = 2 + random() * 9;
+    g.fillStyle = bright ? '#c6b9471a' : '#172b1929';
+    g.beginPath();
+    g.ellipse(x, y, r, r * 0.65, random() * Math.PI, 0, Math.PI * 2);
+    g.fill();
+    for (let k = 0; k < 5; k++) {
+      rect(
+        bright ? '#ecdb6c33' : '#4657324c',
+        x + random() * 12 - 6,
+        y + random() * 8 - 4,
+        1.5,
+        2 + random() * 4,
+      );
+    }
+  }
+  // Worn paint at the kerb edge and tyre deposits on the rumble strip.
+  for (let i = 0; i < 880; i++) {
+    const x = random() * 128;
+    rect('#302a271f', 1920 + x, random() * 512, random() * 3 + 1, random() * 62);
+  }
+  for (let i = 0; i < 680; i++) {
+    const x = i % 2 ? 20 : 986;
+    rect('#4a463d5c', x + random() * 15, random() * 512, random() * 2.4, random() * 6);
+  }
+  // Guardrail bolts, rubber flecks at the edge and light abrasion on the paint.
+  for (let k = 0; k < 1200; k++) {
+    const r = random();
+    const x = k % 2 ? 48 + 115 * r * r : 975 - 115 * r * r;
+    rect('#14151a55', x, random() * 512, random() * 2.1, random() * 5.4);
+  }
+  if (!historic)
+    for (let y = 0; y < 512; y += 128) {
+      for (let x = 1815; x < 1920; x += 42) {
+        rect('#444f55', x, y, 6, 3);
+        rect('#eeeeed', x + 2, y, 3, 1);
+      }
+    }
   const pixels = g.getImageData(0, 0, 2048, 512);
   for (let i = 0; i < pixels.data.length; i += 4) {
     const x = (i / 4) % 2048;
-    const grain = (random() - 0.5) * (x >= 1536 && x < 1792 ? 94 : 38);
+    const grain = (random() - 0.5) * (x >= 1536 && x < 1792 ? 66 : 33);
     for (let j = 0; j < 3; j++) pixels.data[i + j] = pixels.data[i + j]! + grain;
   }
   g.putImageData(pixels, 0, 0);
@@ -73,7 +117,12 @@ function roadTexture(historic: boolean) {
   return tex;
 }
 
-export function buildCircuitRoad(track: Track, scene: THREE.Scene, dispose: Disposable[]) {
+export function buildCircuitRoad(
+  track: Track,
+  scene: THREE.Scene,
+  dispose: Disposable[],
+  batches: CircuitBatches,
+) {
   const tex = roadTexture(track.id === 'south');
   const mat = new THREE.MeshStandardMaterial({
     map: tex,
@@ -87,6 +136,7 @@ export function buildCircuitRoad(track: Track, scene: THREE.Scene, dispose: Disp
     indices: number[] = [];
   const color = new THREE.Color();
   const repeats = Math.round(track.length / 9);
+  const grassRepeats = Math.round(track.length / 13);
   function append(strip: Strip, wall: boolean) {
     const spans = wall ? 1 : 8;
     for (const [k, i] of strip.segments.entries()) {
@@ -107,8 +157,26 @@ export function buildCircuitRoad(track: Track, scene: THREE.Scene, dispose: Disp
         for (let l = 0; l < 4; l++) {
           const t = (base + l) * 3;
           xyz.push(strip.xyz[t]!, strip.xyz[t + 1]!, strip.xyz[t + 2]!);
-          uv.push((l < 2 ? u0 : u1) / 2048, l % 2 ? v1 : v0);
-          colors.push(color.r, color.g, color.b);
+          const grass = !wall && !road && !kerb;
+          const p = l % 2 && b ? b : a;
+          const band = j - 4 + (l < 2 ? 0 : 1);
+          let u = l < 2 ? u0 : u1,
+            v = l % 2 ? v1 : v0;
+          if (grass) {
+            // Match continuous UVs at all seven physical band boundaries.
+            const border = band < 0 ? p.left : p.right;
+            u = 1547 + (232 * (Math.abs(edge(p, band)) - border)) / p.runoff;
+            v *= grassRepeats / repeats;
+          }
+          uv.push(u / 2048, v);
+          const shadow = Math.sin(p.x * 0.096 + p.z * 0.062) * Math.cos(p.z * 0.08);
+          const shade = grass
+            ? (Math.abs(band) === 4 ? 0.51 : 1) *
+              (0.84 + 0.1 * shadow + 0.09 * Math.sin(p.s * 0.51))
+            : wall
+              ? 0.93 + 0.06 * shadow
+              : 0.97 + 0.03 * shadow;
+          colors.push(color.r * shade, color.g * shade, color.b * shade);
         }
         indices.push(start, start + 2, start + 3, start, start + 3, start + 1);
       }
@@ -124,8 +192,10 @@ export function buildCircuitRoad(track: Track, scene: THREE.Scene, dispose: Disp
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
+  batches.add(geo);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
   scene.add(mesh);
   dispose.push(geo, mat, tex);
+  rubberTraces(track, scene, dispose, batches);
 }

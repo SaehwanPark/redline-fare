@@ -40,6 +40,7 @@ const DIST_FORBIDDEN_MARKERS = [
   'dev/headless',
   'dev/circuit',
   'circuitProbe',
+  'circuitFootage',
   'dev/mcp',
 ];
 

@@ -1,10 +1,18 @@
+import { signage } from './circuit-signs';
+import { catchFence } from './circuit-fence';
+import type { CircuitBatches } from './circuit-batches';
 import * as THREE from 'three';
 import type { Track, Station } from '../shared/circuit/track';
-import { MeshBatch, type Disposable, type Point } from './mesh-batch';
+import { MeshBatch, type Disposable } from './mesh-batch';
 import { historicPaddock } from './circuit-historic';
 import { offset } from './circuit-landscape';
 
-export function trackSide(track: Track, scene: THREE.Scene, resources: Disposable[]) {
+export function trackSide(
+  track: Track,
+  scene: THREE.Scene,
+  resources: Disposable[],
+  batches: CircuitBatches,
+) {
   const batch = new MeshBatch(),
     points = track.points;
   const start = points[0]!;
@@ -71,6 +79,12 @@ export function trackSide(track: Track, scene: THREE.Scene, resources: Disposabl
       box(p, white, r, -1, 0, 3.2, 7, 4.6);
       box(p, glass, r, 3.15, 0, 3.18, 1.4, 4.56);
       box(p, red, r, 4.03, 0, 3.6, 0.38, 5);
+      box(p, navy, r, 2.43, 0, 3.36, 0.11, 4.71);
+      for (const x of [-1.52, -0.47, 0.47, 1.52])
+        box(p, steel, r + x, 3.17, -2.3, 0.064, 1.42, 0.1);
+      for (const z of [-2.16, -0.7, 0.7, 2.16]) box(p, steel, r - 1.6, 3.17, z, 0.1, 1.42, 0.064);
+      box(p, navy, r, 1.19, -2.34, 1.02, 2.41, 0.12);
+      box(p, 0xf38d2f, r + 1.06, 1.6, -2.34, 0.51, 0.79, 0.08);
       box(p, steel, r, 5.6, 0, 0.09, 3, 0.09);
       box(p, 0xffb933, r, 6.4, 0.79, 0.05, 0.85, 1.6);
     }
@@ -119,9 +133,40 @@ export function trackSide(track: Track, scene: THREE.Scene, resources: Disposabl
               : k % 2
                 ? 0x334760
                 : 0x486887;
-        box(p, color, 22 + k, 3 + k * 0.59, 0, 1.05, 0.8, 6.46);
+        const h = 3 + k * 0.59;
+        box(p, color, 22 + k, h, 0, 1.05, 0.8, 6.46);
+        if (j % 6 !== 0) {
+          // Short seat backs leave a visible gap between rows.
+          for (let z = -2.88; z < 3.15; z += 0.64) {
+            const x = 22.15 + k;
+            batch.quad(
+              color,
+              offset(p, x, h + 0.38, z - 0.26),
+              offset(p, x, h + 0.38, z + 0.26),
+              offset(p, x + 0.08, h + 0.79, z + 0.24),
+              offset(p, x + 0.08, h + 0.79, z - 0.24),
+            );
+          }
+        } else {
+          box(p, white, 21.5 + k, h + 0.41, 0, 0.092, 0.027, 6.44);
+          box(p, steel, 22 + k, h + 0.94, 2.84, 0.052, 1.12, 0.052);
+          batch.quad(
+            steel,
+            offset(p, 21.5 + k, h + 1.14, 2.84),
+            offset(p, 22.5 + k, h + 1.73, 2.84),
+            offset(p, 22.5 + k, h + 1.795, 2.84),
+            offset(p, 21.5 + k, h + 1.205, 2.84),
+          );
+        }
       }
       box(p, navy, 34, 1.5, 0, 1, 22, 6.5);
+      box(p, steel, 21.12, 3.37, 0, 0.07, 0.08, 6.58);
+      if (j % 3 === 0) {
+        box(p, steel, 21.12, 2.85, 0, 0.08, 1.24, 0.08);
+        box(p, steel, 24, 16.11, 0, 0.094, 4, 0.094);
+        box(p, j % 2 === 0 ? red : navy, 24, 17.34, 0.96, 0.12, 1.33, 1.97);
+        box(p, white, 24, 17.54, 0.96, 0.13, 0.25, 1.95);
+      }
       box(p, 0x50616e, 30, 14.3, 0, 19, 0.42, 6.58);
       box(p, white, 20.48, 14.25, 0, 0.35, 0.79, 6.58);
       if (j % 2 === 0) {
@@ -173,113 +218,39 @@ export function trackSide(track: Track, scene: THREE.Scene, resources: Disposabl
       if (a.kerb || high) {
         const r = w - 0.09 * side,
           t = u - 0.09 * side;
+        // Light lip and rubber base distinguish concrete from the flat kerb paint.
+        batch.quad(
+          0x302f32,
+          offset(a, r, 0),
+          offset(b, t, 0),
+          offset(b, t, 0.145),
+          offset(a, r, 0.145),
+        );
+        batch.quad(
+          steel,
+          offset(a, r, 1.19),
+          offset(b, t, 1.19),
+          offset(b, t + side * 0.31, 1.19),
+          offset(a, r + side * 0.31, 1.19),
+        );
         batch.quad(
           Math.floor(i / 2) % 2 ? white : red,
-          offset(a, r, 0.06),
-          offset(b, t, 0.06),
+          offset(a, r, 0.145),
+          offset(b, t, 0.145),
           offset(b, t, 1.19),
           offset(a, r, 1.19),
         );
       }
     }
   }
+  catchFence(track, scene, resources, batches);
   signage(track, scene, resources, box);
   const geo = batch.build(),
     mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  batches.add(geo, 4);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
   mesh.castShadow = true;
   scene.add(mesh);
   resources.push(geo, mat);
-}
-
-function signage(
-  track: Track,
-  scene: THREE.Scene,
-  resources: Disposable[],
-  box: Parameters<typeof historicPaddock>[1],
-) {
-  const historic = track.id === 'south';
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 512;
-  const g = canvas.getContext('2d')!;
-  g.fillStyle = historic ? '#20483e' : '#132337';
-  g.fillRect(0, 0, 1024, 512);
-  g.fillStyle = '#ffce36';
-  g.fillRect(0, 0, 85, 128);
-  g.fillRect(939, 0, 85, 128);
-  g.font = historic ? 'bold 92px Georgia' : 'italic 900 94px Arial';
-  g.textAlign = 'center';
-  g.fillStyle = '#fff';
-  g.fillText(historic ? 'START    ◆    ZIEL' : 'REDLINE   FARE', 512, 98);
-  g.fillStyle = '#fff';
-  g.fillRect(0, 128, 1024, 384);
-  g.font = '900 114px Arial';
-  g.fillStyle = '#122536';
-  for (let i = 0; i < 3; i++) g.fillText(String(150 - 50 * i), 128, 128 * i + 232);
-  const positions: number[] = [],
-    uv: number[] = [],
-    indices: number[] = [];
-  function label(a: Point, b: Point, h: number, u: number, v: number) {
-    const i = positions.length / 3;
-    positions.push(...a, ...b, a[0], a[1] + h, a[2], b[0], b[1] + h, b[2]);
-    uv.push(0.002, v, u, v, 0.002, v + 0.244, u, v + 0.244);
-    indices.push(i, i + 1, i + 2, i + 2, i + 1, i + 3);
-  }
-  const p = track.points[0]!;
-  const bottomY = historic ? 5.94 : 6.32;
-  label(offset(p, -8, bottomY, -0.75), offset(p, 8, bottomY, -0.75), 1.95, 0.998, 0.753);
-  // The remaining atlas holds the distance and name of each section.
-  g.font = 'bold 29px Arial';
-  g.textAlign = 'left';
-  for (const [i, [name, station]] of track.landmarks.entries()) {
-    if (i === 0 || i > 27) continue;
-    const m = track.points[station]!;
-    const x = 256 + ((i - 1) % 3) * 256,
-      y = 128 + Math.floor((i - 1) / 3) * 42;
-    g.fillStyle = historic ? '#224738' : '#15263c';
-    g.fillRect(x, y, 256, 42);
-    g.fillStyle = '#ffce36';
-    g.fillRect(x, y, 6, 42);
-    g.fillStyle = '#fff';
-    g.fillText(name, x + 14, y + 31, 230);
-    const r = m.right + m.runoff;
-    for (const x of [r + 0.45, r + 5.15])
-      box(m, historic ? 0x563b24 : 0x6c7a82, x, -2, 0.14, 0.16, 10.8, 0.15);
-    const a = offset(m, r - 0.2, 2.5),
-      b = offset(m, r + 5.8, 2.5);
-    const k = positions.length / 3;
-    positions.push(...a, ...b, a[0], a[1] + 1, a[2], b[0], b[1] + 1, b[2]);
-    const left = (x + 1) / 1024,
-      right = (x + 255) / 1024,
-      top = 1 - (y + 1) / 512,
-      bottom = 1 - (y + 41) / 512;
-    uv.push(left, bottom, right, bottom, left, top, right, top);
-    indices.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
-  }
-  let last = -200;
-  for (let i = 0; i < track.points.length; i++) {
-    const a = track.points[i]!,
-      b = track.points[(i + 4) % track.points.length]!;
-    if (a.s - last < 215 || Math.hypot(a.rx - b.rx, a.rz - b.rz) < 0.18) continue;
-    last = a.s;
-    const sign = a.rx * b.rz - a.rz * b.rx > 0 ? -1 : 1;
-    for (let k = 0; k < 3; k++) {
-      const m = track.points[(i + track.points.length - 47 + 16 * k) % track.points.length]!;
-      const r = sign * ((sign > 0 ? m.right : m.left) + m.runoff + 0.8);
-      box(m, historic ? 0x563b24 : 0x778286, r, 0, 0.15, 0.12, 4.36, 0.15);
-      label(offset(m, r - 1, 1.22), offset(m, r + 1, 1.22), 1, 0.248, 0.503 - 0.25 * k);
-    }
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setIndex(indices);
-  const mat = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide });
-  scene.add(new THREE.Mesh(geo, mat));
-  resources.push(texture, geo, mat);
 }

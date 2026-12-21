@@ -496,7 +496,8 @@ async function bootstrap(): Promise<void> {
         if (event.code === 'KeyP') closePanel();
         else if (panel === 'pause' && event.code === 'KeyR') resetVehicle();
         else if (panel === 'pause' && event.code === 'KeyM') toggleMute();
-      } else if (event.code === 'KeyF') {
+      } else if (event.code === 'KeyC') void visitSchool('circuit');
+      else if (event.code === 'KeyF') {
         startShift();
         acceptOrRequestCall();
       } else if (event.code === 'Enter' && !(event.target instanceof HTMLButtonElement))

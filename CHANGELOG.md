@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.24.0] - 2026-12-21
+
+- Repeat 24 corners and sectors, compare your exit speed, and chase your best ghost with optional braking cues, controller menus and surface-specific tire sound.
+
 ## [1.23.0] - 2026-12-21
 
 - Explore the 1968 Südschleife reconstruction with a period paddock, narrow forest roads and an independent 7.747 km timing loop.

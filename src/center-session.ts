@@ -12,7 +12,6 @@ export interface SessionHooks {
   blocked(): boolean;
   draw(paused: boolean): void;
   restart(): void;
-  exit?(): void;
   menu?(event: KeyboardEvent): boolean;
   controls?: InputAdapterCallbacks;
   city?(): CityRenderInput;
@@ -39,7 +38,11 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   let paused = false,
     last = performance.now(),
     lastHUD = -Infinity;
+  function toggleMute() {
+    audio.setMuted(!audio.isMuted());
+  }
   const input = new InputAdapter(renderer.getDomElement(), {
+    onToggleAudioMute: toggleMute,
     ...hooks.controls,
     onReset: restart,
     onPauseToggle: toggle,
@@ -93,23 +96,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   };
   let stopped = false,
     request = 0;
-  let buttons = 0;
   function frame(now: number) {
-    if (hooks.exit) {
-      const pad = input.readActiveGamepad();
-      const pressed =
-        (pad?.buttons[9]?.pressed ? 1 : 0) |
-        (pad?.buttons[3]?.pressed ? 2 : 0) |
-        (pad?.buttons[8]?.pressed ? 4 : 0);
-      const edge = pressed & ~buttons;
-      buttons = pressed;
-      if (edge & 4) {
-        hooks.exit();
-        return;
-      }
-      if (edge & 2) restart();
-      else if (edge & 1) toggle();
-    }
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     const t0 = performance.now();
@@ -161,5 +148,5 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     renderer.dispose();
     sim.dispose();
   }
-  return { restart, toggle, input, dispose };
+  return { restart, toggle, input, dispose, toggleMute, isMuted: () => audio.isMuted() };
 }

@@ -1,3 +1,8 @@
+import { Icon } from './Icons';
+import { Sectors, LapTable, SplitNotice } from './LapFeedback';
+import type { CornerGuide } from '../shared/circuit/guide';
+import type { PracticeTimer } from '../shared/circuit/practice';
+import { PracticeResult } from './PracticeResult';
 import type { VehicleSnapshot } from '../shared/types';
 import type { DriverSettings } from '../shared/driver-settings';
 import { formatTime, type Fault, type LapClock } from '../shared/circuit/timing';
@@ -8,11 +13,23 @@ import { TireStatus } from './TireStatus';
 
 interface Props {
   setup: Setup;
+  practice: PracticeTimer | null;
+  guide: Readonly<CornerGuide>;
+  ghostReady: boolean;
+  ghostUnsaved: boolean;
+  toggleGhost: () => void;
+  toggleView: () => void;
+  toggleGuide: () => void;
+  toggleMute: () => void;
+  muted: boolean;
+  previous: PracticeTimer | null;
+  attackNow: () => void;
   settings: DriverSettings;
   clock: LapClock;
   v: Readonly<VehicleSnapshot>;
   paused: boolean;
   idle: boolean;
+  gamepad: boolean;
   unsaved: boolean;
   mouse: number;
   toggle: () => void;
@@ -22,11 +39,23 @@ interface Props {
 }
 export function CircuitHud({
   setup,
+  practice,
+  guide,
+  ghostReady,
+  ghostUnsaved,
+  toggleGhost,
+  toggleView,
+  toggleGuide,
+  toggleMute,
+  muted,
+  previous,
+  attackNow,
   settings,
   clock: c,
   v,
   paused,
   idle,
+  gamepad,
   unsaved,
   mouse,
   toggle,
@@ -63,8 +92,22 @@ export function CircuitHud({
             ? c.lap
               ? 'LAP ' + String(c.lap).padStart(2, '0')
               : t('준비 주행', 'Out lap')
-            : t('자유 주행', 'Free drive')}
+            : practice
+              ? t('구간 연습', 'Practice')
+              : t('자유 주행', 'Free drive')}
         </small>
+        {practice && (
+          <>
+            <strong>{formatTime(practice.elapsed)}</strong>
+            <div class="ct-best">{practice.section.name}</div>
+            {practice.started && (
+              <small>
+                {t('진입', 'Entry')} {Math.round(practice.entry)} · {t('최저', 'Min')}{' '}
+                {Math.round(practice.minimum)}
+              </small>
+            )}
+          </>
+        )}
         {attack && (
           <>
             <strong>{formatTime(c.elapsed)}</strong>
@@ -72,11 +115,7 @@ export function CircuitHud({
               <small>{t('개인 최고', 'Best')}</small>
               {formatTime(c.best?.time ?? Infinity)}
             </div>
-            <div class="ct-sectors">
-              {[0, 1, 2].map((i) => (
-                <span class={c.lap && i === c.sector ? 'current' : ''}>S{i + 1}</span>
-              ))}
-            </div>
+            <Sectors clock={c} />
             {c.sector > 0 && (
               <div class="ct-best">
                 <small>
@@ -93,20 +132,90 @@ export function CircuitHud({
             )}
           </>
         )}
+        {attack && ghostUnsaved && !unsaved && (
+          <small>{t('고스트 저장 불가', 'Ghost not saved')}</small>
+        )}
         {unsaved && (
           <small role="alert">
             {t('저장 불가 · 이번 주행에만 유지', 'Storage unavailable · session only')}
           </small>
         )}
       </div>
-      <div class="ct-buttons">
-        <button onClick={recover}>{t('복구', 'Recover')} R</button>
+      <div class="ct-buttons" inert={paused || !!practice?.done}>
+        <div class="ct-tools">
+          <button
+            class="ct-sound"
+            title={muted ? t('소리 켜기', 'Unmute') : t('음소거', 'Mute')}
+            aria-pressed={muted}
+            aria-keyshortcuts="M"
+            onClick={toggleMute}
+          >
+            <Icon name={muted ? 'muted' : 'audio'} />
+            {gamepad ? 'RS' : 'M'}
+          </button>
+          <button
+            class="ct-nav"
+            title={t('코너 안내', 'Corner guide')}
+            aria-pressed={guide.enabled}
+            aria-keyshortcuts="N"
+            onClick={toggleGuide}
+          >
+            <Icon name="right" />
+            {gamepad ? 'RB' : 'N'}
+          </button>
+          <button
+            class="ct-view"
+            onClick={toggleView}
+            aria-pressed={setup.hood}
+            aria-keyshortcuts="V"
+            title={t('보닛 시점', 'Hood camera')}
+          >
+            <svg aria-hidden="true" viewBox="0 0 20 16" width="16" height="14">
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                d="M2 4h4l2-2h4l2 2h4v10H2z"
+              />
+              <circle cx="10" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            {gamepad ? 'LB' : 'V'}
+          </button>
+        </div>
+        {attack && (
+          <button
+            class="ct-ghost"
+            aria-pressed={setup.ghost}
+            onClick={toggleGhost}
+            title={
+              ghostReady
+                ? t('개인 최고 고스트 표시', 'Show best ghost')
+                : t('첫 유효 랩 이후 표시', 'Available after a valid lap')
+            }
+          >
+            {t('고스트', 'Ghost')} {gamepad ? 'X' : 'G'}
+          </button>
+        )}
+        <button onClick={recover}>
+          {practice ? t('재시작', 'Retry') : t('복구', 'Recover')} {gamepad ? 'Y' : 'R'}
+        </button>
         <button aria-label={t('일시정지', 'Pause')} onClick={toggle}>
-          Ⅱ Esc
+          Ⅱ {gamepad ? 'Start' : 'Esc'}
         </button>
       </div>
       <div class="ct-banner" role="status">
-        {attack && c.fault ? (
+        {practice ? (
+          <div class={practice.fault ? 'ct-fault' : ''}>
+            {practice.fault ? (
+              faults[practice.fault] + ' · ' + t('다시 시작 ', 'Retry ') + (gamepad ? 'Y' : 'R')
+            ) : (
+              <>
+                {practice.started ? t('남은 거리', 'To finish') : t('계측 시작까지', 'Timing in')}{' '}
+                {Math.max(0, Math.ceil(practice.remaining))} m
+              </>
+            )}
+          </div>
+        ) : attack && c.fault ? (
           <div class="ct-fault">
             {faults[c.fault]} · {t('무효 랩', 'Invalid lap')}
             <small>
@@ -119,17 +228,24 @@ export function CircuitHud({
               ? t('이전 랩 무효', 'Last lap invalid')
               : c.personal
                 ? t('개인 최고 기록', 'Personal best')
-                : t('이전 랩', 'Last lap')}
+                : t('이전 랩', 'Last lap')}{' '}
             {formatTime(c.last)}
           </div>
         ) : attack && !c.lap ? (
           <div>
             {t('출발선까지', 'Flying start in')} {Math.ceil(track.length - loc.s)} m
           </div>
+        ) : attack ? (
+          <SplitNotice clock={c} />
         ) : null}
       </div>
       <div class="ct-hud ct-mini">
-        <CourseMap id={setup.id} x={v.position.x} z={v.position.z} />
+        <CourseMap
+          section={practice?.section ?? null}
+          id={setup.id}
+          x={v.position.x}
+          z={v.position.z}
+        />
         <b>
           {next[0]} {Math.round(remaining)} m
         </b>
@@ -137,24 +253,52 @@ export function CircuitHud({
           {(loc.s / 1000).toFixed(2)} / {(track.length / 1000).toFixed(3)} km
         </small>
       </div>
-      <div class="ct-hud ct-speed">
-        <TireStatus language={settings.language} cue={v.tireCue} />
-        <small>
-          {v.drivetrain} · {setup.mode}
-        </small>
-        <div>
-          <i>{v.gear === -1 ? 'R' : v.gear || 'N'}</i> <strong>{Math.round(v.speedKmh)}</strong>{' '}
-          km/h
-        </div>
-        <div class="ct-revs">
-          <div style={{ width: Math.min(100, (v.engineRpm / v.maxRpm) * 100) + '%' }} />
+      <div class="ct-instruments">
+        {guide.enabled && guide.direction !== 0 && !idle && (
+          <div class={guide.brake ? 'ct-coach ct-brake' : 'ct-coach'}>
+            <svg
+              viewBox="0 0 40 40"
+              aria-label={guide.direction > 0 ? t('우회전', 'Right') : t('좌회전', 'Left')}
+              style={{ transform: guide.direction > 0 ? 'none' : 'scaleX(-1)' }}
+            >
+              <path
+                d="M8 35V23Q8 14 17 14H34M25 5L34 14L25 23"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="5"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
+            </svg>
+            <div>
+              <small>
+                {guide.brake ? t('감속', 'Brake') : t('권장', 'Target')} · {guide.distance} m
+              </small>
+              <b>{guide.targetKmh}</b> km/h
+            </div>
+          </div>
+        )}
+        <div class="ct-hud ct-speed">
+          <TireStatus language={settings.language} cue={v.tireCue} />
+          <small>
+            {v.drivetrain} · {setup.mode}
+          </small>
+          <div>
+            <i>{v.gear === -1 ? 'R' : v.gear || 'N'}</i> <strong>{Math.round(v.speedKmh)}</strong>{' '}
+            km/h
+          </div>
+          <div class="ct-revs">
+            <div style={{ width: Math.min(100, (v.engineRpm / v.maxRpm) * 100) + '%' }} />
+          </div>
         </div>
       </div>
       {hint ? (
         <div class="ct-hint">
-          {settings.scheme === 'mouse_steer'
-            ? t('W 가속  S 제동  드래그 조향', 'W Throttle  S Brake  Drag to steer')
-            : hint}
+          {gamepad
+            ? t('RT 가속  LT 제동  Y 복구  RB 안내', 'RT Throttle  LT Brake  Y Reset  RB Guide')
+            : settings.scheme === 'mouse_steer'
+              ? t('W 가속  S 제동  드래그 조향', 'W Throttle  S Brake  Drag to steer')
+              : hint}
         </div>
       ) : (
         settings.scheme === 'mouse_steer' && (
@@ -165,6 +309,18 @@ export function CircuitHud({
           />
         )
       )}
+      {practice?.done && (
+        <PracticeResult
+          en={en}
+          pad={gamepad}
+          run={practice}
+          previous={previous}
+          fault={practice.fault ? faults[practice.fault] : null}
+          leave={leave}
+          restart={restart}
+          attack={attackNow}
+        />
+      )}
       {paused && (
         <div class="ct-stop">
           <section role="dialog" aria-modal="true" aria-label={t('일시정지', 'Paused')}>
@@ -172,25 +328,25 @@ export function CircuitHud({
               {course.name} / {setup.mode}
             </small>
             <h2>{t('일시정지', 'Paused')}</h2>
-            {attack && c.last > 0 && (
-              <p>
-                {c.lastFault ? faults[c.lastFault] : t('이전 랩', 'Last lap')} {formatTime(c.last)}
-              </p>
-            )}
-            {attack && c.best && (
-              <p>
-                {c.best.splits.map((s, i) => (
-                  <span>
-                    S{i + 1} {formatTime(s)}
-                  </span>
-                ))}
-              </p>
-            )}
-            <button class="ct-go" onClick={toggle}>
-              {t('계속 주행', 'Resume')} <span>Esc</span>
+            {attack && <LapTable clock={c} en={en} />}
+            <button class="ct-go" onClick={toggle} autoFocus>
+              {t('계속 주행', 'Resume')} <span>{gamepad ? 'B' : 'Esc'}</span>
             </button>
-            <button onClick={recover}>{t('가까운 지점으로 복구', 'Recover nearby')} R</button>
-            <button onClick={restart}>{t('처음부터 다시 시작', 'Restart session')}</button>
+            {practice ? (
+              <>
+                <button onClick={restart}>
+                  {t('구간 다시 시작', 'Retry section')} {gamepad ? 'Y' : 'R'}
+                </button>
+                <button onClick={attackNow}>{t('타임 어택으로', 'Time attack')}</button>
+              </>
+            ) : (
+              <>
+                <button onClick={recover}>
+                  {t('가까운 지점으로 복구', 'Recover nearby')} {gamepad ? 'Y' : 'R'}
+                </button>
+                <button onClick={restart}>{t('처음부터 다시 시작', 'Restart session')}</button>
+              </>
+            )}
             <button onClick={leave}>{t('서킷 선택으로', 'Circuit menu')}</button>
           </section>
         </div>

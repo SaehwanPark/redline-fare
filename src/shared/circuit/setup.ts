@@ -1,3 +1,4 @@
+import { validSection } from './practice';
 import type { DriverSettings } from '../driver-settings';
 import { isVehicleId, isDrivingMode, type VehicleId, type DrivingMode } from '../presets';
 import { isUpgradeLoadout, DEFAULT_UPGRADE_LOADOUT, type UpgradeLoadout } from '../upgrades';
@@ -17,17 +18,27 @@ export interface Setup {
   parts: UpgradeLoadout;
   time: TimeOfDay;
   attack: boolean;
+  ghost: boolean;
+  guide: boolean;
+  hood: boolean;
+  practice: number | null;
 }
 export const times: readonly TimeOfDay[] = ['morning_rush', 'midday', 'evening_rush', 'late_night'];
 export function parseSetup(value: unknown): Setup {
   const r = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  const id = courses.find((c) => c.id === r.id)?.id ?? 'gp';
+  const practice = validSection(id, r.practice) ? r.practice : null;
   return {
-    id: courses.find((c) => c.id === r.id)?.id ?? 'gp',
+    id,
+    practice,
+    ghost: r.ghost !== false,
+    guide: r.guide !== false,
+    hood: r.hood === true,
     car: isVehicleId(r.car) ? r.car : 'ff_compact',
     mode: isDrivingMode(r.mode) ? r.mode : 'Sport',
     parts: isUpgradeLoadout(r.parts) ? r.parts : DEFAULT_UPGRADE_LOADOUT,
     time: times.find((t) => t === r.time) ?? 'midday',
-    attack: r.attack !== false,
+    attack: practice === null && r.attack !== false,
   };
 }
 export function recordKey(s: Setup, version: number, settings: DriverSettings) {

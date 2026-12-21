@@ -10,7 +10,7 @@ export const DRIVE_VOICES = cylinders.length + 3;
 
 /** One second of integral firing cycles at each reference RPM. Small
  * differences between successive firings break up the steady oscillator tone. */
-export function motorSample(ctx: AudioContext, hz: number, brightness: number) {
+export function motorSample(ctx: BaseAudioContext, hz: number, brightness: number) {
   const buffer = ctx.createBuffer(1, sampleRate, sampleRate);
   const wave = buffer.getChannelData(0);
   let noise = 217;
@@ -30,7 +30,7 @@ export function motorSample(ctx: AudioContext, hz: number, brightness: number) {
   return buffer;
 }
 
-export function roadNoise(ctx: AudioContext, channels = 1) {
+export function roadNoise(ctx: BaseAudioContext, channels = 1) {
   const buffer = ctx.createBuffer(channels, sampleRate * 3, sampleRate);
   let noise = 483191;
   for (let c = 0; c < channels; c++) {
@@ -43,7 +43,7 @@ export function roadNoise(ctx: AudioContext, channels = 1) {
   return buffer;
 }
 
-export function loop(ctx: AudioContext, buffer: AudioBuffer, out: AudioNode, offset = 0) {
+export function loop(ctx: BaseAudioContext, buffer: AudioBuffer, out: AudioNode, offset = 0) {
   const source = ctx.createBufferSource();
   source.buffer = buffer;
   source.loop = true;
@@ -55,7 +55,7 @@ export function loop(ctx: AudioContext, buffer: AudioBuffer, out: AudioNode, off
 }
 
 function roadBand(
-  ctx: AudioContext,
+  ctx: BaseAudioContext,
   buffer: AudioBuffer,
   out: AudioNode,
   q: number,
@@ -81,8 +81,11 @@ export class DriveSound {
   private readonly scrub;
   private readonly skid;
   private readonly rumble;
+  private readonly pan;
+  private phase = 0;
+  private time = 0;
 
-  constructor(ctx: AudioContext, drive: AudioNode, road: AudioNode) {
+  constructor(ctx: BaseAudioContext, drive: AudioNode, road: AudioNode) {
     const motorFilter = ctx.createBiquadFilter();
     motorFilter.type = 'lowpass';
     motorFilter.frequency.value = 380;
@@ -95,7 +98,9 @@ export class DriveSound {
     const noise = roadNoise(ctx);
     this.scrub = roadBand(ctx, noise, road, 1.2, 0);
     this.skid = roadBand(ctx, noise, road, 11.6, 1.21);
-    this.rumble = roadBand(ctx, noise, road, 1.31, 1.83);
+    this.pan = ctx.createStereoPanner();
+    this.pan.connect(road);
+    this.rumble = roadBand(ctx, noise, this.pan, 1.31, 1.83);
   }
   update(v: Readonly<VehicleSnapshot>, now: number) {
     const rpm = clamp01((v.engineRpm - 750) / Math.max(v.maxRpm - 750, 1));
@@ -129,11 +134,38 @@ export class DriveSound {
       0.021,
     );
     const rumble = surface.rumbleGain * clamp01(v.speedMs / 18) * speed;
+    // Bias the existing road voice towards the wheels actually touching the verge.
+    const tag = v.dominantSurface;
+    const kerb = tag === 'kerb',
+      concrete = tag === 'concrete',
+      grass = tag === 'grass';
+    let side = 0;
+    if (kerb || grass || concrete) {
+      for (let i = 0; i < 4; i++) {
+        const wheel = v.wheels[i]!;
+        if (wheel.grounded && wheel.surface === tag) side += i % 2 ? 1 : -1;
+      }
+    }
+    this.pan.pan.setTargetAtTime(side * 0.33, now, 0.028);
+    const elapsed = v.simTimeSec - this.time;
+    this.time = v.simTimeSec;
+    if (elapsed < 0 || elapsed > 0.25) this.phase = 0;
+    else this.phase = (this.phase + elapsed * v.speedMs) % 900;
+    const pulse = kerb
+      ? 0.8 + 0.36 * Math.cos((this.phase * tau) / 1.55)
+      : concrete
+        ? 0.7 + 0.46 * Math.max(0, Math.cos((this.phase * tau) / 2.25)) ** 4
+        : 1;
+    const base = kerb ? 145 : grass ? 463 : concrete ? 78 : tag === 'trolley_rail' ? 261 : 96;
     this.rumble.frequency.setTargetAtTime(
-      (v.dominantSurface === 'trolley_rail' ? 261 : 96) + v.speedMs * 4,
+      base + v.speedMs * (grass ? 10 : concrete ? 2.2 : 4),
       now,
       0.037,
     );
-    this.rumble.level.setTargetAtTime(0.55 * rumble, now, 0.034);
+    this.rumble.level.setTargetAtTime(
+      (grass ? 0.34 : 0.55) * rumble * pulse,
+      now,
+      kerb || concrete ? 0.009 : 0.034,
+    );
   }
 }

@@ -2,9 +2,11 @@
 
 필라델피아에서 첫 호출을 받고 차고를 채워 보세요. 2×2km로 압축한 네 구역을 달리며 승객을 태우고, 운임과 팁으로 차량 8종과 부품을 구입하는 오픈월드 심케이드 드라이빙 게임입니다.
 
+첫 화면에서 **서킷 주행**(`C`)으로 들어가면 면허 없이 8차종을 고를 수 있습니다. GP-Strecke, Nordschleife와 1968년 Südschleife 복원판을 달리고, 코너별 기록과 개인 고스트에 도전하세요. [첫 바퀴와 조작 안내](docs/circuit-driving.md) · [코스와 기록 검증](docs/circuit-validation.md)
+
 **[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [v1.0.0 다운로드](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0) · [첫 운행과 저장 안내](#첫-운행과-저장) · [출시 후 개선 기록](docs/quality.md) · [작업 이력과 PR](https://github.com/SaehwanPark/redline-fare/issues/6)
 
-[![브로드 스트리트의 노을과 시청을 배경으로 출발을 기다리는 파란 소형차와 한국어 시작 화면](docs/images/driving-center/first.png)](https://saehwanpark.github.io/redline-fare/)
+[![노르트슐라이페 숲길 내리막에서 160km/h로 코너에 접근하는 후륜구동 스포츠카](docs/images/circuits/valley.png)](https://saehwanpark.github.io/redline-fare/)
 
 [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [같은 거리의 전후 화면](docs/visual-comparison.md)에서 바뀐 차체와 상점, 가로수와 야간 조명을 볼 수 있습니다.
 

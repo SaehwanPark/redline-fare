@@ -26,7 +26,11 @@ function plate() {
   return map;
 }
 
-export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposable[]) {
+export function buildVehicleMeshes(
+  preset: VehiclePreset,
+  disposables: Disposable[],
+  circuit = false,
+) {
   const root = new THREE.Group();
   const footprint = new THREE.Vector2();
   const bodyTiltGroup = new THREE.Group();
@@ -34,10 +38,10 @@ export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposabl
 
   const bodyMat = new THREE.MeshPhysicalMaterial({
     color: preset.bodyColorHex,
-    roughness: 0.32,
+    roughness: circuit ? 0.26 : 0.32,
     metalness: 0.36,
     clearcoat: 0.65,
-    clearcoatRoughness: 0.18,
+    clearcoatRoughness: circuit ? 0.115 : 0.18,
     vertexColors: true,
   });
   const glassMat = new THREE.MeshPhysicalMaterial({
@@ -116,7 +120,7 @@ export function buildVehicleMeshes(preset: VehiclePreset, disposables: Disposabl
   // dimensions, axle centres and steer/spin transforms for every wheel.
   function applyDimensions(next: Readonly<VehiclePreset>) {
     footprint.set(next.halfWidthM * 2, next.halfLengthM * 2);
-    const parts = buildCoachwork(next);
+    const parts = buildCoachwork(next, circuit);
     for (const [key, mesh] of components) {
       mesh.geometry.dispose();
       mesh.geometry = parts[key].build();
