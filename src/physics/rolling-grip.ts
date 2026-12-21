@@ -14,7 +14,7 @@ export function cornerSupport(
   return (
     smoothstep(36 + 13 * lock, 58 + 7 * lock, speed) *
     smoothstep(0.4, 1.6, forward * Math.max(Math.abs(steer), Math.abs(slip) * 4)) *
-    (1 - smoothstep(90 - 18 * lock, 112 - 20 * lock, speed)) *
+    (1 - smoothstep(90 - 8 * lock, 112 - 15 * lock, speed)) *
     (1 - smoothstep(0, 0.25, handbrake)) *
     (1 - smoothstep(0.08, 0.14, Math.abs(slip)))
   );

@@ -29,7 +29,7 @@ type Device = 'key' | 'wheel' | 'mouse' | 'nudge';
 
 // Match the entire approach and the physical front axle at the instant of release.
 // A wheel reports a centred analog axis, a key goes up, and the mouse stops or moves back 3 px.
-function run(speed: number, dx: number, device: Device) {
+function run(speed: number, dx: number, device: Device, sweep = false) {
   sim.reset(20261220);
   const axis = new MouseSteering(sim.getPreset().assist);
   const input = makeInput(0, 0, 0, 0, false);
@@ -37,10 +37,22 @@ function run(speed: number, dx: number, device: Device) {
   input.throttle = 0.65;
   for (let i = 0; i < 1600 && v.speedKmh < speed; i++) sim.step(input);
   assert(v.speedKmh >= speed);
-  axis.move(dx, speedFactor);
   input.throttle = 0;
-  input.steer = axis.steer;
-  for (let i = 0; i < 36; i++) sim.step(input);
+  if (sweep) {
+    // Also approach with real gestures. Press A/D for 100 ms or move the
+    // mouse 300 px over 200 ms. Match the analog axis to the mouse curve.
+    input.isDigitalSteer = device === 'key';
+    for (let i = 0; i < 24; i++) {
+      axis.move(Math.round(((i + 1) * dx) / 24) - Math.round((i * dx) / 24), speedFactor);
+      axis.advance();
+      input.steer = input.isDigitalSteer ? (i < 12 ? 0 : -Math.sign(dx)) : axis.steer;
+      sim.step(input);
+    }
+  } else {
+    axis.move(dx, speedFactor);
+    input.steer = axis.steer;
+    for (let i = 0; i < 36; i++) sim.step(input);
+  }
   const initial = angle();
   const direction = Math.sign(initial);
   const threshold = Math.abs(initial) * 0.1;
@@ -102,6 +114,19 @@ try {
     assert(Math.abs(left.mouse - right.mouse) <= 10 && Math.abs(left.nudge - right.nudge) <= 10);
   }
   console.table(rows.filter((r) => r.dx > 0));
+  for (const dx of [-300, 300]) {
+    const key = run(50, dx, 'key', true);
+    const wheel = run(50, dx, 'wheel', true);
+    const mouse = run(50, dx, 'mouse', true);
+    const nudge = run(50, dx, 'nudge', true);
+    for (const sample of [key, wheel, mouse, nudge]) {
+      assert(Math.abs(sample.initial + Math.sign(dx) * 5) < 0.5);
+      assert(sample.overshoot < 0.05 && sample.neutral < 350);
+    }
+    assert(key.ms < wheel.ms && nudge.ms < mouse.ms && nudge.ms <= wheel.ms + 50);
+    assert(mouse.ms - wheel.ms < 100);
+    console.log({ dx, key, wheel, mouse, nudge });
+  }
 } finally {
   sim.dispose();
 }

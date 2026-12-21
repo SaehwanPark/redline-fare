@@ -66,10 +66,19 @@ await chromeBuild(async (browser, url, fallback) => {
       labels.includes(fallback ? 'Mouse' : '마우스') &&
         labels.includes(fallback ? 'Wheels' : '앞바퀴'),
     );
-    for (const width of [800, 1280, 640]) {
-      await page.setViewportSize({ width, height: width === 1280 ? 720 : 500 });
-      // Resize events arrive outside the controlled animation clock.
-      await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    for (const width of [800, 1280, 640, 500]) {
+      // A native resize clears the GPU canvas. Deliver the next controlled
+      // frame only after Chrome and the renderer have handled that resize.
+      if (width !== page.viewportSize()?.width) {
+        const resized = await page.evaluateHandle(() => ({
+          done: new Promise<void>((resolve) =>
+            window.addEventListener('resize', () => resolve(), { once: true }),
+          ),
+        }));
+        await page.setViewportSize({ width, height: width === 1280 ? 720 : 500 });
+        await resized.evaluate(({ done }) => done);
+        await resized.dispose();
+      }
       await read(page, 1, 12);
       assert(
         await gauge.evaluate((node) => {

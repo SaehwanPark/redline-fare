@@ -22,9 +22,14 @@ export function keyThrottle(
   // through the turn and the transfer of weight on exit.
   const wheelLoad = driveLoadBlend(speed);
   const straight = wheelLoad * (1 - smoothstep(0.05, 0.5, Math.abs(steer)));
-  const bumps = SURFACES[vehicle.dominantSurface].bumpAmplitudeM;
+  const surface = SURFACES[vehicle.dominantSurface];
+  const bumps = surface.bumpAmplitudeM;
   // Apply headroom before clamping so a taller gear can use the full pedal.
-  const fraction = 0.9 - 0.03 * smoothstep(0.002, 0.022, bumps);
+  // Repeated bumps at high speed can unload the driven axle faster than
+  // the pedal can lift. Reserve a little more travel as the bump rate rises.
+  const bumpRate = bumps * surface.bumpSpatialFreq * speed;
+  const fraction =
+    0.9 - 0.03 * smoothstep(0.002, 0.022, bumps) - 0.045 * smoothstep(1.8, 2.4, bumpRate);
   const limit = Math.min(1, vehicle.wheelThrottleLimit * fraction);
   const budget = lerp(vehicle.tractionThrottle, limit, wheelLoad);
   const target = Math.max(0.1, budget * (1 - 0.22 * turning));

@@ -1,5 +1,6 @@
 import { expect, it, vi, afterEach } from 'vitest';
 import { HeadlessSimulation } from '../src/core/simulation';
+import { CENTER_SEED, skillsLayout, start } from '../src/data/skills-course';
 import { WHITEBOX_TEST_TRACK } from '../src/data/whitebox-track';
 import { keyThrottle } from '../src/input/key-throttle';
 import { InputAdapter } from '../src/input/input-adapter';
@@ -100,6 +101,32 @@ it('backs off under load before 70 km/h and returns to full gas in third on a si
   expect(v.speedKmh).toBeGreaterThan(100);
   expect(v.totalCollisions).toBe(0);
 });
+
+it.for([124, 1800])(
+  'stays straight on the cobbled practice lane after waiting %i ticks at rest',
+  async (wait, { onTestFinished }) => {
+    const sim = await HeadlessSimulation.create({
+      layout: skillsLayout('cobblestone'),
+      presetId: 'ff_compact',
+      drivingMode: 'Comfort',
+      seed: CENTER_SEED,
+    });
+    onTestFinished(() => sim.dispose());
+    const v = sim.getSnapshot();
+    const input = makeInput();
+    for (let i = 0; i < wait; i++) sim.step(input);
+    let offset = 0;
+    for (let i = 0; i < 16 * 120; i++) {
+      input.throttle = keyThrottle(input.throttle, v, 0);
+      sim.step(input);
+      offset = Math.max(offset, Math.abs(v.position.x - start.x));
+      if (v.tireCue !== 'quiet') throw Error(v.tireCue + ' at tick ' + v.tick);
+    }
+    expect(v.speedKmh).toBeGreaterThan(125);
+    expect(offset).toBeLessThan(0.5);
+    expect(v.totalCollisions).toBe(0);
+  },
+);
 
 it('ramps by physics tick and releases immediately across focus and pedal changes', async ({
   onTestFinished,

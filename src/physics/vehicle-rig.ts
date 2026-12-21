@@ -765,7 +765,7 @@ export class VehiclePhysicsRig {
     this.scratchComWorld.z = pos.z + this.scratchUp.z * comY + this.scratchForward.z * -com;
 
     // Step 1: Raycast all 4 wheels and compute suspension spring/damper forces
-    this.castSuspensionRays(pos, dt);
+    this.castSuspensionRays(pos, dt, horizSpeed);
 
     const yawRate = dot3(angvel, this.scratchUp);
     const correction = this.rollingCorrection;
@@ -1159,7 +1159,12 @@ export class VehiclePhysicsRig {
           smoothstep(14, 23, forwardSpeed) *
           (1 - smoothstep(0, 0.03, yawRate * processed.steerAngleRad)) *
           6500;
-        const rateDamp = -yawRate * stabil * (1350 + recovery);
+        // Settle the small alternating yaw impulses from uneven wheel
+        // loads while driving straight over a rough surface.
+        const rough = sliding
+          ? 0
+          : smoothstep(0.002, 0.022, SURFACES[this.lastDominantSurface].bumpAmplitudeM);
+        const rateDamp = -yawRate * stabil * (1350 + recovery + rough * this.yawInertia * 28);
         const totalYawTorque = clamp(yawCorrection + rateDamp, -6200, 6200);
         this.applyYawImpulse(totalYawTorque * dt);
       }
@@ -1268,7 +1273,11 @@ export class VehiclePhysicsRig {
     }
   }
 
-  private castSuspensionRays(pos: { x: number; y: number; z: number }, dt: number): void {
+  private castSuspensionRays(
+    pos: { x: number; y: number; z: number },
+    dt: number,
+    speed: number,
+  ): void {
     const susp = this.preset.suspension;
     const maxRayLen = susp.restLengthM + this.preset.wheelRadiusM;
     const rayDirX = -this.scratchUp.x;
@@ -1348,6 +1357,8 @@ export class VehiclePhysicsRig {
         Math.sin((cx + cz) * surfDef.bumpSpatialFreq * Math.PI * 2) *
         Math.cos(cx * surfDef.bumpSpatialFreq * 1.7 + this.distanceTraveledM * 0.5) *
         surfDef.bumpAmplitudeM;
+      // Blend in the procedural vibration as the tire starts rolling.
+      if (surfDef.bumpAmplitudeM > 0.003) bump *= smoothstep(0, 2, speed);
       bump += this.evaluatePotholeBump(cx, cy, cz);
 
       const suspOut = computeSuspensionForce(susp, suspLen, prevLen, dt, bump, this.scratchSuspOut);
