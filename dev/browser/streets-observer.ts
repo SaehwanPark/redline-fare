@@ -1,3 +1,5 @@
+import { streetTargets } from '../art/sight';
+import { trace } from '../art/trace';
 import { DrsController } from '../../src/renderer/create-renderer';
 import { CitySimulation } from '../../src/core';
 import { PerfStatsTracker } from '../../src/renderer/perf-stats';
@@ -16,7 +18,7 @@ interface View {
   z: number;
 }
 
-// Original physics ticks, positions after 1.19.0 rolling grip. See docs/driving-center.md.
+// Original physics ticks, positions verified on unmodified 1.25.0. See docs/driving-center.md.
 export const views: readonly View[] = [
   {
     id: 'broad',
@@ -45,8 +47,8 @@ export const views: readonly View[] = [
     drop: 'anc_pk_art_museum',
     approach: 22,
     frame: 550,
-    x: -270.4645,
-    z: -307.7319,
+    x: -270.47879,
+    z: -307.723389,
   },
   {
     id: 'old-city',
@@ -55,8 +57,8 @@ export const views: readonly View[] = [
     drop: 'anc_cc_city_hall_s',
     approach: 39,
     frame: 203,
-    x: 618.947,
-    z: 34.0973,
+    x: 618.943359,
+    z: 34.154118,
   },
 ];
 
@@ -66,6 +68,12 @@ function observe(view: View) {
   const step = CitySimulation.prototype.step;
   const record = PerfStatsTracker.prototype.record;
   let city: CitySimulation;
+  const log = new URLSearchParams(location.search).has('art')
+    ? trace(
+        () => city.getVehicleSnapshot(),
+        () => streetTargets(city),
+      )
+    : null;
   let revision = 0;
   let status: Readonly<RenderPerfStats>;
   let frame = 0;
@@ -97,7 +105,10 @@ function observe(view: View) {
     });
   };
   CitySimulation.prototype.step = function (_input, dt) {
-    return step.call(this, drive(this), dt);
+    const input = drive(this);
+    const result = step.call(this, input, dt);
+    log?.(input);
+    return result;
   };
   PerfStatsTracker.prototype.record = function (...args) {
     frame++;
@@ -109,6 +120,7 @@ function observe(view: View) {
     if (city.sim.getPoseRevision() !== revision) throw Error('Unexpected pose change');
     const v = city.getVehicleSnapshot();
     return {
+      traffic: log ? JSON.stringify(city.npcRenderBuffer) : undefined,
       projection: measure?.(city),
       frame,
       tick: v.tick,

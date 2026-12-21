@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.26.0] - 2026-12-21
+
+- Match the highway concrete rails to solid walls, with openings at junctions and breakaway posts. Fit bench slats and tree trunks to their contact surfaces.
+- Compare ten driving scenes in Chrome and replay contact tests across all eight vehicles.
+
 ## [1.25.0] - 2026-12-21
 
 - Reduce wheel lock during sustained circuit braking and reserve traction on corner exits. Keep physics version 2 lap times and ghosts separate from earlier runs.

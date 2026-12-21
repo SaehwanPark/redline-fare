@@ -1,0 +1,282 @@
+[
+  {
+    "name": "broad-webgpu",
+    "counts": [
+      [
+        435,
+        4750
+      ],
+      [
+        435,
+        4897
+      ]
+    ],
+    "trajectory": "0047cbc3f377ee0a5621ebcdd68e3d7f73b1d71f3d2075fdfeb531b7dc235f55"
+  },
+  {
+    "name": "merge-webgpu",
+    "counts": [
+      [
+        525,
+        4750
+      ],
+      [
+        572,
+        4897
+      ]
+    ],
+    "trajectory": "dcad0396b86ee3737f7cc65ae03a594d2b8cd0ff8f5379b63e983c5ea494baa4"
+  },
+  {
+    "name": "parkway-webgpu",
+    "counts": [
+      [
+        703,
+        4750
+      ],
+      [
+        726,
+        4897
+      ]
+    ],
+    "trajectory": "60b9e97c9daa77c8cebbe63b94726f2766c4a062c752bbadc35fdbaccbf675c3"
+  },
+  {
+    "name": "old-city-webgpu",
+    "counts": [
+      [
+        510,
+        4750
+      ],
+      [
+        510,
+        4897
+      ]
+    ],
+    "trajectory": "786bbd0ae172b93ed07884ed8fec890f950556cb11298a1f05470755a509e3a6"
+  },
+  {
+    "name": "S1-webgpu",
+    "counts": [
+      [
+        6,
+        48
+      ],
+      [
+        6,
+        48
+      ]
+    ],
+    "trajectory": "ecbab886faeb6852134a1ce4a158ba50599be66e5f3aeca4bd491b7c541cb799"
+  },
+  {
+    "name": "S2-webgpu",
+    "counts": [
+      [
+        8,
+        48
+      ],
+      [
+        8,
+        48
+      ]
+    ],
+    "trajectory": "ceefa0d8d6fcce64d4dc2d2dc597e605a2d58640be04eaf4b4c5a257d176083f"
+  },
+  {
+    "name": "S3-webgpu",
+    "counts": [
+      [
+        8,
+        258
+      ],
+      [
+        8,
+        258
+      ]
+    ],
+    "trajectory": "f5c9bae006e3b752c451bf332185afb7975303fa9f853a395f44ce63cc5e43be"
+  },
+  {
+    "name": "S4-webgpu",
+    "counts": [
+      [
+        12,
+        258
+      ],
+      [
+        12,
+        258
+      ]
+    ],
+    "trajectory": "e79c2fdb6cafc1a28254c57f675f8e9cfd77bba0cb7be9d45462a3865a3a6843"
+  },
+  {
+    "name": "S5-webgpu",
+    "counts": [
+      [
+        12,
+        258
+      ],
+      [
+        12,
+        258
+      ]
+    ],
+    "trajectory": "df43408918f6fd50dbfa4c65caf5a5be70a3334ff5cdbca9bed18f4cf1de13b5"
+  },
+  {
+    "name": "S6-webgpu",
+    "counts": [
+      [
+        10,
+        88
+      ],
+      [
+        10,
+        88
+      ]
+    ],
+    "trajectory": "bc42087ddc200ad282831d592602521637dae1caa22ce6d6844b6c276599f527"
+  },
+  {
+    "name": "broad-webgl2",
+    "counts": [
+      [
+        435,
+        4750
+      ],
+      [
+        435,
+        4897
+      ]
+    ],
+    "trajectory": "0047cbc3f377ee0a5621ebcdd68e3d7f73b1d71f3d2075fdfeb531b7dc235f55"
+  },
+  {
+    "name": "merge-webgl2",
+    "counts": [
+      [
+        525,
+        4750
+      ],
+      [
+        572,
+        4897
+      ]
+    ],
+    "trajectory": "dcad0396b86ee3737f7cc65ae03a594d2b8cd0ff8f5379b63e983c5ea494baa4"
+  },
+  {
+    "name": "parkway-webgl2",
+    "counts": [
+      [
+        703,
+        4750
+      ],
+      [
+        726,
+        4897
+      ]
+    ],
+    "trajectory": "60b9e97c9daa77c8cebbe63b94726f2766c4a062c752bbadc35fdbaccbf675c3"
+  },
+  {
+    "name": "old-city-webgl2",
+    "counts": [
+      [
+        510,
+        4750
+      ],
+      [
+        510,
+        4897
+      ]
+    ],
+    "trajectory": "786bbd0ae172b93ed07884ed8fec890f950556cb11298a1f05470755a509e3a6"
+  },
+  {
+    "name": "S1-webgl2",
+    "counts": [
+      [
+        6,
+        48
+      ],
+      [
+        6,
+        48
+      ]
+    ],
+    "trajectory": "ecbab886faeb6852134a1ce4a158ba50599be66e5f3aeca4bd491b7c541cb799"
+  },
+  {
+    "name": "S2-webgl2",
+    "counts": [
+      [
+        8,
+        48
+      ],
+      [
+        8,
+        48
+      ]
+    ],
+    "trajectory": "ceefa0d8d6fcce64d4dc2d2dc597e605a2d58640be04eaf4b4c5a257d176083f"
+  },
+  {
+    "name": "S3-webgl2",
+    "counts": [
+      [
+        8,
+        258
+      ],
+      [
+        8,
+        258
+      ]
+    ],
+    "trajectory": "f5c9bae006e3b752c451bf332185afb7975303fa9f853a395f44ce63cc5e43be"
+  },
+  {
+    "name": "S4-webgl2",
+    "counts": [
+      [
+        12,
+        258
+      ],
+      [
+        12,
+        258
+      ]
+    ],
+    "trajectory": "e79c2fdb6cafc1a28254c57f675f8e9cfd77bba0cb7be9d45462a3865a3a6843"
+  },
+  {
+    "name": "S5-webgl2",
+    "counts": [
+      [
+        12,
+        258
+      ],
+      [
+        12,
+        258
+      ]
+    ],
+    "trajectory": "df43408918f6fd50dbfa4c65caf5a5be70a3334ff5cdbca9bed18f4cf1de13b5"
+  },
+  {
+    "name": "S6-webgl2",
+    "counts": [
+      [
+        10,
+        88
+      ],
+      [
+        10,
+        88
+      ]
+    ],
+    "trajectory": "bc42087ddc200ad282831d592602521637dae1caa22ce6d6844b6c276599f527"
+  }
+]

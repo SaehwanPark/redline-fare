@@ -221,7 +221,7 @@ export function streetLayout(
   add(trees, 'tree', 2 * fixture.treeRadius, fixture.treeHeight, 2 * fixture.treeRadius);
   add(lamps, 'lamp', fixture.poleWidth, fixture.poleHeight, fixture.poleWidth);
   add(benches, 'bench', fixture.benchDepth, fixture.benchHeight, fixture.benchLength);
-  const borders = streetBorder(graph);
+  const pads: Placement[] = [];
   const signals = signalMasts(graph, (x, z, edge, back) => {
     // The river continues under the bridge. Mount the post beside the rail
     // instead of walking all the way to the bank to find dry ground.
@@ -231,7 +231,7 @@ export function streetLayout(
     if (bridge) {
       const { width, height, length } = bridgePad;
       const inset = signalOffset - width / 2;
-      borders.props.push({
+      pads.push({
         center: [x - edge.rightX * inset, height / 2, z - edge.rightZ * inset],
         size: [width, height, length],
         color: 0xb2ac9f,
@@ -241,5 +241,7 @@ export function streetLayout(
     return true;
   });
   obstacles.push(...signals);
+  const borders = streetBorder(graph, obstacles);
+  borders.props.push(...pads);
   return { signals, trees, benches, flags, lamps, obstacles, borders };
 }
