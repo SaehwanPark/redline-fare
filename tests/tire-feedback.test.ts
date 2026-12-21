@@ -35,7 +35,7 @@ it('clears scrub on regaining elastic grip even when combined utilization stays 
 }) => {
   const sim = await HeadlessSimulation.create({ layout: track });
   onTestFinished(() => sim.dispose());
-  const v = structuredClone(sim.getSnapshot());
+  const v = { ...structuredClone(sim.getSnapshot()) };
   v.speedMs = 25;
   v.groundedWheels = 4;
   v.engineLoad = 1;

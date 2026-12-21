@@ -46,15 +46,20 @@ export function installDrawCounter(fallback: boolean) {
   }
 }
 
-export function measureDraws(keys: string[]) {
+export function measureDraws(replay: string[] | { keys: string[]; expectQuiet: boolean }) {
   const samples = [];
   const counter = window.drawCount;
+  const keys = Array.isArray(replay) ? replay : replay.keys;
+  const expectQuiet = !Array.isArray(replay) && replay.expectQuiet;
   for (const key of keys) {
     const before = counter.webgpu + counter.webgl2;
     window.replayKeys([key]);
     const warning = document.querySelector('.dc-tires b');
-    if (warning && Number(document.querySelector('.dc-speed > b')?.textContent) <= 65)
-      throw Error('Low-speed tire warning ' + warning.textContent);
+    if (warning) {
+      const speed = Number(document.querySelector('.dc-speed > b')?.textContent);
+      if (expectQuiet || speed <= 65)
+        throw Error('Tire warning at ' + speed + ' km/h ' + warning.textContent);
+    }
     samples.push(counter.webgpu + counter.webgl2 - before);
   }
   return samples;

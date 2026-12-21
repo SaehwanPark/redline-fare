@@ -4,10 +4,21 @@ import {
   computeMaxSteerAngleRad,
   createInputAssistState,
   stepInputAssist,
+  straightStability,
 } from '../src/physics/input-assist';
 import { radToDeg } from '../src/shared/math';
 import { DRIVING_MODES, VEHICLE_PRESETS } from '../src/shared/presets';
 import type { ProcessedInputFrame, RawInputFrame } from '../src/shared/types';
+
+it('only damps small straight-line disturbances outside the rolling range', () => {
+  const left = straightStability(0.01, 0.008, 0.06, 0);
+  expect(left).toBeGreaterThan(0);
+  expect(left).toBe(straightStability(-0.01, -0.008, -0.06, 0));
+  expect(straightStability(0, 0, 0, 1)).toBe(0);
+  expect(straightStability(0.05, 0, 0, 0)).toBe(0);
+  expect(straightStability(0, 0.08, 0, 0)).toBe(0);
+  expect(straightStability(0, 0, 0.5, 0)).toBe(0);
+});
 
 function makeRaw(overrides: Partial<RawInputFrame> = {}): RawInputFrame {
   return {

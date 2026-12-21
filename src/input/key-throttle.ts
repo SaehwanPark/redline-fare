@@ -18,7 +18,7 @@ export function keyThrottle(
     Math.max(Math.abs(steer) * 0.6, smoothstep(0.12, 0.92, Math.abs(vehicle.weightTransfer.latG)));
   // Equal torque can overwhelm just one driven tire. On corner entry
   // blend back to the axle budget so the inside tire can't cut all power.
-  const straight = driveLoadBlend(speed) * (1 - smoothstep(0.05, 0.5, turning));
+  const straight = driveLoadBlend(speed) * (1 - smoothstep(0.05, 0.5, Math.abs(steer)));
   const bumps = SURFACES[vehicle.dominantSurface].bumpAmplitudeM;
   // Apply headroom before clamping so a taller gear can use the full pedal.
   const fraction = 0.9 - 0.03 * smoothstep(0.002, 0.022, bumps);

@@ -47,7 +47,12 @@ import {
   type DrivetrainOutput,
   type DrivetrainState,
 } from './drivetrain';
-import { createInputAssistState, stepInputAssist, type InputAssistState } from './input-assist';
+import {
+  createInputAssistState,
+  stepInputAssist,
+  straightStability,
+  type InputAssistState,
+} from './input-assist';
 import {
   computeAntiRollForce,
   computeSuspensionForce,
@@ -1126,10 +1131,13 @@ export class VehiclePhysicsRig {
               smoothstep(0.28, 0.57, Math.abs(chassisSlipRad)),
             )
           : 0;
-      const stabil =
-        Math.max(modeParams.stabilityStrength, recoveryAssist * 1.6) *
-        ((rawInput.assists?.stability ?? 100) / 100);
-      if (stabil > 0.01 && (Math.abs(chassisSlipRad) > 0.04 || Math.abs(yawRate) > 0.8)) {
+      const sliding = Math.abs(chassisSlipRad) > 0.04 || Math.abs(yawRate) > 0.8;
+      let stability = 0;
+      if (sliding) stability = Math.max(modeParams.stabilityStrength, recoveryAssist * 1.6);
+      else if (grip < 1 && !rawInput.steer && !rawInput.handbrake && !rawInput.brake)
+        stability = straightStability(processed.steerAngleRad, chassisSlipRad, yawRate, grip);
+      const stabil = stability * ((rawInput.assists?.stability ?? 100) / 100);
+      if (stabil > 0.01) {
         // When velocity points right of nose (+lateralSpeed), rear is sliding right (oversteer left),
         // so apply a restoring negative yaw torque (right) to realign the nose with travel.
         const yawCorrection =
