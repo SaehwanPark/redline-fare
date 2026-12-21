@@ -1,3 +1,4 @@
+import { paceStills } from '../art/pace-stills';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { spawn, execFileSync } from 'node:child_process';
@@ -9,7 +10,9 @@ import { build, preview } from 'vite';
 import { clips, segment, type PaceClip } from './pace-driver';
 
 const outDir = mkdtempSync(join(tmpdir(), 'redline-pace-'));
-const dir = 'artifacts/browser/pace';
+const stills = process.argv.includes('--stills');
+const dir =
+  process.env.REDLINE_VIEWS_DIR ?? (stills ? 'artifacts/art/pace' : 'artifacts/browser/pace');
 const viewport = { width: 1280, height: 720 };
 mkdirSync(dir, { recursive: true });
 
@@ -131,7 +134,7 @@ async function capture(browser: Browser, base: string, clip: PaceClip) {
 }
 
 try {
-  for (const tool of ['ffmpeg', 'ffprobe']) execFileSync(tool, ['-version']);
+  if (!stills) for (const tool of ['ffmpeg', 'ffprobe']) execFileSync(tool, ['-version']);
   await build({
     build: { outDir },
     plugins: [
@@ -150,7 +153,8 @@ try {
     assert(base);
     const browser = await chromium.launch({ channel: 'chrome' });
     try {
-      for (const clip of clips) await capture(browser, base, clip);
+      if (stills) await paceStills(browser, base, dir);
+      else for (const clip of clips) await capture(browser, base, clip);
     } finally {
       await browser.close();
     }
