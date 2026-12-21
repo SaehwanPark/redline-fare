@@ -1,3 +1,4 @@
+import { railError } from './rail-distance';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { HeadlessSimulation } from '../../src/core/simulation';
@@ -78,6 +79,18 @@ export async function skimCases(stress: boolean, sample = false) {
         rig['terrain']!.center.index = index;
         rig['terrain']!.update(x, z);
         rig['syncSnapshot'](1 / 120);
+        const rails = Array.from(rig['colliderMeta'])
+          .filter(([, m]) => m.kind === 'wall')
+          .map(([h]) => rig['world'].getCollider(h))
+          .filter((c) => c.parent()?.isEnabled());
+        const near = () => {
+          let best = null;
+          for (const rail of rails) {
+            const q = rig['chassisCollider'].contactCollider(rail, 0.15);
+            if (q && (!best || q.distance < best.distance)) best = q;
+          }
+          return best;
+        };
         const v = sim.getSnapshot();
         const frame = () => ({
           tick: v.tick,
@@ -99,6 +112,7 @@ export async function skimCases(stress: boolean, sample = false) {
             w.slipRatio,
           ]),
         });
+        let firstPatch = null;
         let closest = Infinity,
           minSpeed = Infinity,
           hit = null,
@@ -107,9 +121,18 @@ export async function skimCases(stress: boolean, sample = false) {
         const initial = frame();
         for (let i = 0; i < Math.ceil((120 * 23) / speed); i++) {
           impulse = 0;
+          const q = hit ? null : near();
           sim.step(coast);
           const f = frame();
-          if (!hit && impulse > 0) hit = f;
+          if (!hit && impulse > 0) {
+            if (!q) throw Error('Contact while clear of rail');
+            firstPatch = {
+              point: { ...q.point2 },
+              gap: q.distance,
+              error: railError(track, index, side, q.point2),
+            };
+            hit = f;
+          }
           if (!cross && f.t >= 0) cross = f;
           closest = Math.min(closest, f.distance);
           minSpeed = Math.min(minSpeed, f.speed);
@@ -129,6 +152,7 @@ export async function skimCases(stress: boolean, sample = false) {
           hit,
           cross,
           last,
+          firstPatch,
           closest,
           minSpeed,
           peakImpulse,
@@ -147,6 +171,8 @@ type Skim = Awaited<ReturnType<typeof skimCases>>[number];
 export function clearedJoint(r: Skim) {
   return (
     !!r.hit &&
+    !!r.firstPatch &&
+    r.firstPatch.error <= 0.002 &&
     r.hit.t < 0 &&
     !!r.cross &&
     r.last.t >= 9 &&

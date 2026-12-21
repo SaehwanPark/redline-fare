@@ -16,7 +16,9 @@ const raw = read(version === '1.26.0' ? '1.25.0' : version, 'circuit-performance
 assert.equal(version, build.version);
 if (previous) {
   assert.equal(hash(raw), circuitBudgetSha256);
-  assert.equal(hash(read('1.26.0', 'art-impacts')), contactsSha256);
+  const physics = files['S1-webgpu'].trace.state.physics;
+  assert([2, 3].includes(physics));
+  assert.equal(hash(read(physics === 2 ? '1.26.0' : '1.27.1', 'art-impacts')), contactsSha256);
 }
 auditPerformance(build, budget, parse(raw));
 

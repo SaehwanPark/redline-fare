@@ -11,6 +11,8 @@ const scenes = ['broad', 'merge', 'parkway', 'old-city', 'S1', 'S2', 'S3', 'S4',
 const rows = [];
 const moving = options.includes('--camera');
 const identical = options.includes('--repeat');
+const migration = options.includes('--rail-rebase');
+assert(!migration || (!identical && !moving));
 const load = (path) => JSON.parse(readFileSync(path, 'utf8'));
 function frame(dir, name) {
   const base = join(dir, name);
@@ -34,7 +36,11 @@ function frame(dir, name) {
 function match(a, b) {
   const { camera, ...rest } = a;
   const { camera: other, ...candidate } = b;
-  assert.deepEqual(rest, candidate);
+  if (migration) {
+    assert.equal(rest.physics, 2);
+    assert.equal(candidate.physics, 3);
+    assert.deepEqual({ ...rest, physics: 3 }, candidate);
+  } else assert.deepEqual(rest, candidate);
   if (!moving) assert.deepEqual(camera, other);
 }
 for (const backend of ['webgpu', 'webgl2'])
@@ -44,6 +50,10 @@ for (const backend of ['webgpu', 'webgl2'])
       b = frame(after, name);
     assert.equal(a.state.scenario.view?.id ?? a.state.scenario.id, scene);
     assert(a.result.backend.toLowerCase().endsWith(backend));
+    if (migration) {
+      assert.equal(a.build.version, '1.27.0');
+      assert.equal(b.build.version, '1.27.1');
+    }
     match(a.state, b.state);
     if (identical) assert.deepEqual(a.build, b.build);
     const altered = { ...a.state, scenario: { ...a.state.scenario } };
@@ -64,7 +74,7 @@ for (const backend of ['webgpu', 'webgl2'])
       peak = Math.max(peak, delta);
     }
     const mae = total / a.pixels.length;
-    if (identical) assert(peak <= 1 && changed <= 128, name + ' exceeds repeat drift');
+    if (identical || migration) assert(peak <= 1 && changed <= 128, name + ' exceeds repeat drift');
     const row = {
       name,
       tick: b.result.tick,
