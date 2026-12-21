@@ -1,6 +1,6 @@
 # 솔로 서킷 검증
 
-[자료 출처와 상업 출시 검토](circuit-sources.md) · [구현 계획](https://github.com/SaehwanPark/redline-fare/pull/70). 사람의 주행감 평가는 미실시. 수치는 자동 운전과 Chrome 동작 검사 결과다.
+[1.25.0 통합 검증](circuit-release.md) · [자료 출처와 상업 출시 검토](circuit-sources.md) · [구현 계획](https://github.com/SaehwanPark/redline-fare/pull/70). 사람의 주행감 평가는 미실시. 수치는 자동 운전과 Chrome 동작 검사 결과다.
 
 ## Phase 6 · 1.20.1
 
@@ -153,3 +153,7 @@ Chrome 159.0.8154.108, 800×500, WebGPU 한국어 신규 계정과 WebGL2 영어
 ## Phase 11 · 1.24.1
 
 [기준선과 변경 전 채택 기준](circuit-tuning.md)에 세 코스 144조건과 별도 기동 720조건, 원입력 재생, 반복 편차, 차종별 허용폭과 미사용 검증 시드를 기록했다. `npm run verify`로 204건과 배포 경계, 9.76MiB를 확인했다.
+
+## Phase 11 · 1.25.0
+
+[차량 조정](circuit-tuning.md)에서 서킷의 급제동과 코너 탈출을 바꾸고 물리 버전을 2로 나눴다. [최종 검증](circuit-release.md)에 조정 전후와 연속 랩, 세 입력 장치의 실제 Chrome 기록 및 고스트 바이트, 영업·면허·백업, 주야간 비용과 배포본 대조를 기록한다.

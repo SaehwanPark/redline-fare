@@ -1,3 +1,4 @@
+import { CircuitContact } from './circuit-contact';
 import { practiceGates } from './circuit-practice';
 import type { Section } from '../shared/circuit/practice';
 import { GuideMarks } from './circuit-guide';
@@ -54,6 +55,7 @@ export class RendererController {
   private readonly drs: DrsController;
   private readonly perf: PerfStatsTracker;
 
+  private readonly contact = new CircuitContact();
   private readonly interpPos = new THREE.Vector3();
   private readonly interpQuat = new THREE.Quaternion();
   private readonly prevQuat = new THREE.Quaternion();
@@ -258,7 +260,7 @@ export class RendererController {
     const roadY = road ? this.interpPos.y - road.height : 0;
     // Grounded blob shadow tracks car XZ
     veh.blobShadow.position.set(this.interpPos.x, roadY + 0.035, this.interpPos.z);
-    if (road) veh.blobShadow.quaternion.copy(this.interpQuat);
+    if (road) this.contact.align(veh.blobShadow.quaternion, this.interpQuat, road);
     else
       veh.blobShadow.quaternion.setFromEuler(this.tiltEuler.set(0, yawOfQuat(this.interpQuat), 0));
 
@@ -268,14 +270,7 @@ export class RendererController {
       const pivot = veh.wheelPivots[i];
       const spinner = veh.wheelSpinners[i];
       if (!wSnap || !pivot || !spinner) continue;
-      if (wSnap.grounded) {
-        pivot.position.set(wSnap.worldPos.x, wSnap.worldPos.y, wSnap.worldPos.z);
-      } else {
-        pivot.position
-          .copy(veh.wheelOffsets[i]!)
-          .applyQuaternion(this.interpQuat)
-          .add(this.interpPos);
-      }
+      veh.positionWheel(i, wSnap);
       this.wheelSteerQuat.setFromAxisAngle(this.yAxis, wSnap.steerAngleRad);
       pivot.quaternion.multiplyQuaternions(this.interpQuat, this.wheelSteerQuat);
       this.wheelSpinQuat.setFromAxisAngle(this.xAxis, -wSnap.spinAngleRad);

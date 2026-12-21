@@ -1,6 +1,6 @@
 {
   "name": "redline-fare",
-  "version": "1.24.1",
+  "version": "1.25.0",
   "private": true,
   "type": "module",
   "description": "Redline Fare — Simcade rideshare driving game built with Three.js (WebGPU/WebGL2) and single-threaded Rapier WASM",
@@ -88,7 +88,10 @@
     "test:browser:circuit": "tsx dev/circuit/browser.ts",
     "test:browser:circuit-controls": "tsx dev/circuit/controls.ts",
     "capture:circuit": "tsx dev/circuit/film.ts",
-    "test:browser:circuit-budget": "tsx dev/circuit/budget.ts"
+    "test:browser:circuit-budget": "tsx dev/circuit/budget.ts",
+    "test:browser:circuit-production": "tsx dev/circuit/production.ts",
+    "circuit:cars": "tsx dev/circuit/render-cars.ts",
+    "compare:circuits": "node scripts/compare-circuit-runs.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

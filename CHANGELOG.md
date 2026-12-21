@@ -3,6 +3,13 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.25.0] - 2026-12-21
+
+- Reduce wheel lock during sustained circuit braking and reserve traction on corner exits. Keep physics version 2 lap times and ghosts separate from earlier runs.
+- Give the eight cars individual lamps, trim and wheels. Preview each car with live part specifications and align its wheels and shadow on banks.
+- Start audio on controller entry and offer a sound button when the browser requires a click.
+- Verify lap times, splits and ghost bytes with a virtual pad, keyboard and mouse in production Chrome builds. Reopen old and new records in the same tab and compare existing city saves.
+
 ## [1.24.1] - 2026-12-21
 
 - Record per-corner wheel loads, slip, corrections and yaw error, and replay separate braking, steering, kerb and corner-exit exercises with three device profiles.

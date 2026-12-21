@@ -1,3 +1,6 @@
+import { CircuitContact } from '../src/renderer/circuit-contact';
+import { TrackPosition, parseTrack, trackRotation } from '../src/shared/circuit/track';
+import lab from '../dev/circuit/lab.json';
 import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
 import type { Disposable } from '../src/renderer/mesh-batch';
@@ -6,7 +9,7 @@ import { VEHICLE_PRESETS } from '../src/shared/presets';
 
 // Only the plate and tyre contact texture need a canvas. Exercise the real
 // Three.js transforms and materials without a renderer or a physics import.
-it('keeps all four wheel mounts and independent light signals through garage changes', () => {
+function mockTextures() {
   const ctx = {
     fillRect() {},
     fillText() {},
@@ -14,6 +17,10 @@ it('keeps all four wheel mounts and independent light signals through garage cha
     createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
   };
   vi.stubGlobal('document', { createElement: () => ({ getContext: () => ctx }) });
+}
+
+it('keeps all four wheel mounts and independent light signals through garage changes', () => {
+  mockTextures();
   const resources: Disposable[] = [];
   try {
     const car = buildVehicleMeshes(VEHICLE_PRESETS.ff_compact, resources);
@@ -64,6 +71,43 @@ it('keeps all four wheel mounts and independent light signals through garage cha
       ]).toEqual([0.15, 0, 2.2]);
     }
     expect(wheels.size).toBe(1);
+  } finally {
+    for (const resource of resources) resource.dispose();
+    vi.unstubAllGlobals();
+  }
+});
+
+it('keeps the tyre centres on their suspension axes and the shadow tangent to a bank', () => {
+  mockTextures();
+  const resources: Disposable[] = [];
+  try {
+    const spec = VEHICLE_PRESETS.rr_classic;
+    const car = buildVehicleMeshes(spec, resources, true);
+    const track = parseTrack(lab, 'lab');
+    const index = track.points.findIndex((p) => Math.abs(p.bank) > 0.15);
+    const loc = new TrackPosition(track, index);
+    const p = track.points[index]!;
+    loc.s = p.s;
+    car.root.position.set(5, 7, 11);
+    car.root.quaternion.copy(trackRotation(p));
+    const normal = new THREE.Vector3(0, 1, 0).applyQuaternion(car.root.quaternion);
+    car.root.rotateX(0.04);
+    car.root.rotateZ(-0.07);
+    new CircuitContact().align(car.blobShadow.quaternion, car.root.quaternion, loc);
+    const shadowUp = new THREE.Vector3(0, 1, 0).applyQuaternion(car.blobShadow.quaternion);
+    expect(shadowUp.distanceTo(normal)).toBeLessThan(1e-6);
+    const inverse = car.root.quaternion.clone().invert();
+    for (const [i, pivot] of car.wheelPivots.entries()) {
+      const travel = 0.025 + i * 0.015;
+      car.positionWheel(i, {
+        grounded: true,
+        suspensionLength: spec.suspension.restLengthM - travel,
+        worldPos: { x: 0, y: 0, z: 0 },
+      });
+      const local = pivot.position.clone().sub(car.root.position).applyQuaternion(inverse);
+      local.y -= travel;
+      expect(local.distanceTo(car.wheelOffsets[i]!)).toBeLessThan(1e-6);
+    }
   } finally {
     for (const resource of resources) resource.dispose();
     vi.unstubAllGlobals();

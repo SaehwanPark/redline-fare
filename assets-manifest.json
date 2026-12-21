@@ -445,6 +445,24 @@
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-coachwork.ts",
+      "purpose": "Original circuit lamp, wheel and aero detailing",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "public/circuits/cars.webp",
+      "purpose": "Transparent menu previews of all eight procedural cars, rendered with Three.js",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
     }
   ]
 }

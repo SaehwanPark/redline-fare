@@ -47,3 +47,5 @@ Source code is licensed separately under the MIT License in [`LICENSE`](LICENSE)
 | `src/renderer/circuit-fence.ts` | Catch fence mesh and wire pattern | Redline Fare contributors | MIT (first-party procedural art) | No | Yes | https://github.com/SaehwanPark/redline-fare |
 | `src/renderer/circuit-guide.ts` | Grade-following pace chevrons | Redline Fare contributors | MIT (first-party procedural art) | No | Yes | https://github.com/SaehwanPark/redline-fare |
 | `src/renderer/circuit-signs.ts` | Start, sector, kilometre, braking and corner signs on a shared atlas | Redline Fare contributors | MIT (first-party procedural art) | No | Yes | https://github.com/SaehwanPark/redline-fare |
+| `src/renderer/circuit-coachwork.ts` | Original circuit lamp, wheel and aero detailing | Redline Fare contributors | MIT (first-party procedural art) | No | Yes | https://github.com/SaehwanPark/redline-fare |
+| `public/circuits/cars.webp` | Transparent menu previews of all eight procedural cars, rendered with Three.js | Redline Fare contributors | MIT (first-party procedural art) | No | Yes | https://github.com/SaehwanPark/redline-fare |

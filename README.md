@@ -1,12 +1,12 @@
 # Redline Fare (`redline-fare`)
 
-필라델피아에서 첫 호출을 받고 차고를 채워 보세요. 2×2km로 압축한 네 구역을 달리며 승객을 태우고, 운임과 팁으로 차량 8종과 부품을 구입하는 오픈월드 심케이드 드라이빙 게임입니다.
+**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [서킷 조작과 첫 바퀴](docs/circuit-driving.md) · [첫 운행과 저장](#첫-운행과-저장)
 
-첫 화면에서 **서킷 주행**(`C`)으로 들어가면 면허 없이 8차종을 고를 수 있습니다. GP-Strecke, Nordschleife와 1968년 Südschleife 복원판을 달리고, 코너별 기록과 개인 고스트에 도전하세요. [첫 바퀴와 조작 안내](docs/circuit-driving.md) · [코스와 기록 검증](docs/circuit-validation.md)
+첫 화면에서 **서킷 주행**(`C`, 패드 `X`)을 선택하면 면허 없이 차량 8종과 모든 부품을 쓸 수 있습니다. GP-Strecke에서 제동 시점을 익히고 Nordschleife의 20.832km 한 바퀴에 도전하거나 1968년 Südschleife 복원판을 달려 보세요. 놓친 코너는 **구간 연습**으로 돌아가 탈출 속도를 비교하고, 타임 어택에서는 자신의 최고 랩 고스트를 추격할 수 있습니다.
 
-**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [v1.0.0 다운로드](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0) · [첫 운행과 저장 안내](#첫-운행과-저장) · [출시 후 개선 기록](docs/quality.md) · [작업 이력과 PR](https://github.com/SaehwanPark/redline-fare/issues/6)
+도심 영업에서는 필라델피아를 2×2km로 압축한 네 구역을 달립니다. 승객을 태우고 운임과 팁으로 차고를 채우세요. 서킷에서 어떤 차를 타도 도심의 차고와 잔액, 면허는 그대로입니다.
 
-[![노르트슐라이페 숲길 내리막에서 160km/h로 코너에 접근하는 후륜구동 스포츠카](docs/images/circuits/valley.png)](https://saehwanpark.github.io/redline-fare/)
+[![노르트슐라이페 숲길 내리막에서 156km/h로 코너에 접근하는 후륜구동 스포츠카](docs/images/circuits/valley.webp)](https://saehwanpark.github.io/redline-fare/)
 
 [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [같은 거리의 전후 화면](docs/visual-comparison.md)에서 바뀐 차체와 상점, 가로수와 야간 조명을 볼 수 있습니다.
 
@@ -14,16 +14,14 @@
 
 ## 로컬에서 실행하기
 
-최신 개선 사항은 [웹 버전](https://saehwanpark.github.io/redline-fare/)이나 아래 소스 빌드에서 이용할 수 있습니다.
-
-이전 타이틀로 출시한 영어판 [v1.0.0 ZIP](https://github.com/SaehwanPark/redline-fare/releases/download/v1.0.0/philly-fare-1.0.0.zip)을 내려받은 폴더에서 Python 3으로 압축을 풀고 로컬 서버를 실행하세요. Chrome에서 [로컬 게임](http://127.0.0.1:8751/redline-fare-1.0.0/)을 여세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 기록을 옮길 때는 **백업**(영어판 **Backups**)을 사용하세요.
+서킷이 포함된 [웹 버전](https://saehwanpark.github.io/redline-fare/)을 바로 열거나 아래 소스 빌드에서 `npm run package:release`를 실행하세요. 1.25.0 ZIP을 내려받았다면 압축 파일이 있는 폴더에서 다음 명령으로 [로컬 게임](http://127.0.0.1:8751/)을 열 수 있습니다.
 
 ```bash
-python3 -m zipfile -e philly-fare-1.0.0.zip game/redline-fare-1.0.0
-python3 -m http.server 8751 --bind 127.0.0.1 --directory game
+python3 -m zipfile -e redline-fare-1.25.0.zip game/redline-fare-1.25.0
+python3 -m http.server 8751 --bind 127.0.0.1 --directory game/redline-fare-1.25.0
 ```
 
-서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요.
+서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 영업 기록은 **백업**(영어판 **Backups**)으로 옮길 수 있습니다. 서킷 기록과 고스트는 주행한 사이트에 남습니다. 이전 타이틀의 영어판 [v1.0.0](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)은 도심 주행만 포함합니다.
 
 ### 소스에서 개발하기
 
@@ -106,11 +104,13 @@ npm run dev
 4. **Phase 3:** 필라델피아 2×2km 압축 맵·차량 8종·시간대·랜덤 트러블·전 구역 소크 스위프 (**Feature Freeze**)
 5. **Phase 4:** 필라델피아 실경·게임 화면 비교, 속도감과 시야 검증, 시청각 폴리싱·에셋 압축·실브라우저 성능 최적화
 6. **Phase 5:** 라이브 타이틀·설정·라이선스 모달·AI 회귀 스위트·Chrome QA 및 GitHub Pages v1.0 배포
+7. **Phase 6~11** · 독립 서킷 세 곳, 24개 구간 연습, 개인 고스트와 차종별 제동·탈출 조정
 
 ## 문서 안내
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
 - [드라이빙 센터와 면허](docs/driving-center.md) — 접지 측정, 연습, 기능 시험과 도로주행, 저장 호환과 첫 영업
+- [1.25.0 통합 검증](docs/circuit-release.md) · [서킷 계측과 판정](docs/circuit-validation.md) · [차종별 물리 조정](docs/circuit-tuning.md) · [코스 원자료와 역사 복원](docs/circuit-sources.md)
 - [주행·설정·언어 개선 검증](docs/quality.md) · [차체·거리·야간 조명 비교](docs/visual-comparison.md)
 - [1.13.0 도심 주행 검증](docs/road-tests.md) — 키보드 회전, 교통과 충돌 전후 영상, 1,892개 경로를 순정과 혼합 조건으로 각각 달려 1.9.1과 비교한 운송 3,784건
 - [1.9.1 통합 검증](docs/validation-1.9.1.md) — 기존 기록 이전, 다섯 시드의 배차 비교와 두 Chrome 렌더러의 장시간 주행
@@ -131,6 +131,9 @@ npm run dev
 npm run verify               # 포맷, 린트, 타입, 단위 테스트, 빌드, 경계·용량
 npm run package:release      # 배포용 정적 ZIP과 SHA-256
 npm run check:pages          # 배포 후 공개 주소와 로컬 빌드의 파일 대조
+npm run test:circuit -- --track=gp --all --diagnose --record --repeat
+npm run test:circuit:practice -- --all   # 24개 구간 재시작
+npm run compare:circuits     # 저장한 원본 수치로 채택 기준 재확인
 npm run package:qa           # Python 3로 라이선스를 동봉한 빌드와 ZIP 대조
 npm run headless:smoke
 npm run playtest -- 20261219 # 트랙과 미니 시티 시나리오
@@ -161,6 +164,10 @@ npm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
 
 ```bash
 npm run test:browser:languages                     # 언어 전환·저장과 작은 창 배치
+npm run test:browser:circuit-controls -- --repeat   # 패드·마우스·키와 코스 변경
+npm run test:browser:circuit-production -- --track=north  # 배포본 기록과 고스트
+npm run test:browser:circuit-budget                # 주야간 3분씩 양쪽 렌더러
+npm run capture:circuit -- --1080p                 # Chrome과 FFmpeg로 8차종 주행 녹화
 npm run test:browser:distribution                  # 새 접속과 고정 시드의 첫 호출
 npm run test:grip                                  # 시빅 접지 측정·동일 입력 재생
 npm run test:straight                              # 직선 가속·재가속과 자갈·선로 진입 후 접지 회복
@@ -229,4 +236,5 @@ Playwright 검사에서 생성한 화면과 수치, 정산별 저장 비교 결�
 ## 배포 및 라이선스
 
 - [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에는 [배포 워크플로](.github/workflows/deploy-pages.yml)가 `main`의 게임을 게시합니다. itch.io 배포는 제품이 충분히 성숙한 다음 별도로 검토합니다.
+- [서킷 자료와 상업 출시 검토](docs/circuit-sources.md#상업-출시-검토)에서 도로와 표고 원자료, 역사 복원 구간, 코스 명칭·윤곽과 차량 상표에 관한 확인 사항을 볼 수 있습니다.
 - 게임 코드와 자체 제작 에셋은 [MIT](LICENSE), 필라델피아 지도는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Figtree는 [OFL 1.1](public/licenses/figtree/OFL.txt)입니다. 타이틀과 일시정지의 [제작 정보](docs/phase-5.md#credits)에서 지도·고지문을 내려받을 수 있습니다. [에셋별 출처](ASSETS_LICENSE.md)는 [매니페스트](assets-manifest.json)에서 자동 생성합니다.

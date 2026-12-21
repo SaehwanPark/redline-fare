@@ -148,5 +148,14 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     renderer.dispose();
     sim.dispose();
   }
-  return { restart, toggle, input, dispose, toggleMute, isMuted: () => audio.isMuted() };
+  return {
+    restart,
+    toggle,
+    input,
+    dispose,
+    toggleMute,
+    isMuted: () => audio.isMuted(),
+    startForController: () => audio.startForController(),
+    enableAudio: () => audio.unlock(),
+  };
 }

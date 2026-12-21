@@ -6,7 +6,10 @@ import { SETTINGS_KEY } from '../../src/settings-store';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/browser/circuit-budget';
+const fullHD = process.argv.includes('--1080p');
+const viewport = fullHD ? { width: 1920, height: 1080 } : { width: 1440, height: 900 };
+const dir =
+  process.env.REDLINE_VIEWS_DIR ?? 'artifacts/browser/circuit-budget' + (fullHD ? '-1080p' : '');
 mkdirSync(dir, { recursive: true });
 const revision = sourceRevision();
 const quick = process.argv.includes('--quick');
@@ -19,10 +22,7 @@ async function sample(url: string, fallback: boolean, time: (typeof stamp)[numbe
     args: ['--enable-precise-memory-info'],
   });
   try {
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 900 },
-      deviceScaleFactor: 1,
-    });
+    const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.addInitScript(
@@ -85,6 +85,7 @@ async function sample(url: string, fallback: boolean, time: (typeof stamp)[numbe
       name,
       revision,
       backend,
+      viewport,
       seconds,
       frames: intervals.length,
       p50: percentile(0.5),

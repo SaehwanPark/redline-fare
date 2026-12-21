@@ -1,0 +1,81 @@
+import * as THREE from 'three/webgpu';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buildVehicleMeshes, updateSignalLights } from '../../src/renderer/vehicle-rig';
+import type { Disposable } from '../../src/renderer/mesh-batch';
+import { VEHICLE_PRESETS, VEHICLE_PRESET_ORDER } from '../../src/shared/presets';
+
+// Render one transparent UI atlas from the same coachwork and articulated
+// wheels as the game. The selection screen never needs a second GPU context.
+export async function studio() {
+  const width = 720,
+    height = 320;
+  const sheet = document.createElement('canvas');
+  sheet.width = width;
+  sheet.height = height * VEHICLE_PRESET_ORDER.length;
+  const ctx = sheet.getContext('2d')!;
+  ctx.imageSmoothingQuality = 'high';
+  const renderer = new THREE.WebGPURenderer({ antialias: true, alpha: true, forceWebGL: true });
+  renderer.setSize(width * 2, height * 2);
+  renderer.setClearColor(0, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  await renderer.init();
+  const generator = new THREE.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const env = generator.fromScene(room, 0.035);
+  const scene = new THREE.Scene();
+  scene.environment = env.texture;
+  scene.environmentIntensity = 0.62;
+  const key = new THREE.DirectionalLight(0xffeee2, 2.45);
+  key.position.set(-4, 6, 2);
+  const rim = new THREE.DirectionalLight(0xa6e1ff, 3.6);
+  rim.position.set(4, 3, -3);
+  scene.add(key, rim, new THREE.HemisphereLight(0xdaf1ff, 0x536276, 1.08));
+  const camera = new THREE.PerspectiveCamera(15, width / height, 0.1, 80);
+  try {
+    for (const [i, id] of VEHICLE_PRESET_ORDER.entries()) {
+      const spec = VEHICLE_PRESETS[id];
+      const resources: Disposable[] = [];
+      const car = buildVehicleMeshes(spec, resources, true);
+      scene.add(car.root, car.blobShadow, ...car.wheelPivots);
+      const y = -spec.halfHeightM + 0.08 - spec.suspension.restLengthM + 0.09;
+      car.blobShadow.position.y = y - spec.wheelRadiusM;
+      car.wheelPivots.forEach((pivot, k) => {
+        pivot.position.copy(car.wheelOffsets[k]!);
+        pivot.position.y = y;
+        if (k < 2) pivot.rotation.y = 0.14;
+      });
+      updateSignalLights(car, {
+        brakingLightsOn: false,
+        reverseLightsOn: false,
+        hazardLightsOn: false,
+        simTimeSec: 0,
+      });
+      const d = spec.halfLengthM / 2.15;
+      camera.position.set(-7.9 * d, 1.36 * d, 4.56 * d);
+      camera.lookAt(0, -0.315, 0);
+      await renderer.compileAsync(scene, camera);
+      renderer.render(scene, camera);
+      ctx.drawImage(renderer.domElement, 0, i * height, width, height);
+      const rgba = ctx.getImageData(0, i * height, width, height).data;
+      let visible = 0;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          if (rgba[(y * width + x) * 4 + 3]! < 230) continue;
+          visible++;
+          if (!x || !y || x === width - 1 || y === height - 1)
+            throw Error('Cropped vehicle preview ' + id);
+        }
+      }
+      if (visible < width * height * 0.16) throw Error('Empty vehicle preview ' + id);
+      scene.remove(car.root, car.blobShadow, ...car.wheelPivots);
+      for (const r of resources) r.dispose();
+    }
+    return sheet.toDataURL('image/webp', 0.94);
+  } finally {
+    env.dispose();
+    room.dispose();
+    generator.dispose();
+    renderer.dispose();
+  }
+}

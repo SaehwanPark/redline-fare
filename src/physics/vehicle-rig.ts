@@ -1,3 +1,4 @@
+import { CircuitGrip } from './circuit-grip';
 import { CircuitTerrain } from './circuit-terrain';
 import { trackRotation, type Station } from '../shared/circuit/track';
 import { driveLoadBlend, rollingGrip, tireCue } from '../shared/tire-feedback';
@@ -150,6 +151,7 @@ function createZeroWheelSnapshot(index: WheelIndex): WheelSnapshot {
  */
 export class VehiclePhysicsRig {
   private readonly terrain?: CircuitTerrain;
+  private readonly circuitGrip?: CircuitGrip;
   readonly limits = { speed: 0, vertical: 0, legacySpeed: 0, legacyVertical: 0 };
   private readonly world: RAPIER.World;
   private readonly eventQueue: RAPIER.EventQueue;
@@ -305,6 +307,7 @@ export class VehiclePhysicsRig {
     this.chunkManager.update(layout.spawnPos.x, layout.spawnPos.z, true);
     this.potholeCooldowns = new Float64Array(layout.potholes?.length ?? 0);
     if (layout.circuit) {
+      this.circuitGrip = new CircuitGrip();
       this.terrain = new CircuitTerrain(this.world, layout.circuit, (handle, kind) =>
         this.colliderMeta.set(handle, { kind, surface: 'asphalt' }),
       );
@@ -731,6 +734,15 @@ export class VehiclePhysicsRig {
     this.distanceTraveledM += horizSpeed * dt;
 
     const modeParams = DRIVING_MODES[this.drivingMode];
+    this.circuitGrip?.update(
+      modeParams,
+      rawInput.brake,
+      rawInput.handbrake,
+      forwardSpeed,
+      this.snapshot.yawRateRadS,
+      chassisSlipRad,
+      dt,
+    );
     const support = cornerSupport(
       forwardSpeed,
       this.inputAssistState.smoothedSteerNorm,
@@ -1035,7 +1047,14 @@ export class VehiclePhysicsRig {
           ? -sign(vLong) * this.preset.rollingResistanceN * 0.25 * surfaceDef.rollingResistance
           : 0;
       const requestLongN = driveForceN + effectiveBrakeForce + rollingRes;
-      const demandLongN = rollingDemand(requestLongN, peakAvailableN, grip);
+      let demandLongN = rollingDemand(requestLongN, peakAvailableN, grip);
+      if (this.circuitGrip && this.drivetrainState.gear !== -1 && vLong > 0)
+        demandLongN = this.circuitGrip.limit(
+          demandLongN,
+          peakAvailableN,
+          serviceBrakeN,
+          driveForceN,
+        );
       if (Math.abs(requestLongN - demandLongN) > peakAvailableN * 0.02) {
         if (Math.abs(effectiveBrakeForce) > Math.abs(driveForceN)) processed.absActive = true;
         else processed.tcsActive = true;
@@ -1937,6 +1956,7 @@ export class VehiclePhysicsRig {
   private resetWheelBuffers(): void {
     this.avgDrivenSlipRatio = 0;
     this.maxLockSlipRatio = 0;
+    this.circuitGrip?.reset();
     const eqComp = Math.min(
       this.preset.suspension.maxTravelM * 0.85,
       (this.preset.massKg * GRAVITY * 0.25) / Math.max(this.preset.suspension.springRateNm, 1),

@@ -2,7 +2,7 @@ import { sections, type Section } from '../shared/circuit/practice';
 import index from '../data/generated/circuit-index.json';
 import { courses, times, type Setup, type CourseId } from '../shared/circuit/setup';
 import { DRIVING_MODE_ORDER, VEHICLE_PRESET_ORDER, VEHICLE_PRESETS } from '../shared/presets';
-import { UPGRADE_SLOTS, isUpgradeTier } from '../shared/upgrades';
+import { UPGRADE_SLOTS, isUpgradeTier, applyUpgradeLoadout } from '../shared/upgrades';
 import type { Language } from '../shared/driver-settings';
 import { formatTime } from '../shared/circuit/timing';
 import './circuit.css';
@@ -113,6 +113,22 @@ export function CircuitMenu({
     map = index[s.id];
   const practice = sections(s.id, map);
   const section = s.practice === null ? null : practice[s.practice]!;
+  const spec = applyUpgradeLoadout(VEHICLE_PRESETS[s.car], s.parts).preset;
+  const values = {
+    suspension: [
+      (spec.suspension.springRateNm / 1000).toFixed(1) + ' N/mm',
+      t('스프링 강성', 'Spring rate'),
+    ],
+    turbo: [Math.round(spec.drivetrain.peakTorqueNm) + ' N·m', t('최대 토크', 'Peak torque')],
+    tires: [
+      'μ ' + spec.tire.peakMu.toFixed(2),
+      t('타이어 최대 마찰 계수', 'Peak tire friction coefficient'),
+    ],
+    brakes: [
+      (spec.brakeForceMaxN / 1000).toFixed(1) + ' kN',
+      t('최대 제동력', 'Maximum braking force'),
+    ],
+  } as const;
   const labels = [
     t('서스펜션', 'Suspension'),
     t('터보', 'Turbo'),
@@ -148,6 +164,15 @@ export function CircuitMenu({
           <div class="ct-art">
             <div class="ct-stamp">EIFEL / DE</div>
             <CourseMap id={s.id} section={section} />
+            <div
+              class="ct-showroom"
+              aria-hidden="true"
+              style={{
+                backgroundPositionY:
+                  (100 * VEHICLE_PRESET_ORDER.indexOf(s.car)) / (VEHICLE_PRESET_ORDER.length - 1) +
+                  '%',
+              }}
+            />
             <div class="ct-track-name">
               <small>{course.year}</small>
               <h1>{course.name}</h1>
@@ -274,6 +299,13 @@ export function CircuitMenu({
             {UPGRADE_SLOTS.map((slot, i) => (
               <div class="ct-part">
                 <span>{labels[i]}</span>
+                <output
+                  title={values[slot][1]}
+                  aria-label={values[slot][1]}
+                  class={s.parts[slot] ? 'ct-upgraded' : ''}
+                >
+                  {values[slot][0]}
+                </output>
                 <div class="ct-choice">
                   {[0, 1, 2].map((n) => (
                     <button

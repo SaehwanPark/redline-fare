@@ -181,6 +181,8 @@ async function drive(
   }
   function draw(paused: boolean) {
     guide.update(clock.loc, v.speedMs);
+    const gamepad = !!connectedPad();
+    const blocked = gamepad && !paused && !practice?.done && !session.startForController();
     render(
       <CircuitHud
         setup={setup}
@@ -193,6 +195,7 @@ async function drive(
         toggleView={toggleView}
         toggleGuide={toggleGuide}
         toggleMute={session.toggleMute}
+        enableAudio={blocked ? session.enableAudio : undefined}
         muted={session.isMuted()}
         attackNow={() => {
           session.dispose();
@@ -201,7 +204,7 @@ async function drive(
         settings={settings}
         paused={paused}
         idle={idle}
-        gamepad={!!connectedPad()}
+        gamepad={gamepad}
         unsaved={unsaved}
         clock={clock}
         v={v}

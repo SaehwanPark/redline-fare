@@ -20,16 +20,17 @@ const shots: readonly [CourseId, VehicleId, TimeOfDay, number, number, boolean, 
     ['south', 'awd_hatch', 'evening_rush', 5365, 5, false, false, 1],
     ['gp', 'awd_rally', 'midday', 4345, 5, true, true, 1],
     ['north', 'fr_grand', 'late_night', 15120, 5, false, true, 1],
-    ['south', 'fr_coupe', 'morning_rush', 6145, 4, false, true, 1],
+    ['south', 'ff_exec', 'morning_rush', 6145, 4, false, true, 1],
     ['north', 'rr_targa', 'evening_rush', 19100, 5, true, false, 1],
     ['gp', 'ff_compact', 'midday', 36, 6, false, true, 2],
   ];
 const quick = process.argv.includes('--quick');
+const fullHD = process.argv.includes('--1080p');
 const dir = 'artifacts/browser/circuit-film' + (quick ? '-preview' : '');
 const scratch = mkdtempSync(join(tmpdir(), 'redline-takes-'));
-const viewport = { width: 1600, height: 900 };
+const viewport = fullHD ? { width: 1920, height: 1080 } : { width: 1600, height: 900 };
 mkdirSync(dir, { recursive: true });
-const path = join(dir, 'redline-fare-' + version);
+const path = join(dir, 'redline-fare-' + version + (fullHD ? '-1080p' : ''));
 
 async function shoot(browser: Browser, url: string, i: number) {
   const [track, car, time, s, seconds, hood, guide, lap] = shots[i]!;
@@ -75,10 +76,18 @@ async function shoot(browser: Browser, url: string, i: number) {
       '-i',
       'pipe:0',
       '-an',
+      '-vf',
+      'scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709',
+      '-colorspace',
+      'bt709',
+      '-color_primaries',
+      'bt709',
+      '-color_trc',
+      'bt709',
       '-c:v',
       'libx264',
       '-preset',
-      'veryfast',
+      'fast',
       '-crf',
       '18',
       '-pix_fmt',

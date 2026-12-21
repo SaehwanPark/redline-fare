@@ -11,13 +11,14 @@ export type Device = (typeof devices)[number];
 // Sample the virtual device at 60 Hz, then apply the game's 120 Hz pedal
 // and steering curves. Keep the raw input tape after this conversion.
 export class DeviceInput {
+  movementX = 0;
   private readonly mouse: MouseSteering;
   private readonly response = DEFAULT_SETTINGS.mouse / 100;
   private pedal = 0;
   private steer = 0;
   private command = 0;
   private brake = 0;
-  private accelerate = false;
+  accelerate = false;
   private analogPedal = 0;
   constructor(
     private readonly device: Device,
@@ -50,12 +51,12 @@ export class DeviceInput {
           -1,
           1,
         );
-        const pixels = clamp(
+        this.movementX = clamp(
           Math.round((target - this.mouse.position) / (MOUSE_STEP * this.response)),
           -70,
           70,
         );
-        this.mouse.move(pixels, this.response);
+        this.mouse.move(this.movementX, this.response);
       } else this.steer = u.steer;
     }
     if (this.device === 'mouse') {

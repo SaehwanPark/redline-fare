@@ -58,7 +58,7 @@ export function TitleScreen({
             </button>
             <button
               type="button"
-              class="title-link title-center title-track"
+              class="title-link title-track"
               onClick={actions.onCircuit}
               aria-keyshortcuts="C"
             >

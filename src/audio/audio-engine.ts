@@ -123,6 +123,14 @@ export class ProceduralAudioEngine {
       mixer.apply(this.mix, this.live, true);
   }
 
+  // Polling a controller does not deliver a key or pointer gesture. Try once
+  // on entry, then let the HUD offer a real click if Chrome suspended audio.
+  startForController() {
+    if (!this.live) return true;
+    if (!this.mixer) this.unlock();
+    return this.mixer?.ctx.state !== 'suspended';
+  }
+
   private get live() {
     return !this.muted && !this.paused && this.mix.master > 0;
   }

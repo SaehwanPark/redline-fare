@@ -1,13 +1,56 @@
 import { preview } from 'vite';
-import { chromium } from 'playwright';
+import { chromium, type Page } from 'playwright';
+import { VEHICLE_PRESETS, VEHICLE_PRESET_ORDER } from '../../src/shared/presets';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import { SAVE_KEY } from '../../src/progression-store';
 import { installPad } from './gamepad';
+import { checkControllerAudio } from './controller-sound';
+import { revisit } from './revisit';
 
 const output = 'artifacts/browser/circuit-controls';
 mkdirSync(output, { recursive: true });
+async function checkGarage(page: Page) {
+  const car = page.locator('.ct-selects:not(.ct-section) select').first();
+  const image = page.locator('.ct-showroom');
+  const size = await image.evaluate(async (el) => {
+    const url = getComputedStyle(el).backgroundImage;
+    const atlas = new Image();
+    atlas.src = url.slice(5, -2);
+    await atlas.decode();
+    return [atlas.naturalWidth, atlas.naturalHeight];
+  });
+  assert.deepEqual(size, [720, 320 * VEHICLE_PRESET_ORDER.length]);
+  const positions = new Set();
+  for (const id of VEHICLE_PRESET_ORDER) {
+    await car.selectOption(id);
+    positions.add(await image.evaluate((el) => getComputedStyle(el).backgroundPositionY));
+    const p = VEHICLE_PRESETS[id];
+    const output = page.locator('.ct-part output');
+    const base = await output.allTextContents();
+    assert.equal(base[1], p.drivetrain.peakTorqueNm + ' N·m');
+    for (const row of await page.locator('.ct-part').all())
+      await row.locator('button').last().click();
+    const tuned = await output.allTextContents();
+    assert.equal(tuned.length, 4);
+    assert(tuned.every((value, i) => value !== base[i]));
+    assert.equal(tuned[1], Math.round(p.drivetrain.peakTorqueNm * 1.42) + ' N·m');
+    assert(
+      await page.evaluate(
+        () =>
+          document.querySelector('.ct-go')!.getBoundingClientRect().bottom <= innerHeight &&
+          Array.from(document.querySelectorAll('.ct-part')).every(
+            (el) => el.scrollWidth <= el.clientWidth,
+          ),
+      ),
+    );
+    for (const row of await page.locator('.ct-part').all())
+      await row.locator('button').first().click();
+    assert.deepEqual(await output.allTextContents(), base);
+  }
+  assert.equal(positions.size, VEHICLE_PRESET_ORDER.length);
+}
 async function check(url: string, fallback: boolean) {
   const browser = await chromium.launch({ channel: 'chrome' });
   const backend = fallback ? 'gl' : 'gpu';
@@ -122,11 +165,16 @@ async function check(url: string, fallback: boolean) {
     await page.keyboard.press('Escape');
     await page.waitForSelector('.ct-stop');
     await page.click('.ct-stop button:last-child');
+    await page.waitForSelector('.ct-menu');
+    await checkGarage(page);
     await page.keyboard.press('Escape');
     await page.waitForSelector('.title-track');
     assert.equal(await save(), before);
     assert.deepEqual(errors, []);
-    console.log(backend, 'virtual gamepad menu, held trigger reset, keyboard and mouse OK');
+    await checkControllerAudio(browser, url, fallback);
+    if (process.argv.includes('--repeat'))
+      await revisit(browser, url, fallback, output + '/' + backend + '-revisit.json');
+    console.log(backend, 'virtual pad menu, audio, held trigger reset, keyboard and mouse OK');
   } catch (e) {
     console.error(errors);
     await shot('failure');
