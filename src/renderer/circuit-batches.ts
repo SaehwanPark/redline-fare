@@ -1,3 +1,4 @@
+import { cellCapacity } from './cell-budget';
 import * as THREE from 'three';
 
 interface Cell {
@@ -8,7 +9,8 @@ interface Cell {
 
 // Keep one mesh per material. Groups are spatial so the far side of a hairpin
 // stays visible. Only refresh indices when the car moves into another 160 m cell.
-const SIZE = 160;
+export const circuitCellSize = 160;
+const SIZE = circuitCellSize;
 export class CircuitBatches {
   private x = Infinity;
   private z = Infinity;
@@ -32,15 +34,12 @@ export class CircuitBatches {
       if (!cell) byCell.set(key, (cell = { x, z, ids: [] }));
       cell.ids.push(a, source ? source.getX(i + 1) : i + 1, source ? source.getX(i + 2) : i + 2);
     }
-    let max = 0;
     const cells = Array.from(byCell.values(), (c) => ({
       x: c.x,
       z: c.z,
       indices: new Uint32Array(c.ids),
     }));
-    // Count a safe upper bound independent of which grid cell contains the player.
-    const sizes = cells.map((c) => c.indices.length).sort((a, b) => b - a);
-    for (let i = 0; i < Math.min(sizes.length, (radius * 2 + 1) ** 2); i++) max += sizes[i]!;
+    const max = cellCapacity(cells, radius, (c) => c.indices.length);
     const index = new THREE.Uint32BufferAttribute(max, 1).setUsage(THREE.DynamicDrawUsage);
     geo.setIndex(index);
     geo.setDrawRange(0, 0);

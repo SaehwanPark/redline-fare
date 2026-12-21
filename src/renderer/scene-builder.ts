@@ -227,7 +227,9 @@ export function buildWhiteboxScene(
 
   const track = layout.circuit;
   const forest =
-    track && track.id !== 'lab' ? landscape(track, scene, disposables, batches!) : undefined;
+    track && track.id !== 'lab'
+      ? landscape(track, scene, disposables, batches!, useNodes)
+      : undefined;
   if (track && track.id !== 'lab') trackSide(track, scene, disposables, batches!);
   return {
     forest,

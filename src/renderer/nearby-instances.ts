@@ -1,3 +1,4 @@
+import { cellCapacity } from './cell-budget';
 import * as THREE from 'three';
 import type { PoleSnapshot } from '../shared/types';
 import { fallenPole, bendPole, FALL_SEC } from './fallen-pole';
@@ -12,7 +13,8 @@ interface Tile {
   readonly poles: string[] | undefined;
 }
 
-const block = 80;
+export const instanceCellSize = 80;
+const block = instanceCellSize;
 
 function tiles(placements: readonly Placement[]) {
   const cells = new Map<string, Placement[]>();
@@ -68,12 +70,10 @@ export class NearbyInstances {
   ) {
     this.hasPoles = !!entries[0]?.poleId;
     this.tiles = tiles(entries);
-    this.mesh = new THREE.InstancedMesh(geometry, material, entries.length);
+    const capacity = cellCapacity(this.tiles, radius, (c) => c.colors.length / 3);
+    this.mesh = new THREE.InstancedMesh(geometry, material, capacity);
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.mesh.instanceColor = new THREE.InstancedBufferAttribute(
-      new Float32Array(entries.length * 3),
-      3,
-    );
+    this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
     this.mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
     this.mesh.frustumCulled = false;
     this.mesh.count = 0;

@@ -405,6 +405,60 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/circuit-relief.ts",
+      "purpose": "Subdivided valley terrain extending past the horizon with shared edge samples",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-cut.ts",
+      "purpose": "Drainage shelves and embankments joined to both edges of the circuit",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-grove.ts",
+      "purpose": "Deterministic species bands with clearances on both sides of each hairpin",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-tree.ts",
+      "purpose": "Tapered trunks, overlapping leaf sprays, spruce whorls and eroded rock forms",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-leaves.ts",
+      "purpose": "Needles, foliage, bark and matching distant silhouettes generated at load time",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-verge.ts",
+      "purpose": "Seamless meadow and hillside ground cover",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/data/generated/circuit-index.json",
       "purpose": "Simplified circuit plans and height profiles for menu and map",
       "name": "Circuit maps",
