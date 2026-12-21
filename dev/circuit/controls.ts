@@ -7,6 +7,7 @@ import { SETTINGS_KEY } from '../../src/settings-store';
 import { SAVE_KEY } from '../../src/progression-store';
 import { installPad } from './gamepad';
 import { checkControllerAudio } from './controller-sound';
+import { revisit } from './revisit';
 
 const output = 'artifacts/browser/circuit-controls';
 mkdirSync(output, { recursive: true });
@@ -171,6 +172,8 @@ async function check(url: string, fallback: boolean) {
     assert.equal(await save(), before);
     assert.deepEqual(errors, []);
     await checkControllerAudio(browser, url, fallback);
+    if (process.argv.includes('--repeat'))
+      await revisit(browser, url, fallback, output + '/' + backend + '-revisit.json');
     console.log(backend, 'virtual pad menu, audio, held trigger reset, keyboard and mouse OK');
   } catch (e) {
     console.error(errors);
