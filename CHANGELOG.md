@@ -5,6 +5,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [1.31.0] - 2026-12-21
 
+- Reflect the trees, lit club windows and steel arch in the Schuylkill. Let the paired beams catch the river wall and keep road light off the water.
 - Distinguish the Philadelphia Museum of Art and 30th Street Station from the road with fluted columns, banners, stonework, inset glazing and lit entrance plazas.
 - Clear the previous steering angle and wheel loads on recovery. Apply the new car’s mass before taking the first input after a vehicle change.
 - Predict contact with the new river walls and masonry a tick ahead to keep bumpers from entering the stone at speed.

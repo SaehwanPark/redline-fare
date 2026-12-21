@@ -5,7 +5,8 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 
-const [version, dir, original, red, uncorrected, invalid, previous] = process.argv.slice(2);
+const [version, dir, original, red, uncorrected, invalid, previous, priorWater] =
+  process.argv.slice(2);
 const first = version === '1.31.0';
 assert(first || version === '1.31.1');
 const metrics = (v) => join('docs', 'metrics', v + '-waterfront.json.gz');
@@ -23,6 +24,15 @@ const halls = [
   'station-south',
 ];
 const hallHit = [629, 608, 423, 284, 594, 544, 420, 656];
+const mirrors = [
+  'mirror-dusk',
+  'mirror-club',
+  'mirror-night',
+  'mirror-sky',
+  'mirror-span',
+  'mirror-station',
+];
+const mirrorHit = [356, 412, 412, 328, 328, 368];
 const backends = ['WebGPU', 'WebGL2'];
 
 function streets(root, subdir = 'quay') {
@@ -43,6 +53,17 @@ function stills() {
     for (const [file, keys] of [
       ['walk', ['river-48', 'club-81', 'lamps-81', 'lamps-110']],
       ['gate', ['arch-81', 'arch-night-81']],
+      [
+        'mirrors',
+        [
+          'mirror-dusk-48',
+          'mirror-club-48',
+          'mirror-night-71',
+          'mirror-sky-71',
+          'mirror-span-71',
+          'mirror-station-71',
+        ],
+      ],
       ['impact', ['river-71', 'club-110', 'lamps-131']],
       [
         'halls',
@@ -55,11 +76,10 @@ function stills() {
         ],
       ],
     ]) {
-      const hall = file === 'halls';
+      const subdir = file === 'mirrors' || file === 'halls' ? file : 'quay';
+      const earlier = file === 'mirrors' ? priorWater : file === 'halls' ? previous : red;
       const sources = keys.flatMap((name) =>
-        [hall ? previous : red, dir].map((root) =>
-          join(root, hall ? 'halls' : 'quay', b + '-' + name + '.png'),
-        ),
+        [earlier, dir].map((root) => join(root, subdir, b + '-' + name + '.png')),
       );
       contactSheet(
         out,
@@ -90,6 +110,7 @@ function collect() {
     ? {
         reference: streets(red),
         halls: streets(previous, 'halls'),
+        mirrors: streets(priorWater, 'mirrors'),
         drives: packed(join(original, 'waterfront.json.gz')),
         invalidStarts: rejected(),
       }
@@ -99,13 +120,31 @@ function collect() {
     opening,
     photos: streets(dir),
     halls: streets(dir, 'halls'),
+    mirrors: streets(dir, 'mirrors'),
     journeys: readJourneys(dir),
     drives: packed(join(dir, 'waterfront.json.gz')),
     contacts: strikes(build, dir, uncorrected),
   };
 }
 
-function checkPhotos(before, after, build, hall = false) {
+function checkBeam(earlier, current) {
+  for (const entry of [earlier, current]) {
+    for (const region of Object.values(entry.repeat))
+      assert.deepEqual(region, { changed: 0, peak: 0 });
+  }
+  assert(earlier.pools.water.changed > 0 && earlier.pools.water.peak > 8);
+  assert.equal(current.pools.water.peak, 0);
+  assert.equal(current.wall.water.peak, 0);
+  for (const side of ['left', 'right']) {
+    assert.equal(earlier.wall[side].peak, 0);
+    assert(current.wall[side].changed > 0 && current.wall[side].peak > 8);
+  }
+}
+
+function checkPhotos(before, after, build, group = 'quay') {
+  const hall = group === 'halls',
+    mirror = group === 'mirrors';
+  const collisionTicks = mirror ? mirrorHit : hall ? hallHit : hit;
   assert.equal(before.length, 2);
   assert.equal(after.length, 2);
   for (const [i, b] of backends.entries()) {
@@ -113,45 +152,60 @@ function checkPhotos(before, after, build, hall = false) {
       y = after[i];
     assert.deepEqual(
       x.build,
-      hall
+      mirror
         ? {
             version: '1.31.0',
-            revision: 'd483875dc40186f73af069c0986f347dfc3de828',
-            zip: '9089f65375aef532e5641496c91bbb81a3f8ebb29d163d83f50214b338e90f43',
+            revision: 'bb7efa0a24f28dfdfa4506e72b79e2c3c98a39ce',
+            zip: 'c207adcd7072f0f4e063f32df76299e3ba426ae2c88b9b7ad0ca7b3c9b77ca6c',
           }
-        : {
-            version: '1.30.1',
-            revision: '8b37c556cf7412ef1ab6a4cc6c7cfb44cfa4c98b',
-            zip: '7292390d295a4eda805303615bb3d21574f5702d31986abd152263aa2a6e7812',
-          },
+        : hall
+          ? {
+              version: '1.31.0',
+              revision: 'd483875dc40186f73af069c0986f347dfc3de828',
+              zip: '9089f65375aef532e5641496c91bbb81a3f8ebb29d163d83f50214b338e90f43',
+            }
+          : {
+              version: '1.30.1',
+              revision: '8b37c556cf7412ef1ab6a4cc6c7cfb44cfa4c98b',
+              zip: '7292390d295a4eda805303615bb3d21574f5702d31986abd152263aa2a6e7812',
+            },
     );
     assert.deepEqual(y.build, build);
     assert.equal(x.seed, y.seed);
     assert.equal(y.seed, 20261219);
     assert.equal(x.chrome, y.chrome);
+    assert.deepEqual(x.settings, y.settings);
+    assert.equal(y.settings.graphics, 'quality');
+    assert.equal(y.settings.scheme, 'keyboard');
     assert.deepEqual(
       y.views.map((v) => v.scene.id),
-      hall ? halls : paths,
+      mirror ? mirrors : hall ? halls : paths,
     );
     assert.equal(x.views.length, y.views.length);
     for (const [j, v] of y.views.entries()) {
       const a = x.views[j];
       assert.deepEqual(a.scene, v.scene);
+      if (v.scene.id === 'mirror-night' || v.scene.id === 'mirror-station')
+        checkBeam(a.light, v.light);
       assert.deepEqual(
         v.frames.map((f) => f.frame),
-        hall || j ? [12, 54, 81, 96, 110, 131] : [12, 48, 71, 90],
+        !mirror && (hall || j) ? [12, 54, 81, 96, 110, 131] : [12, 48, 71, 90],
       );
       assert.equal(a.frames.length, v.frames.length);
       for (const [k, f] of v.frames.entries()) {
         const r = a.frames[k];
-        if (!hall) assert.equal(r.state.first, 0);
+        if (group === 'quay') assert.equal(r.state.first, 0);
+        assert.equal(r.state.input, f.state.input);
+        assert.equal(f.state.car, 'ff_compact');
+        assert.equal(f.state.camera.length, 17);
+        assert.match(f.state.trajectory, /^[0-9a-f]{64}$/);
         assert.equal(r.frame, f.frame);
         assert.equal(f.state.tick, f.frame * 6);
         assert.equal(r.state.tick, f.state.tick);
         assert(f.actual.includes(b) && r.actual.includes(b) && f.calls > 0 && f.calls <= 100);
-        const tick = hall ? hallHit[j] : hit[j];
+        const tick = collisionTicks[j];
         assert.equal(f.state.first, tick <= f.state.tick ? tick : 0);
-        if (hall || !f.state.first) assert.deepEqual(f.state, r.state);
+        if (hall || mirror || !f.state.first) assert.deepEqual(f.state, r.state);
         assert.deepEqual(f.state, after[0].views[j].frames[k].state);
         assert.deepEqual(r.state, before[0].views[j].frames[k].state);
       }
@@ -191,7 +245,8 @@ if (!dir) {
   strikes(build, undefined, undefined, contacts);
 }
 checkPhotos(base.opening.reference, photos, build);
-checkPhotos(base.opening.halls, data.halls, build, true);
+checkPhotos(base.opening.halls, data.halls, build, 'halls');
+checkPhotos(base.opening.mirrors, data.mirrors, build, 'mirrors');
 checkDrives(base.opening.drives, drives, build.revision);
 checkJourneys(journeys, build.revision);
 if (!first) {
@@ -210,4 +265,4 @@ if (dir) {
   if (first) stills();
   save(metrics(version), data);
 }
-console.log(version, build.revision, '120 crossings, 152 stills, 14528 strikes verified');
+console.log(version, build.revision, '120 crossings, 200 stills, 14528 strikes verified');

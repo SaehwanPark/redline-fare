@@ -1,8 +1,17 @@
 import { CitySimulation } from '../../src/core';
+import { quayLight } from '../art/quay-light';
+import { trace } from '../art/trace';
 import { PerfStatsTracker } from '../../src/renderer/perf-stats';
 import type { TimeOfDay } from '../../src/shared';
 
 export const approaches = [
+  { id: 'mirror-dusk', x: -741.4473, z: -415.472, yaw: 0, stage: 'evening_rush' },
+  { id: 'mirror-club', x: -813, z: -733, yaw: -Math.PI / 2, stage: 'midday' },
+  { id: 'mirror-night', x: -813, z: -733, yaw: -Math.PI / 2, stage: 'late_night' },
+  { id: 'mirror-sky', x: -741, z: -833.5, yaw: 0, stage: 'midday' },
+  { id: 'mirror-span', x: -741, z: -833.5, yaw: 0, stage: 'late_night' },
+  { id: 'mirror-station', x: -672, z: 41, yaw: Math.PI / 2, stage: 'late_night' },
+
   { id: 'museum-west', x: -619, z: -730, yaw: -Math.PI / 2, stage: 'midday' },
   { id: 'museum-east', x: -424, z: -718, yaw: Math.PI / 2, stage: 'late_night' },
   { id: 'museum-south', x: -510, z: -676, yaw: 0, stage: 'evening_rush' },
@@ -29,6 +38,10 @@ function watch() {
   const view = approaches.find((v) => v.id === new URLSearchParams(location.search).get('site'));
   if (!view) throw Error('Missing quay site');
   let snapshot: CitySimulation['getVehicleSnapshot'];
+  const tick = trace(
+    () => snapshot(),
+    () => [],
+  );
   const spawn = CitySimulation.prototype.spawnCall;
   const step = CitySimulation.prototype.step;
   const draw = PerfStatsTracker.prototype.record;
@@ -48,6 +61,7 @@ function watch() {
   };
   CitySimulation.prototype.step = function (...args) {
     const r = step.apply(this, args);
+    tick(args[0]);
     const v = snapshot();
     if (v.totalCollisions && !first) first = v.tick;
     if (this.sim.getPoseRevision() !== revision) throw Error('Unexpected reset');
@@ -55,6 +69,7 @@ function watch() {
   };
   PerfStatsTracker.prototype.record = function (...args) {
     const r = draw.apply(this, args);
+    if (r.drsScale !== 1 || window.devicePixelRatio !== 1) throw Error('Unexpected quay scale');
     calls = Math.max(calls, r.drawCalls);
     backend = r.backendName;
     return r;
@@ -76,7 +91,11 @@ function watch() {
 declare global {
   interface Window {
     quay: ReturnType<typeof watch>;
+    quayLight: ReturnType<typeof quayLight>;
   }
 }
 
-if (typeof window !== 'undefined') window.quay = watch();
+if (typeof window !== 'undefined') {
+  window.quay = watch();
+  window.quayLight = quayLight();
+}

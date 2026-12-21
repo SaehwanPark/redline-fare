@@ -144,7 +144,25 @@
     },
     {
       "path": "src/renderer/riverfront.ts",
-      "purpose": "Procedural perimeter skyline and distant steel arch with a Schuylkill reflection profile sampled from street and building geometry",
+      "purpose": "Analytic water reflections below the Schuylkill banks, bridge and boathouses with wave distortion and changing light",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/river-profile.ts",
+      "purpose": "Height, crown clearance and lit opening profiles along both Philadelphia riverbanks for water reflections",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/city-skyline.ts",
+      "purpose": "Distant Philadelphia rooflines and a decorative steel arch with illuminated steelwork beyond the playable river",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as layout } from '../src/data/philly-city';
-import { skylineGeometry } from '../src/renderer/riverfront';
+import { skylineGeometry } from '../src/renderer/city-skyline';
 import { highwayShoulders } from '../src/renderer/roadway';
 import { civicHall } from '../src/renderer/civic-hall';
 import { MeshBatch } from '../src/renderer/mesh-batch';

@@ -12,6 +12,19 @@ const fascia = 0xdfcfad;
 const slate = [0x364656, 0x663b36, 0x344453, 0x485c58, 0x303844, 0x803d34];
 const planks = [0x304c44, 0xb3a489, 0x863b32, 0xe2d5c0, 0x374b55, 0x61513f];
 
+export function clubGable(i: number) {
+  const pair = i % 3 === 2;
+  return { pair, rise: pair ? 3.28 : i % 2 ? 3.73 : 4.56 };
+}
+
+export function sashOffset(length: number, k: number) {
+  return ((142 + 148 * k - 512) * length) / 960;
+}
+
+export function roomLit(i: number, k: number, side: number) {
+  return (k * 5 + i * 3 + side) % 7 < 3;
+}
+
 function windows(wall: MeshBatch, glow: MeshBatch, h: House, i: number) {
   const { width: w, height: b, z, length: l } = h;
   const level = (y: number) => (b * (464 - y)) / 416;
@@ -52,10 +65,10 @@ function windows(wall: MeshBatch, glow: MeshBatch, h: House, i: number) {
     }
     // Six banks of inset sash windows. The warm rooms vary along the row.
     for (let k = 0; k < 6; k++) {
-      const center = z + ((142 + 148 * k - 512) * l) / 960;
+      const center = z + sashOffset(l, k);
       wall.box(fascia, [0.29, 0.14, 2.22], [x, sill, center]);
       wall.box(0x473b37, [0.165, 0.098, 2.11], [x, sill - 0.135, center]);
-      if ((k * 5 + i * 3 + side) % 7 >= 3) continue;
+      if (!roomLit(i, k, side)) continue;
       for (const half of [-1, 1])
         for (let j = 0; j < 3; j++) {
           const y = level(102 + 32 * j);
@@ -177,10 +190,10 @@ export function clubGeometry(lm: LandmarkDef, glow: MeshBatch) {
     return wall.vertexCount;
   });
   for (const [i, h] of houses.entries()) {
-    const pair = i % 3 === 2;
+    const { pair, rise } = clubGable(i);
     for (const side of pair ? [-1, 1] : [0]) {
       const span = h.length / (pair ? 4 : 2);
-      roof(wall, glow, h, i, side * span, span, pair ? 3.28 : i % 2 ? 3.73 : 4.56);
+      roof(wall, glow, h, i, side * span, span, rise);
     }
     if (i === 1 || i === 4) tower(wall, glow, h, i);
     windows(wall, glow, h, i);

@@ -1,4 +1,4 @@
-import { perimeter, cutStone } from './quay';
+import { perimeter, cutStone, QuayBeam } from './quay';
 import { CircuitReflection } from './circuit-reflection';
 import { BodyReflections } from './body-reflection';
 import { configureShadow } from './sun-shadow';
@@ -22,6 +22,7 @@ import {
 import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 
 export interface BuiltWhiteboxScene {
+  readonly quayBeam: QuayBeam | undefined;
   readonly skyline: CircuitReflection | undefined;
   readonly reflections: BodyReflections | undefined;
   readonly rear: ReturnType<typeof buildCircuitRoad>;
@@ -188,15 +189,15 @@ export function buildWhiteboxScene(
         yaw: w.yawRad,
         color: 0xf97316,
       }));
+  const quayBeam = layout.street && useNodes ? new QuayBeam() : undefined;
   for (const [segments, roughness, castShadow] of [
     [kerbs, 0.72, true],
     [perimeter(layout.walls), 0.85, !!layout.street],
   ] as const) {
     if (!segments.length) continue;
-    const material =
-      layout.street && useNodes
-        ? cutStone(disposables, roughness)
-        : new THREE.MeshStandardMaterial({ roughness });
+    const material = quayBeam
+      ? cutStone(disposables, roughness, quayBeam)
+      : new THREE.MeshStandardMaterial({ roughness });
     const mesh = new THREE.InstancedMesh(barrierGeom, material, segments.length);
     for (const [i, segment] of segments.entries()) {
       dummy.position.set(...segment.center);
@@ -264,6 +265,7 @@ export function buildWhiteboxScene(
   if (track && track.id !== 'lab')
     trackSide(track, scene, disposables, batches!, skyline, clearance);
   return {
+    quayBeam,
     rear,
     skyline,
     reflections,

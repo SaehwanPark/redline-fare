@@ -1,5 +1,14 @@
 import { MeshStandardNodeMaterial } from 'three/webgpu';
-import { positionWorld, texture, vec2 } from 'three/tsl';
+import {
+  dot,
+  normalWorldGeometry,
+  positionWorld,
+  smoothstep,
+  texture,
+  uniform,
+  vec2,
+  vec3,
+} from 'three/tsl';
 import { SeededRng } from '../shared/math';
 import { createCanvas } from './textures';
 import type { Disposable } from './mesh-batch';
@@ -16,11 +25,30 @@ export function riverPlane(
 ) {
   const coordinates: number[] = [],
     uv: number[] = [],
+    bridge: number[] = [],
+    ramp: number[] = [],
     indices: number[] = [];
   const c = Math.cos(zone.yawRad),
     s = Math.sin(zone.yawRad);
   for (const cell of cells) {
     const first = coordinates.length / 3;
+    // The two bridge ends and, on either side of I-676, the diagonal
+    // parapet. Interpolate signed distance to the ramp across the water.
+    const min = Math.min(...cell.map((p) => p.z));
+    const max = Math.max(...cell.map((p) => p.z));
+    let nx = 0,
+      nz = 0,
+      offset = 1;
+    for (const [i, a] of cell.entries()) {
+      const b = cell[(i + 1) % cell.length]!;
+      const dx = b.x - a.x,
+        dz = b.z - a.z;
+      if (Math.abs(dx) < 1e-5 || Math.abs(dz) < 1e-5) continue;
+      const length = Math.hypot(dx, dz);
+      nx = dz / length;
+      nz = -dx / length;
+      offset = a.x * nx + a.z * nz;
+    }
     for (const p of cell) {
       const x = p.x - zone.x,
         z = p.z - zone.z;
@@ -28,12 +56,16 @@ export function riverPlane(
         v = (x * s + z * c) / (2 * zone.halfLengthZ);
       coordinates.push(u, 0, v);
       uv.push(u + 0.5, 0.5 - v);
+      bridge.push(min, max);
+      ramp.push(nx, nz, Math.max(0, offset - p.x * nx - p.z * nz));
     }
     for (let j = 2; j < cell.length; j++) indices.push(first, first + j, first + j - 1);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(coordinates, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('bridgeEnds', new THREE.Float32BufferAttribute(bridge, 2));
+  g.setAttribute('rampPlane', new THREE.Float32BufferAttribute(ramp, 3));
   g.setIndex(indices);
   g.computeVertexNormals();
   return g;
@@ -90,9 +122,16 @@ export function perimeter(walls: readonly WallDef[]) {
   return parts;
 }
 
+// Match the two road decals on vertical surfaces without adding lights
+// or a shadow pass. Store the bumper and the lamp spacing in metres.
+export class QuayBeam {
+  readonly bumper = new THREE.Vector3();
+  readonly axis = new THREE.Vector3();
+}
+
 // A continuous course of scored stone. Project in metres so the colour
 // of each pier can change without stretching the stonework to fit it.
-export function cutStone(resources: Disposable[], roughness: number) {
+export function cutStone(resources: Disposable[], roughness: number, beam: QuayBeam) {
   const { canvas, ctx } = createCanvas(512);
   canvas.height = 128;
   const rng = new SeededRng(932);
@@ -152,6 +191,25 @@ export function cutStone(resources: Disposable[], roughness: number) {
   resources.push(map);
   const along = positionWorld.x.sub(positionWorld.z).div(4.76);
   const material = new MeshStandardNodeMaterial({ roughness });
-  material.colorNode = texture(map, vec2(along, positionWorld.y.div(1.19))).rgb.mul(1.325);
+  const stone = texture(map, vec2(along, positionWorld.y.div(1.19))).rgb;
+  material.colorNode = stone.mul(1.325);
+  const nose = uniform(beam.bumper),
+    axis = uniform(beam.axis);
+  const to = positionWorld.xz.sub(nose.xy);
+  const ahead = dot(to, axis.xy);
+  const distance = ahead.max(0);
+  const side = dot(to, vec2(axis.y, axis.x.negate())).abs().sub(nose.z);
+  const height = positionWorld.y.sub(0.58).add(distance.mul(0.021));
+  const u = side.div(distance.mul(0.134).add(0.49));
+  const v = height.div(distance.mul(0.041).add(0.312));
+  const pair = u.mul(u).add(v.mul(v)).negate().exp();
+  const incidence = dot(normalWorldGeometry.xz, axis.xy).negate().max(0);
+  const gain = smoothstep(-0.18, 0.17, ahead).mul(smoothstep(0.78, 12.1, distance).oneMinus());
+  material.emissiveNode = stone
+    .mul(vec3(0.88, 0.724, 0.51))
+    .mul(pair)
+    .mul(incidence)
+    .mul(gain)
+    .mul(axis.z);
   return material;
 }

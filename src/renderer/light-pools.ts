@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { QuayBeam } from './quay';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
 import type { Disposable } from './mesh-batch';
 import type { StreetLamp } from '../shared/street-layout';
@@ -134,7 +135,10 @@ export class VehicleLights {
   private readonly tail = new THREE.Color(0xfa2112);
   private readonly dim = new THREE.Color(0x84140b);
 
-  constructor(group: THREE.Group) {
+  constructor(
+    group: THREE.Group,
+    private readonly quay?: QuayBeam,
+  ) {
     this.mesh.frustumCulled = false;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.setColorAt(0, this.beam);
@@ -156,6 +160,11 @@ export class VehicleLights {
       c = Math.cos(yaw);
     const reach = player ? 13.3 : 7.4;
     const from = length * 0.5 - 0.21;
+    if (player && this.quay) {
+      this.quay.bumper.set(x - s * from, z - c * from, width * 0.39);
+      this.quay.axis.x = -s;
+      this.quay.axis.y = -c;
+    }
     body.rotation.y = yaw;
     for (let sign = -1; sign <= 1; sign += 2) {
       const dx = x + sign * c * width * 0.39,
@@ -185,6 +194,7 @@ export class VehicleLights {
   ) {
     this.mesh.count = 0;
     this.mesh.visible = night > 0.062;
+    if (this.quay) this.quay.axis.z = this.mesh.visible ? night * night : 0;
     if (!this.mesh.visible) return;
     this.mesh.material.opacity = 0.137 * night * night;
     this.car(x, z, yaw, width, length, brake, true);
