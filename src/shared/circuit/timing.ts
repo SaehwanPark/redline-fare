@@ -1,7 +1,7 @@
 import { FIXED_DT, type VehicleSnapshot } from '../types';
 import { TrackPosition, type Track } from './track';
 
-export const PHYSICS_VERSION = 2;
+export const PHYSICS_VERSION = 3;
 export type Fault = 'outside' | 'reverse' | 'shortcut' | 'recovery' | 'height';
 export interface Lap {
   time: number;
