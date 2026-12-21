@@ -1,6 +1,25 @@
 import { clamp, degToRad, lerp, smoothstep } from '../shared/math';
 import type { TireConfig, VehiclePreset } from '../shared/presets';
 
+// Build cornering force earlier in the elastic range. Keep the original
+// tire response at parking speed, for handbrake turns and at racing speeds.
+export function cornerSupport(
+  forward: number,
+  steer: number,
+  handbrake: number,
+  slip: number,
+): number {
+  const speed = forward * 3.6;
+  const lock = smoothstep(0.35, 1, Math.abs(steer));
+  return (
+    smoothstep(36 + 13 * lock, 58 + 7 * lock, speed) *
+    smoothstep(0.4, 1.6, forward * Math.max(Math.abs(steer), Math.abs(slip) * 4)) *
+    (1 - smoothstep(90 - 8 * lock, 112 - 15 * lock, speed)) *
+    (1 - smoothstep(0, 0.25, handbrake)) *
+    (1 - smoothstep(0.08, 0.14, Math.abs(slip)))
+  );
+}
+
 // Aim each front tire along its own path through the turn. At parking speeds
 // allow full lock while the lateral speed is too small to build tire force.
 export function rollingSteer(
@@ -9,9 +28,10 @@ export function rollingSteer(
   lateral: number,
   tire: Readonly<TireConfig>,
   grip: number,
+  stiffness: number,
 ): number {
   const speed = Math.hypot(forward, lateral);
-  const maxSlip = Math.min(0.11, tire.slipAnglePlateauStartRad / tire.lateralStiffness);
+  const maxSlip = Math.min(0.11, tire.slipAnglePlateauStartRad / tire.lateralStiffness) / stiffness;
   if (speed <= 1.35 * maxSlip) return requested;
   const angle = -Math.atan2(forward < 0 ? -lateral : lateral, Math.abs(forward));
   const limit = speed < 1.35 ? Math.asin((1.35 * maxSlip) / speed) : maxSlip;
@@ -68,8 +88,9 @@ export function rollingYawAcceleration(
   yawRate: number,
   rearSlip: number,
   grip: number,
+  support: number,
 ): number {
-  const edge = forward < 0 ? 0.045 : 0.07;
+  const edge = forward < 0 ? 0.045 : lerp(0.07, 0.026, support);
   const excess = rearSlip - clamp(rearSlip, -edge, edge);
   // Recover a slide already underway as the car slows into the protected
   // band. Pick the closer direction of travel after 125 ms of existing yaw
@@ -89,5 +110,5 @@ export function rollingYawAcceleration(
     if (forward < -6) return ((target - yawRate) * 18 - excess * 55) * grip;
     return ((target - yawRate) * 13 - excess * Math.max(1.35, -forward) * 18) * grip;
   }
-  return -excess * Math.max(1.35, forward) * 18 * grip;
+  return -excess * Math.max(1.35, forward) * 18 * Math.max(grip, support);
 }

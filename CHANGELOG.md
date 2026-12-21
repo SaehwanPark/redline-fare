@@ -3,6 +3,13 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.20.0] - 2026-12-20
+
+- Ease back onto the accelerator after lifting W or Up. Allow for the lightest driven wheel during turns and for changing wheel loads on uneven roads.
+- Reduce front push and rear slip during ordinary cornering. Keep tight parking turns, hard braking and deliberate high-speed slides available.
+- Return mouse steering to center when horizontal movement stops. Nudge back to unwind faster. Show the mouse position and front wheel angle in practice and both exams.
+- Compare steering return across input methods, test repeated acceleration in turns and check straight-line stability on cobblestones after waiting at the start.
+
 ## [1.19.1] - 2026-12-20
 
 - Clear the tire scrub warning and sound when a driven wheel regains grip. Keep real wheelspin, lateral slip and brake lockup visible.

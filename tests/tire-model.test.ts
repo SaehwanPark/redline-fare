@@ -6,6 +6,7 @@ import {
   type TireForceOutput,
 } from '../src/physics/tire-model';
 import { VEHICLE_PRESETS } from '../src/shared/presets';
+import { cornerSupport } from '../src/physics/rolling-grip';
 
 function makeOut(): TireForceOutput {
   return { lateralForceN: 0, longitudinalForceN: 0, gripUtilization: 0, effectiveMu: 0 };
@@ -13,6 +14,31 @@ function makeOut(): TireForceOutput {
 
 describe('tire-model contracts', () => {
   const tire = VEHICLE_PRESETS.fr_coupe.tire;
+
+  it('builds cornering force sooner without raising the friction limit or changing a slide', () => {
+    const force = (angle: number, stiffness: number) =>
+      computeTireForces(tire, 1, 3400, angle, 0, true, makeOut(), stiffness);
+    const base = force(0.025, 1);
+    const helped = force(0.025, 2.85);
+    expect(helped.effectiveMu).toBe(base.effectiveMu);
+    expect(-helped.lateralForceN).toBeGreaterThan(-base.lateralForceN);
+    expect(-helped.lateralForceN).toBeLessThanOrEqual(base.effectiveMu * 3400);
+    expect(force(-0.025, 2.85).lateralForceN).toBeCloseTo(-helped.lateralForceN);
+    for (const angle of [0, 0.3, 0.9]) expect(force(angle, 2.85)).toEqual(force(angle, 1));
+  });
+
+  it('helps both directions in a city bend and releases for intentional slides', () => {
+    const city = 65 / 3.6;
+    for (const steer of [-0.2, 0.2]) {
+      expect(cornerSupport(city, steer, 0, 0)).toBe(1);
+      expect(cornerSupport(5, steer, 0, 0)).toBe(0);
+      expect(cornerSupport(-city, steer, 0, 0)).toBe(0);
+      expect(cornerSupport(city, steer, 1, 0)).toBe(0);
+      expect(cornerSupport(city, steer, 0, 0.15)).toBe(0);
+      expect(cornerSupport(35, steer, 0, 0)).toBe(0);
+    }
+    expect(cornerSupport(city, 0, 0, 0)).toBe(0);
+  });
 
   it('maintains a flat Wide Slip Plateau without a cliff-edge drop', () => {
     const start = evaluateWideSlipPlateau(

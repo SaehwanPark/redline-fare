@@ -1,3 +1,4 @@
+import { SteeringGauge } from './hud/SteeringGauge';
 import { TireStatus } from './hud/TireStatus';
 import { ExamNotice } from './hud/ExamNotice';
 import type { SchoolActions } from './driving-school';
@@ -138,6 +139,13 @@ export async function openRoad(
             <small>{t('도로주행', 'Road test')}</small>
             {Math.max(0, exam.score)} / 100
           </div>
+          {!modal && settings.scheme === 'mouse_steer' && (
+            <SteeringGauge
+              language={settings.language}
+              mousePosition={session.input.mousePosition}
+              frontWheelRad={v.wheels[0].steerAngleRad}
+            />
+          )}
           <div class="dc-card dc-speed">
             <div class="dc-tires">
               <TireStatus cue={v.tireCue} language={settings.language} />

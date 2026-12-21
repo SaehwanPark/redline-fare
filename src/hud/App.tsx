@@ -1,3 +1,4 @@
+import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
 import { useText } from './messages';
 import type { DrivingMode, DrivetrainType, VehicleId } from '../shared/presets';
@@ -99,44 +100,14 @@ function DriveHud({ snapshot, minimap, showPerf, actions }: HudProps) {
           </div>
         )}
         {snapshot.settings.scheme === 'mouse_steer' && !snapshot.panel && (
-          <div class="hud-steering hud-card">
-            <SteeringRow
-              label={t('Mouse')}
-              value={snapshot.mousePosition * 100}
-              limit={100}
-              unit="%"
-            />
-            <SteeringRow label={t('Wheels')} value={snapshot.frontWheelDeg} limit={40} unit="°" />
-          </div>
+          <SteeringGauge
+            language={snapshot.settings.language}
+            mousePosition={snapshot.mousePosition}
+            frontWheelRad={snapshot.frontWheelRad}
+          />
         )}
         <Speedometer snapshot={snapshot} />
       </div>
-    </div>
-  );
-}
-
-function SteeringRow({
-  label,
-  value,
-  limit,
-  unit,
-}: {
-  label: string;
-  value: number;
-  limit: number;
-  unit: string;
-}) {
-  const amount = Math.abs(value).toFixed(unit === '°' ? 1 : 0);
-  return (
-    <div>
-      <span>{label}</span>
-      <span class="steering-axis" aria-hidden="true">
-        <i style={{ left: `${50 + (value / limit) * 50}%` }} />
-      </span>
-      <span>
-        {Number(amount) === 0 ? '·' : value < 0 ? '←' : '→'} {amount}
-        {unit}
-      </span>
     </div>
   );
 }

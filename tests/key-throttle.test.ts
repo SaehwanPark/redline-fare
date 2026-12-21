@@ -1,11 +1,38 @@
 import { expect, it, vi, afterEach } from 'vitest';
 import { HeadlessSimulation } from '../src/core/simulation';
+import { CENTER_SEED, skillsLayout, start } from '../src/data/skills-course';
 import { WHITEBOX_TEST_TRACK } from '../src/data/whitebox-track';
 import { keyThrottle } from '../src/input/key-throttle';
 import { InputAdapter } from '../src/input/input-adapter';
 import { makeInput } from '../dev/headless/scenarios';
 import { CURB_STOP_THROTTLE_CANCEL_THRESHOLD } from '../src/dispatch/curb-stop';
 afterEach(() => vi.unstubAllGlobals());
+
+it('eases back into drive while moving, then follows the lightest driven tire through a bend', async ({
+  onTestFinished,
+}) => {
+  const sim = await HeadlessSimulation.create({ layout: WHITEBOX_TEST_TRACK });
+  onTestFinished(() => sim.dispose());
+  const v = {
+    ...sim.getSnapshot(),
+    forwardSpeedMs: 20,
+    tractionThrottle: 1,
+    wheelThrottleLimit: 1.5,
+  };
+  let pedal = keyThrottle(0, v, 0);
+  expect(pedal).toBeCloseTo(0.1);
+  for (let i = 1; i < 15; i++) pedal = keyThrottle(pedal, v, 0);
+  expect(pedal).toBeGreaterThan(0.25);
+  expect(pedal).toBeLessThan(0.3);
+  for (let i = 15; i < 120; i++) pedal = keyThrottle(pedal, v, 0);
+  expect(pedal).toBe(1);
+  v.wheelThrottleLimit = 0.48;
+  for (let i = 0; i < 60; i++) pedal = keyThrottle(pedal, v, 0.6);
+  expect(pedal).toBeGreaterThan(0.35);
+  expect(pedal).toBeLessThan(v.wheelThrottleLimit);
+  v.autoStopActive = true;
+  expect(keyThrottle(0, v, 0)).toBeGreaterThanOrEqual(CURB_STOP_THROTTLE_CANCEL_THRESHOLD);
+});
 
 it('carries a held accelerator through a real corner without a lift or a second keypress', async ({
   onTestFinished,
@@ -75,6 +102,32 @@ it('backs off under load before 70 km/h and returns to full gas in third on a si
   expect(v.totalCollisions).toBe(0);
 });
 
+it.for([124, 1800])(
+  'stays straight on the cobbled practice lane after waiting %i ticks at rest',
+  async (wait, { onTestFinished }) => {
+    const sim = await HeadlessSimulation.create({
+      layout: skillsLayout('cobblestone'),
+      presetId: 'ff_compact',
+      drivingMode: 'Comfort',
+      seed: CENTER_SEED,
+    });
+    onTestFinished(() => sim.dispose());
+    const v = sim.getSnapshot();
+    const input = makeInput();
+    for (let i = 0; i < wait; i++) sim.step(input);
+    let offset = 0;
+    for (let i = 0; i < 16 * 120; i++) {
+      input.throttle = keyThrottle(input.throttle, v, 0);
+      sim.step(input);
+      offset = Math.max(offset, Math.abs(v.position.x - start.x));
+      if (v.tireCue !== 'quiet') throw Error(v.tireCue + ' at tick ' + v.tick);
+    }
+    expect(v.speedKmh).toBeGreaterThan(125);
+    expect(offset).toBeLessThan(0.5);
+    expect(v.totalCollisions).toBe(0);
+  },
+);
+
 it('ramps by physics tick and releases immediately across focus and pedal changes', async ({
   onTestFinished,
 }) => {
@@ -94,7 +147,7 @@ it('ramps by physics tick and releases immediately across focus and pedal change
   const frame = makeInput();
   function tick() {
     adapter.readInto(frame, 1 / 60);
-    adapter.advancePedal(frame, v);
+    adapter.advanceTick(frame, v);
     return frame.throttle;
   }
   for (const scheme of ['keyboard', 'mouse_steer'] as const) {
@@ -107,7 +160,7 @@ it('ramps by physics tick and releases immediately across focus and pedal change
     keys('KeyW', 'keyup');
     keys('ArrowUp');
     expect(tick()).toBe(tap);
-    for (let i = 1; i < 120; i++) adapter.advancePedal(frame, v);
+    for (let i = 1; i < 120; i++) adapter.advanceTick(frame, v);
     expect(frame.throttle).toBe(1);
     keys('KeyS');
     expect(tick()).toBe(0);

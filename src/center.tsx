@@ -92,6 +92,7 @@ export async function openCenter(
         issue={issue}
         {...{ practice, vehicles, surface, settings, intro, paused, test, change, begin }}
         v={sim.getSnapshot()}
+        mousePosition={session.input.mousePosition}
         retry={() => apply(session.restart)}
         toggle={() => apply(session.toggle)}
       />,
@@ -135,6 +136,7 @@ export async function openCenter(
       onSelectMode: (m) => sim.setDrivingMode(m),
       onApplyPreset: (p) => {
         sim.loadPreset(p, false);
+        session.input.setSteeringAssist(sim.getPreset().assist);
         renderer.applyPresetVisuals(p);
       },
       onSelectPresetId: (next) => {

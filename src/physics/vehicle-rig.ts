@@ -1,5 +1,6 @@
 import { driveLoadBlend, rollingGrip, tireCue } from '../shared/tire-feedback';
 import {
+  cornerSupport,
   rollingDemand,
   rollingSteer,
   rollingYawAcceleration,
@@ -696,6 +697,14 @@ export class VehiclePhysicsRig {
     this.distanceTraveledM += horizSpeed * dt;
 
     const modeParams = DRIVING_MODES[this.drivingMode];
+    const support = cornerSupport(
+      forwardSpeed,
+      this.inputAssistState.smoothedSteerNorm,
+      rawInput.handbrake,
+      chassisSlipRad,
+    );
+    const steeringGrip = Math.max(grip, support);
+    const stiffness = 1 + 1.85 * support;
     const processed = stepInputAssist(
       this.inputAssistState,
       rawInput,
@@ -709,7 +718,8 @@ export class VehiclePhysicsRig {
       this.scratchProcessedInput,
       (Math.abs(this.snapshot.wheels[0].slipAngleRad) +
         Math.abs(this.snapshot.wheels[1].slipAngleRad)) *
-        0.5,
+        0.5 *
+        stiffness,
       this.snapshot.yawRateRadS,
     );
 
@@ -755,7 +765,7 @@ export class VehiclePhysicsRig {
     this.scratchComWorld.z = pos.z + this.scratchUp.z * comY + this.scratchForward.z * -com;
 
     // Step 1: Raycast all 4 wheels and compute suspension spring/damper forces
-    this.castSuspensionRays(pos, dt);
+    this.castSuspensionRays(pos, dt, horizSpeed);
 
     const yawRate = dot3(angvel, this.scratchUp);
     const correction = this.rollingCorrection;
@@ -881,13 +891,14 @@ export class VehiclePhysicsRig {
       }
 
       let wheelSteer = isFront ? processed.steerAngleRad : 0;
-      if (isFront && grip > 0) {
+      if (isFront && steeringGrip > 0) {
         wheelSteer = rollingSteer(
           wheelSteer,
           dot3(this.scratchPointVel, this.scratchForward),
           dot3(this.scratchPointVel, this.scratchRight),
           this.preset.tire,
-          grip,
+          steeringGrip,
+          stiffness,
         );
       }
       const cosD = Math.cos(wheelSteer);
@@ -953,8 +964,8 @@ export class VehiclePhysicsRig {
         peakAvailableN,
         processed.steerNorm,
         isFront
-          ? slipAngleRad + (processed.steerAngleRad - wheelSteer) * sign(vLong)
-          : slipAngleRad,
+          ? slipAngleRad * stiffness + (processed.steerAngleRad - wheelSteer) * sign(vLong)
+          : slipAngleRad * stiffness,
         modeParams,
       );
       if (requested - driveForceN > peakAvailableN * 0.02) processed.tcsActive = true;
@@ -1002,6 +1013,7 @@ export class VehiclePhysicsRig {
         slipRatio,
         isFront,
         this.scratchTireOut,
+        stiffness,
       );
 
       // Blend final longitudinal force with physical zero-velocity damping when stopped on brakes
@@ -1147,7 +1159,12 @@ export class VehiclePhysicsRig {
           smoothstep(14, 23, forwardSpeed) *
           (1 - smoothstep(0, 0.03, yawRate * processed.steerAngleRad)) *
           6500;
-        const rateDamp = -yawRate * stabil * (1350 + recovery);
+        // Settle the small alternating yaw impulses from uneven wheel
+        // loads while driving straight over a rough surface.
+        const rough = sliding
+          ? 0
+          : smoothstep(0.002, 0.022, SURFACES[this.lastDominantSurface].bumpAmplitudeM);
+        const rateDamp = -yawRate * stabil * (1350 + recovery + rough * this.yawInertia * 28);
         const totalYawTorque = clamp(yawCorrection + rateDamp, -6200, 6200);
         this.applyYawImpulse(totalYawTorque * dt);
       }
@@ -1167,7 +1184,7 @@ export class VehiclePhysicsRig {
       }
     }
 
-    if (grip > 0 && groundedCount >= 2) {
+    if (steeringGrip > 0 && groundedCount >= 2) {
       const acceleration = rollingYawAcceleration(
         forwardSpeed,
         lateralSpeed,
@@ -1176,6 +1193,7 @@ export class VehiclePhysicsRig {
         yawRate,
         rearSlip,
         grip,
+        support,
       );
       if (acceleration) this.applyYawImpulse(acceleration * this.yawInertia * dt);
     }
@@ -1255,7 +1273,11 @@ export class VehiclePhysicsRig {
     }
   }
 
-  private castSuspensionRays(pos: { x: number; y: number; z: number }, dt: number): void {
+  private castSuspensionRays(
+    pos: { x: number; y: number; z: number },
+    dt: number,
+    speed: number,
+  ): void {
     const susp = this.preset.suspension;
     const maxRayLen = susp.restLengthM + this.preset.wheelRadiusM;
     const rayDirX = -this.scratchUp.x;
@@ -1335,6 +1357,8 @@ export class VehiclePhysicsRig {
         Math.sin((cx + cz) * surfDef.bumpSpatialFreq * Math.PI * 2) *
         Math.cos(cx * surfDef.bumpSpatialFreq * 1.7 + this.distanceTraveledM * 0.5) *
         surfDef.bumpAmplitudeM;
+      // Blend in the procedural vibration as the tire starts rolling.
+      if (surfDef.bumpAmplitudeM > 0.003) bump *= smoothstep(0, 2, speed);
       bump += this.evaluatePotholeBump(cx, cy, cz);
 
       const suspOut = computeSuspensionForce(susp, suspLen, prevLen, dt, bump, this.scratchSuspOut);
