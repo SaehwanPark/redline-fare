@@ -1,3 +1,4 @@
+import { enamel } from './circuit-enamel';
 import { grandstand } from './circuit-stands';
 import { paddock } from './circuit-paddock';
 import { signage } from './circuit-signs';
@@ -7,7 +8,7 @@ import * as THREE from 'three';
 import type { Track, Station } from '../shared/circuit/track';
 import { MeshBatch, type Disposable } from './mesh-batch';
 import { historicPaddock } from './circuit-historic';
-import { offset } from './circuit-landscape';
+import { offset } from './circuit-location';
 
 export function trackSide(
   track: Track,
@@ -52,8 +53,10 @@ export function trackSide(
       paint(start, x, 0.036, j * 0.32, start.left / 20, 0.32, (i + j) % 2 ? navy : white);
   }
   const historic = track.id === 'south';
-  if (historic) historicPaddock(track, box, batch);
-  else {
+  if (historic) {
+    historicPaddock(track, box, batch);
+    enamel(track, scene, resources);
+  } else {
     const span = start.right + start.runoff + 0.65;
     for (const sign of [-1, 1]) {
       box(start, navy, span * sign, 3.25, 0, 0.65, 7.5, 1);

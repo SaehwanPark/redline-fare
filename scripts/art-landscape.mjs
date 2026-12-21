@@ -14,6 +14,24 @@ const inputs = [
   'south-bales',
   'south-bridge',
 ];
+const boards = [
+  'schumacher',
+  'schikane',
+  'gp-s2',
+  'gp-s3',
+  'adenauer',
+  'kallenhard',
+  'karussell',
+  'wippermann',
+  'km7',
+  'km8',
+  'km12',
+  'km13',
+  'north-s2',
+  'north-s3',
+  'suedkehre',
+  'muellenbach',
+];
 const turns = ['arena', 'hairpin', 'fast', 'bank', 'crest'];
 const signals = ['sign', 'exit', 'ghost'];
 const peaks = ['gp-peak', 'north-peak', 'south-peak'];
@@ -43,8 +61,8 @@ function readCampaign(root) {
     front = {},
     sites = {};
   for (const gpu of ['webgpu', 'webgl2']) {
-    const path = join(root, 'sites');
-    for (const scene of inputs) {
+    for (const scene of [...inputs, ...boards]) {
+      const path = join(root, boards.includes(scene) ? 'boards' : 'sites');
       const k = scene + '-' + gpu;
       const trace = load(path, k + '.trace'),
         result = load(path, k).result;
@@ -100,6 +118,11 @@ function save(a, b) {
     contactSheet(out, name + '.jpg', files, 2, w, h, 'scale=' + w + ':' + h + ':flags=lanczos');
   for (const gpu of ['webgpu', 'webgl2']) {
     for (const scene of inputs) sheet(scene + '-' + gpu, pair('sites', scene + '-' + gpu));
+    for (let i = 0; i < boards.length; i += 4)
+      sheet(
+        'boards-' + (i / 4 + 1) + '-' + gpu,
+        boards.slice(i, i + 4).flatMap((scene) => pair('boards', scene + '-' + gpu)),
+      );
     for (const id of turns) {
       const views = [];
       for (const kind of ['tree', 'ground'])
@@ -164,7 +187,7 @@ assert(
 );
 for (const c of [a, b]) {
   assert.deepEqual(c.build, zipped(metrics(c.build.version, 'art')).build);
-  assert.equal(Object.keys(c.sites).length, 12);
+  assert.equal(Object.keys(c.sites).length, 44);
   assert.equal(Object.keys(c.passages).length, 52);
   assert.equal(Object.keys(c.front).length, 24);
   assert.equal(Object.keys(c.masks).length, 6);
@@ -228,4 +251,7 @@ for (const f of forest.results) {
   assert(f.land.border > 750);
   assert(f.stands.every((s) => (s.count === 0 || s.closest > 0) && s.peak <= s.capacity));
 }
-console.log(version, '12 sites, 24 mount views, 364 consecutive frames, 42 mask pairs');
+console.log(
+  version,
+  '12 sites, 32 board views, 24 mount views, 364 consecutive frames, 42 mask pairs',
+);

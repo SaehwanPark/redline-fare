@@ -537,6 +537,42 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/circuit-boards.ts",
+      "purpose": "Braking, sector, distance and landmark board sightlines",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-enamel.ts",
+      "purpose": "Original period pit number and crossing enamel signs",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-overpass.ts",
+      "purpose": "Historic bridge fascia, railings and stepped masonry",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-location.ts",
+      "purpose": "Shared trackside station offsets and historic span profiles",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/circuit-ghost.ts",
       "purpose": "Translucent replay body from player coachwork",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",

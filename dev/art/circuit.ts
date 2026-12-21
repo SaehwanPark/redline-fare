@@ -24,7 +24,32 @@ const sites = [
   ['north-rise', 'north', 13365],
   ['gp-box', 'gp', 110],
 ] as const;
-const shots = process.argv.includes('--sites') ? sites : standard;
+// Name, distance and sector boards whose approach shared a sightline
+// with a braking marker. Reuse the same camera and driver as S1–S6.
+const boards = [
+  ['schumacher', 'gp', 2744],
+  ['schikane', 'gp', 4455],
+  ['gp-s2', 'gp', 1668],
+  ['gp-s3', 'gp', 3380],
+  ['adenauer', 'north', 4887],
+  ['kallenhard', 'north', 6109],
+  ['karussell', 'north', 11927],
+  ['wippermann', 'north', 13365],
+  ['km7', 'north', 6951],
+  ['km8', 'north', 7941],
+  ['km12', 'north', 11947],
+  ['km13', 'north', 12944],
+  ['north-s2', 'north', 6894],
+  ['north-s3', 'north', 13838],
+  ['suedkehre', 'south', 460],
+  ['muellenbach', 'south', 3810],
+] as const;
+const shots = process.argv.includes('--boards')
+  ? boards
+  : process.argv.includes('--sites')
+    ? sites
+    : standard;
+const selection = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/current';
 mkdirSync(dir, { recursive: true });
 const floor = process.argv.includes('--floor');
@@ -36,8 +61,7 @@ await withPreview(async (url) => {
     for (const backend of ['WebGPU', 'WebGL2']) {
       if (backend === 'WebGL2' && process.argv.includes('--primary')) continue;
       for (const [id, track, s] of shots) {
-        if (process.argv.slice(2).some((a) => a.startsWith('S')) && !process.argv.includes(id))
-          continue;
+        if (selection.length && !selection.includes(id)) continue;
         const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
         const errors: string[] = [];
         page.on('pageerror', (e) => errors.push(e.message));

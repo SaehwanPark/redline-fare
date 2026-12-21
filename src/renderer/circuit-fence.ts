@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { Track } from '../shared/circuit/track';
 import type { Disposable } from './mesh-batch';
 import type { CircuitBatches } from './circuit-batches';
-import { offset } from './circuit-landscape';
+import { offset } from './circuit-location';
 
 // Diamond mesh fades into the permanent tension wires as its lines become sub-pixel.
 export function catchFence(

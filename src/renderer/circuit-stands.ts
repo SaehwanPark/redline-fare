@@ -1,7 +1,7 @@
 import { SeededRng } from '../shared/math';
 import type { Station } from '../shared/circuit/track';
 import type { MeshBatch } from './mesh-batch';
-import { offset } from './circuit-landscape';
+import { offset } from './circuit-location';
 
 const jackets = [
   0x292e33, 0x373c48, 0x5f686b, 0x314e6c, 0x711f1e, 0x874c2f, 0x902e2f, 0xcb3822, 0xd1c8ab,
@@ -12,21 +12,27 @@ const hats = [0x131b22, 0x33251d, 0x422717, 0xbda080, 0xa1a39e, 0xb12818, 0x1c40
 
 // Small seated groups have a front, shoulders, side profiles and caps so the
 // inside rows read differently from the outside of the next turn.
-export function grandstand(batch: MeshBatch) {
-  const rng = new SeededRng(70831);
+export function grandstand(batch: MeshBatch, historic = false) {
+  const rng = new SeededRng(historic ? 53503 : 70831);
+  const fabric = historic
+    ? [
+        0x263745, 0x7a4531, 0x416451, 0xbc8e48, 0x313038, 0xdcd3b2, 0xc2b298, 0x5a5661, 0x91392a,
+        0xa5b0a7,
+      ]
+    : jackets;
   const choose = (swatches: number[]) => swatches[Math.floor(rng.next() * swatches.length)]!;
   return (p: Station, row: number, section: number, height: number) => {
     if (section % 6 === 0) return;
-    const occupancy = 0.38 + 0.27 * Math.sin(0.47 * section + row * 0.27);
+    const occupancy = (historic ? 0.43 : 0.38) + 0.27 * Math.sin(0.47 * section + row * 0.27);
     let group = false;
     for (let col = 0; col < 10; col++) {
       if (!group || rng.next() > 0.68) group = rng.next() < occupancy;
       if (!group) continue;
-      const coat = choose(jackets),
+      const coat = choose(fabric),
         face = choose(faces),
         hat = choose(hats);
       const scale = rng.range(0.86, 1.06);
-      const x = 21.98 + row,
+      const x = (historic ? 15.97 : 21.98) + row,
         z = -2.88 + col * 0.64;
       const yaw = rng.range(-0.2, 0.61),
         tilt = rng.range(-0.125, 0.09);

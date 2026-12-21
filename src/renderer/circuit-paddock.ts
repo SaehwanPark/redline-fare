@@ -3,7 +3,7 @@ import { SeededRng } from '../shared/math';
 import type { Station, Track } from '../shared/circuit/track';
 import { MeshBatch, type Disposable } from './mesh-batch';
 import type { CircuitBatches } from './circuit-batches';
-import { offset } from './circuit-landscape';
+import { offset } from './circuit-location';
 import type { historicPaddock } from './circuit-historic';
 
 // Stagger the reflective windows, concrete slabs, shutters and pit boards.

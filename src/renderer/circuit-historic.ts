@@ -1,5 +1,7 @@
+import { overpasses } from './circuit-overpass';
+import { grandstand } from './circuit-stands';
 import { SeededRng } from '../shared/math';
-import { offset } from './circuit-landscape';
+import { offset } from './circuit-location';
 import type { MeshBatch } from './mesh-batch';
 import { edge } from '../shared/circuit/ribbon';
 import type { Station, Track } from '../shared/circuit/track';
@@ -16,7 +18,9 @@ type Box = (
 ) => void;
 
 // A low timber paddock, canvas awnings and a hand-painted lap board.
-export function historicPaddock({ points }: Track, box: Box, batch: MeshBatch) {
+export function historicPaddock(track: Track, box: Box, batch: MeshBatch) {
+  const { points } = track;
+  const seated = grandstand(batch, true);
   const cream = 0xf1e7c9,
     timber = 0x543b2a,
     red = 0xb83b25,
@@ -38,8 +42,32 @@ export function historicPaddock({ points }: Track, box: Box, batch: MeshBatch) {
     box(p, pine, -16.4, 1.55, 0, 0.25, 3.6, 6.23);
     box(p, cream, -16.15, 3.14, 0, 0.28, 0.71, 6.35);
     box(p, timber, -14.95, 1.9, -3, 0.24, 4.1, 0.24);
-    for (let k = 0; k < 6; k++)
-      box(p, k % 2 ? cream : red, -16.35, 3.65, -2.66 + k * 1.07, 3.96, 0.23, 1.07);
+    // Painted wooden stalls, canvas valance, folded shutters and
+    // equipment under the awning. Each enamel number has a backing.
+    const canvas = j % 5 === 0 ? pine : j % 5 === 1 ? 0xc59a4a : red;
+    box(p, timber, -15.01, 2.71, -2.42, 0.18, 1.06, 1.01);
+    box(p, 0x514432, -15.42, 1.08, 0, 1.94, 0.11, 6.37);
+    box(p, 0xc0ab85, -15.18, 0.48, 0, 0.73, 1.09, 6.39);
+    for (let k = 0; k < 6; k++) {
+      const d = -2.66 + k * 1.07;
+      const tint = k % 2 ? cream : canvas;
+      batch.quad(
+        tint,
+        offset(p, -18.33, 4.01, d - 0.538),
+        offset(p, -14.38, 3.41, d - 0.538),
+        offset(p, -14.38, 3.41, d + 0.538),
+        offset(p, -18.33, 4.01, d + 0.538),
+      );
+      box(p, tint, -14.41, 3.28, d, 0.08, 0.27, 1.068);
+      box(p, tint, -14.42, 3.136, d, 0.08, 0.078, 0.73);
+      box(p, 0x372c21, -16.22, 2.08, d, 0.23, 1.52, 0.958);
+      box(p, k % 3 ? glass : 0x222c2e, -16.08, 2.16, d, 0.15, 0.84, 0.91);
+      box(p, 0x6f593a, -14.8, 0.53, d, 0.044, 1.017, 0.085);
+      if (k === 3 || k === 5) {
+        box(p, k === 3 ? red : 0x3b4b44, -15.17, 1.31, d, 0.48, 0.37, 0.69);
+        box(p, cream, -15.17, 1.42, d, 0.5, 0.04, 0.71);
+      }
+    }
     if (j >= -4 && j <= 1) {
       box(p, cream, -20, 5.5, 0, 8, 4.2, 6.5);
       box(p, glass, -15.94, 5.87, 0, 0.35, 2.08, 6.18);
@@ -50,33 +78,47 @@ export function historicPaddock({ points }: Track, box: Box, batch: MeshBatch) {
       box(p, cream, -17, 7.1, 1, 0.1, 8, 0.1);
       box(p, j % 2 ? pine : red, -17, 10.35, 2.16, 0.04, 1.23, 2.32);
     }
-    // Unroofed wooden bleachers opposite the garages.
-    box(p, 0x685744, 20, -3, 0, 9, 9, 6.52);
+    // Open bleachers, stepped aisles and trestles opposite the garages.
+    box(p, 0x564534, 20, -3, 0, 9, 8.77, 6.52);
+    const aisle = j % 6 === 0;
     for (let k = 0; k < 8; k++) {
-      box(p, k % 2 ? 0x9c7753 : 0xb59471, 16 + k, 1.66 + k * 0.44, 0, 1.07, 0.5, 6.5);
+      const y = 1.59 + k * 0.48;
+      box(p, 0x513c2b, 16 + k, y - 0.07, 0, 1.02, 0.48, 6.47);
+      box(p, aisle ? 0x978878 : 0x886548, 16 + k, y + 0.14, 0, 1.07, 0.105, 6.48);
+      if (!aisle) {
+        box(p, k % 2 ? 0xba8b58 : 0xa37e56, 16.09 + k, y + 0.36, 0, 0.39, 0.08, 6.42);
+        for (const line of [-2.83, 0, 2.83])
+          box(p, timber, 16.1 + k, y + 0.25, line, 0.28, 0.29, 0.085);
+        seated(p, k, j, y);
+      } else {
+        box(p, cream, 16.1 + k, y + 0.24, 0, 0.1, 0.035, 6.32);
+        box(p, pine, 16 + k, y + 0.71, 0, 0.075, 1.15, 0.08);
+        batch.quad(
+          pine,
+          offset(p, 15.5 + k, y + 0.99, 0),
+          offset(p, 16.5 + k, y + 1.47, 0),
+          offset(p, 16.5 + k, y + 1.55, 0),
+          offset(p, 15.5 + k, y + 1.07, 0),
+        );
+      }
     }
     box(p, pine, 24, 1.5, 0, 0.35, 8, 6.55);
-  }
-  // Concrete road crossings and a low pedestrian bridge over the back straight.
-  for (const i of [235, 1931, 1961]) {
-    const p = points[i]!;
-    for (const sign of [-1, 1]) box(p, timber, sign * 9, -1, 0, 1.4, 15, 4);
-    box(p, i === 1961 ? timber : 0xb2a993, 0, 6.5, 0, 26, 1.04, 4.2);
-    for (const y of [7.2, 8.05]) box(p, pine, 0, y, -2, 26, 0.12, 0.12);
-    for (let k = -12; k <= 12; k += 2) {
-      box(p, pine, k, 7.55, -2, 0.12, 1.1, 0.12);
-      if (k === 12) continue;
-      const a = k % 4 ? 7.18 : 7.95,
-        b = k % 4 ? 7.95 : 7.18;
-      batch.quad(
-        timber,
-        offset(p, k, a, -2),
-        offset(p, k + 2, b, -2),
-        offset(p, k + 2, b + 0.08, -2),
-        offset(p, k, a + 0.08, -2),
-      );
+    box(p, cream, 24, 5.55, 0, 0.38, 0.16, 6.56);
+    for (const d of [-3.1, -1.05, 1.05]) box(p, timber, 15.15, 1.61, d, 0.14, 2.31, 0.15);
+    for (const y of [1.55, 2.25, 2.72]) box(p, 0xbba686, 15.08, y, 0, 0.15, 0.109, 6.52);
+    if (j % 4 === 0) {
+      box(p, cream, 23.69, 7.17, 1.65, 0.084, 4.66, 0.084);
+      const tint = j % 8 ? red : pine;
+      for (let f = 0; f < 5; f++) {
+        const end = (k: number, h: number) =>
+          offset(p, 23.69 + 0.22 * Math.sin(1.66 * k), 9.41 - 0.11 * k + h, 1.65 + 0.46 * k);
+        batch.quad(tint, end(f, 0), end(f + 1, 0), end(f + 1, -0.46), end(f, -0.46));
+        batch.quad(tint, end(f, -0.57), end(f + 1, -0.57), end(f + 1, -1.24), end(f, -1.24));
+        batch.quad(cream, end(f, -0.46), end(f + 1, -0.46), end(f + 1, -0.57), end(f, -0.57));
+      }
     }
   }
+  overpasses(track, box, batch);
   const rng = new SeededRng(1935);
   // Tied straw bales on the outside of the slower bends.
   for (const i of [190, 492, 665, 1135, 1245, 1784, 2292]) {

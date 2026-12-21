@@ -78,6 +78,9 @@ export function attachCells({ sim, renderer, draw }: SessionHooks) {
       rig['syncSnapshot'](1 / 120);
       road.update(p, i);
       renderer.resetVisuals(current);
+      // Start the procedural road vibration at the same point in every
+      // passage. Subsets must reproduce the full run on either build.
+      renderer['cameraRig']['shakePhase'] = 0;
       return { marker, car: sim.getPreset().id, position: p.toArray() };
     },
     next() {

@@ -13,8 +13,8 @@ import {
 } from 'three/tsl';
 import { hillside } from './circuit-verge';
 import type { CircuitBatches } from './circuit-batches';
-import type { Track, Station } from '../shared/circuit/track';
-import type { Disposable, Point } from './mesh-batch';
+import type { Track } from '../shared/circuit/track';
+import type { Disposable } from './mesh-batch';
 import { instanceCellSize } from './nearby-instances';
 import { CircuitRegions } from './circuit-regions';
 import { grove, woodland } from './circuit-grove';
@@ -23,14 +23,6 @@ import { treeForm } from './circuit-tree';
 import { cuttings } from './circuit-cut';
 import { slateMap } from './circuit-scree';
 import { foliageMaps } from './circuit-leaves';
-
-export function offset(p: Station, r: number, h: number, along = 0): Point {
-  return [
-    p.x + p.rx * r + p.rz * along,
-    p.y + h + p.bank * r + p.grade * along,
-    p.z + p.rz * r - p.rx * along,
-  ];
-}
 
 // Nine complete 80 m cells leave 40 m past the daylight fog limit for
 // chase offset, body motion and the outer branches of a crown. Never swap

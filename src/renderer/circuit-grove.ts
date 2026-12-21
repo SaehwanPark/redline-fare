@@ -1,3 +1,4 @@
+import { historicSpans } from './circuit-location';
 import { SeededRng } from '../shared/math';
 import type { Track } from '../shared/circuit/track';
 import { edge } from '../shared/circuit/ribbon';
@@ -163,6 +164,24 @@ export function grove(track: Track, field: ReturnType<typeof relief>) {
         plant('bracken', x, y, z, h, w, tuft);
       }
     }
+  }
+  if (id === 'south') {
+    // Clear the approaches to the three historic crossings, without
+    // changing the deterministic distribution elsewhere on the course.
+    const crossings = historicSpans.map((i) => points[i]!);
+    for (const kind of woodland)
+      stands[kind] = stands[kind].filter((tree) => {
+        const [x, , z] = tree.center;
+        const radius = 0.46 * tree.size[0];
+        return crossings.every((p) => {
+          const dx = x - p.x,
+            dz = z - p.z;
+          return (
+            Math.abs(dx * p.rx + dz * p.rz) > 43 + radius ||
+            Math.abs(dx * p.rz - dz * p.rx) > 4 + radius
+          );
+        });
+      });
   }
   return stands;
 }
