@@ -149,3 +149,7 @@ Chrome 159.0.8154.108, 800×500, WebGPU 한국어 신규 계정과 WebGL2 영어
 - `npm run verify`에서 45개 파일, 테스트 203개 통과. 모듈 경계 및 계측·MCP 격리 위반 0, 초기 예산 검사 9.76MiB/20MiB. Vite의 일부 청크 2,500kB 초과 경고는 남는다. 코스 파일은 선택할 때 불러온다.
 - `npm run package:release`와 `python3 scripts/package-qa.py`의 ZIP 내용과 파일 바이트가 동일하다. 31개 파일, 4,725,172바이트/50MiB, SHA-256 `00611c972807554c6e9e4d1152cad1996b4f690f8422ca07dc4ce470a020cad5`. Vite의 지연 로딩 JS와 CSS를 의존성 목록으로 검사하며 목록 파일 자체는 배포하지 않는다. 빌드 복사본의 JS·CSS 누락, CSS·JS·WASM 유입, 고립된 청크, 끊어진 의존성 7건을 모두 거부했다.
 - 압축 해제 폴더를 `REDLINE_BUILD_DIR`로 지정하고 `npm run test:browser:credits`를 실행했다. Chrome 두 경로에서 자료별 고지 42건, 지도·라이선스 다운로드와 원본을 대조했다. 자료 출처와 상업 출시의 별도 확인 사항은 [자료 대조](circuit-sources.md)를 참고한다.
+
+## Phase 11 · 1.24.1
+
+[기준선과 변경 전 채택 기준](circuit-tuning.md)에 세 코스 144조건과 별도 기동 720조건, 원입력 재생, 반복 편차, 차종별 허용폭과 미사용 검증 시드를 기록했다. `npm run verify`로 204건과 배포 경계, 9.76MiB를 확인했다.
