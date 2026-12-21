@@ -20,7 +20,7 @@ export const WHEEL_COUNT = 4;
 
 export type WheelIndex = 0 | 1 | 2 | 3; // 0: FL, 1: FR, 2: RL, 3: RR
 
-export type SurfaceTag = 'asphalt' | 'cobblestone' | 'trolley_rail';
+export type SurfaceTag = 'asphalt' | 'cobblestone' | 'trolley_rail' | 'kerb' | 'grass' | 'concrete';
 
 export type DrivetrainType = 'FF' | 'FR' | 'AWD' | 'RR';
 

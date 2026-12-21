@@ -81,6 +81,7 @@ export class ChaseCameraRig {
     interpPos: THREE.Vector3,
     interpQuat: THREE.Quaternion,
     dt: number,
+    slope = 0,
   ): void {
     if (!this.initialized) {
       this.resetToSnapshot(snapshot);
@@ -108,12 +109,12 @@ export class ChaseCameraRig {
 
     this.targetPos.set(
       interpPos.x + Math.sin(viewYaw) * dist,
-      Math.max(0.85, interpPos.y + height),
+      Math.max(slope ? -Infinity : 0.85, interpPos.y + height - slope * dist),
       interpPos.z + Math.cos(viewYaw) * dist,
     );
     this.targetLook.set(
       interpPos.x - Math.sin(viewYaw) * lerp(5.5, 9.5, speedT),
-      interpPos.y + 0.85 + snapshot.freelookPitch * 1.4,
+      interpPos.y + 0.85 + slope * lerp(5.5, 9.5, speedT) + snapshot.freelookPitch * 1.4,
       interpPos.z - Math.cos(viewYaw) * lerp(5.5, 9.5, speedT),
     );
 

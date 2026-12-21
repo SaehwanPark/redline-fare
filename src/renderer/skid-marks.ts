@@ -46,7 +46,7 @@ export class SkidMarkPool {
     this.mesh.instanceMatrix.needsUpdate = true;
   }
 
-  update(snapshot: Readonly<VehicleSnapshot>): void {
+  update(snapshot: Readonly<VehicleSnapshot>, radius = 0): void {
     if (!isSkidding(snapshot.tireCue)) {
       this.hasLast.fill(0);
       return;
@@ -75,8 +75,9 @@ export class SkidMarkPool {
       this.hasLast[i] = 1;
 
       const intensity = clamp01((wheel.gripUtilization - 0.86) / 0.35);
-      this.dummyPos.set(cx, 0.024, cz);
-      this.dummyQuat.setFromAxisAngle(this.yAxis, headingYaw);
+      this.dummyPos.set(cx, radius ? wheel.worldPos.y - radius + 0.025 : 0.024, cz);
+      if (radius) this.dummyQuat.copy(snapshot.rotation);
+      else this.dummyQuat.setFromAxisAngle(this.yAxis, headingYaw);
       this.dummyScale.set(0.22 + intensity * 0.09, 1, Math.min(Math.max(dist * 1.15, 0.55), 1.35));
       this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
       this.mesh.setMatrixAt(this.writeIndex, this.dummyMat);

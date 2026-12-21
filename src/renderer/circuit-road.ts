@@ -1,0 +1,122 @@
+import * as THREE from 'three';
+import { circuitTiles, type Strip } from '../circuit/ribbon';
+import type { Track } from '../circuit/track';
+import type { Disposable } from './mesh-batch';
+
+// One repeating atlas across the whole road. UV seams follow the physical bands.
+function roadTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048;
+  canvas.height = 512;
+  const g = canvas.getContext('2d')!;
+  const rect = (color: string, x: number, y: number, w: number, h: number) => {
+    g.fillStyle = color;
+    g.fillRect(x, y, w, h);
+  };
+  rect('#626266', 0, 0, 1024, 512);
+  rect('#b1aa98', 1024, 0, 512, 512);
+  rect('#707f3e', 1536, 0, 256, 512);
+  rect('#c6c8c7', 1792, 0, 128, 512);
+  rect('#b9b5a8', 1920, 0, 128, 512);
+  for (let i = 0; i < 3; i++) {
+    const x = 1792 + i * 42;
+    rect('#555b61', x, 0, 10, 512);
+    rect('#86919a', x + 10, 0, 11, 512);
+    rect('#eef4f5', x + 35, 0, 7, 512);
+  }
+  for (let i = 0; i < 512; i += 128) rect('#635f53', 1024, i, 512, 3);
+  for (const x of [0, 1024]) {
+    const w = x ? 512 : 1024;
+    for (const u of [0.31, 0.47, 0.53, 0.69]) {
+      const grad = g.createLinearGradient(x + w * u - 55, 0, x + w * u + 55, 0);
+      grad.addColorStop(0, '#17192300');
+      grad.addColorStop(0.5, '#17192355');
+      grad.addColorStop(1, '#17192300');
+      g.fillStyle = grad;
+      g.fillRect(x + w * u - 55, 0, 110, 512);
+    }
+    for (const u of [0.018, 0.965]) rect('#f3f0db', x + w * u, 0, w * 0.017, 512);
+  }
+  let seed = 5907;
+  const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (let i = 0; i < 1800; i++) {
+    const x = random() * 1536;
+    rect(
+      random() < 0.5 ? '#0d111512' : '#fff8d908',
+      x,
+      random() * 512,
+      random() * 3,
+      random() * 145,
+    );
+  }
+  for (let i = 0; i < 45; i++) rect('#26381822', 1536, random() * 512, 256, random() * 24);
+  const pixels = g.getImageData(0, 0, 2048, 512);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const x = (i / 4) % 2048;
+    const grain = (random() - 0.5) * (x >= 1536 && x < 1792 ? 94 : 38);
+    for (let j = 0; j < 3; j++) pixels.data[i + j] = pixels.data[i + j]! + grain;
+  }
+  g.putImageData(pixels, 0, 0);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+export function buildCircuitRoad(track: Track, scene: THREE.Scene, dispose: Disposable[]) {
+  const tex = roadTexture();
+  const mat = new THREE.MeshStandardMaterial({
+    map: tex,
+    vertexColors: true,
+    side: THREE.DoubleSide,
+    roughness: 0.86,
+  });
+  const xyz: number[] = [],
+    uv: number[] = [],
+    colors: number[] = [],
+    indices: number[] = [];
+  const color = new THREE.Color();
+  const repeats = Math.round(track.length / 9);
+  function append(strip: Strip, wall: boolean) {
+    const spans = wall ? 1 : 8;
+    for (const [k, i] of strip.segments.entries()) {
+      const a = track.points[i]!,
+        b = track.points[i + 1];
+      const v0 = (a.s / track.length) * repeats,
+        v1 = ((b?.s ?? track.length) / track.length) * repeats;
+      for (let j = 0; j < spans; j++) {
+        const start = xyz.length / 3,
+          base = k * (spans + 1) * 2 + j * 2;
+        const road = j === 3 || j === 4,
+          kerb = a.kerb && j > 0 && j < 7 && !road;
+        const x = wall ? 1792 : road ? (a.concrete ? 1024 : 0) : kerb ? 1920 : 1536;
+        const width = wall || kerb ? 128 : road ? (a.concrete ? 512 : 1024) : 256;
+        const u0 = road && j === 4 ? x + width / 2 : x + 5,
+          u1 = road && j === 3 ? x + width / 2 : x + width - 5;
+        color.setHex(kerb ? (i % 2 ? 0xff3030 : 0xffffff) : 0xffffff);
+        for (let l = 0; l < 4; l++) {
+          const t = (base + l) * 3;
+          xyz.push(strip.xyz[t]!, strip.xyz[t + 1]!, strip.xyz[t + 2]!);
+          uv.push((l < 2 ? u0 : u1) / 2048, l % 2 ? v1 : v0);
+          colors.push(color.r, color.g, color.b);
+        }
+        indices.push(start, start + 2, start + 3, start, start + 3, start + 1);
+      }
+    }
+  }
+  for (const tile of circuitTiles(track)) {
+    append(tile.floor, false);
+    append(tile.wall, true);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  dispose.push(geo, mat, tex);
+}

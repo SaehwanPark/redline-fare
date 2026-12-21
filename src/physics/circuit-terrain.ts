@@ -1,0 +1,70 @@
+import RAPIER from '@dimforge/rapier3d-compat';
+import { circuitTiles } from '../circuit/ribbon';
+import { TrackPosition, type Track } from '../circuit/track';
+import type { SurfaceTag, Vec3 } from '../shared/types';
+import type { ChunkActivationStats } from './chunk-collider-manager';
+
+export class CircuitTerrain {
+  readonly stats: ChunkActivationStats;
+  private readonly tiles: { x: number; z: number; body: RAPIER.RigidBody }[] = [];
+  private readonly wheel: TrackPosition;
+  readonly center: TrackPosition;
+  constructor(
+    world: RAPIER.World,
+    track: Track,
+    register: (handle: number, kind: 'ground' | 'wall') => void,
+  ) {
+    this.center = new TrackPosition(track, 0);
+    this.wheel = new TrackPosition(track, 0);
+    for (const tile of circuitTiles(track)) {
+      const body = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+      for (const strip of [tile.floor, tile.wall]) {
+        const wall = strip === tile.wall;
+        const col = world.createCollider(
+          RAPIER.ColliderDesc.trimesh(new Float32Array(strip.xyz), new Uint32Array(strip.indices))
+            .setFriction(wall ? 0.18 : 0.6)
+            .setRestitution(0.03),
+          body,
+        );
+        register(col.handle, wall ? 'wall' : 'ground');
+      }
+      this.tiles.push({ x: tile.x, z: tile.z, body });
+    }
+    this.stats = {
+      cx: Infinity,
+      cz: Infinity,
+      activeChunkCount: 0,
+      totalChunkCount: this.tiles.length,
+      activeStaticColliders: 0,
+      totalStaticColliders: this.tiles.length * 2,
+      changed: false,
+    };
+  }
+  update(x: number, z: number) {
+    const cx = Math.floor(x / 200),
+      cz = Math.floor(z / 200),
+      s = this.stats;
+    s.changed = cx !== s.cx || cz !== s.cz;
+    if (s.changed) {
+      s.cx = cx;
+      s.cz = cz;
+      s.activeChunkCount = 0;
+      for (let i = 0; i < this.tiles.length; i++) {
+        const t = this.tiles[i]!,
+          on = Math.abs(cx - t.x) <= 1 && Math.abs(cz - t.z) <= 1;
+        if (on) s.activeChunkCount++;
+        if (t.body.isEnabled() !== on) t.body.setEnabled(on);
+      }
+      s.activeStaticColliders = s.activeChunkCount * 2;
+    }
+    return s;
+  }
+  surface(pos: Vec3): SurfaceTag {
+    const w = this.wheel.update(pos, this.center.index);
+    const beyond = Math.abs(w.lateral) - w.width;
+    const p = w.track.points[w.index]!;
+    if (beyond <= 0) return p.concrete ? 'concrete' : 'asphalt';
+    if (p.kerb && beyond <= 0.85) return 'kerb';
+    return 'grass';
+  }
+}
