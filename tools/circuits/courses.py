@@ -40,3 +40,25 @@ def gp():
         rows.append([*pos, width, width, bank[i], runoff[i], int(abs(k)>.005), 0])
     return rows,[('Start / Finish',0),('Arena',190),('Ford',564),('Goodyear',732),
                  ('Schumacher S',878),('Schikane',1409),('Zielkurve',1490)]
+
+
+def north():
+    gaps = [(34,54),(575,601),(2485,2505),(5567,5589),(6456,6476)]
+    path, turns = survey('north', gaps)
+    bank = smooth([max(-.085, min(.085, -3.5*k)) for k in turns], 5)
+    rows = []
+    for i, (pos,k) in enumerate(zip(path, turns)):
+        # Ramp cant through the transitions instead of stepping the wheels at a join.
+        bowl = max(0, min(1, (i-3736)/14, (3796-i)/14))
+        mix = bowl*bowl*(3-2*bowl)
+        width = 5.1+.9*max(0,1-min(i,len(path)-i)/50)
+        rows.append([*pos,width,width,bank[i]*(1-mix)+.34*mix,3.65+max(0,1-abs(k)*110)*1.4,
+                     int(abs(k)>.004 and not bowl),int(3743<=i<3790)])
+    return rows,[('T13',0),('Hatzenbach',229),('Hocheichen',414),('Flugplatz',705),
+                 ('Schwedenkreuz',923),('Aremberg',1159),('Fuchsröhre',1279),
+                 ('Adenauer Forst',1548),('Metzgesfeld',1705),('Kallenhard',1927),
+                 ('Wehrseifen',2252),('Breidscheid',2377),('Exmühle',2531),('Bergwerk',2767),
+                 ('Kesselchen',3102),('Klostertal',3466),('Karussell',3742),('Hohe Acht',3790),
+                 ('Wippermann',4188),('Brünnchen',4419),('Pflanzgarten',4629),
+                 ('Sprunghügel',4868),('Schwalbenschwanz',5086),('Galgenkopf',5359),
+                 ('Döttinger Höhe',5583),('Tiergarten',6252),('Hohenrain',6343)]
