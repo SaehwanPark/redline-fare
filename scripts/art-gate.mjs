@@ -12,6 +12,9 @@ assert(
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const unzip = (path) => JSON.parse(gunzipSync(readFileSync(path)));
 const checks = [];
+const preflight = process.argv.includes('--preflight');
+assert(!(preflight && process.argv.includes('--collect')), 'Preflight does not validate cost');
+const build = read(join(after, 'broad-webgpu.trace.json')).build;
 function budget(p95, p99, calls) {
   assert(
     p95 > 0 && p95 <= 17 && p99 >= p95 && p99 <= 33.4 && calls > 0 && calls <= 100,
@@ -44,49 +47,65 @@ const impacts = unzip(join(after, 'impacts.json.gz'));
 assert.equal(impacts.length, 1056);
 for (const row of impacts) contact(row);
 assert.deepEqual(impacts, unzip(join(before, 'impacts.json.gz')));
-for (const b of ['default', 'webgl2']) {
-  const r = read(join(after, 'budget', b + '.json'));
-  assert(r.elapsedSec >= 179.9 && r.trips > 0 && !r.poseChanges && !r.errors.length);
-  budget(r.p95Ms, r.p99Ms, r.peakCalls);
-  const rows = readFileSync(join(after, 'budget', b + '.csv'), 'utf8')
-    .trim()
-    .split('\n')
-    .slice(1)
-    .map((line) => line.split(',').map(Number));
-  assert.equal(rows.length, r.frames);
-  intervals(
-    rows.map((row) => row[1]),
-    rows.map((row) => row[2]),
-  );
-}
-const path = join(after, 'circuit-budget.json.gz');
-if (process.argv.includes('--collect')) {
-  const datasets = {};
-  for (const width of [1440, 1920])
-    datasets[width] = ['gpu', 'gl'].flatMap((backend) =>
-      ['midday', 'late_night'].map((time) =>
-        read(join(after, String(width), backend + '-' + time + '.json')),
-      ),
-    );
-  writeFileSync(path, gzipSync(JSON.stringify(datasets)));
-}
-const circuits = unzip(path);
-const profiles = new Set();
-for (const runs of Object.values(circuits))
-  for (const { summary: s, frames } of runs) {
-    assert(s.seconds === 180 && frames.length === s.frames * 6);
-    assert([1440, 1920].includes(s.viewport.width));
-    profiles.add(s.viewport.width + '-' + s.name);
-    budget(s.p95, s.p99, s.calls);
+function checkBudgets() {
+  for (const b of ['default', 'webgl2']) {
+    const r = read(join(after, 'budget', b + '.json'));
+    assert.equal(r.backend.endsWith('WebGL2'), b === 'webgl2');
+    if (r.revision) assert.equal(r.revision, build.revision);
+    assert(r.elapsedSec >= 179.9 && r.trips > 0 && !r.poseChanges && !r.errors.length);
+    budget(r.p95Ms, r.p99Ms, r.peakCalls);
+    const rows = readFileSync(join(after, 'budget', b + '.csv'), 'utf8')
+      .trim()
+      .split('\n')
+      .slice(1)
+      .map((line) => line.split(',').map(Number));
+    assert.equal(rows.length, r.frames);
+    assert.equal(r.peakCalls, Math.max(...rows.map((row) => row[2])));
+    assert.equal(r.peakTriangles, Math.max(...rows.map((row) => row[3])));
+    if (r.fields.includes('heapMiB')) {
+      assert(r.peakHeapMiB > 0);
+      assert.equal(r.peakHeapMiB, Math.max(...rows.map((row) => row[r.fields.indexOf('heapMiB')])));
+    }
     intervals(
-      frames.filter((_, i) => i % 6 === 0),
-      frames.filter((_, i) => i % 6 === 1),
+      rows.map((row) => row[1]),
+      rows.map((row) => row[2]),
     );
   }
-for (const width of [1440, 1920])
-  for (const backend of ['gl', 'gpu'])
-    for (const time of ['midday', 'late_night'])
-      assert(profiles.has(width + '-' + backend + '-' + time));
+  const path = join(after, 'circuit-budget.json.gz');
+  if (process.argv.includes('--collect')) {
+    const datasets = {};
+    for (const width of [1440, 1920])
+      datasets[width] = ['gpu', 'gl'].flatMap((backend) =>
+        ['midday', 'late_night'].map((time) =>
+          read(join(after, String(width), backend + '-' + time + '.json')),
+        ),
+      );
+    writeFileSync(path, gzipSync(JSON.stringify(datasets)));
+  }
+  const circuits = unzip(path);
+  const profiles = new Set();
+  for (const runs of Object.values(circuits))
+    for (const { summary: s, frames } of runs) {
+      assert(s.seconds === 180 && frames.length === s.frames * 6);
+      assert([1440, 1920].includes(s.viewport.width));
+      if (process.argv.includes('--collect')) assert.equal(s.revision, build.revision);
+      assert.equal(s.name.startsWith('gl-'), s.backend.endsWith('WebGL2'));
+      assert(!profiles.has(s.viewport.width + '-' + s.name));
+      profiles.add(s.viewport.width + '-' + s.name);
+      budget(s.p95, s.p99, s.calls);
+      intervals(
+        frames.filter((_, i) => i % 6 === 0),
+        frames.filter((_, i) => i % 6 === 1),
+      );
+    }
+  for (const width of [1440, 1920])
+    for (const backend of ['gl', 'gpu'])
+      for (const time of ['midday', 'late_night'])
+        assert(profiles.has(width + '-' + backend + '-' + time));
+}
+if (preflight)
+  console.log('Contact and sight preflight only. Performance and packaging not assessed.');
+else checkBudgets();
 
 // Coordinates in the 480 px review image, mapped to native pixels. Use a
 // trimmed range so that a single bright fleck cannot compensate for lost ink.
@@ -124,6 +143,7 @@ function contrast(path, [x, y, w, h]) {
 for (const backend of ['webgpu', 'webgl2'])
   for (const [scene, rect] of Object.entries(regions)) {
     const name = scene + '-' + backend;
+    assert.deepEqual(read(join(after, name + '.trace.json')).build, build);
     const frames = read(join(after, name + '.sight.json'));
     const baseline = read(join(before, name + '.sight.json'));
     assert(frames.length > 0 && frames.length === baseline.length);
@@ -152,7 +172,10 @@ for (const backend of ['webgpu', 'webgl2'])
     console.log(name, Math.round(farthest), covered, a.range.toFixed(1), b.range.toFixed(1), ok);
     checks.push({ name, frames: frames.length, onset, farthest, covered, visiblePoints, a, b, ok });
   }
-writeFileSync(join(after, 'gate.json'), JSON.stringify(checks, null, 2));
+writeFileSync(
+  join(after, preflight ? 'preflight.json' : 'gate.json'),
+  JSON.stringify(checks, null, 2),
+);
 assert(
   checks.every((c) => c.ok),
   'contrast or clipping',

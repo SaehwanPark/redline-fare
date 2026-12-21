@@ -100,12 +100,10 @@ export function wheelContacts(root: THREE.Group, resources: Disposable[]) {
     for (let j = 0; j < 4; j++) {
       const a = j < 2 ? -1 : 1,
         b = j === 1 || j === 2 ? 1 : -1;
-      position.setXYZ(
-        4 * count + j,
-        delta.x + right.x * a + back.x * b,
-        delta.y + right.y * a + back.y * b,
-        delta.z + right.z * a + back.z * b,
-      );
+      const index = 3 * (4 * count + j);
+      position.array[index] = delta.x + right.x * a + back.x * b;
+      position.array[index + 1] = delta.y + right.y * a + back.y * b;
+      position.array[index + 2] = delta.z + right.z * a + back.z * b;
     }
     count++;
   }

@@ -1,3 +1,4 @@
+import { sourceRevision } from '../headless/revision';
 import { useLicense } from './licensed';
 import { startShift } from './start-shift';
 import assert from 'node:assert/strict';
@@ -57,6 +58,7 @@ async function measure(url: string, fallback: boolean) {
     const report = {
       ...meta,
       browser: browser.version(),
+      revision: sourceRevision(),
       frames: rows.length,
       elapsedSec,
       meanFps: rows.length / elapsedSec,

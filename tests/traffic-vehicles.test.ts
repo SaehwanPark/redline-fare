@@ -21,6 +21,7 @@ it('keeps each wheel on the road through traffic buffer compaction and aligns th
     b.archetypeCode.set([0, 1, 4]);
     b.widthM.set([1.85, 2.45, 1.8]);
     b.heightM.set([1.48, 2.85, 1.54]);
+    b.colorHex.set([0xff0000, 0x00ff00, 0x0000ff]);
     b.lengthM.set([4.3, 8.6, 4]);
     b.brakeOn.set([1, 0, 1]);
     b.blinkerCode.set([0, 1, 3]);
@@ -32,6 +33,9 @@ it('keeps each wheel on the road through traffic buffer compaction and aligns th
     expect(traffic['signals'].count).toBe(3);
     expect(traffic['stop'].count).toBe(2);
     expect(traffic['brakes'].count).toBe(4);
+    const tint = traffic['cars'].tint;
+    expect(Array.from(tint.array.slice(0, 3))).toEqual([1, 0, 0]);
+    expect(traffic['cars'].paint.geometry.getAttribute('carTint')).toBe(tint);
     const matrix = new THREE.Matrix4(),
       point = new THREE.Vector3(),
       size = new THREE.Vector3();
@@ -44,11 +48,13 @@ it('keeps each wheel on the road through traffic buffer compaction and aligns th
     }
     b.count = 1;
     b.id[0] = 33;
+    b.colorHex[0] = b.colorHex[2]!;
     b.heightM[0] = b.heightM[2]!;
     b.posY[0] = b.posY[2]!;
     b.archetypeCode[0] = 4;
     b.posZ[0] = -0.1;
     traffic.update(b, false, 1);
+    expect(traffic['hatches'].tint.array[2]).toBe(1);
     expect(traffic['spin'][33]).toBeCloseTo(0.1 / (1.54 * 0.217), 5);
     expect(traffic['signals'].count).toBe(0);
     expect(traffic['wheels'].count).toBe(4);

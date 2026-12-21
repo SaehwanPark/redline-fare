@@ -12,6 +12,7 @@ type Body = 'saloon' | 'hatch' | 'bus';
 // use metres so a tall bus and a compact car both have round tyres.
 export function trafficBody(body: Body) {
   const shell = new MeshBatch(),
+    glazing = new MeshBatch(),
     trim = new MeshBatch();
   if (body === 'bus') {
     shell.box(0xffffff, [1, 0.64, 0.994], [0, 0.13, 0], 0.028);
@@ -23,11 +24,11 @@ export function trafficBody(body: Body) {
     ] as const)
       shell.box(0xf3f6fc, [0.998, 0.213, l], [0, -0.263, z]);
     trim.box(0x99b6c2, [0.8, 0.045, 0.41], [0, 0.468, 0.035]);
-    trim.box(glass, [0.94, 0.37, 0.998], [0, 0.172, 0]);
+    glazing.box(glass, [0.94, 0.37, 0.998], [0, 0.172, 0]);
     trim.box(0x26303f, [0.83, 0.074, 1.003], [0, 0.393, 0]);
     trim.box(0xf5ac3f, [0.45, 0.032, 1.006], [0, 0.392, 0]);
     for (let i = 0; i < 8; i++)
-      trim.box(glass, [1.002, 0.335, 0.103], [0, 0.17, -0.421 + i * 0.12]);
+      glazing.box(glass, [1.002, 0.335, 0.103], [0, 0.17, -0.421 + i * 0.12]);
     for (const [y, col] of [
       [-0.064, 0x2569a2],
       [-0.129, 0xdb5e40],
@@ -57,7 +58,7 @@ export function trafficBody(body: Body) {
     );
     // Gently crown the roof and recess the rear glazing.
     loft(
-      trim,
+      glazing,
       glass,
       [0.108, 0.435, -0.313, base, 0.047],
       [0.254, 0.403, -0.248, base * 0.64 + rear * 0.36, 0.052],
@@ -132,7 +133,7 @@ export function trafficBody(body: Body) {
     trim.box(0xf9f2dc, [0.213, 0.082, 0.009], [0, -0.19, 0.499]);
     trim.box(0x3e5475, [0.143, 0.018, 0.004], [0, -0.198, 0.504]);
   }
-  return { shell: shell.build(), details: trim.build() };
+  return { shell: shell.build(), glazing: glazing.build(), details: trim.build() };
 }
 
 export function runningLights() {

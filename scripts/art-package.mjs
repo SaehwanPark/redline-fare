@@ -49,7 +49,10 @@ for (const backend of ['default', 'webgl2']) {
   const path = join(dir, 'budget', backend);
   budget[backend] = { summary: load(path + '.json'), csv: readFileSync(path + '.csv', 'utf8') };
 }
-const archive = { build, report, gate, files, budget };
+const circuits = join(dir, 'circuit-budget.json.gz');
+const archive = { build, report, gate, files, budget, circuitBudgetSha256: sha(circuits) };
 writeFileSync(prefix + '.json.gz', gzipSync(JSON.stringify(archive)));
+if (base !== dir)
+  copyFileSync(circuits, join('docs', 'metrics', build.version + '-circuit-performance.json.gz'));
 if (base === dir) copyFileSync(join(dir, 'impacts.json.gz'), prefix + '-impacts.json.gz');
 console.log(out, prefix, build);

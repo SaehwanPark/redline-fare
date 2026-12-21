@@ -18,6 +18,34 @@ const tests = [
   ['bank', 'north', 3749, 12, 123],
   ['crest', 'south', 1724, 63, 180],
 ] as const;
+
+// Project every vertex of the actual rotating mesh onto the sampled tangent.
+// Since distance is affine, its minimum on a triangle is at a vertex. Pull
+// the normal into mesh space once, including the left wheel's half turn.
+function treadDistance(
+  vertices: THREE.BufferAttribute | THREE.InterleavedBufferAttribute,
+  normal: THREE.Vector3,
+  centreDistance: number,
+  pivot: THREE.Group,
+  spinner: THREE.Group,
+  left: boolean,
+) {
+  const dir = normal
+    .clone()
+    .applyQuaternion(pivot.quaternion.clone().invert())
+    .multiply(pivot.scale)
+    .applyQuaternion(spinner.quaternion.clone().invert());
+  if (left) dir.set(-dir.x, dir.y, -dir.z);
+  let min = Infinity;
+  for (let i = 0; i < vertices.count; i++) {
+    min = Math.min(
+      min,
+      vertices.getX(i) * dir.x + vertices.getY(i) * dir.y + vertices.getZ(i) * dir.z,
+    );
+  }
+  return centreDistance + min;
+}
+
 const output = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/wheels';
 mkdirSync(output, { recursive: true });
 const records = [];
@@ -33,6 +61,8 @@ for (const [incident, id, index, speed, ticks] of tests) {
   try {
     for (const car of VEHICLE_PRESET_ORDER) {
       let peak = 0,
+        minTread = Infinity,
+        maxTread = -Infinity,
         axis = 0,
         crown = -Infinity,
         clearance = Infinity,
@@ -54,6 +84,7 @@ for (const [incident, id, index, speed, ticks] of tests) {
         // full lock. The polygonal arch is smaller at its chord midpoint.
         const geo = buildWheel(car);
         const posAttr = geo.getAttribute('position');
+        pivot.scale.set(1, spec.wheelRadiusM / tyreRadius, spec.wheelRadiusM / tyreRadius);
         let extent = 0;
         for (let vertex = 0; vertex < posAttr.count; vertex++) {
           extent = Math.max(
@@ -65,7 +96,6 @@ for (const [incident, id, index, speed, ticks] of tests) {
             ),
           );
         }
-        geo.dispose();
         const available =
           (well.radius - rolledLip) * Math.cos(Math.PI / (2 * archSegments)) - extent;
         const r = incident === 'kerb' ? p.right - spec.halfTrackM - 0.085 : 0;
@@ -149,6 +179,20 @@ for (const [incident, id, index, speed, ticks] of tests) {
               const error = w.grounded
                 ? pivot.position.clone().sub(patch).dot(normal) - spec.wheelRadiusM
                 : 0;
+              const tread = w.grounded
+                ? treadDistance(
+                    posAttr,
+                    normal,
+                    spec.wheelRadiusM + error,
+                    pivot,
+                    spinner,
+                    k % 2 === 0,
+                  )
+                : null;
+              if (tread !== null) {
+                minTread = Math.min(minTread, tread);
+                maxTread = Math.max(maxTread, tread);
+              }
               if (w.grounded) {
                 peak = Math.max(peak, Math.abs(error));
                 assert(
@@ -170,6 +214,7 @@ for (const [incident, id, index, speed, ticks] of tests) {
                 orientation: pivot.quaternion.toArray(),
                 spin: spinner.rotation.x,
                 error,
+                tread,
               });
             }
             assert.equal(contact.finish(), v.wheels.filter((w) => w.grounded).length);
@@ -177,6 +222,7 @@ for (const [incident, id, index, speed, ticks] of tests) {
           }
           frames.push(frame);
         }
+        geo.dispose();
         const digest = hash.digest('hex');
         if (!render) control = digest;
         else assert.equal(digest, control);
@@ -191,6 +237,8 @@ for (const [incident, id, index, speed, ticks] of tests) {
         kerb,
         contactTick,
         peak,
+        minTread,
+        maxTread,
         axis,
         crown,
         clearance,
@@ -214,6 +262,7 @@ for (const [incident, id, index, speed, ticks] of tests) {
       );
       assert(!summary.collisions);
       assert(peak < 0.002 && axis < 1e-6 && drop < 1e-6, JSON.stringify(summary));
+      assert(minTread >= -1e-6 && maxTread < 0.002, JSON.stringify(summary));
       assert(clearance > 0, JSON.stringify(summary));
       if (incident === 'kerb') assert(kerb > 0 && kerb < ticks * 2);
       if (incident === 'bank') assert(Math.abs(p.bank) > 0.3);
@@ -251,4 +300,7 @@ writeFileSync(output + '/wheel-events.json.gz', gzipSync(JSON.stringify(evidence
 console.log(
   'Minimum wheelhouse clearance, mm',
   Math.min(...records.map((r) => r.summary.clearance)) * 1000,
+  'Mesh to plane, mm',
+  Math.min(...records.map((r) => r.summary.minTread)) * 1000,
+  Math.max(...records.map((r) => r.summary.maxTread)) * 1000,
 );

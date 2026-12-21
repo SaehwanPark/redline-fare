@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { MeshStandardNodeMaterial } from 'three/webgpu';
+import { attribute, mix, vec3 } from 'three/tsl';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   NPC_ARCHETYPE_CODES as code,
   MAX_NPC_SLOTS as capacity,
@@ -16,17 +19,27 @@ function instances(geo: THREE.BufferGeometry, mat: THREE.Material, slots = capac
 }
 
 function fleet(kind: Parameters<typeof trafficBody>[0]) {
-  const { shell, details } = trafficBody(kind);
-  const paint = instances(
-    shell,
-    new THREE.MeshStandardMaterial({ roughness: 0.26, metalness: 0.4, vertexColors: true }),
-  );
-  paint.setColorAt(0, new THREE.Color());
-  const trim = instances(
-    details,
-    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.255, metalness: 0.28 }),
-  );
-  return { paint, trim };
+  // Paint, glazing and hardware share a draw. An instance tint applies
+  // only to painted metal, never to the lenses, glass or bright trim.
+  const { shell, glazing, details } = trafficBody(kind);
+  const geo = mergeGeometries([shell, glazing, details]);
+  const painted = shell.getAttribute('position').count;
+  const windows = glazing.getAttribute('position').count;
+  const regions = new Float32Array(geo.getAttribute('position').count * 2);
+  for (let i = 0; i < painted; i++) regions[2 * i] = 1;
+  for (let i = painted; i < painted + windows; i++) regions[2 * i + 1] = 1;
+  geo.setAttribute('finishMask', new THREE.BufferAttribute(regions, 2));
+  const tint = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
+  tint.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('carTint', tint);
+  for (const source of [shell, glazing, details]) source.dispose();
+  const mat = new MeshStandardNodeMaterial();
+  const masks = attribute('finishMask', 'vec2');
+  const base = attribute('color', 'vec3');
+  mat.colorNode = base.mul(mix(vec3(1), attribute('carTint', 'vec3'), masks.x));
+  mat.roughnessNode = mix(mix(0.375, 0.233, masks.x), 0.087, masks.y);
+  mat.metalnessNode = mix(mix(0.302, 0.45, masks.x), 0.155, masks.y);
+  return { paint: instances(geo, mat), tint };
 }
 
 /** One transform per vehicle, with independent pooled lamp and shadow layers. */
@@ -74,17 +87,22 @@ export class TrafficModels {
     this.stop,
     this.wheels,
     this.hatches.paint,
-    this.hatches.trim,
     this.cars.paint,
-    this.cars.trim,
     this.buses.paint,
-    this.buses.trim,
     this.lamps,
     this.shadows,
     this.signals,
     this.brakes,
   ];
   private readonly lamp = new THREE.Matrix4();
+  // Reuse the transforms, including under load when all the cars brake.
+  private readonly stopSaloon = new THREE.Matrix4().makeTranslation(0, 0.406, 0.196);
+  private readonly stopHatch = new THREE.Matrix4().makeTranslation(0, 0.406, 0.358);
+  private readonly stopBus = new THREE.Matrix4().makeTranslation(0, 0.33, 0.503);
+  private readonly leftTurn = new THREE.Matrix4().makeTranslation(-0.425, -0.1, 0);
+  private readonly rightTurn = new THREE.Matrix4().makeTranslation(0.425, -0.1, 0);
+  private readonly leftBrake = new THREE.Matrix4().makeTranslation(-0.301, -0.036, 0);
+  private readonly rightBrake = new THREE.Matrix4().makeTranslation(0.301, -0.036, 0);
   private readonly transform = new THREE.Object3D();
   private readonly color = new THREE.Color();
   constructor(group: THREE.Group) {
@@ -116,24 +134,28 @@ export class TrafficModels {
       t.position.set(x, y, z);
       t.scale.set(w, h, l);
       t.updateMatrix();
-      fleet.paint.setColorAt(fleet.paint.count, this.color.setHex(npcs.colorHex[i]!));
+      this.color.setHex(npcs.colorHex[i]!);
+      this.color.toArray(fleet.tint.array, fleet.paint.count * 3);
       fleet.paint.setMatrixAt(fleet.paint.count++, t.matrix);
-      fleet.trim.setMatrixAt(fleet.trim.count++, t.matrix);
       this.lamps.setMatrixAt(this.lamps.count++, t.matrix);
       const blink = blinkOn ? npcs.blinkerCode[i]! : 0;
       if (npcs.brakeOn[i]) {
-        const end = bus ? 0.503 : fleet === this.hatches ? 0.358 : 0.196;
-        this.lamp.makeTranslation(0, bus ? 0.33 : 0.406, end).premultiply(t.matrix);
+        const mount = bus
+          ? this.stopBus
+          : fleet === this.hatches
+            ? this.stopHatch
+            : this.stopSaloon;
+        this.lamp.multiplyMatrices(t.matrix, mount);
         this.stop.setMatrixAt(this.stop.count++, this.lamp);
       }
       if (blink || npcs.brakeOn[i]) {
         for (let side = -1; side <= 1; side += 2) {
           if (blink & (side === -1 ? 1 : 2)) {
-            this.lamp.makeTranslation(0.425 * side, -0.1, 0).premultiply(t.matrix);
+            this.lamp.multiplyMatrices(t.matrix, side < 0 ? this.leftTurn : this.rightTurn);
             this.signals.setMatrixAt(this.signals.count++, this.lamp);
           }
           if (npcs.brakeOn[i]) {
-            this.lamp.makeTranslation(0.301 * side, -0.036, 0).premultiply(t.matrix);
+            this.lamp.multiplyMatrices(t.matrix, side < 0 ? this.leftBrake : this.rightBrake);
             this.brakes.setMatrixAt(this.brakes.count++, this.lamp);
           }
         }
@@ -174,10 +196,12 @@ export class TrafficModels {
         this.wheels.setMatrixAt(this.wheels.count++, t.matrix);
       }
     }
+    this.cars.tint.needsUpdate = true;
+    this.hatches.tint.needsUpdate = true;
+    this.buses.tint.needsUpdate = true;
     for (let i = 0; i < this.meshes.length; i++) {
       const mesh = this.meshes[i]!;
       mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
   }
 
