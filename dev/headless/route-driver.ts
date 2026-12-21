@@ -163,7 +163,19 @@ function followRoute(
         let clearance = car.widthM / 2 + preset.halfWidthM + 0.6;
         if (long || wreck || moving) {
           const alignment = -Math.sin(car.yawRad) * lane.dirX - Math.cos(car.yawRad) * lane.dirZ;
-          if (!wreck && Math.abs(alignment) < 0.7) continue;
+          if (!wreck && Math.abs(alignment) < 0.7) {
+            // Wait before the near edge of a slow crossing bus. Once beside
+            // it keep clearing the crossing, even if the bus has stopped.
+            if (
+              long &&
+              car.speedMs < 5 &&
+              along > preset.halfLengthM + car.widthM * 0.5 + 0.6 &&
+              Math.abs(side) < car.lengthM * 0.5 + preset.halfWidthM
+            ) {
+              speed = Math.min(speed, Math.sqrt(10 * Math.max(0, along - 7)));
+            }
+            continue;
+          }
           // Project the whole vehicle onto our lane, including broadside wrecks.
           clearance =
             0.5 *
