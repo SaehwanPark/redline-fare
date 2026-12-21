@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.19.1] - 2026-12-20
+
+- Clear the tire scrub warning and sound when a driven wheel regains grip. Keep real wheelspin, lateral slip and brake lockup visible.
+- Ease off W and Up when one driven tire runs out of traction. Feed the power back in after a shift or a change of surface. Settle small yaw disturbances with the steering centred.
+- Test continuous acceleration, lift and reapplication, and changes of surface in `test:straight`. Extend Chrome keyboard checks through 130 km/h.
+
 ## [1.19.0] - 2026-12-20
 
 - Keep all four wheels rolling through 65 km/h in the driving center, both exams and the city. Ease back into high-speed slides by 85 km/h.
