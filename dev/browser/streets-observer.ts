@@ -1,3 +1,4 @@
+import { trace } from '../art/trace';
 import { DrsController } from '../../src/renderer/create-renderer';
 import { CitySimulation } from '../../src/core';
 import { PerfStatsTracker } from '../../src/renderer/perf-stats';
@@ -66,6 +67,9 @@ function observe(view: View) {
   const step = CitySimulation.prototype.step;
   const record = PerfStatsTracker.prototype.record;
   let city: CitySimulation;
+  const log = new URLSearchParams(location.search).has('art')
+    ? trace(() => city.getVehicleSnapshot())
+    : null;
   let revision = 0;
   let status: Readonly<RenderPerfStats>;
   let frame = 0;
@@ -97,7 +101,10 @@ function observe(view: View) {
     });
   };
   CitySimulation.prototype.step = function (_input, dt) {
-    return step.call(this, drive(this), dt);
+    const input = drive(this);
+    const result = step.call(this, input, dt);
+    log?.(input);
+    return result;
   };
   PerfStatsTracker.prototype.record = function (...args) {
     frame++;
@@ -109,6 +116,7 @@ function observe(view: View) {
     if (city.sim.getPoseRevision() !== revision) throw Error('Unexpected pose change');
     const v = city.getVehicleSnapshot();
     return {
+      traffic: log ? JSON.stringify(city.npcRenderBuffer) : undefined,
       projection: measure?.(city),
       frame,
       tick: v.tick,

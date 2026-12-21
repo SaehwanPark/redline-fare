@@ -9,7 +9,9 @@ import { build, preview } from 'vite';
 
 const outDir = mkdtempSync(join(tmpdir(), 'redline-local-budget-'));
 const exercise = process.argv.includes('--drs');
-const dir = exercise ? 'artifacts/browser/budget/drs' : 'artifacts/browser/budget';
+const dir =
+  process.env.REDLINE_VIEWS_DIR ??
+  (exercise ? 'artifacts/browser/budget/drs' : 'artifacts/browser/budget');
 mkdirSync(dir, { recursive: true });
 
 async function measure(url: string, fallback: boolean) {

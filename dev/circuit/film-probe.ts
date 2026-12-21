@@ -1,3 +1,4 @@
+import { trace } from '../art/trace';
 import type { SessionHooks } from '../../src/center-session';
 import type { LapClock } from '../../src/shared/circuit/timing';
 import type { CircuitReplay } from '../../src/circuit-replay';
@@ -12,8 +13,11 @@ export function attach(hooks: SessionHooks, get: () => LapClock, ghost: CircuitR
     clock = get(),
     blank = new Float32Array(0);
   const driver = new Driver(clock.track, sim.getPreset(), 71);
+  const log = new URLSearchParams(location.search).has('art') ? trace(() => v) : null;
   const step = () => {
-    hooks.step(driver.drive(v, clock.loc));
+    const input = driver.drive(v, clock.loc);
+    hooks.step(input);
+    log?.(input);
     if (clock.fault || v.totalCollisions || !v.tick)
       throw Error('Bad take at ' + clock.loc.s + ' ' + clock.fault);
   };
@@ -39,6 +43,7 @@ export function attach(hooks: SessionHooks, get: () => LapClock, ghost: CircuitR
           raw.throttle = 0;
           raw.brake = 0.64;
           hooks.step(raw);
+          log?.(raw);
         }
         if (!ghost?.lap) throw Error('Missing personal ghost');
       }
@@ -62,6 +67,9 @@ export function attach(hooks: SessionHooks, get: () => LapClock, ghost: CircuitR
         s: clock.loc.s,
         speed: v.speedKmh,
         lap: clock.lap,
+        backend: stats.backendName,
+        triangles: stats.triangles,
+        ghost: !!ghost?.lap,
         calls: stats.drawCalls,
         scale: stats.drsScale,
       };

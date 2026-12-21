@@ -91,7 +91,9 @@
     "test:browser:circuit-budget": "tsx dev/circuit/budget.ts",
     "test:browser:circuit-production": "tsx dev/circuit/production.ts",
     "circuit:cars": "tsx dev/circuit/render-cars.ts",
-    "compare:circuits": "node scripts/compare-circuit-runs.mjs"
+    "compare:circuits": "node scripts/compare-circuit-runs.mjs",
+    "art:city": "node --import tsx dev/browser/streets.ts --art",
+    "art:circuit": "node --import tsx dev/art/circuit.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

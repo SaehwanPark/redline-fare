@@ -1,3 +1,4 @@
+import { record } from '../art/record';
 import { useLicense } from './licensed';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -14,6 +15,7 @@ const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/browser/streets';
 mkdirSync(dir, { recursive: true });
 const viewport = { width: 1280, height: 720 };
 const requested = process.argv.slice(2);
+const art = requested.includes('--art');
 const compare = requested.includes('--camera');
 
 const checkDrs = requested.includes('--drs');
@@ -76,7 +78,9 @@ async function captureView(
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
     await page.addInitScript(installClock, 1000 / 60);
     await useLicense(page);
-    await page.goto(url + '?view=' + view.id + (floor ? '&floor=1' : ''));
+    await page.goto(
+      url + '?view=' + view.id + (art ? '&art&camera' : '') + (floor ? '&floor=1' : ''),
+    );
     await page.locator('.title-drive').evaluate((button: HTMLButtonElement) => button.click());
     await page.locator('.hud-speed').waitFor({ state: 'attached' });
     await page.evaluate(() => document.fonts.ready);
@@ -119,6 +123,15 @@ async function captureView(
       result,
       errors,
     };
+    if (art)
+      await record(page, base, 'src/data/generated/philly-pack.json', {
+        view,
+        seed: report.seed,
+        traffic: result.traffic,
+        phase: result.phase,
+        backend: result.backend,
+        scale: result.scale,
+      });
     writeFileSync(base + '.json', JSON.stringify(report, null, 2) + '\n');
     console.log(view.id, result.backend, result.tick, result.calls, result.peakCalls);
     assert.deepEqual(errors, []);
