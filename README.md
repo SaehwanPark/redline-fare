@@ -110,7 +110,7 @@ npm run dev
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
 - [드라이빙 센터와 면허](docs/driving-center.md) — 접지 측정, 연습, 기능 시험과 도로주행, 저장 호환과 첫 영업
-- [서킷 검증](docs/circuit-validation.md) · [차종별 물리 조정](docs/circuit-tuning.md) · [코스 원자료와 역사 복원](docs/circuit-sources.md)
+- [1.25.0 통합 검증](docs/circuit-release.md) · [서킷 계측과 판정](docs/circuit-validation.md) · [차종별 물리 조정](docs/circuit-tuning.md) · [코스 원자료와 역사 복원](docs/circuit-sources.md)
 - [주행·설정·언어 개선 검증](docs/quality.md) · [차체·거리·야간 조명 비교](docs/visual-comparison.md)
 - [1.13.0 도심 주행 검증](docs/road-tests.md) — 키보드 회전, 교통과 충돌 전후 영상, 1,892개 경로를 순정과 혼합 조건으로 각각 달려 1.9.1과 비교한 운송 3,784건
 - [1.9.1 통합 검증](docs/validation-1.9.1.md) — 기존 기록 이전, 다섯 시드의 배차 비교와 두 Chrome 렌더러의 장시간 주행

@@ -1,6 +1,6 @@
 # 혼자 달리는 서킷
 
-[Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/) · [코스 제작과 출처](circuit-sources.md) · [주행·성능 검증](circuit-validation.md)
+[Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/) · [코스 제작과 출처](circuit-sources.md) · [주행·성능 검증](circuit-release.md)
 
 첫 화면에서 **서킷 주행**을 선택하거나 `C`를 누르세요. 면허 없이 8차종과 모든 부품을 쓸 수 있습니다. 차량을 바꾸거나 코스에서 사고가 나도 영업 잔액과 차고, 면허는 그대로입니다.
 

@@ -34,10 +34,26 @@
 
 북쪽 순정 RR Classic, Sport, 키보드, 시드 71에서 전체 랩 일괄 검사와 배포본용 기준 운전자의 기록이 각각 773.683333초와 773.877797초였다. [6ed2d0c의 러너](https://github.com/SaehwanPark/redline-fare/blob/6ed2d0c/dev/circuit/run.ts)는 출발 전 첫 틱에 인덱스만 설정한 투영점의 거리 0을 참조했다. 브라우저·구간 검사에서는 계측기가 20,716.894m로 초기화한 위치를 읽었다. [55aaab9](https://github.com/SaehwanPark/redline-fare/commit/55aaab9)에서 전체 랩 운전자도 같은 계측기의 위치를 사용한다. 주행 중 위치를 바꾸거나 게임의 기록을 수정하지 않았다. 초기값이 달라진 전체 랩 러너를 v3로 구분하고, 처음 설정한 채택 기준과 v2 결과도 남겼다.
 
+### 세 입력 방식 비교
+
+조정 전과 조정 후에 같은 v3 운전자로 세 입력 방식을 모두 검사했다. [개별 결과](metrics/1.25.0-control-laps.json.gz)의 `before`와 `after`에서 같은 `key`의 값을 대조했다. 각 행은 3코스 × 8차종 × 3모드 × 2부품 구성이다. 최고 속도와 중심 이탈은 조정 후, 시간과 속도의 악화 폭은 모든 조건에서 가장 많이 나빠진 값이다.
+
+| 입력 | 전후 모두 유효 | 단축 / 동일 / 증가 | 최대 시간 증가 | 최대 최고속 감소 | 최고 km/h | 최대 중심 이탈 m |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 아날로그 축 | 144 / 144 | 104 / 15 / 25 | 0.0053% | 0.0048% | 229.46 | 1.170 |
+| 키보드 | 144 / 144 | 55 / 25 / 64 | 0.1109% | 0.1063% | 228.92 | 1.483 |
+| 마우스 조향 | 144 / 144 | 72 / 16 / 56 | 0.1376% | 0.0258% | 229.32 | 1.144 |
+
+구동력 조절은 일부 조건의 랩 시간을 늘렸다. `gp-awd_rally-Comfort-1-mouse`에서 200.190942→200.466429초로 증가율이 가장 컸다. 최고 속도는 `south-awd_rally-Drift-1-keyboard`에서 219.785→219.552km/h로 가장 많이 줄었다. 사전 기준인 랩 시간 1%와 최고 속도 2% 한도를 키보드·마우스까지 넓혀 적용했을 때 벗어난 조건은 없었다. 키보드·마우스는 아래 배포본과 같은 60Hz 입력을 쓴다. 아날로그 축은 120Hz로 명령을 바꾸므로 40Hz 가상 패드와 따로 측정했다.
+
+같은 파일의 `five`는 v3 운전자, 시드 14729, 아날로그 축으로 연속 5랩을 다시 확인한 144조건이다. 세 코스에서 각 240랩씩 **720/720 유효**, 총 36,122,929틱, 83.62시간, 8,111.12km다. 준비 거리부터 최고 229.46km/h, 최대 중심 이탈 1.098m를 기록했다. 네 바퀴 동시 비접지·누락·보호 상한 개입은 0회였다. 위에 남긴 v2 결과보다 총 9틱이 적으며, 두 결과는 별도로 집계했다.
+
 ## 연습, 복구와 저장
 
-[세션·메모리·패키지 원자료](metrics/1.25.0-circuit-runs.json.gz)의 `practice`, `profile`, `probes`, `revisit`에 개별 결과가 있다.
+[세션·메모리·패키지 원자료](metrics/1.25.0-circuit-runs.json.gz)의 `lab`, `fault`, `practice`, `profile`, `probes`, `revisit`에 개별 결과가 있다.
 
+- v3 운전자로 최초 시험장 순정 24조건을 통과했다. 이탈 감지 검사는 `lab-ff_compact-Comfort-0-analog`, 시드 71, `--fault`로 실행했다. 출발 후 가속을 유지하며 362틱째부터 전타하자 477틱째 중심에서 6.026m 떨어져 `off`로 종료됐다. 고정 입력 재생에서도 같은 틱에 유효 랩 0회였다.
+- 북쪽 RR Classic Sport를 순정과 전 부품 2단계로 각각 4랩 주행했다. 충돌 청크가 바뀐 물리 스텝 547개씩의 중앙값·p95·최대는 순정 0.060·0.083·0.178ms, 2단계 0.029·0.036·0.153ms였다. 계측선을 지날 때 GC를 요청한 Node 힙은 순정 19.918→20.413MiB, 2단계 20.317→20.588MiB다. 같은 프로세스에서 순정부터 실행했으므로 두 차의 연산 속도를 비교하는 자료로 쓸 수 없다.
 - 24개 구간 × 순정 8차종의 192조건에서 바로 재시작해 초기 속도·앞바퀴 각도·접지와 시간, 진입·최저·탈출 속도를 대조했다. 비유효 연습과 전체 랩의 저장을 분리했다.
 - 개발 전용 계측 빌드에서 두 Chrome 경로와 한국어·영어 800×500으로 코스 파일을 한 번 차단한 후 재시도를 확인했다. 복구로 첫 랩을 무효화한 뒤 정상 랩을 만들고 재접속했다. 같은 RR Classic의 기록은 GP 206.025829초, 북쪽 765.284890초, 남쪽 267.940629초였다. 고스트를 표시하면 코스별 콜이 35→36, 35→36, 34→35로 늘었다. 저장된 북쪽 고스트는 107,184바이트였다. 아래의 실제 입력 검사와는 운전자 조작 주기가 다르다.
 - 북쪽에서는 경사와 연석을, 남쪽에서는 세 곳의 방호벽 충돌 뒤 정차 복구를 확인했다. GP에서는 손상된 IndexedDB 값과 용량 부족을 각각 만들었다. 고스트를 생략하고 개인 최고 기록을 유지했다. 차고·면허·잔액·영업 백업을 분리했다.
@@ -65,6 +81,17 @@
 
 원입력은 gzip을 푼 뒤 리틀 엔디언 Float64 세 값씩 읽는다. 패드는 40Hz로 왼쪽 스틱 가로축·RT·LT, 키보드는 60Hz로 A(+1)·D(−1) 또는 중립과 W·S, 마우스는 왼쪽 드래그 중 60Hz 상대 가로 이동 픽셀과 W·S다. 패드와 키보드는 설정에서 키보드 조작, 마우스는 마우스 조향을 사용했다. 파일 이름과 압축 해제 후의 SHA-256을 결과에 기록했다. 한 랩 검사는 빠르게 재생하므로 실제 프레임 간격을 측정하지 않는다.
 
+### 업데이트 후 이전 기록
+
+같은 탭, 같은 출처에서 1.24.0 → 1.25.0 → 1.24.0 → 1.25.0 순서로 압축 해제한 게임을 열었다. 처음 두 번은 순정 FF Compact Sport로 GP 한 랩씩을 달리고 이후 두 번은 코스를 다시 열었다. Chrome 두 경로에서 저장소에 미리 값을 넣지 않고 검사했다.
+
+| 버전 | 첫 진입 개인 최고 | 재진입 개인 최고 | 재진입 고스트 |
+| --- | --- | --- | ---: |
+| 1.24.0 · 물리 1 | 없음 | 3:44.956 | 31,542바이트 |
+| 1.25.0 · 물리 2 | 없음 | 3:45.039 | 31,556바이트 |
+
+더 빨랐던 구버전의 기록도 새 버전의 개인 최고와 섞이지 않았다. 첫 방문부터 네 번째 방문까지 저장된 랩과 고스트는 각각 1·2·2·2개였다. [두 입력과 기준 해시](metrics/1.25.0-versions.json)를 사용해 매 방문마다 localStorage 랩 전체와 IndexedDB 고스트 전체를 대조했다. 영업 저장은 생성되지 않았다. 재진입 때 HUD의 개인 최고와 고스트 사용 가능 여부를 [결과의 versions](metrics/1.25.0-circuit-runs.json.gz)에서 확인할 수 있다.
+
 ## 도시와 면허
 
 [1.20.0과 물리 변경 직후의 비교 목록](metrics/1.25.0-city.json.gz)을 남겼다. 기존 `6b652f0`과 변경한 `0b233f8`에 같은 Node와 잠금 파일을 사용했다. 390개 JSON, 65,104,636바이트에서 커밋과 매번 새로 뽑는 `sweepId`만 정규화했다. 5개는 파일 자체가 같고 나머지도 정규화한 바이트가 모두 같았다. 키 이름, 순서, 수치나 입력은 바꾸지 않았다.
@@ -79,6 +106,8 @@
 | Chrome | 연습·도로·페달·조향·회전·설정·첫 호출·한영 정산·언어·백업·면허·저장 용량 부족·마우스 응시·기본 조작·대기 화면 16종 통과 |
 
 기존 검사에서 서킷 진입 버튼도 연습 버튼으로 선택하던 문제는 선택자를 분리했다. 마우스 드래그는 기존 버전도 500ms 후 이미 중립에 가까워져 있었다. 조향 반응은 100ms, 복귀는 500ms, HUD에서 시작한 드래그는 두 시점 모두 확인한다. 재가속의 `--balance`와 `--repeat`를 함께 지정한 첫 명령은 실행 전 거부돼 두 검사를 각각 실행했다.
+
+별도 계측 빌드에서는 음소거와 일시정지 때 양쪽 출력이 모두 0이 되고 복귀 때 다시 재생됐다. 도심 첫 정산의 1,000프레임 이후 2,348프레임을 4,096바이트 간격으로 표본 추출했다. 회수한 객체와 외부 라이브러리를 포함한 추정 할당량은 WebGPU 108,042바이트/프레임, WebGL2 124,940바이트/프레임이었다. 이는 도심 장면 전체의 할당 추정치다. 서킷 주행에서 프레임별 할당량이 0임을 입증한 것은 아니다. [원자료](metrics/1.25.0-circuit-runs.json.gz)의 `audio`와 `allocations`에 음향 표본과 할당 위치를 남겼다.
 
 ## 배포 파일과 한계
 
@@ -96,16 +125,18 @@
 npm ci
 npm run verify
 npm run compare:circuits
+npm run test:circuit -- --record --repeat --out=artifacts/circuits/v3-lab
+npm run test:circuit -- --one --fault --out=artifacts/circuits/v3-fault
 npm run test:circuit -- --track=north --device=keyboard --car=rr_classic --mode=Sport --diagnose --record --repeat
 npm run test:circuit:practice -- --all
-node --expose-gc --import tsx dev/circuit/run.ts --track=north --car=rr_classic --mode=Sport --all --laps=4 --profile --out=artifacts/circuits/profile11
+node --expose-gc --import tsx dev/circuit/run.ts --track=north --car=rr_classic --mode=Sport --all --laps=4 --profile --out=artifacts/circuits/v3-profile
 for track in gp north south
 do
   for device in analog keyboard mouse
   do
-    npm run test:circuit -- --track="$track" --device="$device" --all --diagnose --record --repeat --out="artifacts/circuits/$device/$track"
+    npm run test:circuit -- --track="$track" --device="$device" --all --diagnose --record --repeat --out="artifacts/circuits/v3-after-$device/$track"
   done
-  npm run test:circuit -- --track="$track" --all --diagnose --record --repeat --seed=14729 --laps=5 --out="artifacts/circuits/sustained/$track"
+  npm run test:circuit -- --track="$track" --all --diagnose --record --repeat --seed=14729 --laps=5 --out="artifacts/circuits/v3-five-analog/$track"
 done
 npm run test:straight -- --stress
 npm run test:cornering
@@ -146,10 +177,44 @@ npm run test:browser:license -- --full
 npm run test:browser:license -- --quota
 npm run test:browser -- chrome fallback
 unset REDLINE_BUILD_DIR
+npm run test:browser:audio
+npm run test:browser:allocations
 npm run test:browser:circuit -- --track=gp --storage
 npm run test:browser:circuit -- --track=north
 npm run test:browser:circuit -- --track=south
 npm run test:browser:circuit-budget
 npm run test:browser:circuit-budget -- --1080p
 npm run capture:circuit -- --1080p
+```
+
+### 조정 전 재주행과 버전 전환
+
+v3가 적용된 1.25.0 소스에서 위의 전체 랩 검사를 실행한 뒤 다음 명령으로 비교한다. 조정 전 소스에서는 전체 랩을 구동하는 두 파일만 가져온다. 커밋을 포함한 원자료까지 같게 만들려면 조정 후 주행 소스도 `55aaab9`로 고정한다. `report-circuit-controls.mjs`는 주행별 결과에서 코너별 수치와 청크 구간별 표본만 생략한다. 이 표본은 각 출력 폴더의 `results.json`에 남는다.
+
+```bash
+root="$PWD"
+before="$(mktemp -d)"
+git archive f090b57 | tar -x -C "$before"
+git archive 55aaab9 dev/circuit/run.ts dev/circuit/devices.ts | tar -x -C "$before"
+git rev-parse f090b57 > "$before/SOURCE_REVISION"
+ln -s "$root/node_modules" "$before/node_modules"
+for track in gp north south
+do
+  for device in analog keyboard mouse
+  do
+    (cd "$before" && npm run test:circuit -- --track="$track" --device="$device" --all --diagnose --record --repeat --out="$root/artifacts/circuits/v3-before-$device/$track")
+  done
+done
+node scripts/report-circuit-controls.mjs
+```
+
+아래 명령으로 [1.24.0 ZIP](circuit-validation.md)과 동일한 SHA-256의 파일을 별도 폴더에 다시 빌드했다. 브라우저 테스트에는 압축을 푼 두 폴더를 오래된 버전부터 지정한다. 키 입력은 물리 버전별로 만든 두 랩을 저장소에서 읽는다.
+
+```bash
+old="$(mktemp -d)"
+git archive 4cf1cb6 | tar -x -C "$old"
+(cd "$old" && npm ci && npm run package:release)
+python3 -m zipfile -e "$old/artifacts/redline-fare-1.24.0.zip" "$old/previous"
+python3 -m zipfile -e artifacts/redline-fare-1.25.0.zip "$old/current"
+node --import tsx dev/circuit/versions.ts "$old/previous" "$old/current"
 ```

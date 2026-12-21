@@ -1,6 +1,7 @@
 // Replay the predeclared 1.24.1 acceptance checks on the published archives,
 // using nearest-rank percentiles without rounding or dropping failed rows.
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -95,3 +96,103 @@ for (const [before, after] of [
     }
   }
 }
+
+// The controller records come from a clean release ZIP. The key and mouse
+// drivers have the same sampling clock as the complete-lap sweep. The pad
+// uses a separate 40 Hz reference with real trigger and dead-zone conversion.
+function archive(name) {
+  return JSON.parse(gunzipSync(readFileSync(join(root, '1.25.0-' + name + '.json.gz'))).toString());
+}
+const tracks = { gp: 5148, north: 20832, south: 7747 };
+function validRuns(rows, count, physics, seed, laps) {
+  const runs = new Map();
+  for (const r of rows) {
+    assert.equal(r.key, [r.id, r.car, r.mode, Number(r.tuned), r.device].join('-'));
+    assert(!runs.has(r.key), r.key);
+    assert.equal(r.physics, physics);
+    assert.equal(r.seed, seed);
+    assert.equal(r.driver, 3);
+    assert.equal(r.assists, 'default');
+    assert(Object.hasOwn(tracks, r.id) && Object.hasOwn(bounds, r.car), r.key);
+    assert(['Comfort', 'Sport', 'Drift'].includes(r.mode), r.key);
+    assert(['analog', 'keyboard', 'mouse'].includes(r.device), r.key);
+    assert.equal(typeof r.tuned, 'boolean');
+    assert(r.distance > tracks[r.id] * laps && r.startS < tracks[r.id], r.key);
+    assert(r.startS > 0 && r.best > 0 && r.peak > 0, r.key);
+    assert.equal(r.sectors.length, 3, r.key);
+    assert(Math.abs(r.sectors.reduce((sum, s) => sum + s, 0) - r.best) < 1e-9, r.key);
+    assert.equal(r.status, 'pass', r.key);
+    assert.equal(r.valid, laps, r.key);
+    assert.equal(r.maxAir + r.telemetry.missing + r.limits.speed + r.limits.vertical, 0, r.key);
+    runs.set(r.key, r);
+  }
+  assert.equal(runs.size, count);
+  return runs;
+}
+const sweep = archive('control-laps');
+const initial = validRuns(sweep.before, 432, 1, 71, 1);
+const revised = validRuns(sweep.after, 432, 2, 71, 1);
+const sustained = validRuns(sweep.five, 144, 2, 14729, 5);
+for (const [key, a] of initial) {
+  const b = revised.get(key);
+  assert(b, key);
+  compare(a, b);
+  assert.equal(b.revision, sweep.runner);
+  assert.equal(a.startS, b.startS);
+  assert(b.best <= a.best * 1.01 && b.peak >= a.peak * 0.98, key);
+  if (a.device === 'analog') {
+    const five = sustained.get(key);
+    assert(five, key);
+    assert.equal(five.revision, b.revision);
+    assert.equal(five.startS, b.startS);
+    assert.equal(five.pack, b.pack);
+  }
+}
+
+const cases = new Set();
+for (const { records, input, inputSha256 } of archive('circuit-controllers').conditions) {
+  const { gpu, gl } = records;
+  const id = gpu.id + '-' + gpu.device;
+  assert(Object.hasOwn(tracks, gpu.id) && ['pad', 'keyboard', 'mouse'].includes(gpu.device), id);
+  assert.equal(gpu.backend, 'webgpu');
+  assert.equal(gl.backend, 'webgl2');
+  assert(!cases.has(id), id);
+  cases.add(id);
+  assert.equal(input, id + '.f64.gz');
+  const tape = gunzipSync(readFileSync(join(root, '1.25.0-inputs', input)));
+  assert.equal(tape.length, gpu.frames * 24, input);
+  assert.equal(createHash('sha256').update(tape).digest('hex'), inputSha256, input);
+  for (const k of [
+    'id',
+    'car',
+    'key',
+    'device',
+    'laps',
+    'best',
+    'splits',
+    'ghostBytes',
+    'frames',
+    'period',
+    'simulated',
+  ])
+    assert.deepEqual(gpu[k], gl[k], id + ' ' + k);
+  for (const r of [gpu, gl]) {
+    assert(r.calls > 0 && r.calls <= 100 && r.ghostBytes > 0, id);
+    assert.deepEqual(r.laps, [r.best], id);
+    assert.deepEqual(r.errors, []);
+  }
+  if (gpu.device !== 'pad') {
+    const ref = revised.get([gpu.id, gpu.car, 'Sport', 0, gpu.device].join('-'));
+    assert.equal(gpu.best, ref.best, id);
+    assert.deepEqual(gpu.splits, ref.sectors, id);
+  }
+}
+assert.equal(cases.size, 9);
+console.log(
+  revised.size,
+  'lap pairs,',
+  sustained.size,
+  'five-lap runs,',
+  cases.size,
+  'browser inputs',
+);
