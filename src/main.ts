@@ -496,7 +496,8 @@ async function bootstrap(): Promise<void> {
         if (event.code === 'KeyP') closePanel();
         else if (panel === 'pause' && event.code === 'KeyR') resetVehicle();
         else if (panel === 'pause' && event.code === 'KeyM') toggleMute();
-      } else if (event.code === 'KeyF') {
+      } else if (event.code === 'KeyC') void visitSchool('circuit');
+      else if (event.code === 'KeyF') {
         startShift();
         acceptOrRequestCall();
       } else if (event.code === 'Enter' && !(event.target instanceof HTMLButtonElement))
@@ -512,7 +513,7 @@ async function bootstrap(): Promise<void> {
   syncMouseParams();
 
   // Keep the shift simulation frozen, including the original offer and its RNG.
-  const visitSchool = async (page: SchoolPage, skip = false) => {
+  const visitSchool = async (page: SchoolPage | 'circuit', skip = false) => {
     if (switching || !citySim || activeScene !== 'philly' || !renderer) return;
     const before = savedProgression;
     switching = true;
@@ -522,7 +523,18 @@ async function bootstrap(): Promise<void> {
     hud.dispose();
     renderer.dispose();
     renderer = null;
-    const destination = await school(page, !title, skip);
+    const destination =
+      page === 'circuit'
+        ? await import('./circuit-session')
+            .then((m) => m.visitCircuit(canvasRoot, hudRoot, settings.current))
+            .catch(() =>
+              window.alert(
+                settings.current.language === 'ko'
+                  ? '서킷을 불러오지 못했습니다.'
+                  : 'Could not load circuit menu.',
+              ),
+            )
+        : await school(page, !title, skip);
     if (before !== savedProgression) {
       citySim.setProgression(savedProgression);
       if (licensed() && citySim.dispatch.getPhase() === 'idle')
@@ -550,6 +562,7 @@ async function bootstrap(): Promise<void> {
 
   const hud = new HudController(hudRoot, {
     onStart: startShift,
+    onCircuit: () => void visitSchool('circuit'),
     onPractice: () => void visitSchool('practice'),
     onOpenSettings: () => openPanel('settings'),
     onOpenCredits: () => openPanel('credits'),

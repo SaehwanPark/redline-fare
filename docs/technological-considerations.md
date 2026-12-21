@@ -15,6 +15,8 @@
 | **오디오** | **Web Audio API + HTML `<audio>` 스트리밍** | 다중 레이어 RPM 엔진음·필터링 실시간 제어 및 대용량 라디오 BGM 지연 로딩 |
 
 ### 1.1 시뮬레이션 및 메인 루프 원칙
+* [솔로 서킷](circuit-validation.md)은 코스 선택 후에만 해당 팩을 읽는다. 같은 폐곡선에서 3차원 노면·충돌체·게이트·거리 계측을 만들고 200m 격자 주변 3×3만 활성화한다. [서킷 물리 2](../src/physics/circuit-grip.ts)는 바퀴별 가용 접지력에 따라 강한 제동을 점진적으로 조절하고 회전 중 구동력을 제한한다. [기존 평지 회귀와 채택 조건](circuit-tuning.md)을 함께 확인한다.
+* [개인 최고](../src/circuit-store.ts)는 로컬 저장소, [주행 고스트](../src/ghost-store.ts)는 IndexedDB에 분리한다. 코스·차량·부품·모드·보조·조작 설정과 코스 및 물리 버전을 키로 쓰고 랩 시간도 대조한다. 재생 위치는 렌더러만 읽으며 물리·충돌체·판정에는 참여하지 않는다. 영업 백업은 두 저장소의 서킷 항목을 건드리지 않는다.
 * **120Hz 고정 타임스텝 (Fixed Timestep):** 유저 모니터 주사율(60Hz~144Hz+)과 무관하게 물리 연산은 120Hz(8.33ms) 고정 스텝으로 실행하고, 렌더링 프레임 사이를 위치/회전 보간(Interpolation)하여 일관된 서스펜션과 조향감을 보장한다.
 * [입력 처리](../src/input/input-adapter.ts)는 한 화면에 여러 물리 틱이 들어와도 매 틱 [키 가속](../src/input/key-throttle.ts)과 [마우스 복귀](../src/input/mouse-steering.ts)를 갱신한다. 패드 축은 프레임마다 읽는다. 본편과 시험장이 같은 입력 처리와 [조향 눈금](../src/hud/SteeringGauge.tsx)을 쓴다.
 * [코너 접지 보조](../src/physics/rolling-grip.ts)는 속도·조향량·차체 슬립각과 핸드브레이크에 따라 [타이어](../src/physics/tire-model.ts)가 작은 슬립각에서 횡력을 내는 비율을 조절한다. 접지 한계와 큰 슬립각의 감쇠 곡선은 유지한다. 앞바퀴 조향 제한과 구동력 계산에도 같은 비율을 적용한다. [조향 대비 회전량과 복귀 시간](driving-center.md)을 별도로 측정한다.
@@ -36,6 +38,8 @@ AI 에이전트가 브라우저 기동 비용 없이 반복 주행·회귀·밸�
 **v0.4.1 실행 경로** — [공통 완주 판정](../dev/headless/continuous.ts)은 출발 준비 이후 120Hz 입력, 위치 변경 이력, 교착 해제 후 움직임과 호출별 정산을 확인한다. [브라우저 검사](../dev/browser/smoke.ts)와 [키보드 재생](../dev/browser/rides.ts)은 프로덕션 빌드를 실행한다. [초광폭 드로우 콜 검사](../dev/browser/draw-calls.ts)는 브라우저의 GPU 호출을 프레임마다 센다. [시간대별 화면](../dev/browser/visibility.ts)은 합성된 스크린샷에서 도로와 차체를 비교한다. [프레임 간격 측정](../dev/browser/budget.ts)은 별도 임시 빌드에만 관측 코드를 넣는다. [차명 비공개 비교](../dev/browser/blind.html)는 개발 서버에서만 연다. [실행 조건과 한계](validation-0.4.1.md)를 참고한다.
 
 ---
+
+[Circuit Data Pack](circuit-validation.md)은 도시 그래프와 별도다. 선택한 JSON의 단면으로 3D 충돌체와 도로를 함께 만들며 개발용 운전자와 계측 브리지는 임시 빌드로 분리한다. 타임 어택 기록은 로컬 저장소에 남긴다. 10Hz 위치·자세만 담은 고스트는 IndexedDB에 압축하고 렌더러에서 보간한다. 충돌체와 물리 입력은 생성하지 않는다. 개발용 [고정 입력 재생](circuit-tuning.md)은 120Hz Float64 원본을 사용해 물리 변경 전후를 비교한다.
 
 ## 2. 핵심 시스템 아키텍처
 

@@ -3,6 +3,37 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.25.0] - 2026-12-21
+
+- Reduce wheel lock during sustained circuit braking and reserve traction on corner exits. Keep physics version 2 lap times and ghosts separate from earlier runs.
+- Give the eight cars individual lamps, trim and wheels. Preview each car with live part specifications and align its wheels and shadow on banks.
+- Start audio on controller entry and offer a sound button when the browser requires a click.
+- Verify lap times, splits and ghost bytes with a virtual pad, keyboard and mouse in production Chrome builds. Reopen old and new records in the same tab and compare existing city saves.
+
+## [1.24.1] - 2026-12-21
+
+- Record per-corner wheel loads, slip, corrections and yaw error, and replay separate braking, steering, kerb and corner-exit exercises with three device profiles.
+
+## [1.24.0] - 2026-12-21
+
+- Repeat 24 corners and sectors, compare your exit speed, and chase your best ghost with optional braking cues, controller menus and surface-specific tire sound.
+
+## [1.23.0] - 2026-12-21
+
+- Explore the 1968 Südschleife reconstruction with a period paddock, narrow forest roads and an independent 7.747 km timing loop.
+
+## [1.22.0] - 2026-12-21
+
+- Run flying laps from T13 on the 20.832 km Nordschleife with banked concrete, crest-aware cameras, forest landmarks and timed sector recovery.
+
+## [1.21.0] - 2026-12-21
+
+- Drive the full GP course from the title without a license. Try every car and part, compare flying laps and sector splits, and return to an untouched career.
+
+## [1.20.1] - 2026-12-21
+
+- Add a development-only banked test circuit, terrain-aware wheel contact, headless driving and input replay. Keep the existing city limits and saves intact.
+
 ## [1.20.0] - 2026-12-20
 
 - Ease back onto the accelerator after lifting W or Up. Allow for the lightest driven wheel during turns and for changing wheel loads on uneven roads.

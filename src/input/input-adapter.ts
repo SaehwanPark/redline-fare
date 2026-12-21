@@ -1,3 +1,4 @@
+import { connectedPad } from './gamepad-menu';
 import { MouseSteering } from './mouse-steering';
 import { keyThrottle } from './key-throttle';
 import { clamp, clamp01, expDamp } from '../shared/math';
@@ -45,6 +46,8 @@ export class InputAdapter {
   private pedal = 0;
   private trigger = 0;
   private lastGamepadConnected = false;
+  private inCircuit = false;
+  private ignoreHeldPad = false;
 
   constructor(element: HTMLElement, callbacks: InputAdapterCallbacks = {}) {
     this.element = element;
@@ -110,6 +113,7 @@ export class InputAdapter {
   /** Release the cursor for a modal without treating it as a lost lock. */
   suspend(): void {
     this.clearKeys();
+    if (this.inCircuit) this.resetForCircuit();
     if (document.pointerLockElement === this.element) {
       this.pointerLocked = false;
       document.exitPointerLock();
@@ -139,7 +143,8 @@ export class InputAdapter {
 
     // Optional Gamepad API polling (Xbox / PlayStation standard mapping)
     const pad = this.readActiveGamepad();
-    if (pad !== null) {
+    if (this.ignoreHeldPad && (!pad || !hasDrivingInput(pad))) this.ignoreHeldPad = false;
+    if (pad !== null && !this.ignoreHeldPad) {
       const padSteer = applyDeadzone(-(pad.axes[0] ?? 0), 0.12);
       const padThrottle = pad.buttons[7]?.value ?? 0;
       const padBrake = pad.buttons[6]?.value ?? 0;
@@ -225,20 +230,17 @@ export class InputAdapter {
     document.addEventListener('pointerlockchange', this.handlePointerLockChange);
   }
 
-  private readActiveGamepad(): Gamepad | null {
-    if (typeof navigator.getGamepads !== 'function') return null;
-    // A cross-origin embed may deny Gamepad API access while keyboard input remains valid.
-    let pads;
-    try {
-      pads = navigator.getGamepads();
-    } catch {
-      return null;
-    }
-    for (let i = 0; i < pads.length; i += 1) {
-      const pad = pads[i];
-      if (pad && pad.connected) return pad;
-    }
-    return null;
+  readActiveGamepad(): Gamepad | null {
+    return connectedPad();
+  }
+
+  // A controller may still be held when a player confirms a menu item
+  // or recovers. Require neutral once before applying another input.
+  resetForCircuit(): void {
+    this.inCircuit = true;
+    this.freelookYaw = this.freelookPitch = 0;
+    const pad = connectedPad();
+    this.ignoreHeldPad = pad !== null && hasDrivingInput(pad);
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
@@ -391,4 +393,14 @@ function applyDeadzone(value: number, deadzone: number): number {
   const abs = Math.abs(value);
   if (abs <= deadzone) return 0;
   return Math.sign(value) * ((abs - deadzone) / (1 - deadzone));
+}
+
+function hasDrivingInput(pad: Gamepad) {
+  return (
+    Math.abs(pad.axes[0] ?? 0) > 0.12 ||
+    (pad.buttons[6]?.value ?? 0) > 0.05 ||
+    (pad.buttons[7]?.value ?? 0) > 0.05 ||
+    !!pad.buttons[0]?.pressed ||
+    !!pad.buttons[1]?.pressed
+  );
 }

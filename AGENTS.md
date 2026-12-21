@@ -6,6 +6,8 @@
 
 [드라이빙 센터와 면허 검증](docs/driving-center.md)에 #50~#60의 접지 측정·연습·시험·면허 이전과 첫 운행 조건, 1.19.0의 저속 접지와 키보드 가속 보정, 1.19.1의 직선 가속과 노면 전환 후 접지 회복, 1.20.0의 코너 재가속과 마우스 복귀를 기록한다.
 
+Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 주행 모드다. [검증 기록](docs/circuit-validation.md)에 세 코스의 계측·연습·고스트, [자료 대조](docs/circuit-sources.md)에 원자료와 역사 복원의 범위, 상업 출시 전에 확인할 사항을 기록한다. 1.25.0의 [코너 탈출과 제동 조정](docs/circuit-tuning.md)은 서킷에만 적용한다. 물리 버전이 다른 기록과 고스트는 섞지 않는다. [1.25.0 통합 검증](docs/circuit-release.md)에서 입력별 장거리 주행, 기록 호환성, 주야간과 두 해상도의 프레임 간격, 도심 회귀를 확인한다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서
@@ -44,6 +46,19 @@
 - `npm run test` — Vitest 유닛/계약 테스트 (`tests/**/*.test.ts`)
 - `npm run check:boundaries` — 모듈 경계·개발 전용 패키지/MCP 번들 격리·COOP/COEP·초기 번들 예산(≤20MiB) 검사
 - `npm run licenses:generate` — `assets-manifest.json` → `ASSETS_LICENSE.md` 생성
+- `npm run test:circuit -- --track=north --all --diagnose --record --repeat` — [구간별 하중과 슬립](docs/circuit-tuning.md), 조향과 회전 오차를 수집하고 입력 재생과 재주행을 비교한다. `--device=analog|keyboard|mouse`로 조작을 선택하고 `--laps=5 --seed=14729`로 연속 랩을 확인한다. `npm run test:circuit:diagnostics -- --case=exit`로 세 장치의 별도 기동을 검사한다.
+- `npm run compare:circuits` — 저장소의 계측 자료로 차종별 허용폭과 별도 검증 구간의 개선 폭을 다시 계산한다. [1.25.0의 장치별 주행](docs/circuit-release.md) 432쌍, 연속 5랩 144조건, 브라우저 입력 9개와 화면 갱신 속도 검사 24건도 대조한다.
+- `node --import tsx dev/circuit/versions.ts <1.24.0 폴더> <1.25.0 폴더>` — 두 배포 ZIP을 푼 경로를 지정해 같은 탭의 물리 버전별 기록과 고스트를 대조한다.
+- `npm run test:browser:circuit-production -- --track=gp --refresh` — 100ms마다 갱신한 패드 입력을 20·30·60·120Hz에서 재생하고 전체 기록과 고스트를 120Hz 물리 기준 주행과 대조한다.
+- `npm run circuit:cars` — 게임에 쓰는 차체와 바퀴로 서킷 선택 화면의 8차종 WebP를 다시 만든다. 같은 Chrome·GPU의 원본 바이트와 대조할 때는 파일을 쓰지 않는 `-- --check`를 덧붙인다.
+- `npm run test:circuit:practice -- --all` — 24개 코너·섹터와 8차종에서 재시작 후 시간·속도·초기 접지를 대조한다.
+- `npm run test:browser:circuit-controls` — 프로덕션 빌드에서 가상 표준 패드, 키보드와 마우스로 첫 화면부터 주행·복구·종료, 패드만 연결한 첫 방문의 소리 켜기와 차량별 부품 수치를 검사한다. `-- --repeat`는 렌더러별 코스 재진입 48회와 메모리 점검을 추가한다.
+- `npm run test:browser:circuit-production -- --track=north --minutes=30` — 배포용 빌드에서 Chrome 두 경로의 [랩과 섹터, 개인 최고 궤적과 고스트 바이트](docs/circuit-release.md)를 대조한다. `--device=pad|keyboard|mouse`로 가상 패드, 키, 드래그를 고른다. `--minutes` 생략 시 첫 유효 랩까지 빠르게 재생한다. `REDLINE_BUILD_DIR`에 ZIP을 푼 경로를 지정할 수 있다.
+- `npm run test:browser:circuit-budget` — Chrome 주야간 두 경로에서 고스트와 음향을 켠 북쪽 코스 3분씩의 프레임·힙·로딩·콜을 기록한다. `-- --quick`은 10초 사전 검사, `-- --1080p`는 1920×1080이다.
+- `npm run capture:circuit` — Chrome과 FFmpeg로 세 코스 8차종의 AI 주행과 게임 음향을 60fps로 녹화한다. `-- --1080p`로 1920×1080을 선택하고 `-- --quick`으로 장면별 24프레임만 확인할 수 있다.
+- `npm run test:browser:circuit` — [서킷 주행](docs/circuit-validation.md) 800×500에서 무효 랩, 정상 기록, 재접속과 저장 격리를 검증한다. 두 서킷 명령에 `--track=gp|north|south`로 코스를 지정한다. 남쪽에서 방호벽 충돌과 경사 복구도 확인한다. `--storage`는 IndexedDB 손상·용량 초과와 패드 결과 메뉴를 추가한다.
+- `npm run test:circuit -- --record` — [솔로 서킷 검증](docs/circuit-validation.md) 개발용 시험장 24조건의 120Hz 입력을 저장하고 재생한다.
+
 - `npm run headless:smoke` — Phase 0 헤드리스 120Hz 스모크 러너 (`dev/headless/smoke.ts`)
 - `npm run playtest` — Phase 1 화이트박스 + Phase 2 미니 시티 AI 테스트 플레이어 스위프 (`dev/headless/playtest.ts`, `--phase=1|2|all`)
 - `npm run soak` — Phase 3 필라델피아 2×2km 구역·시간대 16개 표본(8차종 분산)·청크(3×3)·모의 경제·트레이드오프 검사 (`dev/headless/soak.ts`)

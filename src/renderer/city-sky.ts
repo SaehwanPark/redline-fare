@@ -91,18 +91,38 @@ function cloudStrip() {
 /** High dynamic range, linear half floats. A skyline breaks up the reflection
  * at grazing angles. Convolve once before play, then grade the radiance rather
  * than rebuilding PMREM or a cube camera on every time change. */
-export function cityProbe() {
+export function cityProbe(forest = false) {
   const w = 256,
     h = 128;
   const data = new Uint16Array(w * h * 4);
   const half = THREE.DataUtils.toHalfFloat;
   for (let x = 0; x < w; x++) {
     const block = Math.floor(x / 9);
-    const roof = 0.542 + noise(block, 2) * 0.184;
+    const roof = forest
+      ? 0.545 +
+        0.16 * sample(x / w, 0.15, 12) +
+        0.049 * sample(x / w, 0.48, 48) +
+        0.05 * noise(x, 7)
+      : 0.542 + noise(block, 2) * 0.184;
     for (let y = 0; y < h; y++) {
       const v = y / h;
       const i = (y * w + x) * 4;
-      const lamp = y > 62 && y < 82 && x % 8 === 0 && noise(x, y) > 0.615;
+      const lamp = !forest && y > 62 && y < 82 && x % 8 === 0 && noise(x, y) > 0.615;
+      if (forest) {
+        const cloud = sample(x / w, v * 0.61, 16);
+        const light =
+          v >= roof
+            ? 1.2 + 3.5 * cloud + 1.92 * Math.exp(-((v - 0.645) ** 2) * 98)
+            : v < 0.48
+              ? 0.078
+              : 0.021 + 0.17 * noise(x, y);
+        const leaf = v >= 0.48 && v < roof;
+        data[i] = half(light * (leaf ? 0.51 : 0.79));
+        data[i + 1] = half(light * (leaf ? 1 : 0.92));
+        data[i + 2] = half(light * (leaf ? 0.58 : 1));
+        data[i + 3] = half(1);
+        continue;
+      }
       const sky = v >= roof || (noise(block, 4) > 0.77 && v > 0.51);
       const bounce = sky
         ? 1.112 + 1.1 * noise(block, 9) + 2.88 * Math.exp(-((v - 0.626) ** 2) * 99)
@@ -141,8 +161,9 @@ export class CitySky {
   constructor(
     private readonly scene: THREE.Scene,
     renderer: ActiveRenderer,
+    forest = false,
   ) {
-    const input = cityProbe();
+    const input = cityProbe(forest);
     this.environment = renderer.filterEnvironment(input);
     input.dispose();
     scene.environment = this.environment.texture;

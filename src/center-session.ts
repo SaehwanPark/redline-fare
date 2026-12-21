@@ -38,7 +38,11 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   let paused = false,
     last = performance.now(),
     lastHUD = -Infinity;
+  function toggleMute() {
+    audio.setMuted(!audio.isMuted());
+  }
   const input = new InputAdapter(renderer.getDomElement(), {
+    onToggleAudioMute: toggleMute,
     ...hooks.controls,
     onReset: restart,
     onPauseToggle: toggle,
@@ -144,5 +148,14 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     renderer.dispose();
     sim.dispose();
   }
-  return { restart, toggle, input, dispose };
+  return {
+    restart,
+    toggle,
+    input,
+    dispose,
+    toggleMute,
+    isMuted: () => audio.isMuted(),
+    startForController: () => audio.startForController(),
+    enableAudio: () => audio.unlock(),
+  };
 }

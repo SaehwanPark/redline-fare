@@ -42,6 +42,9 @@ export function classifyTurnManeuver(
 
 function surfacePenaltySec(edge: Readonly<RoadEdge>): number {
   switch (edge.surface) {
+    case 'grass':
+    case 'kerb':
+    case 'concrete':
     case 'asphalt':
       return 0;
     case 'cobblestone':

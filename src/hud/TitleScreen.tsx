@@ -1,3 +1,5 @@
+import { useEffect } from 'preact/hooks';
+import { connectedPad, watchPad } from '../input/gamepad-menu';
 import { tripCount, useText } from './messages';
 import { LanguagePicker } from './LanguagePicker';
 import type { HudSnapshot } from '../shared/types';
@@ -11,6 +13,13 @@ export function TitleScreen({
   snapshot: Readonly<HudSnapshot>;
   actions: HudActions;
 }) {
+  const panel = snapshot.panel;
+  useEffect(() => {
+    if (!panel)
+      return watchPad((pressed) => {
+        if (pressed & 4) actions.onCircuit();
+      });
+  }, [actions, panel]);
   const t = useText();
   const issue = snapshot.phase2?.progression?.saveIssue;
   const rides = snapshot.phase2?.dispatch.completedCalls ?? 0;
@@ -43,9 +52,21 @@ export function TitleScreen({
                 : t('Start skills test')}{' '}
             <kbd aria-hidden="true">Enter</kbd>
           </button>
-          <button type="button" class="title-link title-center" onClick={actions.onPractice}>
-            {snapshot.license === 'issued' ? t('Driving center') : t('Free practice')}
-          </button>
+          <div class="title-secondary">
+            <button type="button" class="title-link title-center" onClick={actions.onPractice}>
+              {snapshot.license === 'issued' ? t('Driving center') : t('Free practice')}
+            </button>
+            <button
+              type="button"
+              class="title-link title-track"
+              onClick={actions.onCircuit}
+              aria-keyshortcuts="C"
+            >
+              <i aria-hidden="true" />
+              {snapshot.settings.language === 'ko' ? '서킷 주행' : 'Circuit driving'}{' '}
+              <kbd aria-hidden="true">{connectedPad() ? 'X' : 'C'}</kbd>
+            </button>
+          </div>
           <div class="title-links">
             <button
               type="button"

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 import type { Plugin } from 'vite';
 import manifest from '../assets-manifest.json' with { type: 'json' };
@@ -10,6 +10,7 @@ const runtime = Object.keys(project.dependencies).map((id) => 'node_modules/' + 
 // probes deliberately build into temporary folders outside the shipping dist.
 export function shippingModule(id: string, root: string): boolean {
   if (id === '\0vite/modulepreload-polyfill.js') return true;
+  if (id === '\0vite/preload-helper.js') return true;
   const file = relative(root, id).split(sep).join('/');
   if (file === 'index.html' || file === 'assets-manifest.json') return true;
   if (file.startsWith('src/')) return !file.startsWith('src/debug/');
@@ -37,6 +38,17 @@ export function shipping(): Plugin {
       }
       if (!modules) this.error('No application modules to audit');
       this.info('Checked ' + modules + ' production module IDs');
+    },
+    // The packager needs Vite's actual static and lazy dependency graph.
+    // Keep source paths in the build workspace and out of the public site.
+    writeBundle(options, bundle) {
+      const dir = resolve(root, 'dist');
+      if (resolve(options.dir ?? '') !== dir || !bundle['.vite/manifest.json']) return;
+      mkdirSync(resolve(root, 'artifacts'), { recursive: true });
+      renameSync(
+        resolve(dir, '.vite/manifest.json'),
+        resolve(root, 'artifacts/vite-manifest.json'),
+      );
     },
     // npm run dev has no staged dist. Offer the same notice and map URLs
     // directly from the registered files without exposing arbitrary paths.

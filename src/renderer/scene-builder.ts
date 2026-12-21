@@ -1,3 +1,7 @@
+import { CircuitBatches } from './circuit-batches';
+import { landscape } from './circuit-landscape';
+import { trackSide } from './circuit-pits';
+import { buildCircuitRoad } from './circuit-road';
 import * as THREE from 'three';
 import type { VehiclePreset } from '../shared/presets';
 import { SURFACES } from '../shared/surfaces';
@@ -12,6 +16,8 @@ import {
 import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 
 export interface BuiltWhiteboxScene {
+  readonly batches: CircuitBatches | undefined;
+  readonly forest: ReturnType<typeof landscape> | undefined;
   readonly scene: THREE.Scene;
   readonly hemiLight: THREE.HemisphereLight;
   readonly sunLight: THREE.DirectionalLight;
@@ -73,7 +79,9 @@ export function buildWhiteboxScene(
   }
   const floorMesh = new THREE.Mesh(floorGeom, floorMat);
   floorMesh.receiveShadow = true;
-  scene.add(floorMesh);
+  const batches = layout.circuit ? new CircuitBatches() : undefined;
+  if (layout.circuit) buildCircuitRoad(layout.circuit, scene, disposables, batches!);
+  else scene.add(floorMesh);
   disposables.push(floorGeom, floorMat);
 
   // Surface test pads (cobblestone / trolley rail)
@@ -209,14 +217,20 @@ export function buildWhiteboxScene(
     layout.testBoxSpawnPos.y,
     layout.testBoxSpawnPos.z,
   );
-  scene.add(testBoxMesh);
+  if (!layout.circuit) scene.add(testBoxMesh);
   disposables.push(boxGeom, boxMat);
 
   // Player vehicle rig
-  const vehicle = buildVehicleMeshes(initialPreset, disposables);
+  const vehicle = buildVehicleMeshes(initialPreset, disposables, !!layout.circuit);
   scene.add(vehicle.root);
 
+  const track = layout.circuit;
+  const forest =
+    track && track.id !== 'lab' ? landscape(track, scene, disposables, batches!) : undefined;
+  if (track && track.id !== 'lab') trackSide(track, scene, disposables, batches!);
   return {
+    forest,
+    batches,
     scene,
     hemiLight,
     sunLight,

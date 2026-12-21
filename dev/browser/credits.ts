@@ -49,7 +49,13 @@ await chromeBuild(async (browser, url, fallback) => {
       'Clipped credits',
     );
   };
+  let nextClick = 0;
   const download = async (name: string) => {
+    // With the circuit maps this test can otherwise issue eleven downloads
+    // in one second. Space out the clicks, still comparing every response.
+    const delay = nextClick - performance.now();
+    if (delay > 0) await page.waitForTimeout(delay);
+    nextClick = performance.now() + 175;
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('link', { name, exact: true }).click(),
@@ -80,10 +86,12 @@ await chromeBuild(async (browser, url, fallback) => {
       'Notices fetched before use',
     );
     assert.equal(
-      await card.getByRole('link', { name: map.license }).getAttribute('href'),
+      await card.getByRole('link', { name: map.license, exact: true }).getAttribute('href'),
       map.licenseUrl,
     );
-    assert((await download('Download map')).equals(readFileSync(map.path)));
+    for (const asset of assets.filter((a) => a.download)) {
+      assert((await download('Download map · ' + asset.name)).equals(readFileSync(asset.path)));
+    }
     await compare(font.name!, 'public/' + font.notice);
     await page.setViewportSize({ width: 960, height: 540 });
     await page.screenshot({ path: prefix + '-overview.png' });

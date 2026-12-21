@@ -38,6 +38,9 @@ const DIST_FORBIDDEN_MARKERS = [
   'replayKeys',
   'playwright-core',
   'dev/headless',
+  'dev/circuit',
+  'circuitProbe',
+  'circuitFootage',
   'dev/mcp',
 ];
 
