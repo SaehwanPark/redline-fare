@@ -216,14 +216,55 @@ for (const [key, infix] of [
 }
 const wheels = unzip(join(run, 'wheel-events.json.gz'));
 assert.equal(wheels.length, 32);
-assert(wheels.every(({ summary: r }) => r.peak < 0.002 && r.clearance > 0 && !r.collisions));
+assert(
+  wheels.every(
+    ({ summary: r }) =>
+      r.peak < 0.002 &&
+      r.minTread >= -1e-6 &&
+      r.maxTread < 0.002 &&
+      r.clearance > 0 &&
+      !r.collisions,
+  ),
+);
+const allocations = backends.map((backend) => {
+  const [before, after] = [base, run].map((dir) => load(join(dir, 'allocations'), backend));
+  for (const k of ['backend', 'chrome', 'frames', 'startFrame', 'interval'])
+    assert.equal(before[k], after[k]);
+  return { before, after };
+});
+const production = [];
+for (const [folder, course, device, rates] of [
+  ['refresh', 'gp', 'pad', [20, 30, 60, 120]],
+  ['north', 'north', 'keyboard', [60]],
+  ['south', 'south', 'mouse', [60]],
+]) {
+  const dir = join(run, folder);
+  let reference;
+  for (const hz of rates)
+    for (const b of ['gpu', 'gl']) {
+      const sample = load(dir, b + (rates.length > 1 ? '-' + hz + 'hz' : ''));
+      assert.equal(sample.revision, build.revision);
+      assert.equal(sample.backend, b === 'gpu' ? 'webgpu' : 'webgl2');
+      assert.equal(sample.id, course);
+      assert.equal(sample.hz, hz);
+      assert.equal(sample.device, device);
+      assert(sample.calls > 0 && sample.calls <= 100 && sample.ghostBytes > 0);
+      assert.deepEqual(sample.errors, []);
+      reference ??= sample;
+      for (const k of ['car', 'key', 'best', 'splits', 'ghostBytes', 'ghostSha256', 'lapSha256'])
+        assert.deepEqual(sample[k], reference[k]);
+      production.push({ input: hash(join(dir, device + '.f64.gz')), sample });
+    }
+}
 copyFileSync(
   join(run, 'wheel-events.json.gz'),
   join('docs', 'metrics', build.version + '-wheel-events.json.gz'),
 );
 writeFileSync(
   join('docs', 'metrics', build.version + '-vehicles.json.gz'),
-  gzipSync(JSON.stringify({ build, trials, photos, events, traffic, handling })),
+  gzipSync(
+    JSON.stringify({ build, trials, photos, events, traffic, handling, allocations, production }),
+  ),
 );
 console.log(
   trials.length,

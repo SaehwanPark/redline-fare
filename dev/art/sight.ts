@@ -1,4 +1,12 @@
-import { Box3, Quaternion, Ray, Vector3, type PerspectiveCamera } from 'three';
+import {
+  Box3,
+  Quaternion,
+  Ray,
+  Raycaster,
+  Vector3,
+  type Object3D,
+  type PerspectiveCamera,
+} from 'three';
 import { VEHICLE_PRESETS } from '../../src/shared/presets';
 import type { VehicleSnapshot, Vec3 } from '../../src/shared/types';
 import type { TrackPosition } from '../../src/shared/circuit/track';
@@ -35,6 +43,7 @@ export function visibility(
   camera: PerspectiveCamera,
   v: Readonly<VehicleSnapshot>,
   goals: Target[],
+  meshes?: Object3D[],
 ) {
   const p = VEHICLE_PRESETS[v.presetId];
   const box = new Box3(
@@ -46,6 +55,7 @@ export function visibility(
   camera.updateMatrixWorld();
   const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
   const ahead = new Vector3(right.z, 0, -right.x);
+  const ray = meshes ? new Raycaster() : undefined;
   return {
     tick: v.tick,
     fov: camera.fov,
@@ -54,7 +64,9 @@ export function visibility(
     targets: goals.map((g) => {
       const center = new Vector3().copy(g);
       let covered = 0,
-        outside = 0;
+        outside = 0,
+        blocked = 0,
+        offscreen = 0;
       for (let i = -2; i <= 2; i++)
         for (let j = -1; j <= 1; j++) {
           const point = center
@@ -62,9 +74,17 @@ export function visibility(
             .addScaledVector(right, i * 0.25)
             .addScaledVector(ahead, j * 0.2);
           const ndc = point.clone().project(camera);
+          const bit = 1 << ((i + 2) * 3 + j + 1);
           if (Math.max(Math.abs(ndc.x), Math.abs(ndc.y), Math.abs(ndc.z)) > 1) {
             outside++;
+            offscreen |= bit;
             continue;
+          }
+          if (ray && meshes) {
+            const direction = point.clone().sub(camera.position);
+            ray.far = direction.length();
+            ray.set(camera.position, direction.normalize());
+            if (ray.intersectObjects(meshes, false).length) blocked |= bit;
           }
           const dir = point.sub(v.position).applyQuaternion(inverse).sub(eye);
           const hit = new Ray(eye, dir.clone().normalize()).intersectBox(box, new Vector3());
@@ -77,6 +97,7 @@ export function visibility(
         distance,
         covered,
         outside,
+        ...(meshes ? { blocked, offscreen } : {}),
         x: (1 + ndc.x) * 640,
         y: (1 - ndc.y) * 360,
       };

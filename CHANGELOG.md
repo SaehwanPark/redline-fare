@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.27.0] - 2026-12-21
+
+- Give each of the eight cars sculpted wheel arches, glass, bodywork and lamp clusters. Refresh the circuit selector with the same models.
+- Follow each tyre's ground contact through braking, kerbs and banked bends. Drop individual contact shadows when wheels lift.
+- Distinguish city traffic by body shape, animate its wheels and align brake and turn signals with body roll.
+
 ## [1.26.0] - 2026-12-21
 
 - Match the highway concrete rails to solid walls, with openings at junctions and breakaway posts. Fit bench slats and tree trunks to their contact surfaces.

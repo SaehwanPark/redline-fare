@@ -6,8 +6,8 @@ import * as THREE from 'three';
 import { HeadlessSimulation } from '../../src/core/simulation';
 import { circuitLayout, parseTrack } from '../../src/shared/circuit/track';
 import { VEHICLE_PRESET_ORDER } from '../../src/shared/presets';
-import { archSegments, rolledLip, wheelOpening } from '../../src/renderer/vehicle-arches';
-import { buildWheel, tyreRadius } from '../../src/renderer/alloy-wheel';
+import { wheelEnvelope } from './wheel-fit';
+import { tyreRadius } from '../../src/renderer/alloy-wheel';
 import { wheelContacts } from '../../src/renderer/wheel-contact';
 import type { Disposable } from '../../src/renderer/mesh-batch';
 import { makeInput } from '../headless/scenarios';
@@ -79,25 +79,8 @@ for (const [incident, id, index, speed, ticks] of tests) {
         const start = sim['rig']['chassisBody'];
         const pos = start.translation();
         const spec = sim.getPreset();
-        const well = wheelOpening(spec);
-        // A sphere around the actual tyre bounds the swept volume even at
-        // full lock. The polygonal arch is smaller at its chord midpoint.
-        const geo = buildWheel(car);
-        const posAttr = geo.getAttribute('position');
+        const { well, geo, posAttr, available } = wheelEnvelope(spec);
         pivot.scale.set(1, spec.wheelRadiusM / tyreRadius, spec.wheelRadiusM / tyreRadius);
-        let extent = 0;
-        for (let vertex = 0; vertex < posAttr.count; vertex++) {
-          extent = Math.max(
-            extent,
-            Math.hypot(
-              posAttr.getX(vertex),
-              (Math.hypot(posAttr.getY(vertex), posAttr.getZ(vertex)) * spec.wheelRadiusM) /
-                tyreRadius,
-            ),
-          );
-        }
-        const available =
-          (well.radius - rolledLip) * Math.cos(Math.PI / (2 * archSegments)) - extent;
         const r = incident === 'kerb' ? p.right - spec.halfTrackM - 0.085 : 0;
         start.setTranslation(
           { x: pos.x + p.rx * r, y: pos.y + p.bank * r, z: pos.z + p.rz * r },

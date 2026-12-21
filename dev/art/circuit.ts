@@ -47,7 +47,7 @@ await withPreview(async (url) => {
           );
           const time = id === 'S5' ? 'late_night' : 'midday',
             lap = id === 'S5' ? 2 : 1;
-          await page.goto(url + '?art');
+          await page.goto(url + '?art' + (process.argv.includes('--mesh') ? '&mesh' : ''));
           await page.click('.title-track');
           await page
             .locator('.ct-routes button')
