@@ -82,6 +82,7 @@ async function captureView(
       url +
         '?view=' +
         view.id +
+        (art && requested.includes('--lights') ? '&lights' : '') +
         (art ? '&art&camera' : '') +
         (requested.includes('--shops') ? '&shops' : '') +
         (floor ? '&floor=1' : '') +
@@ -117,6 +118,12 @@ async function captureView(
     mkdirSync(folder, { recursive: true });
     const base = join(folder, view.id + '-' + backend.toLowerCase() + (floor ? '-80' : ''));
     await page.screenshot({ path: base + '.png' });
+    if (art && requested.includes('--lights')) {
+      const report = await page.evaluate(() => window.artLights());
+      assert(report.backend.includes(backend));
+      assert(report.baseline.calls > 0 && report.baseline.calls <= 100, JSON.stringify(report));
+      writeFileSync(base + '.lights.json', JSON.stringify(report));
+    }
     const report = {
       view,
       seed: 20261219,

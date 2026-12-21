@@ -1,3 +1,4 @@
+import { lightProbe } from './light-probe';
 import { visibility, type Target } from './sight';
 import { ChaseCameraRig } from '../../src/renderer/camera-rig';
 import { RendererController } from '../../src/renderer/renderer-controller';
@@ -21,9 +22,13 @@ export function trace(v: () => Readonly<VehicleSnapshot>, targets: () => Target[
   let camera: ChaseCameraRig['camera'];
   const precise = new URLSearchParams(location.search).has('mesh');
   let vehicle: BuiltVehicleMeshes;
-  if (precise) {
+  const lights = new URLSearchParams(location.search).has('lights');
+  if (precise || lights) {
+    let active: RendererController;
+    if (lights) window.artLights = lightProbe(() => active);
     const render = RendererController.prototype.renderFrame;
     RendererController.prototype.renderFrame = function (...args) {
+      active = this;
       vehicle = this['built'].vehicle;
       return render.apply(this, args);
     };

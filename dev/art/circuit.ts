@@ -80,7 +80,12 @@ await withPreview(async (url) => {
           );
           const time = id === 'S5' ? 'late_night' : 'midday',
             lap = id === 'S5' ? 2 : 1;
-          await page.goto(url + '?art' + (process.argv.includes('--mesh') ? '&mesh' : ''));
+          await page.goto(
+            url +
+              '?art' +
+              (process.argv.includes('--lights') ? '&lights' : '') +
+              (process.argv.includes('--mesh') ? '&mesh' : ''),
+          );
           await page.click('.title-track');
           await page
             .locator('.ct-routes button')
@@ -107,6 +112,15 @@ await withPreview(async (url) => {
           const base = join(dir, id + '-' + backend.toLowerCase() + (floor ? '-80' : ''));
           await page.waitForTimeout(180);
           await page.screenshot({ path: base + '.png' });
+          if (process.argv.includes('--lights')) {
+            const report = await page.evaluate(() => window.artLights());
+            assert(report.backend.includes(backend));
+            assert(
+              report.baseline.calls > 0 && report.baseline.calls <= 100,
+              JSON.stringify(report),
+            );
+            writeFileSync(base + '.lights.json', JSON.stringify(report));
+          }
           await record(page, base, 'public/circuits/' + track + '.json', {
             id,
             track,
