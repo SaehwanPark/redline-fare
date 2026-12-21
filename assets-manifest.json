@@ -225,7 +225,7 @@
     },
     {
       "path": "src/renderer/foliage.ts",
-      "purpose": "Branch geometry, tapered trunks and volume normals shared by the streets and circuits",
+      "purpose": "Branch and crown geometry with opaque multisample coverage on the street and track",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -515,6 +515,15 @@
     {
       "path": "src/renderer/circuit-landscape.ts",
       "purpose": "Procedural valley terrain, tree forms and trackside vegetation",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-reflection.ts",
+      "purpose": "Parallax in circuit glass and clear coat from the actual tree heights, structures and overhead spans",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",

@@ -1,5 +1,4 @@
-import { MeshPhysicalNodeMaterial } from 'three/webgpu';
-import type { BodyReflections } from './body-reflection';
+import { MeshPhysicalNodeMaterial, type Node } from 'three/webgpu';
 import { wheelContacts, type WheelContact } from './wheel-contact';
 import * as THREE from 'three';
 import type { VehicleSnapshot } from '../shared/types';
@@ -34,14 +33,14 @@ export function buildVehicleMeshes(
   preset: VehiclePreset,
   disposables: Disposable[],
   circuit = false,
-  reflections?: BodyReflections,
+  reflective = false,
 ) {
   const root = new THREE.Group();
   const footprint = new THREE.Vector2();
   const bodyTiltGroup = new THREE.Group();
   root.add(bodyTiltGroup);
 
-  const Physical = reflections ? MeshPhysicalNodeMaterial : THREE.MeshPhysicalMaterial;
+  const Physical = reflective ? MeshPhysicalNodeMaterial : THREE.MeshPhysicalMaterial;
   const bodyMat = new Physical({
     color: preset.bodyColorHex,
     roughness: circuit ? 0.218 : 0.234,
@@ -58,13 +57,15 @@ export function buildVehicleMeshes(
     clearcoat: 0.52,
     clearcoatRoughness: 0.07,
   });
-  if (
-    reflections &&
-    bodyMat instanceof MeshPhysicalNodeMaterial &&
-    glassMat instanceof MeshPhysicalNodeMaterial
-  ) {
-    bodyMat.outputNode = reflections.finish(false);
-    glassMat.outputNode = reflections.finish(true);
+  function coat(finish: (glass: boolean) => Node<'vec4'>, ambient?: Node) {
+    if (
+      bodyMat instanceof MeshPhysicalNodeMaterial &&
+      glassMat instanceof MeshPhysicalNodeMaterial
+    ) {
+      if (ambient) bodyMat.envNode = glassMat.envNode = ambient;
+      bodyMat.outputNode = finish(false);
+      glassMat.outputNode = finish(true);
+    }
   }
   const trimMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -184,6 +185,7 @@ export function buildVehicleMeshes(
   applyDimensions(preset);
   return {
     root,
+    coat,
     applyDimensions,
     positionWheels,
     tyreShadows: contact.mesh,

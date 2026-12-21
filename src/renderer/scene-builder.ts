@@ -1,3 +1,4 @@
+import { CircuitReflection } from './circuit-reflection';
 import { BodyReflections } from './body-reflection';
 import { configureShadow } from './sun-shadow';
 import { groundMap, setts } from './civic-ground';
@@ -19,6 +20,7 @@ import {
 import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 
 export interface BuiltWhiteboxScene {
+  readonly skyline: CircuitReflection | undefined;
   readonly reflections: BodyReflections | undefined;
   readonly rear: ReturnType<typeof buildCircuitRoad>;
   readonly batches: CircuitBatches | undefined;
@@ -226,17 +228,27 @@ export function buildWhiteboxScene(
 
   // Player vehicle rig
   const reflections = layout.street && useNodes ? new BodyReflections(layout) : undefined;
-  const vehicle = buildVehicleMeshes(initialPreset, disposables, !!layout.circuit, reflections);
+  const track = layout.circuit;
+  const skyline =
+    useNodes && track && track.id !== 'lab' ? new CircuitReflection(track) : undefined;
+  if (skyline) disposables.push(skyline.field);
+  const vehicle = buildVehicleMeshes(
+    initialPreset,
+    disposables,
+    !!track,
+    !!(skyline || reflections),
+  );
+  if (reflections) vehicle.coat((glass) => reflections.finish(glass));
   scene.add(vehicle.root);
 
-  const track = layout.circuit;
   const forest =
     track && track.id !== 'lab'
-      ? landscape(track, scene, disposables, batches!, useNodes)
+      ? landscape(track, scene, disposables, batches!, useNodes, skyline)
       : undefined;
-  if (track && track.id !== 'lab') trackSide(track, scene, disposables, batches!);
+  if (track && track.id !== 'lab') trackSide(track, scene, disposables, batches!, skyline);
   return {
     rear,
+    skyline,
     reflections,
     forest,
     batches,

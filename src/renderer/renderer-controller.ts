@@ -105,6 +105,9 @@ export class RendererController {
       (cityOverlays || road) && renderer.backendName !== 'WebGL2'
         ? new CitySky(built.scene, renderer, !!road)
         : null;
+    const { skyline, vehicle } = built;
+    const sky = this.sky;
+    if (skyline && sky) vehicle.coat((glass) => skyline.finish(glass, sky), sky.ambient);
     this.cameraRig = new ChaseCameraRig(
       Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
       !!road,

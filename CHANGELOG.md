@@ -6,6 +6,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 ## [1.30.0] - 2026-12-21
 
 - Add layered skies, stable sun shadows and reflections of nearby buildings and street lamps in the car paint and glass. Follow the tyre paths on asphalt and pick out individual stones on cobbled streets.
+- Reflect course scenery in the car and carry the haze up the slopes. Remove dark speckling around distant tree crowns.
 - Shape the twin headlight beams around the road grade and bank. Brighten running lights and separate ghost cars and guide arrows from the lit tarmac.
 - Show a waiting passenger at sidewalk pickups. Refresh the route and speed as the vehicle enters and leaves automatic alignment.
 

@@ -1,6 +1,13 @@
 import * as THREE from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import {
+  atan,
+  cameraPosition,
+  positionWorld,
+  positionView,
+  reference,
+  fog,
+  reflectVector,
   dot,
   float,
   max,
@@ -216,6 +223,19 @@ export class CitySky {
     input.dispose();
     scene.environment = this.environment.texture;
     scene.environmentNode = pmremTexture(this.environment.texture).mul(this.tint);
+    if (forest && scene.fog instanceof THREE.Fog) {
+      // Match the haze on high ridges to the sky behind them. A single
+      // flat fog colour made a steep wooded valley look like a blue wall.
+      const near = reference('near', 'float', scene.fog);
+      const far = reference('far', 'float', scene.fog).add(this.night.mul(195));
+      const depth = positionView.z.negate();
+      const elevation = positionWorld.sub(cameraPosition).normalize().y.max(0);
+      const high = elevation.mul(-4.83).exp();
+      const mist = mix(this.zenith, this.horizon, high);
+      const haze = smoothstep(near, far, depth);
+      const veil = haze.mul(mix(1, high.mul(0.48).add(0.52), haze.oneMinus()));
+      scene.fogNode = fog(mist, veil);
+    }
     const sky = new MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });
     const dir = positionLocal.normalize();
     const altitude = max(0, dir.y);
@@ -250,6 +270,29 @@ export class CitySky {
     scene.add(this.dome);
   }
 
+  // The player receives the local silhouette separately, so give its
+  // diffuse lobe only the sky bounce without a second, fixed tree line.
+  get ambient() {
+    return this.tint.mul(0.63);
+  }
+
+  // Sample the same altitude and azimuth as the skydome, filtered to
+  // clear-coat roughness. Suppress the disc already supplied by the sun.
+  reflectedLight() {
+    const r = reflectVector;
+    const azimuth = atan(r.z, r.x.negate()).div(2 * Math.PI);
+    const altitude = max(0, r.y);
+    const mask = texture(this.strip, vec2(azimuth, altitude.mul(1.21))).level(float(2.4));
+    const base = mix(this.zenith, this.horizon, altitude.mul(-4.83).exp());
+    const layer = mask.r
+      .mul(smoothstep(0.025, 0.116, altitude))
+      .mul(smoothstep(0.56, 0.81, altitude).oneMinus());
+    const cloud = this.cloud.mul(mask.g.mul(0.85).add(0.29));
+    return mix(base, cloud, layer)
+      .mul(this.night.mul(3.6).add(1))
+      .add(this.light.mul(max(0, dot(r, this.direction)).pow(58)).mul(0.37));
+  }
+
   update(
     stage: TimeOfDay,
     blend: number,
@@ -269,6 +312,7 @@ export class CitySky {
     this.scene.environmentIntensity += (p.intensity - this.scene.environmentIntensity) * blend;
   }
   dispose() {
+    this.scene.fogNode = null;
     this.scene.environment = null;
     this.scene.environmentNode = null;
     this.environment.dispose();

@@ -63,7 +63,7 @@ export function lightProbe(get: () => RendererController) {
     for (let i = 3; i < normal.length; i += 4) if (normal[i] !== 255) partialAlpha++;
     paint();
     const repeat = diff(normal);
-    if (repeat.changed) throw Error('Unstable light reference');
+    if (repeat.changed) throw Error('Unstable light reference ' + JSON.stringify(repeat));
     const beam = active['headlights'];
     const pools = active['lights']?.['mesh'];
     const hidden = () => {

@@ -1,3 +1,4 @@
+import type { CircuitReflection } from './circuit-reflection';
 import { enamel } from './circuit-enamel';
 import { grandstand } from './circuit-stands';
 import { paddock } from './circuit-paddock';
@@ -15,6 +16,7 @@ export function trackSide(
   scene: THREE.Scene,
   resources: Disposable[],
   batches: CircuitBatches,
+  skyline?: CircuitReflection,
 ) {
   const batch = new MeshBatch(),
     points = track.points;
@@ -29,6 +31,7 @@ export function trackSide(
     y: number,
     l: number,
   ) {
+    skyline?.building(p, x, h, s, w, y, l);
     const geo = new THREE.BoxGeometry(w, y, l);
     geo.rotateY(Math.atan2(-p.rz, p.rx));
     batch.add(geo.translate(...offset(p, x, h, s)), color);
