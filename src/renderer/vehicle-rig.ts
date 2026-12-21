@@ -97,8 +97,10 @@ export function buildVehicleMeshes(
   const blobShadow = new THREE.Mesh(blobGeom, blobMat);
   disposables.push(blobTex, blobGeom, blobMat);
 
-  const wheelGeometry = buildWheel();
-  disposables.push(wheelGeometry);
+  let wheelId = circuit ? preset.id : undefined;
+  let wheelGeometry = buildWheel(wheelId);
+  disposables.push({ dispose: () => wheelGeometry.dispose() });
+  const wheels: THREE.Mesh[] = [];
   const wheelPivots: THREE.Group[] = [];
   const wheelSpinners: THREE.Group[] = [];
   const wheelOffsets: THREE.Vector3[] = [];
@@ -111,6 +113,7 @@ export function buildVehicleMeshes(
     // rotates about the same local X axis on both sides of each axle.
     if (i % 2 === 0) wheel.rotation.y = Math.PI;
     spinner.add(wheel);
+    wheels.push(wheel);
     pivot.add(spinner);
     wheelPivots.push(pivot);
     wheelSpinners.push(spinner);
@@ -120,6 +123,12 @@ export function buildVehicleMeshes(
   // Only rebuild on a garage change. The simulation keeps the same original
   // dimensions, axle centres and steer/spin transforms for every wheel.
   function applyDimensions(next: Readonly<VehiclePreset>) {
+    if (circuit && next.id !== wheelId) {
+      wheelId = next.id;
+      wheelGeometry.dispose();
+      wheelGeometry = buildWheel(wheelId);
+      for (const wheel of wheels) wheel.geometry = wheelGeometry;
+    }
     restLength = next.suspension.restLengthM;
     footprint.set(next.halfWidthM * 2, next.halfLengthM * 2);
     const parts = buildCoachwork(next, circuit);

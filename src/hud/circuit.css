@@ -112,10 +112,19 @@
 }
 .ct-art .ct-map {
   position: absolute;
-  inset: 4% 0;
-  width: 100%;
-  height: 84%;
+  inset: 4% 0 0;
+  width: 94%;
+  height: 76%;
   filter: drop-shadow(0 9px 10px #02071499);
+}
+.ct-showroom {
+  position: absolute;
+  bottom: -0.5%;
+  right: -1%;
+  width: 44%;
+  aspect-ratio: 9/4;
+  background: url('/circuits/cars.webp') center 0 / 100% auto no-repeat;
+  pointer-events: none;
 }
 .ct-stamp,
 .ct-track-name small {
@@ -233,8 +242,19 @@
   padding: 0.8vh 0;
   font-weight: 650;
 }
+.ct-part output {
+  margin-left: auto;
+  margin-right: 0.85em;
+  color: var(--muted);
+  font-size: 0.82em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ct-part .ct-upgraded {
+  color: var(--aqua);
+}
 .ct-part .ct-choice {
-  width: 57%;
+  width: 49%;
   background: none;
   gap: 5px;
   padding: 0;

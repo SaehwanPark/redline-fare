@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import type { VehiclePreset } from '../shared/presets';
+import { circuitTrim, rims, tailLamps } from './circuit-coachwork';
+import type { VehicleId, VehiclePreset } from '../shared/presets';
 import { buildCabin, buildShoulder, rearValance } from './vehicle-panels';
 import { MeshBatch, type Point } from './mesh-batch';
 
@@ -109,6 +110,7 @@ export function buildCoachwork(p: VehiclePreset, circuit = false) {
 
   buildShoulder(paint, w, l, baseFront, baseRear);
   if (circuit) {
+    circuitTrim(p, paint, trim, roof, lip);
     circuitHood(paint, trim, w, l, baseFront, rally);
     if (p.id.startsWith('rr_')) {
       // Vented deck above the rear engine. Keep clear of the glass and lamps.
@@ -149,7 +151,15 @@ export function buildCoachwork(p: VehiclePreset, circuit = false) {
     trim.box(0x637282, [0.178, 0.081, 0.022], [side * (w + 0.12), 0.066, baseFront + 0.328], 0.01);
     trim.box(0x273244, [0.019, 0.04, 0.164], [side * w, -0.168, 0.134]);
     if (!sport) trim.box(0x273244, [0.019, 0.04, 0.164], [side * w, -0.168, 1.01]);
-    trim.box(0x252d3a, [0.028, 0.052, 2 * l - 0.44], [side * (w - 0.017), -0.434, 0]);
+    if (circuit) {
+      const arch = p.wheelRadiusM + 0.036;
+      const span = p.frontAxleZM + p.rearAxleZM - 2 * arch;
+      trim.box(
+        0x252d3a,
+        [0.028, 0.044, span],
+        [side * (w - 0.017), -0.434, (p.rearAxleZM - p.frontAxleZM) / 2],
+      );
+    } else trim.box(0x252d3a, [0.028, 0.052, 2 * l - 0.44], [side * (w - 0.017), -0.434, 0]);
     // Independent front, stop, reverse and hazard circuits.
     for (const end of [-1, 1]) {
       hazards.box(
@@ -161,16 +171,19 @@ export function buildCoachwork(p: VehiclePreset, circuit = false) {
     }
     heads.box(white, [w * 0.43, 0.108, 0.068], [side * w * 0.568, -0.206, -l - 0.01], 0.027);
     trim.box(0x161a21, [0.32, 0.084, 0.066], [side * w * 0.686, -0.56, -l + 0.004], 0.02);
-    // Two independently shaped lenses on one circuit. The thin gasket and
-    // the inboard lower edge follow the dark panel behind the main strip.
-    const outer = side * w * 0.682;
-    const inner = side * w * 0.475;
-    brakes.box(white, [w * 0.199, 0.082, 0.056], [outer, -0.18, l + 0.019], 0.018);
-    brakes.box(white, [w * 0.184, 0.057, 0.056], [inner, -0.1675, l + 0.019], 0.015);
-    trim.box(0x962536, [w * 0.177, 0.019, 0.046], [inner, -0.212, l + 0.018]);
-    trim.box(0x536071, [w * 0.615, 0.014, 0.027], [side * w * 0.48, -0.11, l + 0.013]);
-    brakes.box(white, [w * 0.195, 0.031, 0.054], [side * w * 0.683, -0.253, l + 0.018], 0.009);
-    reverse.box(white, [w * 0.169, 0.032, 0.055], [side * w * 0.455, -0.253, l + 0.018], 0.008);
+    if (circuit && p.id !== 'ff_compact') tailLamps(p, side, trim, brakes, reverse);
+    else {
+      // Two independently shaped lenses on one circuit. The thin gasket and
+      // the inboard lower edge follow the dark panel behind the main strip.
+      const outer = side * w * 0.682;
+      const inner = side * w * 0.475;
+      brakes.box(white, [w * 0.199, 0.082, 0.056], [outer, -0.18, l + 0.019], 0.018);
+      brakes.box(white, [w * 0.184, 0.057, 0.056], [inner, -0.1675, l + 0.019], 0.015);
+      trim.box(0x962536, [w * 0.177, 0.019, 0.046], [inner, -0.212, l + 0.018]);
+      trim.box(0x536071, [w * 0.615, 0.014, 0.027], [side * w * 0.48, -0.11, l + 0.013]);
+      brakes.box(white, [w * 0.195, 0.031, 0.054], [side * w * 0.683, -0.253, l + 0.018], 0.009);
+      reverse.box(white, [w * 0.169, 0.032, 0.055], [side * w * 0.455, -0.253, l + 0.018], 0.008);
+    }
     trim.box(0x9c202b, [0.235, 0.038, 0.029], [side * w * 0.69, -0.603, l + 0.001]);
     if (sport || side < 0) {
       for (const [radius, col, offset] of [
@@ -205,7 +218,7 @@ export function buildCoachwork(p: VehiclePreset, circuit = false) {
   return { paint, glass, trim, heads, brakes, reverse, hazards };
 }
 
-export function buildWheel() {
+export function buildWheel(id?: VehicleId) {
   const batch = new MeshBatch();
   batch.add(new THREE.CylinderGeometry(0.312, 0.312, 0.228, 28).rotateZ(Math.PI / 2), 0x10141d);
   // Only the outboard face carries the rim, spokes and hub. The closed
@@ -219,10 +232,13 @@ export function buildWheel() {
     new THREE.TorusGeometry(0.218, 0.019, 6, 24).rotateY(Math.PI / 2).translate(x, 0, 0),
     alloy,
   );
-  for (let i = 0; i < 10; i++) {
+  const [spokes, width, tint] = id ? rims[id] : [10, 0.03, alloy];
+  for (let i = 0; i < spokes; i++) {
     batch.add(
-      new THREE.BoxGeometry(0.022, 0.209, 0.03).translate(x, 0.112, 0).rotateX(Math.PI * 0.2 * i),
-      alloy,
+      new THREE.BoxGeometry(0.022, 0.209, width)
+        .translate(x, 0.112, 0)
+        .rotateX(Math.PI * (2 / spokes) * i),
+      tint,
     );
   }
   batch.add(

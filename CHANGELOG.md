@@ -5,7 +5,9 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [1.25.0] - 2026-12-21
 
-- Compare circuit braking and corner exits against fixed inputs and independent runs. Verify complete laps, sector times and ghost bytes with a virtual pad on production Chrome builds.
+- Reduce wheel lock during sustained circuit braking and reserve traction on corner exits. Keep physics version 2 lap times and ghosts separate from earlier runs.
+- Give the eight cars individual lamps, trim and wheels. Preview each car with live part specifications and align its wheels and shadow on banks.
+- Verify lap times, splits and ghost bytes with a virtual pad in production Chrome builds. Compare fixed inputs, independent runs and existing city saves.
 
 ## [1.24.1] - 2026-12-21
 
