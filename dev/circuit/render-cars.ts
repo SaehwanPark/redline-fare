@@ -1,9 +1,13 @@
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const server = await createServer({
+  // The studio loads separately from the game. Scanning the game entry first
+  // can load two Three.js instances and drop RoomEnvironment's PointLight.
+  cacheDir: 'node_modules/.vite-circuit-studio',
+  optimizeDeps: { entries: ['dev/circuit/studio.ts'] },
   logLevel: 'error',
   server: { hmr: false, host: '127.0.0.1', port: 4381 },
 });
@@ -15,7 +19,11 @@ try {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(m.text());
+      if (
+        m.type() === 'error' ||
+        /Multiple instances of Three\.js|Light node not found/.test(m.text())
+      )
+        errors.push(m.text());
     });
     await page.route('**/cars.html', (request) =>
       request.fulfill({
@@ -32,7 +40,10 @@ try {
     assert(result.startsWith('data:image/webp;base64,'));
     const bytes = Buffer.from(result.split(',')[1], 'base64');
     assert(bytes.length > 1e4);
-    writeFileSync('public/circuits/cars.webp', bytes);
+    const path = 'public/circuits/cars.webp';
+    if (process.argv.includes('--check')) {
+      assert(bytes.equals(readFileSync(path)), 'Generated vehicle previews differ from ' + path);
+    } else writeFileSync(path, bytes);
     console.log('Circuit menu vehicle previews', bytes.length, 'bytes');
   } finally {
     await browser.close();
