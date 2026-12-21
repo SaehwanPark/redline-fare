@@ -1,9 +1,9 @@
 import { lowerFlank } from './vehicle-arches';
-import { hatchLenses, raisedLens, tailFinish } from './vehicle-finish';
+import { cornerLights, hatchLenses, raisedLens, tailFinish } from './vehicle-finish';
 import * as THREE from 'three';
 import { circuitTrim, tailLamps } from './circuit-coachwork';
 import type { VehiclePreset } from '../shared/presets';
-import { buildCabin, buildShoulder, rearValance } from './vehicle-panels';
+import { buildCabin, buildShoulder, bumper } from './vehicle-panels';
 import { MeshBatch, type Point } from './mesh-batch';
 
 const rubber = 0x151a24;
@@ -42,18 +42,6 @@ export function loft(batch: MeshBatch, tint: number, ...sections: Section[]) {
   batch.quad(tint, bottom[1]!, bottom[4]!, bottom[3]!, bottom[2]!);
 }
 
-function beam(batch: MeshBatch, tint: number, p: Point, q: Point, thickness: number) {
-  const start = new THREE.Vector3(...p);
-  const axis = new THREE.Vector3(...q).sub(start);
-  const geo = new THREE.BoxGeometry(thickness, axis.length(), thickness);
-  const rotation = new THREE.Quaternion().setFromUnitVectors(
-    new THREE.Vector3(0, 1, 0),
-    axis.normalize(),
-  );
-  geo.applyQuaternion(rotation);
-  batch.add(geo.translate((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2), tint);
-}
-
 export function buildCoachwork(p: VehiclePreset) {
   const paint = new MeshBatch(),
     glass = new MeshBatch(),
@@ -90,21 +78,26 @@ export function buildCoachwork(p: VehiclePreset) {
   // Lower valances and inset tail panel.
   for (const end of [-1, 1]) {
     const z = end * (l - 0.172);
-    if (end > 0) rearValance(paint, w, l);
-    else paint.box(0xd6ddea, [2 * w - 0.034, 0.37, 0.364], [0, -0.485, z], 0.088);
+    bumper(paint, w, l, end);
     trim.box(rubber, [2 * w - 0.134, 0.145, 0.306], [0, -0.728, z], 0.056);
     trim.box(0x10151e, [w * 1.87, 0.195, 0.085], [0, -0.215, end * (l - 0.029)], 0.04);
   }
-  buildCabin(paint, glass, trim, w, roof, baseFront, baseRear, topFront, topRear, lip, hatch);
+  buildCabin(
+    paint,
+    glass,
+    trim,
+    w,
+    roof,
+    baseFront,
+    baseRear,
+    topFront,
+    topRear,
+    lip,
+    hatch,
+    sport,
+  );
   for (const side of [-1, 1]) {
     lowerFlank(p, side, paint, trim);
-    beam(
-      trim,
-      rubber,
-      [side * (w - 0.074), -0.022, 0.24],
-      [side * (w - 0.214), roof - 0.05, 0.26],
-      sport ? 0.058 : 0.098,
-    );
     trim.box(
       0x202934,
       [0.045, 0.04, baseRear - baseFront - 0.25],
@@ -112,7 +105,8 @@ export function buildCoachwork(p: VehiclePreset) {
     );
     trim.box(rubber, [0.22, 0.055, 0.095], [side * (w + 0.006), 0.028, baseFront + 0.26]);
     paint.box(white, [0.216, 0.108, 0.154], [side * (w + 0.116), 0.063, baseFront + 0.255], 0.045);
-    trim.box(0x637282, [0.178, 0.081, 0.022], [side * (w + 0.12), 0.066, baseFront + 0.328], 0.01);
+    raisedLens(trim, 0x152330, [side * (w + 0.12), 0.066, baseFront + 0.336], 0.189, 0.085, 0.023);
+    raisedLens(trim, 0x7891a4, [side * (w + 0.12), 0.066, baseFront + 0.339], 0.163, 0.074, 0.005);
     for (const z of sport ? [0.128] : [0.128, 0.956]) {
       trim.box(0x172132, [0.013, 0.044, 0.167], [side * w, -0.166, z]);
       trim.box(
@@ -121,33 +115,37 @@ export function buildCoachwork(p: VehiclePreset) {
         [side * (w + 0.007), -0.158, z],
       );
     }
+    cornerLights(p, side, trim, brakes, heads, hazards);
     // Independent front, stop, reverse and hazard circuits.
     raisedLens(hazards, white, [side * w * 0.846, -0.204, l + 0.047], 0.102, 0.105, 0.047);
     // Front faces look down the negative local Z axis.
-    raisedLens(hazards, white, [side * w * 0.846, -0.204, -l - 0.043], -0.102, 0.105, -0.047);
-    raisedLens(heads, white, [side * w * 0.568, -0.206, -l - 0.044], -w * 0.43, 0.108, -0.044);
-    raisedLens(trim, 0x161a21, [side * w * 0.686, -0.56, -l - 0.03], -0.32, 0.084, -0.051);
+    raisedLens(hazards, white, [side * w * 0.846, -0.204, -l - 0.043], 0.102, 0.105, -0.047);
+    raisedLens(heads, white, [side * w * 0.568, -0.206, -l - 0.044], w * 0.43, 0.108, -0.044);
+    raisedLens(trim, 0x161a21, [side * w * 0.686, -0.56, -l - 0.03], 0.32, 0.084, -0.051);
     if (p.id !== 'ff_compact') tailLamps(p, side, trim, brakes, reverse);
     else hatchLenses(w, l, side, trim, brakes, reverse);
     trim.box(0x9c202b, [0.235, 0.038, 0.029], [side * w * 0.69, -0.603, l + 0.001]);
     if (sport || side < 0) {
-      for (const [radius, col, offset] of [
-        [0.059, alloy, 0],
-        [0.045, 0x080d16, 0.006],
-      ] as const) {
-        trim.add(
-          new THREE.CylinderGeometry(radius, radius, 0.205, 16)
-            .rotateX(Math.PI / 2)
-            .translate(side * w * 0.705, -0.748, l - 0.069 + offset),
-          col,
-        );
-      }
+      trim.add(
+        new THREE.CircleGeometry(0.045, 16).translate(side * w * 0.705, -0.748, l + 0.0335),
+        0x070b12,
+      );
+      trim.add(
+        new THREE.RingGeometry(0.045, 0.059, 16).translate(side * w * 0.705, -0.748, l + 0.0335),
+        alloy,
+      );
+      trim.add(
+        new THREE.CylinderGeometry(0.059, 0.059, 0.205, 16, 1, true)
+          .rotateX(Math.PI / 2)
+          .translate(side * w * 0.705, -0.748, l - 0.069),
+        0x868d98,
+      );
     }
   }
   trim.box(0x101721, [w * 0.95, 0.214, 0.049], [0, -0.556, -l]);
   for (let i = 0; i < 3; i++)
     trim.box(0x626a76, [w * 0.84, 0.013, 0.032], [0, -0.613 + i * 0.065, -l - 0.026]);
-  trim.box(rubber, [0.57, 0.195, 0.064], [0, -0.477, l + 0.008], 0.03);
+  raisedLens(trim, rubber, [0, -0.477, l + 0.04], 0.57, 0.195, 0.064);
   tailFinish(p, trim, paint, hatch, roof, lip);
   if (hatch) {
     trim.box(0x202733, [0.49, 0.047, 0.028], [0, roof - 0.03, lip - 0.009]);

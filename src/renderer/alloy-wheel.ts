@@ -74,7 +74,8 @@ export function buildWheel(id: VehicleId = 'ff_compact') {
       const far = (i: number) => edge(i, i ? 0.095 : 0.108);
       const near = (i: number) => root(i, i ? 0.087 : 0.101);
       b.quad(side < 0 ? tint : steel, near(a), far(a), far(c), near(c));
-      b.quad(0x313a47, near(side), far(side), edge(side, 0.066), root(side, 0.067));
+      if (side > 0) b.quad(0x313a47, near(side), far(side), edge(side, 0.066), root(side, 0.067));
+      else b.quad(0x313a47, root(side, 0.067), edge(side, 0.066), far(side), near(side));
     }
   }
   ring(b, 0.074, 0.057, 0.103, 0.052, 0x67727d, 16);
@@ -83,10 +84,26 @@ export function buildWheel(id: VehicleId = 'ff_compact') {
   for (let i = 0; i < 5; i++) {
     const a = (2 * Math.PI * i) / 5;
     b.add(
+      new THREE.CircleGeometry(0.007, 6)
+        .rotateY(Math.PI / 2)
+        .translate(...spoke(a, 0.1125, 0.038, 0)),
+      0x87919c,
+    );
+    b.add(
       new THREE.CylinderGeometry(0.007, 0.007, 0.009, 6, 1, true)
         .rotateZ(Math.PI / 2)
         .translate(...spoke(a, 0.108, 0.038, 0)),
       steel,
+    );
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6;
+    b.quad(
+      0x1c242c,
+      spoke(a, 0.061, 0.128, -0.013),
+      spoke(a, 0.061, 0.16, 0.011),
+      spoke(a, 0.061, 0.16, 0.017),
+      spoke(a, 0.061, 0.128, -0.007),
     );
   }
   return b.build();

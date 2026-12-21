@@ -17,7 +17,7 @@ await checkChrome('conflicts', async (page, url, backend, base) => {
     assert.equal(r.brakes, r.light ? 4 : 2);
     assert.equal(r.signals, r.blink ? 2 + Number(r.indicator === 'left') : 0);
   }
-  encodeVideo(base, 10);
+  if (!process.argv.includes('--stills')) encodeVideo(base, 10);
   writeFileSync(base + '.json', JSON.stringify(rows, null, 2));
   const last = rows.at(-1)!;
   console.log(last);

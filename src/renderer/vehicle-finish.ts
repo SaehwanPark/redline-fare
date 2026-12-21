@@ -62,8 +62,12 @@ export function tailFinish(
     trim.box(satin, [0.017, 0.111, 0.13], [x, -0.739, l - 0.039]);
   }
   for (const s of [-1, 1]) {
-    paint.box(0xc1ccdc, [w * 0.283, 0.105, 0.254], [s * w * 0.806, -0.664, l - 0.153], 0.039);
     trim.box(0x111b26, [0.008, 0.152, 0.018], [s * w * 0.342, -0.21, l + 0.016]);
+    // Corner vents in the bumper return, above the bottom reflector.
+    const x0 = s * w * 0.802;
+    raisedLens(trim, 0x18212f, [x0, -0.531, l + 0.004], 0.068, 0.119, 0.056);
+    for (let i = 0; i < 3; i++)
+      trim.box(0x495461, [0.057, 0.008, 0.012], [x0, -0.569 + i * 0.034, l + 0.004]);
     // Chamfered double slash badge. No manufacturer lettering.
     const x = 0.018 * s;
     trim.quad(
@@ -74,17 +78,15 @@ export function tailFinish(
       [x + 0.004, -0.169, l + 0.04],
     );
     if (hatch) {
-      const inner = w * 0.674,
-        outer = w * 0.787;
-      const a = s > 0 ? inner : -outer,
-        b = s > 0 ? outer : -inner;
-      trim.quad(
-        ink,
-        [a, roof - 0.065, lip - 0.079],
-        [b, roof - 0.065, lip - 0.079],
-        [b, roof - 0.024, lip - 0.003],
-        [a, roof - 0.024, lip - 0.003],
-      );
+      const x = s * w * 0.665;
+      trim.box(ink, [0.048, 0.055, 0.176], [x, roof - 0.047, lip - 0.115]);
+      // A gusset runs into the C pillar below the glass seal.
+      const a: Point = [x, roof - 0.143, lip - 0.22],
+        b: Point = [x, roof - 0.142, lip - 0.157];
+      const c: Point = [x, roof - 0.049, lip - 0.052],
+        d: Point = [x, roof - 0.049, lip - 0.226];
+      if (s > 0) trim.quad(ink, b, a, d, c);
+      else trim.quad(ink, a, b, c, d);
     }
   }
   trim.box(0x18202c, [0.596, 0.022, 0.041], [0, -0.368, l + 0.012]);
@@ -106,7 +108,7 @@ export function raisedLens(
   depth: number,
 ) {
   const [x, y, z] = centre;
-  const edge = Math.min(0.019, height * 0.24, Math.abs(width) * 0.23);
+  const edge = Math.min(0.019, height * 0.24, width * 0.23);
   const at = (i: number, inner: boolean): Point => {
     const t = i % 8;
     const sx = t < 2 || t >= 6 ? 1 : -1,
@@ -114,7 +116,7 @@ export function raisedLens(
     const bevel = inner ? 0 : edge * 0.52;
     const q = (t + 1) % 4;
     return [
-      x + Math.sign(width) * sx * (Math.abs(width) / 2 - (q < 2 ? 0 : edge) - bevel),
+      x + Math.sign(depth) * sx * (width / 2 - (q < 2 ? 0 : edge) - bevel),
       y + sy * (height / 2 - (q < 2 ? edge : 0) - bevel),
       z - (inner ? depth : 0),
     ];
@@ -123,4 +125,57 @@ export function raisedLens(
     batch.quad(color, at(i, true), at(i + 1, true), at(i + 1, false), at(i, false));
   for (let i = 1; i < 7; i += 2)
     batch.quad(color, at(0, false), at(i, false), at(i + 1, false), at(i + 2, false));
+}
+
+// Turn the lenses and their gaskets around each quarter so that the
+// direction of travel is legible from a side view too.
+export function cornerLights(
+  p: VehiclePreset,
+  side: number,
+  trim: MeshBatch,
+  brakes: MeshBatch,
+  heads: MeshBatch,
+  hazards: MeshBatch,
+) {
+  const w = p.halfWidthM,
+    l = p.halfLengthM;
+  for (const end of [-1, 1]) {
+    const profile = [
+      [0.129, 0.03],
+      [0.087, 0.018],
+      [0.048, -0.014],
+      [0.015, -0.064],
+      [-0.003, -0.124],
+      [-0.006, -0.178],
+      [-0.007, -0.27],
+    ] as const;
+    function band(
+      batch: MeshBatch,
+      tint: number,
+      first: number,
+      last: number,
+      top: number,
+      bottom: number,
+      d: number,
+    ) {
+      const point = (j: number, k: number): Point => {
+        const [x, z] = profile[j]!;
+        const t = j / 6;
+        return [
+          side * (w - x + d * t),
+          -0.205 + 0.047 * t * t + (top * k + bottom * (1 - k)) * (1 - 0.59 * t * t),
+          end * (l + z + d * (1 - t)),
+        ];
+      };
+      for (let i = first; i < last; i++) {
+        const a = side === end ? i : i + 1,
+          b = side === end ? i + 1 : i;
+        batch.quad(tint, point(a, 0), point(b, 0), point(b, 1), point(a, 1));
+      }
+    }
+    band(trim, ink, 0, 6, 0.094, -0.095, 0);
+    band(trim, end > 0 ? 0x6a0b13 : 0x5a6973, 1, 6, 0.074, -0.071, 0.003);
+    band(end > 0 ? brakes : heads, white, 1, 6, 0.056, 0.023, 0.007);
+    band(hazards, white, 1, 4, 0.001, -0.045, 0.008);
+  }
 }

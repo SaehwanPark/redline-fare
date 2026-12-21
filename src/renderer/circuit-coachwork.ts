@@ -1,3 +1,4 @@
+import { raisedLens } from './vehicle-finish';
 import { wheelOpening } from './vehicle-arches';
 import * as THREE from 'three';
 import type { VehicleId, VehiclePreset } from '../shared/presets';
@@ -122,9 +123,12 @@ export function tailLamps(
     const sport = p.id === 'fr_grand';
     for (let i = 0; i < 3; i++) {
       const h = sport ? 0.14 : 0.085 + 0.023 * i;
-      brakes.box(lens, [w * 0.088, h, 0.056], [x * (0.485 + 0.124 * i), -0.14 - h / 2, z], 0.015);
+      const cx = x * (0.485 + 0.124 * i),
+        cy = -0.14 - h / 2;
+      raisedLens(trim, 0x721226, [cx, cy, z + 0.015], w * 0.102, h + 0.016, 0.035);
+      raisedLens(brakes, lens, [cx, cy, z + 0.028], w * 0.074, h, 0.016);
     }
-    reverse.box(lens, [w * 0.09, 0.043, 0.046], [x * 0.358, -0.245, z], 0.009);
+    raisedLens(reverse, lens, [x * 0.358, -0.245, z + 0.023], w * 0.09, 0.043, 0.046);
     return;
   }
   const hatch = p.id === 'awd_hatch';
@@ -147,5 +151,12 @@ export function tailLamps(
       [x * (wide ? 0.687 : 0.571), -0.252, z],
       0.012,
     );
-  reverse.box(lens, [w * 0.155, 0.035, 0.047], [x * 0.472, metallic ? -0.205 : -0.254, z], 0.008);
+  raisedLens(
+    reverse,
+    lens,
+    [x * 0.472, metallic ? -0.205 : -0.254, z + 0.0235],
+    w * 0.155,
+    0.035,
+    0.047,
+  );
 }

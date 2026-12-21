@@ -104,31 +104,44 @@ export function buildShoulder(
   );
 }
 
-export function rearValance(paint: MeshBatch, w: number, l: number) {
-  // A crown across the bumper catches the lower horizon. Sink the centre
-  // behind the plate and roll the shoulders into the two rear quarters.
-  const sections = [
-    [-0.67, 0.103, -0.053],
-    [-0.64, 0.05, -0.012],
-    [-0.598, 0.026, 0.004],
-    [-0.53, 0.018, 0.01],
-    [-0.44, 0.017, 0.009],
-    [-0.377, 0.02, -0.001],
-    [-0.331, 0.05, -0.009],
-    [-0.3, 0.093, -0.034],
+// One continuous return rolls each bumper into the quarter panels. Its
+// side edge follows the same straight line as the end of lowerFlank.
+export function bumper(paint: MeshBatch, w: number, l: number, end: number) {
+  const profile = [
+    [-0.755, -0.089],
+    [-0.708, -0.058],
+    [-0.67, -0.023],
+    [-0.64, -0.006],
+    [-0.598, 0.004],
+    [-0.53, 0.01],
+    [-0.44, 0.009],
+    [-0.377, 0.002],
+    [-0.331, -0.009],
+    [-0.304, -0.016],
+    [-0.264, -0.018],
   ] as const;
-  panel(paint, 0xd6ddea, 28, sections.length - 1, (u, v) => {
-    const [y, offset, z] = sections[Math.round(v * (sections.length - 1))]!;
+  const n = profile.length - 1;
+  const edge = (y: number) => w - (0.043 * (-0.164 - y)) / 0.591;
+  const curve = (y: number) => 0.149 + 0.027 * Math.min(1, Math.abs(y + 0.48) / 0.25);
+  const tint = 0xdbe5f6;
+  panel(paint, tint, 12, n, (u, v) => {
+    const [y, z] = profile[Math.round(v * n)]!;
     const t = 2 * u - 1;
     const recess =
-      0.024 * Math.max(0, 1 - ((y + 0.475) / 0.15) ** 2) * Math.max(0, 1 - (t / 0.45) ** 4);
-    return [t * (w - offset), y, l + z - 0.018 * t * t - 0.13 * t ** 12 - recess];
+      end > 0
+        ? 0.026 * Math.max(0, 1 - ((y + 0.475) / 0.15) ** 2) * Math.max(0, 1 - (t / 0.48) ** 4)
+        : 0;
+    return [end * t * (edge(y) - curve(y)), y, end * (l + z - 0.017 * t * t - recess)];
   });
   for (const side of [-1, 1]) {
-    panel(paint, 0xd6ddea, 3, sections.length - 1, (u, v) => {
-      const [y, offset, z] = sections[Math.round(v * (sections.length - 1))]!;
-      const t = side > 0 ? u : 1 - u;
-      return [side * (w - offset - 0.01 * t * t), y, l + z - 0.148 - t * (0.206 + z)];
+    panel(paint, tint, 5, n, (u, v) => {
+      const [y, z] = profile[Math.round(v * n)]!;
+      const a = ((side === end ? u : 1 - u) * Math.PI) / 2;
+      return [
+        side * (edge(y) - curve(y) * (1 - Math.sin(a))),
+        y,
+        end * (l - 0.17 + (0.153 + z) * Math.cos(a)),
+      ];
     });
   }
 }
@@ -145,6 +158,7 @@ export function buildCabin(
   topRear: number,
   lip: number,
   hatch: boolean,
+  sport: boolean,
 ) {
   const span = (v: number) => w - 0.075 - 0.147 * v + 0.035 * 4 * v * (1 - v);
   const high = (v: number) => -0.026 + (roof - 0.004) * v;
@@ -185,11 +199,31 @@ export function buildCabin(
     }
   }
   for (const side of [1, -1]) {
-    panel(glass, white, 6, 8, (u, v) => {
+    const sideGlass: Profile = (u, v) => {
       const front = pane(side, v, -1)[2] + radius(v);
       const back = pane(side, v, 1)[2] - radius(v);
       return [side * span(v), high(v), front + (back - front) * (side > 0 ? 1 - u : u)];
-    });
+    };
+    panel(glass, white, 6, 8, sideGlass);
+    for (const edge of [0, 1]) {
+      panel(trim, seal, 6, 1, (u, v) => {
+        const [x, y, z] = sideGlass(u, edge ? 0.95 + 0.05 * v : 0.046 * v);
+        return [x + side * 0.003, y, z];
+      });
+    }
+    // The pillars conform to the compound curvature of the side glass.
+    panel(trim, 0x151b25, 1, 8, (u, v) => [
+      side * (span(v) + 0.005),
+      high(v),
+      0.242 + 0.083 * v - side * (u - 0.5) * (sport ? 0.055 : 0.088),
+    ]);
+    if (hatch) {
+      panel(trim, seal, 1, 8, (u, v) => [
+        side * (span(v) + 0.004),
+        high(v),
+        1.134 - 0.048 * v - side * (u - 0.5) * 0.033,
+      ]);
+    }
   }
 
   // Heater traces lie on the curved rear pane. Keep them under a pixel wide

@@ -93,23 +93,29 @@ export function lowerFlank(p: VehiclePreset, side: number, paint: MeshBatch, tri
   ridge(-0.384, -0.328, 0.001, 0.013, 0x94a4bd);
   ridge(-0.328, -0.309, 0.013, 0.007, 0xffffff);
 
-  for (const z of [front + 0.033, 0.258, rear - 0.025]) {
-    const end = z > 0.3 ? z + 0.32 : z - 0.026;
+  const twoDoor = p.id.startsWith('fr_') || p.id.startsWith('rr_');
+  for (const z of twoDoor ? [front + 0.033, 0.258] : [front + 0.033, 0.258, rear - 0.025]) {
+    const end = z > 0.3 ? 1.112 : z < 0 ? z - 0.026 : 0.243;
     const seams = [
-      point(z, -0.69, 0.009),
-      point(z, -0.5, 0.004),
-      point(z, -0.332, 0.014),
-      point(z, -0.232, 0.006),
-      point(end, -0.156, 0.004),
-      [side * (w - 0.009), -0.102, end] as Point,
-      [side * (w - 0.041), -0.054, end] as Point,
-      [side * (w - 0.069), -0.026, end] as Point,
+      point(z, -0.684, 0.016),
+      point(z, -0.645, 0.019),
+      point(z, -0.518, 0.004),
+      point(z, -0.385, 0.005),
+      point(z, -0.328, 0.017),
+      point(z + (end - z) * 0.16, -0.299, 0.009),
+      point(z + (end - z) * 0.68, -0.267, 0.007),
+      point(end, -0.218, 0.013),
+      point(end, -0.162, 0.007),
+      [side * (w - 0.004), -0.108, end] as Point,
+      [side * (w - 0.022), -0.074, end] as Point,
+      [side * (w - 0.041), -0.053, end] as Point,
+      [side * (w - 0.07), -0.026, end] as Point,
     ];
     const shift = ([x, y, z]: Point): Point => [x, y, z + side * 0.009];
     for (let j = 1; j < seams.length; j++) {
       const a = seams[j - 1]!,
         b = seams[j]!;
-      trim.quad(0x1e2530, a, b, shift(b), shift(a));
+      trim.quad(0x252c39, a, b, shift(b), shift(a));
     }
   }
 }

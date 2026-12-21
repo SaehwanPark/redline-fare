@@ -97,6 +97,7 @@
     "art:compare": "node scripts/art-compare.mjs",
     "art:contacts": "node --import tsx dev/art/contacts.ts",
     "art:wheels": "node --import tsx dev/art/wheels.ts",
+    "art:fleet": "node --import tsx dev/art/fleet.ts",
     "art:gate": "node scripts/art-gate.mjs",
     "art:package": "node scripts/art-package.mjs"
   },
