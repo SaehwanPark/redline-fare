@@ -30,7 +30,7 @@ export class Driver {
       goals[j] = Math.min(goals[j]!, Math.sqrt(goals[k]! ** 2 + 2 * ds * (4.5 + 9 * p[j]!.grade)));
     }
   }
-  drive(v: Readonly<VehicleSnapshot>, loc: TrackPosition) {
+  drive(v: Readonly<VehicleSnapshot>, loc: TrackPosition, lateralTarget = 0) {
     const { points: p, length } = this.track,
       n = p.length,
       speed = v.speedMs;
@@ -41,7 +41,7 @@ export class Driver {
     const a = p[j]!,
       b = p[(j + 1) % n]!,
       f = (s - a.s) / ((b.s || length) - a.s);
-    const offset = 0.13 * Math.sin(loc.s * 0.018 + this.seed);
+    const offset = lateralTarget + 0.13 * Math.sin(loc.s * 0.018 + this.seed);
     const x = a.x + f * (b.x - a.x) + offset * a.rx - v.position.x,
       z = a.z + f * (b.z - a.z) + offset * a.rz - v.position.z;
     const yaw = yawFromQuat(v.rotation) + v.yawRateRadS * 0.16 * smoothstep(22, 38, speed);
