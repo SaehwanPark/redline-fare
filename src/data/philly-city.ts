@@ -1,3 +1,4 @@
+import { landmarkWalls } from '../shared/landmark-parts';
 import { streetLayout } from '../shared/street-layout';
 import rawPhillyPack from './generated/philly-pack.json';
 import {
@@ -373,6 +374,8 @@ function buildCityPackFromJson(json: CityPackJson): CityDataPack {
   const buildings: readonly BuildingBlockDef[] = graph.buildings;
   const street = streetLayout(graph, json);
   walls.push(...street.obstacles, ...street.borders.rails);
+  for (const river of street.rivers) walls.push(...river.walls);
+  for (const landmark of json.landmarks) walls.push(...landmarkWalls(landmark));
   const curbs = street.borders.curbs;
   const { gridCount, chunks } = buildSpatialChunks(
     halfExtentM,

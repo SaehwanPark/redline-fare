@@ -1,3 +1,4 @@
+import { riverPlane } from './quay';
 import { waitingPlaces } from './boarding';
 import { WaitingPassenger } from './waiting-passenger';
 import { lawn } from './civic-ground';
@@ -89,10 +90,13 @@ export class CityOverlays {
 
     // 0. World Water (Schuylkill River), Parks, Road Deck (clean bridges & curves), & Potholes
     if (layout?.waterZones && layout.waterZones.length > 0) {
-      const wGeom = new THREE.PlaneGeometry(1, 1);
-      wGeom.rotateX(-Math.PI * 0.5);
       this.waves = riverNormals();
       const river = layout.waterZones[0]!;
+      const surface = layout.street?.rivers[0];
+      const wGeom =
+        surface && layout.waterZones.length === 1
+          ? riverPlane(river, surface.cells)
+          : new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI * 0.5);
       const night = this.facades.night;
       const banks =
         layout.waterZones.length === 1 && river.yawRad === 0 && layout.landmarks?.length;

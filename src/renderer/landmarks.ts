@@ -1,3 +1,4 @@
+import { landmarkParts } from '../shared/landmark-parts';
 import { civicHall } from './civic-hall';
 import * as THREE from 'three';
 import type { LandmarkDef } from '../shared/city-pack';
@@ -14,14 +15,16 @@ function landmark(lm: LandmarkDef, wall: MeshBatch, glow: MeshBatch) {
   if (lm.kind === 'city_hall' || lm.kind === 'independence_hall') {
     civicHall(lm, wall, glow);
   } else if (lm.kind === 'chinatown_gate') {
-    const gap = Math.max(6.2, w * 0.88);
-    for (const side of [-1, 1]) {
+    const parts = landmarkParts(lm);
+    const gap = parts[1]!.x;
+    for (const { x, width, height, length } of parts) {
       wall.add(
-        new THREE.CylinderGeometry(0.67, 0.791, h * 0.721, 10).translate(side * gap, h * 0.36, 0),
+        new THREE.CylinderGeometry(0.67, 0.791, h * 0.721, 10).translate(x, h * 0.36, 0),
         main,
       );
-      wall.box(0x746d61, [1.89, 1.08, 1.89], [side * gap, 0.54, 0]);
-      wall.box(accent, [1.85, 0.54, 1.72], [side * gap, h * 0.57, 0]);
+      wall.box(0x746d61, [width, height, length], [x, height / 2, 0]);
+      wall.box(0x9f9280, [width + 0.001, 0.142, length + 0.001], [x, height - 0.124, 0]);
+      wall.box(accent, [1.85, 0.54, 1.72], [x, h * 0.57, 0]);
     }
     wall.box(0x134f64, [2 * gap + 1.96, 1.484, l * 1.83], [0, h * 0.651, 0]);
     wall.box(main, [2 * gap + 3, 0.365, l * 2.189], [0, h * 0.727, 0]);
@@ -32,10 +35,8 @@ function landmark(lm: LandmarkDef, wall: MeshBatch, glow: MeshBatch) {
     }
   } else if (lm.kind === 'boathouse_row') {
     const step = l / 3;
-    for (let i = 0; i < 6; i++) {
-      const z = -l + (i + 0.5) * step,
-        base = h * (0.635 + 0.051 * (i % 2));
-      wall.box(i % 2 === 0 ? main : 0x986658, [1.61 * w, base, 0.83 * step], [0, base * 0.5, z]);
+    for (const [i, { z, width, length, height: base }] of landmarkParts(lm).entries()) {
+      wall.box(i % 2 === 0 ? main : 0x986658, [width, base, length], [0, base * 0.5, z]);
       wall.add(
         new THREE.ConeGeometry(0.76, 0.36 * h, 4)
           .rotateY(Math.PI / 4)
@@ -47,7 +48,7 @@ function landmark(lm: LandmarkDef, wall: MeshBatch, glow: MeshBatch) {
       for (let j = -1; j <= 1; j++)
         wall.box(
           shadow,
-          [1.625 * w, h * 0.332, step * 0.145],
+          [width + 0.002, h * 0.332, step * 0.145],
           [0, base * 0.38, z + j * step * 0.217],
         );
     }

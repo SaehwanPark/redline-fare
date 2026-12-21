@@ -5,7 +5,8 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [1.31.0] - 2026-12-21
 
-- Reproduce open bridge edges, riverbanks and drive-through scenery on the Philadelphia map with all eight cars.
+- Give the Schuylkill River solid banks and continuous edges at bridges, including the I-676 ramp. Keep the sidewalks and breakaway signals accessible.
+- Match individual Boathouse Row buildings and the Chinatown gate pillars to the space occupied by the car. Keep the central crossing and gaps between houses open.
 
 ## [1.30.0] - 2026-12-21
 

@@ -152,6 +152,15 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/quay.ts",
+      "purpose": "Bridge decks and river banks with stone coping, amber reflectors and a continuous water boundary",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/civic-hall.ts",
       "purpose": "Sculpted clock towers, stone arches, pilasters and roof pavilions for the historic halls",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",

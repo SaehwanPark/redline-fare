@@ -1,3 +1,4 @@
+import { waterfront } from './waterfront';
 import { findNearestEdge, type DistrictTag, type RoadEdge, type RoadGraph } from './road-graph';
 import type { WorldLayout, WallDef } from './world-layout';
 import { inRoad, streets, streetBorder, sidewalk, type Placement } from './street-border';
@@ -243,5 +244,6 @@ export function streetLayout(
   obstacles.push(...signals);
   const borders = streetBorder(graph, obstacles);
   borders.props.push(...pads);
-  return { signals, trees, benches, flags, lamps, obstacles, borders };
+  const rivers = (layout.waterZones ?? []).map((zone) => waterfront(zone, edges));
+  return { signals, trees, benches, flags, lamps, obstacles, borders, rivers };
 }
