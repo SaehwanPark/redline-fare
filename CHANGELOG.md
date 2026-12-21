@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.30.0] - 2026-12-21
+
+- Add layered skies and time-dependent reflections. Keep the sun shadow stable while driving.
+- Shape the twin headlight beams around the road grade and bank. Brighten running lights and separate ghost cars and guide arrows from the lit tarmac.
+- Show a waiting passenger at sidewalk pickups. Refresh the route and speed as the vehicle enters and leaves automatic alignment.
+
 ## [1.29.0] - 2026-12-21
 
 - Split long ground floors into individual shopfronts with curved, sloped and projecting canopies, lit displays, door frames and after-hours blinds. Keep the glass on the collision plane.

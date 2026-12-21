@@ -279,7 +279,7 @@
     },
     {
       "path": "src/renderer/city-sky.ts",
-      "purpose": "Procedural HDR city panorama, time-of-day sky and cloud field",
+      "purpose": "Procedural layered clouds, time-dependent sky radiance and city and forest reflections",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -297,7 +297,16 @@
     },
     {
       "path": "src/renderer/light-pools.ts",
-      "purpose": "Batched light falloff, lamp lenses and vehicle light pools",
+      "purpose": "Projected low beams, light pools, lamp lenses and pavement spill",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/waiting-passenger.ts",
+      "purpose": "Original articulated waiting passenger, coats, shoulder bag and a lit phone",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",

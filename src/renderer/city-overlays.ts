@@ -1,3 +1,5 @@
+import { waitingPlaces } from './boarding';
+import { WaitingPassenger } from './waiting-passenger';
 import { lawn } from './civic-ground';
 import { buildSkyline, riverFinish } from './riverfront';
 import * as THREE from 'three';
@@ -49,6 +51,7 @@ export class CityOverlays {
   private readonly troubleBarricadeMesh: THREE.InstancedMesh;
   private readonly troubleBeaconMesh: THREE.InstancedMesh;
 
+  private readonly passenger?: WaitingPassenger;
   private readonly curb = new CurbMarker(this.group);
   private readonly facades: ReturnType<typeof buildFacades>;
   private readonly builtLandmarks: BuiltLandmarks | null;
@@ -71,6 +74,8 @@ export class CityOverlays {
     useNodes = true,
     horizon = new THREE.Color(0xdbeafe),
   ) {
+    if (layout?.street)
+      this.passenger = new WaitingPassenger(this.group, waitingPlaces(graph, layout));
     const blocks = designBlocks(graph);
     this.facades = buildFacades(blocks, useNodes, !!layout?.landmarks?.length);
     this.group.add(this.facades.walls);
@@ -313,6 +318,7 @@ export class CityOverlays {
     if (this.chevronMesh.instanceColor) this.chevronMesh.instanceColor.needsUpdate = true;
 
     this.curb.update(curbZone, x, z, simTimeSec);
+    this.passenger?.update(curbZone, x, z, simTimeSec, nightGlowFactor);
 
     // Active trouble barricades
     const tCount = Math.min(troubles.length, MAX_TROUBLE_PROPS);
@@ -342,6 +348,7 @@ export class CityOverlays {
   }
 
   dispose(): void {
+    this.passenger?.dispose();
     this.curb.dispose();
     this.signals.dispose();
     this.traffic.dispose();

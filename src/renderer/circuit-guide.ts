@@ -3,13 +3,18 @@ import type { CornerGuide } from '../shared/circuit/guide';
 import type { TrackPosition } from '../shared/circuit/track';
 
 const COUNT = 18;
-const shape = [-0.62, -0.33, 0, 0.02, 0.62, -0.33, -0.62, 0.15, 0, 0.53, 0.62, 0.15];
+const shape = [
+  -0.62, -0.33, 0, 0.02, 0.62, -0.33, -0.62, 0.15, 0, 0.53, 0.62, 0.15, -0.675, -0.437, 0, -0.055,
+  0.675, -0.437, -0.675, 0.19, 0, 0.612, 0.675, 0.19,
+];
+const border = new THREE.Color(0x0b2430);
+const contour = [0, 1, 2, 5, 4, 3, 0];
 const tint = [0x60e5d6, 0xffcc3b, 0xff6243].map((c) => new THREE.Color(c));
 
 // A short strip of chevrons anchored to the same banked cross-sections as the wheels.
 export class GuideMarks {
-  private readonly pos = new THREE.Float32BufferAttribute(COUNT * 18, 3);
-  private readonly rgb = new THREE.Float32BufferAttribute(COUNT * 18, 3);
+  private readonly pos = new THREE.Float32BufferAttribute(COUNT * 36, 3);
+  private readonly rgb = new THREE.Float32BufferAttribute(COUNT * 36, 3);
   private readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private cell = -1;
   private pace = -1;
@@ -17,8 +22,15 @@ export class GuideMarks {
     const geo = new THREE.BufferGeometry(),
       idx: number[] = [];
     for (let i = 0; i < COUNT; i++) {
-      const k = i * 6;
+      const k = i * 12;
       idx.push(k, k + 1, k + 3, k + 3, k + 1, k + 4, k + 1, k + 2, k + 4, k + 4, k + 2, k + 5);
+      // A bevel follows the original chevron without a second coplanar
+      // overlay. The dark edge remains visible in the headlight hot spots.
+      for (let j = 0; j < 6; j++) {
+        const a = k + contour[j]!,
+          b = k + contour[j + 1]!;
+        idx.push(a, b, b + 6, a, b + 6, a + 6);
+      }
     }
     this.pos.setUsage(THREE.DynamicDrawUsage);
     this.rgb.setUsage(THREE.DynamicDrawUsage);
@@ -29,7 +41,7 @@ export class GuideMarks {
       vertexColors: true,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.82,
       depthWrite: false,
       forceSinglePass: true,
     });
@@ -51,11 +63,12 @@ export class GuideMarks {
       const j = (cell + 4 + 2 * i) % points.length;
       const p = points[j]!;
       const ratio = pace / advice.limits[j]!;
-      const c = tint[ratio > 1.03 ? 2 : ratio > 0.91 ? 1 : 0]!;
-      for (let v = 0; v < 6; v++) {
+      const color = tint[ratio > 1.03 ? 2 : ratio > 0.91 ? 1 : 0]!;
+      for (let v = 0; v < 12; v++) {
+        const c = v < 6 ? color : border;
         const side = shape[v * 2]!,
           along = shape[v * 2 + 1]!,
-          k = i * 6 + v;
+          k = i * 12 + v;
         this.pos.setXYZ(
           k,
           p.x + p.rx * side + p.rz * along,

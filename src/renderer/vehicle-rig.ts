@@ -191,15 +191,20 @@ export function buildVehicleMeshes(
 
 export type BuiltVehicleMeshes = ReturnType<typeof buildVehicleMeshes>;
 
+export function rearIntensity(braking: boolean, glow: number) {
+  return braking ? 2.6 : 0.15 + 0.237 * glow * glow;
+}
+
 export function updateSignalLights(
   veh: BuiltVehicleMeshes,
   snapshot: Pick<
     VehicleSnapshot,
     'brakingLightsOn' | 'reverseLightsOn' | 'hazardLightsOn' | 'simTimeSec'
   >,
+  glow = 0,
 ) {
   // Brake, reverse, & blinking hazard lights
-  veh.brakeMat.emissiveIntensity = snapshot.brakingLightsOn ? 2.6 : 0.15;
+  veh.brakeMat.emissiveIntensity = rearIntensity(snapshot.brakingLightsOn, glow);
   veh.reverseMat.emissiveIntensity = snapshot.reverseLightsOn ? 2.2 : 0.0;
   const hazardBlink = snapshot.hazardLightsOn && Math.floor(snapshot.simTimeSec * 4.8) % 2 === 0;
   veh.hazardMat.emissiveIntensity = hazardBlink ? 2.8 : 0.0;

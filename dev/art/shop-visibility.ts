@@ -131,6 +131,17 @@ async function measure(controller: RendererController) {
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ color: ink(id) }));
       sprite.center.copy(o.center);
       copy = sprite;
+    } else if (o instanceof THREE.SkinnedMesh) {
+      // Freeze the actual pose, including a raised arm or a turned head.
+      const pose = o.geometry.clone();
+      const position = pose.getAttribute('position'),
+        point = new THREE.Vector3();
+      for (let i = 0; i < position.count; i++) {
+        o.getVertexPosition(i, point);
+        position.setXYZ(i, point.x, point.y, point.z);
+      }
+      pose.computeBoundingSphere();
+      copy = new THREE.Mesh(pose, material);
     } else if (o instanceof THREE.InstancedMesh) {
       if (!o.count) return;
       const instances = new THREE.InstancedMesh(o.geometry, material, o.count);

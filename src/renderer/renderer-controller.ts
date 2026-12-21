@@ -1,3 +1,4 @@
+import { SunShadow } from './sun-shadow';
 import { CircuitContact } from './circuit-contact';
 import { practiceGates } from './circuit-practice';
 import type { Section } from '../shared/circuit/practice';
@@ -24,7 +25,7 @@ import { ChaseCameraRig } from './camera-rig';
 import { CitySky } from './city-sky';
 import { CityOverlays } from './city-overlays';
 import { createActiveRenderer, DrsController, type ActiveRenderer } from './create-renderer';
-import { VehicleLights } from './light-pools';
+import { dippedBeam, VehicleLights } from './light-pools';
 import { PerfStatsTracker } from './perf-stats';
 import { buildWhiteboxScene, type BuiltWhiteboxScene } from './scene-builder';
 import { updateSignalLights } from './vehicle-rig';
@@ -77,6 +78,7 @@ export class RendererController {
   private readonly headlights?: THREE.SpotLight;
   private readonly lights: VehicleLights | null;
   private readonly sky: CitySky | null;
+  private readonly shadow = new SunShadow();
   private readonly sunlight = new THREE.Vector3(35, 68, 32);
   private glow = 0;
   private lit = false;
@@ -95,7 +97,7 @@ export class RendererController {
     this.cityOverlays = cityOverlays;
     if (road) {
       this.marks = new GuideMarks(built.scene);
-      this.headlights = new THREE.SpotLight(0xfff4df, 0, 120, 0.49, 0.85, 0.46);
+      this.headlights = dippedBeam();
       built.scene.add(this.headlights, this.headlights.target);
     }
     this.lights = cityOverlays ? new VehicleLights(cityOverlays.group) : null;
@@ -247,8 +249,6 @@ export class RendererController {
     );
     veh.bodyTiltGroup.rotation.copy(this.tiltEuler);
 
-    updateSignalLights(veh, snapshot);
-
     this.built.batches?.update(this.interpPos.x, this.interpPos.z);
     this.built.forest?.update(this.interpPos.x, this.interpPos.z);
     const road = this.road?.update(this.interpPos);
@@ -307,6 +307,8 @@ export class RendererController {
     this.lit = true;
     this.glow += (stageLighting.nightGlowFactor - this.glow) * blend;
 
+    updateSignalLights(veh, snapshot, this.glow);
+
     this.targetSkyColor.setHex(stageLighting.skyHex);
     this.targetFogColor.setHex(stageLighting.fogHex);
     this.targetSunColor.setHex(stageLighting.sunHex);
@@ -338,12 +340,14 @@ export class RendererController {
 
     if (this.headlights) {
       const beam = this.headlights;
-      beam.intensity = 92 * this.glow ** 3;
+      beam.intensity = 116 * this.glow ** 3;
       beam.position
         .set(0, 0.19, -veh.footprint.y * 0.49)
         .applyQuaternion(this.interpQuat)
         .add(this.interpPos);
-      beam.target.position.set(0, -0.65, -29).applyQuaternion(this.interpQuat).add(this.interpPos);
+      const surface = veh.blobShadow.quaternion;
+      beam.shadow.camera.up.set(0, 1, 0).applyQuaternion(surface);
+      beam.target.position.set(0, -0.65, -29).applyQuaternion(surface).add(this.interpPos);
     }
     if (this.cityOverlays && city) {
       this.lights?.update(
@@ -370,13 +374,13 @@ export class RendererController {
       );
     }
 
-    // Track directional sun shadow frustum around vehicle for crisp shadows everywhere
-    this.built.sunLight.position.set(
-      this.interpPos.x + this.sunlight.x,
-      Math.max(10, this.sunlight.y) + roadY,
-      this.interpPos.z + this.sunlight.z,
+    this.shadow.follow(
+      this.built.sunLight,
+      this.sunlight,
+      this.interpPos.x,
+      roadY,
+      this.interpPos.z,
     );
-    this.built.sunLight.target.position.set(this.interpPos.x, roadY, this.interpPos.z);
 
     let grade = station?.grade ?? 0;
     if (road && station) {
@@ -420,6 +424,8 @@ export class RendererController {
 
   dispose(): void {
     window.removeEventListener('resize', this.handleResize);
+    this.headlights?.map?.dispose();
+    this.headlights?.dispose();
     this.lights?.dispose();
     this.sky?.dispose();
     this.marks?.dispose();

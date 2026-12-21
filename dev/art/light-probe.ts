@@ -1,3 +1,4 @@
+import { rearIntensity } from '../../src/renderer/vehicle-rig';
 import type { RendererController } from '../../src/renderer/renderer-controller';
 import * as THREE from 'three';
 
@@ -76,10 +77,10 @@ export function lightProbe(get: () => RendererController) {
     const intensity = vehicle.brakeMat.emissiveIntensity;
     let brake;
     try {
-      vehicle.brakeMat.emissiveIntensity = 2.6;
+      vehicle.brakeMat.emissiveIntensity = rearIntensity(true, active['glow']);
       paint();
       const on = pixels();
-      vehicle.brakeMat.emissiveIntensity = 0.15;
+      vehicle.brakeMat.emissiveIntensity = rearIntensity(false, active['glow']);
       paint();
       brake = diff(on);
     } finally {

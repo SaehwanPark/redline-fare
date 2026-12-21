@@ -1,3 +1,4 @@
+import { boarding } from '../art/boarding';
 import { record } from '../art/record';
 import { useLicense } from './licensed';
 import assert from 'node:assert/strict';
@@ -163,6 +164,11 @@ async function captureView(
       Math.hypot(result.x - view.x, result.z - view.z) < 0.01,
       JSON.stringify([view.id, result.x, result.z]),
     );
+    if (requested.includes('--boarding') && view.id === 'old-city') {
+      assert(art && requested.includes('--lights') && !checkDrs);
+      await boarding(page, base);
+      assert.deepEqual(errors, []);
+    }
     return checkDrs ? await hudPixels(page, base, result.scale) : undefined;
   } finally {
     await page.close();

@@ -1,3 +1,4 @@
+import { configureShadow } from './sun-shadow';
 import { groundMap } from './civic-ground';
 import { CircuitBatches } from './circuit-batches';
 import { landscape } from './circuit-landscape';
@@ -49,16 +50,7 @@ export function buildWhiteboxScene(
   const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.1);
   sunLight.position.set(45, 75, 40);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.width = 1024;
-  sunLight.shadow.mapSize.height = 1024;
-  sunLight.shadow.camera.near = 10;
-  sunLight.shadow.camera.far = 200;
-  const d = 48;
-  sunLight.shadow.camera.left = -d;
-  sunLight.shadow.camera.right = d;
-  sunLight.shadow.camera.top = d;
-  sunLight.shadow.camera.bottom = -d;
-  sunLight.shadow.bias = -0.0005;
+  configureShadow(sunLight, useNodes);
   scene.add(sunLight);
   scene.add(sunLight.target);
 
