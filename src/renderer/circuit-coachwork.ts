@@ -1,3 +1,5 @@
+import { raisedLens } from './vehicle-finish';
+import { wheelOpening } from './vehicle-arches';
 import * as THREE from 'three';
 import type { VehicleId, VehiclePreset } from '../shared/presets';
 import type { MeshBatch } from './mesh-batch';
@@ -31,18 +33,18 @@ export function circuitTrim(
   for (const side of [-1, 1]) {
     // Dark liners close the gap behind the arch without changing tyre travel.
     for (const z of [-p.frontAxleZM, p.rearAxleZM]) {
-      const radius = p.wheelRadiusM + 0.085;
+      const { radius, y } = wheelOpening(p);
       trim.add(
-        new THREE.CylinderGeometry(radius, radius, 0.052, 16, 1, false, 0, Math.PI)
+        new THREE.CylinderGeometry(radius, radius, 0.022, 14, 1, false, 0, Math.PI)
           .rotateZ(Math.PI / 2)
-          .translate(side * (w - 0.185), -0.68, z),
+          .translate(side * (p.halfTrackM - 0.214), y, z),
         0x090e15,
       );
       if (p.id === 'awd_hatch' || p.id === 'awd_rally') {
         trim.box(
           p.id === 'awd_rally' ? 0x962435 : graphite,
-          [0.208, 0.214, 0.032],
-          [side * (w - 0.102), -0.779, z + radius - 0.02],
+          [0.208, 0.128, 0.032],
+          [side * (w - 0.102), -0.743, z + radius - 0.008],
         );
       }
     }
@@ -62,11 +64,11 @@ export function circuitTrim(
       trim.box(graphite, [0.014, 0.064, 0.18], [side * (w * 0.93 + 0.032), 0.082, l - 0.16]);
     }
     if (p.id === 'awd_hatch') {
-      trim.box(graphite, [0.064, 0.1, 0.19], [side * w * 0.65, roof + 0.025, lip - 0.083]);
+      trim.box(graphite, [0.064, 0.06, 0.19], [side * w * 0.65, roof - 0.013, lip - 0.083]);
     }
   }
   if (p.id === 'awd_hatch') {
-    trim.box(graphite, [w * 1.57, 0.046, 0.18], [0, roof + 0.087, lip - 0.037], 0.018);
+    trim.box(graphite, [w * 1.57, 0.046, 0.18], [0, roof + 0.006, lip - 0.037], 0.018);
   }
   if (p.id === 'fr_grand' || p.id === 'fr_coupe' || p.id === 'rr_classic') {
     const classic = p.id === 'rr_classic';
@@ -96,13 +98,15 @@ export function tailLamps(
   if (p.id === 'fr_coupe') {
     for (const f of [0.48, 0.68]) {
       trim.add(
-        new THREE.CylinderGeometry(0.089, 0.089, 0.041, 24)
+        new THREE.CylinderGeometry(0.089, 0.089, 0.03, 20)
           .rotateX(Math.PI / 2)
           .translate(x * f, -0.21, z),
         0x5b0b17,
       );
       brakes.add(
-        new THREE.TorusGeometry(0.058, 0.02, 6, 24).translate(x * f, -0.21, z + 0.024),
+        new THREE.TorusGeometry(0.058, 0.019, 4, 20)
+          .scale(1, 1, 0.45)
+          .translate(x * f, -0.21, z + 0.019),
         lens,
       );
       if (f === 0.48)
@@ -119,9 +123,12 @@ export function tailLamps(
     const sport = p.id === 'fr_grand';
     for (let i = 0; i < 3; i++) {
       const h = sport ? 0.14 : 0.085 + 0.023 * i;
-      brakes.box(lens, [w * 0.088, h, 0.06], [x * (0.485 + 0.124 * i), -0.14 - h / 2, z], 0.015);
+      const cx = x * (0.485 + 0.124 * i),
+        cy = -0.14 - h / 2;
+      raisedLens(trim, 0x721226, [cx, cy, z + 0.015], w * 0.102, h + 0.016, 0.035);
+      raisedLens(brakes, lens, [cx, cy, z + 0.028], w * 0.074, h, 0.016);
     }
-    reverse.box(lens, [w * 0.09, 0.043, 0.046], [x * 0.358, -0.245, z], 0.009);
+    raisedLens(reverse, lens, [x * 0.358, -0.245, z + 0.023], w * 0.09, 0.043, 0.046);
     return;
   }
   const hatch = p.id === 'awd_hatch';
@@ -136,7 +143,7 @@ export function tailLamps(
   );
   if (wide) trim.box(0x932132, [w * 0.789, 0.04, 0.044], [x * 0.398, -0.203, z], 0.008);
   if (metallic) trim.box(silver, [w * 0.779, 0.016, 0.044], [x * 0.39, -0.118, z]);
-  if (hatch) brakes.box(lens, [w * 0.087, 0.12, 0.062], [x * 0.748, -0.212, z], 0.013);
+  if (hatch) brakes.box(lens, [w * 0.087, 0.12, 0.056], [x * 0.748, -0.212, z], 0.013);
   else
     brakes.box(
       lens,
@@ -144,5 +151,12 @@ export function tailLamps(
       [x * (wide ? 0.687 : 0.571), -0.252, z],
       0.012,
     );
-  reverse.box(lens, [w * 0.155, 0.035, 0.047], [x * 0.472, metallic ? -0.205 : -0.254, z], 0.008);
+  raisedLens(
+    reverse,
+    lens,
+    [x * 0.472, metallic ? -0.205 : -0.254, z + 0.0235],
+    w * 0.155,
+    0.035,
+    0.047,
+  );
 }

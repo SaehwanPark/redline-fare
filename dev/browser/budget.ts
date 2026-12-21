@@ -1,3 +1,4 @@
+import { sourceRevision } from '../headless/revision';
 import { useLicense } from './licensed';
 import { startShift } from './start-shift';
 import assert from 'node:assert/strict';
@@ -17,7 +18,7 @@ mkdirSync(dir, { recursive: true });
 async function measure(url: string, fallback: boolean) {
   const browser = await chromium.launch({
     channel: 'chrome',
-    args: ['--enable-unsafe-swiftshader'],
+    args: ['--enable-unsafe-swiftshader', '--enable-precise-memory-info'],
   });
   try {
     const page = await browser.newPage({
@@ -57,6 +58,7 @@ async function measure(url: string, fallback: boolean) {
     const report = {
       ...meta,
       browser: browser.version(),
+      revision: sourceRevision(),
       frames: rows.length,
       elapsedSec,
       meanFps: rows.length / elapsedSec,
@@ -70,6 +72,7 @@ async function measure(url: string, fallback: boolean) {
       p99Ms: percentile(0.99),
       over500Ms: times.filter((t) => t > 500).length,
       worstFrame: rows[times.indexOf(percentile(1))],
+      peakHeapMiB: peak('heapMiB'),
       peakCalls: peak('drawCalls'),
       peakTriangles: peak('triangles'),
       scales: [...new Set(column('drs').map((s) => Math.round(100 * s)))],

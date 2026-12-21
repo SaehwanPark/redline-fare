@@ -1,5 +1,8 @@
 import { visibility, type Target } from './sight';
 import { ChaseCameraRig } from '../../src/renderer/camera-rig';
+import { RendererController } from '../../src/renderer/renderer-controller';
+import type { BuiltVehicleMeshes } from '../../src/renderer/vehicle-rig';
+import type { Object3D } from 'three';
 import type { RawInputFrame, VehicleSnapshot } from '../../src/shared/types';
 
 function bytes(values: number[]) {
@@ -16,11 +19,34 @@ export function trace(v: () => Readonly<VehicleSnapshot>, targets: () => Target[
   const sight: ReturnType<typeof visibility>[] = [];
   let frame = 0;
   let camera: ChaseCameraRig['camera'];
+  const precise = new URLSearchParams(location.search).has('mesh');
+  let vehicle: BuiltVehicleMeshes;
+  if (precise) {
+    const render = RendererController.prototype.renderFrame;
+    RendererController.prototype.renderFrame = function (...args) {
+      vehicle = this['built'].vehicle;
+      return render.apply(this, args);
+    };
+  }
+  function visibleParts() {
+    const parts: Object3D[] = [];
+    // Capture after the interpolated root, panel tilt and independent wheel
+    // pivots have been positioned but before scene rendering updates matrices.
+    for (const group of [vehicle.root, ...vehicle.wheelPivots]) {
+      group.updateWorldMatrix(true, true);
+      group.traverseVisible((o) => {
+        if (o.type === 'Mesh') parts.push(o);
+      });
+    }
+    if (!parts.length) throw Error('No visible chase vehicle');
+    return parts;
+  }
   const update = ChaseCameraRig.prototype.update;
   ChaseCameraRig.prototype.update = function (...args) {
     camera = this.camera;
     update.apply(this, args);
-    if (++frame % 5 === 0) sight.push(visibility(camera, v(), targets()));
+    if (++frame % 5 === 0)
+      sight.push(visibility(camera, v(), targets(), precise ? visibleParts() : undefined));
   };
   window.artTrace = async () => {
     const vehicle = v();

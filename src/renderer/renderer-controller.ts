@@ -65,10 +65,7 @@ export class RendererController {
   private readonly coneDummyQuat = new THREE.Quaternion();
   private readonly coneDummyScale = new THREE.Vector3(1, 1, 1);
   private readonly coneDummyMat = new THREE.Matrix4();
-  private readonly yAxis = new THREE.Vector3(0, 1, 0);
-  private readonly wheelSteerQuat = new THREE.Quaternion();
-  private readonly wheelSpinQuat = new THREE.Quaternion();
-  private readonly xAxis = new THREE.Vector3(1, 0, 0);
+
   private readonly targetSkyColor = new THREE.Color(0xdbeafe);
   private readonly targetFogColor = new THREE.Color(0xdbeafe);
   private readonly targetSunColor = new THREE.Color(0xfffbeb);
@@ -115,7 +112,7 @@ export class RendererController {
     this.perf = new PerfStatsTracker();
 
     // Attach world-space wheels, blob shadow, and skid mark pool once
-    this.built.scene.add(this.built.vehicle.blobShadow);
+    this.built.scene.add(this.built.vehicle.blobShadow, this.built.vehicle.tyreShadows);
     for (const pivot of this.built.vehicle.wheelPivots) {
       this.built.scene.add(pivot);
     }
@@ -264,18 +261,7 @@ export class RendererController {
     else
       veh.blobShadow.quaternion.setFromEuler(this.tiltEuler.set(0, yawOfQuat(this.interpQuat), 0));
 
-    // Articulated 4 wheels
-    for (let i = 0; i < 4; i += 1) {
-      const wSnap = snapshot.wheels[i];
-      const pivot = veh.wheelPivots[i];
-      const spinner = veh.wheelSpinners[i];
-      if (!wSnap || !pivot || !spinner) continue;
-      veh.positionWheel(i, wSnap);
-      this.wheelSteerQuat.setFromAxisAngle(this.yAxis, wSnap.steerAngleRad);
-      pivot.quaternion.multiplyQuaternions(this.interpQuat, this.wheelSteerQuat);
-      this.wheelSpinQuat.setFromAxisAngle(this.xAxis, -wSnap.spinAngleRad);
-      spinner.quaternion.copy(this.wheelSpinQuat);
-    }
+    veh.positionWheels(snapshot.wheels);
 
     // Phase 0 test box sync
     this.built.testBoxMesh.position.set(

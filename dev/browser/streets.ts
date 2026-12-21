@@ -79,7 +79,12 @@ async function captureView(
     await page.addInitScript(installClock, 1000 / 60);
     await useLicense(page);
     await page.goto(
-      url + '?view=' + view.id + (art ? '&art&camera' : '') + (floor ? '&floor=1' : ''),
+      url +
+        '?view=' +
+        view.id +
+        (art ? '&art&camera' : '') +
+        (floor ? '&floor=1' : '') +
+        (art && requested.includes('--mesh') ? '&mesh' : ''),
     );
     await page.locator('.title-drive').evaluate((button: HTMLButtonElement) => button.click());
     await page.locator('.hud-speed').waitFor({ state: 'attached' });

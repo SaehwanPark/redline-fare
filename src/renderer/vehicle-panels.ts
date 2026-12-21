@@ -53,11 +53,14 @@ function bodyBand(batch: MeshBatch, rows: readonly Section[], bow: number) {
       const x = 2 * u - 1;
       return [end * x * (w - r), y, (end === 1 ? b : a) - end * bow * x * x];
     });
-    wall(4, (u, v) => {
-      const [y, w, a, b, r] = rows[Math.round(v * n)]!;
+    // The sculpted lower flank below the shoulder is cut around both wheels.
+    const side: Profile = (u, v) => {
+      const [y, w, a, b, r] = rows[2 + Math.round(v * (n - 2))]!;
       const z = (a + b) * 0.5 - end * (u - 0.5) * (b - a - 2 * (r + bow));
       return [end * w, y, z];
-    });
+    };
+    panel(batch, white, 4, n - 2, side);
+    lid.push(0, y, (front + back) * 0.5, ...side(0, 1), ...side(1, 1));
     for (const side of [1, -1]) {
       wall(5, (u, v) => {
         const [y, w, a, b, r] = rows[Math.round(v * n)]!;
@@ -101,31 +104,44 @@ export function buildShoulder(
   );
 }
 
-export function rearValance(paint: MeshBatch, w: number, l: number) {
-  // A crown across the bumper catches the lower horizon. Sink the centre
-  // behind the plate and roll the shoulders into the two rear quarters.
-  const sections = [
-    [-0.67, 0.103, -0.053],
-    [-0.64, 0.05, -0.012],
-    [-0.598, 0.026, 0.004],
-    [-0.53, 0.018, 0.01],
-    [-0.44, 0.017, 0.009],
-    [-0.377, 0.02, -0.001],
-    [-0.331, 0.05, -0.009],
-    [-0.3, 0.093, -0.034],
+// One continuous return rolls each bumper into the quarter panels. Its
+// side edge follows the same straight line as the end of lowerFlank.
+export function bumper(paint: MeshBatch, w: number, l: number, end: number) {
+  const profile = [
+    [-0.755, -0.089],
+    [-0.708, -0.058],
+    [-0.67, -0.023],
+    [-0.64, -0.006],
+    [-0.598, 0.004],
+    [-0.53, 0.01],
+    [-0.44, 0.009],
+    [-0.377, 0.002],
+    [-0.331, -0.009],
+    [-0.304, -0.016],
+    [-0.264, -0.018],
   ] as const;
-  panel(paint, 0xd6ddea, 28, sections.length - 1, (u, v) => {
-    const [y, offset, z] = sections[Math.round(v * (sections.length - 1))]!;
+  const n = profile.length - 1;
+  const edge = (y: number) => w - (0.043 * (-0.164 - y)) / 0.591;
+  const curve = (y: number) => 0.149 + 0.027 * Math.min(1, Math.abs(y + 0.48) / 0.25);
+  const tint = 0xdbe5f6;
+  panel(paint, tint, 12, n, (u, v) => {
+    const [y, z] = profile[Math.round(v * n)]!;
     const t = 2 * u - 1;
     const recess =
-      0.024 * Math.max(0, 1 - ((y + 0.475) / 0.15) ** 2) * Math.max(0, 1 - (t / 0.45) ** 4);
-    return [t * (w - offset), y, l + z - 0.018 * t * t - 0.13 * t ** 12 - recess];
+      end > 0
+        ? 0.026 * Math.max(0, 1 - ((y + 0.475) / 0.15) ** 2) * Math.max(0, 1 - (t / 0.48) ** 4)
+        : 0;
+    return [end * t * (edge(y) - curve(y)), y, end * (l + z - 0.017 * t * t - recess)];
   });
   for (const side of [-1, 1]) {
-    panel(paint, 0xd6ddea, 3, sections.length - 1, (u, v) => {
-      const [y, offset, z] = sections[Math.round(v * (sections.length - 1))]!;
-      const t = side > 0 ? u : 1 - u;
-      return [side * (w - offset - 0.01 * t * t), y, l + z - 0.148 - t * (0.382 + z)];
+    panel(paint, tint, 5, n, (u, v) => {
+      const [y, z] = profile[Math.round(v * n)]!;
+      const a = ((side === end ? u : 1 - u) * Math.PI) / 2;
+      return [
+        side * (edge(y) - curve(y) * (1 - Math.sin(a))),
+        y,
+        end * (l - 0.17 + (0.153 + z) * Math.cos(a)),
+      ];
     });
   }
 }
@@ -142,8 +158,9 @@ export function buildCabin(
   topRear: number,
   lip: number,
   hatch: boolean,
+  sport: boolean,
 ) {
-  const span = (v: number) => w - 0.075 - 0.147 * v + 0.021 * 4 * v * (1 - v);
+  const span = (v: number) => w - 0.075 - 0.147 * v + 0.035 * 4 * v * (1 - v);
   const high = (v: number) => -0.026 + (roof - 0.004) * v;
   const radius = (v: number) => 0.13 - 0.025 * v;
   // Compound curvature changes the reflected skyline across the pane and
@@ -152,8 +169,8 @@ export function buildCabin(
     const back = end > 0;
     const start = back ? baseRear : baseFront,
       finish = back ? topRear : topFront;
-    const bulge = back && hatch ? 0.046 : 0.031;
-    const sweep = back ? 0.091 : 0.052;
+    const bulge = back && hatch ? 0.058 : 0.04;
+    const sweep = back ? 0.112 : 0.061;
     const z = start + (finish - start) * v + end * (4 * bulge * v * (1 - v) - sweep * u * u);
     return [u * (span(v) - radius(v)), high(v), z];
   }
@@ -182,13 +199,41 @@ export function buildCabin(
     }
   }
   for (const side of [1, -1]) {
-    panel(glass, white, 6, 8, (u, v) => {
+    const sideGlass: Profile = (u, v) => {
       const front = pane(side, v, -1)[2] + radius(v);
       const back = pane(side, v, 1)[2] - radius(v);
       return [side * span(v), high(v), front + (back - front) * (side > 0 ? 1 - u : u)];
-    });
+    };
+    panel(glass, white, 6, 8, sideGlass);
+    for (const edge of [0, 1]) {
+      panel(trim, seal, 6, 1, (u, v) => {
+        const [x, y, z] = sideGlass(u, edge ? 0.95 + 0.05 * v : 0.046 * v);
+        return [x + side * 0.003, y, z];
+      });
+    }
+    // The pillars conform to the compound curvature of the side glass.
+    panel(trim, 0x151b25, 1, 8, (u, v) => [
+      side * (span(v) + 0.005),
+      high(v),
+      0.242 + 0.083 * v - side * (u - 0.5) * (sport ? 0.055 : 0.088),
+    ]);
+    if (hatch) {
+      panel(trim, seal, 1, 8, (u, v) => [
+        side * (span(v) + 0.004),
+        high(v),
+        1.134 - 0.048 * v - side * (u - 0.5) * 0.033,
+      ]);
+    }
   }
 
+  // Heater traces lie on the curved rear pane. Keep them under a pixel wide
+  // at normal chase distance so they do not obscure the reflected horizon.
+  for (let row = 1; row <= 5; row++) {
+    panel(trim, 0x39414b, 16, 1, (u, v) => {
+      const [x, y, z] = pane((u * 2 - 1) * 0.958, 0.105 + 0.137 * row + 0.007 * v, 1);
+      return [x, y, z + 0.002];
+    });
+  }
   // Slightly arched roof with a rolled edge. The skirt meets the glazing
   // below the lip and covers the gap above the hatch's centre stop lamp.
   // The old 135 mm C-pillar ended 22 mm below the roof datum. Carry
@@ -206,7 +251,7 @@ export function buildCabin(
       roof +
         0.02 +
         crown * (1 - a * a) * (1 - b * b) -
-        0.022 * a * a -
+        0.036 * a * a -
         0.02 * a ** 8 -
         0.02 * b * b -
         0.01 * b ** 8,
