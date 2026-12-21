@@ -1,3 +1,4 @@
+import { connectedPad, moveInMenu, watchPad } from './input/gamepad-menu';
 import { CornerGuide } from './shared/circuit/guide';
 import { CircuitReplay } from './circuit-replay';
 import { render } from 'preact';
@@ -21,6 +22,16 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
     let setup = readSetup(),
       loading = false,
       failed = false;
+    let onPad: (pressed: number) => void = setupPad;
+    const unwatch = watchPad((pressed) => {
+      if (!loading) onPad(pressed);
+    });
+    function setupPad(pressed: number) {
+      const root = hud.querySelector('.ct-menu');
+      if (!root) return;
+      if (pressed & (1 << 9)) void go();
+      else moveInMenu(root, pressed, back, go);
+    }
     function change(s: Setup) {
       setup = s;
       failed = false;
@@ -29,13 +40,29 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
     function back() {
       if (loading) return;
       window.removeEventListener('keydown', key);
+      unwatch();
       render(null, hud);
       resolve();
     }
     function key(e: KeyboardEvent) {
+      if (
+        loading ||
+        e.repeat ||
+        e.defaultPrevented ||
+        e.isComposing ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey
+      )
+        return;
       if (e.code === 'Escape') back();
+      else if (e.target instanceof HTMLSelectElement) return;
+      else if (e.code === 'KeyN') change({ ...setup, guide: !setup.guide });
+      else if (setup.attack && e.code === 'KeyG') change({ ...setup, ghost: !setup.ghost });
+      else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) void go();
     }
     function menu() {
+      onPad = setupPad;
       window.addEventListener('keydown', key);
       const map = index[setup.id];
       const best = readLap(recordKey(setup, map.version, settings), map.length);
@@ -65,7 +92,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
         if (!response.ok) throw new Error('Track unavailable');
         const track = parseTrack(await response.json(), setup.id);
         if (track.length !== index[setup.id].length) throw new Error('Unexpected layout');
-        await drive(canvas, hud, settings, setup, track, menu, () => {
+        onPad = await drive(canvas, hud, settings, setup, track, menu, () => {
           setup = { ...setup, practice: null, attack: true };
           void go();
         });
@@ -164,6 +191,7 @@ async function drive(
         settings={settings}
         paused={paused}
         idle={idle}
+        gamepad={!!connectedPad()}
         unsaved={unsaved}
         clock={clock}
         v={v}
@@ -180,7 +208,6 @@ async function drive(
     renderer,
     sim,
     draw,
-    exit: leave,
     blocked: () => practice?.done ?? false,
     controls: { onToggleNav3d: toggleGuide },
     menu(e) {
@@ -190,7 +217,7 @@ async function drive(
       }
       if (!practice?.done || e.repeat) return false;
       if (e.code === 'Escape') leave();
-      else if (e.code === 'Enter') session.restart();
+      else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) session.restart();
       else return false;
       return true;
     },
@@ -230,5 +257,17 @@ async function drive(
       }
     },
   });
+  session.input.resetForCircuit();
   draw(false);
+  return (pressed: number) => {
+    if (pressed & (1 << 8)) return leave();
+    if (pressed & 8) return session.restart();
+    if (pressed & (1 << 9)) return session.toggle();
+    const dialog = hud.querySelector('.ct-stop');
+    if (dialog) {
+      const primary = () => dialog.querySelector<HTMLButtonElement>('.ct-go')?.click();
+      moveInMenu(dialog, pressed, practice?.done ? leave : primary, primary);
+    } else if (pressed & 4) toggleGhost();
+    else if (pressed & (1 << 5)) toggleGuide();
+  };
 }

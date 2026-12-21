@@ -331,13 +331,13 @@ export function CircuitMenu({
                       'All cars and parts are available without a license. Your garage and balance stay unchanged.',
                     )}
           </p>
-          <button class="ct-go" onClick={go}>
+          <button class="ct-go" onClick={go} aria-keyshortcuts="Enter">
             {loading
               ? t('코스 준비 중…', 'Preparing track…')
               : failed
                 ? t('다시 시도', 'Retry')
                 : t('주행 시작', 'Start driving')}
-            <span>❯❯</span>
+            <span>Enter / Start ❯❯</span>
           </button>
         </fieldset>
       </div>

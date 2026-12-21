@@ -630,3 +630,13 @@
     font-size: 0.85em;
   }
 }
+
+.ct-menu [data-pad]:focus,
+.ct-stop [data-pad]:focus {
+  outline: 3px solid #ffd549;
+  outline-offset: 2px;
+}
+.ct-setup .ct-go span {
+  font-size: 0.72em;
+  letter-spacing: 0;
+}

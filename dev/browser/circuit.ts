@@ -1,3 +1,4 @@
+import { watchPad } from '../../src/input/gamepad-menu';
 import { runCenter } from '../../src/center-session';
 import { HeadlessSimulation } from '../../src/core/simulation';
 import { RendererController } from '../../src/renderer';
@@ -37,10 +38,13 @@ const session = runCenter(
       sim.recoverCircuit(loc.index);
       loc.update(v.position);
     },
-    exit() {
-      location.assign('/');
-    },
   },
 );
 pause.onclick = session.toggle;
 document.querySelector<HTMLButtonElement>('#reset')!.onclick = session.restart;
+session.input.resetForCircuit();
+watchPad((pressed) => {
+  if (pressed & (1 << 8)) location.assign('/');
+  else if (pressed & 8) session.restart();
+  else if (pressed & (1 << 9)) session.toggle();
+});

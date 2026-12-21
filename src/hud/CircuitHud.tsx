@@ -23,6 +23,7 @@ interface Props {
   v: Readonly<VehicleSnapshot>;
   paused: boolean;
   idle: boolean;
+  gamepad: boolean;
   unsaved: boolean;
   mouse: number;
   toggle: () => void;
@@ -44,6 +45,7 @@ export function CircuitHud({
   v,
   paused,
   idle,
+  gamepad,
   unsaved,
   mouse,
   toggle,
@@ -133,7 +135,7 @@ export function CircuitHud({
           </small>
         )}
       </div>
-      <div class="ct-buttons">
+      <div class="ct-buttons" inert={paused || !!practice?.done}>
         {attack && (
           <button
             class="ct-ghost"
@@ -145,14 +147,14 @@ export function CircuitHud({
                 : t('첫 유효 랩 이후 표시', 'Available after a valid lap')
             }
           >
-            {t('고스트', 'Ghost')} G
+            {t('고스트', 'Ghost')} {gamepad ? 'X' : 'G'}
           </button>
         )}
         <button onClick={recover}>
-          {practice ? t('재시작', 'Retry') : t('복구', 'Recover')} R
+          {practice ? t('재시작', 'Retry') : t('복구', 'Recover')} {gamepad ? 'Y' : 'R'}
         </button>
         <button aria-label={t('일시정지', 'Pause')} onClick={toggle}>
-          Ⅱ Esc
+          Ⅱ {gamepad ? 'Start' : 'Esc'}
         </button>
       </div>
       <div class="ct-banner" role="status">
@@ -244,9 +246,11 @@ export function CircuitHud({
       </div>
       {hint ? (
         <div class="ct-hint">
-          {settings.scheme === 'mouse_steer'
-            ? t('W 가속  S 제동  드래그 조향', 'W Throttle  S Brake  Drag to steer')
-            : hint}
+          {gamepad
+            ? t('RT 가속  LT 제동  Y 복구  RB 안내', 'RT Throttle  LT Brake  Y Reset  RB Guide')
+            : settings.scheme === 'mouse_steer'
+              ? t('W 가속  S 제동  드래그 조향', 'W Throttle  S Brake  Drag to steer')
+              : hint}
         </div>
       ) : (
         settings.scheme === 'mouse_steer' && (
@@ -289,17 +293,21 @@ export function CircuitHud({
                 ))}
               </p>
             )}
-            <button class="ct-go" onClick={toggle}>
-              {t('계속 주행', 'Resume')} <span>Esc</span>
+            <button class="ct-go" onClick={toggle} autoFocus>
+              {t('계속 주행', 'Resume')} <span>{gamepad ? 'B' : 'Esc'}</span>
             </button>
             {practice ? (
               <>
-                <button onClick={restart}>{t('구간 다시 시작', 'Retry section')} R</button>
+                <button onClick={restart}>
+                  {t('구간 다시 시작', 'Retry section')} {gamepad ? 'Y' : 'R'}
+                </button>
                 <button onClick={attackNow}>{t('타임 어택으로', 'Time attack')}</button>
               </>
             ) : (
               <>
-                <button onClick={recover}>{t('가까운 지점으로 복구', 'Recover nearby')} R</button>
+                <button onClick={recover}>
+                  {t('가까운 지점으로 복구', 'Recover nearby')} {gamepad ? 'Y' : 'R'}
+                </button>
                 <button onClick={restart}>{t('처음부터 다시 시작', 'Restart session')}</button>
               </>
             )}

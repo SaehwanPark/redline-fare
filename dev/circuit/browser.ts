@@ -1,3 +1,5 @@
+import { installPad } from './gamepad';
+import { storageFaults } from './storage';
 import { withPreview } from './preview';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -15,6 +17,7 @@ async function check(url: string, fallback: boolean) {
   const backend = fallback ? 'gl' : 'gpu';
   try {
     const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
+    const pad = process.argv.includes('--storage') ? await installPad(page) : null;
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => {
@@ -192,7 +195,12 @@ async function check(url: string, fallback: boolean) {
     assert.deepEqual(await run(), drill);
     assert.deepEqual(await lapSaves(), preserved);
     await shot('retry');
-    await page.click('.ct-to-attack');
+    if (pad) {
+      if (!(await page.locator('.ct-result .ct-go:focus').count())) await pad.tap(13);
+      await pad.tap(13);
+      assert.equal(await page.locator('.ct-to-attack:focus').count(), 1);
+      await pad.tap(0);
+    } else await page.click('.ct-to-attack');
     await page.waitForSelector('.ct-sectors');
     assert.equal((await page.evaluate(() => window.circuitProbe.read())).best, end.best);
     assert.deepEqual(await lapSaves(), preserved);
@@ -201,9 +209,12 @@ async function check(url: string, fallback: boolean) {
     await page.click('.ct-back');
     await page.waitForSelector('.title-track');
     assert.equal(await save(), prior);
+    const storage = pad ? await storageFaults(page) : undefined;
+    assert.equal(await save(), prior);
     assert.deepEqual(errors, []);
     const result = {
       version: browser.version(),
+      storage,
       audio,
       stats,
       invalid,
