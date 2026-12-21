@@ -2,7 +2,7 @@
 // visible. Retain the unrounded metrics so readers can regroup by corner.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const [root, prefix, kind] = process.argv.slice(2);
@@ -31,6 +31,7 @@ for (const id of directories) {
   if (!matrix) {
     const meta = { ...data };
     delete meta.runs;
+    if (meta.fixed) meta.fixed = basename(dirname(meta.fixed)) + '/' + basename(meta.fixed);
     files.push({ dir, ...meta });
   }
   for (const row of rows) {
