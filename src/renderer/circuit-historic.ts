@@ -1,3 +1,7 @@
+import { SeededRng } from '../shared/math';
+import { offset } from './circuit-landscape';
+import type { MeshBatch } from './mesh-batch';
+import { edge } from '../shared/circuit/ribbon';
 import type { Station, Track } from '../shared/circuit/track';
 
 type Box = (
@@ -12,7 +16,7 @@ type Box = (
 ) => void;
 
 // A low timber paddock, canvas awnings and a hand-painted lap board.
-export function historicPaddock({ points }: Track, box: Box) {
+export function historicPaddock({ points }: Track, box: Box, batch: MeshBatch) {
   const cream = 0xf1e7c9,
     timber = 0x543b2a,
     red = 0xb83b25,
@@ -59,16 +63,52 @@ export function historicPaddock({ points }: Track, box: Box) {
     for (const sign of [-1, 1]) box(p, timber, sign * 9, -1, 0, 1.4, 15, 4);
     box(p, i === 1961 ? timber : 0xb2a993, 0, 6.5, 0, 26, 1.04, 4.2);
     for (const y of [7.2, 8.05]) box(p, pine, 0, y, -2, 26, 0.12, 0.12);
-    for (let k = -12; k <= 12; k += 2) box(p, pine, k, 7.55, -2, 0.12, 1.1, 0.12);
+    for (let k = -12; k <= 12; k += 2) {
+      box(p, pine, k, 7.55, -2, 0.12, 1.1, 0.12);
+      if (k === 12) continue;
+      const a = k % 4 ? 7.18 : 7.95,
+        b = k % 4 ? 7.95 : 7.18;
+      batch.quad(
+        timber,
+        offset(p, k, a, -2),
+        offset(p, k + 2, b, -2),
+        offset(p, k + 2, b + 0.08, -2),
+        offset(p, k, a + 0.08, -2),
+      );
+    }
   }
+  const rng = new SeededRng(1935);
   // Tied straw bales on the outside of the slower bends.
   for (const i of [190, 492, 665, 1135, 1245, 1784, 2292]) {
     for (let j = -12; j < 12; j++) {
       const p = points[i + j]!;
       const sign = p.bank < 0 ? -1 : 1;
-      const x = sign * (p.right + p.runoff + 0.39);
-      box(p, j % 2 ? 0xd5a751 : 0xc69747, x, 0.7, 0, 0.85, 1.44, 3.18);
-      for (const z of [-0.9, 0.9]) box(p, timber, x, 0.7, z, 0.9, 1.5, 0.06);
+      const x = edge(p, sign * 4) + sign * 0.83;
+      const height = rng.range(1.47, 1.65);
+      box(p, 0x89643c, x, 0.52, 0, 1, 1.04, 3.16);
+      for (const mid of [-0.79, 0.79]) {
+        const h = height + rng.range(-0.07, 0.07);
+        box(p, rng.next() > 0.49 ? 0xb98641 : 0xc79c51, x, h / 2 + 0.51, mid, 1.06, h - 1, 1.56);
+        for (const d of [-0.449, 0.449]) {
+          box(p, timber, x, h / 2 + 0.51, mid + d, 1.09, h - 0.95, 0.036);
+          box(p, 0xc9a775, x, h + 0.054, mid + d, 0.27, 0.042, 0.119);
+        }
+        for (let k = 0; k < 30; k++) {
+          const dz = rng.range(-0.75, 0.75);
+          const y = h - rng.range(0.02, 0.46);
+          const left = mid + Math.max(-0.779, dz - rng.range(0.07, 0.39));
+          const right = mid + Math.min(0.779, dz + rng.range(0.07, 0.39));
+          const front = x - 0.537 * sign;
+          const rise = rng.range(-0.027, 0.023);
+          batch.quad(
+            k % 2 ? 0xd7b66b : 0x8c6432,
+            offset(p, front, y, left),
+            offset(p, front, y + rise, right),
+            offset(p, front, y + rise + 0.012, right),
+            offset(p, front, y + 0.012, left),
+          );
+        }
+      }
     }
   }
 }

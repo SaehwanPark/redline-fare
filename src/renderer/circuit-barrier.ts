@@ -9,6 +9,13 @@ export function pitStraight(track: Track, i: number) {
   return track.id === 'gp' && (i < 155 || i > track.points.length - 58);
 }
 
+// Two runoff wings meet at the inside of the Arena turn. Retain the
+// physical red-white faces on both sides of that narrow island, without
+// extending either catch fence or its cap into the opposite approach.
+export function fitsFence(track: Track, i: number, side: number) {
+  return !(track.id === 'gp' && side > 0 && i >= 193 && i <= 209);
+}
+
 // The contact face stays flush. Recesses, fasteners and grain are painted
 // into it, so a driver can graze the rail at the same point at any height.
 function panelMap(wood: boolean) {

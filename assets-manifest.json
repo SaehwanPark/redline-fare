@@ -378,6 +378,24 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/circuit-paddock.ts",
+      "purpose": "GP pit lane with numbered stalls, observation gallery, garage furniture and roof trusses",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-stands.ts",
+      "purpose": "Seated groups on the GP grandstand with varied dress, pose and occupancy",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/circuit-landscape.ts",
       "purpose": "Procedural valley terrain, tree forms and trackside vegetation",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
@@ -448,7 +466,7 @@
     },
     {
       "path": "src/renderer/circuit-historic.ts",
-      "purpose": "1968 paddock, wooden grandstands, road bridges and tied straw bales",
+      "purpose": "Imagined 1968 timber paddock, stands, braced crossings and tied straw bales",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -466,7 +484,7 @@
     },
     {
       "path": "src/renderer/circuit-fence.ts",
-      "purpose": "Catch fence mesh and wire pattern",
+      "purpose": "Catch mesh, steel uprights, tension wires and rail-mounted reflectors",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -484,7 +502,7 @@
     },
     {
       "path": "src/renderer/circuit-signs.ts",
-      "purpose": "Start, sector, kilometre, braking and corner signs on a shared atlas",
+      "purpose": "Circuit, distance and sector boards with separate fronts, fasteners and backs",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",

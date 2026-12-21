@@ -1,3 +1,4 @@
+import { fixtureStudy } from './track-clearance';
 import { crossEdges } from './track-crossings';
 import { WebGPURenderer } from 'three/webgpu';
 import { parseTrack } from '../../src/shared/circuit/track';
@@ -16,7 +17,7 @@ async function probe(fallback: boolean) {
       mask.survey();
       const crossings = await crossEdges(mask);
       const summary = await mask.compare(renderer);
-      results.push({ id, webgpu, ...summary, crossings });
+      results.push({ id, webgpu, ...summary, crossings, fixtures: fixtureStudy(track) });
     }
     return results;
   } finally {

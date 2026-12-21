@@ -30,6 +30,31 @@ export function signage(
       d = 1 - (y + height - 1.5) / size;
     uv.push(l, d, r, d, l, t, r, t);
     indices.push(i, i + 1, i + 2, i + 2, i + 1, i + 3);
+    // An approaching driver sees the number. The reverse view and adjacent
+    // turns see a separate blank chassis with two horizontal fixing rails.
+    const dx = b[0] - a[0],
+      dz = b[2] - a[2],
+      scale = 0.047 / Math.hypot(dx, dz);
+    for (let k = 0; k < 4; k++) {
+      const p = k % 2 ? b : a;
+      positions.push(p[0] + dz * scale, p[1] + (k < 2 ? 0 : h), p[2] - dx * scale);
+      uv.push(k % 2 ? 0.996 : 0.505, k < 2 ? 0.005 : 0.121);
+    }
+    indices.push(i + 4, i + 6, i + 5, i + 6, i + 7, i + 5);
+    for (const [first, second] of [
+      [0, 1],
+      [1, 3],
+      [3, 2],
+      [2, 0],
+    ] as const) {
+      const j = positions.length / 3;
+      for (const k of [second, first, first + 4, second + 4]) {
+        const t = (i + k) * 3;
+        positions.push(positions[t]!, positions[t + 1]!, positions[t + 2]!);
+        uv.push(0.58, 0.056);
+      }
+      indices.push(j, j + 1, j + 2, j, j + 2, j + 3);
+    }
   }
   const dark = historic ? '#20483e' : '#132337',
     paper = historic ? '#fff5da' : '#fff',
@@ -115,6 +140,15 @@ export function signage(
       label(offset(p, r - 1.35, 2.75), offset(p, r + 1.35, 2.75), 1.35, x, 896, 256, 128);
     }
   }
+  g.fillStyle = historic ? '#77583c' : '#697076';
+  g.fillRect(512, 896, 512, 128);
+  for (const y of [918, 988]) {
+    g.fillStyle = historic ? '#473326' : '#343e47';
+    g.fillRect(514, y, 508, 12);
+    g.fillStyle = historic ? '#b09268' : '#9da6aa';
+    g.fillRect(514, y, 508, 3);
+    for (let x = 535; x < 1024; x += 76) g.fillRect(x, y + 5, 5, 4);
+  }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
@@ -122,7 +156,7 @@ export function signage(
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(indices);
-  const mat = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide });
+  const mat = new THREE.MeshBasicMaterial({ map: texture, side: THREE.FrontSide });
   scene.add(new THREE.Mesh(geo, mat));
   resources.push(texture, geo, mat);
 }

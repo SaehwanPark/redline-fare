@@ -39,7 +39,7 @@ try {
       JSON.stringify({ revision: sourceRevision(), chrome: browser.version(), results }),
     );
     assert.deepEqual(errors, []);
-    assert(results.every((r) => Number.isFinite(r.max) && r.wrong === 0));
+    assert(results.every((r) => Number.isFinite(r.max) && r.wrong === 0 && r.fixtures.count === 0));
   } finally {
     await browser.close();
   }
