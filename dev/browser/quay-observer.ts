@@ -3,6 +3,15 @@ import { PerfStatsTracker } from '../../src/renderer/perf-stats';
 import type { TimeOfDay } from '../../src/shared';
 
 export const approaches = [
+  { id: 'museum-west', x: -619, z: -730, yaw: -Math.PI / 2, stage: 'midday' },
+  { id: 'museum-east', x: -424, z: -718, yaw: Math.PI / 2, stage: 'late_night' },
+  { id: 'museum-south', x: -510, z: -676, yaw: 0, stage: 'evening_rush' },
+  { id: 'station-east', x: -838, z: 14, yaw: Math.PI / 2, stage: 'midday' },
+  { id: 'station-front', x: -853, z: 0, yaw: Math.PI / 2, stage: 'midday' },
+  { id: 'station-clock', x: -861, z: 0, yaw: Math.PI / 2, stage: 'late_night' },
+  { id: 'station-east-night', x: -824, z: -10, yaw: Math.PI / 2, stage: 'late_night' },
+  { id: 'station-south', x: -913, z: 116, yaw: 0, stage: 'evening_rush' },
+
   { id: 'river', x: -741.4473, z: -415.472, yaw: 0, stage: 'evening_rush' },
   { id: 'club', x: -626, z: -743, yaw: Math.PI / 2, stage: 'midday' },
   { id: 'lamps', x: -626, z: -730, yaw: Math.PI / 2, stage: 'late_night' },

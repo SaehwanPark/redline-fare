@@ -12,6 +12,8 @@ await checkChrome('quay', async (page, url, backend, path) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   const views = [];
   for (const scene of approaches) {
+    const hall = scene.id.startsWith('station') || scene.id.startsWith('museum');
+    if (hall !== process.argv.includes('--halls')) continue;
     if (process.argv.includes('--clubs') && !['lamps', 'club'].includes(scene.id)) continue;
     if (process.argv.includes('--arch') && !scene.id.startsWith('arch')) continue;
     await page.goto(url + '?site=' + scene.id);

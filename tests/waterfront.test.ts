@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MeshBatch } from '../src/renderer/mesh-batch';
 import { clubGeometry } from '../src/renderer/boathouses';
 import { friendshipGate } from '../src/renderer/friendship-gate';
+import { portico } from '../src/renderer/portico';
 import { expect, it } from 'vitest';
 import { PHILLY_GRAPH as graph, PHILLY_WORLD_LAYOUT as city } from '../src/data/philly-city';
 import { riverPlane, perimeter } from '../src/renderer/quay';
@@ -106,18 +107,26 @@ it('keeps the Chinatown crossing and five boathouse gaps open', () => {
 });
 
 it('puts the visible triangles on each solid face at bumper, sill and roof height', () => {
-  for (const type of ['chinatown_gate', 'boathouse_row']) {
+  for (const type of ['chinatown_gate', 'boathouse_row', 'art_museum', 'station_30th']) {
     const lm = city.landmarks!.find((l) => l.kind === type)!;
     const wall = new MeshBatch(),
       glow = new MeshBatch();
     if (type === 'chinatown_gate') friendshipGate(lm, wall, glow);
-    const geo = type === 'boathouse_row' ? clubGeometry(lm, glow) : wall.build();
+    const hall = type === 'art_museum' || type === 'station_30th';
+    const geo = hall
+      ? portico(lm, glow)
+      : type === 'boathouse_row'
+        ? clubGeometry(lm, glow)
+        : wall.build();
     const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial());
     mesh.rotation.y = lm.yawRad;
     mesh.position.set(lm.x, 0, lm.z);
     mesh.updateMatrixWorld();
-    const walls = city.walls.filter((w) => w.id.startsWith(lm.id + '_'));
-    expect(walls.length).toEqual(type === 'chinatown_gate' ? 2 : 6);
+    expect(lm.hasCollider).toBe(hall);
+    const walls = hall
+      ? [{ ...lm, centerX: lm.x, centerZ: lm.z }]
+      : city.walls.filter((w) => w.id.startsWith(lm.id + '_'));
+    expect(walls.length).toEqual(hall ? 1 : type === 'chinatown_gate' ? 2 : 6);
     for (const w of walls) {
       const ray = new THREE.Raycaster();
       const q = mesh.quaternion;
@@ -142,6 +151,18 @@ it('puts the visible triangles on each solid face at bumper, sill and roof heigh
             }
           }
       }
+    }
+    if (hall) {
+      const p = geo.getAttribute('position');
+      let corners = 0;
+      for (let i = 0; i < p.count; i++) {
+        if (Math.abs(p.getY(i) - 0.009) > 1e-6) continue;
+        corners++;
+        const a = mesh.localToWorld(new THREE.Vector3().fromBufferAttribute(p, i));
+        expect(inRoad(edges, a.x, a.z, 1)).toBe(false);
+        expect(geo.getAttribute('normal').getY(i)).toBe(1);
+      }
+      expect(corners).toBe(24);
     }
     geo.dispose();
     mesh.material.dispose();
