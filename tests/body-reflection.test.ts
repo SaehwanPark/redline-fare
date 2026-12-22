@@ -140,7 +140,8 @@ it('uses the actual window and floor grid on all four reflected faces', () => {
         const base = i * 16 + face * 4;
         const side = face % 2 === 1;
         const corner = side ? wall.z + wall.w : Math.abs(wall.z - wall.w);
-        expect(Math.fround(grid.w + corner)).toBe(style.getZ(base));
+        const seed = Math.floor(Math.fround(grid.w + corner) + 0.5);
+        expect(style.getZ(base)).toBe(seed);
         expect(uv.getX(base + 1)).toBeCloseTo(2 * (side ? wall.w * grid.y : wall.z * grid.x), 6);
         expect(uv.getY(base + 2)).toBeCloseTo(1 + (b.heightM - shopHeight) * grid.z, 6);
         expect(position.getY(base)).toBe(Math.fround(shopHeight));
@@ -154,6 +155,7 @@ it('uses the actual window and floor grid on all four reflected faces', () => {
         const towardX = face === 1 ? -1 : 1,
           towardZ = face === 0 ? -1 : 1;
         for (let j = 0; j < 4; j++) {
+          expect(style.getZ(base + j)).toBe(seed);
           const x = position.getX(base + j) - wall.x,
             z = position.getZ(base + j) - wall.y;
           const u = side ? (wall.w + towardX * z) * grid.y : (wall.z - towardZ * x) * grid.x;
