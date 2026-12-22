@@ -1,3 +1,4 @@
+import { addClockHands } from './tower-clock';
 import * as THREE from 'three';
 import type { LandmarkDef } from '../shared/city-pack';
 import { type MeshBatch } from './mesh-batch';
@@ -51,19 +52,7 @@ function clockTower(wall: MeshBatch, glow: MeshBatch, h: number, cap: number) {
         slate,
       );
     }
-    for (const [a, len] of [
-      [-0.94, r * 0.552],
-      [1.2, r * 0.418],
-    ] as const) {
-      wall.add(
-        new THREE.BoxGeometry(r * 0.084, len, 0.08)
-          .translate(0, len / 2, 0)
-          .rotateZ(a)
-          .translate(0, y, r + 0.249)
-          .rotateY(angle),
-        shadow,
-      );
-    }
+    glow.add(face(r * 0.083, 0.285), 0xba8e40);
     for (let x = -1; x <= 1; x++)
       wall.add(
         new THREE.BoxGeometry(r * 0.265, h * 0.087, 0.17)
@@ -317,4 +306,5 @@ export function civicHall(lm: LandmarkDef, wall: MeshBatch, glow: MeshBatch) {
         );
       }
   clockTower(wall, glow, h, roof);
+  return addClockHands(glow, h);
 }

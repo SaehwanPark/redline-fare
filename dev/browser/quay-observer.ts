@@ -4,7 +4,12 @@ import { trace } from '../art/trace';
 import { PerfStatsTracker } from '../../src/renderer/perf-stats';
 import type { TimeOfDay } from '../../src/shared';
 
+const hours = ['morning_rush', 'midday', 'evening_rush', 'late_night'] as const;
 export const approaches = [
+  ...hours.flatMap((stage) => [
+    { id: 'dial-city-' + stage, x: 2.4, z: 225, yaw: 0, stage },
+    { id: 'dial-old-' + stage, x: 520, z: 210, yaw: Math.PI, stage },
+  ]),
   { id: 'stripe-broad', x: 2.4, z: 355, yaw: 0, stage: 'midday' },
   { id: 'stripe-rail', x: -217.3, z: -270, yaw: 0, stage: 'midday' },
   { id: 'stripe-night', x: -222.7, z: 269, yaw: Math.PI, stage: 'late_night' },

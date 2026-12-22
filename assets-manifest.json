@@ -278,8 +278,17 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/tower-clock.ts",
+      "purpose": "Hour and minute hands on both historic clock towers synchronized to the four game time settings",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/facades.ts",
-      "purpose": "TSL stone, brick and curtain wall facades with window parallax and room lighting",
+      "purpose": "TSL stone, brick and curtain wall facades with window parallax, blinds, reflected rooflines and room lighting",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -289,6 +298,15 @@
     {
       "path": "src/renderer/shopfronts.ts",
       "purpose": "Original shopfront lettering, canopies and roof detail",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/opposite-wall.ts",
+      "purpose": "Projections of neighbouring buildings for window reflections and lower-floor shade",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
