@@ -9,6 +9,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 - Embed a pair of grooved trolley rails per lane. Preserve the grip zones and let the steel run through the worn paint at each crossing.
 - Give signals a recessed housing and a lens that resolves into individual emitters up close. Use the positions of storefronts, trees and kerbs to shade the paving and set in stone borders.
 - Show the chipped edge, side wall and exposed aggregate of potholes at their mapped depths. Strengthen the outline of distant driving cues on banked circuits.
+- Credit the paving, lighting, vehicle and practice gate generators individually and check for new unlisted art modules.
 
 ## [1.31.0] - 2026-12-21
 
