@@ -11,6 +11,7 @@ import {
   fixedViews,
   checkSight,
   collectBoarding,
+  boardingTakes,
   verifyBoarding,
   views,
 } from './art-street-views.mjs';
@@ -143,10 +144,14 @@ const data = dir
       paired: final ? fixedViews(before, moving) : undefined,
       run: capture(dir),
       matched: final ? guideFrames(join(dir, 'old-arrows')) : undefined,
-      boarding: collectBoarding(dir),
-      firstBoarding: existsSync(join(dir, 'first-boarding'))
-        ? collectBoarding(join(dir, 'first-boarding'), dir)
-        : undefined,
+      ...(version === '1.39.0'
+        ? boardingTakes(dir)
+        : {
+            boarding: collectBoarding(dir),
+            firstBoarding: existsSync(join(dir, 'first-boarding'))
+              ? collectBoarding(join(dir, 'first-boarding'), dir)
+              : undefined,
+          }),
       transitions: first ? [actual(join(before, '..')), actual(dir)] : undefined,
       surface: packed(join(dir, 'street-surfaces.json.gz')),
     }

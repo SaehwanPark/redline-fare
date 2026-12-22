@@ -11,6 +11,7 @@ import { fallenPole } from './fallen-pole';
 import { sidewalkLight } from './sidewalk-light';
 import { StreetRange, streetRanges } from './street-range';
 import { NearbyInstances } from './nearby-instances';
+import { RoadLightPools } from './road-light-pools';
 
 function falloff(sharpness: number) {
   const n = 128;
@@ -59,7 +60,7 @@ export function buildLamps(
   const soft = falloff(7);
   const sharp = falloff(37);
   const lightColor = 0xffb668;
-  const pool = range.light(streetRanges.pool, lightSettings(soft, lightColor));
+  const pool = lightMaterial(soft, lightColor);
   const starts: number[] = [];
   const spill = new THREE.Mesh(
     sidewalkLight(entries, curbs, blocks, starts, landmarks),
@@ -84,12 +85,7 @@ export function buildLamps(
       glass,
       streetRanges.lamp,
     ),
-    new NearbyInstances(
-      entries,
-      new THREE.PlaneGeometry(14, 18).rotateX(-Math.PI / 2).translate(-3.27, 0.037, 0),
-      pool,
-      streetRanges.pool,
-    ),
+    new RoadLightPools(entries, pool, range.center),
     new NearbyInstances(
       entries,
       new THREE.PlaneGeometry(5.3, 4.11).translate(-3.27, 7.354, 0),

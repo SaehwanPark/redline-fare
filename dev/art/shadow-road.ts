@@ -65,6 +65,7 @@ function drive(id: 'gp' | 'north' | 'south') {
     c = new THREE.Vector3(),
     probe = new THREE.Vector3();
   const rows: number[][] = [];
+  const slivers: number[][] = [];
   let peak = 0,
     worst = 1,
     largest = 0,
@@ -104,7 +105,18 @@ function drive(id: 'gp' | 'north' | 'south') {
           ((uv.getX(m) - uv.getX(l)) * (uv.getY(n) - uv.getY(l)) -
             (uv.getX(n) - uv.getX(l)) * (uv.getY(m) - uv.getY(l))) /
           2;
-        if (Math.abs(area) < 1e-8) continue;
+        if (Math.abs(area) < 1e-8) {
+          // A triangle can collapse after Float32 quantisation. Keep it
+          // out of the covered area but still check its projected centre.
+          probe
+            .addVectors(a, b)
+            .add(c)
+            .multiplyScalar(1 / 3);
+          const distance = compare(probe, loc.index);
+          assert(Number.isFinite(distance) && distance <= 0.00001);
+          slivers.push([rows.length, j, area, distance]);
+          continue;
+        }
         for (const k of [l, m, n]) {
           assert(
             uv.getX(k) >= 0 && uv.getX(k) <= 1 && uv.getY(k) >= 0 && uv.getY(k) <= 1,
@@ -141,7 +153,7 @@ function drive(id: 'gp' | 'north' | 'south') {
   console.log({ id, poses: rows.length, faces, peak, worst, largest, missing });
   g.dispose();
   mesh.material.dispose();
-  return { id, rows, faces, peak, worst, largest, missing };
+  return { id, rows, slivers, faces, peak, worst, largest, missing };
 }
 const courses = (['gp', 'north', 'south'] as const).map(drive);
 const output = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/shadow-road';

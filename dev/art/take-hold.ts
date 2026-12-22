@@ -2,7 +2,7 @@ import type {} from './zip-driver';
 
 // At a completely still tick, measure even sub-threshold GPU variation.
 // Each difference includes its coordinates and both RGBA values.
-export async function heldPixels() {
+export async function heldPixels(draws: number) {
   const controller = window.zipRenderer!;
   const renderer = controller['renderer'];
   const camera = controller['cameraRig'].camera;
@@ -17,7 +17,7 @@ export async function heldPixels() {
   const data = [];
   let base: Uint8ClampedArray | undefined;
   let first = '';
-  for (let draw = 0; draw < 24; draw++) {
+  for (let draw = 0; draw < draws; draw++) {
     await new Promise(window.nativeFrame!);
     renderer.render(scene, camera);
     ctx.drawImage(renderer.domElement, 0, 0);

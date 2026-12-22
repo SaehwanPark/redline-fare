@@ -41,6 +41,9 @@ export function sweepCells(ends: number[]) {
     const entries = [];
     const matrices = mesh.instanceMatrix.array,
       colors = mesh.instanceColor!.array;
+    // The lamp layer scales the submitted colours with distance. Its
+    // original tint buffer still carries the temporary membership IDs.
+    const ids = 'unlit' in layer && layer.unlit instanceof Float32Array ? layer.unlit : colors;
     const start = mesh.count;
     const before = matrices.slice(0, start * 16),
       tints = colors.slice(0, start * 3);
@@ -69,7 +72,7 @@ export function sweepCells(ends: number[]) {
         if (mesh.count > mesh.instanceMatrix.count) throw Error('Street capacity');
         seen.fill(0);
         for (let i = 0; i < mesh.count; i++) {
-          const id = colors[i * 3]!;
+          const id = ids[i * 3]!;
           const e = entries[id]!;
           if (seen[id]) throw Error('Repeated instance');
           seen[id] = 1;

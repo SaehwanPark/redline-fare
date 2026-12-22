@@ -1,4 +1,4 @@
-import { projectedCost, streetCost } from './art-motion-cost.mjs';
+import { projectedCost, projectedSequence, streetCost } from './art-motion-cost.mjs';
 import { trafficChange } from './art-traffic-cost.mjs';
 import { differences, verifyOutside } from './art-pixel-changes.mjs';
 import { startingWheels } from './art-release-tyres.mjs';
@@ -149,7 +149,8 @@ function verify(data) {
             ? verge.close[i][1]
             : verge.stress[i];
       assert.deepEqual(r.build, build);
-      assert.deepEqual(r.pose, old.pose);
+      const track = held === data.carousel ? 'north' : 'south';
+      assert.deepEqual(r.pose, moving ? projectedSequence(track, old.pose) : old.pose);
       assert.equal(r.chrome, old.chrome);
       assert.equal(r.runs.length, 4);
       for (const [j, t] of r.runs.entries()) {

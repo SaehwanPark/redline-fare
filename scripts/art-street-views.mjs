@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 import assert from 'node:assert/strict';
 import { compareMasks } from './art-shops.mjs';
 import { contactSheet, frame } from './art-sheets.mjs';
-import { hash } from './art-water-strikes.mjs';
+import { hash, packed } from './art-water-strikes.mjs';
 import { differences, verifyOutside } from './art-pixel-changes.mjs';
 
 const methods = ['WebGPU', 'WebGL2'];
@@ -116,10 +116,40 @@ function collectBoarding(root, compare) {
     }),
   );
 }
-// Preserve both original runs, including the location and RGB triples of
+function boardingTakes(dir) {
+  // Four chronological full runs, then an independent repeat of all four.
+  const repeat = join(dir, 'boarding-3');
+  function series(a, b, reference) {
+    const first = collectBoarding(a, reference);
+    return collectBoarding(b, reference).map((second, i) => [...first[i], ...second]);
+  }
+  return {
+    firstBoarding: series(join(dir, 'first-boarding'), dir, repeat),
+    boarding: series(repeat, join(dir, 'boarding-4')),
+  };
+}
+
+// Require the entire five-image RGB residual pattern, including every
+// coordinate and both colour triples, to have been observed before.
+function compareBoardingPixels(first, index) {
+  const prior = packed('docs/metrics/1.38.0-streets.json.gz').firstBoarding[index];
+  const pattern = (r) => r.samples.map((s) => s.changes);
+  const known = prior.map(pattern);
+  for (const images of known.slice()) {
+    known.push(images.map((rows) => rows.map(([p, r, g, b, x, y, z]) => [p, x, y, z, r, g, b])));
+  }
+  for (const group of first) {
+    assert(
+      known.some((p) => isDeepStrictEqual(p, pattern(group))),
+      'New boarding RGB change',
+    );
+  }
+}
+
+// Preserve the original runs, including the location and RGB triples of
 // every residual. Replay tolerances apply even when both variants recur.
-function verifyFirst(first, reference) {
-  assert.equal(first.length, 2);
+function verifyFirst(first, reference, count) {
+  assert.equal(first.length, count);
   for (const { trace, samples } of first) {
     assert.deepEqual(trace, reference.trace);
     assert.equal(samples.length, reference.samples.length);
@@ -138,12 +168,14 @@ function verifyBoarding(runs, view, first) {
   assert.equal(runs.length, methods.length);
   for (const [i, backend] of methods.entries()) {
     const [a, b] = runs[i];
-    assert.equal(runs[i].length, 2);
-    if (first) verifyFirst(first[i], a);
+    const count = a.trace.build.version === '1.39.0' ? 4 : 2;
+    assert.equal(runs[i].length, count);
+    if (first) verifyFirst(first[i], a, count);
     if (['1.38.0', '1.39.0'].includes(a.trace.build.version) || !isDeepStrictEqual(a, b)) {
       // Compare whole five-frame runs, never cherry-pick individual frames.
-      // In A-B-B-A order both versions must have an independent exact match.
-      assert(first, backend + ' boarding replay requires two more runs');
+      // The older A-B-B-A run reverses the pair. New four-run sequences
+      // must repeat in their original order.
+      assert(first, backend + ' boarding replay requires ' + count + ' more runs');
       const pair = first[i].map(({ trace, samples }) => ({
         trace,
         samples: samples.map(({ changes, ...sample }) => {
@@ -151,8 +183,9 @@ function verifyBoarding(runs, view, first) {
           return sample;
         }),
       }));
-      if (isDeepStrictEqual(a, pair[1])) pair.reverse();
-      assert.deepEqual(pair, [a, b], backend + ' boarding sequence was not reproduced');
+      if (count === 2 && isDeepStrictEqual(a, pair[1])) pair.reverse();
+      assert.deepEqual(pair, runs[i], backend + ' boarding sequence was not reproduced');
+      if (count === 4) compareBoardingPixels(first[i], i);
     }
     assert.deepEqual(a.trace.build, view.drives[0].build);
     const fixed = view.blocks.find((t) => t.key === 'old-city-' + backend.toLowerCase());
@@ -236,6 +269,7 @@ export {
   fixedViews,
   checkSight,
   collectBoarding,
+  boardingTakes,
   verifyBoarding,
   views,
 };

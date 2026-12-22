@@ -629,6 +629,15 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/road-light-pools.ts",
+      "purpose": "Per-lamp road light fade with a stable foreground tint",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/light-pools.ts",
       "purpose": "Projected low beams, light pools, lamp lenses and pavement spill",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",

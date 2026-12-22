@@ -50,6 +50,21 @@ test('a five-frame boarding sequence needs an independent whole replay', () => {
   assert.throws(() => verify(boarding, lost), assert.AssertionError);
 });
 
+test('both four-run boarding series preserve order and the historical RGB pairs', () => {
+  const { boarding, firstBoarding, run } = packed('docs/metrics/1.39.0-streets.json.gz');
+  verifyBoarding(boarding, run, firstBoarding);
+  const wrongOrder = globalThis.structuredClone(boarding);
+  wrongOrder[1].reverse();
+  assert.throws(() => verifyBoarding(wrongOrder, run, firstBoarding), assert.AssertionError);
+  const short = boarding.map((sequence) => sequence.slice(0, 2));
+  assert.throws(() => verifyBoarding(short, run, firstBoarding), assert.AssertionError);
+
+  const changed = globalThis.structuredClone(firstBoarding);
+  const pixel = changed[1].flatMap((s) => s.samples.flatMap((f) => f.changes))[0];
+  pixel[0]++;
+  assert.throws(() => verifyBoarding(boarding, run, changed), /New boarding RGB change/);
+});
+
 test('an allowed background deviation stays outside the measured material', () => {
   const rows = Array.from({ length: 129 }, (_, n) => [n, 4, 5, 6, 4, 5, 7]);
   verifyOutside(rows.slice(0, 128));
