@@ -124,8 +124,8 @@ export function buildTracks(
   const material = noise
     ? trackFinish(noise)
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62 });
-  streetDepth(material, 'rails');
   const mesh = new THREE.Mesh(geometry, material);
+  streetDepth(mesh, 'rails');
   mesh.receiveShadow = true;
   group.add(mesh);
   resources.push(geometry, material);

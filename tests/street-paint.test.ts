@@ -7,7 +7,7 @@ import { roadGeometry } from '../src/renderer/road-deck';
 import { railGeometry, tracks, gauge } from '../src/renderer/embedded-track';
 import { laneStamps, paintGeometry } from '../src/renderer/paint-film';
 import { streetDepth } from '../src/renderer/street-depth';
-import { MeshStandardMaterial } from 'three';
+import { AlwaysDepth, Mesh, MeshBasicMaterial } from 'three';
 
 const edges = streets(graph);
 const rails = edges.filter((e) => e.surface === 'trolley_rail');
@@ -26,7 +26,7 @@ it('puts the driving surface on the wheel contact plane and orders only its rast
     expect(geo.boundingBox!.max.y).toBe(0);
     geo.dispose();
   }
-  const material = new MeshStandardMaterial();
+  const tile = new Mesh(undefined, new MeshBasicMaterial());
   let last = -1;
   for (const layer of [
     'pothole',
@@ -37,12 +37,14 @@ it('puts the driving surface on the wheel contact plane and orders only its rast
     'asphalt',
     'ground',
   ] as const) {
-    streetDepth(material, layer);
-    expect(material.polygonOffsetUnits).toBeGreaterThan(last);
-    expect(material.polygonOffset).toBe(last >= 0);
-    last = material.polygonOffsetUnits;
+    streetDepth(tile, layer);
+    expect(tile.renderOrder).toBeLessThan(last);
+    expect(tile.material.depthFunc).toBe(AlwaysDepth);
+    expect(tile.material.depthWrite && tile.material.depthTest).toBe(true);
+    last = tile.renderOrder;
   }
-  material.dispose();
+  tile.geometry.dispose();
+  tile.material.dispose();
 });
 
 it('joins the same lane across an unmarked subdivision but never a light, a bend or a width change', () => {

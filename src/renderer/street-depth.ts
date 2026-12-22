@@ -1,23 +1,21 @@
-import type { Material } from 'three';
+import { AlwaysDepth, type BufferGeometry, type Mesh, type Material } from 'three';
 
-// Philadelphia has one flat collision plane. Keep the deck, rail heads
-// and surface markings on it. Bias only the depth test, with the painted
-// defects closest to the camera and the underlying ground farthest away.
-// Integer depth bias works on both the WebGPU and WebGL2 render paths.
-const layer = {
-  pothole: 0,
-  markings: 1,
-  lane: 2,
-  rails: 3,
-  setts: 4,
-  asphalt: 5,
-  ground: 6,
+// Draw the opaque Philadelphia street before the city and vehicle meshes.
+// These are coplanar layers of one surface. A depth bias on the 2 km plane
+// can bury an entire lane at grazing angles. Finish the road in explicit
+// order and leave the resulting depth for buildings, kerbs and wheels.
+const order = {
+  ground: -27,
+  asphalt: -26,
+  setts: -25,
+  rails: -24,
+  lane: -23,
+  markings: -22,
+  pothole: -21,
 } as const;
 
-export function streetDepth(material: Material, surface: keyof typeof layer) {
-  const rank = layer[surface];
-  material.name = 'street ' + surface;
-  material.polygonOffset = rank > 0;
-  material.polygonOffsetUnits = rank * 4;
-  material.polygonOffsetFactor = rank * 0.05;
+export function streetDepth(mesh: Mesh<BufferGeometry, Material>, surface: keyof typeof order) {
+  mesh.name = 'street ' + surface;
+  mesh.renderOrder = order[surface];
+  mesh.material.depthFunc = AlwaysDepth;
 }

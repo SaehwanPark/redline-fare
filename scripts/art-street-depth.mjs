@@ -37,12 +37,15 @@ for (const [i, r] of data.entries()) {
     r.rows.map((q) => q.key),
     r.key.startsWith('broad') ? series : ['driver'],
   );
-  const bias = r.bias.slice().sort((a, b) => a[0] - b[0]);
+  const order = r.order.slice().sort((a, b) => a[0] - b[0]);
   assert.deepEqual(
-    bias.map((a) => a[0]),
+    order.map((a) => a[0]),
     names.map((_, j) => j),
   );
-  for (let j = 1; j < bias.length; j++) assert(bias[j - 1][1] > bias[j][1]);
+  for (const [j, [, priority, write, test, always]] of order.entries()) {
+    assert(priority < -10 && write && test && always);
+    if (j > 0) assert(order[j - 1][1] < priority);
+  }
   for (const row of r.rows) {
     assert.equal(row.counts.length, names.length + 1);
     assert(row.counts.every((n) => Number.isSafeInteger(n) && n >= 0));
@@ -51,6 +54,7 @@ for (const [i, r] of data.entries()) {
       r.w * r.h,
     );
     for (let k = 0; k < names.length; k++) totals[g][k] += row.counts[k + 1];
+    assert(row.covered > 0 && row.covered === row.foreground);
     assert.equal(row.eye.length, 16);
     assert.equal(row.projection.length, 16);
     assert(Number.isSafeInteger(row.wrong) && row.wrong >= 0);

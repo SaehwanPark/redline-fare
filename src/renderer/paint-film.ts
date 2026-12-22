@@ -105,8 +105,8 @@ export function addPaint(
     : reflective
       ? new THREE.MeshBasicMaterial({ vertexColors: true })
       : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.81 });
-  streetDepth(material, reflective ? 'lane' : 'markings');
   const mesh = new THREE.Mesh(geometry, material);
+  streetDepth(mesh, reflective ? 'lane' : 'markings');
   mesh.receiveShadow = !reflective;
   group.add(mesh);
   resources.push(geometry, material);

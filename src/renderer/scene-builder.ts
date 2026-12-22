@@ -86,8 +86,8 @@ export function buildWhiteboxScene(
     floorMat.color.setRGB(0.957, 0.954, 0.944);
     asphaltTex.repeat.set(rep * 1.68, rep * 1.68);
   }
-  if (layout.street) streetDepth(floorMat, 'ground');
   const floorMesh = new THREE.Mesh(floorGeom, floorMat);
+  if (layout.street) streetDepth(floorMesh, 'ground');
   floorMesh.receiveShadow = true;
   const batches = layout.circuit ? new CircuitBatches() : undefined;
   const rear = layout.circuit
@@ -109,7 +109,6 @@ export function buildWhiteboxScene(
           roughness: 0.92,
           metalness: 0.05,
         });
-  if (layout.street) streetDepth(cobbleMat, 'setts');
   const railMat = new THREE.MeshStandardMaterial({
     map: railTex,
     roughness: 0.38,
@@ -137,6 +136,7 @@ export function buildWhiteboxScene(
       surface === 'cobblestone' ? cobbleMat : railMat,
       pads.length,
     );
+    if (layout.street) streetDepth(mesh, 'setts');
     for (const [i, pad] of pads.entries()) {
       dummy.position.set(pad.centerX, layout.street ? 0 : 0.012, pad.centerZ);
       dummy.rotation.set(0, pad.yawRad ?? 0, 0);

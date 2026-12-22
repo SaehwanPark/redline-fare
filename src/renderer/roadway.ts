@@ -94,8 +94,8 @@ export function buildRoadway(
   const roads = streets(graph);
   const through = street ? throughNodes(graph, roads) : new Set<number>();
   const geo = roadGeometry(graph, !!street, through);
-  if (street) streetDepth(material, 'asphalt');
   const mesh = new THREE.Mesh(geo, material);
+  if (street) streetDepth(mesh, 'asphalt');
   mesh.receiveShadow = true;
   group.add(mesh);
   disposables.push(geo, material, maps.map, maps.roughnessMap);

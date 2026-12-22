@@ -4,7 +4,9 @@ import type { RendererController } from '../../src/renderer/renderer-controller'
 import { PHILLY_WORLD_LAYOUT as layout } from '../../src/data/philly-city';
 
 // The reference paints each surface in physical order from the bottom up
-// without testing depth. Compare the actual material bias in both draw orders.
+// without testing depth. Reverse the insertion order for the actual draw
+// priorities. A normal solid just below the street must be occluded and the
+// same solid just above it must remain fully visible.
 // Check every categorical pixel independently of its brightness or albedo.
 const names = ['ground', 'asphalt', 'setts', 'rails', 'lane', 'markings', 'pothole'];
 
@@ -20,11 +22,16 @@ export async function checkStreetDepth(ctrl: RendererController, sweep: boolean)
   gpu.setSize(w, h);
   await gpu.init();
   const scene = new THREE.Scene();
-  const parts: { rank: number; mesh: THREE.Mesh; bias: number; factor: number }[] = [];
+  const parts: { rank: number; mesh: THREE.Mesh; priority: number; source: THREE.Material }[] = [];
+  const solid = new THREE.Mesh(
+    new THREE.PlaneGeometry(36, 36).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0xff0000 }),
+  );
+  scene.add(solid);
   ctrl['built'].scene.traverseVisible((o) => {
     if (!(o instanceof THREE.Mesh) || Array.isArray(o.material)) return;
     const src = o.material as THREE.Material;
-    const rank = names.findIndex((n) => src.name === 'street ' + n);
+    const rank = names.findIndex((n) => o.name === 'street ' + n);
     if (rank < 0) return;
     const mat = new THREE.MeshBasicMaterial({
       color: new THREE.Color((rank + 1) * 0x200000),
@@ -42,8 +49,8 @@ export async function checkStreetDepth(ctrl: RendererController, sweep: boolean)
     parts.push({
       rank,
       mesh,
-      bias: src.polygonOffset ? src.polygonOffsetUnits : 0,
-      factor: src.polygonOffset ? src.polygonOffsetFactor : 0,
+      priority: o.renderOrder,
+      source: src,
     });
     scene.add(mesh);
   });
@@ -52,30 +59,40 @@ export async function checkStreetDepth(ctrl: RendererController, sweep: boolean)
   canvas.height = h;
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   function render(order: number) {
-    for (const { mesh, rank, bias, factor } of parts) {
-      mesh.renderOrder = (order || 1) * (rank + 1);
+    if (order === -1) scene.children.reverse();
+    solid.visible = order === 1 || order >= 2;
+    solid.position.set(cam.position.x, order === 1 ? -0.1 : 0.1, cam.position.z);
+    for (const { mesh, rank, priority, source } of parts) {
+      mesh.visible = order !== 3;
+      mesh.renderOrder = order === 0 ? rank : priority;
       const mat = mesh.material as THREE.Material;
-      mat.depthWrite = mat.depthTest = order !== 0;
-      mat.polygonOffset = order !== 0 && (bias > 0 || factor > 0);
-      mat.polygonOffsetUnits = bias;
-      mat.polygonOffsetFactor = factor;
+      mat.depthWrite = order !== 0 && source.depthWrite;
+      mat.depthTest = order !== 0 && source.depthTest;
+      mat.depthFunc = source.depthFunc;
       mat.needsUpdate = true;
     }
     gpu.render(scene, cam);
+    if (order === -1) scene.children.reverse();
     ctx.drawImage(gpu.domElement, 0, 0);
     return ctx.getImageData(0, 0, w, h).data;
   }
   function test(key: string) {
     const plan = render(0),
       near = render(1),
-      far = render(-1);
+      far = render(-1),
+      above = render(2),
+      alone = render(3);
     const counts = Array.from({ length: names.length + 1 }, () => 0);
-    let wrong = 0;
+    let wrong = 0,
+      foreground = 0,
+      covered = 0;
     const examples = [];
     for (let i = 0; i < plan.length; i += 4) {
       const id = Math.round(plan[i]! / 32);
       counts[id]!++;
-      if (plan[i] !== near[i] || plan[i] !== far[i]) {
+      if (alone[i] === 255) foreground++;
+      if (above[i] === 255) covered++;
+      if (plan[i] !== near[i] || plan[i] !== far[i] || (alone[i] === 255) !== (above[i] === 255)) {
         wrong++;
         if (examples.length < 8) examples.push([i / 4, plan[i], near[i], far[i]]);
       }
@@ -83,6 +100,8 @@ export async function checkStreetDepth(ctrl: RendererController, sweep: boolean)
     return {
       key,
       counts,
+      foreground,
+      covered,
       wrong,
       examples,
       eye: cam.matrixWorld.toArray(),
@@ -117,10 +136,19 @@ export async function checkStreetDepth(ctrl: RendererController, sweep: boolean)
       h,
       backend: source.backendName,
       names,
-      bias: parts.map(({ rank, bias, factor }) => [rank, bias, factor]),
+      order: parts.map(({ rank, priority, source }) => [
+        rank,
+        priority,
+        source.depthWrite,
+        source.depthTest,
+        source.depthFunc === THREE.AlwaysDepth,
+      ]),
       rows,
     };
   } finally {
+    solid.geometry.dispose();
+    solid.material.dispose();
+    for (const p of parts) (p.mesh.material as THREE.Material).dispose();
     gpu.dispose();
   }
 }

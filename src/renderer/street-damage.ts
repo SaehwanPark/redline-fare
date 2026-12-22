@@ -114,8 +114,8 @@ export function addHoles(
   const material = noise
     ? chippedAsphalt(noise)
     : new THREE.MeshStandardMaterial({ color: 0x454141 });
-  if (urban) streetDepth(material, 'pothole');
   const mesh = new THREE.Mesh(geometry, material);
+  if (urban) streetDepth(mesh, 'pothole');
   mesh.receiveShadow = true;
   group.add(mesh);
   resources.push(geometry, material);
