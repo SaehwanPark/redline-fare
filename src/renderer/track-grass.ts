@@ -1,6 +1,16 @@
 import * as THREE from 'three';
 import { MeshLambertNodeMaterial } from 'three/webgpu';
-import { attribute, cameraPosition, dot, mix, positionLocal, smoothstep } from 'three/tsl';
+import {
+  attribute,
+  cameraPosition,
+  dot,
+  mix,
+  positionLocal,
+  smoothstep,
+  normalWorldGeometry,
+  transformNormalToView,
+  vec3,
+} from 'three/tsl';
 import type { Strip } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
 import type { Plant } from './circuit-grove';
@@ -8,7 +18,7 @@ import { SeededRng } from '../shared/math';
 import type { CircuitRegions } from './circuit-regions';
 import type { Disposable } from './mesh-batch';
 
-const shades = [0x728039, 0x6e8338, 0x738840, 0x889352, 0x969551, 0x85924c];
+const shades = [0x556731, 0x5e7434, 0x677638, 0x717d42, 0x747a3a, 0x6b7b42];
 const reach = 0.355;
 
 // Use the same diagonal as the drivable floor. Return the derivatives
@@ -46,7 +56,7 @@ export function grassRoots(track: Track, tiles: readonly { floor: Strip }[]) {
       const historic = track.id === 'south';
       const length = (b.s || track.length) - a.s;
       const hill = 0.5 + 0.5 * Math.cos(a.x * 0.125 + a.z * 0.152);
-      const count = Math.floor(length * (0.65 + hill * 0.77 + (historic ? 0.45 : 0)) + rng.next());
+      const count = Math.floor(length * (0.81 + hill * 1.33 + (historic ? 0.91 : 0)) + rng.next());
       for (const side of [-1, 1]) {
         const p = 3 * (18 * k + (side < 0 ? 0 : 14));
         const first = support(floor.xyz, p, p + 6, p + 9);
@@ -87,7 +97,7 @@ export function tuft() {
     const x = Math.cos(angle),
       z = Math.sin(angle);
     const r = 0.234 * Math.sqrt(i / 29);
-    const w = rng.range(0.008, 0.027);
+    const w = rng.range(0.011, 0.034);
     const height = rng.range(0.38, 1.08) * (1 - 1.53 * r);
     const bend = rng.range(0.026, 0.099);
     const k = positions.length / 3;
@@ -100,7 +110,7 @@ export function tuft() {
     point(w, 0, -0.158, 0.115);
     point(-w * 0.59, bend * 0.23, height * 0.585, 0.712);
     point(w * 0.59, bend * 0.23, height * 0.585, 0.821);
-    point(0, bend, height, rng.range(1.08, 1.86));
+    point(0, bend, height, rng.range(0.88, 1.19));
     indices.push(k, k + 1, k + 2, k + 2, k + 1, k + 3, k + 2, k + 3, k + 4);
   }
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -120,9 +130,17 @@ export function layGrass(
   const material = new MeshLambertNodeMaterial({ side: THREE.DoubleSide, vertexColors: true });
   const root = attribute('groundPoint', 'vec3');
   const local = root.xz.sub(cameraPosition.xz);
-  const fade = smoothstep(31 * 31, 84 * 84, dot(local, local));
+  const fade = smoothstep(14 * 14, 53 * 53, dot(local, local));
   // Cells are swapped at least 128 m away. Collapse each tuft into its
   // own root well before the renderer switches the containing group.
   material.positionNode = mix(positionLocal, root, fade);
+  // Treat the folded, translucent blades as a canopy. The upper face
+  // receives most light from above, even under a grazing headlight.
+  material.normalNode = transformNormalToView(
+    normalWorldGeometry
+      .mul(0.27)
+      .add(vec3(0, 1, 0))
+      .normalize(),
+  );
   region.plants(scene, 'grass', grassRoots(track, tiles), tuft(), material, resources);
 }

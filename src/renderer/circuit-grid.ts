@@ -1,16 +1,6 @@
 import * as THREE from 'three';
-import {
-  attribute,
-  float,
-  fract,
-  fwidth,
-  mix,
-  smoothstep,
-  step,
-  texture,
-  uv,
-  vec2,
-} from 'three/tsl';
+import type { Node } from 'three/webgpu';
+import { attribute, float, fract, fwidth, smoothstep, step, texture, uv, vec2 } from 'three/tsl';
 import { SeededRng } from '../shared/math';
 import type { Track } from '../shared/circuit/track';
 import { createCanvas } from './textures';
@@ -154,6 +144,19 @@ function startingPlaces() {
   return map;
 }
 
+// Average alternating unit squares over the pixel footprint. The signed
+// integral is triangular: +1 through one cell, -1 through the next.
+// This keeps the chequers legible without a hard on/off edge in motion.
+function alternation(t: Node<'float'>) {
+  const width = fwidth(t).clamp(0.001, 2);
+  const integral = (p: Node<'float'>) => fract(p.mul(0.5)).mul(2).sub(1).abs();
+  const half = width.mul(0.5);
+  return integral(t.sub(half))
+    .sub(integral(t.add(half)))
+    .div(width)
+    .clamp(-1, 1);
+}
+
 // Use the very same stations as the old painted quads. Keeping the
 // fractional station in the road buffer avoids accumulating a pitch error
 // along the grid. Every tyre sees pigment at the physical surface height.
@@ -162,12 +165,11 @@ export function gridPaint(track: Track, resources: Disposable[]) {
     s = uv().y;
   const half = track.points[0]!.left;
   const x = lateral.add(half).mul(20 / half);
-  const y = s.div(0.32);
+  const y = s.min(1).div(0.32);
   const aa = fwidth(s).mul(0.66).clamp(0.001, 0.193);
   const finish = smoothstep(float(0.64).sub(aa), aa.add(0.64), s).oneMinus();
-  const check = fract(x.floor().add(y.floor()).mul(0.5)).mul(2).oneMinus();
-  const soften = smoothstep(0.39, 1.05, fwidth(x).max(fwidth(y)));
-  const white = finish.mul(mix(check, 0.5, soften));
+  const check = alternation(x).mul(alternation(y)).mul(0.5).add(0.5);
+  const white = finish.mul(check);
   const black = finish.sub(white);
   const empty = float(0);
   if (track.id !== 'gp') return { white, black, yellow: empty, stain: empty };

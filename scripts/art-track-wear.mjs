@@ -1,6 +1,7 @@
 // Check that the renderer samples are reproducible from wheel loads, the
 // recorded lateral positions, and the original, unmodified input streams.
 import assert from 'node:assert/strict';
+import { Buffer } from 'node:buffer';
 import { join } from 'node:path';
 import { packed, save } from './art-water-strikes.mjs';
 import { read, file, sha } from './art-camera-views.mjs';

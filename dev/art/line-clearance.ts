@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { vergeScan } from './verge-scan';
 import { Vector3 } from 'three';
 import { circuitTiles, edge, rise } from '../../src/shared/circuit/ribbon';
 import { parseTrack, TrackPosition, type Track } from '../../src/shared/circuit/track';
@@ -187,7 +188,7 @@ function vegetation(track: Track, tiles: Tiles, surface: ReturnType<typeof deck>
     height = Math.max(height, tip * root.size[1]);
   }
   assert(roots.length && max < 0.002 && road > 0 && rail > 0, JSON.stringify({ road, rail, max }));
-  return { count: roots.length, max, height, radius, road, rail };
+  return { count: roots.length, max, height, radius, road, rail, scan: vergeScan(track, roots) };
 }
 
 const records = [];
@@ -197,7 +198,7 @@ for (const id of ['gp', 'north', 'south'] as const) {
     floor = deck(tiles);
   const paint = paintStudy(track, floor);
   const verge = vegetation(track, tiles, floor);
-  console.log(id, paint.previous, paint.current, paint.shift, verge);
+  console.log(id, paint.previous, paint.current, paint.shift, verge.scan.rows[0]);
   records.push({ id, paint, verge });
 }
 writeFileSync(join(dir, 'seams.json'), JSON.stringify({ revision: sourceRevision(), records }));

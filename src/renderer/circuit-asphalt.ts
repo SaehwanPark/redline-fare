@@ -148,10 +148,10 @@ export function trackFinish(track: Track, resources: Disposable[]) {
     .sub(0.5)
     .abs();
   const mowing = smoothstep(0.216, 0.279, stripe)
-    .mul(historic ? 0.072 : 0.226)
-    .add(historic ? 0.97 : 0.913);
+    .mul(historic ? 0.122 : track.id === 'gp' ? 0.36 : 0.247)
+    .add(historic ? 0.947 : track.id === 'gp' ? 0.824 : 0.897);
   const foot = passes.w.sub(beyond);
-  const edgeShade = smoothstep(0, 0.97, foot);
+  const edgeShade = smoothstep(0, 1.17, foot);
   const cutGrass = turf.mul(mowing).mul(mix(vec3(0.28, 0.382, 0.654), vec3(1), edgeShade));
   const verge = mix(cutGrass.mul(clippings.add(0.89)), blockColor, apron);
   mat.colorNode = mix(paved, verge, fade);
