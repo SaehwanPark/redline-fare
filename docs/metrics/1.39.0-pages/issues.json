@@ -1,0 +1,274 @@
+{
+  "plan": "https://github.com/SaehwanPark/redline-fare/blob/27dffdcf5770a79b5f37a9f35d4a7ad24b4c8d18/docs/artwork.md",
+  "review": "https://github.com/SaehwanPark/redline-fare/pull/133",
+  "game": "298b6f05abce9515a2ca8025327fde7881c6d733",
+  "published": "9472dbf8c57fe2b1736028cb684a440ba9b2cb14",
+  "zip": "784954ef387bd531e82b9e02f59ba2ce86d2b0a565575234f6eba64dbd515ec1",
+  "deploy": "https://github.com/SaehwanPark/redline-fare/actions/runs/51192856945",
+  "asOf": "2026-12-22T23:05:27Z",
+  "directDependencies": 24,
+  "issues": [
+    {
+      "phase": 12,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/97",
+      "blocked_by": [],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/117",
+      "opened": "2026-12-21T13:05:27Z",
+      "merge": "1c0444132892904dd535eaa891c1ed616365aca1",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/97#issuecomment-7913046848",
+      "report": "docs/art-baseline.md",
+      "closed": "2026-12-21T13:08:41Z"
+    },
+    {
+      "phase": 12,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/98",
+      "blocked_by": [
+        97
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/117",
+      "opened": "2026-12-21T13:05:27Z",
+      "merge": "1c0444132892904dd535eaa891c1ed616365aca1",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/98#issuecomment-7913047831",
+      "report": "docs/art-baseline.md",
+      "closed": "2026-12-21T13:08:43Z"
+    },
+    {
+      "phase": 12,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/99",
+      "blocked_by": [],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/117",
+      "opened": "2026-12-21T13:05:27Z",
+      "merge": "1c0444132892904dd535eaa891c1ed616365aca1",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/99#issuecomment-7913049111",
+      "report": "docs/art-baseline.md",
+      "closed": "2026-12-21T13:08:45Z"
+    },
+    {
+      "phase": 12,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/100",
+      "blocked_by": [
+        98,
+        99
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/117",
+      "opened": "2026-12-21T13:05:27Z",
+      "merge": "1c0444132892904dd535eaa891c1ed616365aca1",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/100#issuecomment-7913050045",
+      "report": "docs/art-baseline.md",
+      "closed": "2026-12-21T13:08:47Z"
+    },
+    {
+      "phase": 13,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/101",
+      "blocked_by": [
+        100
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/118",
+      "opened": "2026-12-21T13:14:11Z",
+      "merge": "d000b5225b197a800320f607876e17bd43944cb2",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/101#issuecomment-7915365811",
+      "report": "docs/art-vehicles.md",
+      "closed": "2026-12-21T14:26:16Z"
+    },
+    {
+      "phase": 13,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/102",
+      "blocked_by": [
+        100
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/118",
+      "opened": "2026-12-21T13:14:11Z",
+      "merge": "d000b5225b197a800320f607876e17bd43944cb2",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/102#issuecomment-7915367001",
+      "report": "docs/art-vehicles.md",
+      "closed": "2026-12-21T14:26:18Z"
+    },
+    {
+      "phase": 13,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/103",
+      "blocked_by": [
+        101,
+        102
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/118",
+      "opened": "2026-12-21T13:14:11Z",
+      "merge": "d000b5225b197a800320f607876e17bd43944cb2",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/103#issuecomment-7915368178",
+      "report": "docs/art-vehicles.md",
+      "closed": "2026-12-21T14:26:20Z"
+    },
+    {
+      "phase": 14,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/104",
+      "blocked_by": [
+        103
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/119",
+      "opened": "2026-12-21T14:33:28Z",
+      "merge": "5316e6e66c41f7b66fa9015d7ea24c1cab311f3f",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/104#issuecomment-7919714223",
+      "report": "docs/art-circuits.md",
+      "closed": "2026-12-21T16:52:02Z"
+    },
+    {
+      "phase": 14,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/105",
+      "blocked_by": [
+        103
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/119",
+      "opened": "2026-12-21T14:33:28Z",
+      "merge": "5316e6e66c41f7b66fa9015d7ea24c1cab311f3f",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/105#issuecomment-7919715122",
+      "report": "docs/art-circuits.md",
+      "closed": "2026-12-21T16:52:05Z"
+    },
+    {
+      "phase": 14,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/106",
+      "blocked_by": [
+        103
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/119",
+      "opened": "2026-12-21T14:33:28Z",
+      "merge": "5316e6e66c41f7b66fa9015d7ea24c1cab311f3f",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/106#issuecomment-7919716045",
+      "report": "docs/art-circuits.md",
+      "closed": "2026-12-21T16:52:06Z"
+    },
+    {
+      "phase": 14,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/107",
+      "blocked_by": [
+        104,
+        105,
+        106
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/119",
+      "opened": "2026-12-21T14:33:28Z",
+      "merge": "5316e6e66c41f7b66fa9015d7ea24c1cab311f3f",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/107#issuecomment-7919716942",
+      "report": "docs/art-circuits.md",
+      "closed": "2026-12-21T16:52:08Z"
+    },
+    {
+      "phase": 15,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/108",
+      "blocked_by": [
+        107
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/121",
+      "opened": "2026-12-21T16:58:22Z",
+      "merge": "0ebf5e5cca022457e2d819db5618e020ba21cd77",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/108#issuecomment-7921889907",
+      "report": "docs/art-city.md",
+      "closed": "2026-12-21T18:09:08Z"
+    },
+    {
+      "phase": 15,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/109",
+      "blocked_by": [
+        107
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/121",
+      "opened": "2026-12-21T16:58:22Z",
+      "merge": "0ebf5e5cca022457e2d819db5618e020ba21cd77",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/109#issuecomment-7921890962",
+      "report": "docs/art-city.md",
+      "closed": "2026-12-21T18:09:10Z"
+    },
+    {
+      "phase": 15,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/110",
+      "blocked_by": [
+        108,
+        109
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/121",
+      "opened": "2026-12-21T16:58:22Z",
+      "merge": "0ebf5e5cca022457e2d819db5618e020ba21cd77",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/110#issuecomment-7921891989",
+      "report": "docs/art-city.md",
+      "closed": "2026-12-21T18:09:13Z"
+    },
+    {
+      "phase": 16,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/111",
+      "blocked_by": [
+        110
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/122",
+      "opened": "2026-12-21T18:15:44Z",
+      "merge": "9b81ac432398b385ac1e7fee6ccc326633cc58c6",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/111#issuecomment-7926500295",
+      "report": "docs/art-light.md",
+      "closed": "2026-12-21T21:04:01Z"
+    },
+    {
+      "phase": 16,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/112",
+      "blocked_by": [
+        110
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/122",
+      "opened": "2026-12-21T18:15:44Z",
+      "merge": "9b81ac432398b385ac1e7fee6ccc326633cc58c6",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/112#issuecomment-7926501066",
+      "report": "docs/art-light.md",
+      "closed": "2026-12-21T21:04:02Z"
+    },
+    {
+      "phase": 16,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/113",
+      "blocked_by": [
+        111,
+        112
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/122",
+      "opened": "2026-12-21T18:15:44Z",
+      "merge": "9b81ac432398b385ac1e7fee6ccc326633cc58c6",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/113#issuecomment-7926501806",
+      "report": "docs/art-light.md",
+      "closed": "2026-12-21T21:04:04Z"
+    },
+    {
+      "phase": 17,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/114",
+      "blocked_by": [
+        113
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/123",
+      "opened": "2026-12-21T21:06:00Z",
+      "merge": "2a08533cdd3f2af03a93f4dc81dfda66efa00351",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/114#issuecomment-7956832335",
+      "report": "docs/art-candidate.md",
+      "closed": "2026-12-22T15:30:54Z"
+    },
+    {
+      "phase": 17,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/115",
+      "blocked_by": [
+        114
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/132",
+      "opened": "2026-12-22T15:35:48Z",
+      "merge": "9472dbf8c57fe2b1736028cb684a440ba9b2cb14",
+      "evidence": "https://github.com/SaehwanPark/redline-fare/issues/115#issuecomment-7971058071",
+      "report": "docs/art-motion.md",
+      "closed": "2026-12-22T23:01:40Z"
+    },
+    {
+      "phase": 17,
+      "issue": "https://github.com/SaehwanPark/redline-fare/issues/116",
+      "blocked_by": [
+        115
+      ],
+      "pull_request": "https://github.com/SaehwanPark/redline-fare/pull/133",
+      "opened": "2026-12-22T23:02:22Z",
+      "merge": null,
+      "evidence": "https://github.com/SaehwanPark/redline-fare/pull/133",
+      "report": "docs/art-release.md",
+      "closed": null
+    }
+  ]
+}

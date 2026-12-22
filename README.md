@@ -8,9 +8,9 @@
 
 | 필라델피아 · 올드 시티 야간 승차 | 노르트슐라이페 · 카루셀 진입 |
 | --- | --- |
-| [![거리 조명 아래 손을 든 승객 앞으로 접근하는 해치백](docs/images/art/1.38.0/old-city-webgpu.png)](https://saehwanpark.github.io/redline-fare/) | [![콘크리트 경사를 따라 좌회전하는 전륜구동 해치백](docs/images/art/1.38.0/S4-webgpu.png)](https://saehwanpark.github.io/redline-fare/) |
+| [![거리 조명 아래 손을 든 승객 앞으로 접근하는 해치백](docs/images/art/1.39.0/old-city-webgpu.png)](https://saehwanpark.github.io/redline-fare/) | [![콘크리트 경사를 따라 좌회전하는 전륜구동 해치백](docs/images/art/1.39.0/S4-webgpu.png)](https://saehwanpark.github.io/redline-fare/) |
 
-[같은 조작으로 달린 열 장면 비교](docs/art-candidate.md) · [합류로에서 만나는 차량과 등화](docs/art-traffic.md)
+[같은 조작으로 달린 열 장면 비교](docs/art-release.md#views) · [게임 소리가 담긴 주행 영상 7편](docs/art-release.md#clips) · [합류로에서 만나는 차량과 등화](docs/art-traffic.md)
 
 [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [같은 거리의 전후 화면](docs/visual-comparison.md)에서 바뀐 차체와 상점, 가로수와 야간 조명을 볼 수 있습니다.
 
@@ -18,11 +18,13 @@
 
 ## 로컬에서 실행하기
 
-서킷이 포함된 [웹 버전](https://saehwanpark.github.io/redline-fare/)을 바로 열거나 아래 소스 빌드에서 `npm run package:release`를 실행하세요. 1.25.0 ZIP을 내려받았다면 압축 파일이 있는 폴더에서 다음 명령으로 [로컬 게임](http://127.0.0.1:8751/)을 열 수 있습니다.
+설치 없이 [웹 버전](https://saehwanpark.github.io/redline-fare/)을 열 수 있습니다. 로컬에서 실행하려면 Node.js와 Python 3를 준비하고 저장소 루트에서 아래 명령을 실행한 뒤 [로컬 게임](http://127.0.0.1:8751/)을 여세요. `artifacts/`에 [검증한 1.39.0 ZIP](docs/art-release.md#baseline)이 있다면 압축 해제부터 시작하세요.
 
 ```bash
-python3 -m zipfile -e redline-fare-1.25.0.zip game/redline-fare-1.25.0
-python3 -m http.server 8751 --bind 127.0.0.1 --directory game/redline-fare-1.25.0
+npm ci
+npm run package:release
+python3 -m zipfile -e artifacts/redline-fare-1.39.0.zip artifacts/game-1.39.0
+python3 -m http.server 8751 --bind 127.0.0.1 --directory artifacts/game-1.39.0
 ```
 
 서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 영업 기록은 **백업**(영어판 **Backups**)으로 옮길 수 있습니다. 서킷 기록과 고스트는 주행한 사이트에 남습니다. 이전 타이틀의 영어판 [v1.0.0](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)은 도심 주행만 포함합니다.
@@ -127,12 +129,15 @@ npm run dev
 5. **Phase 4:** 필라델피아 실경·게임 화면 비교, 속도감과 시야 검증, 시청각 폴리싱·에셋 압축·실브라우저 성능 최적화
 6. **Phase 5:** 라이브 타이틀·설정·라이선스 모달·AI 회귀 스위트·Chrome QA 및 GitHub Pages v1.0 배포
 7. **Phase 6~11** · 독립 서킷 세 곳, 24개 구간 연습, 개인 고스트와 차종별 제동·탈출 조정
-8. **Phase 12~13** · [도심과 서킷의 충돌 기준](docs/art-baseline.md)과 [8차종의 새 외관과 바퀴 움직임](docs/art-vehicles.md)을 같은 주행 조건에서 검증했습니다. [단계별 검증 기준](docs/roadmap.md#post-launch)에서 남은 환경·조명·카메라 작업을 확인할 수 있습니다.
+8. **Phase 12~13** · [도심과 서킷의 충돌 기준](docs/art-baseline.md)과 [8차종의 새 외관과 바퀴 움직임](docs/art-vehicles.md)을 같은 주행 조건에서 검증했습니다.
+9. **Phase 14~16** · [세 서킷의 노면과 숲](docs/art-circuits.md), [필라델피아 거리](docs/art-city.md), [조명과 추적 카메라](docs/art-light.md)를 바꾸고 제동판과 승차 지점이 보이는 거리를 비교했습니다.
+10. **Phase 17** · 주행 영상에서 발견한 [가로등과 경사면 그림자 문제](docs/art-motion.md#영상으로-발견한-문제)를 고쳤습니다. [여섯 단계의 기준](docs/roadmap.md#post-launch)을 통과한 [1.39.0](docs/art-release.md)을 다음 비교에 사용합니다.
 
 ## 문서 안내
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
 - [드라이빙 센터와 면허](docs/driving-center.md) — 접지 측정, 연습, 기능 시험과 도로주행, 저장 호환과 첫 영업
+- [1.39.0 최종 판정](docs/art-release.md) · [이슈 20건과 검증 근거](docs/art-release.md#issues) · [주행 재현](docs/art-candidate-replay.md) · [영상 촬영](docs/art-motion-replay.md)
 - [1.25.0 통합 검증](docs/circuit-release.md) · [서킷 계측과 판정](docs/circuit-validation.md) · [차종별 물리 조정](docs/circuit-tuning.md) · [코스 원자료와 역사 복원](docs/circuit-sources.md)
 - [주행·설정·언어 개선 검증](docs/quality.md) · [차체·거리·야간 조명 비교](docs/visual-comparison.md)
 - [1.13.0 도심 주행 검증](docs/road-tests.md) — 키보드 회전, 교통과 충돌 전후 영상, 1,892개 경로를 순정과 혼합 조건으로 각각 달려 1.9.1과 비교한 운송 3,784건

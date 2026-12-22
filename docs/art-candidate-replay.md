@@ -1,8 +1,8 @@
 # 1.38.0과 1.39.0 후보를 다시 검증하는 방법
 
-[주행과 화면 판정](art-candidate.md) · [공통 기준](artwork.md#criteria) · [도심](art-city.md#replay) · [서킷](art-circuits.md#replay) · [카메라·조명](art-light-replay.md)
+[1.39.0 최종 판정](art-release.md#baseline) · [1.38.0 주행과 화면](art-candidate.md) · [공통 기준](artwork.md#criteria) · [도심](art-city.md#replay) · [서킷](art-circuits.md#replay) · [카메라·조명](art-light-replay.md)
 
-아래 명령은 기본값으로 #114의 1.38.0을 쓴다. #115의 1.39.0은 같은 Bash에서 먼저 `export REDLINE_REPLAY=1.39.0`을 실행한다. 버전에 따라 독립된 폴더에서 측정한다. 이 절차를 마친 뒤 [주행 영상과 소리](art-motion-replay.md)를 대조한다.
+아래 명령의 기본값은 **1.39.0**이다. 이전 후보인 #114의 1.38.0을 재현하려면 같은 Bash에서 먼저 `export REDLINE_REPLAY=1.38.0`을 실행한다. 1.39.0으로 돌아오려면 `unset REDLINE_REPLAY`를 실행하고 처음부터 다시 진행한다. 버전마다 다른 폴더에서 측정한다. 1.39.0의 검사를 마치면 [주행 영상과 소리](art-motion-replay.md)를 대조한다.
 
 ## 저장소에서 기록 확인
 
@@ -10,7 +10,7 @@
 
 ```bash
 set -e
-v=${REDLINE_REPLAY:-1.38.0}
+v=${REDLINE_REPLAY:-1.39.0}
 for k in review city-checks laps waterfront-checks street-checks circuit-checks \
   landscape release-views release-runs release-camera release-fleet release-handling release-surfaces street-depth resolution skyline rooms ramp traffic-lamps
 do
@@ -22,10 +22,12 @@ node --import tsx --test scripts/art-replay-integrity.mjs
 
 [고장 주입 검사](../scripts/art-replay-integrity.mjs)는 표시 속력을 되돌리는 과정에서 바퀴나 틱이 바뀌거나, 다섯 장 중 하나가 다른 재생에서 섞이거나, 미세한 색 변화가 측정 대상 안으로 들어오면 실패하는지 확인한다. 복원한 고스트 열 개는 모두 읽어 다시 쓴 뒤 한 바이트씩 바꿔 손상된 파일도 거르는지 확인한다. [주행 중간 표본](../scripts/art-drive-samples.mjs)은 도심에서는 1,000프레임마다 그 지점을 지난 첫 묶음과 정산마다, 서킷에서는 120프레임 묶음 열 개 중 첫 묶음마다 수집한다. 시계와 힙 표본, 처음 최다 콜에 도달한 프레임과 누적 최댓값을 대조한다. 도심의 프레임 번호는 첫 입력을 1로, 서킷의 최다 콜 인덱스는 첫 입력을 0으로 기록한다.
 
-- [장면과 예산](metrics/1.38.0-art.json.gz)에는 틱, 화면, 물리와 측정 환경이 있다. [배포 화면](metrics/1.38.0-release-views.json.gz)은 세 시점의 보호 영역 RGB와 원본 해시, [주행](metrics/1.38.0-release-runs.json.gz)은 장거리 조작과 HTTP 대조 기록을 포함한다.
-- [실제 입력 이벤트를 만든 조작](metrics/1.25.0-inputs)은 압축을 풀어 바이트 단위로 재사용 여부를 판정했다. [연습과 운송](metrics/1.38.0-release-handling.json.gz)에는 마우스 면허 시험과 첫 운송의 조작, 코스별 입력·궤적 해시를 남겼다. 전체 프레임의 무손실 PNG, 개발 도구 로그와 임시 빌드는 로컬 결과 폴더에 둔다.
-- [서킷과 차체](metrics/1.38.0-release-surfaces.json.gz)는 고정 화면, 갓길 묶음의 경계, 뱅크의 바퀴 경로, 시작과 출발 직후 8차종의 타이어 위치와 접지 그림자, 도장·유리의 반사와 시작점의 4개 시간대별 도장·도로·벽의 원본 픽셀을 검사한다. [세 배포본의 연석 승차](metrics/1.38.0-curb-rides.json.gz)에는 각 ZIP의 응답과 정차 중 차체·바퀴·화면 수치를 보관한다.
-- [합류 대조군](metrics/1.38.0-ramp.json.gz)에서 512회의 교통 탐색과 같은 시점의 윤곽, 차간거리와 제동등을 대조한다. [등화 검사](metrics/1.38.0-traffic-lamps.json.gz)는 낮과 심야의 세 차체를 앞뒤에서 비교한다. [다리](metrics/1.38.0-skyline.json.gz)와 [올드 시티 창](metrics/1.38.0-rooms.json.gz)은 두 렌더러의 시간대별 화면과 이전 대조군을 연결한다.
+아래 링크는 1.39.0의 원본이다. 1.38.0의 기록은 [이전 후보](art-candidate.md)에서 확인한다.
+
+- [장면과 예산](metrics/1.39.0-art.json.gz)에는 틱, 화면, 물리와 측정 환경이 있다. [배포 화면](metrics/1.39.0-release-views.json.gz)은 세 시점의 보호 영역 RGB와 원본 해시, [주행](metrics/1.39.0-release-runs.json.gz)은 장거리 조작과 HTTP 대조 기록을 포함한다.
+- [실제 입력 이벤트를 만든 조작](metrics/1.25.0-inputs)은 압축을 풀어 바이트 단위로 재사용 여부를 판정했다. [연습과 운송](metrics/1.39.0-release-handling.json.gz)에는 마우스 면허 시험과 첫 운송의 조작, 코스별 입력·궤적 해시를 남겼다. 전체 프레임의 무손실 PNG, 개발 도구 로그와 임시 빌드는 로컬 결과 폴더에 둔다.
+- [서킷과 차체](metrics/1.39.0-release-surfaces.json.gz)는 고정 화면, 갓길 묶음의 경계, 뱅크의 바퀴 경로, 시작과 출발 직후 8차종의 타이어 위치와 접지 그림자, 도장·유리의 반사와 시작점의 4개 시간대별 도장·도로·벽의 원본 픽셀을 검사한다. [세 배포본의 연석 승차](metrics/1.39.0-curb-rides.json.gz)에는 각 ZIP의 응답과 정차 중 차체·바퀴·화면 수치를 보관한다.
+- [합류 대조군](metrics/1.39.0-ramp.json.gz)에서 512회의 교통 탐색과 같은 시점의 윤곽, 차간거리와 제동등을 대조한다. [등화 검사](metrics/1.39.0-traffic-lamps.json.gz)는 낮과 심야의 세 차체를 앞뒤에서 비교한다. [다리](metrics/1.39.0-skyline.json.gz)와 [올드 시티 창](metrics/1.39.0-rooms.json.gz)은 두 렌더러의 시간대별 화면과 이전 대조군을 연결한다.
 - 이전 검사에서 이미 보관한 접촉, 기동, 바퀴 등의 원본은 다시 계산한 내용과 같을 때만 연결한다. 새로 실행한 것과 보관한 기록을 읽어 확인한 것을 구분한다.
 
 ## 새로 측정할 환경
@@ -37,7 +39,7 @@ Bash로 저장소 루트에서 시작한다. 아래 블록은 같은 셸에서 �
 ```bash
 set -e
 proof=$PWD
-v=${REDLINE_REPLAY:-1.38.0}
+v=${REDLINE_REPLAY:-1.39.0}
 initial=bffd063f33499f99e7bef6d44fd77ca4f38b5baf
 case "$v" in
   1.38.0) build="$initial" ;;
