@@ -1,5 +1,4 @@
 import { SunShadow } from './sun-shadow';
-import { CircuitContact } from './circuit-contact';
 import { practiceGates } from './circuit-practice';
 import type { Section } from '../shared/circuit/practice';
 import { GuideMarks } from './circuit-guide';
@@ -56,7 +55,6 @@ export class RendererController {
   private readonly drs: DrsController;
   private readonly perf: PerfStatsTracker;
 
-  private readonly contact = new CircuitContact();
   private readonly interpPos = new THREE.Vector3();
   private readonly interpQuat = new THREE.Quaternion();
   private readonly prevQuat = new THREE.Quaternion();
@@ -265,12 +263,11 @@ export class RendererController {
     const road = this.road?.update(this.interpPos);
     if (road) this.marks?.update(this.guide, road, snapshot.speedMs);
     const station = road?.track.points[road.index];
-    const roadY = road ? this.interpPos.y - road.height : 0;
-    // Grounded blob shadow tracks car XZ
-    veh.blobShadow.position.set(this.interpPos.x, roadY + 0.035, this.interpPos.z);
-    if (road) this.contact.align(veh.blobShadow.quaternion, this.interpQuat, road);
-    else
+    const roadY = road ? veh.circuitShadow!.update(veh.blobShadow, veh.root, road) : 0;
+    if (!road) {
+      veh.blobShadow.position.set(this.interpPos.x, 0.035, this.interpPos.z);
       veh.blobShadow.quaternion.setFromEuler(this.tiltEuler.set(0, yawOfQuat(this.interpQuat), 0));
+    }
 
     // The street is flat at the parked spawn. There is no wheel sample
     // until the first physics step, which the title intentionally defers.

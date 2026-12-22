@@ -1,4 +1,5 @@
 import { MeshPhysicalNodeMaterial, type Node } from 'three/webgpu';
+import { CircuitShadow } from './circuit-shadow';
 import { wheelContacts, type WheelContact } from './wheel-contact';
 import * as THREE from 'three';
 import type { VehicleSnapshot } from '../shared/types';
@@ -106,7 +107,8 @@ export function buildVehicleMeshes(
   disposables.push(map, plateMesh.geometry, plateMesh.material);
 
   const blobTex = createBlobShadowTexture();
-  const blobGeom = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const circuitShadow = circuit ? new CircuitShadow() : undefined;
+  const blobGeom = circuitShadow?.geometry ?? new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const blobMat = new THREE.MeshBasicMaterial({
     map: blobTex,
     transparent: true,
@@ -199,6 +201,7 @@ export function buildVehicleMeshes(
     reverseMat,
     hazardMat,
     blobShadow,
+    circuitShadow,
     wheelPivots,
     wheelSpinners,
   };
