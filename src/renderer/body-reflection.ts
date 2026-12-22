@@ -195,7 +195,7 @@ export class BodyReflections {
       .add(glass ? 0.43 : 0.043)
       .mul(smoothstep(-0.09, 0.063, r.y))
       .mul(smoothstep(58, facadeFadeEnd, range));
-    const base = output.rgb.mul(this.glow.mul(glass ? 0.05 : 0.288).add(1));
+    const base = output.rgb.mul(this.glow.mul(glass ? 0.05 : 0.1).add(1));
     const finish = mix(base, film.mul(glass ? 0.27 : 0.665), skyWeight);
     return vec4(mix(finish, reflection, weight).add(glow), output.a);
   }

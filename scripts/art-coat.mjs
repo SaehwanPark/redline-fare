@@ -4,6 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { read, backends, file, sha } from './art-camera-views.mjs';
 import { save, packed } from './art-water-strikes.mjs';
+import { collectHatch, verifyHatch } from './art-hatch.mjs';
 import { contactSheet } from './art-sheets.mjs';
 import { difference, localChanges, response } from './art-coat-materials.mjs';
 
@@ -96,7 +97,7 @@ function record() {
     const edits = difference(base(a, car, key) + '.png', base(b, car, key) + '.png', samples);
     return { views, samples, edits };
   });
-  return { sheets, line };
+  return { sheets, line, exposure: [a, b].map((dir) => collectHatch(join(dir, 'visibility'))) };
 }
 
 function matched(views, slot) {
@@ -131,7 +132,9 @@ function matched(views, slot) {
   return result.peakCalls;
 }
 
-function verify({ sheets, line }) {
+function verify({ sheets, line, exposure }) {
+  assert.equal(exposure.length, 2);
+  for (const samples of exposure) verifyHatch(samples);
   assert.equal(Object.keys(sheets).length, 4);
   for (const [key, digest] of Object.entries(sheets)) assert.equal(file(album, key), digest);
   assert.equal(line.length, 64);
