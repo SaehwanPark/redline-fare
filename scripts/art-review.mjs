@@ -1,3 +1,4 @@
+import { brakeControls } from './art-brake-controls.mjs';
 import { resetTransition } from './river-transition.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ if (previous) {
   assert.equal(hash(raw), circuitBudgetSha256);
   const physics = files['S1-webgpu'].trace.state.physics;
   assert([2, 3].includes(physics));
-  const reset = ['1.31.0', '1.31.1', '1.32.0', '1.32.1'].includes(version);
+  const reset = ['1.31.0', '1.31.1', '1.32.0', '1.32.1', '1.33.0', '1.33.1'].includes(version);
   const rawImpacts = read(physics === 2 ? '1.26.0' : reset ? '1.31.0' : '1.27.1', 'art-impacts');
   assert.equal(hash(rawImpacts), contactsSha256);
   if (reset) {
@@ -31,6 +32,10 @@ auditPerformance(build, budget, parse(raw));
 
 const base = previous ? parse(read(previous.version, 'art')) : null;
 if (base) assert.equal(base.build.zip, previous.zip);
+if (version === '1.33.0') {
+  assert.equal(previous.version, '1.32.0');
+  Object.assign(base.files, brakeControls().files[previous.version]);
+}
 for (const list of [gate, report, Object.keys(files)]) assert.equal(list.length, 20);
 for (const backend of ['webgpu', 'webgl2'])
   for (const scene of [

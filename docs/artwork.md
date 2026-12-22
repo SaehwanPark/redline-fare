@@ -266,6 +266,8 @@ GP 피트와 북쪽 금속 방호벽, 남쪽 목재 벽과 볏짚 등 시설을 
 
 [1.32.0 도로와 신호](art-streets.md)에서 직선의 중복 표식, 교차로의 겹친 면, 두 차로와 어긋난 선로를 수정했다. 최종 대조에는 1.26.0부터의 변화와 함께 1.32.0의 같은 카메라와 입력도 쓰기로 했다.
 
+[1.33.0 승하차 제동](art-braking.md)에서 1.32.1 후보의 정차 중 가속과 바퀴 회전을 수정했다. 합류와 파크웨이는 정차한 상태에서 같은 경로로 출발해 1.26.0부터 다시 비교한다. 원래 승차 입력과 실패 위치도 보존한다.
+
 **통과 조건** — 동일 후보의 화면·장거리 회귀·음향 포함 영상과 배포 자료를 대조한다.
 
 기존 검사 · `npm run package:release` · `npm run test:browser:circuit-production -- --track=north --minutes=30` · `npm run test:browser:endurance -- chrome` · `npm run capture:circuit` · `npm run test:browser:pace`

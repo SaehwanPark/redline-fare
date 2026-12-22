@@ -26,6 +26,7 @@ function setup() {
           carX: pickup.pos.x,
           carY: 1,
           carZ: pickup.pos.z,
+          velocity: { x: 0, y: 0, z: 0 },
           carYawRad: pickup.yawRad,
           carFwdX: pickup.dirX,
           carFwdZ: pickup.dirZ,
@@ -82,6 +83,40 @@ describe('passenger call constraints and scoring during a trip', () => {
     }
     expect(dispatch.getSnapshot().offer).toEqual(first);
     expect(spawn(trip, () => 98)?.routeDistanceM).toBe(98);
+  });
+
+  it.each([false, true])('keeps both curb waits out of fare time (hold throttle %s)', (hold) => {
+    const { dispatch, spawn, step } = setup();
+    expect(spawn({ ...trip, tier: 'standard_vip', autoAccept: true })).not.toBeNull();
+    const enter = (a: typeof pickup) =>
+      step({
+        carX: a.pos.x - a.dirX * 4,
+        carZ: a.pos.z - a.dirZ * 4,
+        carYawRad: a.yawRad,
+        carFwdX: a.dirX,
+        carFwdZ: a.dirZ,
+        velocity: { x: a.dirX * 3, y: 0, z: a.dirZ * 3 },
+        speedKmh: 10.8,
+        speedMs: 3,
+      });
+    function wait() {
+      const { curbStop } = dispatch.getSnapshot();
+      expect(curbStop.alignDurationSec + curbStop.waitDurationSec).toBe(2);
+      const ticks = hold ? Math.ceil(curbStop.alignDurationSec / FIXED_DT) : 240;
+      step({ throttle: hold ? 1 : 0 }, ticks - 1);
+      expect(dispatch.isAutoStopping()).toBe(true);
+      step({ throttle: hold ? 1 : 0 });
+      expect(dispatch.isAutoStopping()).toBe(false);
+    }
+    enter(pickup);
+    expect(dispatch.getSnapshot().curbStop.alignDurationSec).toBeGreaterThan(1);
+    wait();
+    expect(dispatch.getSnapshot().rideElapsedSec).toBe(0);
+    step({}, 119);
+    enter(dropoff);
+    expect(dispatch.getSnapshot().rideElapsedSec).toBeCloseTo(1, 10);
+    wait();
+    expect(dispatch.getSnapshot().lastSettlement?.durationSec).toBeCloseTo(1, 10);
   });
 
   it('preserves a fixed drop-off when the first random pickup is the same anchor', () => {

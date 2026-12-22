@@ -4,7 +4,12 @@ import { gates, skillsLayout } from '../../src/data/skills-course';
 import { keyThrottle } from '../../src/input/key-throttle';
 import type { DriverAssists } from '../../src/shared/driver-settings';
 import { VEHICLE_PRESETS, type DrivingMode, type VehicleId } from '../../src/shared/presets';
-import { FIXED_DT, type SurfaceTag } from '../../src/shared/types';
+import {
+  FIXED_DT,
+  type SurfaceTag,
+  type VehicleSnapshot,
+  type RawInputFrame,
+} from '../../src/shared/types';
 import { applyUpgradeLoadout, type UpgradeLoadout } from '../../src/shared/upgrades';
 import { detectSnapshotAnomalies, makeInput } from './scenarios';
 import { skillsCommand } from './skills-driver';
@@ -67,7 +72,15 @@ function playback(input: ReplayDocument) {
   };
 }
 
-export async function runCourse(config: CourseConfig, input?: ReplayDocument) {
+export async function runCourse(
+  config: CourseConfig,
+  input?: ReplayDocument,
+  observe?: (
+    v: Readonly<VehicleSnapshot>,
+    aligning: boolean,
+    frame: Readonly<RawInputFrame>,
+  ) => void,
+) {
   const { seed, presetId, drivingMode, surface, parts, assists } = config;
   const sim = await HeadlessSimulation.create({
     seed,
@@ -91,6 +104,7 @@ export async function runCourse(config: CourseConfig, input?: ReplayDocument) {
       meter.before(section, frame);
       test.step(frame);
       meter.after(section);
+      observe?.(v, test.aligning, frame);
       const issue = rollingError(v, spec.preset.tire.slipRatioPlateauStart);
       if (issue) {
         errors.push(v.tick + ': ' + issue);

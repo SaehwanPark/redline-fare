@@ -14,7 +14,7 @@ import type {
 } from '../shared/phase2-types';
 import type { CurbAnchor, DistrictTag, RoadGraph } from '../shared/road-graph';
 import { DRIVING_MODES, type DrivingMode } from '../shared/presets';
-import { FIXED_DT, type SurfaceTag } from '../shared/types';
+import { FIXED_DT, type SurfaceTag, type Vec3 } from '../shared/types';
 import type { ComfortTradeoffMetrics } from '../shared/upgrades';
 import { TIME_STAGE_META } from '../shared/time-cycle';
 import type { TimeOfDay } from '../shared/phase2-types';
@@ -22,12 +22,11 @@ import {
   CURB_STOP_ALIGN_SEC,
   CURB_STOP_THROTTLE_CANCEL_THRESHOLD,
   CURB_STOP_TOTAL_SEC,
-  CURB_STOP_WAIT_SEC,
   classifyCurbStopStyle,
-  easeAlignT,
+  curbTimeUp,
   isInsideCurbZone,
-  lerpAngleShortest,
 } from './curb-stop';
+import { CurbMotion } from './curb-motion';
 import { computeSettlementReport } from './scoring';
 import { PASSENGER_TIER_ORDER, PASSENGER_TIERS } from './tiers';
 
@@ -55,6 +54,7 @@ export interface DispatchStepInput {
   readonly carX: number;
   readonly carY: number;
   readonly carZ: number;
+  readonly velocity: Readonly<Vec3>;
   readonly carYawRad: number;
   readonly carFwdX: number;
   readonly carFwdZ: number;
@@ -145,11 +145,7 @@ export class DispatchController {
   private curbAnchor: CurbAnchor | null = null;
   private curbElapsedSec = 0;
   private curbStyle: CurbStopStyle | null = null;
-  private curbStartX = 0;
-  private curbStartY = 0;
-  private curbStartZ = 0;
-  private curbStartYaw = 0;
-  private curbApproachSlope = 0;
+  private readonly curbMotion = new CurbMotion();
   private curbWaitEmitted = false;
   private hazardLightsOn = false;
 
@@ -687,18 +683,19 @@ export class DispatchController {
       };
     }
     this.zone.boarding =
-      this.phase === 'pickup_stop' ? Math.min(1, this.curbElapsedSec / CURB_STOP_ALIGN_SEC) : 0;
+      this.phase === 'pickup_stop' ? this.curbMotion.boarding(this.curbElapsedSec) : 0;
     return this.zone;
   }
 
   getSnapshot(): DispatchSnapshot {
+    const alignment = this.curbPhase === 'idle' ? CURB_STOP_ALIGN_SEC : this.curbMotion.duration;
     const curb: CurbStopSnapshot = {
       phase: this.curbPhase,
       purpose: this.curbPurpose,
       anchorId: this.curbAnchor?.id ?? null,
       elapsedSec: Number(this.curbElapsedSec.toFixed(2)),
-      alignDurationSec: CURB_STOP_ALIGN_SEC,
-      waitDurationSec: CURB_STOP_WAIT_SEC,
+      alignDurationSec: alignment,
+      waitDurationSec: CURB_STOP_TOTAL_SEC - alignment,
       totalDurationSec: CURB_STOP_TOTAL_SEC,
       style: this.curbStyle,
       hazardLightsOn: this.hazardLightsOn,
@@ -759,17 +756,7 @@ export class DispatchController {
     this.curbAnchor = anchor;
     this.curbElapsedSec = 0;
     this.curbStyle = style;
-    this.curbStartX = input.carX;
-    this.curbStartY = input.carY;
-    this.curbStartZ = input.carZ;
-    this.curbStartYaw = input.carYawRad;
-    // Match the component moving toward the curb, without snapping to three
-    // times the average alignment speed or rotating a quarter-turn in one tick.
-    const dx = anchor.pos.x - input.carX;
-    const dz = anchor.pos.z - input.carZ;
-    const along = dx * input.carFwdX + dz * input.carFwdZ;
-    this.curbApproachSlope =
-      (input.speedMs * along * CURB_STOP_ALIGN_SEC) / Math.max(0.01, dx * dx + dz * dz);
+    this.curbMotion.begin(input.carX, input.carZ, input.carYawRad, input.velocity, anchor);
     this.curbWaitEmitted = false;
     this.hazardLightsOn = true;
     this.hazardReleaseCooldownSec = 0;
@@ -787,12 +774,9 @@ export class DispatchController {
       this.dialogue = spec.dropoffLines[style];
     }
 
-    this.kinematicCmd.active = true;
     this.kinematicCmd.justStarted = true;
-    this.kinematicCmd.x = input.carX;
     this.kinematicCmd.y = input.carY;
-    this.kinematicCmd.z = input.carZ;
-    this.kinematicCmd.yawRad = input.carYawRad;
+    this.queueCurbPose(input.dt);
 
     this.eventBus.emitCurbStop(
       input.tick,
@@ -812,25 +796,25 @@ export class DispatchController {
     );
   }
 
+  // Rapier applies a queued target on the next physics tick. Starting with
+  // the current pose would insert a frame of zero speed before braking.
+  private queueCurbPose(dt: number) {
+    this.curbMotion.sample(this.curbElapsedSec + dt);
+    this.kinematicCmd.active = true;
+    this.kinematicCmd.x = this.curbMotion.x;
+    this.kinematicCmd.z = this.curbMotion.z;
+    this.kinematicCmd.yawRad = this.curbMotion.yawRad;
+  }
+
   private stepCurbStop(input: DispatchStepInput, callbacks: DispatchCallbacks): void {
     const anchor = this.curbAnchor!;
     const purpose = this.curbPurpose!;
     const style = this.curbStyle ?? 'Smooth';
 
     this.curbElapsedSec += input.dt;
-    const progress = this.curbElapsedSec / CURB_STOP_ALIGN_SEC;
-    const alignT = easeAlignT(progress, this.curbApproachSlope);
-    this.kinematicCmd.active = true;
-    this.kinematicCmd.x = this.curbStartX + (anchor.pos.x - this.curbStartX) * alignT;
-    this.kinematicCmd.y = this.curbStartY;
-    this.kinematicCmd.z = this.curbStartZ + (anchor.pos.z - this.curbStartZ) * alignT;
-    this.kinematicCmd.yawRad = lerpAngleShortest(
-      this.curbStartYaw,
-      anchor.yawRad,
-      easeAlignT(progress),
-    );
+    this.queueCurbPose(input.dt);
 
-    if (this.curbElapsedSec >= CURB_STOP_ALIGN_SEC && !this.curbWaitEmitted) {
+    if (this.curbElapsedSec >= this.curbMotion.duration && !this.curbWaitEmitted) {
       this.curbPhase = 'waiting';
       this.curbWaitEmitted = true;
       this.eventBus.emitCurbStop(
@@ -846,7 +830,7 @@ export class DispatchController {
 
     const canCancel =
       this.curbPhase === 'waiting' && input.throttle >= CURB_STOP_THROTTLE_CANCEL_THRESHOLD;
-    const finished = this.curbElapsedSec >= CURB_STOP_TOTAL_SEC;
+    const finished = curbTimeUp(this.curbElapsedSec);
 
     if (canCancel || finished) {
       this.completeCurbStop(input, callbacks, canCancel);

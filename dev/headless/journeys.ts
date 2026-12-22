@@ -2,7 +2,7 @@ import { makePilot } from './route-driver';
 import { keyThrottle } from '../../src/input/key-throttle';
 import { sourceRevision } from './revision';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { CitySimulation } from '../../src/core';
 import { PHILLY_GRAPH, PHILLY_WORLD_LAYOUT, PHILLY_CITY_PACK } from '../../src/data/philly-city';
 import { MINI_CITY_GRAPH, MINI_CITY_WORLD_LAYOUT } from '../../src/data/mini-city';
@@ -137,15 +137,38 @@ async function compareGarage(beforePurchase: ProgressionState) {
   }
 }
 
+// Optional replay of the original purchases and entire approach to a
+// failed trip. Reuse the same driver, city, time and settlement assertions.
+const source = process.argv.indexOf('--retry');
+type Failed = ReturnType<ContinuousRun['ride']> &
+  Omit<ReturnType<ContinuousRun['evidence']>, 'inputs'> & {
+    inputs: [number, number, number, number][];
+  };
+const retry: Failed | undefined =
+  source < 0 ? undefined : JSON.parse(readFileSync(process.argv[source + 1]!, 'utf8'));
+const handover = retry ? retry.failure!.tick - retry.elapsedTicks : 0;
+let cursor = 0;
 async function economy() {
   const city = await start({ ...createInitialProgression('ff_compact', 0), license: 'issued' });
   // Use the same pedal envelope before and after buying the turbo. The
   // route pilot can always ask for less power to follow traffic or stop.
   const pilot = makePilot([]);
+  let stoppedTicks = 0;
   let pedal = 0;
   const run = new ContinuousRun(city, loop[0][0], (current) => {
     const input = pilot(current);
-    pedal = Math.min(input.throttle, keyThrottle(pedal, current.getVehicleSnapshot(), input.steer));
+    const v = current.getVehicleSnapshot();
+    // The speed controller applies a small rolling bias. Release the key
+    // after a sustained straight wait so we don't creep into turning traffic.
+    stoppedTicks =
+      Math.abs(input.steer) < 0.1 && v.speedMs < 0.5 && input.throttle < 0.2 ? stoppedTicks + 1 : 0;
+    if (retry && v.tick < handover) {
+      while (cursor + 1 < retry.inputs.length && retry.inputs[cursor + 1]![0] <= v.tick) cursor++;
+      const [, gas, brake, steer] = retry.inputs[cursor]!;
+      pedal = gas;
+      return makeInput(gas, brake, steer, 0, false);
+    }
+    pedal = stoppedTicks >= 180 ? 0 : Math.min(input.throttle, keyThrottle(pedal, v, input.steer));
     input.throttle = pedal;
     return input;
   });
@@ -158,7 +181,32 @@ async function economy() {
   try {
     for (let i = 0; i < 60 && income - spent < price; i++) {
       const [pickupAnchorId, dropoffAnchorId] = loop[i % loop.length]!;
+      const last = retry && i === retry.calls.length - 1;
+      if (last) {
+        const v = city.getVehicleSnapshot();
+        assert.equal(v.tick, handover);
+        assert.equal(v.totalCollisions, 0);
+        assert.equal(city.sim.getSeed(), retry.seed);
+        assert.deepEqual(
+          run.evidence().inputs,
+          retry.inputs.filter((r) => r[0] < handover),
+        );
+        assert.deepEqual(run.evidence().calls, retry.calls.slice(0, -1));
+        assert.equal(city.getProgression().wallet, retry.progression.wallet);
+      }
       income += check(run, { pickupAnchorId, dropoffAnchorId, tier: 'standard_vip' }, 'economy');
+      if (last) {
+        assert.deepEqual(run.evidence().calls, retry.calls);
+        assert.equal(city.getVehicleSnapshot().totalCollisions, 0);
+        writeFileSync(
+          'artifacts/economy-retry.json',
+          JSON.stringify({
+            handover,
+            result: log.at(-1),
+            position: city.getVehicleSnapshot().position,
+          }),
+        );
+      }
       if (!spent && income >= cost) {
         assert(city.buyUpgrade('turbo'));
         spent += cost;
@@ -203,16 +251,17 @@ async function economy() {
     resumed.dispose();
   }
 }
-for (const seed of [20261219, 1337, 99999]) {
-  for (const tier of ['standard_vip', 'late', 'thrill'] as const) {
-    try {
-      await consecutive(seed, tier);
-    } catch (error) {
-      console.error(error);
-      process.exitCode = 1;
+if (!retry)
+  for (const seed of [20261219, 1337, 99999]) {
+    for (const tier of ['standard_vip', 'late', 'thrill'] as const) {
+      try {
+        await consecutive(seed, tier);
+      } catch (error) {
+        console.error(error);
+        process.exitCode = 1;
+      }
     }
   }
-}
 
 await economy();
 writeFileSync('artifacts/journeys.json', JSON.stringify({ commit, log }, null, 2));
