@@ -7,14 +7,15 @@ import { measure } from './art-skyline-mask.mjs';
 import { contactSheet, frame } from './art-sheets.mjs';
 
 export const marks = [30, 60, 90, 120, 150, 180, 203];
-const path = (dir, id, mark, name) => join(dir, 'rooms', id + '-' + mark + '-' + name + '.png');
+export const roomFrame = (dir, id, mark, name, isolated = false) =>
+  join(dir, isolated ? 'rooms-isolated' : 'rooms', id + '-' + mark + '-' + name + '.png');
 
-export function captureRooms(dir, reference) {
+export function captureRooms(dir, reference, isolated = false) {
   const manifest = read(dir, 'candidate.json');
   assert.equal(file(dir, 'sample.zip'), manifest.zip);
   const views = backends.map((api) => {
     const id = 'old-city-' + api;
-    const view = read(dir, 'rooms', id + '.json');
+    const view = read(dir, isolated ? 'rooms-isolated' : 'rooms', id + '.json');
     assert.equal(view.id, id);
     const trace = read(dir, id + '.trace.json');
     assert.deepEqual(view.build, trace.build);
@@ -32,7 +33,7 @@ export function captureRooms(dir, reference) {
     const both = views.map(({ id, rows }, j) => {
       const row = rows[i];
       const get = (key) => {
-        const src = path(dir, id, mark, key);
+        const src = roomFrame(dir, id, mark, key, isolated);
         assert.equal(row.images[key], file(src));
         return frame(src, 'null');
       };
@@ -67,7 +68,7 @@ export function roomSheet(dirs, output) {
   mkdirSync(output, { recursive: true });
   const name = 'windows.jpg';
   const buffers = dirs.flatMap((d) =>
-    backends.map((api) => path(d, 'old-city-' + api, 203, 'full')),
+    backends.map((api) => roomFrame(d, 'old-city-' + api, 203, 'full')),
   );
   contactSheet(
     output,

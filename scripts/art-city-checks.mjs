@@ -13,7 +13,7 @@ const hash = (path) => createHash('sha256').update(readFileSync(path)).digest('h
 const backends = ['WebGPU', 'WebGL2'];
 const rideMaps = ['mini_city', 'philly'];
 const pack = 'city-checks';
-const braking = version === '1.38.0';
+const braking = ['1.38.0', '1.39.0'].includes(version);
 const receipts = braking
   ? archive('docs/metrics/1.33.0-braking.json.gz').keys.trips.slice(0, 3)
   : null;
@@ -113,7 +113,7 @@ assert(
 assert.equal(shops.length, 8);
 assert.equal(new Set(shops.map((row) => row.name)).size, 8);
 for (const row of shops) {
-  const fixed = ['1.31.0', '1.31.1', '1.32.0', '1.32.1', '1.38.0'].includes(version);
+  const fixed = ['1.31.0', '1.31.1', '1.32.0', '1.32.1', '1.38.0', '1.39.0'].includes(version);
   assert.deepEqual(
     row.after,
     fixed ? { ...build, cameraRevision: 'b086436e2ea29a263c858c8a7395071c5d54b72e' } : build,

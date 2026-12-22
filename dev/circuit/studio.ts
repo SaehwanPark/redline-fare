@@ -32,11 +32,15 @@ export async function studio() {
   rim.position.set(4, 3, -3);
   scene.add(key, rim, new THREE.HemisphereLight(0xdaf1ff, 0x536276, 1.08));
   const camera = new THREE.PerspectiveCamera(15, width / height, 0.1, 80);
+  // The turntable is flat. There are no road triangles to receive the
+  // circuit rig's projected shadow, but its paint and shadow map still apply.
+  const floor = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   try {
     for (const [i, id] of VEHICLE_PRESET_ORDER.entries()) {
       const spec = VEHICLE_PRESETS[id];
       const resources: Disposable[] = [];
       const car = buildVehicleMeshes(spec, resources, true);
+      car.blobShadow.geometry = floor;
       scene.add(car.root, car.blobShadow, ...car.wheelPivots);
       const y = -spec.halfHeightM + 0.08 - spec.suspension.restLengthM + 0.09;
       car.blobShadow.position.y = y - spec.wheelRadiusM;
@@ -73,6 +77,7 @@ export async function studio() {
     }
     return sheet.toDataURL('image/webp', 0.94);
   } finally {
+    floor.dispose();
     env.dispose();
     room.dispose();
     generator.dispose();

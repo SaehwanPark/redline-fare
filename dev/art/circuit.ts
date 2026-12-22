@@ -1,5 +1,6 @@
 import { graphicsError } from '../browser/graphics-errors';
 import { hold } from './hold';
+import { sampleKarussell } from './karussell';
 import { inspectDrs } from './drs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -148,7 +149,8 @@ await withPreview(async (url) => {
             await page.waitForTimeout(180);
             await page.screenshot({ path: base + '.png' });
             if (process.argv.includes('--hold')) {
-              const stats = await hold(page);
+              const { first, ...stats } = await hold(page, 120, process.argv.includes('--rgba'));
+              if (first) writeFileSync(base + '.canvas.png', Buffer.from(first, 'base64'));
               writeFileSync(base + '.hold.json', JSON.stringify(stats));
               assert(
                 stats.rows.every((r) => r.changed === 0),
@@ -177,6 +179,10 @@ await withPreview(async (url) => {
               ...(hood && { viewMode: 'hood' }),
             });
             writeFileSync(base + '.json', JSON.stringify({ start, result }));
+            if (id === 'S4' && process.argv.includes('--receiver')) {
+              const pixel = await page.evaluate(sampleKarussell);
+              writeFileSync(base + '.receiver.json', JSON.stringify(pixel));
+            }
             if (checkDrs) await inspectDrs(page, base, result.scale, true);
             console.log(id, backend, result.tick, result.s, result.calls);
             assert.deepEqual(errors, []);

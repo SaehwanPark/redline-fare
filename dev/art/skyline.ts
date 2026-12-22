@@ -12,12 +12,15 @@ import { SETTINGS_KEY } from '../../src/settings-store';
 import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
 import { servedFiles } from './served';
 import { zipSite } from './zip-site';
+import { streetSubmissions, streetVisibility } from './street-submissions';
 import { observeSkylineGL, skylineLayers } from './skyline-probe';
 
 const [folder, ...flags] = process.argv.slice(2);
 assert(folder, 'Provide the directory containing the verified ZIP');
 const { site, manifest, observe } = zipSite(resolve(folder));
 const previous = ['1.36.1', '1.36.2'].includes(manifest.version);
+const isolate = flags.includes('--isolate');
+if (isolate) assert(['1.38.0', '1.39.0'].includes(manifest.version));
 const bindingControl = flags.includes('--binding-control');
 assert.equal(previous, flags.includes('--reproduce') || bindingControl);
 if (bindingControl) {
@@ -27,7 +30,8 @@ if (bindingControl) {
 const sites = approaches.filter((s) => ['mirror-sky', 'mirror-dusk', 'mirror-span'].includes(s.id));
 assert.equal(sites.length, 3);
 const out =
-  process.env.REDLINE_VIEWS_DIR ?? join(folder, bindingControl ? 'skyline-control' : 'skyline');
+  process.env.REDLINE_VIEWS_DIR ??
+  join(folder, bindingControl ? 'skyline-control' : isolate ? 'skyline-isolated' : 'skyline');
 mkdirSync(out, { recursive: true });
 const server = await preview({ build: { outDir: site }, preview: { host: '127.0.0.1', port: 0 } });
 const origin = server.resolvedUrls!.local[0]!;
@@ -88,9 +92,18 @@ async function render(page: Page, approach: (typeof sites)[number], fallback: bo
     await page.evaluate(() => window.replayKeys(['W']));
     frame++;
     await page.waitForTimeout(110);
+    if (flags.includes('--layers')) {
+      const row = await page.evaluate(streetSubmissions);
+      assert.equal(row.tick, mark * 6);
+      frames.push({ frame: mark, ...row });
+      console.log(key, mark, row.calls, row.layers.map((l) => l.calls).join(','));
+      continue;
+    }
     const stem = join(out, key + '-' + mark + '-');
     const hud = await page.screenshot({ path: stem + 'hud.png' });
+    const street = isolate ? await page.evaluate(streetVisibility, null) : undefined;
     const { png, ...info } = await page.evaluate(skylineLayers);
+    if (street) assert(!(await page.evaluate(streetVisibility, street)).some(Boolean));
     assert.equal(info.backend.endsWith('WebGL2'), fallback);
     assert.equal(info.scale, 1);
     assert(info.calls > 0 && info.calls <= 100);
@@ -108,7 +121,7 @@ async function render(page: Page, approach: (typeof sites)[number], fallback: bo
     }
     const displayed = Number(await page.locator('.hud-speed').innerText());
     assert.equal(displayed, Math.round(info.state.speed), key + ' speed at ' + frame);
-    frames.push({ frame, ...info, displayed, images });
+    frames.push({ frame, ...info, displayed, images, street });
     console.log(key, mark, info.state.tick, info.calls, info.gl?.failed, info.gl?.submitted);
   }
   const responses = await collect();
@@ -124,7 +137,9 @@ async function render(page: Page, approach: (typeof sites)[number], fallback: bo
     frames,
     responses,
   };
-  writeFileSync(join(out, key + '.json'), JSON.stringify(report));
+  if (flags.includes('--layers'))
+    writeFileSync(join(out, key + '-layers.json'), JSON.stringify({ ...report, manifest }));
+  else writeFileSync(join(out, key + '.json'), JSON.stringify(report));
 }
 try {
   for (const fallback of bindingControl ? [true] : [false, true]) {

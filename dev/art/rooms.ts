@@ -11,13 +11,16 @@ import { useLicense } from '../browser/licensed';
 import { graphicsError } from '../browser/graphics-errors';
 import { servedFiles } from './served';
 import { zipSite } from './zip-site';
+import { streetVisibility } from './street-submissions';
 import { inspectRooms } from './room-probe';
 
 const folder = process.argv[2];
 assert(folder, 'Provide the directory containing the frozen ZIP and city traces');
 const root = resolve(folder);
 const { site, manifest, observe } = zipSite(root);
-const output = join(root, 'rooms');
+const isolate = process.argv.includes('--isolate');
+if (isolate) assert(['1.38.0', '1.39.0'].includes(manifest.version));
+const output = join(root, isolate ? 'rooms-isolated' : 'rooms');
 mkdirSync(output, { recursive: true });
 const server = await preview({ build: { outDir: site }, preview: { host: '127.0.0.1', port: 0 } });
 const origin = server.resolvedUrls!.local[0]!;
@@ -106,7 +109,9 @@ async function run(page: Page, fallback: boolean) {
       await page.evaluate((n) => window.replayKeys(Array(n).fill('')), n);
       frame += n;
     }
+    const street = isolate ? await page.evaluate(streetVisibility, null) : undefined;
     const { png, walls: keys, ...info } = await page.evaluate(inspectRooms);
+    if (street) assert(!(await page.evaluate(streetVisibility, street)).some(Boolean));
     if (walls) assert.deepEqual(walls, keys);
     else walls = keys;
     // The first drive update includes four ticks before the frame counter starts.
@@ -125,7 +130,7 @@ async function run(page: Page, fallback: boolean) {
       writeFileSync(join(output, id + '-' + frame + '-' + name + '.png'), buffer);
     }
     console.log(id, mark, info.calls, keys.filter((k) => k[1]! % 1 === 0.5).length, info.delta);
-    rows.push({ ...info, images });
+    rows.push({ ...info, images, street });
   }
   const responses = await collect();
   assert.deepEqual(errors, []);

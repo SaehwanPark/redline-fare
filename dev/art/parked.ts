@@ -12,16 +12,48 @@ import { installClock } from '../browser/keyboard';
 import { issued } from '../browser/licensed';
 import { servedFiles } from './served';
 import { zipSite } from './zip-site';
+import { parkedSigns } from './parked-signs';
 import { wheelView } from './tyre-view';
+import { streetVisibility } from './street-submissions';
 
-const [folder, ...selection] = process.argv.slice(2);
+const [folder, ...args] = process.argv.slice(2);
+const isolate = args.includes('--isolate');
+const noPool = args.includes('--no-pool');
+assert(!(isolate && noPool));
+const selection = args.filter((arg) => arg !== '--isolate' && arg !== '--no-pool');
 assert(folder, 'Pass a verified site directory');
 const { site, manifest, observe } = zipSite(resolve(folder));
-const out = join(folder, 'parked');
+const out = join(folder, isolate ? 'parked-isolated' : noPool ? 'parked-no-pool' : 'parked');
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 const cars = Object.values(VEHICLE_PRESETS).map((p) => p.id);
 const server = await preview({ build: { outDir: site }, preview: { host: '127.0.0.1', port: 0 } });
 const url = server.resolvedUrls!.local[0]!;
+
+function roadLight(visible: boolean) {
+  const pool = window.zipRenderer!['cityOverlays']!['nearby'][11]!.mesh;
+  if (pool.visible === visible) throw Error('Unexpected road lighting');
+  pool.visible = visible;
+}
+
+async function sideViews(page: Page) {
+  if (noPool) {
+    await page.evaluate(roadLight, false);
+    try {
+      return await page.evaluate(wheelView);
+    } finally {
+      await page.evaluate(roadLight, true);
+    }
+  }
+  if (!isolate) return page.evaluate(wheelView);
+  const flags = await page.evaluate(streetVisibility, null);
+  try {
+    return await page.evaluate(wheelView);
+  } finally {
+    const hidden = await page.evaluate(streetVisibility, flags);
+    assert.equal(hidden.length, 17);
+    assert(hidden.every((v) => !v));
+  }
+}
 
 async function check(page: Page, car: (typeof cars)[number], fallback: boolean) {
   const key = car + '-' + (fallback ? 'webgl2' : 'webgpu');
@@ -60,7 +92,7 @@ async function check(page: Page, car: (typeof cars)[number], fallback: boolean) 
     await page.waitForTimeout(120);
     const base = join(out, key + '-' + view);
     const image = hash(await page.screenshot({ path: base + '.png' }));
-    const { sides, ...info } = await page.evaluate(wheelView);
+    const { sides, ...info } = await sideViews(page);
     assert.equal(info.physics.car, car);
     assert.equal(info.render.backend.endsWith('WebGL2'), fallback);
     assert(info.render.calls > 0 && info.render.calls <= 100);
@@ -80,6 +112,8 @@ async function check(page: Page, car: (typeof cars)[number], fallback: boolean) 
       layers.map((s) => s.changes.length).join('/'),
     );
     frames.push({ view, image, ...info, sides: layers });
+    if (isolate && view === 'title' && car === 'awd_hatch' && process.env.REDLINE_PARKED_SIGNS)
+      await parkedSigns(page, base);
   }
   const responses = await collect();
   assert.deepEqual(errors, []);

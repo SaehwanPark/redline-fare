@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { TrackPosition } from '../shared/circuit/track';
+import type { Track, TrackPosition } from '../shared/circuit/track';
 
 // The contact patch follows the road, even while the body rolls or pitches.
 // Use the same grade and crossfall that generated the track mesh.
@@ -13,6 +13,18 @@ export class CircuitContact {
     const a = points[loc.index]!,
       b = points[(loc.index + 1) % points.length]!;
     const t = (loc.s - a.s) / ((b.s || length) - a.s);
+    this.alignAt(out, chassis, loc.track, loc.index, t);
+  }
+
+  alignAt(
+    out: THREE.Quaternion,
+    chassis: THREE.Quaternion,
+    { points }: Track,
+    index: number,
+    t: number,
+  ) {
+    const a = points[index]!,
+      b = points[(index + 1) % points.length]!;
     const rx = a.rx + t * (b.rx - a.rx);
     const rz = a.rz + t * (b.rz - a.rz);
     const bank = a.bank + t * (b.bank - a.bank);

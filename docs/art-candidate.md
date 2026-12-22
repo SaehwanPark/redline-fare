@@ -10,7 +10,7 @@
 | 실행 환경 | macOS arm64, Apple M3 Max, 64GiB, Chrome 159.0.8154.113 · WebGPU와 WebGL2 |
 | 시간 기준 | 물리 120Hz · 도심과 서킷의 성능 측정은 실제 시계 · 화면과 입력 재생은 별도 시계 |
 
-**#114 통과.** 10장면을 두 렌더러에서 각각 재현했다. 네 번의 장거리 주행, 기록·저장과 접촉 검사, 전송량과 성능 예산을 통과한 위 ZIP을 [#115의 영상과 음향 검사](https://github.com/SaehwanPark/redline-fare/issues/115)에 사용한다. 다음 비교 기준선은 [#116](https://github.com/SaehwanPark/redline-fare/issues/116)에서 결정한다.
+**#114 통과.** 10장면을 두 렌더러에서 각각 재현했다. 네 번의 장거리 주행, 기록·저장과 접촉 검사, 전송량과 성능 예산을 통과한 위 ZIP으로 [#115의 영상과 음향 검사](art-motion.md)를 시작했다. 움직일 때 먼 등화가 한꺼번에 나타나고 경사면에서 그림자가 뛰어 1.39.0으로 교체했다. 다음 비교 기준선은 [#116](https://github.com/SaehwanPark/redline-fare/issues/116)에서 결정한다.
 
 ## 철회한 세 후보와 재현 입력
 

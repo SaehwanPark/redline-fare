@@ -27,6 +27,7 @@ export function riverTransition(original, candidate) {
       '1.36.2',
       '1.37.0',
       '1.38.0',
+      '1.39.0',
     ].includes(candidate.build.version),
   );
   const a = original.state,

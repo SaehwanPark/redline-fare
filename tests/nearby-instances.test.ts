@@ -50,12 +50,23 @@ it('keeps only the local peak when dense groves are far apart', () => {
   );
   try {
     expect(group.mesh.instanceMatrix.count).toBe(5);
-    group.update(80, 0);
-    expect(group.mesh.count).toBe(5);
-    group.update(400, 0);
-    expect(group.mesh.count).toBe(0);
-    group.update(800, 0);
-    expect(group.mesh.count).toBe(5);
+    const { mesh } = group;
+    mesh.computeBoundingSphere();
+    mesh.frustumCulled = true;
+    const bounds = mesh.boundingSphere!;
+    for (const x of [80, 400, 800, 400, -800, 0]) {
+      group.update(x, 0);
+      const empty = x === 400;
+      expect(mesh.count).toBe(empty ? 0 : 5);
+      expect(mesh.boundingSphere).toBe(bounds);
+      expect(bounds.isEmpty()).toBe(empty);
+      if (!empty) {
+        const center = x === 80 ? 0 : x;
+        expect(bounds.center.x).toBe(center);
+        for (const y of [-0.5, 4.5])
+          expect(bounds.containsPoint(new THREE.Vector3(center, y, 0))).toBe(true);
+      }
+    }
   } finally {
     group.dispose();
   }

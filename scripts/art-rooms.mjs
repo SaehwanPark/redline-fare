@@ -6,6 +6,7 @@ import { backends, file } from './art-camera-views.mjs';
 import { verifyOutside } from './art-pixel-changes.mjs';
 import { captureRooms, marks, roomSheet } from './art-room-pixels.mjs';
 import { roomReference } from './art-room-reference.mjs';
+import { captureStreetRooms, streetRoomReference } from './art-street-rooms.mjs';
 import { decode } from './art-skyline-mask.mjs';
 import { packed, save } from './art-water-strikes.mjs';
 
@@ -144,10 +145,11 @@ function validate(batch, original, raw) {
 function verify({ prev, current, shot }) {
   assert.equal(shot, file(output, 'windows.jpg'));
   validate(prev, prev, true);
-  validate(current, prev, false);
+  if (street) assert.deepEqual(street.basis.manifest, current.manifest);
+  validate(current, street?.basis ?? prev, false);
   for (const [i, row] of current.cross.entries()) {
-    const source = prev.cross[i];
-    const before = decode(source.actual, 64).count;
+    const source = (street?.basis ?? prev).cross[i];
+    const before = decode(prev.cross[i].actual, 64).count;
     const expected = decode(source.upper, 64).count;
     const after = decode(row.actual, 64).count;
     if (first) assert.deepEqual(row.upper, source.upper);
@@ -171,18 +173,28 @@ function verify({ prev, current, shot }) {
 }
 
 function collect() {
-  if (!args.length) return packed(archive(version));
+  if (!args.length) return archived;
   const dir = args.at(-1);
   const base = first ? { prev: captureRooms(args[0]), shot: roomSheet(args, output) } : {};
   return {
     ...base,
+    street,
     current: captureRooms(dir, reference),
     replay: captureRooms(join(dir, 'recheck'), reference),
   };
 }
 
 const baseline = first ? undefined : packed(archive('1.37.0'));
-const reference = first ? undefined : roomReference(baseline.prev);
+const original = first ? undefined : roomReference(baseline.prev);
+const archived = args.length ? undefined : packed(archive(version));
+const street =
+  version !== '1.39.0'
+    ? undefined
+    : archived
+      ? archived.street
+      : captureStreetRooms(args.at(-1), original);
+if (version === '1.39.0') assert(street);
+const reference = street ? streetRoomReference(street, baseline.prev, original) : original;
 const runs = collect();
 const data = first ? runs : { ...baseline, ...runs };
 verify(data);
@@ -192,7 +204,7 @@ verify({ ...data, current: data.replay });
 if (!first) {
   for (const [j, view] of data.current.views.entries()) {
     for (const [i, row] of view.rows.entries()) {
-      const ref = data.prev.views[j].rows[i].images;
+      const ref = (street?.basis ?? data.prev).views[j].rows[i].images;
       const controls = [row, data.replay.views[j].rows[i]];
       assert(
         controls.some(({ images }) => images.upper === ref.upper && images.lower === ref.lower),

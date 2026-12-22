@@ -1,3 +1,4 @@
+import { boardingLayers, pickupPixels } from './boarding-layers';
 import { guideCores, guideMask, guideRegions } from './guide-mask';
 import { rearIntensity } from '../../src/renderer/vehicle-rig';
 import type { RendererController } from '../../src/renderer/renderer-controller';
@@ -6,7 +7,56 @@ import * as THREE from 'three';
 // Same transforms, instance buffers and material state. Rerender only after
 // the screenshot so the diagnostic passes cannot contaminate timing or DRS.
 export function lightProbe(get: () => RendererController) {
-  return () => {
+  const hallMap = () => {
+    const active = get();
+    const hall = active['built'].scene.getObjectByName('independence_hall clock')?.parent;
+    const wall = hall?.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+    const map = wall?.material.map;
+    if (!map || !(map.image instanceof HTMLCanvasElement)) throw Error('No hall map');
+    return map as THREE.Texture<HTMLCanvasElement>;
+  };
+  window.readHall = () => hallMap().image.toDataURL('image/png').split(',')[1]!;
+  window.pickupPixels = (tick) => pickupPixels(get(), tick);
+  let textures: HTMLCanvasElement[] = [];
+  window.prepareHall = async ({ samples, cpu }) => {
+    const source = hallMap().image;
+    textures = [source];
+    const digests = [];
+    for (const data of samples) {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + data;
+      await image.decode();
+      if (image.width !== source.width || image.height !== source.height)
+        throw Error('Different hall map extent');
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const ctx = cpu
+        ? canvas.getContext('2d', { willReadFrequently: true })!
+        : canvas.getContext('2d')!;
+      ctx.drawImage(image, 0, 0);
+      const png = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No hall PNG'))));
+      });
+      const bytes = cpu
+        ? ctx.getImageData(0, 0, image.width, image.height).data
+        : await png.arrayBuffer();
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+      digests.push(Array.from(hash, (v) => v.toString(16).padStart(2, '0')).join(''));
+      textures.push(canvas);
+    }
+    return digests;
+  };
+  window.drawHall = (index) => {
+    const active = get(),
+      map = hallMap(),
+      canvas = textures[index];
+    if (!canvas) throw Error('Missing hall control');
+    map.image = canvas;
+    map.needsUpdate = true;
+    active['renderer'].render(active['built'].scene, active['cameraRig'].camera.clone());
+  };
+  return (isolate = false) => {
     const active = get();
     const { scene, sunLight: sun, vehicle } = active['built'];
     const { camera } = active['cameraRig'];
@@ -58,6 +108,7 @@ export function lightProbe(get: () => RendererController) {
     const shadow = sun.castShadow;
     const baseline = paint();
     const normal = pixels();
+    const layers = isolate ? boardingLayers(active) : undefined;
     // With an opaque sky behind the leaves, partial canvas alpha means
     // that coverage was applied twice, including by the page compositor.
     let partialAlpha = 0;
@@ -111,6 +162,7 @@ export function lightProbe(get: () => RendererController) {
         backend: backend.backendName,
         lights,
         baseline,
+        layers,
         guide,
         regions: guideRegions(active),
         cores: guideCores(active),
@@ -132,6 +184,10 @@ export function lightProbe(get: () => RendererController) {
 }
 declare global {
   interface Window {
+    readHall: () => string;
+    pickupPixels: (tick: number) => ReturnType<typeof pickupPixels>;
+    prepareHall: (data: { samples: string[]; cpu: boolean }) => Promise<string[]>;
+    drawHall: (index: number) => void;
     artLights: ReturnType<typeof lightProbe>;
   }
 }

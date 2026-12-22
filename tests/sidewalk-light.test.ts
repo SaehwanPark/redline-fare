@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { StreetRange, streetRanges } from '../src/renderer/street-range';
 import { buildLamps } from '../src/renderer/light-pools';
 import type { Disposable } from '../src/renderer/mesh-batch';
 import { sidewalkLight } from '../src/renderer/sidewalk-light';
@@ -88,4 +89,50 @@ it('uses the road lamp mask for the whole block and switches the spill off in da
   expect(spill.visible).toBe(false);
   expect(spill.material.opacity).toBe(0);
   for (const item of resources) item.dispose();
+});
+
+it('fades the spill over the same distance as the road beneath each lamp', () => {
+  const scene = new THREE.Group();
+  const resources: Disposable[] = [];
+  const range = new StreetRange(true);
+  const light = vi.spyOn(range, 'light');
+  try {
+    const lamps = buildLamps([lamp], [curb], [shop], scene, resources, undefined, range);
+    lamps.update(1);
+    const spill = scene.children.find(
+      (object) => object instanceof THREE.Mesh && !(object instanceof THREE.InstancedMesh),
+    );
+    if (!(spill instanceof THREE.Mesh)) throw Error('Missing pavement illumination');
+    const road = lamps.layers[1]!.mesh;
+    const batch = light.mock.results.flatMap((result, i) =>
+      result.type === 'return' && light.mock.calls[i]?.[0] === streetRanges.pool
+        ? [result.value]
+        : [],
+    );
+    expect(batch).toHaveLength(1);
+    expect(batch[0]).toBe(spill.material);
+    expect(spill.material.maskNode).toBeTruthy();
+    expect(spill.material.opacityNode).toBeTruthy();
+    expect(road.material).toBeInstanceOf(THREE.MeshBasicMaterial);
+    for (const material of [spill.material, road.material]) {
+      expect(material.transparent).toBe(true);
+      expect(material.depthWrite).toBe(false);
+      expect(material.blending).toBe(THREE.AdditiveBlending);
+      expect(material.map).toBe(spill.material.map);
+    }
+    const { full, end } = streetRanges.pool;
+    expect(end).toBeLessThan(streetRanges.lamp.end);
+    // The spill weights individual vertices. The road weights the
+    // complete pool from the point directly below the lamp head.
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      range.center.set(-3.27, full + (end - full) * t);
+      lamps.layers[1]!.update(range.center.x, range.center.y);
+      expect(road.count).toBe(1);
+      const intensity = 1 - THREE.MathUtils.smoothstep(t, 0, 1);
+      expect(Array.from(road.instanceColor!.array)).toEqual([intensity, intensity, intensity]);
+    }
+  } finally {
+    light.mockRestore();
+    for (const item of resources) item.dispose();
+  }
 });

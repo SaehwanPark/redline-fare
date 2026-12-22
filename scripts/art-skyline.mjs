@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { file } from './art-camera-views.mjs';
+import { isolate, matchControl } from './art-street-controls.mjs';
 import { capture, sites, visibility } from './art-skyline-mask.mjs';
 import { contactSheet } from './art-sheets.mjs';
 import { packed, save } from './art-water-strikes.mjs';
@@ -35,7 +36,7 @@ function gallery() {
   );
 }
 
-function checkBatch(batch, reference, control, role) {
+function checkBatch(batch, reference, control, role, street) {
   const { manifest, views } = batch;
   const binding = role === 'binding';
   const broken = role === 'previous' || role === 'rejected';
@@ -102,7 +103,10 @@ function checkBatch(batch, reference, control, role) {
       } else assert.equal(f.gl, undefined);
       for (const name of ['hud', 'full', 'noCity', 'noSteel', 'hidden', 'again'])
         assert.match(f.images[name], /^[0-9a-f]{64}$/);
-      const coverage = visibility(f.deltas, compare.deltas, fault);
+      const index = scene * 2 + Number(gl);
+      const clean = street?.before.views[index].frames[i].deltas;
+      if (clean) visibility(street.after.views[index].frames[i].deltas, clean, false);
+      const coverage = visibility(f.deltas, compare.deltas, fault, false, clean);
       repeat += f.deltas.again.changed;
       if (role === 'current') {
         if (f.images.full === compare.images.full && f.images.hud === compare.images.hud) matched++;
@@ -126,7 +130,8 @@ function checkBatch(batch, reference, control, role) {
   }
 }
 
-function verify({ previous, binding, rejected: bad, images }, current) {
+function verify({ previous, binding, rejected: bad, images }, current, street) {
+  if (version === '1.39.0') matchControl(street, current, 'skyline');
   assert.equal(previous.manifest.version, '1.36.1');
   assert.equal(bad.manifest.version, '1.36.2');
   assert.equal(
@@ -145,7 +150,7 @@ function verify({ previous, binding, rejected: bad, images }, current) {
   }
   for (const s of sites) assert.equal(images[s + '.jpg'], file(first ? output : album, s + '.jpg'));
   for (const [k, p] of Object.entries({ previous, binding, rejected: bad, current }))
-    checkBatch(p, previous, binding, k);
+    checkBatch(p, previous, binding, k, k === 'current' ? street : undefined);
 }
 
 const base =
@@ -160,5 +165,12 @@ const base =
 const current = args.length
   ? capture(args.at(-1))
   : (first ? base : packed(archive(version))).current;
-verify(base, current);
-if (args.length && !preflight) save(archive(version), first ? { ...base, current } : { current });
+const street =
+  version !== '1.39.0'
+    ? undefined
+    : args.length
+      ? isolate(args.at(-1), (dir) => capture(dir, false, true))
+      : packed(archive(version)).street;
+verify(base, current, street);
+if (args.length && !preflight)
+  save(archive(version), first ? { ...base, current } : { current, street });

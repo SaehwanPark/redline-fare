@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { file, read, sha } from './art-camera-views.mjs';
 import { packed, save } from './art-water-strikes.mjs';
+import { captureTrim, verifyTrim } from './art-curb-trim.mjs';
 
 export function checkResponses(files, { files: seen, ranges, cached }) {
   assert(seen['index.html']);
@@ -19,8 +20,11 @@ export function checkResponses(files, { files: seen, ranges, cached }) {
 }
 
 const withdrawn = '7b7629c00a2777ba2d4725c2a0708be0fc0cef8a6fcf6c19037e86efecedb658';
-const versions = ['1.32.1', '1.33.0', '1.38.0'];
-const archive = 'docs/metrics/1.38.0-curb-rides.json.gz';
+const args = import.meta.main ? process.argv.slice(2) : [];
+const candidate = args[0]?.startsWith('--version=') ? args.shift().slice(10) : '1.38.0';
+assert(['1.38.0', '1.39.0'].includes(candidate));
+const versions = ['1.32.1', '1.33.0', candidate];
+const archive = 'docs/metrics/' + candidate + '-curb-rides.json.gz';
 const keyOf = ({ target, backend }) => [target.pickup, target.stage, backend].join('-');
 const code = (data) => sha(JSON.stringify(data));
 
@@ -63,6 +67,8 @@ function capture(folders, keys) {
     });
     return { manifest, rows };
   });
+  if (candidate === '1.39.0')
+    return { groups, records, trim: captureTrim(folders[2], groups[2].rows) };
   return { groups, records };
 }
 
@@ -115,7 +121,7 @@ function inspect(frames, human, fixed) {
   return { first, peak, roll, display };
 }
 
-function verify({ groups, records }, images, live) {
+function verify({ groups, records, trim }, images, live) {
   const before = packed('docs/metrics/1.33.0-art.json.gz').build;
   const used = new Set();
   assert.equal(groups.length, 3);
@@ -124,6 +130,8 @@ function verify({ groups, records }, images, live) {
   assert.equal(groups[1].manifest.revision, before.revision);
   assert.equal(groups[1].manifest.zip, before.zip);
   assert.deepEqual(groups[2].manifest, live);
+  const shops =
+    live.version === '1.39.0' ? verifyTrim(trim, groups, records, checkResponses) : new Map();
   for (const [j, { rows, manifest }] of groups.entries()) {
     assert.equal(rows.length, 176);
     assert.equal(new Set(rows.map(keyOf)).size, 176);
@@ -146,12 +154,14 @@ function verify({ groups, records }, images, live) {
       assert.equal(row.intervalMs, 1000 / 60);
       assert.equal(row.heldFrames, 96);
       assert.deepEqual(row.errors, []);
-      // 1.34.0 added architectural detail to the same visible batches. Match
-      // every pose, projected pin and call count across builds, and the exact
-      // triangle counts between each build's independent views.
+      // Triangle counts vary with building detail. Keep independent views
+      // exact within a build. Only use a different historic call count if
+      // both the hidden and forced shop controls proved the difference.
       const { triangles, ...scene } = row.check;
       const { triangles: current, ...framing } = image.check;
       assert(triangles > 0);
+      const priorCalls = shops.get(keyOf(row));
+      if (j < 2 && priorCalls !== undefined) framing.drawCalls = priorCalls;
       assert.deepEqual(scene, framing);
       assert.equal(triangles, j === 2 ? current : groups[0].rows[i].check.triangles);
       checkResponses(manifest.files, row.receipt);
@@ -177,7 +187,10 @@ function verify({ groups, records }, images, live) {
           for (const v of ['tick', 'x', 'z', 'speed', 'phase', 'visible'])
             assert.equal(f[k][v], original[k][v], key + ' ' + k + ' ' + v);
       }
-      if (j === 2) assert.equal(row.digest, groups[1].rows[i].digest, key);
+      // verifyTrim already reconstructed the full digest in the four cases
+      // with measured shop submissions. All other digests stay identical.
+      if (j === 2 && priorCalls === undefined)
+        assert.equal(row.digest, groups[1].rows[i].digest, key);
       count += f.length;
       peak = Math.max(peak, m.peak);
       rise = Math.max(rise, m.peak - f[m.first].speed);
@@ -201,12 +214,12 @@ function verify({ groups, records }, images, live) {
 }
 
 if (import.meta.main) {
-  const folders = process.argv.slice(2);
+  const folders = args;
   assert([0, 3].includes(folders.length));
   const {
     manifest,
     curbs: { rows },
-  } = packed('docs/metrics/1.38.0-release-runs.json.gz');
+  } = packed('docs/metrics/' + candidate + '-release-runs.json.gz');
   const data = folders.length ? capture(folders, rows.map(keyOf)) : packed(archive);
   verify(data, rows, manifest);
   if (folders.length) save(archive, data);

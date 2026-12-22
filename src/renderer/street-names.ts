@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { RoadEdge, RoadGraph } from '../shared/road-graph';
+import { streetRanges, type StreetRange } from './street-range';
 import { streetSignTexture } from './textures';
 
 interface Signal {
@@ -29,7 +30,12 @@ function crossing(graph: RoadGraph, from: RoadEdge) {
 export class StreetNames {
   private readonly mesh;
   private readonly indices: THREE.BufferAttribute;
-  constructor(graph: RoadGraph, signals: readonly Signal[], group: THREE.Group) {
+  constructor(
+    graph: RoadGraph,
+    signals: readonly Signal[],
+    group: THREE.Group,
+    range: StreetRange,
+  ) {
     const streets = signals.map(({ edge }) => crossing(graph, edge));
     const names = [...new Set(streets)];
     const texture = streetSignTexture(names.map((name) => [name, '#00634d']));
@@ -57,7 +63,7 @@ export class StreetNames {
     );
     geo.setIndex(this.indices);
     geo.setDrawRange(0, 0);
-    this.mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texture }));
+    this.mesh = new THREE.Mesh(geo, range.light(streetRanges.signal, { map: texture }));
     this.mesh.frustumCulled = false;
     group.add(this.mesh);
   }

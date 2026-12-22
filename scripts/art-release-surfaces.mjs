@@ -1,3 +1,4 @@
+import { projectedCost, projectedSequence, streetCost } from './art-motion-cost.mjs';
 import { trafficChange } from './art-traffic-cost.mjs';
 import { differences, verifyOutside } from './art-pixel-changes.mjs';
 import { startingWheels } from './art-release-tyres.mjs';
@@ -13,7 +14,8 @@ import { collectHatch, verifyHatch } from './art-hatch.mjs';
 import { response } from './art-coat-materials.mjs';
 
 const [version, dir] = process.argv.slice(2);
-assert.equal(version, '1.38.0');
+assert(['1.38.0', '1.39.0'].includes(version));
+const moving = version === '1.39.0';
 const path = 'docs/metrics/' + version + '-release-surfaces.json.gz';
 const prior = (name) => packed('docs/metrics/1.35.0-' + name + '.json.gz');
 const verge = prior('track-stability');
@@ -99,7 +101,11 @@ function verify(data) {
     const expected = road.scenes[i][1];
     assert.deepEqual(record.build, build);
     assert.deepEqual(record.state, expected.state);
-    assert.deepEqual(record.result, expected.result);
+    const { vehicle, scenario } = record.state;
+    const triangles = moving
+      ? projectedCost(expected.result.triangles, scenario.track, vehicle.presetId, vehicle)
+      : expected.result.triangles;
+    assert.deepEqual(record.result, { ...expected.result, triangles });
     assert.equal(record.stable.rows.length, 120);
     assert(record.stable.rows.every((r) => r.changed === 0));
     peak = Math.max(peak, ...record.stable.rows.map((r) => r.peak));
@@ -113,8 +119,12 @@ function verify(data) {
     let count = 0;
     for (const [j, s] of r.rows.entries()) {
       const old = reference.rows[j];
-      for (const k of ['state', 'backend', 'calls', 'triangles'])
+      for (const k of ['state', 'backend', 'calls'])
         assert.deepEqual(s[k], old[k], cases[i] + ' ' + j);
+      const expected = moving
+        ? projectedCost(old.triangles, cases[i].split('-')[0], r.start.car, s.state)
+        : old.triangles;
+      assert.equal(s.triangles, expected, cases[i] + ' ' + j);
       assert.equal(!!s.control, !!old.control);
       if (s.control) {
         count++;
@@ -139,7 +149,8 @@ function verify(data) {
             ? verge.close[i][1]
             : verge.stress[i];
       assert.deepEqual(r.build, build);
-      assert.deepEqual(r.pose, old.pose);
+      const track = held === data.carousel ? 'north' : 'south';
+      assert.deepEqual(r.pose, moving ? projectedSequence(track, old.pose) : old.pose);
       assert.equal(r.chrome, old.chrome);
       assert.equal(r.runs.length, 4);
       for (const [j, t] of r.runs.entries()) {
@@ -181,6 +192,8 @@ function verify(data) {
 function fleet(data) {
   const old = packed('docs/metrics/1.36.0-coat.json.gz').line;
   const previous = packed('docs/metrics/1.37.0-art.json.gz').build;
+  const control = moving ? packed('docs/metrics/1.38.0-release-surfaces.json.gz') : null;
+  const extras = [];
   if (dir) data.cars = [];
   else assert.equal(data.cars.length, 64);
   assert.equal(old.length, 64);
@@ -217,6 +230,12 @@ function fleet(data) {
         shot,
         hash,
         probe: hash === digest(samples) ? undefined : probe,
+        ...(control && {
+          street: compare('control-lineup', control.build),
+          stages: ['control-lineup', 'lineup', 'repeat-lineup'].map((folder) =>
+            read(dir, folder, car, key + '.cost.json'),
+          ),
+        }),
         before: compare('previous-lineup', previous),
         repeat: compare('repeat-lineup', build),
       });
@@ -225,7 +244,18 @@ function fleet(data) {
     assert.deepEqual(shot.build, build);
     assert.deepEqual(shot.state, prior.state);
     const triangles = prior.result.triangles + trafficChange(prior.result);
-    assert.deepEqual(shot.result, { ...prior.result, triangles }, car + ' ' + key);
+    const traffic = { ...prior.result, triangles };
+    if (control) {
+      const { street, stages } = data.cars[i];
+      assert.deepEqual(street.shot.build, control.build);
+      assert.deepEqual(street.shot.state, shot.state);
+      assert.deepEqual(street.shot.result, control.cars[i].shot.result);
+      assert.deepEqual(street.shot.result, traffic);
+      assert.equal(street.hash, control.cars[i].hash);
+      assert.equal(street.hash, hash);
+      assert.match(street.shot.png, /^[0-9a-f]{64}$/);
+      extras.push(streetCost(stages, traffic, shot.result));
+    } else assert.deepEqual(shot.result, traffic, car + ' ' + key);
     const record = probe ?? samples;
     assert.equal(hash, digest(record));
     // Changes to passing traffic can affect the background. Keep the full
@@ -260,6 +290,7 @@ function fleet(data) {
     glass += m.glass.pixels;
   }
   console.log({ cars: 64, identical, lit, paint, glass, walls, sky, peak, background });
+  if (control) console.log('added street triangles', Math.min(...extras), Math.max(...extras));
   assert(lit > 0 && walls > 0 && sky > 0);
 }
 const data = dir ? collect() : packed(path);

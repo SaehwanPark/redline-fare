@@ -13,6 +13,7 @@ import { installClock } from '../browser/keyboard';
 import { useLicense } from '../browser/licensed';
 import { pickupPin } from './pickup-pin';
 import { boardAtCurb, installCurbClock } from './curb-ride';
+import { measureCurbTrim } from './curb-trim';
 import { servedFiles } from './served';
 import type {} from './zip-driver';
 import { zipSite } from './zip-site';
@@ -144,12 +145,18 @@ function silhouette() {
 }
 
 const [, , folder, ...args] = process.argv;
+const trim = args.find((flag) => flag.startsWith('--trim='))?.slice(7);
 const board = args.includes('--board');
-const ids = args.filter((k) => k !== '--board');
+const bounds = args.includes('--bounds');
+if (bounds) assert(trim);
+const ids = args.filter((k) => k !== '--board' && !k.startsWith('--trim=') && k !== '--bounds');
+if (trim) assert(board && ids.length === 1);
 assert(folder);
 const dir = resolve(folder);
 const { site, manifest, observe } = zipSite(dir);
-const out = join(dir, board ? 'curb-rides' : 'curbs');
+const out = trim
+  ? join(resolve(trim), manifest.version)
+  : join(dir, board ? 'curb-rides' : 'curbs');
 mkdirSync(out, { recursive: true });
 async function record(page: Page, url: string, backend: string, target: Target) {
   const key = [target.pickup, target.stage, backend].join('-');
@@ -175,6 +182,16 @@ async function record(page: Page, url: string, backend: string, target: Target) 
   await page.evaluate(() => window.replayKeys(Array(20).fill('')));
   await page.evaluate(() => window.zipRenderer!.afterSubmission());
   const check = await page.evaluate(inspect);
+  if (trim) {
+    const frames = await page.evaluate(measureCurbTrim, { version: manifest.version, bounds });
+    const receipt = await received();
+    const chrome = page.context().browser()!.version();
+    const row = { target, backend, chrome, check, receipt, errors, frames };
+    writeFileSync(join(out, key + '.json'), JSON.stringify(row));
+    console.log(key, frames.length, frames[0], frames.at(-1));
+    assert.deepEqual(errors, []);
+    return;
+  }
   if (board) {
     const frames = await boardAtCurb(page, target.pickup);
     assert.equal(frames[0]?.tick, 46);
