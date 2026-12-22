@@ -3,16 +3,15 @@ import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
 import { materialOpacity, positionWorld, smoothstep, uniform, varying } from 'three/tsl';
 import { opaqueCoverage } from './foliage';
 
-// The nearest root in an incoming or outgoing row is cells * 80 m
-// from the car. Leave space for the whole mesh, including long rails.
-// At the old draw distance the row is already in the transition.
+// Distances from the car in metres. Start dimming the ground light
+// separately from the bulb, halo and metal pole above it.
 export const streetRanges = {
-  paving: { cells: 6, full: 305, end: 408 },
-  trim: { cells: 4, full: 204, end: 298 },
-  furniture: { cells: 4, full: 202, end: 296 },
-  trunk: { cells: 5, full: 283, end: 370 },
-  lamp: { cells: 5, full: 270, end: 367 },
-  pool: { cells: 4, full: 171, end: 281 },
+  paving: { full: 305, end: 408 },
+  trim: { full: 204, end: 298 },
+  furniture: { full: 202, end: 296 },
+  trunk: { full: 283, end: 370 },
+  lamp: { full: 270, end: 367 },
+  pool: { full: 171, end: 281 },
 } as const;
 type Band = (typeof streetRanges)[keyof typeof streetRanges];
 
@@ -34,7 +33,9 @@ export class StreetRange {
     if (!this.nodes) return new THREE.MeshStandardMaterial(options);
     const material = new MeshStandardNodeMaterial();
     material.setValues(options);
-    material.opacityNode = this.coverage(band);
+    const coverage = this.coverage(band);
+    material.maskNode = coverage.greaterThan(0);
+    material.opacityNode = coverage;
     opaqueCoverage(material);
     return material;
   }
@@ -43,7 +44,9 @@ export class StreetRange {
     if (!this.nodes) return new THREE.MeshBasicMaterial(options);
     const material = new MeshBasicNodeMaterial();
     material.setValues(options);
-    material.opacityNode = this.coverage(band).mul(materialOpacity);
+    const coverage = this.coverage(band);
+    material.maskNode = coverage.greaterThan(0);
+    material.opacityNode = coverage.mul(materialOpacity);
     if (!material.transparent) opaqueCoverage(material);
     return material;
   }

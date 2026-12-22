@@ -124,7 +124,7 @@ export function buildRoadway(
     street && layout ? [...props, ...driveways(graph, layout, through)] : props,
     new THREE.BoxGeometry(),
     range.surface(streetRanges.paving, { roughness: 0.84, map: concrete }),
-    streetRanges.paving.cells,
+    streetRanges.paving,
   );
   nearby.push(paving);
   for (const entry of nearby) {

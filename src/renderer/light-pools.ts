@@ -80,19 +80,19 @@ export function buildLamps(
       entries,
       new THREE.BoxGeometry(0.846, 0.109, 0.508).translate(-3.27, 7.38, 0),
       glass,
-      streetRanges.lamp.cells,
+      streetRanges.lamp,
     ),
     new NearbyInstances(
       entries,
       new THREE.PlaneGeometry(14, 18).rotateX(-Math.PI / 2).translate(-3.27, 0.037, 0),
       pool,
-      streetRanges.pool.cells,
+      streetRanges.pool,
     ),
     new NearbyInstances(
       entries,
       new THREE.PlaneGeometry(5.3, 4.11).translate(-3.27, 7.354, 0),
       glow,
-      streetRanges.lamp.cells,
+      streetRanges.lamp,
     ),
   ];
   for (const layer of layers) {

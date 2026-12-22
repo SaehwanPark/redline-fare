@@ -93,7 +93,7 @@ export function buildShopfronts(
     trim,
     moulding,
     range.surface(streetRanges.trim, { roughness: 0.78 }),
-    streetRanges.trim.cells,
+    streetRanges.trim,
   );
   fronts.mesh.receiveShadow = true;
   group.add(fronts.mesh);

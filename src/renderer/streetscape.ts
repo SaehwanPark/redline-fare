@@ -27,7 +27,7 @@ export function buildStreetscape(
   function layer(
     entries: Placement[],
     geo: THREE.BufferGeometry,
-    cells: number,
+    cells: number | { readonly end: number },
     shadow = false,
     material: THREE.Material = range.surface(bands.furniture, {
       vertexColors: true,
@@ -48,7 +48,7 @@ export function buildStreetscape(
   layer(
     neutral,
     trunk(),
-    bands.trunk.cells,
+    bands.trunk,
     true,
     range.surface(bands.trunk, { color: 0x796351, map: bark, roughness: 0.94 }),
   );
@@ -76,15 +76,15 @@ export function buildStreetscape(
     }
     layer(trees, crown(form), 5, true, leaves);
   }
-  layer(details.benches, parkSeat(), bands.furniture.cells, true);
+  layer(details.benches, parkSeat(), bands.furniture, true);
   layer(
     details.lamps,
     pole(),
-    bands.lamp.cells,
+    bands.lamp,
     true,
     range.surface(bands.lamp, { vertexColors: true, roughness: 0.86 }),
   );
-  layer(details.flags, flag(), bands.furniture.cells, true);
+  layer(details.flags, flag(), bands.furniture, true);
   const lamps = buildLamps(
     details.lamps,
     details.borders.curbs,
