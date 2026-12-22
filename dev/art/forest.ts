@@ -17,6 +17,7 @@ import {
   forestRegions,
 } from '../../src/renderer/circuit-landscape';
 import { roadVolume } from './track-clearance';
+import { checkPlanes } from './terrain-planes';
 import { sourceRevision } from '../headless/revision';
 
 type Point = { x: number; z: number };
@@ -103,8 +104,17 @@ function groundStudy(
   };
 }
 
+const planes: { id: string; ground: string; checks: ReturnType<typeof checkPlanes>[] }[] = [];
 function inspect(track: Track) {
   const field = relief(track);
+  const slopes = cuttings(track, field);
+  for (const [ground, geo] of [
+    ['land', field.geometry],
+    ['cut', slopes],
+  ] as const) {
+    const checks = [checkPlanes(geo, 0), checkPlanes(geo, 2)];
+    planes.push({ id: track.id, ground, checks });
+  }
   const populations = grove(track, field);
   const probe = roadVolume(track);
   const gap = railGap(track);
@@ -213,7 +223,7 @@ function inspect(track: Track) {
     switches,
     stands,
     land: groundStudy(track, field.geometry, probe, true),
-    cut: groundStudy(track, cuttings(track, field), probe, false),
+    cut: groundStudy(track, slopes, probe, false),
   };
 }
 const results = ['gp', 'north', 'south'].map((id) => {
@@ -230,4 +240,5 @@ const results = ['gp', 'north', 'south'].map((id) => {
 });
 const out = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/forest';
 mkdirSync(out, { recursive: true });
+writeFileSync(join(out, 'planes.json'), JSON.stringify({ revision: sourceRevision(), planes }));
 writeFileSync(join(out, 'forest.json'), JSON.stringify({ revision: sourceRevision(), results }));

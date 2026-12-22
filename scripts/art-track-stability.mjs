@@ -2,10 +2,16 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { packed, save } from './art-water-strikes.mjs';
 import { backends, read, file } from './art-camera-views.mjs';
+import { slopeFrames, slopeDetail } from './art-verge-detail.mjs';
 import { guideFrames, compareGuides } from './art-guide-views.mjs';
 
 const path = 'docs/metrics/1.35.0-track-stability.json.gz';
-const [before, after] = process.argv.slice(2);
+const [before, after, intermediate] = process.argv.slice(2);
+const slope = {
+  version: '1.35.0',
+  revision: 'a5c017fdd717b816c0437bd0b2f3e67997d2c4e5',
+  zip: '211b34311b37ff691cfcf06abf54bc09484bbdd8c6f423da0dc8da2104acdb22',
+};
 const failed = {
   version: '1.35.0',
   revision: '812195c2cc972df510a783176ec9192b38faf712',
@@ -32,8 +38,12 @@ function collect() {
   });
   return {
     switches,
+    terrain: read(after, 'planes.json'),
+    detail: slopeFrames(intermediate, after),
     control: guideFrames(join(after, 'arrows', 'old')),
     current: guideFrames(join(after, 'arrows', 'now')),
+    slope: backends.map((g) => read(intermediate, 'hold-' + g + '.json')),
+    stress: backends.map((g) => read(after, 'hold-' + g + '-stress.json')),
     close: backends.map((g) => [before, after].map((p) => read(p, 'hold-' + g + '.json'))),
   };
 }
@@ -74,20 +84,28 @@ function inspect(records) {
     assert.equal(switched, 1);
   }
 }
-function fixed(pairs) {
+function fixed({ close: pairs, slope: previousHolds, stress }) {
+  assert.equal(previousHolds.length, 2);
+  assert.equal(stress.length, 2);
   assert.equal(pairs.length, 2);
   for (const [i, pair] of pairs.entries()) {
     const gpu = backends[i];
     const [old, current] = pair;
     assert.deepEqual(old.build, failed);
     assert.deepEqual(current.build, build);
-    assert.equal(old.chrome, current.chrome);
-    assert.deepEqual(old.pose.start, current.pose.start);
-    assert.deepEqual(
-      old.pose.ticks.map((r) => r.state),
-      current.pose.ticks.map((r) => r.state),
-    );
-    for (const record of pair) {
+    const prior = previousHolds[i],
+      long = stress[i];
+    assert.deepEqual(prior.build, slope);
+    assert.deepEqual(long.build, build);
+    assert.deepEqual(long.pose, current.pose);
+    for (const record of [old, prior, current, long]) {
+      assert.equal(record.chrome, current.chrome);
+      assert.deepEqual(record.pose.start, current.pose.start);
+      assert.deepEqual(
+        record.pose.ticks.map((r) => r.state),
+        current.pose.ticks.map((r) => r.state),
+      );
+      const frames = record === long ? 780 : 240;
       assert.equal(record.pose.start.marker.s, 639.79);
       assert.equal(record.pose.ticks.length, 4);
       assert(record.pose.ticks.every((t) => t.backend.toLowerCase().endsWith(gpu)));
@@ -97,8 +115,8 @@ function fixed(pairs) {
       );
       for (const r of record.runs) {
         assert(r.w === 1280 && r.height === 720 && r.visible > 0);
-        assert.equal(r.rows.length, 240);
-        assert.equal(r.changedGroups, r.mode === 'switch' ? 480 : 0);
+        assert.equal(r.rows.length, frames);
+        assert.equal(r.changedGroups, r.mode === 'switch' ? frames * 2 : 0);
         for (const { count, delta, peak, visibleChange, worst } of r.rows) {
           assert(peak >= 0 && peak <= delta && visibleChange <= count);
           assert.equal(!!worst, delta > 0);
@@ -107,7 +125,9 @@ function fixed(pairs) {
             assert(x >= 0 && x < 1280 && y >= 0 && y < 720);
             assert.equal(delta, Math.max(...[0, 1, 2].map((j) => Math.abs(rgb[j] - rgb[j + 3]))));
           }
-          if (record === current) assert.equal(visibleChange, 0, gpu + ' ' + r.mode + ' ' + worst);
+          assert.equal(peak >= 8, visibleChange > 0);
+          if (record === current || record === long)
+            assert.equal(visibleChange, 0, gpu + ' ' + r.mode + ' ' + worst);
         }
       }
       const rows = record.runs.flatMap((r) => r.rows);
@@ -125,8 +145,29 @@ function fixed(pairs) {
 }
 
 assert.equal(Boolean(before), Boolean(after));
+assert.equal(Boolean(after), Boolean(intermediate));
 const data = before ? collect() : packed(path);
 compareGuides(reference, data.current, build, data.control);
 inspect(data.switches);
-fixed(data.close);
+assert.equal(data.terrain.revision, build.revision);
+assert.equal(data.terrain.planes.length, 6);
+let faces = 0;
+for (const [i, { id, ground, checks }] of data.terrain.planes.entries()) {
+  assert.equal(id, ['gp', 'north', 'south'][Math.floor(i / 2)]);
+  assert.equal(ground, i % 2 ? 'cut' : 'land');
+  assert.deepEqual(
+    checks.map((c) => c.corner),
+    [0, 2],
+  );
+  for (const c of checks) {
+    assert(c.gap >= 0 && c.gap < 0.002 && c.empty === 0);
+    assert.equal(c.triangles, checks[0].triangles);
+    assert(c.vertices >= c.triangles && c.attributes === 52 * c.vertices);
+    assert(c.attributes < c.expanded && c.expanded === 156 * c.triangles);
+  }
+  faces += checks[0].triangles;
+}
+assert.equal(faces, 537972);
+fixed(data);
+slopeDetail(data);
 if (before) save(path, data);

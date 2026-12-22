@@ -891,6 +891,15 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/circuit-planes.ts",
+      "purpose": "Indexed hillside and cutting geometry with per-face receiver planes",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/circuit-verge.ts",
       "purpose": "Seamless meadow and hillside ground cover",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",

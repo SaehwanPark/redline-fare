@@ -13,6 +13,7 @@ import {
   select,
   vec3,
 } from 'three/tsl';
+import { terrainPlanes } from './circuit-planes';
 import { hillside } from './circuit-verge';
 import type { CircuitBatches } from './circuit-batches';
 import type { Track } from '../shared/circuit/track';
@@ -42,15 +43,18 @@ export function landscape(
   batches: CircuitBatches,
   nodes = true,
   skyline?: CircuitReflection,
+  corner: 0 | 2 = 0,
 ) {
   const field = relief(track);
   const stands = grove(track, field);
   skyline?.canopy(stands);
   const side = cuttings(track, field);
   const valley = hillside(field.geometry, stands, resources, nodes);
-  batches.surfaces.surface(scene, field.geometry, valley, resources);
-  batches.surfaces.surface(scene, side, valley, resources);
-  resources.push(side, field.geometry);
+  for (const source of [field.geometry, side]) {
+    const ground = nodes ? terrainPlanes(source, corner) : source;
+    batches.surfaces.surface(scene, ground, valley, resources);
+    resources.push(ground);
+  }
   const maps = foliageMaps();
   resources.push(...Object.values(maps));
   const layers = forestRegions();
