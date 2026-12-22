@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
-import { materialOpacity, positionWorld, smoothstep, uniform } from 'three/tsl';
+import { materialOpacity, positionWorld, smoothstep, uniform, varying } from 'three/tsl';
 import { opaqueCoverage } from './foliage';
 
 // The nearest root in an incoming or outgoing row is cells * 80 m
@@ -24,7 +24,10 @@ export class StreetRange {
   constructor(private readonly nodes: boolean) {}
 
   private coverage(band: Band) {
-    return smoothstep(band.full, band.end, this.distance).oneMinus();
+    // A distant railing can be narrower than a pixel. Its MSAA sample
+    // may be inside even when the pixel centre is outside the triangle.
+    // A row with zero weight at every vertex must stay zero there.
+    return varying(smoothstep(band.full, band.end, this.distance).oneMinus()).clamp();
   }
 
   surface(band: Band, options: THREE.MeshStandardMaterialParameters) {
