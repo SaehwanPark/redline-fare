@@ -1,6 +1,6 @@
 # 1.39.0 주행 영상과 소리
 
-[개선 계획](artwork.md#phase-17) · [이슈 #115](https://github.com/SaehwanPark/redline-fare/issues/115) · [PR #132](https://github.com/SaehwanPark/redline-fare/pull/132) · [촬영 절차와 파일](art-motion-replay.md) · [이전 후보](art-candidate.md)
+[개선 계획](artwork.md#phase-17) · [이슈 #115](https://github.com/SaehwanPark/redline-fare/issues/115) · [PR #132](https://github.com/SaehwanPark/redline-fare/pull/132) · [촬영 절차와 파일](art-motion-replay.md) · [이전 후보](art-candidate.md) · [최종 판정과 다음 기준](art-release.md#baseline)
 
 **#115 통과** · 검토한 일곱 주행 구간에서 남은 시간축 결함은 0건이다. [1.38.0에서 발견한 문제](#영상으로-발견한-문제)를 수정한 뒤 같은 1.39.0으로 정지 화면 10곳, 도심과 서킷의 장거리 운행, 충돌·기록·저장과 [실시간 성능](#실시간-성능과-전송량)을 다시 검증했다. 촬영 순서와 고정 화면에서 나타난 작은 편차, 이전 후보의 실패와 추가 실험의 한계는 아래에 구분해 남겼다.
 

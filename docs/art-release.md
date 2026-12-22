@@ -85,7 +85,7 @@
 
 ## 작업 20건과 직접 선행관계
 
-[기획 당시 목록](https://github.com/SaehwanPark/redline-fare/blob/27dffdcf5770a79b5f37a9f35d4a7ad24b4c8d18/docs/artwork.md), [현재 계획](artwork.md), 이슈 본문과 GitHub의 차단 목록에서 24개 관계가 일치했다. 같은 PR 안의 12개는 선행 이슈가 먼저 닫혔다. 서로 다른 PR에 걸친 12개는 선행 이슈가 닫힌 뒤에 다음 PR이 열렸다. [대조 기록](metrics/1.39.0-pages/issues.json)에는 선행 번호·PR·병합 커밋·종료 답글을 연결했다. 이 보고서를 작성할 당시 #116 자체의 병합과 종료 시각은 비워 뒀다.
+[기획 당시 목록](https://github.com/SaehwanPark/redline-fare/blob/27dffdcf5770a79b5f37a9f35d4a7ad24b4c8d18/docs/artwork.md), [현재 계획](artwork.md), 이슈 본문과 GitHub의 차단 목록에서 24개 관계가 일치했다. 같은 PR 안의 12개는 선행 이슈가 먼저 닫혔다. 서로 다른 PR에 걸친 12개는 선행 이슈가 닫힌 뒤에 다음 PR이 열렸다. [대조 기록](metrics/1.39.0-pages/issues.json)에는 선행 번호·PR·병합 커밋·종료 답글을 연결했다. `opened`는 PR을 연 시각이고 `closed`는 이슈를 닫은 시각이다. 기록을 남길 당시 검토 중이던 [#116](https://github.com/SaehwanPark/redline-fare/issues/116)의 병합 커밋과 종료 시각은 비워 뒀다.
 
 | 단계 | 이슈 | 직접 선행 | PR | 근거 |
 | --- | --- | --- | --- | --- |
