@@ -1,9 +1,15 @@
 import * as THREE from 'three';
 import { MeshLambertNodeMaterial } from 'three/webgpu';
-import { mix, positionWorld, texture, vec2, vec3 } from 'three/tsl';
+import { attribute, mix, positionLocal, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { woodland, type grove } from './circuit-grove';
 import { SeededRng } from '../shared/math';
 import type { Disposable } from './mesh-batch';
+
+// Evaluate both textures at covered MSAA samples, even on foreshortened cuts.
+const patch = varying(vec4(positionLocal.xz, attribute('uv', 'vec2'))).setInterpolation(
+  'perspective',
+  'sample',
+);
 
 // Bake a single red channel of ambient occlusion from the actual stands.
 // Unlike a projected sun shadow the cool patch beneath a tree remains
@@ -40,7 +46,7 @@ function undergrowth(
   mask.minFilter = mask.magFilter = THREE.LinearFilter;
   mask.needsUpdate = true;
   resources.push(mask);
-  const coords = positionWorld.xz.sub(vec2(min.x, min.z)).div(step).add(0.5).div(vec2(w, h));
+  const coords = patch.xy.sub(vec2(min.x, min.z)).div(step).add(0.5).div(vec2(w, h));
   const canopy = texture(mask, coords).r;
   return mix(vec3(0.19, 0.28, 0.48), vec3(1), canopy);
 }
@@ -93,8 +99,8 @@ export function hillside(
     : new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide });
   if (mat instanceof MeshLambertNodeMaterial) {
     const roots = undergrowth(geo, stands, resources);
-    const fine = texture(map, positionWorld.xz.mul(0.136)).r;
-    mat.colorNode = texture(map).rgb.mul(fine.mul(0.74).add(0.61)).mul(roots);
+    const fine = texture(map, patch.xy.mul(0.136)).r;
+    mat.colorNode = texture(map, patch.zw).rgb.mul(fine.mul(0.74).add(0.61)).mul(roots);
   }
   resources.push(map, mat);
   return mat;

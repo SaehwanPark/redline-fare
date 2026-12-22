@@ -9,7 +9,6 @@ import {
   smoothstep,
   normalWorldGeometry,
   transformNormalToView,
-  vec3,
 } from 'three/tsl';
 import type { Strip } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
@@ -84,12 +83,14 @@ export function grassRoots(track: Track, tiles: readonly { floor: Strip }[]) {
   return list;
 }
 
-// Low, tapered blades bend away from the root. Vary their widths and
-// value from deep green at the base to dry straw on a few taller tips.
+// Give each blade a continuous bent silhouette but a single pigment
+// and shading normal. Interpolated gradients on a sub-pixel triangle
+// can extrapolate past the tip on multisampled backends.
 export function tuft() {
   const geometry = new THREE.BufferGeometry();
   const positions: number[] = [],
     colors: number[] = [],
+    normals: number[] = [],
     indices: number[] = [];
   const rng = new SeededRng(2317);
   for (let i = 0; i < 29; i++) {
@@ -101,22 +102,24 @@ export function tuft() {
     const height = rng.range(0.38, 1.08) * (1 - 1.53 * r);
     const bend = rng.range(0.026, 0.099);
     const k = positions.length / 3;
-    const point = (side: number, lean: number, y: number, light: number) => {
+    const light = rng.range(0.41, 1.03) * (0.78 + height * 0.22);
+    const point = (side: number, lean: number, y: number) => {
+      normals.push(x, 1, z);
       const radius = r + lean;
       positions.push(radius * x - z * side, y, z * radius + x * side);
       colors.push(light, light * 1.075, light * 0.854);
     };
-    point(-w, 0, -0.158, 0.091);
-    point(w, 0, -0.158, 0.115);
-    point(-w * 0.59, bend * 0.23, height * 0.585, 0.712);
-    point(w * 0.59, bend * 0.23, height * 0.585, 0.821);
-    point(0, bend, height, rng.range(0.88, 1.19));
+    point(-w, 0, -0.158);
+    point(w, 0, -0.158);
+    point(-w * 0.59, bend * 0.23, height * 0.585);
+    point(w * 0.59, bend * 0.23, height * 0.585);
+    point(0, bend, height);
     indices.push(k, k + 1, k + 2, k + 2, k + 1, k + 3, k + 2, k + 3, k + 4);
   }
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geometry.setIndex(indices);
-  geometry.computeVertexNormals();
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   return geometry;
 }
 
@@ -136,11 +139,6 @@ export function layGrass(
   material.positionNode = mix(positionLocal, root, fade);
   // Treat the folded, translucent blades as a canopy. The upper face
   // receives most light from above, even under a grazing headlight.
-  material.normalNode = transformNormalToView(
-    normalWorldGeometry
-      .mul(0.27)
-      .add(vec3(0, 1, 0))
-      .normalize(),
-  );
+  material.normalNode = transformNormalToView(normalWorldGeometry);
   region.plants(scene, 'grass', grassRoots(track, tiles), tuft(), material, resources);
 }

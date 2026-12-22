@@ -11,7 +11,9 @@ const delta = (p, i, j) => Math.max(...[0, 1, 2].map((k) => Math.abs(p[i + k] - 
 function readFrame(root, key) {
   const name = join(root, 'drs-1', key);
   const { build, state } = read(name + '.trace.json');
-  const { guide, regions, size, baseline, partialAlpha, repeat } = read(name + '.lights.json');
+  const { guide, regions, cores, size, baseline, partialAlpha, repeat } = read(
+    name + '.lights.json',
+  );
   const { boxes, digest } = read(name + '.drs.json');
   assert.equal(digest, hash(name + '-hud.png'));
   return {
@@ -20,6 +22,7 @@ function readFrame(root, key) {
     state,
     guide,
     regions,
+    cores,
     size,
     baseline,
     partialAlpha,
@@ -113,7 +116,11 @@ function measure(view, crop) {
   return { count, sum, bright, border, faces };
 }
 
-export function compareGuides(before, after, build) {
+// If the pavement has changed, measure each face against the original
+// guide drawn over today's exact road. Keep the historical count and
+// contrast requirements as well. The prior 1.31.0 surfaces stay archived.
+export function compareGuides(before, after, build, matched) {
+  if (matched) assert.equal(matched.length, 24);
   assert.equal(before.length, 24);
   assert.equal(after.length, 24);
   const ids = new Set(),
@@ -128,11 +135,37 @@ export function compareGuides(before, after, build) {
     assert.deepEqual(a.state, b.state);
     assert.deepEqual(a.boxes, b.boxes);
     assert.equal(a.digest, b.digest);
+    const control = matched ? resolveGuide(matched[index]) : a;
+    if (matched) {
+      assert.equal(control.key, b.key);
+      assert.deepEqual(control.build, {
+        ...build,
+        guideRevision: '19cf5c97c39882395eb5fbd56b4df94b34d13a9a',
+      });
+      assert.deepEqual(control.state, b.state);
+      assert.deepEqual(control.boxes, b.boxes);
+      assert.equal(control.digest, b.digest);
+      for (const v of [b, control]) {
+        assert.equal(v.cores.length, 18 * 6);
+        assert(v.cores.every((point) => point.length === 6 && point.every(Number.isFinite)));
+        assert.deepEqual(v.cores, v.control.cores);
+      }
+      assert.deepEqual(control.cores, b.cores);
+    }
     for (const crop of a.key.startsWith('S6-') ? [false, true] : [false]) {
       const old = measure(a, crop),
         now = measure(b, crop);
       const key = a.key + (crop ? '-crest' : '');
-      const pairs = old.faces;
+      const baseline = matched ? measure(control, crop) : old;
+      const pairs = baseline.faces;
+      if (matched) {
+        const active = new Set(pairs.map((p) => p[0]));
+        const dim = old.faces.filter((p) => !active.has(p[0]));
+        // A ghost can cover the guide. Account even for historical
+        // residuals below the eight-level visibility threshold.
+        if (dim.length) console.log(key, 'historical subthreshold pixels', dim);
+        for (const p of dim) assert(Math.abs(luma(p, 1) - luma(p, 4)) < 8);
+      }
       const same =
         now.faces.length === pairs.length &&
         now.faces.every(
@@ -148,6 +181,7 @@ export function compareGuides(before, after, build) {
         same,
         'visible',
         old.count,
+        baseline.count,
         now.count,
         'darker',
         old.border,
@@ -157,6 +191,7 @@ export function compareGuides(before, after, build) {
         now.bright,
         'total',
         Math.round(old.sum),
+        Math.round(baseline.sum),
         Math.round(now.sum),
       );
       // A wider bevel must leave the colour pass intact and retain
@@ -165,8 +200,8 @@ export function compareGuides(before, after, build) {
         !same ||
         !pairs.length ||
         old.count === 0 ||
-        now.count < old.count ||
-        now.sum < old.sum * (crop ? 1.05 : 0.985)
+        now.count < Math.max(old.count, baseline.count) ||
+        now.sum < Math.max(old.sum, baseline.sum) * (crop ? 1.05 : 0.985)
       )
         fail.push(key);
     }

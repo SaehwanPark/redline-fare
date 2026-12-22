@@ -12,7 +12,7 @@ export function guideRegions(active: RendererController) {
   camera.updateMatrixWorld();
   const pos = mesh.geometry.getAttribute('position');
   const stride = pos.count / 18;
-  if (stride !== 12 && stride !== 18) throw Error('Unexpected arrow geometry');
+  if (stride !== 12 && stride !== 18 && stride !== 24) throw Error('Unexpected arrow geometry');
   const v = new Vector3();
   const regions: number[][] = [];
   for (let i = 0; i < pos.count; i += stride) {
@@ -44,6 +44,23 @@ export function guideRegions(active: RendererController) {
   return regions;
 }
 
+// Capture the original four-triangle colour face independently of the
+// rim, occlusion by the transparent ghost and changing asphalt below it.
+export function guideCores(active: RendererController) {
+  const mesh = active['marks']?.['mesh'];
+  if (!mesh?.visible) return [];
+  const p = mesh.geometry.getAttribute('position'),
+    c = mesh.geometry.getAttribute('color');
+  const step = p.count / 18;
+  const rows: number[][] = [];
+  for (let i = 0; i < 18; i++)
+    for (let j = 0; j < 6; j++) {
+      const k = i * step + j;
+      rows.push([p.getX(k), p.getY(k), p.getZ(k), c.getX(k), c.getY(k), c.getZ(k)]);
+    }
+  return rows;
+}
+
 // Distinguish a distant arrow from the bright skyline behind it. Keep
 // the same depth test, ghost, shadows and exposure in all three passes.
 export function guideMask(
@@ -65,7 +82,9 @@ export function guideMask(
     if (!idx || (idx.count !== 18 * 48 && idx.count !== 18 * 84))
       throw Error('Unexpected chevron topology');
     const stride = idx.count / 18;
-    const vertices = stride === 48 ? 12 : 18;
+    const vertices = original.getAttribute('position').count / 18;
+    if (stride === 48 ? vertices !== 12 : vertices !== 18 && vertices !== 24)
+      throw Error('Unexpected vertices');
     const triangles: number[] = [];
     for (let p = 0; p < idx.count; p += stride)
       for (let q = 0; q < 12; q++) {

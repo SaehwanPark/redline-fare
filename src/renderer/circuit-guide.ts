@@ -3,7 +3,7 @@ import type { CornerGuide } from '../shared/circuit/guide';
 import type { TrackPosition } from '../shared/circuit/track';
 
 const COUNT = 18;
-const VERTICES = 18;
+const VERTICES = 24;
 const shape = [
   -0.62, -0.33, 0, 0.02, 0.62, -0.33, -0.62, 0.15, 0, 0.53, 0.62, 0.15, -0.675, -0.437, 0, -0.055,
   0.675, -0.437, -0.675, 0.19, 0, 0.612, 0.675, 0.19,
@@ -32,7 +32,9 @@ export class GuideMarks {
       idx.push(k, k + 1, k + 3, k + 3, k + 1, k + 4, k + 1, k + 2, k + 4, k + 4, k + 2, k + 5);
       // A bevel follows the original chevron without a second coplanar
       // overlay. The dark edge remains visible in the headlight hot spots.
-      for (let ring = k; ring < k + 12; ring += 6) {
+      // The two strips share positions but not vertex colours. Even
+      // the narrowest multisampled triangle has one constant tint.
+      for (let ring = k; ring < k + 24; ring += 12) {
         for (let j = 0; j < 6; j++) {
           const a = ring + contour[j]!,
             b = ring + contour[j + 1]!;
@@ -87,7 +89,7 @@ export class GuideMarks {
       for (let v = 0; v < VERTICES; v++) {
         const c = v < 12 ? color : border;
         const q = (v % 6) * 2;
-        const w = v < 6 ? 0 : v < 12 ? 0.66 * distance : 1;
+        const w = v < 6 ? 0 : v < 18 ? 0.57 + 0.49 * distance : 1.61 - 0.146 * distance;
         const side = shape[q]! + w * (shape[q + 12]! - shape[q]! + bevel[q]! * distance),
           base = shape[q + 1]! + w * (shape[q + 13]! - shape[q + 1]!),
           along = base + w * bevel[q + 1]! * distance,

@@ -109,6 +109,7 @@
     "art:grid": "node --import tsx dev/art/line-clearance.ts",
     "art:pavement": "node --import tsx dev/art/pavement.ts",
     "art:forest": "node --import tsx dev/art/forest.ts",
+    "art:verges": "node --import tsx dev/art/verge-hold.ts",
     "art:transitions": "node --import tsx dev/art/transitions.ts",
     "art:skims": "node --import tsx dev/art/rail-skims.ts",
     "art:rail-surface": "node --import tsx dev/art/rail-surface.ts",

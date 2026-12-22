@@ -97,6 +97,15 @@ it('keeps the centre of each guide at its banked station across the timing line'
     const mesh = marks['mesh'];
     const geometry = mesh.geometry;
     const pos = geometry.getAttribute('position');
+    const rgb = geometry.getAttribute('color');
+    const src = geometry.getIndex()!;
+    expect(pos.count).toBe(18 * 24);
+    expect(src.count).toBe(18 * 84);
+    // No triangle can interpolate a bright face into a dark outline.
+    for (let i = 0; i < src.count; i += 3) {
+      const tint = (j: number) => new THREE.Vector3().fromBufferAttribute(rgb, src.getX(j));
+      expect(tint(i).equals(tint(i + 1)) && tint(i).equals(tint(i + 2))).toBe(true);
+    }
     for (const index of [track.points.length - 4, 0, 1, 13]) {
       loc.index = index;
       loc.s = track.points[index]!.s;
@@ -105,14 +114,19 @@ it('keeps the centre of each guide at its banked station across the timing line'
       for (let i = 0; i < 18; i++) {
         const j = (index - (index % 2) + 4 + 2 * i) % track.points.length;
         const p = track.points[j]!;
-        const k = 18 * i;
+        const k = 24 * i;
         expect(pos.getX(k + 1)).toBeCloseTo(p.x + p.rz * 0.02, 3);
         expect(pos.getZ(k + 1)).toBeCloseTo(p.z - p.rx * 0.02, 3);
         for (let v = 0; v < 6; v++) {
           const get = (t: number) => new THREE.Vector3().fromBufferAttribute(pos, k + v + 6 * t);
           const face = get(0),
             rim = get(1),
-            edge = get(2);
+            edge = get(3);
+          expect(rim.distanceTo(get(2))).toBe(0);
+          expect(rim.distanceTo(edge)).toBeGreaterThan(0.01);
+          const inside = new THREE.Vector3().fromBufferAttribute(rgb, k + v + 6);
+          const outside = new THREE.Vector3().fromBufferAttribute(rgb, k + v + 12);
+          expect(inside.distanceTo(outside)).toBeGreaterThan(0.2);
           expect(
             Math.abs(face.distanceTo(rim) + rim.distanceTo(edge) - face.distanceTo(edge)),
           ).toBeLessThan(0.001);
