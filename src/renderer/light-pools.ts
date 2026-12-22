@@ -63,7 +63,9 @@ export function buildLamps(
   const starts: number[] = [];
   const spill = new THREE.Mesh(
     sidewalkLight(entries, curbs, blocks, starts, landmarks),
-    lightMaterial(soft, lightColor),
+    // The kerb and road are lit by the same lamp. Fade both sides before
+    // the thin pavement projects to a fraction of a coverage sample.
+    range.light(streetRanges.pool, lightSettings(soft, lightColor)),
   );
   const indices = spill.geometry.index!;
   const intact = indices.array.slice();
