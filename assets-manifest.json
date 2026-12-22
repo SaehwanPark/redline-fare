@@ -449,6 +449,33 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/shadow-decal.ts",
+      "purpose": "Clipped geometry and texture coordinates for the chassis shadow",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/circuit-shadow.ts",
+      "purpose": "Chassis shadow projected onto the triangles of each circuit",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/street-range.ts",
+      "purpose": "Distance falloff for street details, traffic signals and lighting",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/traffic-panels.ts",
       "purpose": "Rounded body panels, roof and windscreen sections for urban traffic",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
