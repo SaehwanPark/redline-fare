@@ -1,4 +1,5 @@
-import { leafCoverage } from './foliage';
+import { StreetRange, streetRanges as bands } from './street-range';
+import { opaqueCoverage } from './foliage';
 import { plantBeds } from './root-beds';
 import * as THREE from 'three';
 import type { RoadGraph } from '../shared/road-graph';
@@ -18,21 +19,22 @@ export function buildStreetscape(
   layout: WorldLayout,
   group: THREE.Group,
   disposables: Disposable[],
-  nodes = true,
+  nodes: boolean,
+  range: StreetRange,
 ) {
   const details = layout.street ?? streetLayout(graph, layout);
   const layers: NearbyInstances[] = [];
   function layer(
     entries: Placement[],
     geo: THREE.BufferGeometry,
-    range: number,
+    cells: number,
     shadow = false,
-    material: THREE.Material = new THREE.MeshStandardMaterial({
+    material: THREE.Material = range.surface(bands.furniture, {
       vertexColors: true,
       roughness: 0.86,
     }),
   ) {
-    const objects = new NearbyInstances(entries, geo, material, range, entries === details.lamps);
+    const objects = new NearbyInstances(entries, geo, material, cells, entries === details.lamps);
     objects.mesh.receiveShadow = true;
     objects.mesh.castShadow = shadow;
     group.add(objects.mesh);
@@ -46,9 +48,9 @@ export function buildStreetscape(
   layer(
     neutral,
     trunk(),
-    4,
+    bands.trunk.cells,
     true,
-    new THREE.MeshStandardMaterial({ color: 0x796351, map: bark, roughness: 0.94 }),
+    range.surface(bands.trunk, { color: 0x796351, map: bark, roughness: 0.94 }),
   );
   const crowns = new Map<ReturnType<typeof canopyForm>, Placement[]>();
   for (const tree of details.trees) {
@@ -67,16 +69,22 @@ export function buildStreetscape(
       alphaTest: 0.301,
       vertexColors: true,
     });
-    leafCoverage(leaves);
+    opaqueCoverage(leaves);
     if (leaves instanceof MeshLambertNodeMaterial) {
       leaves.normalNode = normalViewGeometry;
       leaves.opacityNode = smoothstep(273, 371, positionView.length()).oneMinus();
     }
     layer(trees, crown(form), 5, true, leaves);
   }
-  layer(details.benches, parkSeat(), 3, true);
-  layer(details.lamps, pole(), 4, true);
-  layer(details.flags, flag(), 3, true);
+  layer(details.benches, parkSeat(), bands.furniture.cells, true);
+  layer(
+    details.lamps,
+    pole(),
+    bands.lamp.cells,
+    true,
+    range.surface(bands.lamp, { vertexColors: true, roughness: 0.86 }),
+  );
+  layer(details.flags, flag(), bands.furniture.cells, true);
   const lamps = buildLamps(
     details.lamps,
     details.borders.curbs,
@@ -84,6 +92,7 @@ export function buildStreetscape(
     group,
     disposables,
     layout.landmarks,
+    range,
   );
   layers.push(...lamps.layers);
   return { layers, update: lamps.update };

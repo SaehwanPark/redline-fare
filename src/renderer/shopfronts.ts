@@ -1,3 +1,4 @@
+import { StreetRange, streetRanges } from './street-range';
 import { upperStoreys, roofline } from './urban-masonry';
 import * as THREE from 'three';
 import { shopBays, type BlockDesign } from './block-design';
@@ -67,6 +68,7 @@ export function buildShopfronts(
   group: THREE.Group,
   disposables: Disposable[],
   night: Night,
+  range: StreetRange,
 ) {
   const roofs = new MeshBatch();
   const trim: Placement[] = [],
@@ -90,8 +92,8 @@ export function buildShopfronts(
   const fronts = new NearbyInstances(
     trim,
     moulding,
-    new THREE.MeshStandardMaterial({ roughness: 0.78 }),
-    3,
+    range.surface(streetRanges.trim, { roughness: 0.78 }),
+    streetRanges.trim.cells,
   );
   fronts.mesh.receiveShadow = true;
   group.add(fronts.mesh);

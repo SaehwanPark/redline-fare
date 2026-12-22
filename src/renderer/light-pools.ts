@@ -9,6 +9,7 @@ import type { CurbDef } from '../shared/world-layout';
 import type { PoleSnapshot } from '../shared/types';
 import { fallenPole } from './fallen-pole';
 import { sidewalkLight } from './sidewalk-light';
+import { StreetRange, streetRanges } from './street-range';
 import { NearbyInstances } from './nearby-instances';
 
 function falloff(sharpness: number) {
@@ -29,15 +30,19 @@ function falloff(sharpness: number) {
   return map;
 }
 
-function lightMaterial(map: THREE.Texture, color: number) {
-  return new THREE.MeshBasicMaterial({
+function lightSettings(map: THREE.Texture, color: number): THREE.MeshBasicMaterialParameters {
+  return {
     map,
     color,
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     fog: false,
-  });
+  };
+}
+
+function lightMaterial(map: THREE.Texture, color: number) {
+  return new THREE.MeshBasicMaterial(lightSettings(map, color));
 }
 
 /** Four batches irrespective of the number of lamps. Only the lamp casing
@@ -49,11 +54,12 @@ export function buildLamps(
   group: THREE.Group,
   disposables: Disposable[],
   landmarks?: readonly LandmarkDef[],
+  range = new StreetRange(false),
 ) {
   const soft = falloff(7);
   const sharp = falloff(37);
   const lightColor = 0xffb668;
-  const pool = lightMaterial(soft, lightColor);
+  const pool = range.light(streetRanges.pool, lightSettings(soft, lightColor));
   const starts: number[] = [];
   const spill = new THREE.Mesh(
     sidewalkLight(entries, curbs, blocks, starts, landmarks),
@@ -65,28 +71,28 @@ export function buildLamps(
     previousNight = -1;
   group.add(spill);
   disposables.push(spill.geometry, spill.material);
-  const glow = lightMaterial(sharp, 0xffda81);
+  const glow = range.light(streetRanges.lamp, lightSettings(sharp, 0xffda81));
   glow.side = THREE.DoubleSide;
   glow.forceSinglePass = true;
-  const glass = new THREE.MeshBasicMaterial({ color: 0xffefd7 });
+  const glass = range.light(streetRanges.lamp, { color: 0xffefd7 });
   const layers = [
     new NearbyInstances(
       entries,
       new THREE.BoxGeometry(0.846, 0.109, 0.508).translate(-3.27, 7.38, 0),
       glass,
-      3,
+      streetRanges.lamp.cells,
     ),
     new NearbyInstances(
       entries,
       new THREE.PlaneGeometry(14, 18).rotateX(-Math.PI / 2).translate(-3.27, 0.037, 0),
       pool,
-      2,
+      streetRanges.pool.cells,
     ),
     new NearbyInstances(
       entries,
       new THREE.PlaneGeometry(5.3, 4.11).translate(-3.27, 7.354, 0),
       glow,
-      3,
+      streetRanges.lamp.cells,
     ),
   ];
   for (const layer of layers) {

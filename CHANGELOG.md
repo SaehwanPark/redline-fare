@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.39.0] - 2026-12-22
+
+- Keep distant storefront trim, street furniture, verges and lamp pools from appearing in groups on the I-676 merge and the Old City pickup approach. Fade each layer before its nearest streaming boundary.
+- Capture the same controls in both packaged games with the driving HUD and the game's own engine, tyre and impact sounds. Compare every frame and replay street and circuit transitions at a fixed camera.
+
 ## [1.38.0] - 2026-12-22
 
 - Compare the ten original drives using the camera from 1.26.0 and the current chase camera. Replay the controls against the files extracted from each ZIP.

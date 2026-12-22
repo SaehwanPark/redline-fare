@@ -1,4 +1,4 @@
-import { leafCoverage } from './foliage';
+import { opaqueCoverage } from './foliage';
 import type { CircuitReflection } from './circuit-reflection';
 import * as THREE from 'three';
 import { MeshLambertNodeMaterial } from 'three/webgpu';
@@ -70,7 +70,7 @@ export function landscape(
       alphaTest: rock ? 0.28 : 0.33,
       vertexColors: true,
     });
-    if (!rock) leafCoverage(material);
+    if (!rock) opaqueCoverage(material);
     if (material instanceof MeshLambertNodeMaterial) {
       if (!rock) material.normalNode = normalViewGeometry;
       // Linear fog measures view depth. At the edge of a wide viewport

@@ -1,3 +1,4 @@
+import { StreetRange, streetRanges } from './street-range';
 import { driveways } from './driveways';
 import { streetDepth } from './street-depth';
 import { throughNodes } from '../shared/street-paint';
@@ -76,6 +77,7 @@ export function buildRoadway(
   disposables: Disposable[],
   layout?: WorldLayout,
   useNodes = false,
+  range = new StreetRange(useNodes),
 ) {
   const street = layout?.street;
   const { paint, props } = street?.borders ?? streetBorder(graph);
@@ -121,7 +123,8 @@ export function buildRoadway(
   const paving = new NearbyInstances(
     street && layout ? [...props, ...driveways(graph, layout, through)] : props,
     new THREE.BoxGeometry(),
-    new THREE.MeshStandardMaterial({ roughness: 0.84, map: concrete }),
+    range.surface(streetRanges.paving, { roughness: 0.84, map: concrete }),
+    streetRanges.paving.cells,
   );
   nearby.push(paving);
   for (const entry of nearby) {

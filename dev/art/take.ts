@@ -23,10 +23,13 @@ assert(!recording || !inspect);
 const backend = gl ? 'webgl2' : 'webgpu';
 const archive = zipSite(resolve(source));
 const ref = archive.manifest.version === '1.26.0' ? releases.before : releases.after;
-assert.deepEqual(archive.manifest, ref.manifest);
+// The streaming probe also runs against new ZIPs before candidate review.
+// All exposures must still match the archived trajectory at the still.
+if (!inspect || archive.manifest.version === ref.manifest.version)
+  assert.deepEqual(archive.manifest, ref.manifest);
 const take = await makeTake(current, id);
 const { from, last, frames, at, index } = take;
-const location = join(root, ref.manifest.version, backend, id);
+const location = join(root, archive.manifest.version, backend, id);
 if (recording) {
   mkdirSync(join(location, '..'), { recursive: true });
   mkdirSync(location);
@@ -122,7 +125,7 @@ try {
       chrome: browser.version(),
       viewport,
       backend,
-      build: ref.manifest.zip,
+      build: archive.manifest.zip,
       from,
       last,
       frames,

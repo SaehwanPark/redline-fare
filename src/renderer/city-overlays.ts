@@ -1,3 +1,4 @@
+import { StreetRange } from './street-range';
 import { TIME_STAGE_META } from '../shared/time-cycle';
 import { riverPlane } from './quay';
 import { waitingPlaces } from './boarding';
@@ -50,6 +51,7 @@ export class CityOverlays {
   private readonly signals: TrafficSignals;
 
   private readonly streetLights?: ReturnType<typeof buildStreetscape>;
+  private readonly range: StreetRange;
   private readonly nearby: NearbyInstances[];
   private readonly waves?: THREE.Texture;
   private readonly traffic = new TrafficModels(this.group);
@@ -165,12 +167,14 @@ export class CityOverlays {
       this.disposables.push(pGeom, pMat, pMesh);
     }
 
+    this.range = new StreetRange(useNodes);
     this.nearby = buildRoadway(
       graph,
       this.group,
       this.disposables,
       layout,
       !!layout?.landmarks?.length && useNodes,
+      this.range,
     );
 
     // 0b. Iconic Landmarks
@@ -182,8 +186,17 @@ export class CityOverlays {
     }
 
     if (layout?.landmarks?.length) {
-      this.nearby.push(buildShopfronts(blocks, this.group, this.disposables, this.facades.night));
-      this.streetLights = buildStreetscape(graph, layout, this.group, this.disposables, useNodes);
+      this.nearby.push(
+        buildShopfronts(blocks, this.group, this.disposables, this.facades.night, this.range),
+      );
+      this.streetLights = buildStreetscape(
+        graph,
+        layout,
+        this.group,
+        this.disposables,
+        useNodes,
+        this.range,
+      );
       this.nearby.push(...this.streetLights.layers);
     }
 
@@ -290,6 +303,7 @@ export class CityOverlays {
     clockHour = TIME_STAGE_META.midday.clockStartHour,
     sky?: THREE.Color,
   ): void {
+    this.range.center.set(x, z);
     for (let i = 0; i < this.nearby.length; i++) this.nearby[i]!.update(x, z, simTimeSec, poles);
     if (this.waves) this.waves.offset.y = simTimeSec * 0.012;
     const blinkOn = Math.floor(simTimeSec * 4.8) % 2 === 0;
