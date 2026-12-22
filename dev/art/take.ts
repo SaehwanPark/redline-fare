@@ -9,16 +9,21 @@ import { makeTake, releases, sha, takes, type TakeId } from './takes';
 import { player } from './take-player';
 import { filmRecorder } from './take-encode';
 import type { Frame } from './take-frame';
+import { sweepCells, fadeEnds } from './take-sweep';
 import { mapPaint } from './take-map';
 import { compareSelection, crossings, signalSelection } from './take-cuts';
 
 const [source, current, root, name, ...options] = process.argv.slice(2);
 assert(source && current && root && name && Object.hasOwn(takes, name));
 const id = name as TakeId;
-assert(options.every((o) => ['--webgl2', '--film', '--cuts', '--first-paint'].includes(o)));
+assert(
+  options.every((o) => ['--webgl2', '--film', '--cuts', '--first-paint', '--cells'].includes(o)),
+);
 const gl = options.includes('--webgl2');
 const recording = options.includes('--film');
 const inspect = options.includes('--cuts');
+const sweep = options.includes('--cells');
+if (sweep) assert(inspect && id === 'merge');
 assert(!recording || !inspect);
 const backend = gl ? 'webgl2' : 'webgpu';
 const archive = zipSite(resolve(source));
@@ -143,12 +148,14 @@ try {
       await movie?.close();
     }
     const { sound, ...report } = await film.finish();
+    const cells = sweep ? await page.evaluate(sweepCells, fadeEnds) : undefined;
     const { data, ...audio } = sound;
     const pcm = Buffer.from(data, 'base64');
     assert.equal(pcm.length, frames * 800 * 8);
     writeFileSync(join(location, 'audio.f32'), pcm);
     const file = {
       id,
+      cells,
       chrome: browser.version(),
       viewport,
       backend,

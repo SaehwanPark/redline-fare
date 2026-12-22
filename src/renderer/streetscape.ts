@@ -1,4 +1,4 @@
-import { StreetRange, streetRanges as bands } from './street-range';
+import { type StreetRange, streetRanges as bands } from './street-range';
 import { opaqueCoverage } from './foliage';
 import { plantBeds } from './root-beds';
 import * as THREE from 'three';

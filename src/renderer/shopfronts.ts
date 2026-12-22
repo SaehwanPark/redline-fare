@@ -1,4 +1,4 @@
-import { StreetRange, streetRanges } from './street-range';
+import { type StreetRange, streetRanges } from './street-range';
 import { upperStoreys, roofline } from './urban-masonry';
 import * as THREE from 'three';
 import { shopBays, type BlockDesign } from './block-design';
