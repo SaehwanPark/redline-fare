@@ -18,7 +18,8 @@ import { hash, packed, save } from './art-water-strikes.mjs';
 
 const [version, dir, before] = process.argv.slice(2);
 const first = version === '1.32.0';
-assert(first || ['1.32.1', '1.38.0'].includes(version));
+const final = ['1.38.0', '1.39.0'].includes(version);
+assert(first || version === '1.32.1' || final);
 const metrics = (v) => join('docs', 'metrics', v + '-streets.json.gz');
 const moving = ['merge', 'parkway'].flatMap((id) => methods.map((b) => id + '-' + b.toLowerCase()));
 const names = ['broad', 'rail', 'night', 'market', 'crater', 'skew', 'cross'];
@@ -139,9 +140,9 @@ function checkDrives(a, b, build) {
 const data = dir
   ? {
       reference: first ? capture(before) : undefined,
-      paired: version === '1.38.0' ? fixedViews(before, moving) : undefined,
+      paired: final ? fixedViews(before, moving) : undefined,
       run: capture(dir),
-      matched: version === '1.38.0' ? guideFrames(join(dir, 'old-arrows')) : undefined,
+      matched: final ? guideFrames(join(dir, 'old-arrows')) : undefined,
       boarding: collectBoarding(dir),
       firstBoarding: existsSync(join(dir, 'first-boarding'))
         ? collectBoarding(join(dir, 'first-boarding'), dir)
@@ -165,7 +166,7 @@ if (!dir) {
 checkPaint(reference, run, surface);
 checkDrives(reference, run, build);
 checkSignals(reference, run);
-if (version === '1.38.0') {
+if (final) {
   assert.deepEqual(
     data.paired.map((x) => x.key),
     moving,
@@ -179,7 +180,7 @@ if (version === '1.38.0') {
 }
 checkSight(reference, run);
 verifyBoarding(data.boarding, run, data.firstBoarding);
-if (version === '1.38.0') assert.equal(data.matched.length, 24);
+if (final) assert.equal(data.matched.length, 24);
 compareGuides(reference.guides, run.guides, build, data.matched);
 const [previous, current] = base.transitions;
 assert.deepEqual(previous.build, reference.drives[0].build);

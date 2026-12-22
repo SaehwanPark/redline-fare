@@ -140,7 +140,7 @@ function verifyBoarding(runs, view, first) {
     const [a, b] = runs[i];
     assert.equal(runs[i].length, 2);
     if (first) verifyFirst(first[i], a);
-    if (a.trace.build.version === '1.38.0' || !isDeepStrictEqual(a, b)) {
+    if (['1.38.0', '1.39.0'].includes(a.trace.build.version) || !isDeepStrictEqual(a, b)) {
       // Compare whole five-frame runs, never cherry-pick individual frames.
       // In A-B-B-A order both versions must have an independent exact match.
       assert(first, backend + ' boarding replay requires two more runs');
@@ -164,7 +164,7 @@ function verifyBoarding(runs, view, first) {
     );
     assert.deepEqual(
       a.samples.map((r) => r.state.tick),
-      [410, 542, 610, 658, a.trace.build.version === '1.38.0' ? 846 : 730],
+      [410, 542, 610, 658, ['1.38.0', '1.39.0'].includes(a.trace.build.version) ? 846 : 730],
     );
     assert.deepEqual(
       a.samples.map((r) => r.state.phase),

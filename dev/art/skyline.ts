@@ -12,6 +12,7 @@ import { SETTINGS_KEY } from '../../src/settings-store';
 import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
 import { servedFiles } from './served';
 import { zipSite } from './zip-site';
+import { streetSubmissions } from './street-submissions';
 import { observeSkylineGL, skylineLayers } from './skyline-probe';
 
 const [folder, ...flags] = process.argv.slice(2);
@@ -88,6 +89,13 @@ async function render(page: Page, approach: (typeof sites)[number], fallback: bo
     await page.evaluate(() => window.replayKeys(['W']));
     frame++;
     await page.waitForTimeout(110);
+    if (flags.includes('--layers')) {
+      const row = await page.evaluate(streetSubmissions);
+      assert.equal(row.tick, mark * 6);
+      frames.push({ frame: mark, ...row });
+      console.log(key, mark, row.calls, row.layers.map((l) => l.calls).join(','));
+      continue;
+    }
     const stem = join(out, key + '-' + mark + '-');
     const hud = await page.screenshot({ path: stem + 'hud.png' });
     const { png, ...info } = await page.evaluate(skylineLayers);
@@ -124,7 +132,9 @@ async function render(page: Page, approach: (typeof sites)[number], fallback: bo
     frames,
     responses,
   };
-  writeFileSync(join(out, key + '.json'), JSON.stringify(report));
+  if (flags.includes('--layers'))
+    writeFileSync(join(out, key + '-layers.json'), JSON.stringify({ ...report, manifest }));
+  else writeFileSync(join(out, key + '.json'), JSON.stringify(report));
 }
 try {
   for (const fallback of bindingControl ? [true] : [false, true]) {
