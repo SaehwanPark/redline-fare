@@ -20,15 +20,16 @@ export function stageApproach(city: CitySimulation, id: string): void {
 
 // At a junction with several exits, yield if a moving vehicle will still be
 // crossing our lane when we reach the intersection. Ignore receding traffic.
-function crossingOccupied(
+function junctionSetback(
   city: CitySimulation,
   edge: RoadEdge,
   end: RoadNode,
   next: RoadEdge,
   left: number,
   waiting: boolean,
-): boolean {
+): number {
   const v = city.getVehicleSnapshot();
+  let setback = 0;
   const timeToEntry = (left - 8) / Math.max(5, v.speedMs);
   for (let i = 0; i < city.traffic.npcCapacity; i++) {
     const npc = city.traffic.readNpcMotion(i);
@@ -41,24 +42,29 @@ function crossingOccupied(
       fz = -Math.cos(npc.yawRad);
     // Wait for the back corner of an emerging car too. Its centre can
     // leave our lane before it has finished the turn.
-    if (!waiting && distanceSq < 9 ** 2) {
+    if (!waiting && distanceSq < 12 ** 2) {
       const f = fx * edge.dirX + fz * edge.dirZ;
       const side = Math.abs(dx * edge.rightX + dz * edge.rightZ + 0.7);
       const width =
         city.sim.getPreset().halfWidthM +
         (npc.widthM / 2) * Math.abs(f) +
         (npc.lengthM / 2) * Math.sqrt(Math.max(0, 1 - f * f));
-      if (f < -0.2 && side < width + 0.5) return true;
+      // The body may still be stationary on our side of a slip road.
+      // Allow room behind the car for another vehicle to complete its turn.
+      if (f < -0.2 && side < width + 0.5) {
+        setback = Math.max(setback, 11, dx * edge.dirX + dz * edge.dirZ + 14);
+      }
     }
     if (npc.speedMs < 2) continue;
     // A turning bus can align with our road while its tail still sweeps
     // through the junction. Wait for the body to clear before pulling away.
-    if (npc.lengthM > 6 && v.speedMs < 2 && distanceSq < (npc.lengthM / 2 + 1.5) ** 2) return true;
+    if (npc.lengthM > 6 && v.speedMs < 2 && distanceSq < (npc.lengthM / 2 + 1.5) ** 2)
+      setback = Math.max(setback, 11);
     if (Math.abs(fx * edge.dirX + fz * edge.dirZ) > 0.75) continue;
     const along = dx * fx + dz * fz;
     if (Math.abs(dx * fz - dz * fx) > 7 || along < -2 || along > 2.3 * npc.speedMs + 3) continue;
     if (!waiting) {
-      if ((along + 4) / npc.speedMs >= timeToEntry) return true;
+      if ((along + 4) / npc.speedMs >= timeToEntry) setback = Math.max(setback, 11);
       continue;
     }
     // From rest, project a 4 m/s² launch along our route and constant
@@ -68,10 +74,10 @@ function crossingOccupied(
       const lane = ahead < 0 ? edge : next;
       const x = dx + ahead * lane.dirX + lane.rightX * 0.7 - fx * t * npc.speedMs;
       const z = dz + ahead * lane.dirZ + lane.rightZ * 0.7 - fz * t * npc.speedMs;
-      if (x * x + z * z < 4.5 ** 2) return true;
+      if (x * x + z * z < 4.5 ** 2) return 11;
     }
   }
-  return false;
+  return setback;
 }
 
 // A tight turn crosses both a faster passing lane and the mouth of the
@@ -82,6 +88,7 @@ function turnBlocked(
   end: RoadNode,
   next: RoadEdge,
   left: number,
+  sharp: boolean,
 ) {
   const v = city.getVehicleSnapshot();
   const side = Math.sign(next.dirX * e.rightX + next.dirZ * e.rightZ);
@@ -100,11 +107,12 @@ function turnBlocked(
       across < 2 * e.laneWidthM &&
       fx * e.dirX + fz * e.dirZ > 0.8 &&
       distance > -car.lengthM &&
-      car.speedMs > v.speedMs + 1 &&
+      car.speedMs > (sharp ? v.speedMs + 1 : Math.max(2, v.speedMs - 3)) &&
       distance / car.speedMs < left / Math.max(5, v.speedMs) + 1.3
     )
       return true;
     if (
+      sharp &&
       fx * next.dirX + fz * next.dirZ < -0.7 &&
       dx * dx + dz * dz < 15 ** 2 &&
       Math.abs(dx * next.rightX + dz * next.rightZ) < 5 &&
@@ -151,25 +159,29 @@ function followRoute(
     const end = g.nodes[e.toNodeIndex]!;
     const left = (end.x - x) * e.dirX + (end.z - z) * e.dirZ;
     const next = g.edges[route[1] ?? -1];
-    const sharp =
-      yieldToCrossTraffic &&
-      next &&
-      e.laneCount > 1 &&
-      e.dirX * next.dirX + e.dirZ * next.dirZ < -0.2;
+    const alignment = next ? e.dirX * next.dirX + e.dirZ * next.dirZ : 1;
+    const crossesLane = yieldToCrossTraffic && e.laneCount > 1 && alignment < 0.2;
+    const sharp = crossesLane && alignment < -0.2;
     if (
       yieldToCrossTraffic &&
       next &&
       left >= 6 &&
       left <= 29 &&
-      end.incomingEdgeIndices.length >= 3 &&
-      crossingOccupied(city, e, end, next, left, waiting)
+      end.incomingEdgeIndices.length >= 3
     ) {
       // Brake toward the near edge. Once committed, keep clearing the junction.
-      speed = Math.min(speed, Math.sqrt(10 * Math.max(0, left - 11)));
+      const setback = junctionSetback(city, e, end, next, left, waiting);
+      if (setback) speed = Math.min(speed, Math.sqrt(10 * Math.max(0, left - setback)));
     }
-    if (next && e.dirX * next.dirX + e.dirZ * next.dirZ < 0.95) {
+    if (next && alignment < 0.95) {
       speed = Math.min(speed, Math.sqrt(30 + 7 * Math.max(0, left - 12)));
-      if (sharp && !waiting && left > 7 && left < 28 && turnBlocked(city, e, end, next, left)) {
+      if (
+        crossesLane &&
+        !waiting &&
+        left > 7 &&
+        left < 28 &&
+        turnBlocked(city, e, end, next, left, sharp)
+      ) {
         speed = Math.min(speed, Math.sqrt(10 * Math.max(0, left - 14)));
       }
       // At a narrow two-way bend the opposing vehicle has to turn onto our

@@ -19,7 +19,10 @@ export function roadCommand(exam: RoadExam, digital = true) {
     evaluateSignalAspect(end, edge, v.simTimeSec) !== 'green' &&
     !city.dispatch.isAutoStopping();
   const gas = !stop && u.throttle > 0.1 && v.speedKmh < 28;
-  const brake = stop ? v.speedKmh > 4 : u.brake > 0.05 || v.speedKmh > 31;
+  // Pace the brake key for a 4 m/s² approach. A continuous press from
+  // the first yellow light can lock in a harsh stop even at 28 km/h.
+  const stoppingSpeed = Math.max(4, 3.6 * Math.sqrt(8 * Math.max(0, left - 9)));
+  const brake = stop ? v.speedKmh > stoppingSpeed : u.brake > 0.05 || v.speedKmh > 31;
   const turn = digital ? (Math.abs(error) > 0.075 ? Math.sign(error) : 0) : u.steer;
   return { gas, brake, turn, stop };
 }
