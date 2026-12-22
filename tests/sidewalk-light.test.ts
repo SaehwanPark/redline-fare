@@ -109,15 +109,27 @@ it('fades the spill over the same distance as the road beneath each lamp', () =>
         ? [result.value]
         : [],
     );
-    expect(batch).toHaveLength(2);
-    expect(batch).toContain(spill.material);
-    expect(batch).toContain(road.material);
-    expect(streetRanges.pool.end).toBeLessThan(streetRanges.lamp.end);
-    for (const material of batch) {
+    expect(batch).toHaveLength(1);
+    expect(batch[0]).toBe(spill.material);
+    expect(spill.material.maskNode).toBeTruthy();
+    expect(spill.material.opacityNode).toBeTruthy();
+    expect(road.material).toBeInstanceOf(THREE.MeshBasicMaterial);
+    for (const material of [spill.material, road.material]) {
       expect(material.transparent).toBe(true);
       expect(material.depthWrite).toBe(false);
-      expect('maskNode' in material && material.maskNode).toBeTruthy();
-      expect('opacityNode' in material && material.opacityNode).toBeTruthy();
+      expect(material.blending).toBe(THREE.AdditiveBlending);
+      expect(material.map).toBe(spill.material.map);
+    }
+    const { full, end } = streetRanges.pool;
+    expect(end).toBeLessThan(streetRanges.lamp.end);
+    // The spill weights individual vertices. The road weights the
+    // complete pool from the point directly below the lamp head.
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      range.center.set(-3.27, full + (end - full) * t);
+      lamps.layers[1]!.update(range.center.x, range.center.y);
+      expect(road.count).toBe(1);
+      const intensity = 1 - THREE.MathUtils.smoothstep(t, 0, 1);
+      expect(Array.from(road.instanceColor!.array)).toEqual([intensity, intensity, intensity]);
     }
   } finally {
     light.mockRestore();
