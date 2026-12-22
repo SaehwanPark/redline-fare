@@ -107,7 +107,12 @@ export class RendererController {
         ? new CitySky(built.scene, renderer, !!road)
         : null;
     const { skyline, vehicle } = built;
+    const reflections = cityOverlays?.reflections;
     const sky = this.sky;
+    // Replace the baked street probe with diffuse skylight. Preserve the
+    // blue hatch against the road during the sunset lighting transition.
+    if (reflections && sky)
+      vehicle.coat((glass) => reflections.finish(glass, sky), sky.ambient.mul(2.27));
     if (skyline && sky) vehicle.coat((glass) => skyline.finish(glass, sky), sky.ambient);
     this.cameraRig = new ChaseCameraRig(
       Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
@@ -138,7 +143,7 @@ export class RendererController {
     roadGraph?: RoadGraph,
   ): Promise<RendererController> {
     const renderer = await createActiveRenderer(container);
-    const built = buildWhiteboxScene(layout, initialPreset, renderer.backendName !== 'WebGL2');
+    const built = buildWhiteboxScene(layout, initialPreset, renderer.backendName);
     const cityOverlays = roadGraph
       ? new CityOverlays(roadGraph, layout, renderer.backendName !== 'WebGL2', built.fog.color)
       : null;
@@ -266,7 +271,9 @@ export class RendererController {
     else
       veh.blobShadow.quaternion.setFromEuler(this.tiltEuler.set(0, yawOfQuat(this.interpQuat), 0));
 
-    veh.positionWheels(snapshot.wheels);
+    // The street is flat at the parked spawn. There is no wheel sample
+    // until the first physics step, which the title intentionally defers.
+    veh.positionWheels(snapshot.wheels, !!city && snapshot.tick === 0);
 
     // Phase 0 test box sync
     this.built.testBoxMesh.position.set(
@@ -371,7 +378,12 @@ export class RendererController {
       beam.target.position.set(0, -0.65, -29).applyQuaternion(surface).add(this.interpPos);
     }
     if (this.cityOverlays && city) {
-      this.built.reflections?.update(this.interpPos.x, this.interpPos.z, this.glow, snapshot.poles);
+      this.cityOverlays.reflections?.update(
+        this.interpPos.x,
+        this.interpPos.z,
+        this.glow,
+        snapshot.poles,
+      );
       this.lights?.update(
         this.glow,
         this.interpPos.x,
@@ -393,6 +405,8 @@ export class RendererController {
         city.troubles,
         this.glow,
         snapshot.poles,
+        TIME_STAGE_META[timeOfDay].clockStartHour,
+        this.currentSkyColor,
       );
     }
 

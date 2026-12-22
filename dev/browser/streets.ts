@@ -3,7 +3,9 @@ import { inspectDrs } from '../art/drs';
 import { boarding } from '../art/boarding';
 import { cameraControl } from '../art/fixed-camera';
 import { record } from '../art/record';
-import { useLicense } from './licensed';
+import { useLicense, issued } from './licensed';
+import { SAVE_KEY } from '../../src/progression-store';
+import { VEHICLE_PRESET_ORDER, type VehicleId } from '../../src/shared/presets';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -20,6 +22,13 @@ mkdirSync(dir, { recursive: true });
 const viewport = { width: 1280, height: 720 };
 const requested = process.argv.slice(2);
 const art = requested.includes('--art');
+if (requested.includes('--depth')) assert(art && requested.includes('--shops'));
+const lineup = requested.includes('--lineup');
+const reflect = requested.includes('--reflections');
+if (lineup || reflect)
+  assert(art && !requested.includes('--drs') && !requested.includes('--camera'));
+const clocks = requested.includes('--clock-steps');
+const probe = art && (clocks || requested.includes('--steady'));
 const compare = requested.includes('--camera');
 
 const checkDrs = requested.includes('--drs');
@@ -69,6 +78,7 @@ async function captureView(
   backend: string,
   view: (typeof views)[number],
   floor = false,
+  car: VehicleId = 'ff_compact',
 ) {
   const page = await browser.newPage({
     viewport,
@@ -85,16 +95,25 @@ async function captureView(
     if (backend === 'WebGL2')
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
     await page.addInitScript(installClock, 1000 / 60);
-    await useLicense(page);
+    if (lineup) {
+      const state = { ...issued, ownedVehicleIds: VEHICLE_PRESET_ORDER, activeVehicleId: car };
+      await page.addInitScript(
+        ({ key, json }) => {
+          if (location.protocol.startsWith('http')) localStorage.setItem(key, json);
+        },
+        { key: SAVE_KEY, json: JSON.stringify(state) },
+      );
+    } else await useLicense(page);
     await page.goto(
       url +
         '?view=' +
         view.id +
         (art && requested.includes('--lights') ? '&lights' : '') +
         (art ? '&art&camera' : '') +
+        (reflect ? '&reflections' : '') +
         (requested.includes('--shops') ? '&shops' : '') +
         (floor ? '&floor=1' : '') +
-        (art && requested.includes('--steady') ? '&steady' : '') +
+        (probe ? '&steady' : '') +
         (art && checkDrs && dpr === 1 ? '&coverage' : '') +
         (art && requested.includes('--mesh') ? '&mesh' : ''),
     );
@@ -124,7 +143,7 @@ async function captureView(
       }),
     );
     const result = await page.evaluate(() => window.readStreetView());
-    const folder = checkDrs ? join(dir, 'drs-' + dpr) : dir;
+    const folder = checkDrs ? join(dir, 'drs-' + dpr) : lineup ? join(dir, car) : dir;
     mkdirSync(folder, { recursive: true });
     const base = join(folder, view.id + '-' + backend.toLowerCase() + (floor ? '-80' : ''));
     await page.screenshot({ path: base + '.png' });
@@ -137,7 +156,7 @@ async function captureView(
     const report = {
       view,
       seed: 20261219,
-      vehicle: 'ff_compact',
+      vehicle: car,
       mode: 'Comfort',
       camera: 'default chase',
       viewport,
@@ -159,6 +178,19 @@ async function captureView(
       const shops = await page.evaluate(() => window.shopVisibility());
       writeFileSync(base + '.shops.json', JSON.stringify(shops, null, 2) + '\n');
       console.log(view.id, shops.visible.length, shops.profile, shops.coverage);
+      if (requested.includes('--depth')) {
+        const depth = await page.evaluate(
+          (sweep) => window.streetDepth(sweep),
+          view.id === 'broad',
+        );
+        writeFileSync(base + '.depth.json', JSON.stringify(depth) + '\n');
+        console.log(
+          'surface depth',
+          view.id,
+          depth.rows.length,
+          depth.rows.map((r) => r.wrong).join(' '),
+        );
+      }
     }
     writeFileSync(base + '.json', JSON.stringify(report, null, 2) + '\n');
     console.log(view.id, result.backend, result.tick, result.calls, result.peakCalls);
@@ -169,10 +201,16 @@ async function captureView(
     assert.equal(result.scale, floor ? 0.8 : 1);
     assert.equal(result.impacts, 0);
     assert(result.calls > 0 && result.peakCalls <= 100);
-    assert(
-      Math.hypot(result.x - view.x, result.z - view.z) < 0.01,
-      JSON.stringify([view.id, result.x, result.z]),
-    );
+    if (lineup)
+      assert.equal(
+        await page.evaluate(async () => (await window.artTrace()).vehicle.presetId),
+        car,
+      );
+    if (car === 'ff_compact')
+      assert(
+        Math.hypot(result.x - view.x, result.z - view.z) < 0.01,
+        JSON.stringify([view.id, result.x, result.z]),
+      );
     if (requested.includes('--boarding') && view.id === 'old-city') {
       assert(art && requested.includes('--lights') && !checkDrs);
       await boarding(page, base);
@@ -182,7 +220,12 @@ async function captureView(
       await inspectDrs(page, base, result.scale, false);
       assert.deepEqual(errors, []);
     }
-    if (art && requested.includes('--steady')) await steady(page, base);
+    if (reflect) {
+      const response = await page.evaluate(() => window.artReflections());
+      writeFileSync(base + '.reflections.json', JSON.stringify(response));
+      assert.deepEqual(errors, []);
+    }
+    if (probe) await steady(page, base, clocks);
     return checkDrs ? await hudPixels(page, base, result.scale) : undefined;
   } finally {
     await page.close();
@@ -202,6 +245,11 @@ async function capture(url: string) {
       for (const view of views) {
         if (requested.some((arg) => !arg.startsWith('--')) && !requested.includes(view.id))
           continue;
+        if (lineup) {
+          for (const car of VEHICLE_PRESET_ORDER)
+            await captureView(browser, url, backend, view, false, car);
+          continue;
+        }
         const native = await captureView(browser, url, backend, view);
         if (!checkDrs) continue;
         const reduced = await captureView(browser, url, backend, view, true);

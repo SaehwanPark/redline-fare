@@ -38,6 +38,27 @@ function city({ summary: s, csv }, key, build) {
     return rows.map((r) => r[s.fields.indexOf(key)]);
   };
   const calls = column('drawCalls');
+  if (
+    [
+      '1.33.0',
+      '1.33.1',
+      '1.34.0',
+      '1.34.1',
+      '1.35.0',
+      '1.35.1',
+      '1.36.0',
+      '1.36.1',
+      '1.36.2',
+    ].includes(build.version) ||
+    s.initial
+  ) {
+    assert.equal(s.firstSettlementTick, 24638);
+    assert(s.elapsedSec >= 209.9);
+    const end = column('tick').findIndex((t) => t >= (8 + 180) * 120) + 1;
+    assert.equal(s.initial.frames, end);
+    const [, p95, p99] = distribution(column('frameMs').slice(0, end), calls.slice(0, end));
+    assert.deepEqual(s.initial, { frames: end, p95, p99 });
+  }
   assert.deepEqual(distribution(column('frameMs'), calls), [
     s.p50Ms,
     s.p95Ms,

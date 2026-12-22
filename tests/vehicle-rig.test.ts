@@ -77,6 +77,43 @@ it('keeps all four wheel mounts and independent light signals through garage cha
   }
 });
 
+it('rests on the start plane before tick one without grounding airborne wheels', () => {
+  mockTextures();
+  const resources: Disposable[] = [];
+  try {
+    const car = buildVehicleMeshes(VEHICLE_PRESETS.ff_compact, resources);
+    const wheels = car.wheelOffsets.map(() => ({
+      grounded: false,
+      suspensionLength: 0.4,
+      worldPos: new THREE.Vector3(),
+      contactNormal: new THREE.Vector3(),
+      steerAngleRad: 0,
+      spinAngleRad: 0,
+    }));
+    for (const spec of Object.values(VEHICLE_PRESETS)) {
+      car.applyDimensions(spec);
+      car.root.rotation.y = Math.PI / 3;
+      car.root.position.y = spec.wheelRadiusM - car.wheelOffsets[0]!.y - 0.08;
+      car.positionWheels(wheels, true);
+      for (const p of car.wheelPivots) expect(p.position.y).toBeCloseTo(spec.wheelRadiusM, 7);
+      expect(car.tyreShadows.geometry.drawRange.count).toBe(24);
+      const corners = car.tyreShadows.geometry.getAttribute('position');
+      for (let i = 0; i < corners.count; i++) expect(corners.getY(i)).toBeCloseTo(0.009, 6);
+
+      car.positionWheels(wheels);
+      expect(car.tyreShadows.visible).toBe(false);
+      expect(car.wheelPivots[0]!.position.y).toBeCloseTo(spec.wheelRadiusM - 0.08, 7);
+      car.root.position.y += 0.25;
+      car.positionWheels(wheels, true);
+      expect(car.tyreShadows.visible).toBe(false);
+      expect(wheels.every((w) => !w.grounded && w.suspensionLength === 0.4)).toBe(true);
+    }
+  } finally {
+    for (const r of resources) r.dispose();
+    vi.unstubAllGlobals();
+  }
+});
+
 it('keeps the tyre centres on their suspension axes and the shadow tangent to a bank', () => {
   mockTextures();
   const resources: Disposable[] = [];

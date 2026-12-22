@@ -60,6 +60,7 @@ export function wheelContacts(root: THREE.Group, resources: Disposable[]) {
     rest: number,
     radius: number,
     wheel: Readonly<WheelContact>,
+    parked = false,
   ) {
     const centre = pivot.position;
     centre.copy(offset);
@@ -68,29 +69,38 @@ export function wheelContacts(root: THREE.Group, resources: Disposable[]) {
     steer.setFromAxisAngle(localY, wheel.steerAngleRad);
     pivot.quaternion.multiplyQuaternions(root.quaternion, steer);
     spinner.rotation.x = -wheel.spinAngleRad;
-    if (!wheel.grounded) return;
+    if (!wheel.grounded && !parked) return;
 
     up.copy(localY).applyQuaternion(root.quaternion);
-    normal.copy(wheel.contactNormal).normalize();
+    if (wheel.grounded) normal.copy(wheel.contactNormal).normalize();
+    else normal.copy(localY);
     const cosine = normal.dot(up);
     // A ray starting inside an obstacle can return a zero normal. Never
     // project a wheel along a near-horizontal ray onto a vertical wall.
     if (cosine < 0.5) return;
-    // The contact is sampled before the 120 Hz step. Reproject the current
-    // interpolated mount onto its tangent instead of copying a stale XZ.
-    delta.copy(centre).sub(wheel.worldPos);
-    delta.y += radius;
-    const correction = (radius - delta.dot(normal)) / cosine;
-    // Allow up to 12 mm for a separating contact during the final fraction
-    // of a tick. At the next airborne sample the wheel returns to full droop.
-    centre.addScaledVector(
-      up,
-      THREE.MathUtils.clamp(
-        correction,
-        wheel.suspensionLength - rest - 0.012,
-        wheel.suspensionLength - 0.02,
-      ),
-    );
+    if (!wheel.grounded) {
+      // Tick zero has no contact data yet. Only compress a tyre that can
+      // physically reach the start plane within its suspension travel.
+      const lift = (radius - centre.y) / cosine;
+      if (lift < 0 || lift > rest - 0.02) return;
+      centre.addScaledVector(up, lift);
+    } else {
+      // The contact is sampled before the 120 Hz step. Reproject the current
+      // interpolated mount onto its tangent instead of copying a stale XZ.
+      delta.copy(centre).sub(wheel.worldPos);
+      delta.y += radius;
+      const correction = (radius - delta.dot(normal)) / cosine;
+      // Allow up to 12 mm for a separating contact during the final fraction
+      // of a tick. At the next airborne sample the wheel returns to full droop.
+      centre.addScaledVector(
+        up,
+        THREE.MathUtils.clamp(
+          correction,
+          wheel.suspensionLength - rest - 0.012,
+          wheel.suspensionLength - 0.02,
+        ),
+      );
+    }
     camber.setFromUnitVectors(up, normal);
     pivot.quaternion.premultiply(camber);
 

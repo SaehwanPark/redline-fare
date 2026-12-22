@@ -46,11 +46,20 @@ const boards = [
   ['suedkehre', 'south', 460],
   ['muellenbach', 'south', 3810],
 ] as const;
-const shots = process.argv.includes('--boards')
-  ? boards
-  : process.argv.includes('--sites')
-    ? sites
-    : standard;
+const pavement = [
+  ['grid', 'gp', 5010],
+  ['stripe', 'gp', 5110],
+  ['brake', 'gp', 2334],
+  ['pines', 'north', 19107],
+  ['timber', 'south', 5493],
+] as const;
+const shots = process.argv.includes('--pavement')
+  ? pavement
+  : process.argv.includes('--boards')
+    ? boards
+    : process.argv.includes('--sites')
+      ? sites
+      : standard;
 const selection = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/current';
 mkdirSync(dir, { recursive: true });

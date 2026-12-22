@@ -55,11 +55,19 @@ async function measure(url: string, fallback: boolean) {
     const percentile = (fraction: number) => ordered[Math.ceil(fraction * ordered.length) - 1]!;
     const peak = (field: string) => column(field).reduce((a, b) => Math.max(a, b));
     const elapsedSec = times.reduce((s, n) => s + n, 0) / 1000;
+    const threeMinutes = rows.findIndex((r) => r[fields.indexOf('tick')]! >= (8 + 180) * 120) + 1;
+    assert(threeMinutes > 0);
+    const initial = times.slice(0, threeMinutes).sort((a, b) => a - b);
     const report = {
       ...meta,
       browser: browser.version(),
       revision: sourceRevision(),
       frames: rows.length,
+      initial: {
+        frames: threeMinutes,
+        p95: initial[Math.ceil(threeMinutes * 0.95) - 1]!,
+        p99: initial[Math.ceil(threeMinutes * 0.99) - 1]!,
+      },
       elapsedSec,
       meanFps: rows.length / elapsedSec,
       floorFrames: floor.length,
@@ -114,7 +122,9 @@ async function measure(url: string, fallback: boolean) {
     assert.equal(report.stage, 'evening_rush');
     assert.equal(report.poseChanges, 0);
     assert(fallback ? report.backend.includes('WebGL2') : report.backend === 'WebGPU');
-    assert(report.elapsedSec >= 179.9, 'Incomplete three-minute sample');
+    assert(report.elapsedSec >= 209.9, 'Missing end of first fare measurement');
+    assert.equal(report.firstSettlementTick, 24638);
+    assert(report.initial.p95 <= 17 && report.initial.p99 <= 33.4);
     assert(report.trips > 0 && report.chunks > 0);
     assert(report.peakCalls > 0 && report.peakCalls <= 100);
     assert(

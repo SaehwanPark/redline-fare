@@ -50,15 +50,17 @@ export class CircuitRegions {
     geo: THREE.BufferGeometry,
     material: THREE.Material,
     resources: Disposable[],
+    partition = geo.index,
   ) {
     const { byCell, at } = this.blocks();
     const p = geo.getAttribute('position'),
       idx = geo.getIndex();
     const count = idx?.count ?? p.count;
     for (let i = 0; i < count; i += 3) {
-      const a = idx ? idx.getX(i) : i;
+      // Reordering the provoking vertex must not move faces to adjacent cells.
+      const a = partition ? partition.getX(i) : i;
       at(p.getX(a), p.getZ(a)).push(
-        a,
+        idx ? idx.getX(i) : i,
         idx ? idx.getX(i + 1) : i + 1,
         idx ? idx.getX(i + 2) : i + 2,
       );
@@ -82,7 +84,7 @@ export class CircuitRegions {
 
   plants(
     scene: THREE.Scene,
-    kind: Species,
+    kind: Species | 'grass',
     entries: Plant[],
     geo: THREE.BufferGeometry,
     material: THREE.Material,
@@ -93,22 +95,28 @@ export class CircuitRegions {
     const matrix = new THREE.Object3D();
     const tint = new THREE.Color();
     const near = kind !== 'beech' && kind !== 'fir';
+    const ground = kind === 'grass';
+    const stride = ground ? 3 : 2;
     for (const extent of byCell.values()) {
       const shape = new THREE.BufferGeometry();
       for (const key in geo.attributes) shape.setAttribute(key, geo.getAttribute(key));
       shape.setIndex(geo.index);
-      const roots = new THREE.InstancedBufferAttribute(new Float32Array(extent.ids.length * 2), 2);
+      const roots = new THREE.InstancedBufferAttribute(
+        new Float32Array(extent.ids.length * stride),
+        stride,
+      );
       shape.setAttribute('groundPoint', roots);
       const mesh = new THREE.InstancedMesh(shape, material, extent.ids.length);
       mesh.name = kind;
       // Sample opaque ground and banks before the cutout canopy. Keep
       // far vegetation entering the list out of the ground pass.
       mesh.renderOrder = 10;
-      mesh.castShadow = near;
+      mesh.castShadow = near && !ground;
       mesh.receiveShadow = near;
       for (const [i, id] of extent.ids.entries()) {
         const e = entries[id]!;
-        roots.setXY(i, e.center[0], e.center[2]);
+        if (ground) roots.setXYZ(i, ...e.center);
+        else roots.setXY(i, e.center[0], e.center[2]);
         matrix.position.set(...e.center);
         matrix.rotation.y = e.yaw;
         matrix.scale.set(...e.size);

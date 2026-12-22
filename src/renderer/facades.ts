@@ -1,6 +1,7 @@
+import { oppositeWalls, reflectedWalls } from './opposite-wall';
 import { masonryStride } from './urban-masonry';
 import * as THREE from 'three';
-import { MeshStandardNodeMaterial } from 'three/webgpu';
+import { MeshStandardNodeMaterial, type Node } from 'three/webgpu';
 import {
   attribute,
   cameraPosition,
@@ -22,7 +23,7 @@ import {
   vec2,
   vec3,
 } from 'three/tsl';
-import { shopHeight, windowCount, type BlockDesign } from './block-design';
+import { elevation, windowCount, type BlockDesign } from './block-design';
 
 /** The four wall quads each have an integer number of bays and storeys.
  * UVs are local to a facade, so the last room never wraps around a corner. */
@@ -33,25 +34,15 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
     indices: number[] = [],
     styles: number[] = [],
     masonry: number[] = [];
-  const tint = new THREE.Color();
+  const reflected: number[] = [];
+
   for (const [i, b] of blocks.entries()) {
     const w = b.halfWidthX,
       l = b.halfLengthZ;
     const cos = Math.cos(b.yawRad ?? 0),
       sin = Math.sin(b.yawRad ?? 0);
-    // Retain the brick / stone family and variation from the city pack.
-    tint.setHex(b.colorHex);
     const { brick, curtain } = b;
-    tint.lerp(
-      new THREE.Color(brick ? 0xc98862 : curtain ? 0x435d78 : 0xbfb6a1),
-      brick ? 0.14 : curtain ? 0.35 : 0.38 + (i % 4) * 0.067,
-    );
-    const historic = b.district === 'old_city' && b.heightM < 43;
-    const lightStone = b.district === 'parkway';
-    if (historic) tint.lerp(new THREE.Color(0xa04a33), 0.47);
-    if (lightStone) tint.lerp(new THREE.Color(0xc9bca5), 0.63);
-    const bottom = retail ? shopHeight : 0;
-    const floors = Math.max(2, Math.round((b.heightM - bottom) / (brick ? 3.39 : 3.89)));
+    const { tint, historic, lightStone, bottom, floors } = elevation(b, i, retail);
     for (const [x, z, dx, dz] of [
       [-w, l, w * 2, 0],
       [w, l, 0, -l * 2],
@@ -59,7 +50,16 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
       [-w, -l, 0, l * 2],
     ] as const) {
       const n = pos.length / 3;
-      const bays = windowCount(b, Math.hypot(dx, dz));
+      const width = Math.hypot(dx, dz);
+      const bays = windowCount(b, width);
+      const spans = oppositeWalls(
+        blocks,
+        b,
+        (dx * cos + dz * sin) / width,
+        (dz * cos - dx * sin) / width,
+        width / 2,
+        dx === 0 ? w : l,
+      );
       for (const [u, v] of [
         [0, 0],
         [1, 0],
@@ -75,6 +75,7 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
         );
         uvs.push(u * bays, v * floors + Number(retail));
         tints.push(tint.r, tint.g, tint.b);
+        for (const span of spans) reflected.push(...span);
         masonry.push(
           masonryStride(b),
           Number(historic),
@@ -92,6 +93,14 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
   geo.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
   geo.setAttribute('masonry', new THREE.Float32BufferAttribute(masonry, 4));
   geo.setAttribute('styleData', new THREE.Float32BufferAttribute(styles, 4));
+  // WebGPU's default limit is eight bound vertex buffers. All three
+  // reflection attributes share a single 48 byte row.
+  const fronts = new THREE.InterleavedBuffer(
+    new Float32Array(reflected),
+    4 * reflectedWalls.length,
+  );
+  for (const [j, name] of reflectedWalls.entries())
+    geo.setAttribute(name, new THREE.InterleavedBufferAttribute(fronts, 4, 4 * j));
   geo.setIndex(indices);
   geo.computeVertexNormals();
   return geo;
@@ -102,6 +111,7 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
 function facadeShader() {
   const material = new MeshStandardNodeMaterial();
   const night = uniform(0);
+  const horizon = uniform(new THREE.Color(0xd1e6f4));
   const style = attribute('styleData', 'vec4');
   const type = attribute('masonry', 'vec4');
   const units = uv();
@@ -181,8 +191,19 @@ function facadeShader() {
     .mul(0.785)
     .add(0.035)
     .add(ground.mul(step(0.265, variation)).mul(0.318));
-  const sky = mix(vec3(0.041, 0.089, 0.141), vec3(0.27, 0.409, 0.518), slope.y.clamp(0, 0.82));
-  const glass = sky.mul(variation.mul(0.31).add(0.61)).mul(litWall).mul(night.mul(-0.64).add(1));
+  // Shades sit behind the mullions. Filter the fine slats out at distance,
+  // retaining the silhouette of raised, half and lowered shades.
+  const shadeSeed = hash(seed.add(95113));
+  const bottom = shadeSeed.mul(3).sub(0.87);
+  const slat = smoothstep(0.012, 0.044, aa)
+    .oneMinus()
+    .mul(smoothstep(0.38, 0.82, fract(point.y.mul(8))).mul(0.24));
+  const shade = smoothstep(bottom.sub(aa), bottom.add(aa), point.y).mul(ground.oneMinus());
+  const fabric = mix(vec3(0.37, 0.32, 0.235), vec3(0.24, 0.306, 0.33), step(0.64, variation))
+    .mul(slat.oneMinus())
+    .mul(variation.mul(0.31).add(0.6));
+  const interior = vec3(0.043, 0.067, 0.103).mul(litWall).mul(variation.add(0.48));
+  const glass = mix(interior, fabric, shade).mul(night.mul(-0.7).add(1));
   const joint = fract(units.y.mul(24));
   const brickUV = fract(units.x.mul(9).add(floor(units.y.mul(24)).mul(0.5)));
   const mortar = step(0.898, joint)
@@ -222,20 +243,46 @@ function facadeShader() {
   const relief = trim.mul(bevel.add(1)).mul(float(1).sub(type.w.mul(0.145)));
   const granite = smoothstep(0.902, 1, point.y).mul(frame).mul(type.y.add(type.z));
   const accents = relief.add(granite.mul(vec3(0.226, 0.164, 0.107)));
-  // An upper pane reflects more sky above the opposing roof, while the
-  // lower rows keep their interior and a dark reveal on the shaded side.
-  const skyline = hash(floor(units.x.mul(0.138)).add(style.z.round()));
-  const reflection = smoothstep(
-    skyline.mul(0.242).add(0.134),
-    skyline.mul(0.242).add(0.21),
-    slope.y,
-  );
-  const mirror = reflection.mul(night.oneMinus()).mul(vec3(0.063, 0.121, 0.176));
-  material.colorNode = mix(accents, glass.add(mirror), pane);
-  material.emissiveNode = glow.mul(lit).mul(litWall).mul(pane).mul(night).mul(0.798);
+  // Intersect the reflected ray with the three largest opposing spans.
+  // The roof edge moves with the eye rather than with the window grid.
+  const u = positionWorld.x.mul(outward.z).sub(positionWorld.z.mul(outward.x));
+  let silhouette: Node<'float'> = float(0);
+  let enclosure: Node<'float'> = float(0);
+  for (const name of reflectedWalls) {
+    const span = attribute(name, 'vec4');
+    const hit = vec2(u, positionWorld.y).add(slope.mul(span.z));
+    const dx = min(hit.x.sub(span.x), span.y.sub(hit.x));
+    const dy = span.w.sub(hit.y);
+    const footprint = fwidth(hit).max(0.58);
+    const inside = smoothstep(footprint.x.negate(), footprint.x, dx).mul(
+      smoothstep(footprint.y.negate(), footprint.y, dy),
+    );
+    const valid = step(0.5, span.z);
+    silhouette = max(silhouette, inside.mul(valid));
+    const street = min(u.sub(span.x), span.y.sub(u));
+    const viewAngle = span.w.sub(positionWorld.y).div(span.z.max(1));
+    enclosure = max(
+      enclosure,
+      smoothstep(-14, 16, street)
+        .mul(smoothstep(-0.25, 1.24, viewAngle))
+        .mul(valid),
+    );
+  }
+  const sheltered = accents.mul(float(1).sub(enclosure.mul(0.36)));
+  const glancing = front.div(distance.max(0.1)).oneMinus().pow2();
+  const skyLight = mix(horizon, vec3(0.176, 0.356, 0.608), smoothstep(0, 1.6, slope.y));
+  const reflection = mix(skyLight, vec3(0.054, 0.091, 0.134), silhouette);
+  const strength = glancing.mul(0.39).add(0.16).add(style.y.mul(0.132));
+  const mirror = reflection
+    .mul(strength)
+    .mul(variation.mul(0.19).add(0.814))
+    .mul(night.mul(-0.968).add(1));
+  material.colorNode = mix(sheltered, glass.mul(strength.oneMinus()), pane);
+  const illuminated = glow.mul(lit).mul(litWall).mul(night).mul(0.798).mul(shade.mul(-0.72).add(1));
+  material.emissiveNode = illuminated.add(mirror).mul(pane);
   material.roughnessNode = mix(0.903, 0.239, pane);
   material.metalnessNode = pane.mul(0.236);
-  return { material, night };
+  return { material, night, horizon };
 }
 
 export function buildFacades(blocks: readonly BlockDesign[], useNodes: boolean, retail = false) {
@@ -249,8 +296,11 @@ export function buildFacades(blocks: readonly BlockDesign[], useNodes: boolean, 
   return {
     walls,
     night: nodes?.night,
-    update(glow: number) {
-      if (nodes) nodes.night.value = glow;
+    update(glow: number, sky?: THREE.Color) {
+      if (nodes) {
+        nodes.night.value = glow;
+        if (sky) nodes.horizon.value.copy(sky);
+      }
     },
     dispose() {
       material.dispose();

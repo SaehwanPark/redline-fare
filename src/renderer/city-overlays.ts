@@ -1,3 +1,4 @@
+import { TIME_STAGE_META } from '../shared/time-cycle';
 import { riverPlane } from './quay';
 import { waitingPlaces } from './boarding';
 import { WaitingPassenger } from './waiting-passenger';
@@ -17,6 +18,7 @@ import type { RoadGraph } from '../shared/road-graph';
 import type { WorldLayout } from '../shared/world-layout';
 import { CurbMarker } from './curb-marker';
 import { designBlocks, plinth } from './block-design';
+import { BodyReflections } from './body-reflection';
 import { buildFacades } from './facades';
 import { buildLandmarks, type BuiltLandmarks } from './landmarks';
 import type { NearbyInstances } from './nearby-instances';
@@ -42,6 +44,7 @@ const MAX_TROUBLE_PROPS = 8;
  */
 export class CityOverlays {
   readonly group = new THREE.Group();
+  readonly reflections?: BodyReflections;
   private readonly disposables: Array<{ dispose: () => void }> = [];
   private readonly signals: TrafficSignals;
 
@@ -80,6 +83,7 @@ export class CityOverlays {
     if (layout?.street)
       this.passenger = new WaitingPassenger(this.group, waitingPlaces(graph, layout));
     const blocks = designBlocks(graph);
+    if (layout?.street && useNodes) this.reflections = new BodyReflections(layout, blocks);
     this.facades = buildFacades(blocks, useNodes, !!layout?.landmarks?.length);
     this.group.add(this.facades.walls);
     this.disposables.push(this.facades);
@@ -278,13 +282,15 @@ export class CityOverlays {
     troubles: readonly ActiveTrouble[],
     nightGlowFactor = 0,
     poles?: PoleSnapshot,
+    clockHour = TIME_STAGE_META.midday.clockStartHour,
+    sky?: THREE.Color,
   ): void {
     for (let i = 0; i < this.nearby.length; i++) this.nearby[i]!.update(x, z, simTimeSec, poles);
     if (this.waves) this.waves.offset.y = simTimeSec * 0.012;
     const blinkOn = Math.floor(simTimeSec * 4.8) % 2 === 0;
     this.streetLights?.update(nightGlowFactor, poles);
-    this.facades.update(nightGlowFactor);
-    this.builtLandmarks?.setNightGlow(nightGlowFactor);
+    this.facades.update(nightGlowFactor, sky);
+    this.builtLandmarks?.update(nightGlowFactor, clockHour);
 
     this.signals.update(x, z, simTimeSec, poles);
     this.traffic.update(npcs, blinkOn, nightGlowFactor);

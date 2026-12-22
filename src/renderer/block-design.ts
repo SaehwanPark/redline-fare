@@ -44,6 +44,23 @@ export function designBlocks(graph: RoadGraph): BlockDesign[] {
   });
 }
 
+// One room layout feeds both the facade mesh and its image in the car.
+export function elevation(b: BlockDesign, i: number, retail: boolean) {
+  // Retain the brick / stone family and variation from the city pack.
+  const tint = new Color(b.colorHex);
+  const { brick, curtain } = b;
+  tint.lerp(
+    new Color(brick ? 0xc98862 : curtain ? 0x435d78 : 0xbfb6a1),
+    brick ? 0.14 : curtain ? 0.35 : 0.38 + (i % 4) * 0.067,
+  );
+  const historic = b.district === 'old_city' && b.heightM < 43;
+  const lightStone = b.district === 'parkway';
+  if (historic) tint.lerp(new Color(0xa04a33), 0.47);
+  if (lightStone) tint.lerp(new Color(0xc9bca5), 0.63);
+  const bottom = retail ? shopHeight : 0;
+  const floors = Math.max(2, Math.round((b.heightM - bottom) / (brick ? 3.39 : 3.89)));
+  return { tint, historic, lightStone, bottom, floors };
+}
 export function windowCount(b: BlockDesign, length: number) {
   return Math.max(1, Math.round(length / b.spacing));
 }

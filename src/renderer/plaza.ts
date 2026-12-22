@@ -14,6 +14,7 @@ import type { BuildingBlockDef } from '../shared/road-graph';
 import { sidewalk } from '../shared/street-border';
 import { plinth } from './block-design';
 import type { Disposable } from './mesh-batch';
+import { squareInlay } from './liberty-square';
 import { groundMap } from './civic-ground';
 
 const size = 1024;
@@ -137,7 +138,8 @@ export function forecourt(layout: WorldLayout, stone: THREE.Texture, resources: 
     .mul(field.r)
     .mul(step.mul(0.461).add(0.539));
   const mat = new MeshStandardNodeMaterial();
-  mat.colorNode = surface;
+  const hall = layout.landmarks?.find((lm) => lm.kind === 'independence_hall');
+  mat.colorNode = hall ? surface.mul(squareInlay(hall, resources)) : surface;
   mat.roughnessNode = paving.g.mul(0.35).add(0.716).sub(band.mul(0.268)).sub(banding.mul(0.325));
   mat.metalnessNode = banding.mul(0.44).add(0.042);
   mat.normalNode = transformNormalToView(

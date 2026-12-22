@@ -8,7 +8,7 @@
 
 Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 주행 모드다. [검증 기록](docs/circuit-validation.md)에 세 코스의 계측·연습·고스트, [자료 대조](docs/circuit-sources.md)에 원자료와 역사 복원의 범위, 상업 출시 전에 확인할 사항을 기록한다. 1.25.0의 [코너 탈출과 제동 조정](docs/circuit-tuning.md)은 서킷에만 적용한다. 물리 버전이 다른 기록과 고스트는 섞지 않는다. [1.25.0 통합 검증](docs/circuit-release.md)에서 입력별 장거리 주행, 기록 호환성, 주야간과 두 해상도의 프레임 간격, 도심 회귀를 확인한다.
 
-[주행 화면 개선 계획](docs/artwork.md)의 단계별 선행 조건을 따른다. [1.26.0 기준선](docs/art-baseline.md)과 [1.27.0의 차량과 접지](docs/art-vehicles.md)는 같은 입력의 정지 화면과 물리 기록을 대조한다. Phase 14부터 [방호벽 수정 후 1.27.1의 물리 3 기준선](docs/art-rails.md)을 쓴다. [1.28.0의 노면·서킷 환경](docs/art-circuits.md)에서 보이는 면과 접촉면, 제동판 시야와 원경 전환을 대조한다. [1.29.0의 도심](docs/art-city.md)에서 점포 반복, 거리명과 표식의 가림, 소품의 충돌과 파손·복구 및 교통·운송 회귀를 확인한다. [1.30.0의 빛과 카메라](docs/art-light.md)에서 같은 조명과 시점으로 비교한 뒤 통합한 10장면, 주야간과 동적 해상도, 승차·서킷 안내를 확인한다. [강변과 교량](docs/art-waterfront.md)에서 1.31.0의 도심 충돌체와 재시작을 검증했다. 서킷 물리 3을 유지한다. [1.32.0 도로와 신호](docs/art-streets.md)는 교차로·선로·표식의 위치와 마모, 원거리 안내를 검사한다. 영상은 Phase 17 최종 후보에서 검증한다.
+[주행 화면 개선 계획](docs/artwork.md)의 단계별 선행 조건을 따른다. [1.26.0 기준선](docs/art-baseline.md)과 [1.27.0의 차량과 접지](docs/art-vehicles.md)는 같은 입력의 정지 화면과 물리 기록을 대조한다. Phase 14부터 [방호벽 수정 후 1.27.1의 물리 3 기준선](docs/art-rails.md)을 쓴다. [1.28.0의 노면·서킷 환경](docs/art-circuits.md)에서 보이는 면과 접촉면, 제동판 시야와 원경 전환을 대조한다. [1.29.0의 도심](docs/art-city.md)에서 점포 반복, 거리명과 표식의 가림, 소품의 충돌과 파손·복구 및 교통·운송 회귀를 확인한다. [1.30.0의 빛과 카메라](docs/art-light.md)에서 같은 조명과 시점으로 비교한 뒤 통합한 10장면, 주야간과 동적 해상도, 승차·서킷 안내를 확인한다. [강변과 교량](docs/art-waterfront.md)에서 1.31.0의 도심 충돌체와 재시작을 검증했다. 서킷 물리 3을 유지한다. [1.32.0 도로와 신호](docs/art-streets.md)는 교차로·선로·표식의 위치와 마모, 원거리 안내를 검사한다. [1.33.0 승하차](docs/art-braking.md)는 정렬 시간과 바퀴 이동량을 확인한다. 도심 합류와 파크웨이의 화면 비교에는 정차한 상태에서 시작하는 공통 입력을 사용한다. [1.34.0 시계탑과 상층 창](docs/art-depth.md)은 시각별 시계 바늘과 현관 조명, 길 건너 건물의 반사를 확인한다. [1.35.0의 출발선과 갓길](docs/art-track-wear.md)은 세 코스의 바퀴 경로, 콘크리트 이음매와 풀 구역 교체를 대조한다. [1.36.0의 도심 차량](docs/art-coat.md)은 도장과 유리에 비치는 하늘·건물·광원을 대조한다. [1.36.1의 첫 화면과 접지](docs/art-stance.md)는 도심의 출발 전후 바퀴와 노면별 깊이를 대조한다. 영상은 Phase 17 최종 후보에서 검증한다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
@@ -45,6 +45,11 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 - `npm run typecheck` — 프로덕션(`tsconfig.json`) 및 개발/테스트(`tsconfig.dev.json`) 타입 체크
 - `npm run art:city` / `npm run art:circuit` / `npm run art:contacts` — `REDLINE_VIEWS_DIR`에 두 Chrome 경로의 10장면과 충돌 1,056조건을 저장한다. `art:compare -- <이전> <이후>`로 대조하고 [성능 계측과 검증](docs/art-vehicles.md#replay) 뒤 `art:gate`와 `art:package`를 실행한다.
 - `npm run art:waterfront` / `npm run art:water-contacts` / `npm run art:water-contacts -- --stress` — [교량과 건물의 접촉 검사](docs/art-waterfront.md#replay)에서 8차종의 통행과 14,528회 충격 전후의 겹침을 대조한다. `art:quay`와 `-- --halls`, `-- --mirrors`는 강변·차이나타운·역·미술관 및 야간 반사 비교다.
+- `npm run art:quay -- --clocks` — [시계탑 검증](docs/art-depth.md#replay) 5개 시점의 네 시간대와 두 렌더러를 기록한다. `node scripts/art-depth.mjs`로 80쌍의 입력·궤적, 시계 바늘의 명암과 표식 가림을 대조한다.
+- `npm run art:tyre-lines` / `npm run art:grid` / `npm run art:transitions -- --verges` / `npm run art:verges` — [출발선·갓길 검증](docs/art-track-wear.md#replay)의 72랩 자국, 도색 1,760점과 최대 구역 교체, 남쪽 고정 화면 1,920프레임을 검사한다. `npm run art:verges -- --stress`는 남쪽에서 6,240프레임을 더 확인하고 `--bank --stress`는 북쪽 카루셀에서 같은 횟수를 검사한다. `node --import tsx dev/art/verge-detail.ts`는 지형과 사면의 세부 명암을 대조할 화면을 기록한다. `art:tyre-lines -- --check`는 기존 표본과 코드의 압축 자료를 대조한다.
+- `npm run art:city -- --lineup --lights --reflections` — [도심 차체의 반사](docs/art-coat.md#replay)를 확인한다. 순정 8차종의 도장과 창을 구분해 하늘·벽·등화별 차이와 이동 전후 후보 목록을 대조한다. `node scripts/art-coat.mjs`는 보관한 64쌍을 확인한다. `node scripts/art-urban-sampling.mjs 1.36.0`은 시곗바늘과 주행 중 반사 갱신의 힙 표본을 대조한다.
+- `npm run art:parked -- <배포본 검증 폴더>` · `npm run art:city -- --shops --depth` — [첫 화면과 도심 접지](docs/art-stance.md#replay)에서 8차종의 타이어 아래쪽, 그림자와 104개 시점의 도로·선로·차선 순서를 대조한다.
+- `npm run test:curb-braking` — [정차 회귀](docs/art-braking.md#replay)에서 2,816개 진입과 바퀴 회전, 공회전 복귀, 대기와 조작 인계를 검사한다. `node scripts/art-curb-drives.mjs`로 경로·장거리·구매 검사를 재집계한다.
 - `npm run art:paint` / `npm run art:streets` / `npm run art:quay -- --stripes` — [1.32.0 노면 검증](docs/art-streets.md#replay)에서 234개 연결점, 아스팔트 겹침과 전차 레일 간격, 포트홀 테두리와 7개 주행을 확인한다. `art:circuit -- --drs --lights --mesh`는 색상 면과 테두리, 안내를 숨긴 배경을 따로 기록한다.
 - `npm run art:wheels` / `npm run art:fleet` — 8차종의 타이어·펜더 간격과 주야간 추적·보닛 화면을 확인한다. `art:fleet -- --mounts`는 4개 기동의 전후 틱과 접지 그림자를 점검한다.
 - `npm run lint` — ESLint 검사
@@ -112,7 +117,7 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 - `npm run test:browser:pace` — Chrome과 FFmpeg(`ffmpeg`, `ffprobe`)로 거리별 60km/h와 구간별 40·80·120km/h 영상을 만든다.
 - `npm run test:browser:audio` — Chrome 임시 빌드에서 음원 수·좌우 신호·일시정지·재개·라디오 지연 전송을 확인한다. `npm run radio:render`는 FFmpeg와 libopus로 원곡을 다시 합성한다.
 - `npm run test:browser:visibility` — Chrome 두 렌더링 경로의 네 시간대 화면과 명암을 대조한다.
-- `npm run test:browser:budget` — 임시 빌드에서 퇴근길 3분씩 두 렌더러의 실제 프레임 간격과 드로우 콜을 기록한다.
+- `npm run test:browser:budget` — 임시 빌드에서 퇴근길 두 렌더러의 첫 180초와 첫 정산을 포함한 210초의 실제 프레임 간격과 드로우 콜을 기록한다.
 - `npm run test:browser:budget -- --drs` — DRS에만 부하 신호를 보내 80%부터 100%까지의 실제 프레임 간격과 캔버스·HUD 크기를 확인한다.
 - `npm run test:browser:streets -- --drs` — 같은 장면에서 100%와 80%의 속도계·회전 안내·미니맵 픽셀을 대조한다. `--hidpi`는 DPR 2다.
 - `npm run test:browser:cold` / `npm run test:browser:allocations` — 캐시 없는 첫 화면의 전송량과 첫 정산까지의 힙 할당을 별도로 확인한다.

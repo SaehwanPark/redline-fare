@@ -1,3 +1,4 @@
+import { checkStreetDepth } from './street-depth';
 import * as THREE from 'three';
 import { WebGPURenderer } from 'three/webgpu';
 import { PHILLY_GRAPH, PHILLY_WORLD_LAYOUT } from '../../src/data/philly-city';
@@ -205,12 +206,14 @@ async function measure(controller: RendererController) {
 declare global {
   interface Window {
     shopVisibility: () => ReturnType<typeof measure>;
+    streetDepth: (sweep: boolean) => ReturnType<typeof checkStreetDepth>;
   }
 }
 export function installShopProbe() {
   const render = RendererController.prototype.renderFrame;
   RendererController.prototype.renderFrame = function (...args) {
     window.shopVisibility = () => measure(this);
+    window.streetDepth = (sweep) => checkStreetDepth(this, sweep);
     return render.apply(this, args);
   };
 }

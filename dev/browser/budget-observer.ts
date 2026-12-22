@@ -7,7 +7,11 @@ import { drive } from '../headless/route-driver';
 // requestAnimationFrame clock and fixed-step loop. Include the cost of driving
 // the car in the sample and never read the HUD's rolling average as a percentile.
 const warmup = 8 * 120;
-const duration = 180 * 120;
+// Keep the original three-minute window and measure through the first
+// settlement too. The same rush-hour control run now settles after 197 s.
+const seconds = 210;
+const duration = seconds * 120;
+let firstSettlementTick = 0;
 const fields = [
   'tick',
   'frameMs',
@@ -19,7 +23,7 @@ const fields = [
   'z',
   'heapMiB',
 ];
-const data = new Float64Array(fields.length * 180 * 500);
+const data = new Float64Array(fields.length * seconds * 500);
 let offset = 0;
 let chunks = 0;
 let city: CitySimulation | undefined;
@@ -75,6 +79,7 @@ CitySimulation.prototype.step = function (input, dt) {
   if (v.tick < warmup || done) return step.call(this, input, dt);
   const phase = this.dispatch.getPhase();
   if (phase === 'offered') this.acceptOffer();
+  if (phase === 'settled' && !firstSettlementTick) firstSettlementTick = v.tick;
   if (phase === 'settled' || phase === 'idle') this.spawnCall({ autoAccept: true });
   const { currentChunkCx, currentChunkCz } = v;
   step.call(this, drive(this), dt);
@@ -114,6 +119,7 @@ function readDriveBudget() {
     data: Array.from(data.subarray(0, offset)),
     backend,
     chunks,
+    firstSettlementTick,
     trips: city.getProgression().completedCalls,
     poseChanges: city.sim.getPoseRevision(),
     stage: city.traffic.getTimeOfDay(),

@@ -716,15 +716,36 @@ export class TrafficManager {
       const px = playerX - lane.startX;
       const pz = playerZ - lane.startZ;
       const playerS = px * lane.dirX + pz * lane.dirZ;
-      const latClear = Math.abs(
-        px * lane.rightX + pz * lane.rightZ - npc.lateralOffsetFromLane - npc.dodgeM,
-      );
+      const side = px * lane.rightX + pz * lane.rightZ - npc.lateralOffsetFromLane - npc.dodgeM;
+      const latClear = Math.abs(side);
       const along = velocityX * lane.dirX + velocityZ * lane.dirZ;
       const following =
         playerAutoStop ||
         (along <= npc.speedMs + 0.1 &&
           (Math.abs(velocityX * lane.rightX + velocityZ * lane.rightZ) < 1.5 ||
             playerFwdX * lane.dirX + playerFwdZ * lane.dirZ > 0.8));
+      // Straight-line time-to-contact misses a turn across a parallel car.
+      // Give its rear bumper room before committing to the junction curve.
+      if (
+        turning &&
+        edge.laneCount > 1 &&
+        npc.s >= 0 &&
+        side * (lane.rightX * exit.dirX + lane.rightZ * exit.dirZ) > 0 &&
+        latClear < edge.laneWidthM + halfWidth &&
+        playerFwdX * lane.dirX + playerFwdZ * lane.dirZ > 0.8 &&
+        playerS > npc.s &&
+        playerS <= lane.lengthM + halfLength + npc.lengthM / 2
+      ) {
+        // Close excess headway over one second, then match pace. Limit
+        // acceleration continuously so the brake lamps don't pulse as
+        // relative speed crosses zero.
+        const clearance = playerS - npc.s - halfLength - npc.lengthM / 2 - 1.5;
+        const target = Math.max(0, along + clearance);
+        npc.accelerationLimit = Math.min(
+          npc.accelerationLimit,
+          Math.max(-6, 2 * (target - npc.speedMs)),
+        );
+      }
       let playerLeads = false;
       if (
         following &&

@@ -1,9 +1,13 @@
 import * as THREE from 'three';
 import { MeshLambertNodeMaterial } from 'three/webgpu';
-import { mix, positionWorld, texture, vec2, vec3 } from 'three/tsl';
+import { vec3, vec2, texture, mix } from 'three/tsl';
+import { projectSurface } from './circuit-planes';
 import { woodland, type grove } from './circuit-grove';
 import { SeededRng } from '../shared/math';
 import type { Disposable } from './mesh-batch';
+
+const turfSpan = 24,
+  bladeFrequency = 0.136;
 
 // Bake a single red channel of ambient occlusion from the actual stands.
 // Unlike a projected sun shadow the cool patch beneath a tree remains
@@ -12,6 +16,7 @@ function undergrowth(
   geo: THREE.BufferGeometry,
   stands: ReturnType<typeof grove>,
   resources: Disposable[],
+  { point, dx, dy }: ReturnType<typeof projectSurface>,
 ) {
   geo.computeBoundingBox();
   const { min, max } = geo.boundingBox!;
@@ -37,11 +42,14 @@ function undergrowth(
     }
   }
   const mask = new THREE.DataTexture(data, w, h, THREE.RedFormat);
-  mask.minFilter = mask.magFilter = THREE.LinearFilter;
+  mask.minFilter = THREE.LinearMipmapLinearFilter;
+  mask.magFilter = THREE.LinearFilter;
+  mask.generateMipmaps = true;
   mask.needsUpdate = true;
   resources.push(mask);
-  const coords = positionWorld.xz.sub(vec2(min.x, min.z)).div(step).add(0.5).div(vec2(w, h));
-  const canopy = texture(mask, coords).r;
+  const footprint = dx.length().max(dy.length()).mul(1.6);
+  const coords = point.xz.sub(vec2(min.x, min.z)).div(step).add(0.5).div(vec2(w, h));
+  const canopy = texture(mask, coords).level(footprint.div(step).max(1).log2()).r;
   return mix(vec3(0.19, 0.28, 0.48), vec3(1), canopy);
 }
 
@@ -53,10 +61,12 @@ export function hillside(
   resources: Disposable[],
   nodes: boolean,
 ) {
-  const uv: number[] = [];
-  const pos = geo.getAttribute('position');
-  for (let i = 0; i < pos.count; i++) uv.push(pos.getX(i) / 24, pos.getZ(i) / 24);
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  if (!nodes) {
+    const uv: number[] = [];
+    const pos = geo.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) uv.push(pos.getX(i) / turfSpan, pos.getZ(i) / turfSpan);
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  }
   const size = 512,
     rng = new SeededRng(339);
   const canvas = document.createElement('canvas');
@@ -92,9 +102,17 @@ export function hillside(
     ? new MeshLambertNodeMaterial({ vertexColors: true, side: THREE.DoubleSide })
     : new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide });
   if (mat instanceof MeshLambertNodeMaterial) {
-    const roots = undergrowth(geo, stands, resources);
-    const fine = texture(map, positionWorld.xz.mul(0.136)).r;
-    mat.colorNode = texture(map).rgb.mul(fine.mul(0.74).add(0.61)).mul(roots);
+    const surface = projectSurface();
+    const roots = undergrowth(geo, stands, resources, surface);
+    const carpet = (frequency: number) =>
+      texture(map, surface.point.xz.mul(frequency)).grad(
+        surface.dx.mul(frequency * 1.32),
+        surface.dy.mul(frequency * 1.32),
+      );
+    const fine = carpet(bladeFrequency).r;
+    mat.colorNode = carpet(1 / turfSpan)
+      .rgb.mul(fine.mul(0.74).add(0.61))
+      .mul(roots);
   }
   resources.push(map, mat);
   return mat;

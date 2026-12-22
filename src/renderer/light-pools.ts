@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { LandmarkDef } from '../shared/city-pack';
 import type { QuayBeam } from './quay';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
 import type { Disposable } from './mesh-batch';
@@ -47,6 +48,7 @@ export function buildLamps(
   blocks: readonly BuildingBlockDef[],
   group: THREE.Group,
   disposables: Disposable[],
+  landmarks?: readonly LandmarkDef[],
 ) {
   const soft = falloff(7);
   const sharp = falloff(37);
@@ -54,7 +56,7 @@ export function buildLamps(
   const pool = lightMaterial(soft, lightColor);
   const starts: number[] = [];
   const spill = new THREE.Mesh(
-    sidewalkLight(entries, curbs, blocks, starts),
+    sidewalkLight(entries, curbs, blocks, starts, landmarks),
     lightMaterial(soft, lightColor),
   );
   const indices = spill.geometry.index!;

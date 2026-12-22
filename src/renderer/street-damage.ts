@@ -1,3 +1,4 @@
+import { streetDepth } from './street-depth';
 import * as THREE from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import {
@@ -16,7 +17,7 @@ import type { Disposable } from './mesh-batch';
 
 // The tyre query is a circle with a vertical lip. Keep that boundary
 // within a millimetre even at the largest hole, including float packing.
-export function holeGeometry(holes: readonly PotholeDef[]) {
+export function holeGeometry(holes: readonly PotholeDef[], elevation = 0) {
   const pos: number[] = [],
     radii: number[] = [],
     index: number[] = [],
@@ -25,7 +26,7 @@ export function holeGeometry(holes: readonly PotholeDef[]) {
     const steps = 96;
     const first = pos.length / 3;
     const point = (u: number, v: number) => {
-      pos.push(h.x + h.radiusM * u, 0.022, h.z + h.radiusM * v);
+      pos.push(h.x + h.radiusM * u, elevation, h.z + h.radiusM * v);
       local.push(u, v);
       radii.push(h.radiusM, h.depthM);
     };
@@ -106,13 +107,15 @@ export function addHoles(
   group: THREE.Group,
   resources: Disposable[],
   noise: THREE.DataTexture | null,
+  urban: boolean,
 ) {
   if (!holes.length) return;
-  const geometry = holeGeometry(holes);
+  const geometry = holeGeometry(holes, urban ? 0 : 0.022);
   const material = noise
     ? chippedAsphalt(noise)
     : new THREE.MeshStandardMaterial({ color: 0x454141 });
   const mesh = new THREE.Mesh(geometry, material);
+  if (urban) streetDepth(mesh, 'pothole');
   mesh.receiveShadow = true;
   group.add(mesh);
   resources.push(geometry, material);

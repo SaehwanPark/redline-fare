@@ -1,3 +1,4 @@
+import { TIME_STAGE_META } from '../../src/shared/time-cycle';
 import { updateSignalLights } from '../../src/renderer/vehicle-rig';
 import type { RendererController } from '../../src/renderer/renderer-controller';
 import type { VehicleSnapshot } from '../../src/shared/types';
@@ -7,6 +8,7 @@ import { ChaseCameraRig } from '../../src/renderer/camera-rig';
 // live scene objects and moving inputs without new Three.js submissions.
 export function steadyProbe(get: () => RendererController, v: () => Readonly<VehicleSnapshot>) {
   const original = ChaseCameraRig.prototype.update;
+  const readings = Float64Array.from(Object.values(TIME_STAGE_META), (s) => s.clockStartHour);
   return (part: string, count: number) => {
     ChaseCameraRig.prototype.update = original;
     const active = get(),
@@ -14,8 +16,15 @@ export function steadyProbe(get: () => RendererController, v: () => Readonly<Veh
       rig = active['cameraRig'];
     const built = active['built'],
       light = active['sunlight'];
+    const reflections = active['cityOverlays']!.reflections;
     const walker = active['cityOverlays']!['passenger']!;
     const zone = walker['zone']!;
+    // The 1.33.0 control has the same colour update without clock geometry.
+    const hall: {
+      update?: (glow: number, hour: number) => void;
+      setNightGlow?: (glow: number) => void;
+    } = active['cityOverlays']!['builtLandmarks']!;
+    const lightHall = hall?.update ?? hall?.setNightGlow;
     if (!zone?.active || !walker['current']) throw Error('Expected an active sidewalk passenger');
     const pos = active['interpPos'].clone(),
       rot = active['interpQuat'];
@@ -43,8 +52,13 @@ export function steadyProbe(get: () => RendererController, v: () => Readonly<Veh
         updateSignalLights(built.vehicle, vehicle, 0.5 + 0.5 * Math.cos(t));
         result += built.vehicle.brakeMat.emissiveIntensity;
       } else if (part === 'reflections') {
-        built.reflections!.update(x, z, 0.5, vehicle.poles);
+        reflections!.update(x, z, 0.5, vehicle.poles);
         result += pos.x;
+      } else if (part === 'hall' || part === 'hands') {
+        const hour = readings[part === 'hands' ? i % readings.length : 0]!;
+        if (!lightHall) throw Error('Missing landmark batch');
+        lightHall(0.5 + 0.5 * Math.cos(t), hour);
+        result += hour + x;
       } else if (part === 'sky') {
         active['sky']!.update('late_night', 0.1, active['currentSkyColor'], light, rig.camera);
         result += built.scene.environmentIntensity;

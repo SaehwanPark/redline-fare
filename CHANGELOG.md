@@ -3,10 +3,44 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
-## [1.32.1] - 2026-12-22
+## [1.36.2] - 2026-12-22
 
-- Check the exact release files served during repeat drives, save migration and both 30-minute tests on each Chrome renderer.
-- Replay the ten original camera positions and the live drive from the extracted release. Keep both sets of inputs, measurements and image comparisons separate by build.
+- Compare the ten original drives using the camera from 1.26.0 and the current chase camera. Replay the controls against the files extracted from each ZIP.
+- Check the files Chrome received, saved progress, lap and ghost compatibility, tyre contact, curb stops and the two 30-minute drives on each renderer.
+
+## [1.36.1] - 2026-12-22
+
+- Rest the wheels on the street from the [opening screen](docs/art-stance.md) through the first driving frame.
+- Keep the tyre contact shadows visible over Philadelphia's asphalt, stone, embedded rails and painted markings.
+
+## [1.36.0] - 2026-12-22
+
+- Watch clouds and rooflines move across the paint and glass of all eight player cars while driving in Philadelphia.
+- Match reflected windows to the height and spacing of the buildings on the street. Keep a broken lamp dark until it recovers.
+- Keep the rear hatch distinct from the road at sunset and after dark.
+- Check [64 paired views](docs/art-coat.md) for changes to paint, glass, signals and nearby traffic.
+
+## [1.35.0] - 2026-12-22
+
+- Follow tyre marks laid down by 72 clean laps on the three circuits. Keep the contact paths visible on the banked concrete even where the tyres barely slide.
+- Paint all 28 GP starting boxes and the three timing lines directly on the road. Add mown verges and seat the grass on the actual slopes.
+- Stabilize the edge of the driving guide, grass shadows, hillside textures and distant concrete. Compare the five rejected builds and the [accepted surfaces](docs/art-track-wear.md).
+
+## [1.34.0] - 2026-12-21
+
+- Read the time on both clock towers from all four sides. See the opposite roofline move across upper windows as you drive past.
+- Give City Hall and Independence Hall stone courses, fanlights, closed doors and lamps. Set a compass rose into the paving across from Chestnut Street.
+- Check hand positions against the HUD, compare five street views and preserve the clear approach to each stop in the [city report](docs/art-depth.md).
+
+## [1.33.0] - 2026-12-21
+
+- Let cars roll into a stop at pickups, drop-offs and the last skills gate. Match the speedometer, engine, brake lamps and each tyre to the actual motion. Holding the accelerator skips the wait after alignment.
+- Leave room for traffic that turns across the rear quarter of a nearby car.
+- Check all 44 stops in eight cars. Retain the previous steering recordings, their timing differences, the original timeouts and the successful replays in the [braking report](docs/art-braking.md).
+
+## [1.32.1] - 2026-12-21
+
+- Withdraw the second internal candidate after reproducing unwanted acceleration at a pickup. See [the stopping tests](docs/art-braking.md) in 1.33.0.
 
 ## [1.32.0] - 2026-12-21
 
@@ -28,7 +62,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [1.30.1] - 2026-12-21
 
-- Withdraw the first internal candidate after reproducing a drive across open water. The bank and bridge corrections are in 1.31.0.
+- Withdraw the first internal candidate after reproducing a drive across open water. See [the riverbank tests](docs/art-waterfront.md) in 1.31.0.
 
 ## [1.30.0] - 2026-12-21
 

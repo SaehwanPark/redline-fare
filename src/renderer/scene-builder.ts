@@ -1,6 +1,6 @@
+import { streetDepth } from './street-depth';
 import { perimeter, cutStone, QuayBeam } from './quay';
 import { CircuitReflection } from './circuit-reflection';
-import { BodyReflections } from './body-reflection';
 import { configureShadow } from './sun-shadow';
 import { groundMap, setts } from './civic-ground';
 import { forecourt } from './plaza';
@@ -25,7 +25,6 @@ import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 export interface BuiltWhiteboxScene {
   readonly quayBeam: QuayBeam | undefined;
   readonly skyline: CircuitReflection | undefined;
-  readonly reflections: BodyReflections | undefined;
   readonly rear: ReturnType<typeof buildCircuitRoad>;
   readonly clearance: ChaseClearance;
   readonly batches: CircuitBatches | undefined;
@@ -44,8 +43,11 @@ export interface BuiltWhiteboxScene {
 export function buildWhiteboxScene(
   layout: WorldLayout,
   initialPreset: VehiclePreset,
-  useNodes = true,
+  backendName = 'WebGPU',
 ): BuiltWhiteboxScene {
+  const useNodes = backendName !== 'WebGL2';
+  // Flat attributes use the first vertex in WebGPU and the last in WebGL2.
+  const groundCorner = backendName === 'WebGPU' ? 0 : 2;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xdbeafe);
   const fog = new THREE.Fog(0xdbeafe, 150, 600);
@@ -85,10 +87,11 @@ export function buildWhiteboxScene(
     asphaltTex.repeat.set(rep * 1.68, rep * 1.68);
   }
   const floorMesh = new THREE.Mesh(floorGeom, floorMat);
+  if (layout.street) streetDepth(floorMesh, 'ground');
   floorMesh.receiveShadow = true;
   const batches = layout.circuit ? new CircuitBatches() : undefined;
   const rear = layout.circuit
-    ? buildCircuitRoad(layout.circuit, scene, disposables, batches!, useNodes)
+    ? buildCircuitRoad(layout.circuit, scene, disposables, batches!, useNodes, groundCorner)
     : undefined;
   if (!layout.circuit) scene.add(floorMesh);
   disposables.push(floorGeom, floorMat);
@@ -133,8 +136,9 @@ export function buildWhiteboxScene(
       surface === 'cobblestone' ? cobbleMat : railMat,
       pads.length,
     );
+    if (layout.street) streetDepth(mesh, 'setts');
     for (const [i, pad] of pads.entries()) {
-      dummy.position.set(pad.centerX, 0.012, pad.centerZ);
+      dummy.position.set(pad.centerX, layout.street ? 0 : 0.012, pad.centerZ);
       dummy.rotation.set(0, pad.yawRad ?? 0, 0);
       dummy.scale.set(pad.halfWidthX * 2, 1, pad.halfLengthZ * 2);
       dummy.updateMatrix();
@@ -250,7 +254,6 @@ export function buildWhiteboxScene(
   disposables.push(boxGeom, boxMat);
 
   // Player vehicle rig
-  const reflections = layout.street && useNodes ? new BodyReflections(layout) : undefined;
   const track = layout.circuit;
   const skyline =
     useNodes && track && track.id !== 'lab' ? new CircuitReflection(track) : undefined;
@@ -259,14 +262,13 @@ export function buildWhiteboxScene(
     initialPreset,
     disposables,
     !!track,
-    !!(skyline || reflections),
+    !!(skyline || (layout.street && useNodes)),
   );
-  if (reflections) vehicle.coat((glass) => reflections.finish(glass));
   scene.add(vehicle.root);
 
   const forest =
     track && track.id !== 'lab'
-      ? landscape(track, scene, disposables, batches!, useNodes, skyline)
+      ? landscape(track, scene, disposables, batches!, useNodes, skyline, groundCorner)
       : undefined;
   const clearance = new ChaseClearance(layout);
   if (track && track.id !== 'lab')
@@ -275,7 +277,6 @@ export function buildWhiteboxScene(
     quayBeam,
     rear,
     skyline,
-    reflections,
     clearance,
     forest,
     batches,

@@ -14,12 +14,15 @@ interface View {
   pickup: string;
   drop: string;
   approach: number | null;
+  origin?: string;
   frame: number;
   x: number;
   z: number;
 }
 
-// Original physics ticks, positions verified on unmodified 1.25.0. See docs/driving-center.md.
+// Broad and Old City retain the original approach. Start the two outbound
+// camera comparisons at rest. Entering the curb from 22 m away exercises
+// different braking on older builds and is tested separately.
 export const views: readonly View[] = [
   {
     id: 'broad',
@@ -34,22 +37,24 @@ export const views: readonly View[] = [
   {
     id: 'merge',
     stage: 'evening_rush',
-    pickup: 'anc_hw_market_ramp',
-    drop: 'anc_cc_city_hall_s',
-    approach: 22,
-    frame: 910,
-    x: -741.4473,
-    z: -415.472,
+    origin: 'anc_hw_market_ramp',
+    pickup: 'anc_cc_city_hall_s',
+    drop: 'anc_hw_market_ramp',
+    approach: 0,
+    frame: 669,
+    x: -741.44489,
+    z: -415.47461,
   },
   {
     id: 'parkway',
     stage: 'evening_rush',
-    pickup: 'anc_pk_logan_s',
-    drop: 'anc_pk_art_museum',
-    approach: 22,
-    frame: 550,
-    x: -270.47879,
-    z: -307.723389,
+    origin: 'anc_pk_logan_s',
+    pickup: 'anc_pk_art_museum',
+    drop: 'anc_pk_logan_s',
+    approach: 0,
+    frame: 307,
+    x: -270.42145,
+    z: -307.62439,
   },
   {
     id: 'old-city',
@@ -85,7 +90,7 @@ function observe(view: View) {
     city = simulation;
     simulation.setTimeOfDay(view.stage);
     simulation.setAutoCycleTime(false);
-    const anchor = simulation.roadGraph.anchorById.get(view.pickup);
+    const anchor = simulation.roadGraph.anchorById.get(view.origin ?? view.pickup);
     if (!anchor) throw Error(view.pickup);
     if (view.approach !== null) {
       simulation.sim.teleportToPose(

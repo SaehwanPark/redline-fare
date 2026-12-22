@@ -169,7 +169,7 @@ export function buildVehicleMeshes(
       );
     }
   }
-  function positionWheels(wheels: readonly Readonly<WheelContact>[]) {
+  function positionWheels(wheels: readonly Readonly<WheelContact>[], parked = false) {
     for (let i = 0; i < 4; i++) {
       contact.place(
         wheelPivots[i]!,
@@ -178,6 +178,7 @@ export function buildVehicleMeshes(
         restLength,
         radius,
         wheels[i]!,
+        parked,
       );
     }
     blobMat.opacity = 0.39 + 0.132 * contact.finish();

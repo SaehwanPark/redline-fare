@@ -278,8 +278,44 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/hall-atlas.ts",
+      "purpose": "Metric brick courses, rusticated masonry, lanterns, fanlights and sash windows for both clock towers",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/hall-profile.ts",
+      "purpose": "Shared dimensions aligning historic hall windows, stonework, fanlights and lamp footprints",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/liberty-square.ts",
+      "purpose": "Clay pavers, inset stone bands and a compass rose for the square facing Independence Hall",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/tower-clock.ts",
+      "purpose": "Hour and minute hands on both historic clock towers synchronized to the four game time settings",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/facades.ts",
-      "purpose": "TSL stone, brick and curtain wall facades with window parallax and room lighting",
+      "purpose": "TSL stone, brick and curtain wall facades with window parallax, blinds, reflected rooflines and room lighting",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -289,6 +325,15 @@
     {
       "path": "src/renderer/shopfronts.ts",
       "purpose": "Original shopfront lettering, canopies and roof detail",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/opposite-wall.ts",
+      "purpose": "Projections of neighbouring buildings for window reflections and lower-floor shade",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -540,7 +585,7 @@
     },
     {
       "path": "src/renderer/body-reflection.ts",
-      "purpose": "Camera-dependent reflections of nearby facades and intact street lamps in city car paint and glass",
+      "purpose": "Directional sky, actual facade window layouts and intact lamp reflections in city paint and glass",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -669,6 +714,33 @@
     {
       "path": "src/renderer/circuit-rubber.ts",
       "purpose": "Track-aligned burnishing and faded tyre deposits",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-grid.ts",
+      "purpose": "Checkerboard, numbered GP grid, service stains and paired launch marks embedded in the physical pavement",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/tyre-lines.json",
+      "purpose": "Track-space tyre contact widths, wear and brake distribution derived from 72 simulated laps",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/track-grass.ts",
+      "purpose": "Short tufts anchored in the exact track verge triangles with bank and slope correction",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -812,6 +884,15 @@
     {
       "path": "src/renderer/circuit-leaves.ts",
       "purpose": "Tapered needle sprays, leaves, bark, bracken and corresponding distant silhouettes",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/circuit-planes.ts",
+      "purpose": "Indexed hillside and cutting geometry with per-face receiver planes",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
