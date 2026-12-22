@@ -133,7 +133,7 @@ export function roadGeometry(
         dz = z - edge.startZ;
       const d = dx * edge.dirX + dz * edge.dirZ;
       const w = dx * edge.rightX + dz * edge.rightZ;
-      vertices.push(x, 0.01, z);
+      vertices.push(x, urban ? 0 : 0.01, z);
       uvs.push(x / 10, z / 10);
       origins.push(
         edge.lanes[0]!.lateralOffsetM,

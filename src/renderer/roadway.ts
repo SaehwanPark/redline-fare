@@ -1,4 +1,5 @@
 import { driveways } from './driveways';
+import { streetDepth } from './street-depth';
 import { throughNodes } from '../shared/street-paint';
 import { addHoles } from './street-damage';
 import { buildTracks } from './embedded-track';
@@ -93,6 +94,7 @@ export function buildRoadway(
   const roads = streets(graph);
   const through = street ? throughNodes(graph, roads) : new Set<number>();
   const geo = roadGeometry(graph, !!street, through);
+  if (street) streetDepth(material, 'asphalt');
   const mesh = new THREE.Mesh(geo, material);
   mesh.receiveShadow = true;
   group.add(mesh);
@@ -113,7 +115,7 @@ export function buildRoadway(
     );
     nearby.push(stripes);
   }
-  if (layout?.potholes) addHoles(layout.potholes, group, disposables, noise);
+  if (layout?.potholes) addHoles(layout.potholes, group, disposables, noise, !!street);
   const concrete = street ? groundMap('sidewalk') : null;
   if (concrete) disposables.push(concrete);
   const paving = new NearbyInstances(

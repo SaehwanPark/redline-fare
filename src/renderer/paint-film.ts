@@ -6,11 +6,12 @@ import type { RoadEdge } from '../shared/road-graph';
 import type { LaneMarkerDef } from '../shared/world-layout';
 import type { Placement } from '../shared/street-border';
 import type { Disposable } from './mesh-batch';
+import { streetDepth } from './street-depth';
 import { tracks } from './embedded-track';
 
 export function laneStamps(markers: readonly LaneMarkerDef[]): Placement[] {
   return markers.map((m) => ({
-    center: [m.x, 0.016, m.z],
+    center: [m.x, 0, m.z],
     size: [2 * m.halfWidthX, 1, 2 * m.halfLengthZ],
     yaw: m.yawRad,
     color: m.colorHex,
@@ -36,7 +37,7 @@ export function paintGeometry(stamps: readonly Placement[], rails: RoadEdge[]) {
     idx: number[] = [];
   const tint = new THREE.Color();
   for (const p of stamps) {
-    const [x, y, z] = p.center,
+    const [x, , z] = p.center,
       [width, , length] = p.size;
     const c = Math.cos(p.yaw),
       s = Math.sin(p.yaw);
@@ -57,7 +58,7 @@ export function paintGeometry(stamps: readonly Placement[], rails: RoadEdge[]) {
       for (const q of cell) {
         const dx = q.x - x,
           dz = q.z - z;
-        pos.push(q.x, y, q.z);
+        pos.push(q.x, 0, q.z);
         uvs.push(0.5 + (c * dx - s * dz) / width, 0.5 + (s * dx + c * dz) / length);
         colors.push(tint.r, tint.g, tint.b);
       }
@@ -104,6 +105,7 @@ export function addPaint(
     : reflective
       ? new THREE.MeshBasicMaterial({ vertexColors: true })
       : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.81 });
+  streetDepth(material, reflective ? 'lane' : 'markings');
   const mesh = new THREE.Mesh(geometry, material);
   mesh.receiveShadow = !reflective;
   group.add(mesh);
