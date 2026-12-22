@@ -38,9 +38,15 @@ type Reference = {
   >;
 };
 export const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex');
-export const releases: Record<'before' | 'after', Reference> = JSON.parse(
-  gunzipSync(readFileSync('docs/metrics/1.38.0-release-views.json.gz')).toString(),
-);
+type Releases = Record<'before' | 'after', Reference>;
+export function releaseViews(version: string): Releases {
+  assert(version === '1.38.0' || version === '1.39.0');
+  const file = 'docs/metrics/' + version + '-release-views.json.gz';
+  const pair: Releases = JSON.parse(gunzipSync(readFileSync(file)).toString());
+  assert.equal(pair.before.manifest.version, '1.26.0');
+  assert.equal(pair.after.manifest.version, version);
+  return pair;
+}
 
 // Continue the route driver through the turn and the entire pickup. Generate
 // this tape once, then feed exactly those controls to both published games.
@@ -123,7 +129,7 @@ async function cityTape(view: Street, seed: number, length: number, prefix: Buff
   }
 }
 
-export async function makeTake(dir: string, id: TakeId) {
+export async function makeTake(dir: string, id: TakeId, releases: Releases) {
   const key = (id === 'rail' ? 'S1' : id) + '-webgpu';
   const spec = takes[id];
   const last = spec.from + 2 * (spec.frames - 1);

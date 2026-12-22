@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { zipSite } from './zip-site';
-import { makeTake, releases, sha, takes, type TakeId } from './takes';
+import { makeTake, releaseViews, sha, takes, type TakeId } from './takes';
 import { player } from './take-player';
 import { filmRecorder } from './take-encode';
 import type { Frame } from './take-frame';
@@ -27,12 +27,17 @@ if (sweep) assert(inspect && id === 'merge');
 assert(!recording || !inspect);
 const backend = gl ? 'webgl2' : 'webgpu';
 const archive = zipSite(resolve(source));
+// Early streaming probes retain the already shipped reference even if
+// the working ZIP does not yet have an approved set of stills.
+const releases = releaseViews(
+  inspect || archive.manifest.version === '1.38.0' ? '1.38.0' : '1.39.0',
+);
 const ref = archive.manifest.version === '1.26.0' ? releases.before : releases.after;
 // The streaming probe also runs against new ZIPs before candidate review.
 // All exposures must still match the archived trajectory at the still.
 if (!inspect || archive.manifest.version === ref.manifest.version)
   assert.deepEqual(archive.manifest, ref.manifest);
-const take = await makeTake(current, id);
+const take = await makeTake(current, id, releases);
 const { from, last, frames, at, index } = take;
 const location = join(root, archive.manifest.version, backend, id);
 if (recording) {
