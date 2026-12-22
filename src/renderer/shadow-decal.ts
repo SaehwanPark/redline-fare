@@ -17,8 +17,10 @@ function clip(
       b = input[i]!;
     const start = 0.5 - sign * a[axis],
       end = 0.5 - sign * b[axis];
-    if ((start < 0 && end > 0) || (start > 0 && end < 0))
-      out[n++]!.lerpVectors(a, b, start / (start - end));
+    if ((start < 0 && end > 0) || (start > 0 && end < 0)) {
+      const cut = out[n++]!.lerpVectors(a, b, start / (start - end));
+      cut[axis] = 0.5 * sign;
+    }
     if (end >= 0) out[n++]!.copy(b);
   }
   return n;
