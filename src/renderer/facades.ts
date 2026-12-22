@@ -23,7 +23,7 @@ import {
   vec2,
   vec3,
 } from 'three/tsl';
-import { shopHeight, windowCount, type BlockDesign } from './block-design';
+import { elevation, windowCount, type BlockDesign } from './block-design';
 
 /** The four wall quads each have an integer number of bays and storeys.
  * UVs are local to a facade, so the last room never wraps around a corner. */
@@ -35,25 +35,14 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
     styles: number[] = [],
     masonry: number[] = [];
   const reflected: number[] = [];
-  const tint = new THREE.Color();
+
   for (const [i, b] of blocks.entries()) {
     const w = b.halfWidthX,
       l = b.halfLengthZ;
     const cos = Math.cos(b.yawRad ?? 0),
       sin = Math.sin(b.yawRad ?? 0);
-    // Retain the brick / stone family and variation from the city pack.
-    tint.setHex(b.colorHex);
     const { brick, curtain } = b;
-    tint.lerp(
-      new THREE.Color(brick ? 0xc98862 : curtain ? 0x435d78 : 0xbfb6a1),
-      brick ? 0.14 : curtain ? 0.35 : 0.38 + (i % 4) * 0.067,
-    );
-    const historic = b.district === 'old_city' && b.heightM < 43;
-    const lightStone = b.district === 'parkway';
-    if (historic) tint.lerp(new THREE.Color(0xa04a33), 0.47);
-    if (lightStone) tint.lerp(new THREE.Color(0xc9bca5), 0.63);
-    const bottom = retail ? shopHeight : 0;
-    const floors = Math.max(2, Math.round((b.heightM - bottom) / (brick ? 3.39 : 3.89)));
+    const { tint, historic, lightStone, bottom, floors } = elevation(b, i, retail);
     for (const [x, z, dx, dz] of [
       [-w, l, w * 2, 0],
       [w, l, 0, -l * 2],

@@ -585,7 +585,7 @@
     },
     {
       "path": "src/renderer/body-reflection.ts",
-      "purpose": "Camera-dependent reflections of nearby facades and intact street lamps in city car paint and glass",
+      "purpose": "Directional sky, actual facade window layouts and intact lamp reflections in city paint and glass",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",

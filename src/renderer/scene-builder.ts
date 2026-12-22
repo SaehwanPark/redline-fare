@@ -1,6 +1,5 @@
 import { perimeter, cutStone, QuayBeam } from './quay';
 import { CircuitReflection } from './circuit-reflection';
-import { BodyReflections } from './body-reflection';
 import { configureShadow } from './sun-shadow';
 import { groundMap, setts } from './civic-ground';
 import { forecourt } from './plaza';
@@ -25,7 +24,6 @@ import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 export interface BuiltWhiteboxScene {
   readonly quayBeam: QuayBeam | undefined;
   readonly skyline: CircuitReflection | undefined;
-  readonly reflections: BodyReflections | undefined;
   readonly rear: ReturnType<typeof buildCircuitRoad>;
   readonly clearance: ChaseClearance;
   readonly batches: CircuitBatches | undefined;
@@ -253,7 +251,6 @@ export function buildWhiteboxScene(
   disposables.push(boxGeom, boxMat);
 
   // Player vehicle rig
-  const reflections = layout.street && useNodes ? new BodyReflections(layout) : undefined;
   const track = layout.circuit;
   const skyline =
     useNodes && track && track.id !== 'lab' ? new CircuitReflection(track) : undefined;
@@ -262,9 +259,8 @@ export function buildWhiteboxScene(
     initialPreset,
     disposables,
     !!track,
-    !!(skyline || reflections),
+    !!(skyline || (layout.street && useNodes)),
   );
-  if (reflections) vehicle.coat((glass) => reflections.finish(glass));
   scene.add(vehicle.root);
 
   const forest =
@@ -278,7 +274,6 @@ export function buildWhiteboxScene(
     quayBeam,
     rear,
     skyline,
-    reflections,
     clearance,
     forest,
     batches,

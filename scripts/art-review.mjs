@@ -31,6 +31,8 @@ if (previous) {
     '1.34.1',
     '1.35.0',
     '1.35.1',
+    '1.36.0',
+    '1.36.1',
   ].includes(version);
   const rawImpacts = read(physics === 2 ? '1.26.0' : reset ? '1.31.0' : '1.27.1', 'art-impacts');
   assert.equal(hash(rawImpacts), contactsSha256);

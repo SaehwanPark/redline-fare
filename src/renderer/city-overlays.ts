@@ -18,6 +18,7 @@ import type { RoadGraph } from '../shared/road-graph';
 import type { WorldLayout } from '../shared/world-layout';
 import { CurbMarker } from './curb-marker';
 import { designBlocks, plinth } from './block-design';
+import { BodyReflections } from './body-reflection';
 import { buildFacades } from './facades';
 import { buildLandmarks, type BuiltLandmarks } from './landmarks';
 import type { NearbyInstances } from './nearby-instances';
@@ -43,6 +44,7 @@ const MAX_TROUBLE_PROPS = 8;
  */
 export class CityOverlays {
   readonly group = new THREE.Group();
+  readonly reflections?: BodyReflections;
   private readonly disposables: Array<{ dispose: () => void }> = [];
   private readonly signals: TrafficSignals;
 
@@ -81,6 +83,7 @@ export class CityOverlays {
     if (layout?.street)
       this.passenger = new WaitingPassenger(this.group, waitingPlaces(graph, layout));
     const blocks = designBlocks(graph);
+    if (layout?.street && useNodes) this.reflections = new BodyReflections(layout, blocks);
     this.facades = buildFacades(blocks, useNodes, !!layout?.landmarks?.length);
     this.group.add(this.facades.walls);
     this.disposables.push(this.facades);
