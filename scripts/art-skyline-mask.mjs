@@ -31,13 +31,16 @@ export function measure(full, alternative, threshold = 8) {
   return { changed, peak, mask: mask.toString('base64') };
 }
 
-export function capture(root, control = false) {
+export function capture(root, control = false, isolated = false) {
   const manifest = read(root, 'candidate.json');
   assert.equal(file(root, 'sample.zip'), manifest.zip);
   const views = sites.flatMap((s) =>
     (control ? ['webgl2'] : ['webgpu', 'webgl2']).map((backend) => {
       const key = s + '-' + backend;
-      const dir = join(root, control ? 'skyline-control' : 'skyline');
+      const dir = join(
+        root,
+        control ? 'skyline-control' : isolated ? 'skyline-isolated' : 'skyline',
+      );
       const view = read(dir, key + '.json');
       assert.equal(view.key, key);
       for (const sample of view.frames) {
@@ -89,7 +92,22 @@ function unmatched(a, b) {
   return lost;
 }
 
-export function visibility(observed, reference, absent, cross = false) {
+// A silhouette newly revealed by street fading must already exist in
+// the same place in the previous ZIP with the street hidden. Never
+// compensate for a lost pixel with a gain elsewhere.
+export function revealed(original, current, unobstructed, threshold = 8) {
+  const a = decode(original, threshold),
+    b = decode(current, threshold);
+  const c = decode(unobstructed, threshold);
+  assert(a.count > 0 && b.count >= a.count);
+  for (let i = 0; i < a.data.length; i++) {
+    assert.equal(a.data[i] & ~b.data[i], 0, 'Lost an original silhouette sample');
+    assert.equal(b.data[i] & ~a.data[i] & ~c.data[i], 0, 'Change outside the original silhouette');
+  }
+  return b.count - a.count;
+}
+
+export function visibility(observed, reference, absent, cross = false, street) {
   const { changed, peak } = observed.again;
   assert(changed <= 128 && peak <= 1, 'unstable same frame');
   assert.equal(decode(observed.again).count, 0);
@@ -106,7 +124,10 @@ export function visibility(observed, reference, absent, cross = false) {
     // The two graphics APIs use different raster samples on thin edges.
     // Keep the exact per-layer overlap of this comparison in the report.
     // Apply the layer check on the independent reference for that API.
-    if (!cross) assert(overlap >= 0.999, label + ' same renderer ' + overlap);
+    if (street && label === 'noSteel') {
+      const gain = revealed(reference[label], observed[label], street[label]);
+      if (gain) console.log('Newly exposed steel', gain, 'IoU', overlap);
+    } else if (!cross) assert(overlap >= 0.999, label + ' same renderer ' + overlap);
     else if (label === 'hidden') assert(overlap >= 0.95, label + ' overall ' + overlap);
     const missing = unmatched(expected.data, actual.data);
     const extra = unmatched(actual.data, expected.data);

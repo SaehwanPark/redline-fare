@@ -1,4 +1,40 @@
+import type { Object3D } from 'three';
 import type {} from './zip-site';
+
+// The bridge and window controls reach through the foreground. Repeat
+// those controls with just the streamed street layers removed on both
+// ZIPs. Restore the actual visibility flags before advancing the clock.
+export function streetVisibility(restore: boolean[] | null) {
+  const city = window.zipRenderer!['cityOverlays']!;
+  const signals = city['signals'];
+  const meshes: Object3D[] = [
+    ...city['nearby'].map((layer) => layer.mesh),
+    signals['poles'],
+    signals['lights'],
+    signals['names']!['mesh'],
+  ];
+  const pool = city['nearby'][11]!.mesh;
+  // Sidewalk spill shares the street-light texture. Leaving the spill
+  // visible changes pixels under the very same lamp in the two controls.
+  const material = pool.material;
+  if (Array.isArray(material) || !('map' in material) || !material.map)
+    throw Error('Missing lamp texture');
+  const spill = city.group.children.filter(
+    (item) =>
+      item !== pool &&
+      'material' in item &&
+      (item.material as { map?: unknown }).map === material.map,
+  );
+  if (spill.length !== 1) throw Error('Expected one light spill');
+  meshes.push(spill[0]!);
+  if (meshes.length !== 17 || new Set(meshes).size !== meshes.length)
+    throw Error('Unexpected street layers');
+  const flags = meshes.map((mesh) => mesh.visible);
+  meshes.forEach((mesh, i) => {
+    mesh.visible = restore?.[i] ?? false;
+  });
+  return flags;
+}
 
 // Draw without one layer at a time. Do not infer a draw from mesh.count,
 // because the renderer can skip an empty layer or submit it for shadows too.
