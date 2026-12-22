@@ -165,3 +165,30 @@ it('rebinds road light colours after a broken pole, a cell change and recovery',
     layer.dispose();
   }
 });
+
+it('fades opposite facing lamps independently without accumulating colour error', () => {
+  const focus = new THREE.Vector2();
+  const lamps = [-1, 1].map((sign, i) => ({
+    ...item(226, 0, 1),
+    district: 'old_city' as const,
+    poleId: String(i),
+    yaw: sign < 0 ? Math.PI : 0,
+  }));
+  const layer = new RoadLightPools(lamps, new THREE.MeshBasicMaterial(), focus);
+  const colour = new THREE.Color(lamps[0]!.color).toArray();
+  try {
+    for (const x of [0, 60, -60, 14, 0]) {
+      focus.x = x;
+      layer.update(x, 0);
+      const expected = [229.27, 222.73].flatMap((centre) => {
+        const t = THREE.MathUtils.clamp((281 - (centre - x)) / 110, 0, 1);
+        return colour.map((channel) => Math.fround(channel * t * t * (3 - 2 * t)));
+      });
+      const tint = layer.mesh.instanceColor!;
+      expect(layer.mesh.count).toBe(2);
+      for (const [k, value] of expected.entries()) expect(tint.array[k]).toBeCloseTo(value, 6);
+    }
+  } finally {
+    layer.dispose();
+  }
+});

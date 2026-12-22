@@ -43,24 +43,36 @@ export class RoadLightPools extends NearbyInstances {
     this.lastX = cx;
     this.lastZ = cz;
 
-    const data = matrices.array;
-    const output = colours.array;
-    for (let i = 0; i < this.mesh.count; i++) {
-      const m = i * 16,
-        k = i * 3;
-      const dx = data[m + 12]! + offset * data[m]! - cx;
-      const dz = data[m + 14]! + offset * data[m + 2]! - cz;
-      const distance = dx * dx + dz * dz;
-      let weight = 1;
-      if (distance >= end * end) weight = 0;
-      else if (distance > full * full) {
-        const t = (end - Math.sqrt(distance)) / (end - full);
-        weight = t * t * (3 - 2 * t);
-      }
-      output[k] = this.unlit[k]! * weight;
-      output[k + 1] = this.unlit[k + 1]! * weight;
-      output[k + 2] = this.unlit[k + 2]! * weight;
-    }
+    fade(this.unlit, matrices.array, colours.array, this.mesh.count, this.focus);
     colours.needsUpdate = true;
+  }
+}
+
+// Keep the numeric loop separate from the tile update. Pass the shared
+// focus object so V8 need not box its coordinates on every call.
+function fade(
+  unlit: Float32Array,
+  data: THREE.TypedArray,
+  output: THREE.TypedArray,
+  count: number,
+  focus: THREE.Vector2,
+) {
+  const cx = focus.x,
+    cz = focus.y;
+  for (let i = 0; i < count; i++) {
+    const m = i * 16,
+      k = i * 3;
+    const dx = data[m + 12]! + offset * data[m]! - cx;
+    const dz = data[m + 14]! + offset * data[m + 2]! - cz;
+    const distance = dx * dx + dz * dz;
+    let weight = 1;
+    if (distance >= end * end) weight = 0;
+    else if (distance > full * full) {
+      const t = (end - Math.sqrt(distance)) / (end - full);
+      weight = t * t * (3 - 2 * t);
+    }
+    output[k] = unlit[k]! * weight;
+    output[k + 1] = unlit[k + 1]! * weight;
+    output[k + 2] = unlit[k + 2]! * weight;
   }
 }

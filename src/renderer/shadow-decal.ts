@@ -15,11 +15,13 @@ function clip(
   for (let i = 0; i < count; i++) {
     const a = input[i ? i - 1 : count - 1]!,
       b = input[i]!;
-    const start = 0.5 - sign * a[axis],
-      end = 0.5 - sign * b[axis];
+    // Keyed access on Vector3 can box every coordinate while clipping.
+    const start = 0.5 - sign * (axis === 'x' ? a.x : a.z),
+      end = 0.5 - sign * (axis === 'x' ? b.x : b.z);
     if ((start < 0 && end > 0) || (start > 0 && end < 0)) {
       const cut = out[n++]!.lerpVectors(a, b, start / (start - end));
-      cut[axis] = 0.5 * sign;
+      if (axis === 'x') cut.x = 0.5 * sign;
+      else cut.z = 0.5 * sign;
     }
     if (end >= 0) out[n++]!.copy(b);
   }

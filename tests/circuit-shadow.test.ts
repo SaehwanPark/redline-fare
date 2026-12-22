@@ -105,3 +105,35 @@ it('clips a triangle to the texture and discards stale faces on the next frame',
     g.dispose();
   }
 });
+
+it('keeps all seven intersections and the road plane for a banked triangle', () => {
+  const patch = new ShadowDecal(1);
+  const vertex = (x: number, z: number) => new THREE.Vector3(x, 2 * x + z + 3, z);
+  const geometry = patch.geometry;
+  try {
+    patch.start();
+    patch.triangle(vertex(-1, 0), vertex(0.25, -1), vertex(0.75, 1));
+    patch.finish();
+    const pos = geometry.getAttribute('position');
+    const uv = geometry.getAttribute('uv');
+    const outline = [
+      [0.5, 0.5],
+      [-0.125, 0.5],
+      [-0.5, 2 / 7],
+      [-0.5, -0.4],
+      [-0.375, -0.5],
+      [0.375, -0.5],
+      [0.5, 0],
+    ] as const;
+    expect(geometry.drawRange.count).toBe(15);
+    for (const [i, [x, z]] of outline.entries()) {
+      expect(pos.getX(i)).toBeCloseTo(x, 6);
+      expect(pos.getZ(i)).toBeCloseTo(z, 6);
+      expect(pos.getY(i)).toBeCloseTo(vertex(x, z).y, 6);
+      expect(uv.getX(i)).toBeCloseTo(x + 0.5, 6);
+      expect(uv.getY(i)).toBeCloseTo(0.5 - z, 6);
+    }
+  } finally {
+    geometry.dispose();
+  }
+});
