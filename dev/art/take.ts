@@ -10,6 +10,8 @@ import { player } from './take-player';
 import { filmRecorder } from './take-encode';
 import type { Frame } from './take-frame';
 import { sweepCells, fadeEnds } from './take-sweep';
+import { heldPixels } from './take-hold';
+import { streetVisibility } from './street-submissions';
 import { mapPaint } from './take-map';
 import { compareSelection, crossings, signalSelection } from './take-cuts';
 
@@ -17,12 +19,16 @@ const [source, current, root, name, ...options] = process.argv.slice(2);
 assert(source && current && root && name && Object.hasOwn(takes, name));
 const id = name as TakeId;
 assert(
-  options.every((o) => ['--webgl2', '--film', '--cuts', '--first-paint', '--cells'].includes(o)),
+  options.every((o) =>
+    ['--webgl2', '--film', '--cuts', '--first-paint', '--cells', '--settle'].includes(o),
+  ),
 );
 const gl = options.includes('--webgl2');
 const recording = options.includes('--film');
 const inspect = options.includes('--cuts');
 const sweep = options.includes('--cells');
+const settle = options.includes('--settle');
+if (settle) assert(inspect && (id === 'merge' || id === 'old-city'));
 if (sweep) assert(inspect && id === 'merge');
 assert(!recording || !inspect);
 const backend = gl ? 'webgl2' : 'webgpu';
@@ -106,7 +112,21 @@ try {
               previous: previous.position,
             });
             assert.deepEqual(control.here, r.position);
-            cuts.push({ frame, ...control });
+            if (settle && layer === 'redraw') {
+              const exposure = async (name: string) => {
+                const { first, ...values } = await page.evaluate(heldPixels);
+                const png = Buffer.from(first, 'base64');
+                writeFileSync(join(location, name + '-' + frame + '.png'), png);
+                assert.equal(values.tick, control.tick);
+                return { ...values, png: sha(png) };
+              };
+              const full = await exposure('all');
+              const flags = await page.evaluate(streetVisibility, null);
+              const bare = await exposure('bare');
+              assert(!(await page.evaluate(streetVisibility, flags)).some(Boolean));
+              assert.deepEqual(bare.camera, full.camera);
+              cuts.push({ frame, ...control, full, bare });
+            } else cuts.push({ frame, ...control });
             if (take.scenario.view) await page.evaluate(() => new Promise(window.nativeFrame!));
           }
         }

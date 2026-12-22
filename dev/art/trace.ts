@@ -1,3 +1,4 @@
+import { streetCost } from './street-submissions';
 import { reflectionProbe } from './reflection-probe';
 import { steadyProbe } from './steady-probe';
 import { drsProbe } from './drs-probe';
@@ -31,7 +32,10 @@ export function trace(v: () => Readonly<VehicleSnapshot>, targets: () => Target[
   const reflect = new URLSearchParams(location.search).has('reflections');
   if (precise || lights || coverage || steady || reflect) {
     const active: { controller?: RendererController } = {};
-    if (reflect) window.artReflections = reflectionProbe(() => active.controller!, v);
+    if (reflect) {
+      window.artReflections = reflectionProbe(() => active.controller!, v);
+      window.artStreetCost = () => streetCost(active.controller!);
+    }
     if (steady) window.artSteady = steadyProbe(() => active.controller!, v);
     if (coverage) window.artCoverage = drsProbe(() => active.controller!);
     if (lights) window.artLights = lightProbe(() => active.controller!);

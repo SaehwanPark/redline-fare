@@ -6,6 +6,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 ## [1.39.0] - 2026-12-22
 
 - Keep distant storefront trim, street furniture, verges and lamp pools from appearing in groups on the I-676 merge and the Old City pickup approach. Fade each layer before its nearest streaming boundary.
+- Fade the light on the shopfront and pavement with its matching asphalt pool. This removes isolated bright pixels beyond the street lights in Old City.
 - Keep the signal housing, lens and street name together as the car approaches. Recompute the bounds of the active shopfronts when crossing a cell.
 - Project the chassis shadow onto the actual road triangles on all three circuits. This removes a one-frame height jump on the southern climb while keeping the tyre contact patches and handling intact.
 - Capture the same controls in both packaged games with the driving HUD and the game's own engine, tyre and impact sounds. Compare every frame and replay street and circuit transitions at a fixed camera.

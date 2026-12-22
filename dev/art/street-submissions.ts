@@ -4,8 +4,8 @@ import type {} from './zip-site';
 // The bridge and window controls reach through the foreground. Repeat
 // those controls with just the streamed street layers removed on both
 // ZIPs. Restore the actual visibility flags before advancing the clock.
-export function streetVisibility(restore: boolean[] | null) {
-  const city = window.zipRenderer!['cityOverlays']!;
+export function streetVisibility(restore: boolean[] | null, controller = window.zipRenderer!) {
+  const city = controller['cityOverlays']!;
   const signals = city['signals'];
   const meshes: Object3D[] = [
     ...city['nearby'].map((layer) => layer.mesh),
@@ -34,6 +34,36 @@ export function streetVisibility(restore: boolean[] | null) {
     mesh.visible = restore?.[i] ?? false;
   });
   return flags;
+}
+
+// Independent submission control for the city fleet. Clone the camera on
+// each pass, including the control, so Three records the sun pass every time.
+export function streetCost(controller: NonNullable<Window['zipRenderer']>) {
+  const renderer = controller['renderer'];
+  const paint = () => {
+    const calls = renderer.getDrawCalls(),
+      triangles = renderer.getTriangles();
+    renderer.render(controller['built'].scene, controller['cameraRig'].camera.clone());
+    return {
+      calls: renderer.getDrawCalls() - calls,
+      triangles: renderer.getTriangles() - triangles,
+    };
+  };
+  const full = paint();
+  const flags = streetVisibility(null, controller);
+  let bare;
+  try {
+    bare = paint();
+  } finally {
+    streetVisibility(flags, controller);
+  }
+  return { full, bare, restored: paint() };
+}
+
+declare global {
+  interface Window {
+    artStreetCost: () => ReturnType<typeof streetCost>;
+  }
 }
 
 // Draw without one layer at a time. Do not infer a draw from mesh.count,

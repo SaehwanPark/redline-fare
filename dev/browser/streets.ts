@@ -26,6 +26,8 @@ const art = requested.includes('--art');
 if (requested.includes('--depth')) assert(art && requested.includes('--shops'));
 const lineup = requested.includes('--lineup');
 const reflect = requested.includes('--reflections');
+const submissions = requested.includes('--submissions');
+if (submissions) assert(lineup && reflect);
 if (lineup || reflect)
   assert(art && !requested.includes('--drs') && !requested.includes('--camera'));
 const clocks = requested.includes('--clock-steps');
@@ -223,6 +225,12 @@ async function captureView(
     if (reflect) {
       const response = await page.evaluate(() => window.artReflections());
       writeFileSync(base + '.reflections.json', JSON.stringify(response));
+      if (submissions) {
+        const cost = await page.evaluate(() => window.artStreetCost());
+        assert.deepEqual(cost.restored, cost.full);
+        assert.deepEqual(cost.full, { calls: result.calls, triangles: result.triangles });
+        writeFileSync(base + '.cost.json', JSON.stringify(cost));
+      }
       assert.deepEqual(errors, []);
     }
     if (probe) await steady(page, base, clocks);
