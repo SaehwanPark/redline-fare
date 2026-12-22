@@ -11,6 +11,7 @@ import { drive } from '../headless/route-driver';
 import type { Manifest } from './served';
 
 export const takes = {
+  rail: { from: 240, frames: 720, source: 'S1' },
   merge: { from: 126, frames: 780 },
   'old-city': { from: 14, frames: 720 },
   S2: { from: 11904, frames: 720, source: 'S1' },
@@ -123,12 +124,12 @@ async function cityTape(view: Street, seed: number, length: number, prefix: Buff
 }
 
 export async function makeTake(dir: string, id: TakeId) {
-  const key = id + '-webgpu';
+  const key = (id === 'rail' ? 'S1' : id) + '-webgpu';
   const spec = takes[id];
   const last = spec.from + 2 * (spec.frames - 1);
   const state = releases.after.rows[key]!.trace.state;
   const { view, seed } = state.scenario;
-  const at = state.vehicle.tick;
+  const at = id === 'rail' ? 1158 : state.vehicle.tick;
   const index = (at - spec.from) / 2;
   assert(Number.isInteger(index) && index >= 0 && index < spec.frames);
   const data =
@@ -136,12 +137,25 @@ export async function makeTake(dir: string, id: TakeId) {
       ? gunzipSync(readFileSync(join(dir, spec.source + '-webgpu.f64.gz'))).subarray(0, last * 72)
       : await cityTape(view!, seed!, last, gunzipSync(readFileSync(join(dir, key + '.f64.gz'))));
   assert.equal(data.length, last * 72);
-  const prefix = sha(data.subarray(0, at * 72));
-  for (const build of [releases.before, releases.after]) {
-    for (const backend of ['webgpu', 'webgl2']) {
-      const ref = build.rows[id + '-' + backend]!.trace.state;
-      assert.equal(ref.input, prefix, id + ' archived input');
-      assert.equal(ref.vehicle.tick, at);
+  // Begin on S1's original approach, then deliberately turn into the GP rail.
+  // Steering, countersteering, braking and release are fixed before replay.
+  if (id === 'rail') {
+    assert.equal(sha(gunzipSync(readFileSync(join(dir, key + '.f64.gz')))), state.input);
+    for (let i = 720; i < last; i++) {
+      const t = i - 720;
+      data.fill(0, i * 72, (i + 1) * 72);
+      data.writeDoubleLE(t < 134 ? 0.22 : 0, i * 72);
+      data.writeDoubleLE(t > 134 && i < 1220 ? 0.54 : 0, i * 72 + 8);
+      data.writeDoubleLE(t < 134 ? -0.2 : t < 184 ? 0.104 : 0, i * 72 + 16);
+    }
+  } else {
+    const prefix = sha(data.subarray(0, at * 72));
+    for (const build of [releases.before, releases.after]) {
+      for (const backend of ['webgpu', 'webgl2']) {
+        const ref: typeof state = build.rows[id + '-' + backend]!.trace.state;
+        assert.equal(ref.input, prefix, id + ' archived input');
+        assert.equal(ref.vehicle.tick, at);
+      }
     }
   }
   return {

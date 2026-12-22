@@ -25,6 +25,7 @@ export function installReplay(view: Scene | null) {
   let revision = -1,
     cursor = 0;
   let tape: Float64Array, states: Float64Array;
+  let contact = false;
   const { input, sample } = {
     input(): RawInputFrame {
       if (cursor * 9 >= tape.length) throw Error('Unexpected extra step');
@@ -48,7 +49,8 @@ export function installReplay(view: Scene | null) {
       const p = s.position,
         q = s.rotation;
       const i = cursor++ * 32;
-      if (cursor !== s.tick || s.totalCollisions) throw Error('Unexpected replay tick ' + s.tick);
+      if (cursor !== s.tick || (!contact && s.totalCollisions))
+        throw Error('Unexpected replay tick ' + s.tick);
       states.set(
         [
           s.tick,
@@ -114,10 +116,28 @@ export function installReplay(view: Scene | null) {
       if (!city || !view?.populateRamp) throw Error('Missing ramp experiment');
       return city;
     },
-    load(data: string) {
+    load(data: string, contactTake = false) {
+      contact = contactTake;
       tape = new Float64Array(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer);
       if (!tape.length || tape.length % 9) throw Error('Truncated tape');
       states = new Float64Array((tape.length / 9) * 32);
+    },
+    // Film observers consume the same tape and the same 32-channel recorder.
+    street() {
+      if (city && city.sim.getPoseRevision() !== revision) throw Error('Unexpected pose change');
+      return city;
+    },
+    async prefix() {
+      const digest = await crypto.subtle.digest('SHA-256', states.slice(0, cursor * 32).buffer);
+      return Array.from(new Uint8Array(digest));
+    },
+    advanceCircuit(to: number) {
+      const hooks = window.zipSession;
+      if (!hooks || view || city || cursor >= to) throw Error('Invalid circuit step');
+      while (cursor < to) {
+        hooks.step(input());
+        sample(hooks.sim.getSnapshot());
+      }
     },
     async race() {
       const hooks = window.zipSession;

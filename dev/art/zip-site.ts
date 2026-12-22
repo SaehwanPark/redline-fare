@@ -22,7 +22,7 @@ export function zipSite(dir: string) {
   // DevTools can capture a reference without patching the shipped scripts.
   // Resolve unique method entries only in this verified application module.
   // Disable the probes before running the long part of the tape.
-  async function observe(page: Page, url: string, city: boolean) {
+  async function observe(page: Page, url: string, city: boolean, soundtrack = false) {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Debugger.enable');
     async function bind(pattern: RegExp, condition: (arg: string) => string) {
@@ -36,6 +36,12 @@ export function zipSite(dir: string) {
         columnNumber: head.length - head.lastIndexOf('\n') - 1,
         condition: '(' + condition(m[1] ?? '') + ',false)',
       });
+    }
+    if (soundtrack) {
+      await bind(
+        /setMix\([\w$]+\)\{(?=this\.mix\.master=)/g,
+        () => 'window.filmAudio=this.constructor',
+      );
     }
     if (city) {
       await bind(
