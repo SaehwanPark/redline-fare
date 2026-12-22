@@ -276,6 +276,8 @@ GP 피트와 북쪽 금속 방호벽, 남쪽 목재 벽과 볏짚 등 시설을 
 
 [1.36.1의 첫 화면과 접지](art-stance.md)는 시뮬레이션이 시작되기 전 타이어의 위치와 도심의 노면에 보이는 접지 그림자를 확인한다.
 
+[1.37.0의 강변과 창 조명](art-skyline.md)에서 1.36.2의 WebGL2 원경 누락을 재현하고 수정했다. C2의 강변 세 곳과 C4의 외벽·차체 반사를 두 렌더러에서 같은 입력으로 비교한다.
+
 **통과 조건** — 동일 후보의 화면·장거리 회귀·음향 포함 영상과 배포 자료를 대조한다.
 
 기존 검사 · `npm run package:release` · `npm run test:browser:circuit-production -- --track=north --minutes=30` · `npm run test:browser:endurance -- chrome` · `npm run capture:circuit` · `npm run test:browser:pace`

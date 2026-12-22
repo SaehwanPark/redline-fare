@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { packed } from './art-water-strikes.mjs';
-import { file, sha } from './art-camera-views.mjs';
+import { file, sha, read } from './art-camera-views.mjs';
 import { differences, verifyOutside } from './art-pixel-changes.mjs';
 
 function patchBounds({ pose, positions }, side) {
@@ -74,14 +74,21 @@ function checkSide(view, side, expected, other, paths, info) {
 
 export function startingWheels(data, current, dir) {
   const { manifest, pairs } = packed('docs/metrics/1.36.1-parked.json.gz').after;
-  const runs = ['', 'parked0', 'parked1'];
+  // Verify the original 1.36.1 capture against its own replay, then
+  // keep the 1.37.0 lighting change separate from the new traffic.
+  const runs = ['', 'parked0', 'parked1', 'parkedSky'];
+  if (dir) data.sky = read(dir, 'parkedSky', 'candidate.json');
+  const { version, revision, zip } = data.sky;
+  assert.equal(version, '1.37.0');
+  assert.deepEqual({ version, revision, zip }, packed('docs/metrics/1.37.0-art.json.gz').build);
+  assert.deepEqual(data.sky, packed('docs/metrics/1.37.0-skyline.json.gz').current.manifest);
   if (dir)
     data.parked = runs.map((name) =>
       pairs.map(({ key }) => packed(join(dir, name, 'parked', key + '.json.gz'))),
     );
   assert.equal(data.parked.length, runs.length);
   for (const [n, items] of data.parked.entries()) {
-    const source = n === 1 ? manifest : current;
+    const source = n === 1 ? manifest : n === 3 ? data.sky : current;
     const info = { views: 0, patchPixels: 0, background: 0, different: 0 };
     let contacts = 0,
       peak = 0;
@@ -109,10 +116,35 @@ export function startingWheels(data, current, dir) {
         for (const [k, side] of f.sides.entries()) {
           const suffix = base + '-' + side.sign + '.png';
           const paths = dir && {
-            first: join(dir, 'parked', suffix),
+            first: join(dir, n === 1 ? 'parkedBase' : '', 'parked', suffix),
             path: join(dir, runs[n], 'parked', suffix),
           };
-          checkSide(f, side, reference.sides[k], data.parked[0][i].frames[j].sides[k], paths, info);
+          const first = reference.sides[k];
+          const other = n === 1 ? first : data.parked[0][i].frames[j].sides[k];
+          if (paths && n === 1) assert.equal(file(paths.first), first.sha);
+          checkSide(f, side, first, other, paths, info);
+          if (n === 3) {
+            if (paths)
+              side.skyline =
+                side.sha === first.sha
+                  ? []
+                  : differences(join(dir, 'parkedBase', 'parked', suffix), paths.path);
+            assert.equal(side.skyline.length === 0, side.sha === first.sha);
+            // Across 1.36.1 and 1.37.0 preserve every changed coordinate
+            // and RGB pair. The full lower half remains byte-identical.
+            const inside = patchBounds(f, side);
+            let last = -1;
+            for (const row of side.skyline) {
+              const [p, r, g, b, u, v, w] = row;
+              assert(!inside(row) && Number.isInteger(p) && p > last && p < 1280 * 360);
+              assert(
+                row.length === 7 &&
+                  row.slice(1).every((c) => Number.isInteger(c) && c >= 0 && c < 256),
+              );
+              assert(r !== u || g !== v || b !== w);
+              last = p;
+            }
+          }
         }
       }
     }

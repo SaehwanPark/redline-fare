@@ -19,8 +19,8 @@ export function checkResponses(files, { files: seen, ranges, cached }) {
 }
 
 const withdrawn = '7b7629c00a2777ba2d4725c2a0708be0fc0cef8a6fcf6c19037e86efecedb658';
-const versions = ['1.32.1', '1.33.0', '1.36.2'];
-const archive = 'docs/metrics/1.36.2-curb-rides.json.gz';
+const versions = ['1.32.1', '1.33.0', '1.38.0'];
+const archive = 'docs/metrics/1.38.0-curb-rides.json.gz';
 const keyOf = ({ target, backend }) => [target.pickup, target.stage, backend].join('-');
 const code = (data) => sha(JSON.stringify(data));
 
@@ -165,7 +165,7 @@ if (import.meta.main) {
   const {
     manifest,
     curbs: { rows },
-  } = packed('docs/metrics/1.36.2-release-runs.json.gz');
+  } = packed('docs/metrics/1.38.0-release-runs.json.gz');
   const data = folders.length ? capture(folders, rows.map(keyOf)) : packed(archive);
   verify(data, rows, manifest);
   if (folders.length) save(archive, data);

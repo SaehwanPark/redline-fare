@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { AlwaysDepth } from 'three';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -179,6 +180,16 @@ for (const {
     assert.equal(v.height, 720 * scale);
     assert.equal(v.boxes.length, 4);
     assert(v.calls > 0 && v.calls <= 100 && v.baseline.calls <= 100);
+    if (!key.startsWith('S') && (['1.37.0', '1.38.0'].includes(version) || v.street))
+      assert.deepEqual(
+        v.street,
+        ['asphalt', 'setts', 'rails'].map((name, index) => ({
+          name: 'street ' + name,
+          order: -26 + index,
+          depth: AlwaysDepth,
+        })),
+        key + ' street mask',
+      );
     assert.equal(v.partialAlpha, 0);
     assert.equal(v.repeat.changed, 0);
     assert.deepEqual(v.map, [2048, 2048]);

@@ -36,18 +36,34 @@ export function drsProbe(get: () => RendererController) {
           (o.geometry.getAttribute('deck') || o.geometry.getAttribute('steel'))
         )
           surfaces.push(o);
-        // The angle and extent of each cobble/rail pad are in the
-        // instance matrix. Its top sits 2 mm over the regular deck.
+        // New Philadelphia setts are coplanar with the street. Older
+        // layouts used unnamed pads 12 mm above ground.
         if (
           o.parent === scene &&
           o instanceof THREE.InstancedMesh &&
           o.geometry instanceof THREE.PlaneGeometry &&
           o.count > 0 &&
-          Math.abs(o.instanceMatrix.array[13]! - 0.012) < 1e-6
+          (o.name === 'street setts' || Math.abs(o.instanceMatrix.array[13]! - 0.012) < 1e-6)
         )
           surfaces.push(o);
       });
     if (!surfaces.length) throw Error('Road geometry missing');
+    // A plain replacement material would depth-test the deck against
+    // coplanar ground and measure the z-buffer precision instead of the road.
+    const street = surfaces
+      .filter((m) => m.name.startsWith('street '))
+      .map((m) => {
+        if (
+          Array.isArray(m.material) ||
+          m.material.depthFunc !== THREE.AlwaysDepth ||
+          !m.material.depthTest ||
+          !m.material.depthWrite
+        )
+          throw Error('Unexpected street material ' + m.name);
+        return { name: m.name, order: m.renderOrder, depth: m.material.depthFunc };
+      })
+      .sort((a, b) => a.order - b.order);
+    if (street.length && street.length !== surfaces.length) throw Error('Mixed street depth');
     const { width, height } = backend.domElement;
     // The screen output passes through ACES and sRGB. Read linear
     // coverage from an equal-size four-sample buffer before grading.
@@ -62,6 +78,7 @@ export function drsProbe(get: () => RendererController) {
           toneMapped: false,
           transparent: meshes[0] === guide,
           depthWrite: meshes[0] !== guide,
+          depthFunc: meshes === surfaces && street.length ? street[0]!.depth : THREE.LessEqualDepth,
         });
         for (const m of meshes) m.material = mat;
         try {
@@ -111,7 +128,13 @@ export function drsProbe(get: () => RendererController) {
     try {
       const road = await mask(surfaces);
       if (guide instanceof THREE.InstancedMesh) guide.instanceColor = null;
-      return { width, height, road, guide: await mask([guide]) };
+      return {
+        width,
+        height,
+        road,
+        guide: await mask([guide]),
+        ...(street.length ? { street } : {}),
+      };
     } finally {
       window.requestAnimationFrame = frame;
       target.dispose();

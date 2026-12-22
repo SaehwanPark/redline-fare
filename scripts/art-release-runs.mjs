@@ -120,6 +120,13 @@ function drive(record, ref) {
   ])
     assert.deepEqual(record[field], ref[field], ref.id + ' ' + field);
 }
+const cityChecks = archive(version, 'city-checks');
+assert.deepEqual(cityChecks.build, build);
+assert.equal(cityChecks.browsers.length, 2);
+for (const browser of cityChecks.browsers) {
+  assert.equal(browser.rides.length, 2);
+  for (const ride of browser.rides) response(ride.candidate);
+}
 const handling = archive(version, 'release-handling');
 assert.deepEqual(home.build, build);
 verifyCurbs(data.curbs, home.anchors, build, chrome, response);

@@ -150,7 +150,7 @@ function verifyBoarding(runs, view, first) {
     );
     assert.deepEqual(
       a.samples.map((r) => r.state.tick),
-      [410, 542, 610, 658, a.trace.build.version === '1.36.2' ? 846 : 730],
+      [410, 542, 610, 658, a.trace.build.version === '1.38.0' ? 846 : 730],
     );
     assert.deepEqual(
       a.samples.map((r) => r.state.phase),

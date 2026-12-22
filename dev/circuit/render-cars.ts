@@ -1,3 +1,4 @@
+import { graphicsError } from '../browser/graphics-errors';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -21,6 +22,7 @@ try {
     page.on('console', (m) => {
       if (
         m.type() === 'error' ||
+        graphicsError.test(m.text()) ||
         /Multiple instances of Three\.js|Light node not found/.test(m.text())
       )
         errors.push(m.text());

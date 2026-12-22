@@ -1,3 +1,4 @@
+import { graphicsError } from '../browser/graphics-errors';
 import { chromium, type Browser } from 'playwright';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -39,7 +40,7 @@ async function shoot(browser: Browser, url: string, i: number) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (/shader error|validation error/i.test(m.text())) errors.push(m.text());
+    if (graphicsError.test(m.text())) errors.push(m.text());
   });
   await page.goto(url);
   await page.click('.title-track');

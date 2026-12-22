@@ -11,7 +11,7 @@ import { collectHatch, verifyHatch } from './art-hatch.mjs';
 import { response } from './art-coat-materials.mjs';
 
 const [version, dir] = process.argv.slice(2);
-assert.equal(version, '1.36.2');
+assert.equal(version, '1.38.0');
 const path = 'docs/metrics/' + version + '-release-surfaces.json.gz';
 const prior = (name) => packed('docs/metrics/1.35.0-' + name + '.json.gz');
 const verge = prior('track-stability');

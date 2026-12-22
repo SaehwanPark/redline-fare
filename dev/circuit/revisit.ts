@@ -1,3 +1,4 @@
+import { graphicsError } from '../browser/graphics-errors';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import type { Browser } from 'playwright';
@@ -17,7 +18,11 @@ export async function revisit(browser: Browser, url: string, fallback: boolean, 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (m.type() === 'error' || /too many active|context lost|validation error/i.test(m.text()))
+    if (
+      m.type() === 'error' ||
+      graphicsError.test(m.text()) ||
+      /too many active|context lost/i.test(m.text())
+    )
       errors.push(m.text());
   });
   try {

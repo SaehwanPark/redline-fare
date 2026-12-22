@@ -13,7 +13,7 @@ import { brakeControls } from './art-brake-controls.mjs';
 import { riverTransition } from './river-transition.mjs';
 
 const [version, before, after] = process.argv.slice(2);
-assert.equal(version, '1.36.2');
+assert.equal(version, '1.38.0');
 assert.equal(!!before, !!after);
 const target = 'docs/images/art/' + version;
 const archive = 'docs/metrics/' + version + '-release-views.json.gz';

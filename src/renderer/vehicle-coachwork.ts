@@ -4,43 +4,11 @@ import * as THREE from 'three';
 import { circuitTrim, tailLamps } from './circuit-coachwork';
 import type { VehiclePreset } from '../shared/presets';
 import { buildCabin, buildShoulder, bumper } from './vehicle-panels';
-import { MeshBatch, type Point } from './mesh-batch';
+import { MeshBatch } from './mesh-batch';
 
 const rubber = 0x151a24;
 const alloy = 0xc3cbd2;
 const white = 0xffffff;
-
-// Cross sections in metres. The cab tapers towards the roof and the outer
-// edges of the windows meet the pillars instead of intersecting a box.
-type Section = readonly [y: number, halfWidth: number, front: number, rear: number, bevel: number];
-
-function ring([y, w, a, b, r]: Section): Point[] {
-  return [
-    [-w + r, y, a],
-    [w - r, y, a],
-    [w, y, a + r],
-    [w, y, b - r],
-    [w - r, y, b],
-    [-w + r, y, b],
-    [-w, y, b - r],
-    [-w, y, a + r],
-  ];
-}
-
-export function loft(batch: MeshBatch, tint: number, ...sections: Section[]) {
-  let bottom = ring(sections[0]!);
-  for (let j = 1; j < sections.length; j++) {
-    const top = ring(sections[j]!);
-    for (let i = 0; i < top.length; i++) {
-      const next = (i + 1) % top.length;
-      batch.quad(tint, bottom[i]!, top[i]!, top[next]!, bottom[next]!);
-    }
-    bottom = top;
-  }
-  batch.quad(tint, bottom[0]!, bottom[5]!, bottom[4]!, bottom[1]!);
-  batch.quad(tint, bottom[0]!, bottom[7]!, bottom[6]!, bottom[5]!);
-  batch.quad(tint, bottom[1]!, bottom[4]!, bottom[3]!, bottom[2]!);
-}
 
 export function buildCoachwork(p: VehiclePreset) {
   const paint = new MeshBatch(),

@@ -1,3 +1,4 @@
+import { graphicsError } from '../browser/graphics-errors';
 import { zipSite } from './zip-site';
 import { servedFiles } from './served';
 import { chromium, type Page } from 'playwright';
@@ -49,8 +50,7 @@ async function replay(page: Page, url: string, key: string) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (m.type() === 'error' || /validation error|shader error/i.test(m.text()))
-      errors.push(m.text());
+    if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
   });
   if (key.endsWith('webgl2'))
     await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));

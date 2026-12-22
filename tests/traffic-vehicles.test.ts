@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
 import { TrafficModels } from '../src/renderer/traffic-models';
-import { createNpcRenderBuffer } from '../src/shared/phase2-types';
+import { trafficBody, trafficSignal, runningLights } from '../src/renderer/traffic-coachwork';
+import { fleetPlates } from '../src/renderer/traffic-plates';
+import { MAX_NPC_SLOTS, createNpcRenderBuffer } from '../src/shared/phase2-types';
 
 it('keeps each wheel on the road through traffic buffer compaction and aligns the brake repeaters', () => {
   vi.stubGlobal('document', {
@@ -36,6 +38,9 @@ it('keeps each wheel on the road through traffic buffer compaction and aligns th
     const tint = traffic['cars'].tint;
     expect(Array.from(tint.array.slice(0, 3))).toEqual([1, 0, 0]);
     expect(traffic['cars'].paint.geometry.getAttribute('carTint')).toBe(tint);
+    expect(tint.getW(0)).toBe(11);
+    expect(traffic['buses'].tint.getW(0)).toBe(22);
+    expect(traffic['hatches'].tint.getW(0)).toBe(33);
     const matrix = new THREE.Matrix4(),
       point = new THREE.Vector3(),
       size = new THREE.Vector3();
@@ -55,6 +60,8 @@ it('keeps each wheel on the road through traffic buffer compaction and aligns th
     b.posZ[0] = -0.1;
     traffic.update(b, false, 1);
     expect(traffic['hatches'].tint.array[2]).toBe(1);
+    expect(traffic['hatches'].tint.getW(0)).toBe(33);
+    expect(traffic['hatches'].tint.itemSize).toBe(4);
     expect(traffic['spin'][33]).toBeCloseTo(0.1 / (1.54 * 0.217), 5);
     expect(traffic['signals'].count).toBe(0);
     expect(traffic['wheels'].count).toBe(4);
@@ -64,5 +71,71 @@ it('keeps each wheel on the road through traffic buffer compaction and aligns th
   } finally {
     traffic.dispose();
     vi.unstubAllGlobals();
+  }
+});
+
+it('keeps the curved skins finite and the exterior fittings inside each traffic envelope', () => {
+  for (const kind of ['saloon', 'hatch', 'bus'] as const) {
+    const { shell, glazing, details, plate } = trafficBody(kind);
+    for (const g of [shell, glazing, details, plate]) {
+      const p = g.getAttribute('position'),
+        n = g.getAttribute('normal');
+      expect(n.count).toBe(p.count);
+      const normal = new THREE.Vector3();
+      let normalError = 0;
+      for (let i = 0; i < n.count; i++)
+        normalError = Math.max(
+          normalError,
+          Math.abs(normal.fromBufferAttribute(n, i).length() - 1),
+        );
+      expect(normalError).toBeLessThan(1e-5);
+      g.computeBoundingBox();
+      const { min, max } = g.boundingBox!;
+      expect(Math.max(max.x, -min.x)).toBeLessThanOrEqual(kind === 'bus' ? 0.508 : 0.504);
+      expect(Math.max(max.z, -min.z)).toBeLessThanOrEqual(0.506);
+      expect(Math.max(max.y, -min.y)).toBeLessThanOrEqual(0.5);
+      g.dispose();
+    }
+  }
+});
+
+it('assigns a distinct plate with clear top and bottom margins to every traffic slot', () => {
+  const atlas = fleetPlates();
+  try {
+    const { width, height, data } = atlas.image;
+    if (!(data instanceof Uint8Array)) throw Error('Missing single-channel atlas');
+    expect(width).toEqual(64);
+    expect(height).toEqual(MAX_NPC_SLOTS * 20);
+    const tiles = new Set<string>();
+    for (let i = 0; i < MAX_NPC_SLOTS; i++) {
+      const tile = data.slice(i * width * 20, (i + 1) * width * 20);
+      expect(tile.includes(255)).toBe(true);
+      expect(tile.slice(0, 5 * width).every((v) => v === 0)).toBe(true);
+      expect(tile.slice(-5 * width).every((v) => v === 0)).toBe(true);
+      tiles.add(tile.join(','));
+    }
+    expect(tiles.size).toBe(MAX_NPC_SLOTS);
+  } finally {
+    atlas.dispose();
+  }
+});
+
+it('separates turn and stop lenses even when braking with both blinkers', () => {
+  const on = trafficSignal(false),
+    indicator = trafficSignal(true),
+    running = runningLights();
+  try {
+    for (const g of [on, indicator, running]) g.computeBoundingBox();
+    expect(on.boundingBox!.max.z - running.boundingBox!.max.z).toBeGreaterThan(0.001);
+    expect(running.boundingBox!.min.z).toBeGreaterThan(-0.503);
+    const top = indicator.boundingBox!.max.y - 0.149;
+    expect(top).toBeLessThan(on.boundingBox!.min.y - 0.036);
+    const edge = 0.338 + indicator.boundingBox!.max.x;
+    expect(edge).toBeGreaterThan(0.44);
+    expect(edge).toBeLessThan(0.45);
+  } finally {
+    on.dispose();
+    indicator.dispose();
+    running.dispose();
   }
 });

@@ -1,4 +1,5 @@
 import { candidateRun } from '../art/served';
+import { graphicsError } from './graphics-errors';
 import { useLicense } from './licensed';
 import { useEnglish } from './language';
 import { startShift } from './start-shift';
@@ -42,10 +43,7 @@ async function run(engine: string, launcher: BrowserType, host: string) {
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('crash', () => errors.push('crash'));
     page.on('console', (message) => {
-      if (
-        engine === 'chrome' &&
-        (message.type() === 'error' || /validation error|shader error/i.test(message.text()))
-      )
+      if (engine === 'chrome' && (message.type() === 'error' || graphicsError.test(message.text())))
         errors.push(message.text());
     });
     await page.addInitScript(installDrawCounter, fallback);

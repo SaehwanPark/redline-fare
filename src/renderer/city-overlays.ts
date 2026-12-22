@@ -27,6 +27,7 @@ import { buildShopfronts } from './shopfronts';
 import { buildRoadway } from './roadway';
 import { TrafficSignals } from './traffic-signals';
 import { riverNormals } from './textures';
+import type { CitySky } from './city-sky';
 import { TrafficModels } from './traffic-models';
 
 const MAX_CHEVRONS = 64;
@@ -269,6 +270,10 @@ export class CityOverlays {
       tBeaconGeom,
       tBeaconMat,
     );
+  }
+
+  coatTraffic(sky: CitySky) {
+    this.traffic.coat(sky);
   }
 
   update(

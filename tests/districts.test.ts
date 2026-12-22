@@ -8,6 +8,14 @@ import { MeshBatch } from '../src/renderer/mesh-batch';
 it('keeps every triangle of the skyline and scenic crossing beyond one of the city boundaries', () => {
   const geometry = skylineGeometry(layout.halfExtentM, layout.waterZones![0]!);
   const p = geometry.getAttribute('position');
+  // This draw mixes steel (0) and facades (1) using a float shader input.
+  const layer = geometry.getAttribute('building');
+  expect(layer.array).toBeInstanceOf(Float32Array);
+  expect(layer.count).toBe(p.count);
+  const split = layer.array.indexOf(0);
+  expect(split).toBeGreaterThan(0);
+  expect(split % 3).toBe(0);
+  expect(layer.array.every((n, i) => n === Number(i < split))).toBe(true);
   let closest = Infinity;
   for (let i = 0; i < p.count; i += 3) {
     // Check a common half-space for each triangle. Checking just the

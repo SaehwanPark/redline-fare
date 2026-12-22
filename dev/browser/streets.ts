@@ -1,3 +1,4 @@
+import { graphicsError } from './graphics-errors';
 import { steady } from '../art/steady';
 import { inspectDrs } from '../art/drs';
 import { boarding } from '../art/boarding';
@@ -89,8 +90,7 @@ async function captureView(
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
     page.on('console', (msg) => {
-      if (msg.type() === 'error' || /validation error|shader error/i.test(msg.text()))
-        errors.push(msg.text());
+      if (msg.type() === 'error' || graphicsError.test(msg.text())) errors.push(msg.text());
     });
     if (backend === 'WebGL2')
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));

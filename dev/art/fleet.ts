@@ -1,4 +1,5 @@
 import { ghostOpacity } from './ghost-opacity';
+import { graphicsError } from '../browser/graphics-errors';
 import { fixedCamera } from './fixed-camera';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -40,8 +41,7 @@ async function visit(
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   page.on('console', (m) => {
-    if (m.type() === 'error' || /shader error|validation error/i.test(m.text()))
-      errors.push(m.text());
+    if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
   });
   try {
     if (backend === 'webgl2')

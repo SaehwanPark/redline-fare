@@ -5,7 +5,7 @@ import type { SessionHooks } from '../../src/center-session';
 import type { RawInputFrame, VehicleSnapshot } from '../../src/shared/types';
 import type { views } from '../browser/streets-observer';
 
-type Scene = (typeof views)[number];
+type Scene = (typeof views)[number] & { populateRamp?: boolean };
 type Start = Parameters<CitySimulation['spawnCall']>[0];
 
 declare global {
@@ -89,6 +89,13 @@ export function installReplay(view: Scene | null) {
         anchor.pos.z - anchor.dirZ * view.approach,
         Math.atan2(-anchor.dirX, -anchor.dirZ),
       );
+    // The reference cameras move only the player. A separate C2 control
+    // draws the initial traffic around the ramp before tick one.
+    if (view.populateRamp) {
+      if (view.id !== 'merge' || city.getVehicleSnapshot().tick !== 0)
+        throw Error('Unexpected ramp start');
+      city.traffic.reset(city.sim.rng, view.stage, anchor.pos.x, anchor.pos.z);
+    }
     revision = city.sim.getPoseRevision();
     Object.assign(options, {
       tier: 'standard_vip',
@@ -103,6 +110,10 @@ export function installReplay(view: Scene | null) {
     };
   };
   const replay = {
+    ramp() {
+      if (!city || !view?.populateRamp) throw Error('Missing ramp experiment');
+      return city;
+    },
     load(data: string) {
       tape = new Float64Array(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer);
       if (!tape.length || tape.length % 9) throw Error('Truncated tape');

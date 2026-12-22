@@ -449,6 +449,33 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/traffic-panels.ts",
+      "purpose": "Rounded body panels, roof and windscreen sections for urban traffic",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/traffic-finish.ts",
+      "purpose": "Shared sky reflections and rear demister wires for nearby vehicles",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/traffic-plates.ts",
+      "purpose": "Original raster lettering and registration strip for 48 traffic slots",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/traffic-coachwork.ts",
       "purpose": "Body shells, glazing, wheels and light clusters on traffic vehicles",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",

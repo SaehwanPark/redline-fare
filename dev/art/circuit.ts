@@ -1,3 +1,4 @@
+import { graphicsError } from '../browser/graphics-errors';
 import { hold } from './hold';
 import { inspectDrs } from './drs';
 import { chromium } from 'playwright';
@@ -87,8 +88,7 @@ await withPreview(async (url) => {
           const errors: string[] = [];
           page.on('pageerror', (e) => errors.push(e.message));
           page.on('console', (m) => {
-            if (m.type() === 'error' || /shader error|validation error/i.test(m.text()))
-              errors.push(m.text());
+            if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
           });
           try {
             await page.addInitScript(

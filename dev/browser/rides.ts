@@ -1,3 +1,5 @@
+import { candidateRun } from '../art/served';
+import { graphicsError } from './graphics-errors';
 import { issued, useLicense } from './licensed';
 import { useEnglish } from './language';
 import { startShift } from './start-shift';
@@ -22,7 +24,11 @@ async function replay(browser: Browser, url: string, philly: boolean) {
   const page = await browser.newPage({ viewport });
   const draws: number[] = [];
   const errors: string[] = [];
+  const proof = candidateRun(page, url);
   page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
+  });
   try {
     await page.addInitScript(installClock, frameMs);
     await page.addInitScript(installDrawCounter, fallback);
@@ -162,10 +168,6 @@ async function replay(browser: Browser, url: string, philly: boolean) {
       firstPeakFrame: draws.indexOf(peak) + 1,
     };
     console.log(result);
-    writeFileSync(
-      'artifacts/browser/' + scene + '-' + backend + '-draws.json',
-      JSON.stringify({ ...result, draws }),
-    );
     assert.equal(draws.length, recording.frames.length);
     assert(
       draws.every((n) => n > 0),
@@ -183,7 +185,12 @@ async function replay(browser: Browser, url: string, philly: boolean) {
         },
       );
     }
+    const candidate = await proof?.();
     assert.deepEqual(errors, []);
+    writeFileSync(
+      'artifacts/browser/' + scene + '-' + backend + '-draws.json',
+      JSON.stringify({ ...result, draws, candidate }),
+    );
   } finally {
     await page.close();
   }

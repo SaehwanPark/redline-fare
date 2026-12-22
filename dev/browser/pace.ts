@@ -1,3 +1,4 @@
+import { graphicsError } from './graphics-errors';
 import { wallStills } from '../art/wall-stills';
 import { paceStills } from '../art/pace-stills';
 import assert from 'node:assert/strict';
@@ -24,8 +25,7 @@ async function capture(browser: Browser, base: string, clip: PaceClip) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (m.type() === 'error' || /validation error|shader error/i.test(m.text()))
-      errors.push(m.text());
+    if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
   });
   await page.goto(base + '?pace=' + clip);
   await page

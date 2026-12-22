@@ -72,6 +72,10 @@ export function wheelView() {
         return ctx.getImageData(0, 0, w, h).data;
       },
     };
+    // Prime the diagnostic side camera at this exact tick, before
+    // differencing the two shadow states. The game screenshot has
+    // already been saved, and the car and simulation remain untouched.
+    rd.render(scene, eye);
     const a = surface.shoot();
     const png = capture.toDataURL().split(',')[1]!;
     const refs = positions.map(({ contact }) => {

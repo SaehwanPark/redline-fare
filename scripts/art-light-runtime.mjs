@@ -95,7 +95,7 @@ for (const [i, run] of runs.entries()) {
       assert.equal(a.backend, key);
       assert.equal(a.interval, 4096);
       assert.equal(a.startFrame, 1000);
-      const firstReceipt = ['1.33.0', '1.36.2'].includes(s.build.version) ? 3422 : 3348;
+      const firstReceipt = ['1.33.0', '1.38.0'].includes(s.build.version) ? 3422 : 3348;
       assert.equal(a.frames, a === s.city ? firstReceipt - a.startFrame : 3920);
       assert(a.categories.renderer > 0 && a.bytesPerFrame > a.categories.renderer);
     }

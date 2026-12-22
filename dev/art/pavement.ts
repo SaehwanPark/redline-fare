@@ -1,3 +1,4 @@
+import { graphicsError } from '../browser/graphics-errors';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ try {
       const page = await browser.newPage();
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('console', (m) => {
-        if (m.type() === 'error' || /validation error/i.test(m.text())) errors.push(m.text());
+        if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
       });
       await page.goto(server.resolvedUrls!.local[0]! + 'dev/art/pavement.html');
       await page.waitForFunction(() => !!window.studyRoad);

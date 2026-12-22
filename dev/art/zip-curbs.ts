@@ -1,3 +1,4 @@
+import { graphicsError } from '../browser/graphics-errors';
 // Sample a stationary car on the approach to every pickup using the
 // original release. Compare this to the driving tests separately.
 import { createHash } from 'node:crypto';
@@ -155,8 +156,7 @@ async function record(page: Page, url: string, backend: string, target: Target) 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (m.type() === 'error' || /validation error|shader error/i.test(m.text()))
-      errors.push(m.text());
+    if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
   });
   const received = servedFiles(page, url, manifest);
   if (backend === 'WebGL2')

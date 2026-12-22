@@ -3,10 +3,17 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
-## [1.36.2] - 2026-12-22
+## [1.38.0] - 2026-12-22
 
 - Compare the ten original drives using the camera from 1.26.0 and the current chase camera. Replay the controls against the files extracted from each ZIP.
 - Check the files Chrome received, saved progress, lap and ghost compatibility, tyre contact, curb stops and the two 30-minute drives on each renderer.
+- Round the bodywork of nearby traffic and reflect the live sky on its glass and paint. Separate turn signals from brake lights and keep each vehicle's plate through changes in the visible fleet.
+- Verify both the steel bridge and the lit rooms of Old City in the same candidate ZIP.
+
+## [1.37.0] - 2026-12-22
+
+- Restore the [steel arch and distant Philadelphia buildings](docs/art-skyline.md) on WebGL2, including their lit windows at night.
+- Keep lit rooms, blinds and their reflections on the car consistent between the two renderers.
 
 ## [1.36.1] - 2026-12-22
 
