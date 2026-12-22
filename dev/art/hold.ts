@@ -2,8 +2,9 @@ import type { Page } from 'playwright';
 
 // Hold a fixed pose in production camera and rendering state. Cross an
 // animation frame between submissions, unlike the cloned light passes.
-export async function hold(page: Page, count = 120) {
-  return page.evaluate(async (steps) => {
+export async function hold(page: Page, count = 120, recordPixels = false) {
+  const settings = { steps: count, pixels: recordPixels };
+  return page.evaluate(async ({ steps, pixels }) => {
     const stage = window.circuitHooks.renderer;
     const scene = stage['built'].scene;
     const backend = stage['renderer'];
@@ -15,11 +16,18 @@ export async function hold(page: Page, count = 120) {
     ctx.globalCompositeOperation = 'copy';
     let reference: Uint8ClampedArray | undefined;
     const rows = [];
+    const hashes: string[] = [];
+    let first: string | undefined;
     for (let index = -1; index < steps; index++) {
       await new Promise(requestAnimationFrame);
       backend.render(scene, camera);
       ctx.drawImage(backend.domElement, 0, 0);
       const rgb = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      if (pixels) {
+        if (!reference) first = canvas.toDataURL('image/png').split(',')[1]!;
+        const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', rgb));
+        hashes.push(Array.from(bytes, (x) => x.toString(16).padStart(2, '0')).join(''));
+      }
       if (!reference) {
         reference = rgb;
         continue;
@@ -58,6 +66,12 @@ export async function hold(page: Page, count = 120) {
               },
       });
     }
-    return { backend: backend.backendName, width: canvas.width, height: canvas.height, rows };
-  }, count);
+    return {
+      backend: backend.backendName,
+      width: canvas.width,
+      height: canvas.height,
+      rows,
+      ...(pixels && { hashes, first }),
+    };
+  }, settings);
 }

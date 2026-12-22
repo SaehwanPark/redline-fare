@@ -7,6 +7,7 @@ import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { packed } from './art-water-strikes.mjs';
 import { file, sha, read } from './art-camera-views.mjs';
 import { differences, verifyOutside } from './art-pixel-changes.mjs';
+import { compareStreetTyres } from './art-tyre-streets.mjs';
 
 function patchBounds({ pose, positions }, side) {
   const centre = new Vector3().fromArray(pose.car);
@@ -77,6 +78,13 @@ export function startingWheels(data, current, dir) {
   // Verify the original 1.36.1 capture against its own replay, then
   // keep the 1.37.0 lighting change separate from the new traffic.
   const runs = ['', 'parked0', 'parked1', 'parkedSky'];
+  const prior =
+    current.version === '1.39.0'
+      ? packed('docs/metrics/1.38.0-release-surfaces.json.gz').parked
+      : null;
+  if (prior) runs.push('streets-before');
+  const last = prior && packed('docs/metrics/1.38.0-release-views.json.gz').after.manifest;
+  if (dir && prior) assert.deepEqual(read(dir, 'parkedPrior', 'candidate.json'), last);
   if (dir) data.sky = read(dir, 'parkedSky', 'candidate.json');
   const { version, revision, zip } = data.sky;
   assert.equal(version, '1.37.0');
@@ -88,7 +96,7 @@ export function startingWheels(data, current, dir) {
     );
   assert.equal(data.parked.length, runs.length);
   for (const [n, items] of data.parked.entries()) {
-    const source = n === 1 ? manifest : n === 3 ? data.sky : current;
+    const source = n === 1 ? manifest : n === 3 ? data.sky : n === 4 ? last : current;
     const info = { views: 0, patchPixels: 0, background: 0, different: 0 };
     let contacts = 0,
       peak = 0;
@@ -115,15 +123,25 @@ export function startingWheels(data, current, dir) {
         assert.equal(f.sides.length, 2);
         for (const [k, side] of f.sides.entries()) {
           const suffix = base + '-' + side.sign + '.png';
+          // Replay the original skyline comparison against the exact 1.38.0
+          // files. Capture those files afresh as a separate control too.
+          const repeatPrior = prior && n >= 3;
           const paths = dir && {
-            first: join(dir, n === 1 ? 'parkedBase' : '', 'parked', suffix),
+            first: join(
+              dir,
+              n === 1 ? 'parkedBase' : repeatPrior ? 'parkedPrior' : '',
+              'parked',
+              suffix,
+            ),
             path: join(dir, runs[n], 'parked', suffix),
           };
           const first = reference.sides[k];
-          const other = n === 1 ? first : data.parked[0][i].frames[j].sides[k];
-          if (paths && n === 1) assert.equal(file(paths.first), first.sha);
+          const other =
+            n === 1 ? first : (repeatPrior ? prior : data.parked)[0][i].frames[j].sides[k];
+          if (paths && (n === 1 || repeatPrior)) assert.equal(file(paths.first), other.sha);
           checkSide(f, side, first, other, paths, info);
           if (n === 3) {
+            if (prior) assert.deepEqual(side.imageDiff, prior[3][i].frames[j].sides[k].imageDiff);
             if (paths)
               side.skyline =
                 side.sha === first.sha
@@ -153,4 +171,5 @@ export function startingWheels(data, current, dir) {
     assert(info.patchPixels > 0 && peak < 2);
     console.log(source.version, 'title and start', contacts, peak, info);
   }
+  if (prior) compareStreetTyres(data, [last, current], dir, patchBounds);
 }

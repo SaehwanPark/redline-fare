@@ -11,11 +11,11 @@ import {
   fixedViews,
   checkSight,
   collectBoarding,
-  boardingTakes,
   verifyBoarding,
   views,
 } from './art-street-views.mjs';
 import { hash, packed, save } from './art-water-strikes.mjs';
+import { boardingTakes, verifySeries } from './art-boarding-repeats.mjs';
 
 const [version, dir, before] = process.argv.slice(2);
 const first = version === '1.32.0';
@@ -184,7 +184,8 @@ if (final) {
   }
 }
 checkSight(reference, run);
-verifyBoarding(data.boarding, run, data.firstBoarding);
+if (version === '1.39.0') verifySeries(data, dir);
+else verifyBoarding(data.boarding, run, data.firstBoarding);
 if (final) assert.equal(data.matched.length, 24);
 compareGuides(reference.guides, run.guides, build, data.matched);
 const [previous, current] = base.transitions;

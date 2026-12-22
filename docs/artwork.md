@@ -280,6 +280,8 @@ GP 피트와 북쪽 금속 방호벽, 남쪽 목재 벽과 볏짚 등 시설을 
 
 [1.38.0의 주행과 화면](art-candidate.md) · [배포 ZIP과 원자료 재현](art-candidate-replay.md)에서 #114의 10장면과 장거리 주행, 기록·저장·접촉·성능을 확인했다. [합류로의 교통](art-traffic.md)에는 주변 차량의 시안별 제외 근거와 선택한 표현을 남겼다.
 
+[1.39.0 주행 영상](art-motion.md) · [촬영 절차](art-motion-replay.md)에서 #115의 일곱 장면을 대조한다. 1.38.0의 거리 소품과 신호등, 경사면의 그림자 문제를 발견하고 수정한 내용을 담았다.
+
 **통과 조건** — 동일 후보의 화면·장거리 회귀·음향 포함 영상과 배포 자료를 대조한다.
 
 기존 검사 · `npm run package:release` · `npm run test:browser:circuit-production -- --track=north --minutes=30` · `npm run test:browser:endurance -- chrome` · `npm run capture:circuit` · `npm run test:browser:pace`

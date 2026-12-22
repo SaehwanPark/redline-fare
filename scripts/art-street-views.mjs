@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { compareMasks } from './art-shops.mjs';
 import { contactSheet, frame } from './art-sheets.mjs';
 import { hash, packed } from './art-water-strikes.mjs';
+import { sha } from './art-camera-views.mjs';
 import { differences, verifyOutside } from './art-pixel-changes.mjs';
 
 const methods = ['WebGPU', 'WebGL2'];
@@ -92,7 +93,7 @@ function checkSight(reference, run) {
 // Consecutive calls to replayKeys run faster than the DOM clock. Run
 // both captures through the actual HUD and keep their independent PNG
 // digests, the passenger mask and the speed at each recorded position.
-function collectBoarding(root, compare) {
+function collectBoarding(root, compare, cache = new Map()) {
   return methods.map((backend) =>
     [1, 2].map((pass) => {
       const path = join(root, 'boarding-' + pass, 'old-city-' + backend.toLowerCase());
@@ -104,37 +105,45 @@ function collectBoarding(root, compare) {
           const image = path + suffix;
           const reference =
             compare && join(compare, 'boarding-1', 'old-city-' + backend.toLowerCase() + suffix);
+          const png = hash(image);
+          const anchor = reference && hash(reference);
+          const key = anchor && anchor + png;
+          if (key && !cache.has(key))
+            cache.set(key, anchor === png ? [] : differences(reference, image));
           return {
             state,
             backend: light.backend,
             person: light.human?.changed ?? 0,
-            png: hash(image),
-            ...(reference ? { changes: differences(reference, image) } : {}),
+            png,
+            ...(key ? { changes: cache.get(key) } : {}),
           };
         }),
       };
     }),
   );
 }
-function boardingTakes(dir) {
-  // Four chronological full runs, then an independent repeat of all four.
-  const repeat = join(dir, 'boarding-3');
-  function series(a, b, reference) {
-    const first = collectBoarding(a, reference);
-    return collectBoarding(b, reference).map((second, i) => [...first[i], ...second]);
-  }
-  return {
-    firstBoarding: series(join(dir, 'first-boarding'), dir, repeat),
-    boarding: series(repeat, join(dir, 'boarding-4')),
-  };
-}
-
 // Require the entire five-image RGB residual pattern, including every
 // coordinate and both colour triples, to have been observed before.
 function compareBoardingPixels(first, index) {
   const prior = packed('docs/metrics/1.38.0-streets.json.gz').firstBoarding[index];
   const pattern = (r) => r.samples.map((s) => s.changes);
   const known = prior.map(pattern);
+  if (index === 0) {
+    // The two original WebGPU runs were identical. The second backdrop
+    // appeared six times on the 1.38.0 ZIP in a separate 24-run control
+    // recorded before the final build. Pin that entire control, including
+    // all PNGs, traces and RGB tuples, independently of the new samples.
+    const controls = packed('docs/metrics/1.39.0-motion/withdrawn-boarding.json.gz').series
+      .prior[0];
+    assert.equal(
+      sha(JSON.stringify(controls)),
+      '052e8dd37f899787ee9118c0a7c77240e4d0cd1af70446e919f8f840ae986af8',
+    );
+    const extra = controls.map(pattern).filter((frames) => frames.some((rows) => rows.length));
+    assert.equal(extra.length, 6);
+    for (const frames of extra) assert.deepEqual(frames, extra[0]);
+    known.push(extra[0]);
+  }
   for (const images of known.slice()) {
     known.push(images.map((rows) => rows.map(([p, r, g, b, x, y, z]) => [p, x, y, z, r, g, b])));
   }
@@ -269,7 +278,7 @@ export {
   fixedViews,
   checkSight,
   collectBoarding,
-  boardingTakes,
+  verifyFirst,
   verifyBoarding,
   views,
 };

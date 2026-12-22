@@ -11,6 +11,7 @@ import { filmRecorder } from './take-encode';
 import type { Frame } from './take-frame';
 import { sweepCells, fadeEnds } from './take-sweep';
 import { heldPixels } from './take-hold';
+import { holdLayer } from './take-signal';
 import { streetVisibility } from './street-submissions';
 import { mapPaint } from './take-map';
 import { compareSelection, crossings, signalSelection } from './take-cuts';
@@ -20,7 +21,18 @@ assert(source && current && root && name && Object.hasOwn(takes, name));
 const id = name as TakeId;
 assert(
   options.every((o) =>
-    ['--webgl2', '--film', '--cuts', '--first-paint', '--cells', '--settle', '--spill'].includes(o),
+    [
+      '--webgl2',
+      '--film',
+      '--cuts',
+      '--first-paint',
+      '--cells',
+      '--settle',
+      '--spill',
+      '--signal',
+      '--street',
+      '--wall',
+    ].includes(o),
   ),
 );
 const gl = options.includes('--webgl2');
@@ -29,6 +41,10 @@ const inspect = options.includes('--cuts');
 const sweep = options.includes('--cells');
 const settle = options.includes('--settle');
 const spill = options.includes('--spill');
+const wall = options.includes('--wall');
+const signal = options.includes('--signal') || wall;
+const street = options.includes('--street') || wall;
+if (signal || street) assert(inspect && id === 'merge' && !recording);
 if (spill) assert(inspect && id === 'old-city' && !settle);
 if (settle) assert(inspect && (id === 'merge' || id === 'old-city'));
 if (sweep) assert(inspect && id === 'merge');
@@ -100,6 +116,10 @@ try {
                 assert.deepEqual(control.here, r.position);
                 assert.deepEqual(await page.evaluate(signalSelection), list);
                 cuts.push({ frame, ...control, enter, leave, previous: previous.frame });
+                if (signal && frame === 308) {
+                  await holdLayer(page, location, frame, 'signal', wall);
+                  assert.deepEqual(await page.evaluate(signalSelection), list);
+                }
                 await page.evaluate(() => new Promise(window.nativeFrame!));
               }
             }
@@ -114,6 +134,9 @@ try {
               previous: previous.position,
             });
             assert.deepEqual(control.here, r.position);
+            if (street && layer === 'street' && frame === 254) {
+              await holdLayer(page, location, frame, 'street', wall);
+            }
             const curb = spill && [21, 129, 350, 406].includes(frame);
             if ((settle || curb) && layer === 'redraw') {
               const exposure = async (name: string) => {

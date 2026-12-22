@@ -149,7 +149,8 @@ await withPreview(async (url) => {
             await page.waitForTimeout(180);
             await page.screenshot({ path: base + '.png' });
             if (process.argv.includes('--hold')) {
-              const stats = await hold(page);
+              const { first, ...stats } = await hold(page, 120, process.argv.includes('--rgba'));
+              if (first) writeFileSync(base + '.canvas.png', Buffer.from(first, 'base64'));
               writeFileSync(base + '.hold.json', JSON.stringify(stats));
               assert(
                 stats.rows.every((r) => r.changed === 0),

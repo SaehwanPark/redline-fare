@@ -69,7 +69,13 @@ export function motionPixels(path, count) {
   return scanPixels(data, count);
 }
 
-export function similarity(master, video, frames) {
+export function similarity(
+  master,
+  video,
+  frames,
+  reference = 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+  crop = 'null',
+) {
   const lines = execFileSync(
     'ffmpeg',
     [
@@ -86,7 +92,7 @@ export function similarity(master, video, frames) {
       '-filter_complex_threads',
       '2',
       '-filter_complex',
-      '[0:v]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[ref];[ref][1:v]ssim=stats_file=-',
+      `[0:v]${reference}[ref];[1:v]${crop}[test];[ref][test]ssim=stats_file=-:shortest=1`,
       '-an',
       '-f',
       'null',

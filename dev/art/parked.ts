@@ -12,6 +12,7 @@ import { installClock } from '../browser/keyboard';
 import { issued } from '../browser/licensed';
 import { servedFiles } from './served';
 import { zipSite } from './zip-site';
+import { parkedSigns } from './parked-signs';
 import { wheelView } from './tyre-view';
 import { streetVisibility } from './street-submissions';
 
@@ -111,6 +112,8 @@ async function check(page: Page, car: (typeof cars)[number], fallback: boolean) 
       layers.map((s) => s.changes.length).join('/'),
     );
     frames.push({ view, image, ...info, sides: layers });
+    if (isolate && view === 'title' && car === 'awd_hatch' && process.env.REDLINE_PARKED_SIGNS)
+      await parkedSigns(page, base);
   }
   const responses = await collect();
   assert.deepEqual(errors, []);
