@@ -1,3 +1,5 @@
+import { bays, floors, hallProfile } from './hall-profile';
+import type { HallFinish } from './hall-atlas';
 import { addClockHands } from './tower-clock';
 import * as THREE from 'three';
 import type { LandmarkDef } from '../shared/city-pack';
@@ -108,18 +110,26 @@ function clockTower(wall: MeshBatch, glow: MeshBatch, h: number, cap: number) {
 
 // Decorative stonework at car height is inset into the box. The sill,
 // voussoirs and upper colonnade can project above the driver's head.
-function elevation(lm: LandmarkDef, wall: MeshBatch, side: number) {
-  const brick = lm.kind === 'independence_hall';
+function elevation(lm: LandmarkDef, wall: MeshBatch, side: number, finish: HallFinish) {
+  const { brick, w, d, h, radius, spring, paneWidth, paneHeight } = hallProfile(lm, side % 2 === 1);
   const yaw = (side * Math.PI) / 2;
-  const w = side % 2 ? lm.halfLengthZ : lm.halfWidthX;
-  const d = side % 2 ? lm.halfWidthX : lm.halfLengthZ;
-  const h = lm.heightM;
   const trim = brick ? 0xf7e9d0 : 0xe4dac6;
   const grey = brick ? 0xcdbfa5 : 0xaa9f8c;
   const sash = brick ? 0xbfb39c : 0x746a59;
   const ink = 0x233347;
-  const face = (geo: THREE.BufferGeometry, x: number, y: number, depth: number, tint: number) =>
+  const gate = brick ? 0x663124 : 0x1c2d41;
+  const face = (
+    geo: THREE.BufferGeometry,
+    x: number,
+    y: number,
+    depth: number,
+    tint: number,
+    paint = false,
+  ) => {
+    const start = wall.vertexCount;
     wall.add(geo.translate(x, y, d + depth).rotateY(yaw), tint);
+    if (paint) finish.push([start, wall.vertexCount]);
+  };
   const block = (
     x: number,
     y: number,
@@ -128,21 +138,34 @@ function elevation(lm: LandmarkDef, wall: MeshBatch, side: number) {
     height: number,
     depth: number,
     tint: number,
-  ) => face(new THREE.BoxGeometry(width, height, depth), x, y, z, tint);
-  const panel = (x: number, y: number, z: number, width: number, height: number, tint: number) => {
+    paint = false,
+  ) => face(new THREE.BoxGeometry(width, height, depth), x, y, z, tint, paint);
+  const panel = (
+    x: number,
+    y: number,
+    z: number,
+    width: number,
+    height: number,
+    tint: number,
+    paint = false,
+  ) => {
     const bottom = Math.max(baseHeight, y - height / 2);
     const top = y + height / 2;
     if (top > bottom)
-      face(new THREE.PlaneGeometry(width, top - bottom), x, (top + bottom) / 2, z, tint);
+      face(new THREE.PlaneGeometry(width, top - bottom), x, (top + bottom) / 2, z, tint, paint);
   };
 
-  const radius = Math.min(w * 0.117, h * 0.054);
-  const spring = h * 0.114;
-  const gate = brick ? 0x663124 : 0x1c2d41;
   // Tessellate the base course directly on the collision box. A recess
   // or a projecting step here would mislead a driver parking at the gate.
   const base = (from: number, to: number, tint: number) =>
-    face(new THREE.PlaneGeometry(to - from, baseHeight), (to + from) / 2, baseHeight / 2, 0, tint);
+    face(
+      new THREE.PlaneGeometry(to - from, baseHeight),
+      (to + from) / 2,
+      baseHeight / 2,
+      0,
+      tint,
+      tint !== trim,
+    );
   const jamb = radius * 1.32;
   base(-w, -jamb, lm.primaryColorHex);
   base(-jamb, -radius, trim);
@@ -154,8 +177,8 @@ function elevation(lm: LandmarkDef, wall: MeshBatch, side: number) {
     block(x, h * 0.124, 0.042, w - jamb, h * 0.004, 0.419, 0x7a7267);
     block(x, h * 0.132, 0.108, w - jamb, h * 0.011, 0.667, trim);
   }
-  panel(0, spring * 0.5, -0.059, radius * 2, spring, gate);
-  face(new THREE.CircleGeometry(radius, 18, 0, Math.PI), 0, spring, -0.056, gate);
+  panel(0, spring * 0.5, -0.059, radius * 2, spring, gate, true);
+  face(new THREE.CircleGeometry(radius, 18, 0, Math.PI), 0, spring, -0.056, gate, true);
   face(new THREE.RingGeometry(radius, radius * 1.28, 20, 1, 0, Math.PI), 0, spring, 0.158, trim);
   for (let i = 0; i < 13; i++) {
     const a = (i * Math.PI) / 13;
@@ -169,8 +192,8 @@ function elevation(lm: LandmarkDef, wall: MeshBatch, side: number) {
   }
   block(0, spring + radius * 1.21, 0.225, 0.77, 1.27, 0.369, trim);
   for (const i of [-1, 0, 1]) {
-    panel(i * radius * 0.667, spring * 0.442, -0.03, radius * 0.602, spring * 0.69, 0x344454);
-    panel(i * radius * 0.667, spring * 0.414, -0.01, radius * 0.54, spring * 0.6, gate);
+    panel(i * radius * 0.667, spring * 0.442, -0.03, radius * 0.602, spring * 0.69, 0x344454, true);
+    panel(i * radius * 0.667, spring * 0.414, -0.01, radius * 0.54, spring * 0.6, gate, true);
   }
   for (const s of [-1, 1]) {
     panel(s * radius * 1.16, spring * 0.5, 0, radius * 0.32, spring, trim);
@@ -188,8 +211,7 @@ function elevation(lm: LandmarkDef, wall: MeshBatch, side: number) {
     );
   }
   const middle = 0.216 * h;
-  const paneW = 0.054 * w;
-  block(0, middle, 0.19, w * 0.496, h * 0.094, 0.56, ink);
+  block(0, middle, 0.19, w * 0.496, h * 0.094, 0.56, ink, true);
   for (let j = -3; j <= 3; j++)
     block(j * w * 0.078, middle, 0.45, w * 0.023, h * 0.11, 0.694, trim);
   block(0, middle - 0.048 * h, 0.224, 0.593 * w, h * 0.009, 0.77, grey);
@@ -203,10 +225,44 @@ function elevation(lm: LandmarkDef, wall: MeshBatch, side: number) {
       trim,
     );
     block(0, h * 0.279, 0.47, w * 0.721, 0.242, 0.338, grey);
+    // A vent recessed between the raking cornices of the pediment.
+    const iris = Math.min(h * 0.032, w * 0.053);
+    face(new THREE.CircleGeometry(iris, 24), 0, h * 0.318, 0.191, shadow);
+    face(new THREE.TorusGeometry(iris, 0.142, 6, 24), 0, h * 0.318, 0.211, grey);
+    for (const row of [-2, -1, 0, 1, 2]) {
+      const inset = row * 0.307;
+      block(
+        0,
+        h * 0.318 + iris * inset,
+        0.237,
+        1.79 * iris * Math.sqrt(1 - inset * inset),
+        0.094,
+        0.116,
+        sash,
+      );
+    }
+    for (const sign of [-1, 1]) {
+      const run = w * 0.337,
+        rise = h * 0.111;
+      face(
+        new THREE.BoxGeometry(Math.hypot(run, rise), 0.147, w * 0.096).rotateZ(
+          -sign * Math.atan2(rise, run),
+        ),
+        sign * run * 0.5,
+        h * 0.338,
+        -w * 0.023,
+        grey,
+      );
+    }
+    for (let i = -14; i <= 14; i++)
+      block(i * w * 0.023, h * 0.274, 0.492, w * 0.011, 0.241, 0.294, trim);
     for (const i of [-6, -5, -4, -3, 3, 4, 5, 6]) {
       const x = (w * i) / 7;
       block(x, h * 0.285, -w * 0.041, w * 0.069, h * 0.071, w * 0.081, trim);
       block(x, h * 0.286, 0, w * 0.046, h * 0.049, 0.18, ink);
+      block(x, h * 0.286, 0.118, 0.11, h * 0.049, 0.082, sash);
+      for (const y of [0.276, 0.292]) block(x, h * y, 0.119, w * 0.046, 0.09, 0.081, sash);
+      block(x, h * 0.26, 0.164, w * 0.062, 0.232, 0.32, grey);
       face(
         new THREE.ConeGeometry(1, 0.92, 4).rotateY(Math.PI / 4).scale(w * 0.066, 1, w * 0.075),
         x,
@@ -226,13 +282,13 @@ function elevation(lm: LandmarkDef, wall: MeshBatch, side: number) {
     block(0, h * 0.378, -w * 0.143, w * 0.262, h * 0.008, w * 0.273, trim);
     face(new THREE.ConeGeometry(0.522, h * 0.056, 6), 0, h * 0.407, -w * 0.143, slate);
   }
-  for (const i of [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]) {
+  for (const i of bays) {
     const x = (i * w) / 7;
-    const width = paneW * (brick ? 1 : 1.17);
-    for (const floor of [0.079, 0.186]) {
+    const width = paneWidth;
+    for (const floor of floors) {
       const y = h * floor,
-        height = h * (brick ? 0.067 : 0.074);
-      panel(x, y, -0.054, width, height, ink);
+        height = paneHeight;
+      panel(x, y, -0.054, width, height, ink, true);
       panel(x, y, -0.024, 0.121, height, sash);
       panel(x, y + height * 0.144, -0.017, width, 0.138, grey);
       block(x, y + height * 0.543, 0.09, width * 1.353, 0.337, 0.758, trim);
@@ -240,8 +296,10 @@ function elevation(lm: LandmarkDef, wall: MeshBatch, side: number) {
       if (floor === 0.186 || !brick)
         block(x, y - height * 0.519, 0.091, width * 1.286, 0.238, 0.567, trim);
     }
-    const edge = x - w * 0.069;
-    panel(edge, h * 0.118, 0, w * 0.031, h * 0.236, trim);
+    const edge = x + Math.sign(x) * w * 0.069;
+    // Finish on the upper belt course instead of leaving a cut
+    // end where a long pilaster would meet the collider below.
+    panel(edge, h * 0.186, 0, w * 0.019, h * 0.102, trim);
     if (!brick) {
       block(edge, h * 0.193, 0.094, w * 0.041, h * 0.123, 0.615, trim);
       block(edge, h * 0.246, 0.162, w * 0.063, 0.679, 0.937, grey);
@@ -252,18 +310,25 @@ function elevation(lm: LandmarkDef, wall: MeshBatch, side: number) {
   }
 }
 
-export function civicHall(lm: LandmarkDef, wall: MeshBatch, glow: MeshBatch) {
+export function civicHall(
+  lm: LandmarkDef,
+  wall: MeshBatch,
+  glow: MeshBatch,
+  finish: HallFinish = [],
+) {
   const w = lm.halfWidthX,
     l = lm.halfLengthZ,
     h = lm.heightM;
   const brick = lm.kind === 'independence_hall';
   const roof = brick ? 0x484248 : lm.accentColorHex;
   const trim = brick ? 0xf0e5ca : limestone;
+  const body = wall.vertexCount;
   wall.box(
     lm.primaryColorHex,
     [2 * w - 0.17, h * 0.269 - baseHeight + 0.04, 2 * l - 0.17],
     [0, h * 0.1345 + baseHeight / 2 - 0.02, 0],
   );
+  finish.push([body, wall.vertexCount]);
   for (const ratio of [0.238, 0.262]) {
     wall.box(0x7a7267, [2 * w + 0.48, h * 0.004, 2 * l + 0.48], [0, h * (ratio - 0.008), 0]);
     wall.box(trim, [2 * w + 0.88, h * 0.011, 2 * l + 0.88], [0, h * ratio, 0]);
@@ -275,7 +340,7 @@ export function civicHall(lm: LandmarkDef, wall: MeshBatch, glow: MeshBatch) {
       .translate(0, h * 0.304, 0),
     roof,
   );
-  for (let i = 0; i < 4; i++) elevation(lm, wall, i);
+  for (let i = 0; i < 4; i++) elevation(lm, wall, i, finish);
   if (brick) {
     for (const i of [-1, 1])
       for (const j of [-1, 1]) {

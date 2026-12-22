@@ -3,6 +3,7 @@ import { porticoMaterial } from './portico-atlas';
 import type { Night } from './shop-glass';
 import { boathouses } from './boathouses';
 import { friendshipGate } from './friendship-gate';
+import { coatHall, hallMaterial, type HallFinish } from './hall-atlas';
 import { civicHall } from './civic-hall';
 import * as THREE from 'three';
 import type { LandmarkDef } from '../shared/city-pack';
@@ -20,6 +21,10 @@ export function buildLandmarks(landmarks: readonly LandmarkDef[], night: Night) 
   const facing = landmarks.some((lm) => lm.kind === 'station_30th' || lm.kind === 'art_museum')
     ? porticoMaterial(night, resources)
     : masonry;
+  const stone =
+    night && landmarks.some((lm) => lm.kind === 'city_hall' || lm.kind === 'independence_hall')
+      ? hallMaterial(landmarks, night, resources)
+      : undefined;
   for (const lm of landmarks) {
     const wall = new MeshBatch(),
       glow = new MeshBatch();
@@ -30,9 +35,17 @@ export function buildLandmarks(landmarks: readonly LandmarkDef[], night: Night) 
     else if (lm.kind === 'station_30th' || lm.kind === 'art_museum')
       solid = new THREE.Mesh(portico(lm, glow), facing);
     else {
-      if (lm.kind === 'chinatown_gate') friendshipGate(lm, wall, glow);
-      else setTime = civicHall(lm, wall, glow);
-      solid = new THREE.Mesh(wall.build(), masonry);
+      if (lm.kind === 'chinatown_gate') {
+        friendshipGate(lm, wall, glow);
+        solid = new THREE.Mesh(wall.build(), masonry);
+      } else {
+        const finish: HallFinish = [];
+        setTime = civicHall(lm, wall, glow, finish);
+        const geo = wall.build();
+        solid = stone
+          ? new THREE.Mesh(coatHall(lm, geo, finish), stone)
+          : new THREE.Mesh(geo, masonry);
+      }
     }
     solid.castShadow = solid.receiveShadow = true;
     const light = new THREE.Mesh(glow.build(), row ? lanterns : lamps);

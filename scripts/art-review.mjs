@@ -20,7 +20,16 @@ if (previous) {
   assert.equal(hash(raw), circuitBudgetSha256);
   const physics = files['S1-webgpu'].trace.state.physics;
   assert([2, 3].includes(physics));
-  const reset = ['1.31.0', '1.31.1', '1.32.0', '1.32.1', '1.33.0', '1.33.1'].includes(version);
+  const reset = [
+    '1.31.0',
+    '1.31.1',
+    '1.32.0',
+    '1.32.1',
+    '1.33.0',
+    '1.33.1',
+    '1.34.0',
+    '1.34.1',
+  ].includes(version);
   const rawImpacts = read(physics === 2 ? '1.26.0' : reset ? '1.31.0' : '1.27.1', 'art-impacts');
   assert.equal(hash(rawImpacts), contactsSha256);
   if (reset) {

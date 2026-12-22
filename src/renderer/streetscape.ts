@@ -83,6 +83,7 @@ export function buildStreetscape(
     graph.buildings,
     group,
     disposables,
+    layout.landmarks,
   );
   layers.push(...lamps.layers);
   return { layers, update: lamps.update };

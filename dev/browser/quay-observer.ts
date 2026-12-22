@@ -9,6 +9,9 @@ export const approaches = [
   ...hours.flatMap((stage) => [
     { id: 'dial-city-' + stage, x: 2.4, z: 225, yaw: 0, stage },
     { id: 'dial-old-' + stage, x: 520, z: 210, yaw: Math.PI, stage },
+    { id: 'dial-court-' + stage, x: 520, z: 248, yaw: Math.PI, stage },
+    { id: 'dial-door-' + stage, x: 515, z: 277, yaw: Math.PI, stage },
+    { id: 'dial-gate-' + stage, x: 2.4, z: 46, yaw: 0, stage },
   ]),
   { id: 'stripe-broad', x: 2.4, z: 355, yaw: 0, stage: 'midday' },
   { id: 'stripe-rail', x: -217.3, z: -270, yaw: 0, stage: 'midday' },

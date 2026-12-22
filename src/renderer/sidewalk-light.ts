@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { hallProfile, sconces } from './hall-profile';
+import type { LandmarkDef } from '../shared/city-pack';
 import type { BuildingBlockDef } from '../shared/road-graph';
 import { sidewalk } from '../shared/street-border';
 import type { StreetLamp } from '../shared/street-layout';
@@ -72,6 +74,7 @@ export function sidewalkLight(
   curbs: readonly CurbDef[],
   blocks: readonly BuildingBlockDef[],
   starts?: number[],
+  landmarks?: readonly LandmarkDef[],
 ) {
   const positions: number[] = [],
     uvs: number[] = [],
@@ -124,6 +127,28 @@ export function sidewalkLight(
     fold(d - lift, 3.1, 1);
   }
   starts?.push(indices.length);
+  // Sconces are permanent. Append their footprints outside all collapsible
+  // lamp ranges so a downed roadside pole cannot extinguish a doorway.
+  for (const lm of landmarks ?? []) {
+    if (lm.kind !== 'independence_hall' && lm.kind !== 'city_hall') continue;
+    for (let side = 0; side < 4; side++) {
+      const angle = lm.yawRad + (side * Math.PI) / 2;
+      const c = Math.cos(angle),
+        s = Math.sin(angle);
+      const { radius, d } = hallProfile(lm, side % 2 === 1);
+      sconces(radius, (x) => {
+        const k = positions.length / 3;
+        for (const v of [0, 1])
+          for (const u of [0, 1]) {
+            const a = x + (u - 0.5) * 8.18,
+              b = d + v * 5.18;
+            positions.push(lm.x + c * a + s * b, lift, lm.z + c * b - s * a);
+            uvs.push(u, 0.5 + v * 0.5);
+          }
+        indices.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+      });
+    }
+  }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));

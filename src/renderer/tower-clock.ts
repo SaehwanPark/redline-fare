@@ -21,7 +21,7 @@ function hands(batch: MeshBatch, height: number, hour: number) {
         const y = radius * (up * length - right * across);
         return [c * x + s * depth, centre + y, c * depth - s * x];
       };
-      const span = minutes ? 0.041 : 0.058;
+      const span = minutes ? 0.055 : 0.07;
       const tip = minutes ? 0.566 : 0.399;
       batch.quad(
         0x111a26,
