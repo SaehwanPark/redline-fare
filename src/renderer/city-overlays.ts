@@ -2,6 +2,7 @@ import { riverPlane } from './quay';
 import { waitingPlaces } from './boarding';
 import { WaitingPassenger } from './waiting-passenger';
 import { lawn } from './civic-ground';
+import { shopApron } from './plaza';
 import { buildSkyline } from './city-skyline';
 import { riverFinish } from './riverfront';
 import * as THREE from 'three';
@@ -163,27 +164,9 @@ export class CityOverlays {
       graph,
       this.group,
       this.disposables,
-      layout?.street?.borders,
+      layout,
       !!layout?.landmarks?.length && useNodes,
     );
-
-    if (layout?.potholes && layout.potholes.length > 0) {
-      const phGeom = new THREE.CircleGeometry(1, 10);
-      phGeom.rotateX(-Math.PI * 0.5);
-      const phMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
-      const phMesh = new THREE.InstancedMesh(phGeom, phMat, layout.potholes.length);
-      for (let i = 0; i < layout.potholes.length; i += 1) {
-        const ph = layout.potholes[i]!;
-        this.dummyQuat.identity();
-        this.dummyPos.set(ph.x, 0.022, ph.z);
-        this.dummyScale.set(ph.radiusM, 1, ph.radiusM);
-        this.dummyMat.compose(this.dummyPos, this.dummyQuat, this.dummyScale);
-        phMesh.setMatrixAt(i, this.dummyMat);
-      }
-      phMesh.instanceMatrix.needsUpdate = true;
-      this.group.add(phMesh);
-      this.disposables.push(phGeom, phMat, phMesh);
-    }
 
     // 0b. Iconic Landmarks
     if (layout?.landmarks && layout.landmarks.length > 0) {
@@ -203,7 +186,10 @@ export class CityOverlays {
     const blockCount = graph.buildings.length;
     if (blockCount > 0) {
       const sidewalkGeom = new THREE.BoxGeometry(1, plinth.height, 1);
-      const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x9f9c97, roughness: 0.92 });
+      const sidewalkMat =
+        useNodes && layout?.landmarks?.length
+          ? shopApron(graph.buildings, sidewalkGeom, this.disposables)
+          : new THREE.MeshStandardMaterial({ color: 0x9f9c97, roughness: 0.92 });
       const sidewalkMesh = new THREE.InstancedMesh(sidewalkGeom, sidewalkMat, blockCount);
       sidewalkMesh.receiveShadow = true;
 

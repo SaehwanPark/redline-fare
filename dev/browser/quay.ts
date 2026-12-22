@@ -23,6 +23,8 @@ await checkChrome('quay', async (page, url, backend, path) => {
   );
   const views = [];
   for (const scene of approaches) {
+    const road = scene.id.startsWith('stripe-');
+    if (road !== process.argv.includes('--stripes')) continue;
     if (scene.id.startsWith('mirror') !== process.argv.includes('--mirrors')) continue;
     const hall = scene.id.startsWith('station') || scene.id.startsWith('museum');
     if (hall !== process.argv.includes('--halls')) continue;
@@ -70,7 +72,7 @@ await checkChrome('quay', async (page, url, backend, path) => {
       frame++;
       const sequence = Buffer.from(raw, 'base64');
       assert.equal(sequence.length, 9 * 8 * state.tick);
-      if (!hall && !scene.id.startsWith('mirror') && frame === marks.at(-1))
+      if (!road && !hall && !scene.id.startsWith('mirror') && frame === marks.at(-1))
         pedal = Array.from({ length: state.tick }, (_, i) => sequence.readDoubleLE(i * 72));
       const recorded = {
         ...state,
@@ -93,7 +95,7 @@ await checkChrome('quay', async (page, url, backend, path) => {
     }
     const last = frames.at(-1)!.state;
     console.log(backend, scene.id, last.tick, last.first, last.speed, frames.at(-1)!.calls);
-    if (!before) assert(arch ? !last.first : last.first > 0, scene.id);
+    if (!before) assert(arch || road ? !last.first : last.first > 0, scene.id);
     const light =
       scene.id === 'mirror-station' || scene.id === 'mirror-night'
         ? await page.evaluate(() => window.quayLight())

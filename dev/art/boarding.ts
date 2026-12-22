@@ -9,6 +9,11 @@ export async function boarding(page: Page, base: string) {
   let aligning = false,
     boarded = false;
   for (let step = 0; step <= 450; step++) {
+    // replayKeys can advance a second of simulated time before a 33 ms
+    // DOM refresh. Let that interval expire before the two mid-approach
+    // stills. Phase transitions must still refresh without a wait.
+    const approach = step === 66 || step === 100;
+    if (approach) await page.waitForTimeout(50);
     const state = await page.evaluate((advance) => {
       if (advance) window.replayKeys(['']);
       const v = window.readStreetView();
@@ -26,9 +31,9 @@ export async function boarding(page: Page, base: string) {
     assert(state.calls > 0 && state.calls <= 100 && !state.collisions);
     const entering = state.phase === 'pickup_stop';
     const leaving = state.phase === 'to_dropoff';
-    if ((entering && !aligning) || leaving) assert.equal(state.displayed, Math.round(state.speed));
     if (entering) assert(Math.abs(state.displayed - state.speed) < 3.51);
-    if (step === 0 || step === 66 || step === 100 || (entering && !aligning) || leaving) {
+    if (step === 0 || approach || (entering && !aligning) || leaving) {
+      assert.equal(state.displayed, Math.round(state.speed));
       const light = await page.evaluate(() => window.artLights());
       if (!step) assert(light.human && light.human.changed >= 150);
       if (leaving) assert(!light.human);

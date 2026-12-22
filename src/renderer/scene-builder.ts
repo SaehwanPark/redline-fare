@@ -3,6 +3,7 @@ import { CircuitReflection } from './circuit-reflection';
 import { BodyReflections } from './body-reflection';
 import { configureShadow } from './sun-shadow';
 import { groundMap, setts } from './civic-ground';
+import { forecourt } from './plaza';
 import { ChaseClearance } from './chase-clearance';
 import { CircuitBatches } from './circuit-batches';
 import { landscape } from './circuit-landscape';
@@ -70,12 +71,15 @@ export function buildWhiteboxScene(
   disposables.push(asphaltTex);
   const floorGeom = new THREE.PlaneGeometry(layout.halfExtentM * 2, layout.halfExtentM * 2);
   floorGeom.rotateX(-Math.PI * 0.5);
-  const floorMat = new THREE.MeshStandardMaterial({
-    map: asphaltTex,
-    color: 0xffffff,
-    roughness: 0.9,
-    metalness: 0.04,
-  });
+  const floorMat =
+    useNodes && layout.landmarks?.length && layout.street && layout.baseSurface === 'asphalt'
+      ? forecourt(layout, asphaltTex, disposables)
+      : new THREE.MeshStandardMaterial({
+          map: asphaltTex,
+          color: 0xffffff,
+          roughness: 0.9,
+          metalness: 0.04,
+        });
   if (layout.landmarks?.length) {
     floorMat.color.setRGB(0.957, 0.954, 0.944);
     asphaltTex.repeat.set(rep * 1.68, rep * 1.68);
@@ -121,6 +125,7 @@ export function buildWhiteboxScene(
   padGeom.rotateX(-Math.PI * 0.5);
   disposables.push(padGeom);
   for (const surface of ['cobblestone', 'trolley_rail'] as const) {
+    if (surface === 'trolley_rail' && layout.street) continue;
     const pads = layout.surfacePads.filter((pad) => pad.surface === surface);
     if (!pads.length) continue;
     const mesh = new THREE.InstancedMesh(
@@ -155,27 +160,29 @@ export function buildWhiteboxScene(
     }
   }
 
-  // Instanced lane markers (1 draw call for all road stripes & skidpad ring!)
-  const markerGeom = new THREE.PlaneGeometry(1, 1);
-  markerGeom.rotateX(-Math.PI * 0.5);
-  const markerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const markerMesh = new THREE.InstancedMesh(markerGeom, markerMat, layout.laneMarkers.length);
   const color = new THREE.Color();
-  for (let i = 0; i < layout.laneMarkers.length; i += 1) {
-    const m = layout.laneMarkers[i];
-    if (!m) continue;
-    dummy.position.set(m.x, 0.016, m.z);
-    dummy.rotation.set(0, m.yawRad, 0);
-    dummy.scale.set(m.halfWidthX * 2, 1, m.halfLengthZ * 2);
-    dummy.updateMatrix();
-    markerMesh.setMatrixAt(i, dummy.matrix);
-    color.setHex(m.colorHex);
-    markerMesh.setColorAt(i, color);
+  // City stripes are cut around the embedded rail grooves in buildRoadway.
+  if (!layout.street) {
+    const markerGeom = new THREE.PlaneGeometry(1, 1);
+    markerGeom.rotateX(-Math.PI * 0.5);
+    const markerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const markerMesh = new THREE.InstancedMesh(markerGeom, markerMat, layout.laneMarkers.length);
+    for (let i = 0; i < layout.laneMarkers.length; i += 1) {
+      const m = layout.laneMarkers[i];
+      if (!m) continue;
+      dummy.position.set(m.x, 0.016, m.z);
+      dummy.rotation.set(0, m.yawRad, 0);
+      dummy.scale.set(m.halfWidthX * 2, 1, m.halfLengthZ * 2);
+      dummy.updateMatrix();
+      markerMesh.setMatrixAt(i, dummy.matrix);
+      color.setHex(m.colorHex);
+      markerMesh.setColorAt(i, color);
+    }
+    markerMesh.instanceMatrix.needsUpdate = true;
+    if (markerMesh.instanceColor) markerMesh.instanceColor.needsUpdate = true;
+    scene.add(markerMesh);
+    disposables.push(markerMesh, markerGeom, markerMat);
   }
-  markerMesh.instanceMatrix.needsUpdate = true;
-  if (markerMesh.instanceColor) markerMesh.instanceColor.needsUpdate = true;
-  scene.add(markerMesh);
-  disposables.push(markerMesh, markerGeom, markerMat);
 
   // Physics still streams individual wall segments. Their static visual
   // transforms can share a mesh even when many chunks fit in an ultrawide view.
