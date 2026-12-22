@@ -1,4 +1,48 @@
+import { Vector3 } from 'three';
 import type { RendererController } from '../../src/renderer/renderer-controller';
+
+// Leaf cutouts can differ between render passes, even far outside a guide.
+// Retain the raw deltas and independently bound each arrow in canvas pixels.
+// Include a full pixel beyond the bevel for edge coverage and MSAA.
+export function guideRegions(active: RendererController) {
+  const mesh = active['marks']?.['mesh'];
+  if (!mesh?.visible) return [];
+  const { width, height } = active['renderer'].domElement;
+  const camera = active['cameraRig'].camera.clone();
+  camera.updateMatrixWorld();
+  const pos = mesh.geometry.getAttribute('position');
+  const stride = pos.count / 18;
+  if (stride !== 12 && stride !== 18) throw Error('Unexpected arrow geometry');
+  const v = new Vector3();
+  const regions: number[][] = [];
+  for (let i = 0; i < pos.count; i += stride) {
+    let left = Infinity,
+      top = Infinity,
+      right = -Infinity,
+      bottom = -Infinity;
+    for (let j = i; j < i + stride; j++) {
+      v.fromBufferAttribute(pos, j)
+        .applyMatrix4(mesh.matrixWorld)
+        .applyMatrix4(camera.matrixWorldInverse);
+      if (v.z >= -camera.near) {
+        // Near-plane clipping can create an extremum between vertices.
+        left = top = 0;
+        right = width;
+        bottom = height;
+        break;
+      }
+      v.applyMatrix4(camera.projectionMatrix);
+      const x = (1 + v.x) * width * 0.5,
+        y = (1 - v.y) * height * 0.5;
+      left = Math.min(left, Math.floor(x) - 1);
+      top = Math.min(top, Math.floor(y) - 1);
+      right = Math.max(right, Math.ceil(x) + 1);
+      bottom = Math.max(bottom, Math.ceil(y) + 1);
+    }
+    regions.push([left, top, right, bottom]);
+  }
+  return regions;
+}
 
 // Distinguish a distant arrow from the bright skyline behind it. Keep
 // the same depth test, ghost, shadows and exposure in all three passes.

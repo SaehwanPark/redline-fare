@@ -1,4 +1,4 @@
-import { guideMask } from './guide-mask';
+import { guideMask, guideRegions } from './guide-mask';
 import { rearIntensity } from '../../src/renderer/vehicle-rig';
 import type { RendererController } from '../../src/renderer/renderer-controller';
 import * as THREE from 'three';
@@ -112,6 +112,7 @@ export function lightProbe(get: () => RendererController) {
         lights,
         baseline,
         guide,
+        regions: guideRegions(active),
         size: [canvas.width, canvas.height],
         partialAlpha,
         repeat,
