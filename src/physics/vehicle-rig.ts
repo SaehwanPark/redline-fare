@@ -1398,12 +1398,7 @@ export class VehiclePhysicsRig {
     );
   }
 
-  private syncKinematicWheels(pos: Readonly<Vec3>, rot: Readonly<Quat>, dt: number) {
-    // Integrate the solved transforms. At distant map coordinates, the
-    // position inferred from f32 target velocities can drift by centimetres.
-    const prev = this.snapshot.position;
-    const travel =
-      (pos.x - prev.x) * this.scratchForward.x + (pos.z - prev.z) * this.scratchForward.z;
+  private syncKinematicWheels(pos: Readonly<Vec3>, rot: Readonly<Quat>, speed: number, dt: number) {
     const yaw = wrapAngleRad(yawFromQuat(rot) - yawFromQuat(this.snapshot.rotation));
     for (let i = 0; i < WHEEL_COUNT; i += 1) {
       const idx = i as WheelIndex;
@@ -1416,7 +1411,7 @@ export class VehiclePhysicsRig {
       wSnap.worldPos.z = pos.z + this.scratchRight.z * lx + this.scratchForward.z * -lz;
       // Use the motion Rapier actually applied, including a blocked stop.
       // During a turn the outside wheel travels farther than the inside one.
-      const omega = (travel + yaw * lx) / (this.preset.wheelRadiusM * dt);
+      const omega = (speed + (yaw * lx) / dt) / this.preset.wheelRadiusM;
       this.wheelAngularVels[idx] = omega;
       wSnap.spinAngleRad += omega * dt;
       this.wheelSpinAngles[idx] = wSnap.spinAngleRad;
@@ -1728,6 +1723,15 @@ export class VehiclePhysicsRig {
   ): void {
     const pos = this.chassisBody.translation();
     const rot = this.chassisBody.rotation();
+    if (this.kinematicOverride && dt > 0) {
+      // The offset centre of mass also moves when the body levels out.
+      // The dash and traffic need the solved ground travel of the car.
+      const from = this.snapshot.position;
+      linvel.x = (pos.x - from.x) / dt;
+      linvel.y = (pos.y - from.y) / dt;
+      linvel.z = (pos.z - from.z) / dt;
+      speedMs = Math.hypot(linvel.x, linvel.z);
+    }
 
     // Zero-alloc 200m x 200m spatial chunk toggle (only switches bodies on boundary crossings)
     const chStats = (this.terrain ?? this.chunkManager).update(pos.x, pos.z);
@@ -1745,7 +1749,7 @@ export class VehiclePhysicsRig {
     this.computeChassisBasis(rot);
     const forwardSpeed = dot3(linvel, this.scratchForward);
     const lateralSpeed = dot3(linvel, this.scratchRight);
-    if (this.kinematicOverride) this.syncKinematicWheels(pos, rot, dt);
+    if (this.kinematicOverride) this.syncKinematicWheels(pos, rot, forwardSpeed, dt);
 
     let groundedCount = 0;
     let maxGripUtil = 0;

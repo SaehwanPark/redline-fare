@@ -58,6 +58,7 @@ function run(preset: VehicleId, a: CurbAnchor, kmh: number, hold: boolean) {
     back = 0,
     error = 0,
     travelled = 0,
+    speedError = 0,
     brakeTicks = 0,
     hazards = 0,
     ticks = 0;
@@ -68,6 +69,7 @@ function run(preset: VehicleId, a: CurbAnchor, kmh: number, hold: boolean) {
     const ds = dx * a.dirX + dz * a.dirZ;
     const speed = (Math.hypot(dx, dz) * 3.6) / FIXED_DT;
     if (ticks === 0) first = speed;
+    speedError = Math.max(speedError, Math.abs(speed - v.speedKmh));
     if (v.brakingLightsOn) brakeTicks++;
     if (v.hazardLightsOn) hazards++;
     if (speed > 0.1) rest = ticks + 1;
@@ -108,6 +110,7 @@ function run(preset: VehicleId, a: CurbAnchor, kmh: number, hold: boolean) {
     ticks,
     rolled,
     travelled,
+    speedError,
     brakeTicks,
     hazards,
     rpmError,
@@ -155,6 +158,7 @@ if (!process.argv.includes('--baseline')) {
     );
     assert(row.ticks > row.rest && row.rest > 0);
     assert(row.hold ? row.ticks < 240 : row.ticks === 240);
+    assert(row.speedError < 0.000001);
     assert(row.back < 0.0001 && row.gap < 0.0001 && row.hits === 0);
     assert(row.error < 0.00001 && Math.abs(row.rolled - row.travelled) < 0.00001);
     assert(row.brakeTicks === row.ticks && row.hazards === row.ticks);
