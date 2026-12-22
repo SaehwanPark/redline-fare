@@ -18,6 +18,7 @@ const radius = 6;
 const SIZE = circuitCellSize;
 export class CircuitBatches {
   readonly surfaces = new CircuitRegions(SIZE, radius, radius + 1);
+  readonly grass = new CircuitRegions(64, 2, 5);
   private x = Infinity;
   private z = Infinity;
   private readonly layers: {
@@ -51,6 +52,7 @@ export class CircuitBatches {
     this.layers.push({ geo, index, cells });
   }
   update(px: number, pz: number) {
+    this.grass.update(px, pz);
     const x = Math.floor(px / SIZE),
       z = Math.floor(pz / SIZE);
     if (this.x === x && this.z === z) return;

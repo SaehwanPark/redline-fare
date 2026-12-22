@@ -22,6 +22,7 @@ import type { Track } from '../shared/circuit/track';
 import { pavementBoundary, stationTable } from './circuit-projection';
 import { surfaceWear } from './circuit-wear';
 import { surfaceGrain } from './surface-grain';
+import { gridPaint } from './circuit-grid';
 import { tyreImprints } from './circuit-rubber';
 import type { Disposable } from './mesh-batch';
 
@@ -33,7 +34,8 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   const coverage = surfaceWear();
   resources.push(table, grain, rubber, coverage);
   const { beyond, concrete, kerb } = pavementBoundary(table);
-  const wear = attribute('wear', 'vec3');
+  const wear = attribute('wear', 'vec4');
+  const passes = attribute('passes', 'vec4');
   const historic = track.id === 'south';
   const cycles = (span: number) => Math.round(track.length / span) / track.length;
   const stone = texture(grain, positionWorld.xz.mul(0.193));
@@ -52,9 +54,29 @@ export function trackFinish(track: Track, resources: Disposable[]) {
     .mul(historic ? 0.95 : 0.77)
     .add(mottling)
     .add(1);
-  const sweep = lateral.sub(wear.x).add(rake.b.sub(0.5).mul(0.17));
-  const prints = texture(rubber, vec2(sweep.div(6.25).add(0.5), s.mul(cycles(43)))).r;
-  const polish = prints.mul(wear.y).mul(1.12).clamp(0, 1);
+  // Widen the contact patches where different cars actually diverged.
+  // The short, broken rubber strokes use a different pitch from the
+  // long twin bands so they do not synchronize on a straight.
+  const grid = gridPaint(track, resources);
+  const sweep = lateral.sub(wear.x).add(rake.b.sub(0.5).mul(0.127));
+  const spread = passes.x.clamp(0.04, 0.61);
+  const braking = passes.y;
+  const pressed = smoothstep(0.005, 0.087, wear.y);
+  const tyre = sweep.abs().sub(wear.w).abs();
+  const sheen = smoothstep(
+    spread.mul(0.3).add(0.079),
+    spread.mul(1.54).add(0.372),
+    tyre,
+  ).oneMinus();
+  const prints = texture(
+    rubber,
+    vec2(sweep.div(spread.mul(2).add(5.47)).add(0.5), s.mul(cycles(43))),
+  ).r;
+  const gather = prints.mul(pressed.mul(0.671).add(braking.mul(0.401)).add(0.278));
+  const lane = sheen
+    .mul(pressed.mul(0.231).add(braking.mul(0.262)).add(0.062))
+    .mul(rake.g.mul(0.67).add(0.654));
+  const polish = gather.add(lane).add(grid.stain.mul(0.83)).clamp(0, 0.948);
   const rubberShade = polish.mul(mix(0.72, 0.84, concrete)).oneMinus();
   const deposit = rake.g.mul(0.62).add(rake.r.mul(0.38));
   const asphalt = historic ? vec3(0.152, 0.137, 0.114) : vec3(0.099, 0.098, 0.098);
@@ -85,9 +107,15 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   const apronDirt = smoothstep(-2.34, -0.26, beyond);
   const marbles = apronDirt.mul(smoothstep(0.06, 0.22, stone.r).oneMinus().add(damage.g).min(1));
   const dirt = apronDirt.mul(smoothstep(0.36, 0.81, stone.b)).mul(0.27);
-  const paved = mix(mix(base, vec3(0.19, 0.148, 0.097), dirt), pigment, paint.mul(intact)).mul(
-    marbles.mul(0.86).oneMinus(),
-  );
+  const oldPaint = intact.mul(fleck.mul(0.376).add(0.948)).clamp(0, 1);
+  const stripes = paint.max(grid.white).mul(intact);
+  const markings = mix(pigment, vec3(0.848, 0.497, 0.053).mul(aggregate), grid.yellow);
+  const checkered = mix(base, vec3(0.019, 0.023, 0.028).mul(aggregate), grid.black.mul(oldPaint));
+  const paved = mix(
+    mix(checkered, vec3(0.19, 0.148, 0.097), dirt),
+    markings,
+    stripes.max(grid.yellow.mul(oldPaint)),
+  ).mul(marbles.mul(0.86).oneMinus());
 
   const block = fract(s.mul(cycles(3.1)))
     .sub(0.5)
@@ -113,10 +141,22 @@ export function trackFinish(track: Track, resources: Disposable[]) {
     .mul(stone.g.mul(1.123).add(stone.b.mul(0.82)).add(stone.r.mul(1.24)).sub(0.59).max(0.12));
   const blades = texture(coverage, positionWorld.xz.mul(0.152)).b;
   const clippings = blades.mul(smoothstep(0.15, 0.74, weather.g)).mul(1.25);
-  const verge = mix(turf.mul(clippings.add(0.89)), blockColor, apron);
+  // Mown rows follow the legal edge. The foot of the guardrail stays
+  // cooler and darker, even outside the player's sun shadow map.
+  const cutLine = beyond.add(rake.b.sub(0.5).mul(0.148));
+  const stripe = fract(cutLine.div(historic ? 2.98 : 3.73))
+    .sub(0.5)
+    .abs();
+  const mowing = smoothstep(0.216, 0.279, stripe)
+    .mul(historic ? 0.072 : 0.226)
+    .add(historic ? 0.97 : 0.913);
+  const foot = passes.w.sub(beyond);
+  const edgeShade = smoothstep(0, 0.97, foot);
+  const cutGrass = turf.mul(mowing).mul(mix(vec3(0.28, 0.382, 0.654), vec3(1), edgeShade));
+  const verge = mix(cutGrass.mul(clippings.add(0.89)), blockColor, apron);
   mat.colorNode = mix(paved, verge, fade);
   mat.roughnessNode = mix(
-    float(0.8).add(fleck.mul(0.22)).sub(polish.mul(0.34)),
+    float(0.83).add(fleck.mul(0.22)).sub(polish.mul(0.374)).sub(stripes.mul(0.11)),
     mix(0.964, 0.676, apron),
     fade,
   );

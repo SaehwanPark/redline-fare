@@ -721,6 +721,33 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/circuit-grid.ts",
+      "purpose": "Checkerboard, numbered GP grid, service stains and paired launch marks embedded in the physical pavement",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/tyre-lines.json",
+      "purpose": "Track-space tyre contact widths, wear and brake distribution derived from 72 simulated laps",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/track-grass.ts",
+      "purpose": "Short tufts anchored in the exact track verge triangles with bank and slope correction",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/circuit-barrier.ts",
       "purpose": "Galvanised rails, concrete barriers and historic timber on the physical wall faces",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
