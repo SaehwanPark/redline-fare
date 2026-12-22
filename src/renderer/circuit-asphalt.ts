@@ -76,7 +76,10 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   const lane = sheen
     .mul(pressed.mul(0.231).add(braking.mul(0.262)).add(0.062))
     .mul(rake.g.mul(0.67).add(0.654));
-  const polish = gather.add(lane).add(grid.stain.mul(0.83)).clamp(0, 0.948);
+  // Banking supports part of the cornering force. Even when slip is
+  // small, repeated rolling polishes both wheel paths on pale concrete.
+  const burnish = sheen.mul(rake.g.mul(0.21).add(0.12)).add(prints.mul(0.39)).mul(concrete);
+  const polish = gather.add(lane).add(burnish).add(grid.stain.mul(0.83)).clamp(0, 0.948);
   const rubberShade = polish.mul(mix(0.72, 0.84, concrete)).oneMinus();
   const deposit = rake.g.mul(0.62).add(rake.r.mul(0.38));
   const asphalt = historic ? vec3(0.152, 0.137, 0.114) : vec3(0.099, 0.098, 0.098);
@@ -87,8 +90,10 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   const joint = fract(s.mul(cycles(2.25)).add(stone.g.mul(0.014)))
     .sub(0.5)
     .abs();
-  const soft = fwidth(s).mul(0.22).clamp(0.002, 0.087);
-  const gap = smoothstep(float(0.008).sub(soft), soft.add(0.01), joint).oneMinus();
+  const pixel = fwidth(s).mul(cycles(2.25)).max(0.002);
+  const radius = pixel.mul(0.5);
+  const slit = joint.add(radius).min(0.009).sub(joint.sub(radius).max(-0.009)).max(0);
+  const gap = mix(slit.div(pixel), float(0.018), smoothstep(0.46, 1, pixel));
   const spall = smoothstep(0.006, 0.082, joint).oneMinus().mul(stone.g);
   const slab = vec3(0.365, 0.333, 0.272)
     .mul(aggregate)
@@ -120,6 +125,7 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   const block = fract(s.mul(cycles(3.1)))
     .sub(0.5)
     .abs();
+  const soft = fwidth(s).mul(0.22).clamp(0.002, 0.087);
   const flag = smoothstep(float(0.25).sub(soft), soft.add(0.25), block);
   const groove = smoothstep(0, 0.036, block.sub(0.25).abs()).mul(0.29).add(0.71);
   const line = smoothstep(0, 0.4, beyond).mul(0.24).add(0.74);
