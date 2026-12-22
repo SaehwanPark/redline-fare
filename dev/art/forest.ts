@@ -3,7 +3,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as THREE from 'three';
 import { parseTrack, type Track } from '../../src/shared/circuit/track';
-import { edge } from '../../src/shared/circuit/ribbon';
+import { roadGeometry } from '../../src/renderer/circuit-road';
+import { circuitTiles, edge } from '../../src/shared/circuit/ribbon';
 import { instanceCellSize } from '../../src/renderer/nearby-instances';
 import { grove, woodland } from '../../src/renderer/circuit-grove';
 import { treeForm } from '../../src/renderer/circuit-tree';
@@ -17,7 +18,7 @@ import {
   forestRegions,
 } from '../../src/renderer/circuit-landscape';
 import { roadVolume } from './track-clearance';
-import { checkPlanes } from './terrain-planes';
+import { checkPlanes, checkRibbon } from './terrain-planes';
 import { sourceRevision } from '../headless/revision';
 
 type Point = { x: number; z: number };
@@ -105,7 +106,11 @@ function groundStudy(
 }
 
 const planes: { id: string; ground: string; checks: ReturnType<typeof checkPlanes>[] }[] = [];
+const ribbons: { id: string; checks: ReturnType<typeof checkRibbon>[] }[] = [];
 function inspect(track: Track) {
+  const road = roadGeometry(track, circuitTiles(track), true);
+  ribbons.push({ id: track.id, checks: [checkRibbon(road, 0), checkRibbon(road, 2)] });
+  road.dispose();
   const field = relief(track);
   const slopes = cuttings(track, field);
   for (const [ground, geo] of [
@@ -240,5 +245,8 @@ const results = ['gp', 'north', 'south'].map((id) => {
 });
 const out = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/forest';
 mkdirSync(out, { recursive: true });
-writeFileSync(join(out, 'planes.json'), JSON.stringify({ revision: sourceRevision(), planes }));
+writeFileSync(
+  join(out, 'planes.json'),
+  JSON.stringify({ revision: sourceRevision(), planes, ribbons }),
+);
 writeFileSync(join(out, 'forest.json'), JSON.stringify({ revision: sourceRevision(), results }));

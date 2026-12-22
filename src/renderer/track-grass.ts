@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { MeshLambertNodeMaterial } from 'three/webgpu';
 import {
   attribute,
+  varying,
+  vec3,
   cameraPosition,
   dot,
   mix,
@@ -140,5 +142,10 @@ export function layGrass(
   // Treat the folded, translucent blades as a canopy. The upper face
   // receives most light from above, even under a grazing headlight.
   material.normalNode = transformNormalToView(normalWorldGeometry);
+  // Tips narrower than one pixel can extrapolate the receiving position
+  // past the tuft. Sample the shadow above the shared root of each clump.
+  material.receivedShadowPositionNode = varying(root)
+    .setInterpolation('flat')
+    .add(vec3(0, 0.031, 0));
   region.plants(scene, 'grass', grassRoots(track, tiles), tuft(), material, resources);
 }

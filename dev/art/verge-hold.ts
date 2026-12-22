@@ -14,6 +14,7 @@ assert.equal(settings.revision, build.revision);
 const s = Number(settings.records[2].verge.scan.rows[0].s);
 assert.equal(s, 639.79);
 const stress = process.argv.includes('--stress');
+const bank = process.argv.includes('--bank');
 const stages = ['all', 'hidden', 'switch', 'recovered'] as const;
 
 // Compare the entire canvas while no simulation, camera or controls advance.
@@ -90,14 +91,19 @@ await withPreview(async (url) => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     for (const gpu of ['webgpu', 'webgl2']) {
-      await inspect(browser, url, gpu, 'south', false, async (page) => {
-        const pose = await page.evaluate((s) => {
-          const api = window.cellAudit;
-          const start = api.line(s, false, 1, 22, true);
-          const ticks = [];
-          for (let i = 0; i < 4; i++) ticks.push(api.next());
-          return { start, ticks };
-        }, s);
+      await inspect(browser, url, gpu, bank ? 'north' : 'south', false, async (page) => {
+        const pose = await page.evaluate(
+          ({ s, bank }) => {
+            const api = window.cellAudit;
+            const start = bank
+              ? api.line(12012, false, 1, 14, false)
+              : api.line(s, false, 1, 22, true);
+            const ticks = [];
+            for (let i = 0; i < 4; i++) ticks.push(api.next());
+            return { start, ticks };
+          },
+          { s, bank },
+        );
         const last = pose.ticks.at(-1)!;
         assert.notEqual(last.state.from, last.state.to);
         assert(last.backend.toLowerCase().endsWith(gpu));
@@ -115,7 +121,7 @@ await withPreview(async (url) => {
           runs.push(r);
         }
         writeFileSync(
-          join(dir, 'hold-' + gpu + (stress ? '-stress.json' : '.json')),
+          join(dir, (bank ? 'bank-hold-' : 'hold-') + gpu + (stress ? '-stress.json' : '.json')),
           JSON.stringify({ build, chrome: browser.version(), pose, runs }),
         );
       });

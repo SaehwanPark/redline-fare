@@ -50,15 +50,17 @@ export class CircuitRegions {
     geo: THREE.BufferGeometry,
     material: THREE.Material,
     resources: Disposable[],
+    partition = geo.index,
   ) {
     const { byCell, at } = this.blocks();
     const p = geo.getAttribute('position'),
       idx = geo.getIndex();
     const count = idx?.count ?? p.count;
     for (let i = 0; i < count; i += 3) {
-      const a = idx ? idx.getX(i) : i;
+      // Reordering the provoking vertex must not move faces to adjacent cells.
+      const a = partition ? partition.getX(i) : i;
       at(p.getX(a), p.getZ(a)).push(
-        a,
+        idx ? idx.getX(i) : i,
         idx ? idx.getX(i + 1) : i + 1,
         idx ? idx.getX(i + 2) : i + 2,
       );

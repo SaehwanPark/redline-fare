@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import {
   attribute,
+  varying,
   float,
   fract,
   fwidth,
@@ -19,6 +20,7 @@ import {
   uniform,
 } from 'three/tsl';
 import type { Track } from '../shared/circuit/track';
+import { projectSurface } from './circuit-planes';
 import { pavementBoundary, stationTable } from './circuit-projection';
 import { surfaceWear } from './circuit-wear';
 import { surfaceGrain } from './surface-grain';
@@ -38,12 +40,22 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   const passes = attribute('passes', 'vec4');
   const historic = track.id === 'south';
   const cycles = (span: number) => Math.round(track.length / span) / track.length;
-  const stone = texture(grain, positionWorld.xz.mul(0.193));
-  const weather = texture(grain, positionWorld.xz.mul(0.0385));
+  const { point, dx, dy } = projectSurface();
+  const basis = varying(attribute('roadSlope', 'vec4')).setInterpolation('flat');
+  const gx = vec2(dx.dot(basis.xy), dx.dot(basis.zw));
+  const gy = vec2(dy.dot(basis.xy), dy.dot(basis.zw));
+  const ground = (map: THREE.Texture, f: number) =>
+    texture(map, point.xz.mul(f)).grad(dx.mul(f), dy.mul(f));
+  const stone = ground(grain, 0.193);
+  const weather = ground(grain, 0.0385);
   const lateral = uv().x,
     s = uv().y;
-  const rake = texture(grain, vec2(lateral.mul(0.19), s.mul(cycles(53))));
-  const damage = texture(coverage, vec2(lateral.mul(0.083), s.mul(cycles(18.38))));
+  const along = (map: THREE.Texture, width: number, length: number) => {
+    const repeat = vec2(width, cycles(length));
+    return texture(map, uv().mul(repeat)).grad(gx.mul(repeat), gy.mul(repeat));
+  };
+  const rake = along(grain, 0.19, 53);
+  const damage = along(coverage, 0.083, 18.38);
   const fleck = stone.r.sub(0.5);
   const mottling = stone.g
     .sub(0.5)
@@ -68,10 +80,11 @@ export function trackFinish(track: Track, resources: Disposable[]) {
     spread.mul(1.54).add(0.372),
     tyre,
   ).oneMinus();
+  const pitch = vec2(spread.mul(2).add(5.47).reciprocal(), cycles(43));
   const prints = texture(
     rubber,
     vec2(sweep.div(spread.mul(2).add(5.47)).add(0.5), s.mul(cycles(43))),
-  ).r;
+  ).grad(gx.mul(pitch), gy.mul(pitch)).r;
   const gather = prints.mul(pressed.mul(0.671).add(braking.mul(0.401)).add(0.278));
   const lane = sheen
     .mul(pressed.mul(0.231).add(braking.mul(0.262)).add(0.062))
@@ -145,7 +158,7 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   const turf = mix(field, vec3(0.126, 0.083, 0.043), mud)
     .mul(wear.z)
     .mul(stone.g.mul(1.123).add(stone.b.mul(0.82)).add(stone.r.mul(1.24)).sub(0.59).max(0.12));
-  const blades = texture(coverage, positionWorld.xz.mul(0.152)).b;
+  const blades = ground(coverage, 0.152).b;
   const clippings = blades.mul(smoothstep(0.15, 0.74, weather.g)).mul(1.25);
   // Mown rows follow the legal edge. The foot of the guardrail stays
   // cooler and darker, even outside the player's sun shadow map.
@@ -168,6 +181,7 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   );
   const grainSlope = vec3(fleck, 0, rake.r.sub(0.5)).mul(mix(0.139, 0.47, fade));
   mat.normalNode = transformNormalToView(normalWorldGeometry.add(grainSlope).normalize());
+  mat.receivedShadowPositionNode = point;
   const rear = new RearReflection();
   mat.emissiveNode = rear.energy.mul(grainSlope.x.add(1)).mul(mix(1, 0.47, fade));
   return { mat, rear };

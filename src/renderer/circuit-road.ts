@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { circuitTiles, edge } from '../shared/circuit/ribbon';
 import type { Track } from '../shared/circuit/track';
 import { rubberLine } from './circuit-rubber';
+import { roadPlanes } from './circuit-planes';
 import { trackFinish } from './circuit-asphalt';
 import { drawSimpleGrid, simpleGridUV } from './circuit-grid';
 import { layGrass } from './track-grass';
@@ -38,20 +39,13 @@ function simpleFinish(track: Track, resources: Disposable[]) {
   return new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide });
 }
 
-export function buildCircuitRoad(
-  track: Track,
-  scene: THREE.Scene,
-  dispose: Disposable[],
-  batches: CircuitBatches,
-  nodes: boolean,
-) {
+export function roadGeometry(track: Track, tiles: ReturnType<typeof circuitTiles>, nodes: boolean) {
   const xyz: number[] = [],
     uv: number[] = [],
     wear: number[] = [],
     station: number[] = [],
     indices: number[] = [];
   const line = rubberLine(track);
-  const tiles = circuitTiles(track);
   for (const { floor } of tiles) {
     for (const [k, i] of floor.segments.entries()) {
       const a = track.points[i]!,
@@ -127,9 +121,23 @@ export function buildCircuitRoad(
     geo = expanded;
   }
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return geo;
+}
+
+export function buildCircuitRoad(
+  track: Track,
+  scene: THREE.Scene,
+  dispose: Disposable[],
+  batches: CircuitBatches,
+  nodes: boolean,
+  corner: 0 | 2,
+) {
+  const tiles = circuitTiles(track);
+  const geo = roadGeometry(track, tiles, nodes);
+  const partition = nodes ? roadPlanes(geo, corner) : geo.index;
   const finish = nodes ? trackFinish(track, dispose) : undefined;
   const mat = finish?.mat ?? simpleFinish(track, dispose);
-  batches.surfaces.surface(scene, geo, mat, dispose);
+  batches.surfaces.surface(scene, geo, mat, dispose, partition);
   dispose.push(geo, mat);
   if (nodes && track.id !== 'lab') layGrass(track, tiles, scene, batches.grass, dispose);
   barriers(
