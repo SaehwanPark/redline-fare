@@ -12,7 +12,8 @@ export function guideRegions(active: RendererController) {
   camera.updateMatrixWorld();
   const pos = mesh.geometry.getAttribute('position');
   const stride = pos.count / 18;
-  if (stride !== 12 && stride !== 18 && stride !== 24) throw Error('Unexpected arrow geometry');
+  if (stride !== 12 && stride !== 18 && stride !== 24 && stride !== 30)
+    throw Error('Unexpected arrow geometry');
   const v = new Vector3();
   const regions: number[][] = [];
   for (let i = 0; i < pos.count; i += stride) {
@@ -83,7 +84,7 @@ export function guideMask(
       throw Error('Unexpected chevron topology');
     const stride = idx.count / 18;
     const vertices = original.getAttribute('position').count / 18;
-    if (stride === 48 ? vertices !== 12 : vertices !== 18 && vertices !== 24)
+    if (stride === 48 ? vertices !== 12 : vertices !== 18 && vertices !== 24 && vertices !== 30)
       throw Error('Unexpected vertices');
     const triangles: number[] = [];
     for (let p = 0; p < idx.count; p += stride)
