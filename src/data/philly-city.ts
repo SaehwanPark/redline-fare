@@ -1,3 +1,4 @@
+import { landmarkWalls } from '../shared/landmark-parts';
 import { streetLayout } from '../shared/street-layout';
 import rawPhillyPack from './generated/philly-pack.json';
 import {
@@ -12,13 +13,7 @@ import {
 } from '../shared/city-pack';
 import { buildRoadGraph, type BuildingBlockDef, type RoadGraph } from '../shared/road-graph';
 import { isSurfaceTag } from '../shared/surfaces';
-import type {
-  ConeDef,
-  LaneMarkerDef,
-  SurfacePadDef,
-  WallDef,
-  WorldLayout,
-} from '../shared/world-layout';
+import type { ConeDef, SurfacePadDef, WallDef, WorldLayout } from '../shared/world-layout';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -236,7 +231,6 @@ function buildCityPackFromJson(json: CityPackJson): CityDataPack {
   const halfExtentM = json.roadGraphDef.halfExtentM;
   const chunkSizeM = json.chunkSizeM;
   const surfacePads: SurfacePadDef[] = [];
-  const laneMarkers: LaneMarkerDef[] = [];
   const seenPairs = new Set<string>();
 
   for (const edge of graph.edges) {
@@ -273,39 +267,6 @@ function buildCityPackFromJson(json: CityPackJson): CityDataPack {
         ...(!isAlignedNS && !isAlignedEW ? { yawRad: edge.yawRad } : {}),
         label: edge.surface === 'cobblestone' ? 'COBBLE' : 'TROLLEY',
       });
-    }
-
-    // Road center yellow stripe on two-way roads (kept concise to save instance count)
-    if (!edge.oneWay && fullLen >= 24) {
-      laneMarkers.push({
-        x: cx,
-        z: cz,
-        halfWidthX: isAlignedEW ? edge.lengthM * 0.48 : 0.14,
-        halfLengthZ: isAlignedEW ? 0.14 : edge.lengthM * 0.48,
-        yawRad: isAlignedNS || isAlignedEW ? 0 : edge.yawRad,
-        colorHex: 0xfacc15,
-      });
-    }
-
-    // Subtle white dashed divider on multi-lane corridors
-    if (edge.laneCount >= 2 && edge.lengthM >= 36) {
-      const dashCount = Math.min(5, Math.max(2, Math.floor(edge.lengthM / 20)));
-      const dividerOffset = Math.max(3.2, edge.roadHalfWidthM - edge.laneWidthM);
-      const offsets = edge.oneWay ? [0] : [-dividerOffset, dividerOffset];
-      for (let d = 0; d < dashCount; d += 1) {
-        const t = (d + 0.5) / dashCount - 0.5;
-        const along = t * (edge.lengthM * 0.88);
-        for (const lat of offsets) {
-          laneMarkers.push({
-            x: cx + edge.dirX * along + edge.rightX * lat,
-            z: cz + edge.dirZ * along + edge.rightZ * lat,
-            halfWidthX: isAlignedEW ? 1.8 : 0.11,
-            halfLengthZ: isAlignedEW ? 0.11 : 1.8,
-            yawRad: isAlignedNS || isAlignedEW ? 0 : edge.yawRad,
-            colorHex: 0xe2e8f0,
-          });
-        }
-      }
     }
   }
 
@@ -373,6 +334,8 @@ function buildCityPackFromJson(json: CityPackJson): CityDataPack {
   const buildings: readonly BuildingBlockDef[] = graph.buildings;
   const street = streetLayout(graph, json);
   walls.push(...street.obstacles, ...street.borders.rails);
+  for (const river of street.rivers) walls.push(...river.walls);
+  for (const landmark of json.landmarks) walls.push(...landmarkWalls(landmark));
   const curbs = street.borders.curbs;
   const { gridCount, chunks } = buildSpatialChunks(
     halfExtentM,
@@ -398,7 +361,7 @@ function buildCityPackFromJson(json: CityPackJson): CityDataPack {
     curbs,
     walls,
     cones,
-    laneMarkers,
+    laneMarkers: street.lanes,
     buildings,
     landmarks: json.landmarks,
     potholes: json.potholes,

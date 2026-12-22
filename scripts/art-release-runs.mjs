@@ -82,6 +82,11 @@ function oldSaves(rows, backend) {
   for (const [i, r] of rows.entries()) {
     assert.equal(r.chrome, chrome);
     assert.equal(r.version, order[i].version);
+    assert.equal(r.siteFiles, 32);
+    assert.equal(
+      r.siteBytes,
+      order[i] === build ? manifest.static : order[i] === first ? repeat.static : 10_656_603,
+    );
     assert.deepEqual(r.build, order[i]);
     assert.equal(r.start.backend, backend);
     assert.equal(

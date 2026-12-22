@@ -27,6 +27,21 @@ def compare(reference, actual):
       raise ValueError(f"Missing, extra or changed file {name}")
 
 
+def check_site(folder):
+  """Verify the actual files served from every checkout in a same-tab migration."""
+  source = folder / "sample.zip"
+  build = json.loads((folder / "broad-webgpu.trace.json").read_text())["build"]
+  digest = sha256(source.read_bytes()).hexdigest()
+  if build["zip"] != digest:
+    raise ValueError(f"Unexpected archive in {folder}")
+  files = files_at(folder / "site")
+  with ZipFile(source) as bundle:
+    if not files or bundle.namelist() != list(files):
+      raise ValueError(f"Unexpected file list in {folder}")
+    compare(files, {name: bundle.read(name) for name in files})
+  print(json.dumps({"build": build, "files": len(files), "static": sum(map(len, files.values()))}))
+
+
 def check_candidate(folder, root):
   version = json.loads((root / "package.json").read_text())["version"]
   archive = root / "artifacts" / f"redline-fare-{version}.zip"
@@ -82,5 +97,9 @@ if __name__ == "__main__":
   parser = ArgumentParser(description=__doc__)
   parser.add_argument("directory", type=Path, help="candidate evidence directory")
   parser.add_argument("--source", type=Path, default=ROOT, help="matching checkout of a past release")
+  parser.add_argument("--check-site", action="store_true", help="match site to sample.zip and its trace")
   args = parser.parse_args()
-  check_candidate(args.directory, args.source.resolve())
+  if args.check_site:
+    check_site(args.directory)
+  else:
+    check_candidate(args.directory, args.source.resolve())

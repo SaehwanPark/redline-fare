@@ -48,6 +48,10 @@ export class MeshBatch {
     }
   }
 
+  get vertexCount() {
+    return this.positions.length / 3;
+  }
+
   build(): THREE.BufferGeometry {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));

@@ -8,7 +8,7 @@
 
 Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 주행 모드다. [검증 기록](docs/circuit-validation.md)에 세 코스의 계측·연습·고스트, [자료 대조](docs/circuit-sources.md)에 원자료와 역사 복원의 범위, 상업 출시 전에 확인할 사항을 기록한다. 1.25.0의 [코너 탈출과 제동 조정](docs/circuit-tuning.md)은 서킷에만 적용한다. 물리 버전이 다른 기록과 고스트는 섞지 않는다. [1.25.0 통합 검증](docs/circuit-release.md)에서 입력별 장거리 주행, 기록 호환성, 주야간과 두 해상도의 프레임 간격, 도심 회귀를 확인한다.
 
-[주행 화면 개선 계획](docs/artwork.md)의 단계별 선행 조건을 따른다. [1.26.0 기준선](docs/art-baseline.md)과 [1.27.0의 차량과 접지](docs/art-vehicles.md)는 같은 입력의 정지 화면과 물리 기록을 대조한다. Phase 14부터 [방호벽 수정 후 1.27.1의 물리 3 기준선](docs/art-rails.md)을 쓴다. [1.28.0의 노면·서킷 환경](docs/art-circuits.md)에서 보이는 면과 접촉면, 제동판 시야와 원경 전환을 대조한다. [1.29.0의 도심](docs/art-city.md)에서 점포 반복, 거리명과 표식의 가림, 소품의 충돌과 파손·복구 및 교통·운송 회귀를 확인한다. [1.30.0의 빛과 카메라](docs/art-light.md)에서 같은 조명과 시점으로 비교한 뒤 통합한 10장면, 주야간과 동적 해상도, 승차·서킷 안내를 확인한다. 영상은 Phase 17 최종 후보에서 검증한다.
+[주행 화면 개선 계획](docs/artwork.md)의 단계별 선행 조건을 따른다. [1.26.0 기준선](docs/art-baseline.md)과 [1.27.0의 차량과 접지](docs/art-vehicles.md)는 같은 입력의 정지 화면과 물리 기록을 대조한다. Phase 14부터 [방호벽 수정 후 1.27.1의 물리 3 기준선](docs/art-rails.md)을 쓴다. [1.28.0의 노면·서킷 환경](docs/art-circuits.md)에서 보이는 면과 접촉면, 제동판 시야와 원경 전환을 대조한다. [1.29.0의 도심](docs/art-city.md)에서 점포 반복, 거리명과 표식의 가림, 소품의 충돌과 파손·복구 및 교통·운송 회귀를 확인한다. [1.30.0의 빛과 카메라](docs/art-light.md)에서 같은 조명과 시점으로 비교한 뒤 통합한 10장면, 주야간과 동적 해상도, 승차·서킷 안내를 확인한다. [강변과 교량](docs/art-waterfront.md)에서 1.31.0의 도심 충돌체와 재시작을 검증했다. 서킷 물리 3을 유지한다. [1.32.0 도로와 신호](docs/art-streets.md)는 교차로·선로·표식의 위치와 마모, 원거리 안내를 검사한다. 영상은 Phase 17 최종 후보에서 검증한다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
@@ -44,6 +44,8 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 - `npm run package:qa` — 빌드 후 Python 3 표준 라이브러리로 파일 목록과 내용을 대조한 QA용 ZIP과 SHA-256 파일 생성
 - `npm run typecheck` — 프로덕션(`tsconfig.json`) 및 개발/테스트(`tsconfig.dev.json`) 타입 체크
 - `npm run art:city` / `npm run art:circuit` / `npm run art:contacts` — `REDLINE_VIEWS_DIR`에 두 Chrome 경로의 10장면과 충돌 1,056조건을 저장한다. `art:compare -- <이전> <이후>`로 대조하고 [성능 계측과 검증](docs/art-vehicles.md#replay) 뒤 `art:gate`와 `art:package`를 실행한다.
+- `npm run art:waterfront` / `npm run art:water-contacts` / `npm run art:water-contacts -- --stress` — [교량과 건물의 접촉 검사](docs/art-waterfront.md#replay)에서 8차종의 통행과 14,528회 충격 전후의 겹침을 대조한다. `art:quay`와 `-- --halls`, `-- --mirrors`는 강변·차이나타운·역·미술관 및 야간 반사 비교다.
+- `npm run art:paint` / `npm run art:streets` / `npm run art:quay -- --stripes` — [1.32.0 노면 검증](docs/art-streets.md#replay)에서 234개 연결점, 아스팔트 겹침과 전차 레일 간격, 포트홀 테두리와 7개 주행을 확인한다. `art:circuit -- --drs --lights --mesh`는 색상 면과 테두리, 안내를 숨긴 배경을 따로 기록한다.
 - `npm run art:wheels` / `npm run art:fleet` — 8차종의 타이어·펜더 간격과 주야간 추적·보닛 화면을 확인한다. `art:fleet -- --mounts`는 4개 기동의 전후 틱과 접지 그림자를 점검한다.
 - `npm run lint` — ESLint 검사
 - `npm run format` / `npm run format:check` — Prettier 포맷 / 검사

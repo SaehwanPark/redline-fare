@@ -1,3 +1,4 @@
+import { resetTransition } from './river-transition.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -18,7 +19,13 @@ if (previous) {
   assert.equal(hash(raw), circuitBudgetSha256);
   const physics = files['S1-webgpu'].trace.state.physics;
   assert([2, 3].includes(physics));
-  assert.equal(hash(read(physics === 2 ? '1.26.0' : '1.27.1', 'art-impacts')), contactsSha256);
+  const reset = ['1.31.0', '1.31.1', '1.32.0', '1.32.1'].includes(version);
+  const rawImpacts = read(physics === 2 ? '1.26.0' : reset ? '1.31.0' : '1.27.1', 'art-impacts');
+  assert.equal(hash(rawImpacts), contactsSha256);
+  if (reset) {
+    assert.equal(physics, 3);
+    resetTransition(parse(read('1.27.1', 'art-impacts')), parse(rawImpacts));
+  }
 }
 auditPerformance(build, budget, parse(raw));
 

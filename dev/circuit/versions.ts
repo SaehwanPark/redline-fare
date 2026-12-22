@@ -3,6 +3,8 @@
 // earns a fare that each later build must retain and export unchanged.
 import { settleOldShift, exportShift } from '../browser/previous-shift';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,16 +20,34 @@ const art = process.argv.includes('--art');
 assert(!(art && rails));
 const directories = process.argv.slice(2).filter((x) => !x.startsWith('--'));
 assert.equal(directories.length, art ? 3 : 2);
-const archived = art
+// In the artwork check every same-origin request below is fulfilled from
+// one of these roots. Verify the full site, including the intermediate
+// release, against its ZIP before opening the browser.
+const archiveCheck = fileURLToPath(new URL('../../scripts/art-candidate.py', import.meta.url));
+const sites = art
   ? directories.map(
-      (dir) => JSON.parse(readFileSync(join(dir, 'broad-webgpu.trace.json'), 'utf8')).build,
+      (dir) =>
+        JSON.parse(
+          execFileSync('python3', [archiveCheck, dir, '--check-site'], { encoding: 'utf8' }),
+        ) as {
+          build: { version: string; revision: string; zip: string };
+          files: number;
+          static: number;
+        },
     )
   : [];
+const archived = sites.map((s) => s.build);
 if (art) {
-  assert.equal(archived[0].version, '1.26.0');
-  assert.equal(archived[1].version, '1.30.0');
-  assert.equal(archived[0].zip, '71b94a7add6f051791c278053b7b6353788f67d99ec078ad1116687c859802d4');
-  assert.equal(archived[1].zip, '261a6551678809ce86232ba12bfb2278b323f0bba5fcab34e146d42841c851f4');
+  assert.equal(archived[0]!.version, '1.26.0');
+  assert.equal(archived[1]!.version, '1.30.0');
+  assert.equal(
+    archived[0]!.zip,
+    '71b94a7add6f051791c278053b7b6353788f67d99ec078ad1116687c859802d4',
+  );
+  assert.equal(
+    archived[1]!.zip,
+    '261a6551678809ce86232ba12bfb2278b323f0bba5fcab34e146d42841c851f4',
+  );
 }
 const roots = directories.map((dir) => (art ? join(dir, 'site') : dir));
 // This input never reaches a barrier. Its lap, sectors and ghost must be
@@ -158,7 +178,7 @@ for (const fallback of [false, true]) {
       const records = Math.min(visit + 1, 2);
       await checkStores(page, records, career);
       assert.deepEqual(errors, []);
-      const version = art ? archived[release].version : v.version;
+      const version = art ? archived[release]!.version : v.version;
       const exported =
         career && release === 2 ? await exportShift(context, url, career, fallback) : undefined;
       results.push({
@@ -168,6 +188,8 @@ for (const fallback of [false, true]) {
         ...(art
           ? {
               build: archived[release],
+              siteFiles: sites[release]!.files,
+              siteBytes: sites[release]!.static,
               chrome: browser.version(),
               key: v.key,
               lap: v.lapSha256,

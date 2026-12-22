@@ -81,7 +81,7 @@
     },
     {
       "path": "src/renderer/vehicle-coachwork.ts",
-      "purpose": "Procedural body panels, wheel rims and lamps fitted to the eight car presets",
+      "purpose": "Body colour, trim and proportions fitted to the eight car presets",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -125,8 +125,53 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/road-deck.ts",
+      "purpose": "Road surfaces cut at merging streets, with curved turning aprons and shoulder joins",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/paint-film.ts",
+      "purpose": "Worn centre lines, approach bars and crossings cut around rail grooves",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/embedded-track.ts",
+      "purpose": "Flush trolley rails with independent running faces, grooves, bedding and slab joints",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/street-damage.ts",
+      "purpose": "Tyre contact pothole footprints and view-dependent sidewall and aggregate relief",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/driveways.ts",
+      "purpose": "Flush concrete aprons and drainage strips at open kerbs",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/traffic-signals.ts",
-      "purpose": "Traffic signal masts and independent directional lights",
+      "purpose": "Traffic signal masts, recessed lenses and directional emitter arrays",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -144,7 +189,79 @@
     },
     {
       "path": "src/renderer/riverfront.ts",
-      "purpose": "Procedural perimeter skyline and distant steel arch with a Schuylkill reflection profile sampled from street and building geometry",
+      "purpose": "Analytic water reflections below the Schuylkill banks, bridge and boathouses with wave distortion and changing light",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/river-profile.ts",
+      "purpose": "Height, crown clearance and lit opening profiles along both Philadelphia riverbanks for water reflections",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/city-skyline.ts",
+      "purpose": "Distant Philadelphia rooflines and a decorative steel arch with illuminated steelwork beyond the playable river",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/quay.ts",
+      "purpose": "Bridge decks and river banks with stone coping, amber reflectors and a continuous water boundary",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/boat-bays.ts",
+      "purpose": "Procedural brick, stone, fanlight, joinery and lamp falloff atlas for Boathouse Row",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/boathouses.ts",
+      "purpose": "Riverside club roofs, balconies, towers and evening lighting",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/friendship-gate.ts",
+      "purpose": "Original Chinatown gate with swept tiled roofs, carved brackets and lamps",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/portico.ts",
+      "purpose": "Fluted limestone columns, brass surrounds, overhangs, sculpted tympana and carved plinths for the riverfront museum and station",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/portico-atlas.ts",
+      "purpose": "Procedural ashlar masonry, bronze entrance doors, station roundel, tower glazing and museum pennants",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -235,6 +352,123 @@
     {
       "path": "src/renderer/tree-canopy.ts",
       "purpose": "Four crown profiles and attached leaf sprays for Philadelphia streets and parks",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/alloy-wheel.ts",
+      "purpose": "Profiled tyre tread, sidewall, rim spokes and hub for each player car",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/vehicle-arches.ts",
+      "purpose": "Pressed lower bodywork, rolled wheel openings and inset liners",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/vehicle-panels.ts",
+      "purpose": "Fitted bonnet, shoulder, cabin, roof and bumper surfaces",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/vehicle-finish.ts",
+      "purpose": "Rear lamp lenses, light guides and corner detailing",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/wheel-contact.ts",
+      "purpose": "Soft tyre contact shadows with a per-wheel footprint",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/traffic-coachwork.ts",
+      "purpose": "Body shells, glazing, wheels and light clusters on traffic vehicles",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/plaza.ts",
+      "purpose": "Street and building distance field, stone inlays and shaded storefront aprons",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/city-overlays.ts",
+      "purpose": "Turn chevrons, trouble barriers, beacons and building cornices",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/sidewalk-light.ts",
+      "purpose": "Lamp spill geometry fitted to the footway, kerb and shop frontage",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/skid-marks.ts",
+      "purpose": "Pooled rubber marks laid down by sliding tyres",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/circuit-practice.ts",
+      "purpose": "Corner and sector training gates and chequered finishes",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/circuit-projection.ts",
+      "purpose": "Track width and station lookup for the asphalt edge",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "src/renderer/scene-builder.ts",
+      "purpose": "Driving test pads, perimeter sections, practice cones and test block",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",
@@ -718,7 +952,7 @@
     },
     {
       "path": "src/renderer/circuit-guide.ts",
-      "purpose": "Grade-following pace chevrons",
+      "purpose": "Grade-following pace chevrons with a distance-dependent rim",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "author": "Redline Fare contributors",
       "license": "MIT (first-party procedural art)",

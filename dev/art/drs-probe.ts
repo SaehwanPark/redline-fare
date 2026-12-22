@@ -31,7 +31,11 @@ export function drsProbe(get: () => RendererController) {
         if (mesh.material === parts[0]!.mesh.material && mesh.visible) surfaces.push(mesh);
     } else
       scene.traverseVisible((o) => {
-        if (o instanceof THREE.Mesh && o.geometry.getAttribute('deck')) surfaces.push(o);
+        if (
+          o instanceof THREE.Mesh &&
+          (o.geometry.getAttribute('deck') || o.geometry.getAttribute('steel'))
+        )
+          surfaces.push(o);
         // The angle and extent of each cobble/rail pad are in the
         // instance matrix. Its top sits 2 mm over the regular deck.
         if (

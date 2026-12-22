@@ -19,7 +19,9 @@ const street = city.street!;
 const byCenter = (x: number, z: number) => Math.fround(x) + ',' + Math.fround(z);
 const index = new Map(
   city.walls.flatMap((w, i) =>
-    w.fixture && w.fixture !== 'rail' ? [[byCenter(w.centerX, w.centerZ), i] as const] : [],
+    w.fixture && w.fixture !== 'rail' && w.fixture !== 'quay' && w.fixture !== 'masonry'
+      ? [[byCenter(w.centerX, w.centerZ), i] as const]
+      : [],
   ),
 );
 const kinds = ['tree', 'bench', 'lamp', 'signal'] as const;

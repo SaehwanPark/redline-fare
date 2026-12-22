@@ -26,7 +26,7 @@ export interface CurbDef {
 }
 
 export interface WallDef {
-  readonly fixture?: 'tree' | 'lamp' | 'bench' | 'signal' | 'rail';
+  readonly fixture?: 'tree' | 'lamp' | 'bench' | 'signal' | 'rail' | 'quay' | 'masonry';
   readonly id: string;
   readonly centerX: number;
   readonly centerZ: number;

@@ -3,9 +3,32 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.32.1] - 2026-12-22
+
+- Check the exact release files served during repeat drives, save migration and both 30-minute tests on each Chrome renderer.
+- Replay the ten original camera positions and the live drive from the extracted release. Keep both sets of inputs, measurements and image comparisons separate by build.
+
+## [1.32.0] - 2026-12-21
+
+- Carry the edge lines and lane dividers across long blocks, keeping crossings and stop bars at actual junctions. Round the asphalt into side streets and remove overlapping surfaces at merges.
+- Embed a pair of grooved trolley rails per lane. Preserve the grip zones and let the steel run through the worn paint at each crossing.
+- Give signals a recessed housing and a lens that resolves into individual emitters up close. Use the positions of storefronts, trees and kerbs to shade the paving and set in stone borders.
+- Show the chipped edge, side wall and exposed aggregate of potholes at their mapped depths. Strengthen the outline of distant driving cues on banked circuits.
+- Credit the paving, lighting, vehicle and practice gate generators individually and check for new unlisted art modules.
+
+## [1.31.0] - 2026-12-21
+
+- Reflect the trees, lit club windows and steel arch in the Schuylkill. Let the paired beams catch the river wall and keep road light off the water.
+- Distinguish the Philadelphia Museum of Art and 30th Street Station from the road with fluted columns, banners, stonework, inset glazing and lit entrance plazas.
+- Clear the previous steering angle and wheel loads on recovery. Apply the new car’s mass before taking the first input after a vehicle change.
+- Predict contact with the new river walls and masonry a tick ahead to keep bumpers from entering the stone at speed.
+- Give the Schuylkill River solid banks and continuous edges at bridges, including the I-676 ramp. Keep the sidewalks and breakaway signals accessible.
+- Light the boathouse roofs, windows and bays after dusk. Give the Friendship Gate swept tile roofs and hanging lanterns. Add stone courses, water stains and reflectors to the river wall.
+- Match individual Boathouse Row buildings and the Chinatown gate pillars to the space occupied by the car. Keep the central crossing and gaps between houses open.
+
 ## [1.30.1] - 2026-12-21
 
-- Verify the exact ZIP, extracted files and build used for the final city and circuit driving checks. Keep each candidate’s measurements separate.
+- Withdraw the first internal candidate after reproducing a drive across open water. The bank and bridge corrections are in 1.31.0.
 
 ## [1.30.0] - 2026-12-21
 

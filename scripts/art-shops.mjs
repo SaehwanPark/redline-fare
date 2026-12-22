@@ -1,3 +1,4 @@
+import { riverTransition } from './river-transition.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -73,7 +74,10 @@ if (import.meta.main) {
         b = read(after, name, 'shops');
       const original = read(before, name, 'trace'),
         candidate = read(after, name, 'trace');
-      assert.deepEqual(original.state, candidate.state, name + ' trajectory or camera changed');
+      const expected = process.argv.includes('--waterfront')
+        ? riverTransition(original, candidate)
+        : original.state;
+      assert.deepEqual(expected, candidate.state, name + ' trajectory or camera changed');
       const { missing, ok } = compareMasks(a, b);
       console.log(name, a.profile.pairs + '→' + b.profile.pairs, missing, ok ? 'OK' : 'CHECK');
       rows.push({

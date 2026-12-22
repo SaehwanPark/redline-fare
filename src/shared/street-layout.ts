@@ -1,3 +1,5 @@
+import { throughNodes, lanePaint } from './street-paint';
+import { waterfront } from './waterfront';
 import { findNearestEdge, type DistrictTag, type RoadEdge, type RoadGraph } from './road-graph';
 import type { WorldLayout, WallDef } from './world-layout';
 import { inRoad, streets, streetBorder, sidewalk, type Placement } from './street-border';
@@ -241,7 +243,10 @@ export function streetLayout(
     return true;
   });
   obstacles.push(...signals);
-  const borders = streetBorder(graph, obstacles);
+  const through = throughNodes(graph, edges);
+  const lanes = lanePaint(edges, through);
+  const borders = streetBorder(graph, obstacles, through);
   borders.props.push(...pads);
-  return { signals, trees, benches, flags, lamps, obstacles, borders };
+  const rivers = (layout.waterZones ?? []).map((zone) => waterfront(zone, edges));
+  return { signals, trees, benches, flags, lamps, obstacles, borders, rivers, lanes };
 }
