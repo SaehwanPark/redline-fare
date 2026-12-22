@@ -38,7 +38,10 @@ function city({ summary: s, csv }, key, build) {
     return rows.map((r) => r[s.fields.indexOf(key)]);
   };
   const calls = column('drawCalls');
-  if (['1.33.0', '1.33.1', '1.34.0', '1.34.1'].includes(build.version) || s.initial) {
+  if (
+    ['1.33.0', '1.33.1', '1.34.0', '1.34.1', '1.35.0', '1.35.1'].includes(build.version) ||
+    s.initial
+  ) {
     assert.equal(s.firstSettlementTick, 24638);
     assert(s.elapsedSec >= 209.9);
     const end = column('tick').findIndex((t) => t >= (8 + 180) * 120) + 1;

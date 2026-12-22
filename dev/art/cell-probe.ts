@@ -4,8 +4,8 @@ import type { SessionHooks } from '../../src/center-session';
 import type { Track } from '../../src/shared/circuit/track';
 import { makeInput } from '../headless/scenarios';
 
-function crossing(track: Track, target: number, forest: boolean) {
-  const span = forest ? 80 : 160;
+function crossing(track: Track, target: number, forest: boolean, verge: boolean) {
+  const span = verge ? 64 : forest ? 80 : 160;
   const offset = forest ? 0.5 : 0;
   const cell = (v: number) => Math.floor(v / span + offset);
   let best = null;
@@ -39,7 +39,8 @@ export function attachCells({ sim, renderer, draw }: SessionHooks) {
   const blank = new Float32Array(0);
   const earlier = new THREE.Vector3();
   let marker: ReturnType<typeof crossing>,
-    trees = false;
+    trees = false,
+    grass = false;
   let changed = false;
   const paint = () => renderer['renderer'].render(scene, camera);
   let mask: ReturnType<typeof maskPass> | undefined;
@@ -48,8 +49,9 @@ export function attachCells({ sim, renderer, draw }: SessionHooks) {
       mask ??= maskPass(renderer);
       return mask(target, bare);
     },
-    line(target: number, treesOnly: boolean, direction: number, speed: number) {
-      marker = crossing(road.track, target, treesOnly);
+    line(target: number, treesOnly: boolean, direction: number, speed: number, grassOnly = false) {
+      marker = crossing(road.track, target, treesOnly, grassOnly);
+      grass = grassOnly;
       trees = treesOnly;
       changed = false;
       const { i, t } = marker;
@@ -118,7 +120,7 @@ export function attachCells({ sim, renderer, draw }: SessionHooks) {
     alternate(previous: boolean) {
       if (!changed) throw Error('No boundary crossing');
       const p = previous ? earlier : current.position;
-      const layer = trees ? forest : batches;
+      const layer = grass ? batches?.grass : trees ? forest : batches;
       if (!layer) throw Error('No circuit layers');
       const visible = scene.children.filter(
         (o): o is THREE.InstancedMesh => o instanceof THREE.InstancedMesh && o.count > 0,
@@ -126,6 +128,7 @@ export function attachCells({ sim, renderer, draw }: SessionHooks) {
       const was = visible.map((o) => o.visible);
       layer.update(p.x, p.z);
       const switched = visible.filter((o, i) => o.visible !== was[i]);
+      if (grass && switched.some((o) => o.name !== 'grass')) throw Error('Unexpected group change');
       paint();
       return { groups: switched.length, instances: switched.reduce((sum, o) => sum + o.count, 0) };
     },

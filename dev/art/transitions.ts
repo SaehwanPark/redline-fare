@@ -16,6 +16,11 @@ const revision = sourceRevision();
 const sample = process.argv.includes('--one');
 const peaks = process.argv.includes('--switches');
 const study = process.argv.includes('--baseline');
+const verges = process.argv.includes('--verges');
+const probes: {
+  id: string;
+  verge: { scan: { rows: { s: number; meshes: number; instances: number }[] } };
+}[] = verges ? JSON.parse(readFileSync(join(dir, 'seams.json'), 'utf8')).records : [];
 mkdirSync(dir, { recursive: true });
 interface Frame {
   file: string;
@@ -84,13 +89,20 @@ async function passage(
   speed: number,
   forest: boolean,
   direction: number,
+  verge?: { meshes: number; instances: number },
 ) {
-  const key = [id, forest ? 'tree' : 'ground', direction === 1 ? 'in' : 'out', backend].join('-');
+  const key = [
+    id,
+    verge ? 'verge' : forest ? 'tree' : 'ground',
+    direction === 1 ? 'in' : 'out',
+    backend,
+  ].join('-');
   const start = await page.evaluate((v) => window.cellAudit.line(...v), [
     target,
     forest,
     direction,
     speed,
+    !!verge,
   ] as const);
   const rows = [];
   let switched = 0;
@@ -108,6 +120,8 @@ async function passage(
       const before = await frame(page, key + '-previous');
       const restored = await page.evaluate(() => window.cellAudit.alternate(false));
       assert.deepEqual(restored, switchedGroups);
+      if (verge)
+        assert.deepEqual(switchedGroups, { groups: verge.meshes, instances: verge.instances });
       if (!study && id.endsWith('-peak')) assert(switchedGroups.instances > 0, key);
       const replay = await frame(page, key + '-repeat');
       control = {
@@ -131,7 +145,7 @@ async function passage(
   }
   assert.equal(switched, 1);
   writeFileSync(join(dir, key + '.json'), JSON.stringify({ revision, start, rows }));
-  if (base) {
+  if (base && !verge) {
     const a = JSON.parse(readFileSync(join(base, key + '.json'), 'utf8'));
     assert.deepEqual(start, a.start);
     rows.forEach((r, i) => assert.deepEqual(r.state, a.rows[i].state, key + '-' + i));
@@ -210,6 +224,21 @@ await withPreview(async (url) => {
       for (const track of ['gp', 'north', 'south'] as const) {
         if (sample && track === 'south') continue;
         await inspect(browser, url, backend, track, false, async (page) => {
+          if (verges) {
+            const peak = probes.find((p) => p.id === track)!.verge.scan.rows[0]!;
+            for (const direction of [1, -1])
+              await passage(
+                page,
+                backend,
+                track,
+                peak.s,
+                track === 'north' ? 39 : 22,
+                false,
+                direction,
+                peak,
+              );
+            return;
+          }
           for (const [course, id, s, speed] of [
             ['gp', 'arena', 600, 17],
             ['gp', 'hairpin', 2270, 24],
@@ -231,7 +260,7 @@ await withPreview(async (url) => {
           }
         });
       }
-      if (peaks) continue;
+      if (peaks || verges) continue;
       for (const [track, kind, s] of [
         ['gp', 'sign', 2270],
         ['north', 'exit', 19000],

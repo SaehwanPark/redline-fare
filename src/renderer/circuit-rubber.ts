@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Track } from '../shared/circuit/track';
+import measured from './tyre-lines.json';
 import { SeededRng } from '../shared/math';
 
 // The broad band is burnished pavement. The narrower, broken pairs are
@@ -57,7 +58,28 @@ export function tyreImprints() {
   return tex;
 }
 
-export function rubberLine({ points: p }: Track) {
+// One compact sample per station, generated offline from completed laps.
+// Never derive new tyre dynamics from the painted residue.
+export function rubberLine(track: Track) {
+  const { points: p, id } = track;
+  const sample = id === 'gp' || id === 'north' || id === 'south' ? measured[id] : undefined;
+  if (sample?.version === track.version) {
+    const data = atob(sample.data);
+    if (data.length === 6 * p.length) {
+      return p.map((_, i) => {
+        const k = i * 6;
+        const stored = data.charCodeAt(k) + data.charCodeAt(k + 1) * 256;
+        return {
+          lateral: (stored >= 32768 ? stored - 65536 : stored) / 100,
+          half: data.charCodeAt(k + 2) / 200,
+          scatter: data.charCodeAt(k + 3) / 100,
+          work: data.charCodeAt(k + 4) / 1000,
+          braking: data.charCodeAt(k + 5) / 255,
+        };
+      });
+    }
+  }
+  // Keep the development track and unmeasured packs procedural.
   const n = p.length;
   const bend = p.map((_, i) => {
     const a = p[(i + n - 6) % n]!,
@@ -74,6 +96,6 @@ export function rubberLine({ points: p }: Track) {
     );
     const line = Math.tanh(1.8 * turn - 0.94 * approach - 0.48 * exit);
     const lateral = line * (Math.min(s.left, s.right) - 2.12);
-    return { lateral, amplitude };
+    return { lateral, half: 0.773, scatter: 0.18, work: amplitude * 0.069, braking: 0 };
   });
 }

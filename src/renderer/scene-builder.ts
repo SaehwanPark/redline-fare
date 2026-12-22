@@ -44,8 +44,11 @@ export interface BuiltWhiteboxScene {
 export function buildWhiteboxScene(
   layout: WorldLayout,
   initialPreset: VehiclePreset,
-  useNodes = true,
+  backendName = 'WebGPU',
 ): BuiltWhiteboxScene {
+  const useNodes = backendName !== 'WebGL2';
+  // Flat attributes use the first vertex in WebGPU and the last in WebGL2.
+  const groundCorner = backendName === 'WebGPU' ? 0 : 2;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xdbeafe);
   const fog = new THREE.Fog(0xdbeafe, 150, 600);
@@ -88,7 +91,7 @@ export function buildWhiteboxScene(
   floorMesh.receiveShadow = true;
   const batches = layout.circuit ? new CircuitBatches() : undefined;
   const rear = layout.circuit
-    ? buildCircuitRoad(layout.circuit, scene, disposables, batches!, useNodes)
+    ? buildCircuitRoad(layout.circuit, scene, disposables, batches!, useNodes, groundCorner)
     : undefined;
   if (!layout.circuit) scene.add(floorMesh);
   disposables.push(floorGeom, floorMat);
@@ -266,7 +269,7 @@ export function buildWhiteboxScene(
 
   const forest =
     track && track.id !== 'lab'
-      ? landscape(track, scene, disposables, batches!, useNodes, skyline)
+      ? landscape(track, scene, disposables, batches!, useNodes, skyline, groundCorner)
       : undefined;
   const clearance = new ChaseClearance(layout);
   if (track && track.id !== 'lab')

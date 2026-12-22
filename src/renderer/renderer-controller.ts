@@ -138,7 +138,7 @@ export class RendererController {
     roadGraph?: RoadGraph,
   ): Promise<RendererController> {
     const renderer = await createActiveRenderer(container);
-    const built = buildWhiteboxScene(layout, initialPreset, renderer.backendName !== 'WebGL2');
+    const built = buildWhiteboxScene(layout, initialPreset, renderer.backendName);
     const cityOverlays = roadGraph
       ? new CityOverlays(roadGraph, layout, renderer.backendName !== 'WebGL2', built.fog.color)
       : null;

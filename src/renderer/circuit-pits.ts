@@ -49,20 +49,6 @@ export function trackSide(
     red = 0xd63228,
     steel = 0x737c82,
     glass = 0x31576b;
-  function paint(p: Station, x: number, h: number, d: number, w: number, l: number, tint: number) {
-    batch.quad(
-      tint,
-      offset(p, x - w / 2, h, d),
-      offset(p, x + w / 2, h, d),
-      offset(p, x + w / 2, h, d + l),
-      offset(p, x - w / 2, h, d + l),
-    );
-  }
-  for (let i = 0; i < 40; i++) {
-    const x = ((i - 19.5) * start.left) / 20;
-    for (let j = 0; j < 2; j++)
-      paint(start, x, 0.036, j * 0.32, start.left / 20, 0.32, (i + j) % 2 ? navy : white);
-  }
   const historic = track.id === 'south';
   if (historic) {
     historicPaddock(track, box, batch);
@@ -114,13 +100,6 @@ export function trackSide(
   }
   if (track.id === 'gp') {
     paddock(track, batch, box, scene, resources, batches);
-    for (let j = 0; j < 28; j++) {
-      const p = points[(points.length - 3 - j * 2) % points.length]!;
-      const x = j % 2 ? 3.8 : -3.8;
-      paint(p, x, 0.032, 0, 2.6, 0.15, white);
-      for (const side of [-1, 1]) paint(p, x + side * 1.23, 0.032, -1.1, 0.14, 1.1, white);
-      paint(p, x, 0.032, -0.48, 0.6, 0.15, 0xffbf27);
-    }
     const spectators = grandstand(batch);
     // Garage bays and a cantilevered glazed hospitality deck, following the gradient.
     for (let j = -20; j < 47; j++) {
