@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.35.0] - 2026-12-22
+
+- Follow tyre marks laid down by 72 clean laps on the three circuits. Keep the contact paths visible on the banked concrete even where the tyres barely slide.
+- Paint all 28 GP starting boxes and the three timing lines directly on the road. Add mown verges and seat the grass on the actual slopes.
+- Stabilize the edge of the driving guide, grass shadows, hillside textures and distant concrete. Compare the five rejected builds and the [accepted surfaces](docs/art-track-wear.md).
+
 ## [1.34.0] - 2026-12-21
 
 - Read the time on both clock towers from all four sides. See the opposite roofline move across upper windows as you drive past.
