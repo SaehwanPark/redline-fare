@@ -5,7 +5,8 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [1.37.0] - 2026-12-22
 
-- Restore the steel arch and distant Philadelphia buildings on WebGL2, including their lit windows at night.
+- Restore the [steel arch and distant Philadelphia buildings](docs/art-skyline.md) on WebGL2, including their lit windows at night.
+- Keep lit rooms, blinds and their reflections on the car consistent between the two renderers.
 
 ## [1.36.1] - 2026-12-22
 
