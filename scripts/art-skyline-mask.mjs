@@ -1,5 +1,5 @@
-// 1 bit per screen pixel. A change must span at least eight code values
-// in some channel. Keep spatial evidence so a moved arch cannot pass on area.
+// One bit per screen pixel. Keep spatial evidence so a moved arch cannot
+// pass on area. The skyline threshold is eight codes in any channel.
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { join } from 'node:path';
@@ -11,7 +11,7 @@ export const layers = ['hidden', 'noSteel', 'noCity'];
 const pixels = 1280 * 720;
 const bits = Array.from({ length: 256 }, (_, i) => i.toString(2).split('1').length - 1);
 
-function measure(full, alternative) {
+export function measure(full, alternative, threshold = 8) {
   assert.equal(full.length, pixels * 3);
   assert.equal(alternative.length, full.length);
   let peak = 0,
@@ -25,7 +25,7 @@ function measure(full, alternative) {
       Math.abs(full[j + 2] - alternative[j + 2]),
     );
     if (d) changed++;
-    if (d >= 8) mask[i >> 3] |= 1 << (i % 8);
+    if (d >= threshold) mask[i >> 3] |= 1 << (i % 8);
     peak = Math.max(peak, d);
   }
   return { changed, peak, mask: mask.toString('base64') };
@@ -57,7 +57,7 @@ export function capture(root, control = false) {
   return { manifest, views };
 }
 
-function decode({ peak, mask, changed }) {
+export function decode({ peak, mask, changed }, threshold = 8) {
   assert(Number.isInteger(peak) && peak >= 0 && peak <= 255);
   assert(Number.isInteger(changed) && changed >= 0 && changed <= pixels);
   assert.equal(peak === 0, changed === 0);
@@ -65,7 +65,7 @@ function decode({ peak, mask, changed }) {
   assert.equal(data.length, pixels / 8);
   const count = data.reduce((n, b) => n + bits[b], 0);
   assert(count <= changed);
-  assert.equal(count === 0, peak < 8);
+  assert.equal(count === 0, peak < threshold);
   return { count, data };
 }
 function unmatched(a, b) {
