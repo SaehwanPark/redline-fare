@@ -3,6 +3,13 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.36.0] - 2026-12-22
+
+- Watch clouds and rooflines move across the paint and glass of all eight player cars while driving in Philadelphia.
+- Match reflected windows to the height and spacing of the buildings on the street. Keep a broken lamp dark until it recovers.
+- Keep the rear hatch distinct from the road at sunset and after dark.
+- Check [64 paired views](docs/art-coat.md) for changes to paint, glass, signals and nearby traffic.
+
 ## [1.35.0] - 2026-12-22
 
 - Follow tyre marks laid down by 72 clean laps on the three circuits. Keep the contact paths visible on the banked concrete even where the tyres barely slide.

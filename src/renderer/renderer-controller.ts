@@ -107,7 +107,12 @@ export class RendererController {
         ? new CitySky(built.scene, renderer, !!road)
         : null;
     const { skyline, vehicle } = built;
+    const reflections = cityOverlays?.reflections;
     const sky = this.sky;
+    // Replace the baked street probe with diffuse skylight. Preserve the
+    // blue hatch against the road during the sunset lighting transition.
+    if (reflections && sky)
+      vehicle.coat((glass) => reflections.finish(glass, sky), sky.ambient.mul(2.27));
     if (skyline && sky) vehicle.coat((glass) => skyline.finish(glass, sky), sky.ambient);
     this.cameraRig = new ChaseCameraRig(
       Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
@@ -371,7 +376,12 @@ export class RendererController {
       beam.target.position.set(0, -0.65, -29).applyQuaternion(surface).add(this.interpPos);
     }
     if (this.cityOverlays && city) {
-      this.built.reflections?.update(this.interpPos.x, this.interpPos.z, this.glow, snapshot.poles);
+      this.cityOverlays.reflections?.update(
+        this.interpPos.x,
+        this.interpPos.z,
+        this.glow,
+        snapshot.poles,
+      );
       this.lights?.update(
         this.glow,
         this.interpPos.x,

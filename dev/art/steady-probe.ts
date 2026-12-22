@@ -16,6 +16,7 @@ export function steadyProbe(get: () => RendererController, v: () => Readonly<Veh
       rig = active['cameraRig'];
     const built = active['built'],
       light = active['sunlight'];
+    const reflections = active['cityOverlays']!.reflections;
     const walker = active['cityOverlays']!['passenger']!;
     const zone = walker['zone']!;
     // The 1.33.0 control has the same colour update without clock geometry.
@@ -51,7 +52,7 @@ export function steadyProbe(get: () => RendererController, v: () => Readonly<Veh
         updateSignalLights(built.vehicle, vehicle, 0.5 + 0.5 * Math.cos(t));
         result += built.vehicle.brakeMat.emissiveIntensity;
       } else if (part === 'reflections') {
-        built.reflections!.update(x, z, 0.5, vehicle.poles);
+        reflections!.update(x, z, 0.5, vehicle.poles);
         result += pos.x;
       } else if (part === 'hall' || part === 'hands') {
         const hour = readings[part === 'hands' ? i % readings.length : 0]!;
