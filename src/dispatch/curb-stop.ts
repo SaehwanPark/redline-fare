@@ -2,10 +2,15 @@ import { CURB_STOP_MAX_SPEED_KMH, type CurbStopStyle } from '../shared/phase2-ty
 import type { CurbAnchor } from '../shared/road-graph';
 
 export const CURB_STOP_ALIGN_SEC = 0.6; // SSOT: 0.5 - 0.7s kinematic alignment
-export const CURB_STOP_WAIT_SEC = 1.4; // Total sequence: 2.0s (SSOT: 1.5 - 2.5s)
+export const CURB_STOP_WAIT_SEC = 1.4; // Includes any coasting before the final alignment.
 export const CURB_STOP_TOTAL_SEC = CURB_STOP_ALIGN_SEC + CURB_STOP_WAIT_SEC;
 export const CURB_STOP_BRAKE_MAX_SPEED_KMH = 36.0;
 export const CURB_STOP_THROTTLE_CANCEL_THRESHOLD = 0.15;
+
+// At 120 Hz summing dt 240 times falls just short of two seconds.
+export function curbTimeUp(elapsed: number): boolean {
+  return elapsed >= CURB_STOP_TOTAL_SEC - 1e-9;
+}
 
 export interface CurbEntryCheckInput {
   readonly anchor: Readonly<CurbAnchor>;

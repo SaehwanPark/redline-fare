@@ -224,9 +224,9 @@ describe('continuous rides', () => {
       run.dispose();
     }
   });
-  it.each([true, false])(
+  it.each(['departing', 'ahead', 'blocked'])(
     'keeps a safe curb pose with a slow car at the stop (%s)',
-    async (occupied) => {
+    async (traffic) => {
       const city = await CitySimulation.create({
         layout: PHILLY_WORLD_LAYOUT,
         roadGraph: PHILLY_GRAPH,
@@ -240,7 +240,7 @@ describe('continuous rides', () => {
         const npc = place(
           13,
           'lane_changer',
-          lane.lengthM * a.tAlongEdge + (occupied ? 0 : 8),
+          lane.lengthM * a.tAlongEdge + (traffic === 'ahead' ? 8 : 0),
           1.5,
         );
         city.sim.teleportToPose(a.pos.x, a.pos.z + 4.7, a.yawRad);
@@ -255,12 +255,24 @@ describe('continuous rides', () => {
         const clearance = city.sim.getPreset().halfLengthM + npc.lengthM / 2;
         let gap = Infinity;
         let peak = 0;
-        for (let tick = 0; tick < 120; tick++) {
+        let released = 0;
+        for (let tick = 1; tick <= (released ? released + 48 : 240); tick++) {
+          npc.forcedStallForTest = traffic === 'blocked' && tick < 144;
           city.step(makeInput(1));
           gap = Math.min(gap, v.position.z - npc.worldZ - clearance);
           peak = Math.max(peak, v.position.y);
-          if (tick === 72 && !occupied) expect(v.position.z).toBeCloseTo(a.pos.z, 2);
+          if (!released) {
+            expect(v.speedKmh).toBeLessThan(14);
+            if (city.dispatch.getPhase() === 'to_dropoff') {
+              released = tick;
+              expect(v.speedKmh).toBeLessThan(0.05);
+              if (traffic !== 'blocked') expect(v.position.z).toBeCloseTo(a.pos.z, 4);
+              else expect(v.position.z).toBeGreaterThan(a.pos.z + 4);
+            }
+          }
         }
+        expect(released).toBeGreaterThan(72);
+        expect(released).toBeLessThan(240);
         expect(gap).toBeGreaterThan(0);
         expect(peak).toBeLessThan(1.2);
         expect(city.dispatch.getPhase()).toBe('to_dropoff');

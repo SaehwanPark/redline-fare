@@ -26,6 +26,7 @@ function setup() {
           carX: pickup.pos.x,
           carY: 1,
           carZ: pickup.pos.z,
+          velocity: { x: 0, y: 0, z: 0 },
           carYawRad: pickup.yawRad,
           carFwdX: pickup.dirX,
           carFwdZ: pickup.dirZ,

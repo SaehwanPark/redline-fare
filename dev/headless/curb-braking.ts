@@ -58,6 +58,8 @@ function run(preset: VehicleId, a: CurbAnchor, kmh: number, hold: boolean) {
     back = 0,
     error = 0,
     travelled = 0,
+    brakeTicks = 0,
+    hazards = 0,
     ticks = 0;
   while (city.dispatch.isAutoStopping()) {
     city.step(hold ? gas : coast);
@@ -66,6 +68,8 @@ function run(preset: VehicleId, a: CurbAnchor, kmh: number, hold: boolean) {
     const ds = dx * a.dirX + dz * a.dirZ;
     const speed = (Math.hypot(dx, dz) * 3.6) / FIXED_DT;
     if (ticks === 0) first = speed;
+    if (v.brakingLightsOn) brakeTicks++;
+    if (v.hazardLightsOn) hazards++;
     if (speed > 0.1) rest = ticks + 1;
     peak = Math.max(peak, speed);
     back = Math.max(back, -ds);
@@ -83,7 +87,10 @@ function run(preset: VehicleId, a: CurbAnchor, kmh: number, hold: boolean) {
   const gap = Math.hypot(a.pos.x - lastX, a.pos.z - lastZ);
   assert.equal(city.dispatch.getPhase(), 'to_dropoff');
   assert.equal(city.sim.getPoseRevision(), pose);
+  const rpmError = Math.abs(v.engineRpm - city.sim.getPreset().drivetrain.idleRpm);
+  const height = v.position.y;
   city.step(coast);
+  const lift = Math.abs(height - v.position.y);
   const release = Math.max(
     ...v.wheels.map((w) => Math.abs(w.spinAngleRad - spin[w.index]!) * radius),
   );
@@ -101,6 +108,10 @@ function run(preset: VehicleId, a: CurbAnchor, kmh: number, hold: boolean) {
     ticks,
     rolled,
     travelled,
+    brakeTicks,
+    hazards,
+    rpmError,
+    lift,
     error,
     gap,
     release,
@@ -132,4 +143,21 @@ for (const kmh of [0, 12, 24, 30]) {
       (key) => key + ' ' + Math.max(...cases.map((r) => r[key])).toFixed(5),
     ),
   );
+}
+
+if (!process.argv.includes('--baseline')) {
+  assert.equal(rows.length, 2816);
+  for (const row of rows) {
+    assert(
+      row.kmh === 0
+        ? row.peak < 15
+        : row.peak - row.entry < 0.04 && Math.abs(row.first - row.entry) < 0.04,
+    );
+    assert(row.ticks > row.rest && row.rest > 0);
+    assert(row.hold ? row.ticks < 240 : row.ticks === 240);
+    assert(row.back < 0.0001 && row.gap < 0.0001 && row.hits === 0);
+    assert(row.error < 0.00001 && Math.abs(row.rolled - row.travelled) < 0.00001);
+    assert(row.brakeTicks === row.ticks && row.hazards === row.ticks);
+    assert(row.release < 0.00001 && row.rpmError < 10 && row.lift < 0.001);
+  }
 }

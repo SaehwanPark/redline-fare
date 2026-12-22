@@ -164,6 +164,7 @@ export class CitySimulation {
       carY: 0,
       carZ: 0,
       carYawRad: 0,
+      velocity: sim.getSnapshot().linearVelocity,
       carFwdX: 0,
       carFwdZ: -1,
       speedMs: 0,
@@ -404,6 +405,7 @@ export class CitySimulation {
     frame.carY = snap.position.y;
     frame.carZ = snap.position.z;
     frame.carYawRad = yawRad;
+    frame.velocity = snap.linearVelocity;
     frame.carFwdX = postFwd.x;
     frame.carFwdZ = postFwd.z;
     frame.speedMs = snap.speedMs;
@@ -426,8 +428,9 @@ export class CitySimulation {
 
     if (cmd.justStarted) {
       this.curbBlocked = false;
-      this.sim.beginKinematicPose(cmd.x, cmd.y, cmd.z, cmd.yawRad);
-    } else if (cmd.active) {
+      this.sim.beginKinematicPose(frame.carX, frame.carY, frame.carZ, frame.carYawRad);
+    }
+    if (cmd.active) {
       // The car is already in the pickup zone. Hold the last safe pose
       // for this stop so a departing NPC cannot cause a jump to the anchor.
       for (let i = 0; i < proxies.length && !this.curbBlocked; i++) {

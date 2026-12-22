@@ -8,13 +8,11 @@ import {
   type Section,
 } from '../data/skills-course';
 import {
-  CURB_STOP_ALIGN_SEC,
-  CURB_STOP_TOTAL_SEC,
+  curbTimeUp,
   CURB_STOP_THROTTLE_CANCEL_THRESHOLD,
-  easeAlignT,
   isInsideCurbZone,
-  lerpAngleShortest,
 } from '../dispatch/curb-stop';
+import { CurbMotion } from '../dispatch/curb-motion';
 import { yawFromQuat } from '../shared/math';
 import { FIXED_DT, type RawInputFrame } from '../shared/types';
 import type { HeadlessSimulation } from './simulation';
@@ -41,10 +39,8 @@ export class SkillsTest {
   private cones = 0;
   private overspeed = 0;
   private stopTime = 0;
-  private stopX = 0;
-  private stopZ = 0;
+  private readonly motion = new CurbMotion();
   private stopY = 0;
-  private stopYaw = 0;
   private brakeHold = 0;
   private checkpointScore = 100;
   private checkpointSpeed = 0;
@@ -118,22 +114,18 @@ export class SkillsTest {
     const v = this.sim.getSnapshot();
     const { x, y, z } = v.position;
     if (this.aligning) {
-      this.stopTime += FIXED_DT;
-      const t = easeAlignT(this.stopTime / CURB_STOP_ALIGN_SEC);
-      this.sim.setKinematicPose(
-        this.stopX + (platform.pos.x - this.stopX) * t,
-        this.stopY,
-        this.stopZ + (platform.pos.z - this.stopZ) * t,
-        lerpAngleShortest(this.stopYaw, platform.yawRad, t),
-      );
+      this.motion.sample(this.stopTime + FIXED_DT);
+      this.sim.setKinematicPose(this.motion.x, this.stopY, this.motion.z, this.motion.yawRad);
       if (
-        this.stopTime >= CURB_STOP_TOTAL_SEC ||
-        (this.stopTime > CURB_STOP_ALIGN_SEC + FIXED_DT &&
+        curbTimeUp(this.stopTime) ||
+        (this.stopTime >= this.motion.duration &&
           input.throttle >= CURB_STOP_THROTTLE_CANCEL_THRESHOLD)
       ) {
         this.sim.endKinematicPose();
         this.stopTime = 0;
         this.complete();
+      } else {
+        this.stopTime += FIXED_DT;
       }
       return;
     }
@@ -184,12 +176,11 @@ export class SkillsTest {
       this.brakeHold = c.brakeActive ? this.brakeHold + FIXED_DT : 0;
       c.brakeHoldSec = this.brakeHold;
       if (isInsideCurbZone(c)) {
-        this.stopX = x;
         this.stopY = y;
-        this.stopZ = z;
-        this.stopYaw = yaw;
         this.stopTime = FIXED_DT;
-        this.sim.beginKinematicPose(x, y, z, yaw);
+        this.motion.begin(x, z, yaw, v.linearVelocity, platform);
+        this.motion.sample(this.stopTime);
+        this.sim.beginKinematicPose(this.motion.x, y, this.motion.z, this.motion.yawRad);
       } else if (along > length + 5) this.fault = 'stop';
       return;
     }

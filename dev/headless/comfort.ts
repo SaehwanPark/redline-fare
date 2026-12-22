@@ -49,6 +49,7 @@ export async function measureComfort(presetId: VehicleId, upgrades: UpgradeLoado
         carX: v.position.x,
         carY: v.position.y,
         carZ: v.position.z,
+        velocity: { x: 0, y: 0, z: -12 },
         carYawRad: 0,
         carFwdX: 0,
         carFwdZ: -1,

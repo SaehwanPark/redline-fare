@@ -20,6 +20,7 @@ import {
   sign,
   smoothstep,
   yawFromQuat,
+  wrapAngleRad,
 } from '../shared/math';
 import {
   DRIVING_MODES,
@@ -84,6 +85,7 @@ const NEUTRAL_INPUT: Readonly<ProcessedInputFrame> = {
   freelookYaw: 0,
   freelookPitch: 0,
 };
+const ZERO_VELOCITY = { x: 0, y: 0, z: 0 };
 const AIR_DENSITY = 1.225;
 const GRAVITY = 9.81;
 
@@ -174,6 +176,18 @@ export class VehiclePhysicsRig {
   private onNpcCollisionCb: ((npcId: number, impulseNs: number, exempt: boolean) => void) | null =
     null;
   private kinematicOverride = false;
+  private curbStartSec = 0;
+  private readonly curbInput: RawInputFrame = {
+    throttle: 0,
+    brake: 0,
+    steer: 0,
+    handbrake: 0,
+    mouseSteerNorm: 0,
+    freelookYaw: 0,
+    freelookPitch: 0,
+    isDigitalSteer: true,
+    gearShiftRequest: 0,
+  };
   private releasedSinceSnapshot = false;
   private hazardLightsOn = false;
   private autoStopActive = false;
@@ -389,18 +403,27 @@ export class VehiclePhysicsRig {
   /** Transitions chassis to Kinematic pose control for automated curb-stop alignment. */
   beginKinematicPose(x: number, y: number, z: number, yawRad: number): void {
     this.kinematicOverride = true;
+    this.curbStartSec = this.simTimeSec;
     this.autoStopActive = true;
     this.hazardLightsOn = true;
     this.chassisBody.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
-    this.chassisBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
-    this.chassisBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    this.chassisBody.setLinvel(ZERO_VELOCITY, true);
+    this.chassisBody.setAngvel(ZERO_VELOCITY, true);
     this.setKinematicPose(x, y, z, yawRad);
   }
 
   setKinematicPose(x: number, y: number, z: number, yawRad: number): void {
     if (!this.kinematicOverride) return;
     writeYaw(this.scratchRotQuat, yawRad, this.snapshot.rotation);
-    this.chassisBody.setNextKinematicTranslation({ x, y, z });
+    // Settle the suspension before control returns to the driver.
+    this.scratchVecA.x = x;
+    this.scratchVecA.y = lerp(
+      y,
+      this.computeEquilibriumChassisY(),
+      smoothstep(0, 0.5, this.simTimeSec - this.curbStartSec),
+    );
+    this.scratchVecA.z = z;
+    this.chassisBody.setNextKinematicTranslation(this.scratchVecA);
     this.chassisBody.setNextKinematicRotation(this.scratchRotQuat);
   }
 
@@ -411,15 +434,16 @@ export class VehiclePhysicsRig {
     const eqY = this.computeEquilibriumChassisY();
     const pos = this.chassisBody.translation();
     this.chassisBody.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
-    this.chassisBody.setTranslation({ x: pos.x, y: eqY, z: pos.z }, true);
-    this.chassisBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
-    this.chassisBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    pos.y = eqY;
+    this.chassisBody.setTranslation(pos, true);
+    this.chassisBody.setLinvel(ZERO_VELOCITY, true);
+    this.chassisBody.setAngvel(ZERO_VELOCITY, true);
     this.chassisBody.resetForces(true);
     this.chassisBody.resetTorques(true);
     this.scratchPrevLinVel.x = 0;
     this.scratchPrevLinVel.y = 0;
     this.scratchPrevLinVel.z = 0;
-    this.resetWheelBuffers();
+    this.resetWheelBuffers(true);
     this.chassisBody.wakeUp();
     this.releasedSinceSnapshot = true;
   }
@@ -692,9 +716,9 @@ export class VehiclePhysicsRig {
 
     this.masonry?.update(currPos, this.chassisBody, this.world);
     if (this.kinematicOverride) {
+      this.coastToIdle(rawInput, dt);
       stepRigidWorld(this.world, this.eventQueue);
       this.drainCollisionEvents();
-      this.syncKinematicWheelPositions();
       this.weightState.longG *= 0.85;
       this.weightState.latG *= 0.85;
       this.weightState.pitchRad *= 0.85;
@@ -1340,10 +1364,47 @@ export class VehiclePhysicsRig {
     this.world.free();
   }
 
-  private syncKinematicWheelPositions(): void {
-    const pos = this.chassisBody.translation();
-    const rot = this.chassisBody.rotation();
-    this.computeChassisBasis(rot);
+  // The curb manoeuvre owns the wheels. Let the drivetrain, steering and
+  // camera settle under a released pedal instead of holding the last input.
+  private coastToIdle(input: Readonly<RawInputFrame>, dt: number) {
+    const mode = DRIVING_MODES[this.drivingMode];
+    const speed = this.snapshot.forwardSpeedMs;
+    this.curbInput.freelookYaw = input.freelookYaw;
+    this.curbInput.freelookPitch = input.freelookPitch;
+    stepInputAssist(
+      this.inputAssistState,
+      this.curbInput,
+      this.preset.assist,
+      mode,
+      speed,
+      0,
+      0,
+      0,
+      dt,
+      this.scratchProcessedInput,
+    );
+    stepDrivetrain(
+      this.drivetrainState,
+      this.preset.drivetrain,
+      mode,
+      0,
+      0,
+      speed,
+      this.preset.wheelRadiusM,
+      0,
+      0,
+      dt,
+      this.scratchDriveOut,
+    );
+  }
+
+  private syncKinematicWheels(pos: Readonly<Vec3>, rot: Readonly<Quat>, dt: number) {
+    // Integrate the solved transforms. At distant map coordinates, the
+    // position inferred from f32 target velocities can drift by centimetres.
+    const prev = this.snapshot.position;
+    const travel =
+      (pos.x - prev.x) * this.scratchForward.x + (pos.z - prev.z) * this.scratchForward.z;
+    const yaw = wrapAngleRad(yawFromQuat(rot) - yawFromQuat(this.snapshot.rotation));
     for (let i = 0; i < WHEEL_COUNT; i += 1) {
       const idx = i as WheelIndex;
       const wSnap = this.snapshot.wheels[idx];
@@ -1353,7 +1414,18 @@ export class VehiclePhysicsRig {
       wSnap.worldPos.x = pos.x + this.scratchRight.x * lx + this.scratchForward.x * -lz;
       wSnap.worldPos.y = this.preset.wheelRadiusM;
       wSnap.worldPos.z = pos.z + this.scratchRight.z * lx + this.scratchForward.z * -lz;
-      wSnap.steerAngleRad = 0;
+      // Use the motion Rapier actually applied, including a blocked stop.
+      // During a turn the outside wheel travels farther than the inside one.
+      const omega = (travel + yaw * lx) / (this.preset.wheelRadiusM * dt);
+      this.wheelAngularVels[idx] = omega;
+      wSnap.spinAngleRad += omega * dt;
+      this.wheelSpinAngles[idx] = wSnap.spinAngleRad;
+      wSnap.angularVelocity = omega;
+      wSnap.steerAngleRad = i < 2 ? this.scratchProcessedInput.steerAngleRad : 0;
+      wSnap.slipAngleRad = wSnap.slipRatio = 0;
+      wSnap.longitudinalForceN = wSnap.lateralForceN = 0;
+      wSnap.contactNormal.x = wSnap.contactNormal.z = 0;
+      wSnap.contactNormal.y = 1;
       wSnap.gripUtilization = 0;
     }
   }
@@ -1673,6 +1745,7 @@ export class VehiclePhysicsRig {
     this.computeChassisBasis(rot);
     const forwardSpeed = dot3(linvel, this.scratchForward);
     const lateralSpeed = dot3(linvel, this.scratchRight);
+    if (this.kinematicOverride) this.syncKinematicWheels(pos, rot, dt);
 
     let groundedCount = 0;
     let maxGripUtil = 0;
@@ -1760,8 +1833,11 @@ export class VehiclePhysicsRig {
     snap.absActive = this.scratchProcessedInput.absActive;
     snap.tcsActive = this.scratchProcessedInput.tcsActive;
     snap.handbrakeActive = this.scratchProcessedInput.handbrake > 0.25;
-    snap.brakingLightsOn = this.scratchProcessedInput.brake > 0.1 || snap.handbrakeActive;
-    snap.reverseLightsOn = this.drivetrainState.gear === -1;
+    snap.brakingLightsOn =
+      this.kinematicOverride || this.scratchProcessedInput.brake > 0.1 || snap.handbrakeActive;
+    snap.reverseLightsOn = this.kinematicOverride
+      ? forwardSpeed < -0.05
+      : this.drivetrainState.gear === -1;
     snap.hazardLightsOn = this.hazardLightsOn;
     snap.autoStopActive = this.autoStopActive;
     snap.groundedWheels = groundedCount;
@@ -1964,7 +2040,7 @@ export class VehiclePhysicsRig {
     for (const w of this.snapshot.wheels) Object.assign(w, createZeroWheelSnapshot(w.index));
   }
 
-  private resetWheelBuffers(): void {
+  private resetWheelBuffers(keepSpin = false): void {
     this.avgDrivenSlipRatio = 0;
     this.maxLockSlipRatio = 0;
     this.circuitGrip?.reset();
@@ -1981,7 +2057,7 @@ export class VehiclePhysicsRig {
       this.wheelSpringForces[i] = 0;
       this.wheelDriveLoads[i] = 0;
       this.wheelSlipRatios[i] = 0;
-      this.wheelSpinAngles[i] = 0;
+      if (!keepSpin) this.wheelSpinAngles[i] = 0;
       this.wheelAngularVels[i] = 0;
       this.wheelSurfaces[i] = this.layout.baseSurface;
     }
