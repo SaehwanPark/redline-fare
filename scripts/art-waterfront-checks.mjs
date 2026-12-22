@@ -1,4 +1,4 @@
-import { readJourneys, checkJourneys } from './art-journeys.mjs';
+import { readJourneys, checkJourneys, checkFareReplay } from './art-journeys.mjs';
 import { hash, packed, save, strikes } from './art-water-strikes.mjs';
 import { streets, stills, checkViews } from './art-water-views.mjs';
 import { readFileSync } from 'node:fs';
@@ -80,6 +80,8 @@ if (!dir) {
 checkViews(base, data);
 checkDrives(base.opening.drives, drives, build.revision);
 checkJourneys(journeys, build.revision);
+if (version === '1.36.2')
+  checkFareReplay(journeys, packed('docs/metrics/1.33.0-curb-drives.json.gz'));
 if (!first) {
   assert.deepEqual(contacts, base.contacts);
   assert.deepEqual(drives, { ...base.drives, revision: build.revision });

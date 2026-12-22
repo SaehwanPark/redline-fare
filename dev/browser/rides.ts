@@ -7,6 +7,7 @@ import { chromium, type Browser } from 'playwright';
 import { productionSite } from './production';
 import { frameMs, saveKey, record, installClock } from './keyboard';
 import { installDrawCounter, measureDraws } from './draw-calls';
+import { CURB_STOP_TOTAL_SEC } from '../../src/dispatch/curb-stop';
 
 const korean = process.argv.includes('--ko');
 const fallback = process.argv.includes('--webgl2');
@@ -48,11 +49,25 @@ async function replay(browser: Browser, url: string, philly: boolean) {
           recording.frames.slice(i, Math.min(pickup, i + 20)),
         );
       }
-      await page.evaluate(() => window.replayKeys(Array<string>(12).fill('')));
-      await page.waitForTimeout(45);
-      await page.evaluate(() => window.replayKeys(['']));
       const hint = page.locator('.hud-ride-hint');
-      assert.match(await hint.innerText({ timeout: 2000 }), korean ? /출발/ : /Pull away/);
+      // Alignment now includes a variable approach. Release W and inspect
+      // every displayed frame until the first opportunity to pull away.
+      const waiting = korean ? /출발/ : /Pull away/;
+      const limit = Math.ceil((CURB_STOP_TOTAL_SEC * 1000) / frameMs);
+      let aligned = false;
+      for (let i = 1; i <= limit; i++) {
+        await page.waitForTimeout(45);
+        await page.evaluate(() => window.replayKeys(['']));
+        const prompt = await hint.innerText({ timeout: 2000 });
+        if (waiting.test(prompt)) {
+          assert.equal(await page.locator('.hud-speed').innerText(), '0');
+          console.log('Ready to depart', pickup + i, 'released frames', i);
+          aligned = true;
+          break;
+        }
+        assert.match(prompt, korean ? /정차 중/ : /Pulling in/);
+      }
+      assert(aligned, 'Missed the pickup departure prompt');
       await page.screenshot({ path: prefix + '-waiting.png' });
       await page.waitForTimeout(45);
       await page.evaluate(() => window.replayKeys(['W']));

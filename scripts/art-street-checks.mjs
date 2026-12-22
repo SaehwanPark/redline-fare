@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { actual, movement } from './art-transitions.mjs';
 import { guideFrames, compareGuides } from './art-guide-views.mjs';
@@ -142,6 +143,9 @@ const data = dir
       run: capture(dir),
       matched: version === '1.36.2' ? guideFrames(join(dir, 'old-arrows')) : undefined,
       boarding: collectBoarding(dir),
+      firstBoarding: existsSync(join(dir, 'first-boarding'))
+        ? collectBoarding(join(dir, 'first-boarding'), dir)
+        : undefined,
       transitions: first ? [actual(join(before, '..')), actual(dir)] : undefined,
       surface: packed(join(dir, 'street-surfaces.json.gz')),
     }
@@ -174,7 +178,7 @@ if (version === '1.36.2') {
   }
 }
 checkSight(reference, run);
-verifyBoarding(data.boarding, run);
+verifyBoarding(data.boarding, run, data.firstBoarding);
 if (version === '1.36.2') assert.equal(data.matched.length, 24);
 compareGuides(reference.guides, run.guides, build, data.matched);
 const [previous, current] = base.transitions;

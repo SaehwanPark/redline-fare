@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { compareMasks } from './art-shops.mjs';
 import { contactSheet, frame } from './art-sheets.mjs';
 import { hash } from './art-water-strikes.mjs';
+import { differences, verifyOutside } from './art-pixel-changes.mjs';
 
 const methods = ['WebGPU', 'WebGL2'];
 
@@ -90,29 +91,55 @@ function checkSight(reference, run) {
 // Consecutive calls to replayKeys run faster than the DOM clock. Run
 // both captures through the actual HUD and keep their independent PNG
 // digests, the passenger mask and the speed at each recorded position.
-function collectBoarding(root) {
+function collectBoarding(root, compare) {
   return methods.map((backend) =>
     [1, 2].map((pass) => {
       const path = join(root, 'boarding-' + pass, 'old-city-' + backend.toLowerCase());
       const read = (suffix) => JSON.parse(readFileSync(path + '.' + suffix + '.json', 'utf8'));
       return {
         trace: read('trace'),
-        samples: read('boarding').map(({ state, light }) => ({
-          state,
-          backend: light.backend,
-          person: light.human?.changed ?? 0,
-          png: hash(path + '-boarding-' + state.tick + '.png'),
-        })),
+        samples: read('boarding').map(({ state, light }) => {
+          const suffix = '-boarding-' + state.tick + '.png';
+          const image = path + suffix;
+          const reference =
+            compare && join(compare, 'boarding-1', 'old-city-' + backend.toLowerCase() + suffix);
+          return {
+            state,
+            backend: light.backend,
+            person: light.human?.changed ?? 0,
+            png: hash(image),
+            ...(reference ? { changes: differences(reference, image) } : {}),
+          };
+        }),
       };
     }),
   );
 }
-function verifyBoarding(runs, view) {
+// A non-identical first run is diagnostic only. Keep its deltas from the
+// accepted pair without letting it replace either of the two exact passes.
+function verifyFirst(first, reference) {
+  assert.equal(first.length, 2);
+  for (const { trace, samples } of first) {
+    assert.deepEqual(trace, reference.trace);
+    assert.equal(samples.length, reference.samples.length);
+    for (const [i, { changes, png, ...row }] of samples.entries()) {
+      const { png: expected, ...matched } = reference.samples[i];
+      assert.deepEqual(row, matched);
+      assert.match(png, /^[a-f0-9]{64}$/);
+      verifyOutside(changes);
+      assert.equal(changes.length === 0, png === expected);
+    }
+  }
+}
+
+function verifyBoarding(runs, view, first) {
+  if (first) assert.equal(first.length, methods.length);
   assert.equal(runs.length, methods.length);
   for (const [i, backend] of methods.entries()) {
     const [a, b] = runs[i];
     assert.equal(runs[i].length, 2);
     assert.deepEqual(a, b, backend + ' boarding replay');
+    if (first) verifyFirst(first[i], a);
     assert.deepEqual(a.trace.build, view.drives[0].build);
     const fixed = view.blocks.find((t) => t.key === 'old-city-' + backend.toLowerCase());
     const state = fixed.trace.state;

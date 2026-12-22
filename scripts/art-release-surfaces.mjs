@@ -1,3 +1,4 @@
+import { startingWheels } from './art-release-tyres.mjs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
@@ -221,58 +222,8 @@ function fleet(data) {
   console.log({ cars: 64, identical, lit, paint, glass, walls, sky, peak });
   assert(lit > 0 && walls > 0 && sky > 0);
 }
-// Match the title and first driving frame using the same keyboard clock
-// across both ZIPs. The title font and live counters are outside the test.
-function startingWheels(data) {
-  const previous = packed('docs/metrics/1.36.1-parked.json.gz').after.pairs;
-  if (dir) data.parked = previous.map(({ key }) => packed(join(dir, 'parked', key + '.json.gz')));
-  assert.equal(data.parked.length, 16);
-  let contacts = 0,
-    peak = 0,
-    triangles = 0;
-  for (const [i, item] of data.parked.entries()) {
-    const old = previous[i];
-    for (const key of ['seed', 'chrome', 'key']) assert.equal(item[key], old[key]);
-    for (const key of ['version', 'revision', 'zip']) assert.equal(item[key], build[key]);
-    const files = item.responses.files;
-    assert('index.html' in files && Object.keys(files).some((n) => n.includes('vendor-rapier')));
-    for (const [key, hash] of Object.entries(files)) assert.equal(hash, current.files[key].sha256);
-    assert.equal(item.frames.length, 2);
-    for (const [j, f] of item.frames.entries()) {
-      const reference = old.frames[j];
-      if (dir) assert.equal(f.image, file(dir, 'parked', item.key + '-' + f.view + '.png'));
-      for (const field of ['view', 'physics', 'render', 'pose', 'positions'])
-        assert.deepEqual(f[field], reference[field]);
-      assert.equal(f.positions.length, 4);
-      for (const p of f.positions) {
-        assert.equal(p.corners.length, 4);
-        contacts++;
-        peak = Math.max(peak, 1000 * Math.abs(p.lowest));
-        triangles += p.corners.length / 2;
-      }
-      assert.equal(f.sides.length, 2);
-      for (const [k, side] of f.sides.entries()) {
-        if (dir)
-          assert.equal(
-            side.sha,
-            file(dir, 'parked', item.key + '-' + f.view + '-' + side.sign + '.png'),
-          );
-        const expected = reference.sides[k];
-        assert.equal(side.sign, expected.sign);
-        assert.deepEqual(side.refs, expected.refs);
-        assert(side.peak < 8);
-        assert.deepEqual(side.changes, expected.changes);
-      }
-    }
-  }
-  assert.equal(contacts, 128);
-  assert.equal(triangles, 256);
-  assert(peak < 2);
-  console.log('title and start', contacts, triangles, peak);
-}
-
 const data = dir ? collect() : packed(path);
 verify(data);
 fleet(data);
-startingWheels(data);
+startingWheels(data, current, dir);
 if (dir) save(path, data);

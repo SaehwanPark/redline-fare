@@ -88,3 +88,54 @@ export function checkJourneys(data, revision) {
   }
   assert.deepEqual([routes.size, curbs.size, setups.size, sessions.size], [1892, 44, 864, 24]);
 }
+
+// A drive can complete with a different time, impact or payout. Compare
+// each trip with the accepted curb fix, including trips in a long shift.
+export function checkFareReplay(data, baseline) {
+  function verify(ride, expected) {
+    const report = ride.report;
+    assert.deepEqual(
+      [
+        ride.pickupAnchorId,
+        ride.dropoffAnchorId,
+        ride.elapsedTicks,
+        report.totalPayout,
+        report.collisionsDuringRide,
+        report.arrivedInTime,
+        report.durationSec,
+        report.etaSec,
+      ],
+      expected,
+    );
+  }
+  for (const [key, prior] of [
+    ['pairs', baseline.normal],
+    ['mixed-pairs', baseline.mixed],
+    ['long-journeys', baseline.long],
+  ]) {
+    const { rows } = data[key];
+    assert.equal(rows.length, prior.length);
+    let trips = 0,
+      impacts = 0,
+      onTime = 0;
+    for (const [i, row] of rows.entries()) {
+      const ref = prior[i];
+      for (const field of ['id', 'seed', 'reversals', 'deadlocks', 'resolved', 'assignment'])
+        assert.deepEqual(row[field], ref[field]);
+      if (key === 'long-journeys') {
+        assert.equal(row.presetId, ref.preset);
+        for (const field of ['wallet', 'ticks', 'completed', 'timeChanges'])
+          assert.deepEqual(row[field], ref[field]);
+        assert.equal(row.rides.length, ref.rides.length);
+      }
+      const rides = key === 'long-journeys' ? row.rides : [row];
+      for (const [j, ride] of rides.entries()) {
+        verify(ride, ref.rides ? ref.rides[j] : ref.ride);
+        trips++;
+        impacts += ride.report.collisionsDuringRide;
+        onTime += Number(ride.report.arrivedInTime);
+      }
+    }
+    console.log(key, 'matched 1.33.0', { trips, impacts, onTime });
+  }
+}
