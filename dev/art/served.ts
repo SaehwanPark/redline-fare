@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Page, Response } from 'playwright';
 
-interface Manifest {
+export interface Manifest {
   version: string;
   revision: string;
   zip: string;

@@ -17,8 +17,9 @@ import { hash, packed, save } from './art-water-strikes.mjs';
 
 const [version, dir, before] = process.argv.slice(2);
 const first = version === '1.32.0';
-assert(first || version === '1.32.1');
+assert(first || ['1.32.1', '1.36.2'].includes(version));
 const metrics = (v) => join('docs', 'metrics', v + '-streets.json.gz');
+const moving = ['merge', 'parkway'].flatMap((id) => methods.map((b) => id + '-' + b.toLowerCase()));
 const names = ['broad', 'rail', 'night', 'market', 'crater', 'skew', 'cross'];
 
 function capture(root) {
@@ -137,7 +138,9 @@ function checkDrives(a, b, build) {
 const data = dir
   ? {
       reference: first ? capture(before) : undefined,
+      paired: version === '1.36.2' ? fixedViews(before, moving) : undefined,
       run: capture(dir),
+      matched: version === '1.36.2' ? guideFrames(join(dir, 'old-arrows')) : undefined,
       boarding: collectBoarding(dir),
       transitions: first ? [actual(join(before, '..')), actual(dir)] : undefined,
       surface: packed(join(dir, 'street-surfaces.json.gz')),
@@ -158,9 +161,22 @@ if (!dir) {
 checkPaint(reference, run, surface);
 checkDrives(reference, run, build);
 checkSignals(reference, run);
+if (version === '1.36.2') {
+  assert.deepEqual(
+    data.paired.map((x) => x.key),
+    moving,
+  );
+  for (const block of data.paired) {
+    const i = reference.blocks.findIndex((x) => x.key === block.key);
+    assert.deepEqual(block.trace.build, reference.blocks[i].trace.build);
+    assert.equal(block.trace.state.scenario.phase, 'to_pickup');
+    reference.blocks[i] = block;
+  }
+}
 checkSight(reference, run);
 verifyBoarding(data.boarding, run);
-compareGuides(reference.guides, run.guides, build);
+if (version === '1.36.2') assert.equal(data.matched.length, 24);
+compareGuides(reference.guides, run.guides, build, data.matched);
 const [previous, current] = base.transitions;
 assert.deepEqual(previous.build, reference.drives[0].build);
 assert.deepEqual(current.build, base.run.drives[0].build);

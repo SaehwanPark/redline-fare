@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 from subprocess import check_output, run
@@ -12,6 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def files_at(folder):
+  if folder.is_symlink():
+    raise ValueError(f"Unexpected symlink {folder}")
   entries = {}
   for path in sorted(folder.rglob("*")):
     if path.is_symlink():
@@ -27,13 +30,16 @@ def compare(reference, actual):
       raise ValueError(f"Missing, extra or changed file {name}")
 
 
+def check_sample(source, digest):
+  if source.is_symlink() or not source.is_file() or sha256(source.read_bytes()).hexdigest() != digest:
+    raise ValueError(f"Unexpected archive {source}")
+
+
 def check_site(folder):
   """Verify the actual files served from every checkout in a same-tab migration."""
   source = folder / "sample.zip"
   build = json.loads((folder / "broad-webgpu.trace.json").read_text())["build"]
-  digest = sha256(source.read_bytes()).hexdigest()
-  if build["zip"] != digest:
-    raise ValueError(f"Unexpected archive in {folder}")
+  check_sample(source, build["zip"])
   files = files_at(folder / "site")
   with ZipFile(source) as bundle:
     if not files or bundle.namelist() != list(files):
@@ -45,20 +51,22 @@ def check_site(folder):
 def check_candidate(folder, root):
   version = json.loads((root / "package.json").read_text())["version"]
   archive = root / "artifacts" / f"redline-fare-{version}.zip"
-  digest = sha256(archive.read_bytes()).hexdigest()
+  data = archive.read_bytes()
+  digest = sha256(data).hexdigest()
   if archive.with_suffix(".zip.sha256").read_text().split() != [digest, archive.name]:
     raise ValueError("Release digest mismatch")
   dist = files_at(root / "dist")
-  with ZipFile(archive) as bundle:
+  with ZipFile(BytesIO(data)) as bundle:
     if not dist or bundle.namelist() != list(dist):
       raise ValueError("Release file list mismatch")
     compare(dist, {name: bundle.read(name) for name in dist})
     contents = {k: {"bytes": len(v), "sha256": sha256(v).hexdigest()} for k, v in dist.items()}
     total = sum(map(len, dist.values()))
-    size = archive.stat().st_size
+    size = len(data)
     if size > 50_000_000 or total > 20 * 1024 * 1024:
       raise ValueError("Candidate exceeds the ZIP or static file budget")
     manifest = folder / "candidate.json"
+    sample = folder / "sample.zip"
     site = folder / "site"
     candidate = {
       "version": version,
@@ -84,8 +92,13 @@ def check_candidate(folder, root):
       raise ValueError("Untracked production input")
     run(["git", "diff", "--quiet", revision, "--", *sources], cwd=root, check=True)
     if first:
+      if sample.exists() or sample.is_symlink():
+        raise ValueError(f"Refusing to replace an existing archive {sample}")
       site.mkdir(parents=True, exist_ok=False)
       bundle.extractall(site)
+      with sample.open("xb") as target:
+        target.write(data)
+  check_sample(sample, digest)
   compare(dist, files_at(site))
   if first:
     manifest.write_text(json.dumps({"revision": revision, **candidate}, indent=2) + "\n")

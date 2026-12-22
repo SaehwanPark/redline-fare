@@ -1,7 +1,8 @@
+import { zipSite } from './zip-site';
 import { servedFiles } from './served';
 import { chromium, type Page } from 'playwright';
 import { preview } from 'vite';
-import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -15,7 +16,7 @@ import { installReplay, holdCircuit } from './zip-driver';
 const [folder, ...options] = process.argv.slice(2);
 assert(folder, 'Pass the evidence directory with a verified site and input traces');
 const dir = resolve(folder);
-const site = join(dir, 'site');
+const { site, entry, manifest, observe } = zipSite(dir);
 const filter = options.filter((k) => !k.startsWith('--'));
 const software = options.includes('--canvas-control');
 const output = software ? 'canvas-control' : 'production';
@@ -28,55 +29,10 @@ const out = join(
 for (const name of options)
   if (name.startsWith('--'))
     assert(['--repeat', '--canvas-control', '--layers'].includes(name), 'Invalid argument ' + name);
-const assets = join(site, 'assets');
-const entries = readdirSync(assets).filter((f) => /^index-.*\.js$/.test(f));
-assert.equal(entries.length, 1);
-const entry = 'assets/' + entries[0]!;
-const source = readFileSync(join(site, entry), 'utf8');
 const read = (key: string) => JSON.parse(readFileSync(join(dir, key + '.json'), 'utf8'));
 const hash = (b: Buffer) => createHash('sha256').update(b).digest('hex');
-const manifest = read('candidate');
 if (layers || software) assert.equal(manifest.version, '1.26.0');
 mkdirSync(out, { recursive: true });
-for (const [name, info] of Object.entries<{ sha256: string }>(manifest.files))
-  assert.equal(hash(readFileSync(join(site, name))), info.sha256, name);
-
-// DevTools can capture a reference without patching the shipped scripts.
-// Resolve unique method entries only in this verified application module.
-// Disable the probes before running the long part of the tape.
-async function observe(page: Page, url: string, city: boolean) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Debugger.enable');
-  async function bind(pattern: RegExp, condition: (arg: string) => string) {
-    const locations = [...source.matchAll(pattern)];
-    assert.equal(locations.length, 1, String(pattern));
-    const m = locations[0]!;
-    const head = source.slice(0, m.index + m[0].length);
-    await cdp.send('Debugger.setBreakpointByUrl', {
-      url: new URL(entry, url).href,
-      lineNumber: head.split('\n').length - 1,
-      columnNumber: head.length - head.lastIndexOf('\n') - 1,
-      condition: '(' + condition(m[1] ?? '') + ',false)',
-    });
-  }
-  if (city) {
-    await bind(
-      /spawnCall\(([\w$]+)\)\{(?=let [\w$]+=this\.sim\.getSnapshot\(\);return this\.dispatch\.spawnCall)/g,
-      (arg) => 'window.zipStart(this,' + arg + ')',
-    );
-    await bind(/renderFrame\([^)]*\)\{(?=this\.interpPos)/g, () => 'window.zipRenderer=this');
-  } else {
-    await bind(
-      /(?=let\{sim:[\w$]+,renderer:[\w$]+\}=([\w$]+),)/g,
-      (arg) => 'window.zipSession=' + arg,
-    );
-  }
-  return async () => {
-    await cdp.send('Debugger.disable');
-    await cdp.detach();
-  };
-}
-
 async function replay(page: Page, url: string, key: string) {
   const { build, state } = read(key + '.trace');
   assert.deepEqual(build, {

@@ -61,8 +61,8 @@ function checkSignals(reference, run) {
 const blocks = ['broad', 'merge', 'parkway', 'old-city'].flatMap((name) =>
   methods.map((b) => name + '-' + b.toLowerCase()),
 );
-function fixedViews(root) {
-  return blocks.map((key) => {
+function fixedViews(root, selected = blocks) {
+  return selected.map((key) => {
     const load = (suffix) =>
       JSON.parse(readFileSync(join(root, 'fixed', key + '.' + suffix + '.json'), 'utf8'));
     return { key, trace: load('trace'), masks: load('shops') };
@@ -123,7 +123,7 @@ function verifyBoarding(runs, view) {
     );
     assert.deepEqual(
       a.samples.map((r) => r.state.tick),
-      [410, 542, 610, 658, 730],
+      [410, 542, 610, 658, a.trace.build.version === '1.36.2' ? 846 : 730],
     );
     assert.deepEqual(
       a.samples.map((r) => r.state.phase),

@@ -79,7 +79,7 @@ export function installReplay(view: Scene | null) {
   window.zipStart = (simulation, options) => {
     if (!view || city) throw Error('Unexpected new offer');
     city = simulation;
-    const anchor = city.roadGraph.anchorById.get(view.pickup);
+    const anchor = city.roadGraph.anchorById.get(view.origin ?? view.pickup);
     if (!anchor) throw Error('Missing pickup');
     city.setTimeOfDay(view.stage);
     city.setAutoCycleTime(false);

@@ -3,6 +3,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
+import { checkResponses } from './art-curb-rides.mjs';
+import { brakeEvidence } from './art-braking.mjs';
+import { captureCurbs, verifyCurbs } from './art-curb-views.mjs';
 
 const [version, dir] = process.argv.slice(2);
 const digest = (data) => createHash('sha256').update(data).digest('hex');
@@ -16,6 +19,26 @@ const backends = ['webgpu', 'webgl2'];
 const input = raw(join('docs', 'metrics', '1.25.0-inputs', earlier.north.input));
 assert.equal(digest(input), earlier.north.inputSha256);
 const name = 'release-runs';
+const priorRates = archive('1.25.0', 'circuit-refresh').groups;
+const priorDevices = archive('1.25.0', 'circuit-controllers').conditions;
+const home = archive(version, 'city-checks');
+
+// All four presentation rates repeat exactly the same 100 ms axis samples.
+// Compare input bytes to the shipped 1.25.0 tape before archiving the results.
+function captureRates() {
+  return priorRates.map(({ input, runs }) => {
+    const folder = join(dir, 'production', runs[0].id + '-refresh');
+    const bytes = raw(join(folder, 'pad.f64.gz'));
+    assert(raw(join('docs/metrics/1.25.0-inputs', input)).equals(bytes));
+    return {
+      input,
+      inputSha256: digest(bytes),
+      runs: runs.map(({ backend, hz }) =>
+        read(folder, (backend === 'webgpu' ? 'gpu' : 'gl') + '-' + hz + 'hz.json'),
+      ),
+    };
+  });
+}
 
 function collect() {
   const manifest = read(dir, 'candidate.json');
@@ -30,7 +53,16 @@ function collect() {
   assert(raw(join(n, 'pad.f64.gz')).equals(input));
   const north = ['gpu', 'gl'].map((id) => read(n, id + '.json'));
   const previous = backends.map((backend) => read(dir, 'previous', backend + '.json'));
-  return { manifest, cityInputs, city, north, northInput: digest(input), previous };
+  return {
+    manifest,
+    cityInputs,
+    city,
+    north,
+    northInput: digest(input),
+    previous,
+    rates: captureRates(),
+    curbs: captureCurbs(dir, home.anchors, version),
+  };
 }
 const data = dir ? collect() : archive(version, name);
 const { manifest, cityInputs, city, north, northInput, previous } = data;
@@ -60,25 +92,73 @@ assert(manifest.bytes <= 50_000_000 && manifest.static <= 20 * 1024 * 1024);
 function response(evidence) {
   const { files: seen, ranges, cached, ...source } = evidence;
   assert.deepEqual(source, build);
-  assert(seen['index.html']);
-  for (const prefix of ['assets/index-', 'assets/vendor-rapier'])
-    assert(Object.keys(seen).some((key) => key.startsWith(prefix) && key.endsWith('.js')));
-  for (const [key, sum] of Object.entries(seen)) assert.equal(sum, files[key].sha256, key);
-  for (const name of cached) assert(seen[name]);
-  for (const item of ranges) {
-    const r = /^(.+\.ogg) bytes (\d+)-(\d+)\/(\d+)$/.exec(item);
-    assert(r && seen[r[1]] && +r[2] <= +r[3] && +r[3] < +r[4]);
-    assert.equal(+r[4], files[r[1]].bytes);
+  checkResponses(files, { files: seen, ranges, cached });
+}
+function drive(record, ref) {
+  response(record.candidate);
+  assert.equal(record.chrome, chrome);
+  assert.equal(record.revision, revision);
+  assert.equal(record.key, ref.key.replace(':1:2:', ':1:3:'));
+  assert.deepEqual(record.errors, []);
+  assert(record.calls > 0 && record.calls <= 100);
+  for (const field of [
+    'backend',
+    'id',
+    'car',
+    'device',
+    'laps',
+    'best',
+    'splits',
+    'ghostBytes',
+    'ghostSha256',
+    'lapSha256',
+    'inputHz',
+    'hz',
+    'frames',
+    'period',
+    'simulated',
+  ])
+    assert.deepEqual(record[field], ref[field], ref.id + ' ' + field);
+}
+const handling = archive(version, 'release-handling');
+assert.deepEqual(home.build, build);
+verifyCurbs(data.curbs, home.anchors, build, chrome, response);
+assert.deepEqual(handling.build, build);
+assert.equal(handling.career.paid.length, 2);
+for (const { receipt } of handling.career.paid) response(receipt.candidate);
+assert.equal(circuit.inputs.length, 9);
+for (const group of circuit.inputs) {
+  const prior = priorDevices.find((row) => row.input === group.input);
+  assert(prior);
+  for (const key of ['gpu', 'gl']) drive(group.records[key], prior.records[key]);
+}
+assert.equal(data.rates.length, 3);
+const seenRates = new Set();
+let frames = 0;
+for (const [i, { input: filename, inputSha256, runs }] of data.rates.entries()) {
+  const baseline = priorRates[i];
+  assert.equal(filename, baseline.input);
+  const bytes = raw(join('docs/metrics/1.25.0-inputs', filename));
+  assert.equal(inputSha256, digest(bytes));
+  assert.equal(inputSha256, baseline.inputSha256);
+  assert.equal(runs.length, 8);
+  for (const [j, r] of runs.entries()) {
+    drive(r, baseline.runs[j]);
+    assert(backends.includes(r.backend) && [20, 30, 60, 120].includes(r.hz));
+    assert.equal(r.inputHz, 10);
+    assert.equal(r.frames / r.hz, bytes.length / (24 * r.inputHz));
+    seenRates.add([r.id, r.backend, r.hz].join('/'));
+    frames += r.frames;
   }
 }
-assert.equal(circuit.inputs.length, 9);
-for (const group of circuit.inputs)
-  for (const key of ['gpu', 'gl']) response(group.records[key].candidate);
+assert.equal(seenRates.size, 24);
+assert.equal(frames, 598092);
+console.log('24 refresh-rate comparisons', frames, 'frames');
 
 function oldSaves(rows, backend) {
   const order = [first, mid, build, first, build, mid];
   assert.equal(rows.length, 6);
-  const career = cityInputs.trips[0].progression;
+  const career = earlier.cityInputs.trips[0].progression;
   for (const [i, r] of rows.entries()) {
     assert.equal(r.chrome, chrome);
     assert.equal(r.version, order[i].version);
@@ -106,7 +186,13 @@ function oldSaves(rows, backend) {
     }
   }
 }
-assert.deepEqual(cityInputs, earlier.cityInputs);
+assert.deepEqual(cityInputs, brakeEvidence().keys);
+const receipts = cityInputs.trips.map(({ frame, progression, report }) => ({
+  call: report.callId,
+  wallet: progression.wallet,
+  net: report.totalPayout,
+  frame,
+}));
 assert.equal(city.length, 2);
 assert.equal(north.length, 2);
 assert.equal(previous.length, 2);
@@ -114,10 +200,7 @@ for (const [i, backend] of backends.entries()) {
   const c = city[i],
     n = north[i];
   response(c.candidate);
-  response(n.candidate);
   assert.equal(c.browser, chrome);
-  assert.equal(n.chrome, chrome);
-  assert.equal(n.revision, revision);
   assert.equal(n.backend, backend);
   assert.equal(c.backend, backend);
   assert.equal(c.engine, 'chrome');
@@ -126,35 +209,16 @@ for (const [i, backend] of backends.entries()) {
   assert(
     c.elapsed >= 1800 && n.wallSeconds >= 1800 && n.simulated >= 1800 && c.simulatedSeconds >= 1800,
   );
-  assert(c.peakCalls > 0 && n.calls > 0 && c.peakCalls <= 100 && n.calls <= 100);
+  assert(c.peakCalls > 0 && c.peakCalls <= 100);
   assert.equal(c.frames, cityInputs.frames.length);
   assert.equal(c.frames * c.frameMs, c.simulatedSeconds * 1000);
   assert.equal(c.checks.length, 8);
-  assert.deepEqual(c.checks, earlier.city[i].checks);
+  assert.deepEqual(c.checks, receipts);
   assert.deepEqual(c.errors, []);
-  assert.deepEqual(n.errors, []);
   assert.equal(c.samples.at(-1).frame, c.frames);
   assert.equal(n.samples.at(-1).drawn, n.frames);
   assert.equal(input.length, n.frames * 3 * 8);
-  const ref = earlier.north.records[i ? 'gl' : 'gpu'];
-  for (const field of [
-    'id',
-    'car',
-    'device',
-    'laps',
-    'best',
-    'splits',
-    'ghostBytes',
-    'ghostSha256',
-    'lapSha256',
-    'inputHz',
-    'hz',
-    'frames',
-    'period',
-    'simulated',
-  ])
-    assert.deepEqual(n[field], ref[field], field);
-  assert.equal(n.key, ref.key.replace(':north:1:2:', ':north:1:3:'));
+  drive(n, earlier.north.records[i ? 'gl' : 'gpu']);
   oldSaves(previous[i], backend);
   console.log(
     backend,
@@ -169,4 +233,8 @@ for (const [i, backend] of backends.entries()) {
 }
 if (dir) writeFileSync(metrics(version, name), gzipSync(JSON.stringify(data), { level: 9 }));
 else assert.deepEqual(archive(version, 'art').build, build);
-console.log(version, zip, '22 distribution drives, 12 save and record checks');
+console.log(
+  version,
+  zip,
+  '22 distribution drives, 2 first fares, 24 refresh-rate comparisons, 12 save and record checks',
+);

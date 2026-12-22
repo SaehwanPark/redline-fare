@@ -39,7 +39,7 @@ export function delta(a, b) {
   }
   return { changed, peak, beyond, maxX, maxY };
 }
-const stable = ({ changed, peak }) => changed <= 128 && peak <= 1;
+export const stable = ({ changed, peak }) => changed <= 128 && peak <= 1;
 
 function capture(dir, group, key) {
   const result = read(dir, group, key + '.json');
@@ -217,11 +217,11 @@ function historicTextures(pair) {
   }
 }
 
-export function verifyZip(data) {
+export function verifyZip(data, version) {
   const { manifest, rows } = data;
   const legacy = manifest.zip === baselineZip;
-  if (legacy) assert.equal(manifest.version, '1.26.0');
-  else assert.match(manifest.version, /^1\.3[12]\.[01]$/);
+  assert.equal(legacy, version === '1.26.0');
+  assert.equal(manifest.version, version);
   assert.match(manifest.revision, /^[a-f0-9]{40}$/);
   assert.match(manifest.zip, /^[a-f0-9]{64}$/);
   assert.equal(Object.keys(manifest.files).length, 32);

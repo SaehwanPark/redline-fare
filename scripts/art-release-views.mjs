@@ -2,23 +2,28 @@
 // the later physics/camera baseline and the final live view, independently.
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { file, read, sha } from './art-camera-views.mjs';
 import { frame, contactSheet } from './art-sheets.mjs';
 import { regions, sightCheck } from './art-sight.mjs';
 import { baselineZip, keys, readZip, verifyZip, delta } from './art-zip-replay.mjs';
+import { brakeControls } from './art-brake-controls.mjs';
 import { riverTransition } from './river-transition.mjs';
 
 const [version, before, after] = process.argv.slice(2);
-assert.equal(version, '1.32.1');
+assert.equal(version, '1.36.2');
 assert.equal(!!before, !!after);
 const target = 'docs/images/art/' + version;
 const archive = 'docs/metrics/' + version + '-release-views.json.gz';
 const unzip = (name) => JSON.parse(gunzipSync(readFileSync(name)));
 const baseline = unzip('docs/metrics/1.26.0-art.json.gz').files;
 const light = unzip('docs/metrics/1.30.0-art.json.gz').files;
+const paired = brakeControls().files;
+Object.assign(baseline, paired['1.26.0']);
+Object.assign(light, paired['1.30.0']);
+const originals = new Set(['S4-webgpu', 'old-city-webgpu']);
 
 function readFixed(key) {
   const dir = join(after, 'fixed');
@@ -59,6 +64,7 @@ function sample(key) {
   const rect = regions[key.replace(/-web(gpu|gl2)$/, '')];
   const [a, b, c] = paths.map((p) => frame(p, 'null'));
   contactSheet(target, name, paths, 3, 480, 270, 'scale=480:270:flags=lanczos');
+  if (originals.has(key)) copyFileSync(paths[2], join(target, key + '.png'));
   return {
     fixed: readFixed(key),
     regions: [a, b, c].map((rgb) => crop(rect, rgb)),
@@ -93,7 +99,10 @@ function verifyScene(key, a, b, v) {
   assert.equal(start.trace.build.zip, baselineZip);
   assert.equal(start.trace.state.physics, 2);
   assert.equal(current.trace.state.physics, 3);
-  assert.equal(start.trace.state.chrome, '159.0.8154.108');
+  assert.equal(
+    start.trace.state.chrome,
+    key in paired['1.26.0'] ? '159.0.8154.113' : '159.0.8154.108',
+  );
   assert.equal(old.chrome, live.chrome);
   assert.deepEqual(old, { ...start.trace.state, chrome: old.chrome }, key + ' baseline');
   assert.deepEqual(
@@ -118,6 +127,7 @@ function verifyScene(key, a, b, v) {
   assert.equal(common(a.sight), common(f.sight), key + ' projection');
   assert.equal(common(b.sight), common(current.sight), key + ' guidance');
   assert.deepEqual(v.sources, [a.main.passes[0].png, f.png, b.main.passes[0].png]);
+  if (originals.has(key)) assert.equal(v.sources[2], file(target, key + '.png'));
   assert.equal(v.sheet, file(target, 'progression-' + key + '.jpg'));
   const [oldRgb, fixedRgb, liveRgb] = v.regions.map((data) =>
     gunzipSync(Buffer.from(data, 'base64')),
@@ -141,8 +151,7 @@ function verifyScene(key, a, b, v) {
 }
 const data = before ? collect() : unzip(archive);
 assert.equal(data.before.manifest.zip, baselineZip);
-assert.equal(data.after.manifest.version, version);
-verifyZip(data.before);
-verifyZip(data.after);
+verifyZip(data.before, '1.26.0');
+verifyZip(data.after, version);
 for (const k of keys) verifyScene(k, data.before.rows[k], data.after.rows[k], data.views[k]);
 if (before) writeFileSync(archive, gzipSync(JSON.stringify(data)));

@@ -1,3 +1,4 @@
+import { candidateRun } from '../art/served';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { SETTINGS_KEY } from '../../src/settings-store';
@@ -7,11 +8,12 @@ import { installClock, saveKey } from './keyboard';
 import { installDrawCounter } from './draw-calls';
 
 const { skills, road, trip } = await mouseRecording();
-const dir = 'artifacts/browser/license-mouse';
+const dir = process.env.REDLINE_LICENSE_MOUSE_DIR ?? 'artifacts/browser/license-mouse';
 mkdirSync(dir, { recursive: true });
 writeFileSync(dir + '/input.json', JSON.stringify({ skills, road, trip }));
 await chromeBuild(async (browser, url, fallback) => {
   const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
+  const proof = candidateRun(page, url);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript(
@@ -96,7 +98,7 @@ await chromeBuild(async (browser, url, fallback) => {
     const backend = (await page.evaluate(() => window.drawCount)).webgpu > 0 ? 'WebGPU' : 'WebGL2';
     assert.equal(backend, fallback ? 'WebGL2' : 'WebGPU');
     assert.deepEqual(errors, []);
-    console.log({
+    const result = {
       backend,
       skills: skills.score,
       road: road.score,
@@ -104,7 +106,16 @@ await chromeBuild(async (browser, url, fallback) => {
       trip: trip.frames.length,
       payout: trip.report.totalPayout,
       peak,
-    });
+    };
+    writeFileSync(
+      dir + (fallback ? '/gl' : '/gpu') + '.json',
+      JSON.stringify(
+        { ...result, errors, chrome: browser.version(), candidate: await proof?.() },
+        null,
+        2,
+      ) + '\n',
+    );
+    console.log(result);
   } finally {
     await page.close();
   }

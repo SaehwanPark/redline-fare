@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import type { BrowserContext } from 'playwright';
 import { decodeBackup } from '../../src/shared/save-backup';
 import { installDrawCounter } from './draw-calls';
 import { useLicense } from './licensed';
-import { installClock, frameMs, record, saveKey } from './keyboard';
+import { installClock, frameMs, type record, saveKey } from './keyboard';
 import { startShift } from './start-shift';
 
 // Only supply a licensed driver for the first visit. The old production app
@@ -12,7 +14,19 @@ import { startShift } from './start-shift';
 export async function settleOldShift(context: BrowserContext, url: string, fallback: boolean) {
   const page = await context.newPage();
   try {
-    const { trips, frames } = await record(true);
+    // This page is running the original city. A new recording advances past
+    // its first stop with different keys because alignment now takes longer.
+    const archive = readFileSync('docs/metrics/1.25.0-endurance.json.gz');
+    assert.equal(
+      createHash('sha256').update(archive).digest('hex'),
+      'c398880bf8cc1a4031f2fd8c2e3b3970c9cf797b1b40a72cf41aabd63d5cfc5a',
+    );
+    const original: Awaited<ReturnType<typeof record>> = JSON.parse(
+      gunzipSync(archive).toString('utf8'),
+    ).cityInputs;
+    assert.equal(original.seed, 20261219);
+    assert.equal(original.frameMs, frameMs);
+    const { trips, frames } = original;
     const [first] = trips;
     assert(first);
     const errors: string[] = [];

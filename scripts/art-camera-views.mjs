@@ -10,21 +10,36 @@ export const read = (...paths) => JSON.parse(readFileSync(join(...paths), 'utf8'
 export const sha = (data) => createHash('sha256').update(data).digest('hex');
 export const file = (...paths) => sha(readFileSync(join(...paths)));
 
-export function views(dir, hood = false) {
+// Share one physics signature across chase, hood and reduced-motion views.
+export function cameraState(snapshot) {
+  const {
+    camera,
+    reducedMotion,
+    scenario: { viewMode, ...scenario },
+    ...state
+  } = snapshot;
+  return {
+    camera,
+    reducedMotion,
+    scenario,
+    viewMode,
+    state,
+    signature: sha(JSON.stringify({ scenario, ...state })),
+  };
+}
+
+export function views(dir, hood = false, selected = hood ? scenes.slice(4) : scenes) {
   const results = {};
   let build;
   for (const backend of backends) {
-    for (const id of hood ? scenes.slice(4) : scenes) {
+    for (const id of selected) {
       const key = id + '-' + backend;
       const trace = read(dir, key + '.trace.json');
       build ??= trace.build;
       assert.deepEqual(trace.build, build);
-      const {
-        camera,
-        reducedMotion,
-        scenario: { viewMode, ...scenario },
-        ...state
-      } = trace.state;
+      const { camera, reducedMotion, scenario, viewMode, state, signature } = cameraState(
+        trace.state,
+      );
       assert.equal(viewMode, hood ? 'hood' : undefined);
       assert.equal(scenario.scale, 1);
       assert(scenario.backend.toLowerCase().endsWith(backend));
@@ -44,7 +59,7 @@ export function views(dir, hood = false) {
         }),
       }));
       results[key] = {
-        signature: sha(JSON.stringify({ scenario, ...state })),
+        signature,
         input: state.input,
         trajectory: state.trajectory,
         chrome: state.chrome,
