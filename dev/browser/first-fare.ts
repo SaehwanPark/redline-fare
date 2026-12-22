@@ -1,3 +1,4 @@
+import { graphicsError } from './graphics-errors';
 import { issued, useLicense } from './licensed';
 import { useEnglish } from './language';
 import assert from 'node:assert/strict';
@@ -47,7 +48,7 @@ async function firstCall(browser: Browser, url: string, fallback: boolean) {
   });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error' || /validation error|shader error/i.test(message.text()))
+    if (message.type() === 'error' || graphicsError.test(message.text()))
       errors.push(message.text());
   });
   await page.addInitScript(installDrawCounter, fallback);

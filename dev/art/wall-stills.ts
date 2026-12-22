@@ -1,3 +1,4 @@
+import { graphicsError } from '../browser/graphics-errors';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -28,8 +29,7 @@ export async function wallStills(browser: Browser, url: string, dir: string) {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('console', (m) => {
-        if (m.type() === 'error' || /validation error|shader error/i.test(m.text()))
-          errors.push(m.text());
+        if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
       });
       try {
         if (backend === 'WebGL2')

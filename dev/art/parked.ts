@@ -1,3 +1,4 @@
+import { graphicsError } from '../browser/graphics-errors';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -27,8 +28,7 @@ async function check(page: Page, car: (typeof cars)[number], fallback: boolean) 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (m.type() === 'error' || /validation error|shader error/i.test(m.text()))
-      errors.push(m.text());
+    if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
   });
   const collect = servedFiles(page, url, manifest);
   const save = { ...issued, ownedVehicleIds: cars, activeVehicleId: car };
