@@ -57,7 +57,7 @@ npm run dev
 일반 접속은 새 시드로 시작합니다. [고정 시드로 시작](https://saehwanpark.github.io/redline-fare/?seed=20261219)하면 같은 첫 호출을 재현할 수 있습니다. 최근 세 운송에서 달린 길이 덜 겹치는 호출이 더 자주 나옵니다. [변경 사항과 측정값](docs/quality.md)을 참고하세요.
 
 1. 면허 발급 결과에서 **운행 시작**을 선택하고 첫 호출을 `F`로 수락하세요. 면허가 있다면 첫 화면에서 `Enter`로 운행을 시작하거나 `F`로 바로 수락할 수 있습니다.
-2. 미니맵과 화살표를 따라 파란 승차 지점으로 가세요. 보도에 승객이 손을 들고 기다립니다. 설 자리가 없는 곳은 파란 사람 아이콘을 찾으세요. 도로 방향에 맞춰 표시 구역에 시속 30km 이하로 들어가면 자동으로 정차합니다.
+2. 미니맵과 화살표를 따라 파란 승차 지점으로 가세요. 보도에 승객이 손을 들고 기다립니다. 설 자리가 없는 곳은 파란 사람 아이콘을 찾으세요. 도로 방향에 맞춰 표시 구역에 시속 30km 이하로 들어가면 [자동으로 감속해 정차합니다](docs/art-braking.md). 가속 키를 누르고 있어도 정렬이 먼저 끝납니다. 멈춘 뒤 남은 대기를 건너뛰려면 가속 키를 계속 누르세요.
 3. 승객을 태우고 초록색 하차 지점까지 같은 방법으로 이동하면 정산됩니다. 필라델피아에서 운송을 정산하거나 차량과 부품을 고르면 이 브라우저에 기록이 저장됩니다.
 
 면허 취득 후에는 첫 화면과 일시정지 메뉴의 **드라이빙 센터**에서 보유 차량으로 연습하거나 두 시험을 다시 볼 수 있습니다. 같은 탭에서 운행으로 복귀하면 기존 호출과 운송이 이어집니다. 저장할 수 없다는 안내가 나오면 탭을 닫기 전에 면허와 현재 기록을 백업하세요.
@@ -221,7 +221,7 @@ npm run test:browser:pace                          # FFmpeg로 속도별 60fps �
 npm run test:browser:audio                         # 실제 Chrome에서 채널 방향·음량·재생·음원 수 검사
 npm run radio:render                               # 선택 사항. FFmpeg와 libopus로 원곡 다시 합성
 npm run test:browser:visibility                    # 네 시간대의 도로·차체·벽 시인성
-npm run test:browser:budget                        # WebGPU·WebGL2 각각 3분 주행
+npm run test:browser:budget                        # 도심 두 경로에서 첫 180초와 정산 포함 210초 비교
 npm run test:browser:budget -- --drs               # DRS 입력을 바꿔 최저 배율과 복귀 프레임 확인
 npm run test:browser:streets -- --drs              # HUD 픽셀 비교. --hidpi로 DPR 2 적용
 npm run test:browser:cold                          # 첫 화면 전송량. REDLINE_URL로 공개 빌드도 지원

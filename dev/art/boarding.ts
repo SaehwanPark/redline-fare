@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { writeFileSync } from 'node:fs';
@@ -6,6 +7,8 @@ import type {} from '../browser/streets-observer';
 
 export async function boarding(page: Page, base: string) {
   const samples = [];
+  const curves = [];
+  const compare = process.env.REDLINE_BRAKE_STILLS === '1';
   let aligning = false,
     boarded = false;
   for (let step = 0; step <= 450; step++) {
@@ -13,7 +16,8 @@ export async function boarding(page: Page, base: string) {
     // DOM refresh. Let that interval expire before the two mid-approach
     // stills. Phase transitions must still refresh without a wait.
     const approach = step === 66 || step === 100;
-    if (approach) await page.waitForTimeout(50);
+    const still = compare && [124, 142, 160, 182, 196, 218].includes(step);
+    if (approach || still) await page.waitForTimeout(50);
     const state = await page.evaluate((advance) => {
       if (advance) window.replayKeys(['']);
       const v = window.readStreetView();
@@ -41,6 +45,13 @@ export async function boarding(page: Page, base: string) {
       await page.screenshot({ path: key + '.png' });
       samples.push({ state, light });
     }
+    if (compare) {
+      curves.push(state);
+      if (still && !leaving && !(entering && !aligning)) {
+        assert.equal(state.displayed, Math.round(state.speed));
+        await page.screenshot({ path: base + '-boarding-' + state.tick + '.png' });
+      }
+    }
     if (entering) aligning = true;
     if (leaving) {
       boarded = true;
@@ -48,5 +59,13 @@ export async function boarding(page: Page, base: string) {
     }
   }
   assert(aligning && boarded, 'Pickup must finish');
+  if (compare) {
+    const tape = await page.evaluate(async () => (await window.artTrace()).inputs);
+    const inputs = Buffer.from(tape, 'base64');
+    const throughRelease = inputs.subarray(0, 730 * 72);
+    assert.equal(throughRelease.length, 730 * 72);
+    const input = createHash('sha256').update(throughRelease).digest('hex');
+    writeFileSync(base + '.braking.json', JSON.stringify({ input, curves }));
+  }
   writeFileSync(base + '.boarding.json', JSON.stringify(samples));
 }

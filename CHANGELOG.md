@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.33.0] - 2026-12-21
+
+- Let cars roll into a stop at pickups, drop-offs and the last skills gate. Match the speedometer, engine, brake lamps and each tyre to the actual motion. Holding the accelerator skips the wait after alignment.
+- Leave room for traffic that turns across the rear quarter of a nearby car.
+- Check all 44 stops in eight cars. Retain the previous steering recordings, their timing differences, the original timeouts and the successful replays in the [braking report](docs/art-braking.md).
+
 ## [1.32.0] - 2026-12-21
 
 - Carry the edge lines and lane dividers across long blocks, keeping crossings and stop bars at actual junctions. Round the asphalt into side streets and remove overlapping surfaces at merges.
