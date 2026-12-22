@@ -95,6 +95,10 @@ export function buildShopfronts(
     range.surface(streetRanges.trim, { roughness: 0.78 }),
     streetRanges.trim,
   );
+  // On the river approach every storefront in the cell can lie behind
+  // the camera. Allocate both spheres here, before the first ride.
+  fronts.mesh.computeBoundingSphere();
+  fronts.mesh.frustumCulled = true;
   fronts.mesh.receiveShadow = true;
   group.add(fronts.mesh);
   disposables.push(fronts);

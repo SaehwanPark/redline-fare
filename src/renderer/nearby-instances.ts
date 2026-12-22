@@ -146,6 +146,7 @@ export class NearbyInstances {
       count += tile.colors.length / 3;
     }
     mesh.count = count;
+    if (mesh.frustumCulled) mesh.computeBoundingSphere();
     mesh.instanceMatrix.needsUpdate = true;
     mesh.instanceColor!.needsUpdate = true;
   }
