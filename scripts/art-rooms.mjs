@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { backends, file } from './art-camera-views.mjs';
 import { verifyOutside } from './art-pixel-changes.mjs';
 import { captureRooms, marks, roomSheet } from './art-room-pixels.mjs';
+import { roomReference } from './art-room-reference.mjs';
 import { decode } from './art-skyline-mask.mjs';
 import { packed, save } from './art-water-strikes.mjs';
 
@@ -16,7 +17,7 @@ if (preflight) {
   args.pop();
   assert(args.length);
 }
-assert(!args.length || args.length === 2);
+assert(!args.length || args.length === (first ? 2 : 1));
 const archive = (v) => 'docs/metrics/' + v + '-rooms.json.gz';
 const output = preflight && first ? join(args.at(-1), 'inspection') : 'docs/images/art/1.37.0';
 
@@ -37,6 +38,22 @@ function plan(keys, raw) {
     else assert.equal(stored, Math.round(value));
   }
   assert.equal(ties, 320);
+}
+
+// A control change on just one image contributes one pixel to the
+// unthresholded difference count. Changes shared by both can cancel.
+function extraPixels(upper, lower) {
+  const edits = new Map(upper.map((row) => [row[0], row]));
+  let count = upper.length;
+  for (const row of lower) {
+    const other = edits.get(row[0]);
+    if (!other) count++;
+    else {
+      assert.deepEqual(other.slice(1, 4), row.slice(1, 4));
+      if (row.slice(4).every((v, i) => v === other[i + 4])) count--;
+    }
+  }
+  return count;
 }
 
 function validate(batch, original, raw) {
@@ -89,14 +106,22 @@ function validate(batch, original, raw) {
         assert.equal(images.upper, ref.images.upper);
         assert.equal(images.lower, ref.images.lower);
       } else {
-        // Changes common to both controls cannot flip a lit window. Preserve the
-        // complete response map and both RGB triples at every differing pixel.
-        assert.deepEqual(d.tie, ref.differences.tie);
+        const { upper, lower } = row.control;
         const { data } = decode(d.tie, 64);
-        assert.deepEqual(row.control.upper, row.control.lower);
-        verifyOutside(row.control.upper, ([p]) => (data[p >> 3] & (1 << (p & 7))) !== 0);
-        for (const k of ['upper', 'lower'])
-          assert.equal(row.control[k].length === 0, images[k] === ref.images[k]);
+        for (const key of ['upper', 'lower']) {
+          // Background noise must be outside every pixel that responded to
+          // the original control, including changes below the mask threshold.
+          for (const [p, r, g, b] of row.control[key]) {
+            for (const image of Object.values(reference[i][j]))
+              assert.deepEqual([...image.subarray(3 * p, 3 * p + 3)], [r, g, b]);
+          }
+          verifyOutside(row.control[key], ([p]) => (data[p >> 3] & (1 << (p & 7))) !== 0);
+          assert.equal(row.control[key].length === 0, images[key] === ref.images[key]);
+        }
+        const original = ref.differences.tie;
+        assert.equal(d.tie.mask, original.mask);
+        assert.equal(d.tie.peak, original.peak);
+        assert.equal(d.tie.changed, original.changed + extraPixels(upper, lower));
       }
       assert(decode(d.tie, 64).count > 0 && images.lower !== images.upper);
       assert.equal(decode(d.repeat, 1).count, d.repeat.changed);
@@ -145,22 +170,35 @@ function verify({ prev, current, shot }) {
   }
 }
 
-const previous =
-  first && args.length
-    ? {
-        prev: captureRooms(args[0]),
-        shot: roomSheet(args, output),
-        replay: captureRooms(join(args[1], 'recheck')),
-      }
-    : packed(archive('1.37.0'));
-const current = args.length
-  ? captureRooms(args.at(-1), first ? undefined : { root: args[0], control: previous.prev })
-  : (first ? previous : packed(archive(version))).current;
-const data = { ...previous, current };
-verify(data);
-if (first) {
-  // Retain the independent second launch, including any first-draw noise.
-  assert.deepEqual(data.replay.manifest, current.manifest);
-  verify({ ...data, current: data.replay });
+function collect() {
+  if (!args.length) return packed(archive(version));
+  const dir = args.at(-1);
+  const base = first ? { prev: captureRooms(args[0]), shot: roomSheet(args, output) } : {};
+  return {
+    ...base,
+    current: captureRooms(dir, reference),
+    replay: captureRooms(join(dir, 'recheck'), reference),
+  };
 }
-if (args.length && !preflight) save(archive(version), first ? data : { current });
+
+const baseline = first ? undefined : packed(archive('1.37.0'));
+const reference = first ? undefined : roomReference(baseline.prev);
+const runs = collect();
+const data = first ? runs : { ...baseline, ...runs };
+verify(data);
+// Retain and verify both fresh browser processes, including first-draw noise.
+assert.deepEqual(data.replay.manifest, data.current.manifest);
+verify({ ...data, current: data.replay });
+if (!first) {
+  for (const [j, view] of data.current.views.entries()) {
+    for (const [i, row] of view.rows.entries()) {
+      const ref = data.prev.views[j].rows[i].images;
+      const controls = [row, data.replay.views[j].rows[i]];
+      assert(
+        controls.some(({ images }) => images.upper === ref.upper && images.lower === ref.lower),
+        view.id + ' ' + row.tick + ' neither control pair reproduced exactly',
+      );
+    }
+  }
+}
+if (args.length && !preflight) save(archive(version), runs);

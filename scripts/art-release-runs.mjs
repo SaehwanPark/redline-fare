@@ -6,6 +6,8 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { checkResponses } from './art-curb-rides.mjs';
 import { brakeEvidence } from './art-braking.mjs';
 import { captureCurbs, verifyCurbs } from './art-curb-views.mjs';
+import { lapReference } from './art-lap-reference.mjs';
+import { circuitSamples, citySamples } from './art-drive-samples.mjs';
 
 const [version, dir] = process.argv.slice(2);
 const digest = (data) => createHash('sha256').update(data).digest('hex');
@@ -21,6 +23,8 @@ assert.equal(digest(input), earlier.north.inputSha256);
 const name = 'release-runs';
 const priorRates = archive('1.25.0', 'circuit-refresh').groups;
 const priorDevices = archive('1.25.0', 'circuit-controllers').conditions;
+const historicLaps = lapReference();
+const intermediate = archive('1.28.0', 'circuit-checks').inputs;
 const home = archive(version, 'city-checks');
 
 // All four presentation rates repeat exactly the same 100 ms axis samples.
@@ -80,6 +84,20 @@ const first = { ...historical, revision: repeat.revision };
 const mid = archive('1.30.0', 'art').build;
 const circuit = archive(version, 'circuit-checks');
 assert.deepEqual(circuit.build, build);
+for (const {
+  revisit: { rows },
+} of circuit.checks) {
+  const pair = ({ course, car }) => course + '/' + car;
+  assert.equal(rows.length, 48);
+  assert.equal(new Set(rows.slice(0, 24).map(pair)).size, 24);
+  assert.equal(new Set(rows.map((r) => r.time)).size, 4);
+  for (const [i, first] of rows.slice(0, 24).entries()) {
+    const second = rows[i + 24];
+    assert.equal(pair(first), pair(second));
+    assert.equal(first.time, second.time);
+    assert.equal(first.jsEventListeners, second.jsEventListeners);
+  }
+}
 const chrome = circuit.checks[0].cold.browser;
 const entries = Object.keys(files);
 assert.equal(entries.length, 32);
@@ -100,7 +118,7 @@ function drive(record, ref) {
   assert.equal(record.revision, revision);
   assert.equal(record.key, ref.key.replace(':1:2:', ':1:3:'));
   assert.deepEqual(record.errors, []);
-  assert(record.calls > 0 && record.calls <= 100);
+  circuitSamples(record);
   for (const field of [
     'backend',
     'id',
@@ -133,11 +151,19 @@ verifyCurbs(data.curbs, home.anchors, build, chrome, response);
 assert.deepEqual(handling.build, build);
 assert.equal(handling.career.paid.length, 2);
 for (const { receipt } of handling.career.paid) response(receipt.candidate);
+assert.equal(intermediate.length, 3);
 assert.equal(circuit.inputs.length, 9);
 for (const group of circuit.inputs) {
   const prior = priorDevices.find((row) => row.input === group.input);
   assert(prior);
-  for (const key of ['gpu', 'gl']) drive(group.records[key], prior.records[key]);
+  const other = intermediate.find((row) => row.input === group.input);
+  // The Phase 14 browser matrix recorded the three pad runs only.
+  assert.equal(!!other, group.input.endsWith('-pad.f64.gz'));
+  if (other) assert.equal(other.inputSha256, prior.inputSha256);
+  for (const key of ['gpu', 'gl']) {
+    drive(group.records[key], { ...prior.records[key], ...historicLaps.get(group.input) });
+    if (other) drive(group.records[key], other.records[key]);
+  }
 }
 assert.equal(data.rates.length, 3);
 const seenRates = new Set();
@@ -202,6 +228,8 @@ const receipts = cityInputs.trips.map(({ frame, progression, report }) => ({
 }));
 assert.equal(city.length, 2);
 assert.equal(north.length, 2);
+const northProgress = (run) => run.samples.map(({ drawn, hud, calls }) => ({ drawn, hud, calls }));
+assert.deepEqual(northProgress(north[0]), northProgress(north[1]));
 assert.equal(previous.length, 2);
 for (const [i, backend] of backends.entries()) {
   const c = city[i],
@@ -222,10 +250,13 @@ for (const [i, backend] of backends.entries()) {
   assert.equal(c.checks.length, 8);
   assert.deepEqual(c.checks, receipts);
   assert.deepEqual(c.errors, []);
-  assert.equal(c.samples.at(-1).frame, c.frames);
+  citySamples(c);
   assert.equal(n.samples.at(-1).drawn, n.frames);
   assert.equal(input.length, n.frames * 3 * 8);
-  drive(n, earlier.north.records[i ? 'gl' : 'gpu']);
+  drive(n, {
+    ...earlier.north.records[i ? 'gl' : 'gpu'],
+    ...historicLaps.get(earlier.north.input),
+  });
   oldSaves(previous[i], backend);
   console.log(
     backend,

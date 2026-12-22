@@ -1,3 +1,5 @@
+import { trafficChange } from './art-traffic-cost.mjs';
+import { differences, verifyOutside } from './art-pixel-changes.mjs';
 import { startingWheels } from './art-release-tyres.mjs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -26,12 +28,12 @@ const cases = tracks.flatMap((id) =>
 );
 const digest = (data) => sha(JSON.stringify(data));
 
-function trace(base) {
+function trace(base, expected = build) {
   const record = read(base + '.trace.json');
   const bytes = gunzipSync(readFileSync(base + '.f64.gz'));
   assert.equal(sha(bytes), record.state.input);
   assert.equal(bytes.length, record.state.vehicle.tick * 72);
-  assert.deepEqual(record.build, build);
+  assert.deepEqual(record.build, expected);
   return { ...record, png: file(base + '.png'), result: read(base + '.json').result };
 }
 
@@ -178,6 +180,7 @@ function verify(data) {
 // Keep the new response whenever even one sample is different.
 function fleet(data) {
   const old = packed('docs/metrics/1.36.0-coat.json.gz').line;
+  const previous = packed('docs/metrics/1.37.0-art.json.gz').build;
   if (dir) data.cars = [];
   else assert.equal(data.cars.length, 64);
   assert.equal(old.length, 64);
@@ -187,7 +190,8 @@ function fleet(data) {
     glass = 0,
     walls = 0,
     sky = 0,
-    peak = 0;
+    peak = 0,
+    background = 0;
   for (const [i, { views, samples }] of old.entries()) {
     const prior = views[1],
       car = prior.state.vehicle.presetId;
@@ -198,14 +202,50 @@ function fleet(data) {
       const shot = trace(base),
         probe = read(base + '.reflections.json');
       const hash = digest(probe);
-      data.cars.push({ shot, hash, probe: hash === digest(samples) ? undefined : probe });
+      const compare = (folder, source) => {
+        const name = join(dir, folder, car, key);
+        const control = {
+          shot: trace(name, source),
+          hash: digest(read(name + '.reflections.json')),
+        };
+        if (source === build)
+          control.changes =
+            shot.png === control.shot.png ? [] : differences(base + '.png', name + '.png');
+        return control;
+      };
+      data.cars.push({
+        shot,
+        hash,
+        probe: hash === digest(samples) ? undefined : probe,
+        before: compare('previous-lineup', previous),
+        repeat: compare('repeat-lineup', build),
+      });
     }
-    const { shot, hash, probe } = data.cars[i];
+    const { shot, hash, probe, before, repeat } = data.cars[i];
     assert.deepEqual(shot.build, build);
     assert.deepEqual(shot.state, prior.state);
-    assert.deepEqual(shot.result, prior.result);
+    const triangles = prior.result.triangles + trafficChange(prior.result);
+    assert.deepEqual(shot.result, { ...prior.result, triangles }, car + ' ' + key);
     const record = probe ?? samples;
     assert.equal(hash, digest(record));
+    // Changes to passing traffic can affect the background. Keep the full
+    // response of the player car identical to the preceding public build.
+    for (const [control, source, result] of [
+      [before, previous, prior.result],
+      [repeat, build, shot.result],
+    ]) {
+      assert.equal(control.hash, hash, car + ' ' + key + ' reflection');
+      assert.deepEqual(control.shot.build, source);
+      assert.deepEqual(control.shot.state, shot.state);
+      assert.deepEqual(control.shot.result, result);
+      assert.match(control.shot.png, /^[0-9a-f]{64}$/);
+    }
+    assert.equal(repeat.changes.length === 0, repeat.shot.png === shot.png);
+    verifyOutside(
+      repeat.changes,
+      ([p]) => record.paint.some(([i]) => i === p) || record.glass.some(([i]) => i === p),
+    );
+    background += repeat.changes.length;
     assert.equal(record.backend, prior.result.backend);
     assert.deepEqual(record.wallInfo, samples.wallInfo);
     assert.equal(record.lamps, samples.lamps);
@@ -219,7 +259,7 @@ function fleet(data) {
     paint += m.paint.pixels;
     glass += m.glass.pixels;
   }
-  console.log({ cars: 64, identical, lit, paint, glass, walls, sky, peak });
+  console.log({ cars: 64, identical, lit, paint, glass, walls, sky, peak, background });
   assert(lit > 0 && walls > 0 && sky > 0);
 }
 const data = dir ? collect() : packed(path);

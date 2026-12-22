@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { Buffer } from 'node:buffer';
 import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import assert from 'node:assert/strict';
 import { compareMasks } from './art-shops.mjs';
 import { contactSheet, frame } from './art-sheets.mjs';
@@ -115,8 +116,8 @@ function collectBoarding(root, compare) {
     }),
   );
 }
-// A non-identical first run is diagnostic only. Keep its deltas from the
-// accepted pair without letting it replace either of the two exact passes.
+// Preserve both original runs, including the location and RGB triples of
+// every residual. Replay tolerances apply even when both variants recur.
 function verifyFirst(first, reference) {
   assert.equal(first.length, 2);
   for (const { trace, samples } of first) {
@@ -138,8 +139,21 @@ function verifyBoarding(runs, view, first) {
   for (const [i, backend] of methods.entries()) {
     const [a, b] = runs[i];
     assert.equal(runs[i].length, 2);
-    assert.deepEqual(a, b, backend + ' boarding replay');
     if (first) verifyFirst(first[i], a);
+    if (a.trace.build.version === '1.38.0' || !isDeepStrictEqual(a, b)) {
+      // Compare whole five-frame runs, never cherry-pick individual frames.
+      // In A-B-B-A order both versions must have an independent exact match.
+      assert(first, backend + ' boarding replay requires two more runs');
+      const pair = first[i].map(({ trace, samples }) => ({
+        trace,
+        samples: samples.map(({ changes, ...sample }) => {
+          assert(Array.isArray(changes));
+          return sample;
+        }),
+      }));
+      if (isDeepStrictEqual(a, pair[1])) pair.reverse();
+      assert.deepEqual(pair, [a, b], backend + ' boarding sequence was not reproduced');
+    }
     assert.deepEqual(a.trace.build, view.drives[0].build);
     const fixed = view.blocks.find((t) => t.key === 'old-city-' + backend.toLowerCase());
     const state = fixed.trace.state;

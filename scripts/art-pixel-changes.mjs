@@ -7,11 +7,16 @@ import { stable } from './art-zip-replay.mjs';
 export function differences(first, other) {
   const a = frame(first, 'null'),
     b = frame(other, 'null');
+  return pixelChanges(a, b);
+}
+
+export function pixelChanges(a, b, limit = Infinity) {
   assert.equal(a.length, 1280 * 720 * 3);
   assert.equal(b.length, a.length);
   const rows = [];
   for (let i = 0; i < a.length; i += 3) {
     if (a[i] === b[i] && a[i + 1] === b[i + 1] && a[i + 2] === b[i + 2]) continue;
+    assert(rows.length < limit, 'Too many changed pixels');
     rows.push([i / 3, ...a.subarray(i, i + 3), ...b.subarray(i, i + 3)]);
   }
   return rows;

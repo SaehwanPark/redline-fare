@@ -12,7 +12,7 @@ import type { CitySimulation } from '../../src/core';
 import { installClock } from '../browser/keyboard';
 import { useLicense } from '../browser/licensed';
 import { pickupPin } from './pickup-pin';
-import { boardAtCurb } from './curb-ride';
+import { boardAtCurb, installCurbClock } from './curb-ride';
 import { servedFiles } from './served';
 import type {} from './zip-driver';
 import { zipSite } from './zip-site';
@@ -166,6 +166,7 @@ async function record(page: Page, url: string, backend: string, target: Target) 
   await page.addInitScript(stageCurb, target);
   const stop = await observe(page, url, true);
   await page.goto(url);
+  if (board) await page.evaluate(installCurbClock);
   await page.locator('.title-drive').evaluate((e: HTMLButtonElement) => e.click());
   await page.locator('.hud-speed').waitFor({ state: 'attached' });
   await page.evaluate(() => document.fonts.ready);
@@ -176,6 +177,8 @@ async function record(page: Page, url: string, backend: string, target: Target) 
   const check = await page.evaluate(inspect);
   if (board) {
     const frames = await boardAtCurb(page, target.pickup);
+    assert.equal(frames[0]?.tick, 46);
+    assert.equal(check.tick, frames[0]?.tick);
     const receipt = await received();
     const row = {
       target,

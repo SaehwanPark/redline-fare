@@ -24,6 +24,30 @@ const archive = 'docs/metrics/1.38.0-curb-rides.json.gz';
 const keyOf = ({ target, backend }) => [target.pickup, target.stage, backend].join('-');
 const code = (data) => sha(JSON.stringify(data));
 
+// Keep the first run (wall time through the setup frames) reconstructible.
+// Its digest covers the entire original trace. Only display samples may vary.
+function firstRun(dir, key, row, frames) {
+  const { frames: initial, receipt, ...meta } = read(dir, 'curb-initial', key + '.json');
+  assert.deepEqual({ ...meta, receipt: row.receipt }, row);
+  assert.equal(initial.length, frames.length);
+  const hud = [];
+  for (const [i, f] of initial.entries()) if (f.hud !== frames[i].hud) hud.push([i, f.hud]);
+  return { digest: code(initial), receipt, hud };
+}
+
+export function replayFirst(first, frames) {
+  const snapshot = frames.slice();
+  let last = -1;
+  for (const [i, hud] of first.hud) {
+    assert(Number.isInteger(i) && i > last && i < frames.length);
+    assert(Number.isInteger(hud) && hud >= 0 && hud !== frames[i].hud);
+    snapshot[i] = { ...frames[i], hud };
+    last = i;
+  }
+  assert.equal(code(snapshot), first.digest);
+  return snapshot;
+}
+
 function capture(folders, keys) {
   const records = {};
   const groups = folders.map((dir, i) => {
@@ -35,7 +59,7 @@ function capture(folders, keys) {
       assert.equal(keyOf(row), key);
       const digest = code(frames);
       records[digest] ??= frames;
-      return { ...row, digest };
+      return { ...row, digest, first: firstRun(dir, key, row, frames) };
     });
     return { manifest, rows };
   });
@@ -105,6 +129,9 @@ function verify({ groups, records }, images, live) {
     assert.equal(new Set(rows.map(keyOf)).size, 176);
     assert.equal(manifest.version, versions[j]);
     const pairs = new Map();
+    const originalPairs = new Map();
+    let changedReadings = 0,
+      differentPairs = 0;
     let count = 0,
       rise = 0,
       peak = 0,
@@ -133,6 +160,11 @@ function verify({ groups, records }, images, live) {
       assert.equal(code(f), row.digest);
       const m = inspect(f, !!image.human, j > 0);
       const key = row.target.pickup + '/' + row.target.stage;
+      checkResponses(manifest.files, row.first.receipt);
+      inspect(replayFirst(row.first, f), !!image.human, j > 0);
+      changedReadings += row.first.hud.length;
+      if (originalPairs.has(key) && row.first.digest !== originalPairs.get(key)) differentPairs++;
+      originalPairs.set(key, row.first.digest);
       if (pairs.has(key)) assert.equal(row.digest, pairs.get(key), key);
       else pairs.set(key, row.digest);
       if (j > 0) {
@@ -154,7 +186,16 @@ function verify({ groups, records }, images, live) {
       calls = Math.max(calls, ...f.map((v) => v.calls));
     }
     assert.equal(pairs.size, 88);
-    console.log(manifest.version, { count, peak, rise, spin, hud, calls });
+    console.log(manifest.version, {
+      count,
+      peak,
+      rise,
+      spin,
+      hud,
+      calls,
+      changedReadings,
+      differentPairs,
+    });
   }
   assert.equal(Object.keys(records).length, used.size);
 }

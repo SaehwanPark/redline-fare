@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { backends, file, read } from './art-camera-views.mjs';
-import { differences } from './art-pixel-changes.mjs';
+import { pixelChanges } from './art-pixel-changes.mjs';
 import { measure } from './art-skyline-mask.mjs';
 import { contactSheet, frame } from './art-sheets.mjs';
 
@@ -29,7 +29,7 @@ export function captureRooms(dir, reference) {
   });
   const cross = [];
   for (const [i, mark] of marks.entries()) {
-    const both = views.map(({ id, rows }) => {
+    const both = views.map(({ id, rows }, j) => {
       const row = rows[i];
       const get = (key) => {
         const src = path(dir, id, mark, key);
@@ -38,22 +38,17 @@ export function captureRooms(dir, reference) {
       };
       const actual = get('full'),
         upper = get('upper'),
+        lower = get('lower'),
         walls = get('wallsOnly');
       if (reference) {
-        // Compare both ways of numbering the rooms against the same archived ZIP.
-        const { root, control } = reference;
-        const ids = control.views.find((v) => v.id === id).rows[i].images;
-        const changes = (key) => {
-          const prev = path(root, id, mark, key);
-          assert.equal(file(prev), ids[key]);
-          const next = path(dir, id, mark, key);
-          return ids[key] === row.images[key] ? [] : differences(prev, next);
+        row.control = {
+          upper: pixelChanges(reference[i][j].upper, upper, 128),
+          lower: pixelChanges(reference[i][j].lower, lower, 128),
         };
-        row.control = { upper: changes('upper'), lower: changes('lower') };
       }
       row.differences = {
         repeat: measure(actual, get('again'), 1),
-        tie: measure(upper, get('lower'), 64),
+        tie: measure(upper, lower, 64),
         windows: measure(actual, walls, 8),
         car: measure(walls, upper, 8),
       };

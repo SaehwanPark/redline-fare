@@ -51,21 +51,24 @@ function steps({ start, id }: { start: number; id: string }) {
   return frames;
 }
 
+// Install before entering the city so the first HUD render and its 33 ms
+// throttle share the keyboard RAF clock through the 21 setup frames too.
+// Only used for accelerated input replay, never for performance measurements.
+export function installCurbClock() {
+  const play = window.replayKeys;
+  // Keep the original time origin. The game's first RAF is far enough
+  // ahead of it to reproduce the same capped step as the stills (tick 46).
+  let now = performance.now();
+  performance.now = () => now;
+  window.replayKeys = (entries) => {
+    for (const input of entries) {
+      now += 1000 / 60;
+      play([input]);
+    }
+  };
+}
+
 export async function boardAtCurb(page: Page, id: string) {
-  // This is an accelerated input replay, never a performance measurement.
-  // Advance the DOM's 33 ms throttle at the same rate as the RAF tape.
-  // Otherwise the HUD can lag 20 virtual frames in one page.evaluate call.
-  await page.evaluate(() => {
-    const play = window.replayKeys;
-    let now = performance.now();
-    performance.now = () => now;
-    window.replayKeys = (entries) => {
-      for (const input of entries) {
-        now += 1000 / 60;
-        play([input]);
-      }
-    };
-  });
   const frames = [];
   for (let start = -1; start < 600; start += 20) {
     const data = await page.evaluate(steps, { start, id });
