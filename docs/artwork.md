@@ -274,6 +274,8 @@ GP 피트와 북쪽 금속 방호벽, 남쪽 목재 벽과 볏짚 등 시설을 
 
 [1.36.0의 도심 차체 반사](art-coat.md)는 네 곳에서 8차종의 도장과 유리, 하늘과 건물·등화의 기여, 반사 목록을 교체할 때의 화면을 대조한다.
 
+[1.36.1의 첫 화면과 접지](art-stance.md)는 시뮬레이션이 시작되기 전 타이어의 위치와 도심의 노면에 보이는 접지 그림자를 확인한다.
+
 **통과 조건** — 동일 후보의 화면·장거리 회귀·음향 포함 영상과 배포 자료를 대조한다.
 
 기존 검사 · `npm run package:release` · `npm run test:browser:circuit-production -- --track=north --minutes=30` · `npm run test:browser:endurance -- chrome` · `npm run capture:circuit` · `npm run test:browser:pace`

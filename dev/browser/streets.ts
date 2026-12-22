@@ -22,6 +22,7 @@ mkdirSync(dir, { recursive: true });
 const viewport = { width: 1280, height: 720 };
 const requested = process.argv.slice(2);
 const art = requested.includes('--art');
+if (requested.includes('--depth')) assert(art && requested.includes('--shops'));
 const lineup = requested.includes('--lineup');
 const reflect = requested.includes('--reflections');
 if (lineup || reflect)
@@ -177,6 +178,19 @@ async function captureView(
       const shops = await page.evaluate(() => window.shopVisibility());
       writeFileSync(base + '.shops.json', JSON.stringify(shops, null, 2) + '\n');
       console.log(view.id, shops.visible.length, shops.profile, shops.coverage);
+      if (requested.includes('--depth')) {
+        const depth = await page.evaluate(
+          (sweep) => window.streetDepth(sweep),
+          view.id === 'broad',
+        );
+        writeFileSync(base + '.depth.json', JSON.stringify(depth) + '\n');
+        console.log(
+          'surface depth',
+          view.id,
+          depth.rows.length,
+          depth.rows.map((r) => r.wrong).join(' '),
+        );
+      }
     }
     writeFileSync(base + '.json', JSON.stringify(report, null, 2) + '\n');
     console.log(view.id, result.backend, result.tick, result.calls, result.peakCalls);

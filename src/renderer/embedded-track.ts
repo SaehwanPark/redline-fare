@@ -1,3 +1,4 @@
+import { streetDepth } from './street-depth';
 import * as THREE from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import {
@@ -71,7 +72,7 @@ export function railGeometry(rails: RoadEdge[]) {
         for (const w of [l, r]) {
           const x = e.startX + e.dirX * d + e.rightX * w,
             z = e.startZ + e.dirZ * d + e.rightZ * w;
-          pos.push(x, 0.012, z);
+          pos.push(x, 0, z);
           // Joint spacing is in metres and follows the street across
           // the original pad boundaries, including reversed segments.
           tex.push(w, (x * e.dirX + z * e.dirZ) / 5.25);
@@ -124,6 +125,7 @@ export function buildTracks(
     ? trackFinish(noise)
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62 });
   const mesh = new THREE.Mesh(geometry, material);
+  streetDepth(mesh, 'rails');
   mesh.receiveShadow = true;
   group.add(mesh);
   resources.push(geometry, material);

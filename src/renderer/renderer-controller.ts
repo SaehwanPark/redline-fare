@@ -271,7 +271,9 @@ export class RendererController {
     else
       veh.blobShadow.quaternion.setFromEuler(this.tiltEuler.set(0, yawOfQuat(this.interpQuat), 0));
 
-    veh.positionWheels(snapshot.wheels);
+    // The street is flat at the parked spawn. There is no wheel sample
+    // until the first physics step, which the title intentionally defers.
+    veh.positionWheels(snapshot.wheels, !!city && snapshot.tick === 0);
 
     // Phase 0 test box sync
     this.built.testBoxMesh.position.set(

@@ -1,3 +1,4 @@
+import { streetDepth } from './street-depth';
 import { perimeter, cutStone, QuayBeam } from './quay';
 import { CircuitReflection } from './circuit-reflection';
 import { configureShadow } from './sun-shadow';
@@ -86,6 +87,7 @@ export function buildWhiteboxScene(
     asphaltTex.repeat.set(rep * 1.68, rep * 1.68);
   }
   const floorMesh = new THREE.Mesh(floorGeom, floorMat);
+  if (layout.street) streetDepth(floorMesh, 'ground');
   floorMesh.receiveShadow = true;
   const batches = layout.circuit ? new CircuitBatches() : undefined;
   const rear = layout.circuit
@@ -134,8 +136,9 @@ export function buildWhiteboxScene(
       surface === 'cobblestone' ? cobbleMat : railMat,
       pads.length,
     );
+    if (layout.street) streetDepth(mesh, 'setts');
     for (const [i, pad] of pads.entries()) {
-      dummy.position.set(pad.centerX, 0.012, pad.centerZ);
+      dummy.position.set(pad.centerX, layout.street ? 0 : 0.012, pad.centerZ);
       dummy.rotation.set(0, pad.yawRad ?? 0, 0);
       dummy.scale.set(pad.halfWidthX * 2, 1, pad.halfLengthZ * 2);
       dummy.updateMatrix();
