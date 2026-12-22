@@ -1,10 +1,24 @@
 import type { Frame } from './take-frame';
 import type {} from './zip-driver';
 
-export type Layer = 'surface' | 'trees' | 'grass';
+export type Layer = 'surface' | 'trees' | 'grass' | 'street' | 'redraw';
 
-export function crossings(a: Frame, b: Frame) {
+// Revisit the frames at which the two city recordings of the same game
+// differed outside the minimap. Repeat on the other backend as well.
+const redraws: Record<string, number[]> = {
+  merge: [239, 330, 546, 570, 707, 728],
+  'old-city': [21, 27, 39, 129, 307, 350, 362, 384, 398, 400, 406, 498],
+};
+
+export function crossings(a: Frame, b: Frame, id: string, frame: number) {
   const layers: Layer[] = [];
+  const city = redraws[id];
+  if (city) {
+    if ([0, 2].some((i) => Math.round(a.position[i]! / 80) !== Math.round(b.position[i]! / 80)))
+      layers.push('street');
+    if (city.includes(frame)) layers.push('redraw');
+    return layers;
+  }
   for (const [name, size, offset] of [
     ['surface', 160, 0],
     ['trees', 80, 0.5],
@@ -26,16 +40,34 @@ export function crossings(a: Frame, b: Frame) {
 // the same camera, physics and shadow focus. Only ask one renderer layer
 // to use the selection from one frame ago. Restore it and redraw again.
 export async function compareSelection(args: { layer: Layer; previous: number[] }) {
-  const { renderer, sim } = window.zipSession!;
+  const city = window.zipReplay.street();
+  const sim = city?.sim ?? window.zipSession!.sim;
+  const renderer = city ? window.zipRenderer! : window.zipSession!.renderer;
   const { scene, batches, forest } = renderer['built'];
   const camera = renderer['cameraRig'].camera;
   const surface = renderer['renderer'];
   const tick = sim.getSnapshot().tick;
   const here = renderer['interpPos'].clone();
   const { width, height } = surface.domElement;
-  if (width !== 1280 || height !== 720 || !batches || !forest)
-    throw Error('Missing circuit layers');
-  const layer = args.layer === 'grass' ? batches.grass : args.layer === 'trees' ? forest : batches;
+  if (width !== 1280 || height !== 720 || (!city && (!batches || !forest)))
+    throw Error('Missing frame layers');
+  const nearby = renderer['cityOverlays']?.['nearby'];
+  const counts = nearby?.map((o) => o.mesh.count);
+  const { select } = {
+    select(x: number, z: number) {
+      if (args.layer === 'redraw') return;
+      if (args.layer === 'street') {
+        if (!nearby?.length || sim.getSnapshot().totalCollisions)
+          throw Error('Invalid street control');
+        for (const l of nearby) l.update(x, z);
+        return;
+      }
+      const layer =
+        args.layer === 'grass' ? batches!.grass : args.layer === 'trees' ? forest! : batches!;
+      layer.update(x, z);
+      if (args.layer === 'surface') batches!.grass.update(here.x, here.z);
+    },
+  };
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -43,7 +75,7 @@ export async function compareSelection(args: { layer: Layer; previous: number[] 
   paint.globalCompositeOperation = 'copy';
   const { draw, delta } = {
     async draw() {
-      await new Promise(requestAnimationFrame);
+      await new Promise(city ? window.nativeFrame! : requestAnimationFrame);
       surface.render(scene, camera);
       paint.drawImage(surface.domElement, 0, 0);
       const data = paint.getImageData(0, 0, width, height).data;
@@ -68,18 +100,43 @@ export async function compareSelection(args: { layer: Layer; previous: number[] 
   const items = scene.children;
   const active = items.map((o) => o.visible);
   const a = await draw();
-  layer.update(args.previous[0]!, args.previous[2]!);
-  if (args.layer === 'surface') batches.grass.update(here.x, here.z);
-  const switches = items.filter((o, i) => o.visible !== active[i]).length;
+  select(args.previous[0]!, args.previous[2]!);
+  const switches = nearby
+    ? nearby.filter((o, i) => o.mesh.count !== counts![i]).length
+    : items.filter((o, i) => o.visible !== active[i]).length;
   const b = await draw();
-  layer.update(here.x, here.z);
+  select(here.x, here.z);
+  const street = [];
+  if (nearby && args.layer === 'street') {
+    for (const [index, layer] of nearby.entries()) {
+      const { mesh } = layer;
+      layer.update(args.previous[0]!, args.previous[2]!);
+      const previous = mesh.count;
+      const isolated = await draw();
+      layer.update(here.x, here.z);
+      street.push({
+        index,
+        visible: mesh.visible,
+        radius: layer['radius'],
+        previous,
+        current: mesh.count,
+        sha: isolated.hash,
+        change: delta(a.data, isolated.data),
+      });
+    }
+  }
   const c = await draw();
-  if (tick !== sim.getSnapshot().tick || items.some((o, i) => o.visible !== active[i]))
+  if (
+    tick !== sim.getSnapshot().tick ||
+    nearby?.some((o, i) => o.mesh.count !== counts![i]) ||
+    items.some((o, i) => o.visible !== active[i])
+  )
     throw Error('Failed to restore the frozen frame');
   return {
     layer: args.layer,
     tick,
     switches,
+    ...(street.length ? { street } : {}),
     here: here.toArray(),
     hashes: [a.hash, b.hash, c.hash],
     change: delta(a.data, b.data),

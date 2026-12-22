@@ -49,7 +49,7 @@ try {
     const cuts = [];
     const maps = [];
     const mapReady = recording && !!take.scenario.view && !options.includes('--first-paint');
-    if (inspect) assert(ref === releases.after && !take.scenario.view);
+    if (inspect) assert(ref === releases.after);
     const hashes: string[] = [];
     const held: { frame: number; sha: string }[] = [];
     const movie = recording ? filmRecorder(location) : null;
@@ -60,13 +60,14 @@ try {
         rows.push(r);
         if (inspect && frame > 0) {
           const previous = rows[frame - 1]!;
-          for (const layer of crossings(previous, r)) {
+          for (const layer of crossings(previous, r, id, frame)) {
             const control = await page.evaluate(compareSelection, {
               layer,
               previous: previous.position,
             });
             assert.deepEqual(control.here, r.position);
             cuts.push({ frame, ...control });
+            if (take.scenario.view) await page.evaluate(() => new Promise(window.nativeFrame!));
           }
         }
         if (frame === index && id !== 'rail') {
