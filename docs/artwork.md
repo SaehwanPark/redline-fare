@@ -272,6 +272,8 @@ GP 피트와 북쪽 금속 방호벽, 남쪽 목재 벽과 볏짚 등 시설을 
 
 [1.35.0의 출발선과 타이어 자국](art-track-wear.md)에서 코스 3개의 도색 1,760점과 풀 88,708포기, 최대 전환, 남쪽과 북쪽의 고정 화면과 카루셀의 양쪽 바퀴 경로를 확인한다. 새 노면의 안내는 1.31.0의 원본과 같은 표시를 새 노면에 그린 화면 양쪽에 대조한다.
 
+[1.36.0의 도심 차체 반사](art-coat.md)는 네 곳에서 8차종의 도장과 유리, 하늘과 건물·등화의 기여, 반사 목록을 교체할 때의 화면을 대조한다.
+
 **통과 조건** — 동일 후보의 화면·장거리 회귀·음향 포함 영상과 배포 자료를 대조한다.
 
 기존 검사 · `npm run package:release` · `npm run test:browser:circuit-production -- --track=north --minutes=30` · `npm run test:browser:endurance -- chrome` · `npm run capture:circuit` · `npm run test:browser:pace`
