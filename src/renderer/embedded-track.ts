@@ -1,6 +1,15 @@
 import * as THREE from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
-import { attribute, mix, positionWorld, smoothstep, texture, uv, vec3 } from 'three/tsl';
+import {
+  attribute,
+  mix,
+  positionWorld,
+  smoothstep,
+  texture,
+  transformNormalToView,
+  uv,
+  vec3,
+} from 'three/tsl';
 import type { RoadEdge } from '../shared/road-graph';
 import type { Disposable } from './mesh-batch';
 
@@ -49,6 +58,7 @@ export function railGeometry(rails: RoadEdge[]) {
     colors: number[] = [],
     tex: number[] = [],
     metal: number[] = [],
+    margins: number[] = [],
     idx: number[] = [];
   const color = new THREE.Color();
   for (const e of rails) {
@@ -65,6 +75,9 @@ export function railGeometry(rails: RoadEdge[]) {
           // Joint spacing is in metres and follows the street across
           // the original pad boundaries, including reversed segments.
           tex.push(w, (x * e.dirX + z * e.dirZ) / 5.25);
+          // Distances to the two rail beds across this slab. The curb
+          // is a continuous pour, with no wear from a fictitious rail.
+          margins.push(l === -e.roadHalfWidthM ? 8 : w - l, r === e.roadHalfWidthM ? 8 : r - w);
           colors.push(color.r, color.g, color.b);
           metal.push(m);
         }
@@ -92,6 +105,7 @@ export function railGeometry(rails: RoadEdge[]) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   g.setAttribute('steel', new THREE.Float32BufferAttribute(metal, 1));
+  g.setAttribute('margins', new THREE.Float32BufferAttribute(margins, 2));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(tex, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
@@ -121,15 +135,41 @@ function trackFinish(noise: THREE.DataTexture) {
   const polish = steel.max(0);
   const detail = texture(noise, positionWorld.xz.mul(0.35));
   const rain = texture(noise, positionWorld.xz.mul(0.064));
-  const seam = uv().y.add(0.5).fract().sub(0.5).abs();
-  const ring = uv().x.abs().sub(0.375).abs();
-  const joint = smoothstep(0.0016, 0.0058, seam).mul(smoothstep(0.005, 0.019, ring));
-  const grit = detail.r.mul(0.38).add(rain.a.mul(0.22)).add(0.671);
-  const dark = slab.select(joint.mul(0.59).add(0.41), 1);
-  const base = attribute('color', 'vec3').mul(grit).mul(dark);
-  mat.colorNode = base;
+  const margins = attribute('margins', 'vec2');
+  const grit = detail.r.sub(0.5);
+  const rough = detail.g.sub(0.5);
+  const weather = rain.a.sub(0.5);
+  // A saw cut across the pour, a pair of longitudinal joints and the
+  // tar packed along the bed of each rail have distinct wear patterns.
+  const seam = uv().y.add(0.5).fract().sub(0.5).abs().mul(5.25);
+  const center = uv().x.abs().sub(0.375).abs();
+  const gap = seam.min(center).add(rough.mul(0.014));
+  const seal = smoothstep(0.007, 0.031, gap);
+  const lip = smoothstep(0.018, 0.069, gap).oneMinus().mul(seal);
+  const edge = margins.x.min(margins.y).add(rough.mul(0.05));
+  const resin = smoothstep(0.017, 0.064, edge);
+  const zone = smoothstep(0.024, 0.518, edge.add(weather.mul(0.32))).oneMinus();
+  const track = zone.mul(rain.b.mul(0.53).add(0.42)).mul(detail.b.mul(0.57).add(0.68));
+  const patina = vec3(0.39, 0.5, 0.56).mul(track).oneMinus();
+  const fleck = rain.g.mul(0.46).add(rough.mul(0.55)).add(grit.mul(0.54));
+  const patch = weather.mul(0.38).add(fleck.mul(0.43)).add(0.695);
+  const concrete = patina
+    .mul(patch)
+    .mul(seal.mul(0.64).add(0.36).add(lip.mul(0.21)))
+    .mul(resin.mul(0.7).add(0.3));
+  const base = attribute('color', 'vec3');
+  const metal = base.mul(grit.mul(0.38).add(weather.mul(0.22)).add(0.971));
+  mat.colorNode = slab.select(base.mul(concrete), metal);
+  mat.normalNode = transformNormalToView(
+    vec3(grit.mul(0.21), 1, rough.mul(0.18))
+      .mul(vec3(polish.oneMinus(), 1, polish.oneMinus()))
+      .normalize(),
+  );
   mat.metalnessNode = polish.mul(0.78);
-  mat.roughnessNode = mix(rain.g.mul(0.255).add(0.512), 0.249, polish);
+  mat.roughnessNode = slab.select(
+    rough.mul(0.25).add(0.812).sub(track.mul(0.32)).clamp(0.416, 0.954),
+    mix(rain.g.mul(0.255).add(0.512), 0.249, polish),
+  );
   mat.emissiveNode = vec3(0.031, 0.035, 0.045).mul(polish);
   return mat;
 }

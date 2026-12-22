@@ -2,6 +2,7 @@ import { riverPlane } from './quay';
 import { waitingPlaces } from './boarding';
 import { WaitingPassenger } from './waiting-passenger';
 import { lawn } from './civic-ground';
+import { shopApron } from './plaza';
 import { buildSkyline } from './city-skyline';
 import { riverFinish } from './riverfront';
 import * as THREE from 'three';
@@ -185,7 +186,10 @@ export class CityOverlays {
     const blockCount = graph.buildings.length;
     if (blockCount > 0) {
       const sidewalkGeom = new THREE.BoxGeometry(1, plinth.height, 1);
-      const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x9f9c97, roughness: 0.92 });
+      const sidewalkMat =
+        useNodes && layout?.landmarks?.length
+          ? shopApron(graph.buildings, sidewalkGeom, this.disposables)
+          : new THREE.MeshStandardMaterial({ color: 0x9f9c97, roughness: 0.92 });
       const sidewalkMesh = new THREE.InstancedMesh(sidewalkGeom, sidewalkMat, blockCount);
       sidewalkMesh.receiveShadow = true;
 

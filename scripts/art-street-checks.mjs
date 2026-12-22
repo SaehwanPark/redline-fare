@@ -107,7 +107,21 @@ function checkDrives(a, b, build) {
       const last = q.frames.at(-1).state;
       if (name === 'crater') assert(last.potholes > 0);
       if (['rail', 'cross', 'night'].includes(name)) assert.equal(last.surface, 'trolley_rail');
-      assert(Math.hypot(last.position.x - q.scene.x, last.position.z - q.scene.z) > 54);
+      // Measure the crossing itself. Rail adhesion gives a shorter run
+      // under the same throttle than the other four paved approaches.
+      const crossing = {
+        broad: ['z', 315],
+        rail: ['z', -315],
+        night: ['z', 315],
+        market: ['x', -220],
+        crater: ['z', 525],
+        skew: ['z', -420],
+        cross: ['z', 105],
+      };
+      const [axis, line] = crossing[name];
+      const start = q.scene[axis] - line;
+      assert(Math.abs(start) >= 40);
+      assert(Math.sign(start) * (last.position[axis] - line) < -4);
     }
   }
 }

@@ -3,6 +3,7 @@ import { CircuitReflection } from './circuit-reflection';
 import { BodyReflections } from './body-reflection';
 import { configureShadow } from './sun-shadow';
 import { groundMap, setts } from './civic-ground';
+import { forecourt } from './plaza';
 import { ChaseClearance } from './chase-clearance';
 import { CircuitBatches } from './circuit-batches';
 import { landscape } from './circuit-landscape';
@@ -70,12 +71,15 @@ export function buildWhiteboxScene(
   disposables.push(asphaltTex);
   const floorGeom = new THREE.PlaneGeometry(layout.halfExtentM * 2, layout.halfExtentM * 2);
   floorGeom.rotateX(-Math.PI * 0.5);
-  const floorMat = new THREE.MeshStandardMaterial({
-    map: asphaltTex,
-    color: 0xffffff,
-    roughness: 0.9,
-    metalness: 0.04,
-  });
+  const floorMat =
+    useNodes && layout.landmarks?.length && layout.street && layout.baseSurface === 'asphalt'
+      ? forecourt(layout, asphaltTex, disposables)
+      : new THREE.MeshStandardMaterial({
+          map: asphaltTex,
+          color: 0xffffff,
+          roughness: 0.9,
+          metalness: 0.04,
+        });
   if (layout.landmarks?.length) {
     floorMat.color.setRGB(0.957, 0.954, 0.944);
     asphaltTex.repeat.set(rep * 1.68, rep * 1.68);

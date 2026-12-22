@@ -106,9 +106,12 @@ export function lanePaint(roads: readonly RoadEdge[], through: ReadonlySet<numbe
     };
     // Two independently worn edges with unpainted pavement between.
     if (!e.oneWay) {
-      for (const offset of [-0.113, 0.113]) {
-        const { from, to } = span(offset, 0.13);
-        if (to > from) stripe(offset, from, to, 0.13, 0xffcf36);
+      // Wider expressway lines remain legible at the merge sight distance.
+      const width = e.district === 'highway' ? 0.18 : 0.14;
+      const center = 0.048 + width / 2;
+      for (const offset of [-center, center]) {
+        const { from, to } = span(offset, width);
+        if (to > from) stripe(offset, from, to, width, 0xffcf36);
       }
     }
     // Centre dashes on the boundary between actual lanes. A shared

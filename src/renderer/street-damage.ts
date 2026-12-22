@@ -74,13 +74,28 @@ function chippedAsphalt(noise: THREE.DataTexture) {
   const floor = gravel.mul(wear.mul(-0.73).add(1)).mul(fissure.mul(0.667).add(0.333));
   const rock = mix(vec3(0.051, 0.041, 0.036), vec3(0.257, 0.211, 0.17), pebble);
   const side = rock.mul(hit.mul(-0.782).add(1));
+  // Keep the fractured shoulder on the road plane while the bed
+  // below it moves with parallax. Chips never mask an intact tyre path.
+  const chips = texture(noise, positionWorld.xz.mul(0.179));
+  const width = chips.b.mul(0.109).add(chips.g.mul(0.068)).add(chips.r.mul(0.031));
+  const radius = rim.length().add(width);
+  const lip = smoothstep(0.985, 1.016, radius);
+  const split = smoothstep(0.004, 0.037, chips.b.sub(0.523).add(chips.g.sub(0.5).mul(0.158)).abs());
+  const shoulder = mix(vec3(0.039, 0.043, 0.05), vec3(0.192, 0.18, 0.15), chips.g)
+    .mul(chips.r.mul(0.728).add(0.562))
+    .mul(split.mul(0.76).add(0.24));
+  const broken = wall.mul(lip.oneMinus());
   const normal = vec3(
-    edge.x.negate().mul(wall),
-    wall.oneMinus().max(0.173),
-    edge.y.negate().mul(wall),
+    edge.x.negate().mul(broken),
+    broken.oneMinus().max(0.173),
+    edge.y.negate().mul(broken),
   );
-  const chip = vec3(grit, 0, stones.g.sub(0.5)).mul(0.51);
-  mat.colorNode = mix(floor, side, wall).mul(grit.add(1));
+  const chip = mix(
+    vec3(grit, 0, stones.g.sub(0.5)).mul(0.51),
+    vec3(chips.g.sub(0.5), 0, chips.r.sub(0.5)).mul(0.87),
+    lip,
+  );
+  mat.colorNode = mix(mix(floor, side, wall).mul(grit.add(1)), shoulder, lip);
   mat.normalNode = transformNormalToView(normal.add(chip).normalize());
   mat.roughnessNode = stones.g.mul(0.335).add(0.589);
   return mat;

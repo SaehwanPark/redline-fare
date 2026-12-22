@@ -17,7 +17,11 @@ const sample = process.argv.includes('--one');
 const peaks = process.argv.includes('--switches');
 const study = process.argv.includes('--baseline');
 mkdirSync(dir, { recursive: true });
-const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+interface Frame {
+  file: string;
+  png: Buffer;
+}
+const sha = ({ png }: Frame) => createHash('sha256').update(png).digest('hex');
 
 async function frame(page: Page, path: string) {
   await page.evaluate(async () => {
@@ -26,21 +30,37 @@ async function frame(page: Page, path: string) {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     );
   });
-  return page.screenshot({ path: join(dir, path + '.png') });
+  const file = join(dir, path + '.png');
+  return { file, png: await page.screenshot({ path: file }) };
 }
-function pixels(png: Buffer) {
+function pixels({ file }: Frame) {
+  // Decode the exact archived frame. Feeding a large PNG and receiving
+  // raw RGB on two synchronous pipes can stall during format probing.
   const rgb = execFileSync(
     'ffmpeg',
-    ['-v', 'error', '-i', 'pipe:0', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'],
-    { input: png, maxBuffer: 4_000_000 },
+    [
+      '-nostdin',
+      '-v',
+      'error',
+      '-i',
+      file,
+      '-frames:v',
+      '1',
+      '-pix_fmt',
+      'rgb24',
+      '-f',
+      'rawvideo',
+      '-',
+    ],
+    { maxBuffer: 4_000_000, timeout: 20_000 },
   );
   assert.equal(rgb.length, 1280 * 720 * 3);
   return rgb;
 }
-function difference(a: Buffer, b: Buffer) {
+function difference(a: Frame, b: Frame) {
   let changed = 0,
     delta = 0;
-  if (!a.equals(b)) {
+  if (!a.png.equals(b.png)) {
     const x = pixels(a),
       y = pixels(b);
     for (let i = 0; i < x.length; i += 3) {
@@ -119,7 +139,7 @@ async function passage(
   console.log(key, start.marker.s.toFixed(2), rows.find((x) => x.control)?.control?.seam);
 }
 
-function mask(image: Buffer, sign: boolean) {
+function mask(image: Frame, sign: boolean) {
   // The solid diagnostic swatch reads 250,46,230 after the renderer output transform.
   const rgb = pixels(image),
     points = [];

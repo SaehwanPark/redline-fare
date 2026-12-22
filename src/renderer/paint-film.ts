@@ -85,7 +85,8 @@ function paintFilm(noise: THREE.DataTexture, reflective: boolean) {
   const coat = smoothstep(0.4, 0.753, abrasion);
   // Keep the luminance of the navigation aids. The worn paint is
   // opaque, with dark embedded flecks rather than cutout alpha.
-  mat.colorNode = color.mul(coat.mul(0.528).add(0.452)).mul(grain.b.mul(0.112).add(0.94));
+  const film = reflective ? coat.mul(0.342).add(0.675) : coat.mul(0.528).add(0.452);
+  mat.colorNode = color.mul(film).mul(grain.b.mul(0.112).add(0.94));
   return mat;
 }
 

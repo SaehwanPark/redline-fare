@@ -16,14 +16,17 @@ export function guideMask(
     const original = circuit.geometry;
     const plain = original.clone();
     const idx = original.getIndex();
-    // Each 12-vertex chevron begins with four triangles for the
-    // coloured face, followed by twelve triangles for the outline.
-    if (!idx || idx.count !== 18 * 48) throw Error('Unexpected chevron topology');
+    // The face always starts with four triangles. The 1.31 controls
+    // have one strip around it and the new bevel has two.
+    if (!idx || (idx.count !== 18 * 48 && idx.count !== 18 * 84))
+      throw Error('Unexpected chevron topology');
+    const stride = idx.count / 18;
+    const vertices = stride === 48 ? 12 : 18;
     const triangles: number[] = [];
-    for (let p = 0; p < idx.count; p += 48)
+    for (let p = 0; p < idx.count; p += stride)
       for (let q = 0; q < 12; q++) {
         const k = idx.getX(p + q);
-        if (k % 12 >= 6) throw Error('Unexpected outline vertex');
+        if (k % vertices >= 6) throw Error('Unexpected outline vertex');
         triangles.push(k);
       }
     plain.setIndex(triangles);
