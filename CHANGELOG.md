@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.34.0] - 2026-12-21
+
+- Read the time on both clock towers from all four sides. See the opposite roofline move across upper windows as you drive past.
+- Give City Hall and Independence Hall stone courses, fanlights, closed doors and lamps. Set a compass rose into the paving across from Chestnut Street.
+- Check hand positions against the HUD, compare five street views and preserve the clear approach to each stop in the [city report](docs/art-depth.md).
+
 ## [1.33.0] - 2026-12-21
 
 - Let cars roll into a stop at pickups, drop-offs and the last skills gate. Match the speedometer, engine, brake lamps and each tyre to the actual motion. Holding the accelerator skips the wait after alignment.

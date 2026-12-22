@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { compareMasks } from './art-shops.mjs';
 import { contactSheet } from './art-sheets.mjs';
 import { packed, save, hash } from './art-water-strikes.mjs';
+import { sample, repeat } from './art-slope-repeat.mjs';
 import { dialPixels, contrast } from './art-dial.mjs';
 
 const before = '1.33.0',
@@ -71,12 +72,54 @@ function gallery(gpu) {
   );
   return images;
 }
+const read = (dir, ...parts) => JSON.parse(readFileSync(join(dir, ...parts), 'utf8'));
+function sampling(dir, gpu) {
+  const id = 'old-city-' + gpu.toLowerCase();
+  return {
+    build: read(dir, 'steps', id + '.trace.json').build,
+    runs: read(dir, 'steps', id + '.steps.json'),
+  };
+}
+function memory(set, builds) {
+  const { allocation, probes, gpu } = set;
+  repeat(set.slope, gpu, builds[1]);
+  assert.equal(allocation.backend, gpu.toLowerCase());
+  assert.equal(allocation.frames, 2422);
+  assert.equal(allocation.interval, 4096);
+  assert.equal(allocation.startFrame, 1000);
+  assert(allocation.bytesPerFrame > 0 && allocation.categories.renderer > 0);
+  assert.equal(probes.length, 2);
+  const peaks = [];
+  for (const [j, p] of probes.entries()) {
+    assert.deepEqual(p.build, builds[j].build);
+    assert.deepEqual(
+      p.runs.map((r) => r.part),
+      ['control', 'control', 'hall', 'hall', 'hands', 'hands'],
+    );
+    for (const [i, r] of p.runs.entries()) {
+      assert.equal(r.pass, 1 + (i % 2));
+      assert.equal(r.times, 32768);
+      assert.equal(r.sum, probes[0].runs[i].sum);
+      assert.equal(
+        r.total,
+        Object.values(r.labels).reduce((s, b) => s + b, 0),
+      );
+    }
+    peaks.push(p.runs.map((r) => Number((r.total / r.times).toFixed(2))));
+  }
+  console.log(gpu, 'bytes per update', peaks);
+}
+
 function collect() {
   mkdirSync(prefix, { recursive: true });
   return {
     masks: packed(join(b, 'shops.json.gz')),
+    stages: read(b, 'visibility', 'stats.json'),
     sets: backends.map((gpu) => ({
       gpu,
+      slope: sample(b, gpu),
+      allocation: read(b, 'alloc', gpu.toLowerCase() + '.json'),
+      probes: [sampling(a, gpu), sampling(b, gpu)],
       first: shots(a, gpu),
       last: shots(b, gpu),
       images: gallery(gpu),
@@ -89,6 +132,13 @@ function verify(data) {
     data.sets.map((s) => s.gpu),
     backends,
   );
+  assert.equal(data.stages.length, 8);
+  for (const gpu of backends) {
+    const stages = data.stages.filter((row) => row.backend.endsWith(gpu));
+    assert.deepEqual(stages.map((s) => s.time).sort(), Object.values(times).sort());
+    assert(stages.every((s) => s.drawCalls > 0 && s.drawCalls <= 100 && s.drs === '100%'));
+  }
+  for (const set of data.sets) memory(set, builds);
   const keys = Object.keys(times).flatMap((t) => sites.map((site) => id(site, t)));
   const angles = [[], []];
   let calls = 0;
