@@ -60,6 +60,9 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
         width / 2,
         dx === 0 ? w : l,
       );
+      // Keep exact half values away from interpolated shader rounding.
+      // The reflected wall uses the same nonnegative half-up rule.
+      const roomKey = Math.round(Math.fround(i * 391 + Math.abs(x + z)));
       for (const [u, v] of [
         [0, 0],
         [1, 0],
@@ -82,7 +85,7 @@ function wallGeometry(blocks: readonly BlockDesign[], retail: boolean) {
           Number(lightStone),
           Number(b.district === 'highway'),
         );
-        styles.push(Number(brick || historic), Number(curtain), i * 391 + Math.abs(x + z), b.frame);
+        styles.push(Number(brick || historic), Number(curtain), roomKey, b.frame);
       }
       indices.push(n, n + 1, n + 2, n, n + 2, n + 3);
     }

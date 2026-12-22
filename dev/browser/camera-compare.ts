@@ -1,3 +1,4 @@
+import { graphicsError } from './graphics-errors';
 import { useLicense } from './licensed';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -24,8 +25,7 @@ async function run(
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   page.on('console', (m) => {
-    if (m.type() === 'error' || /validation error|shader error/i.test(m.text()))
-      errors.push(m.text());
+    if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
   });
   if (backend === 'WebGL2')
     await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));

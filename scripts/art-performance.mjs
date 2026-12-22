@@ -39,9 +39,17 @@ function city({ summary: s, csv }, key, build) {
   };
   const calls = column('drawCalls');
   if (
-    ['1.33.0', '1.33.1', '1.34.0', '1.34.1', '1.35.0', '1.35.1', '1.36.0', '1.36.1'].includes(
-      build.version,
-    ) ||
+    [
+      '1.33.0',
+      '1.33.1',
+      '1.34.0',
+      '1.34.1',
+      '1.35.0',
+      '1.35.1',
+      '1.36.0',
+      '1.36.1',
+      '1.37.0',
+    ].includes(build.version) ||
     s.initial
   ) {
     assert.equal(s.firstSettlementTick, 24638);

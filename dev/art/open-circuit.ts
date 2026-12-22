@@ -1,3 +1,4 @@
+import { graphicsError } from '../browser/graphics-errors';
 import type { Browser, Page } from 'playwright';
 import assert from 'node:assert/strict';
 import { courses, type CourseId } from '../../src/shared/circuit/setup';
@@ -17,8 +18,7 @@ export async function inspect(
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (m.type() === 'error' || /shader error|validation error/i.test(m.text()))
-      errors.push(m.text());
+    if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
   });
   try {
     if (backend === 'webgl2')

@@ -1,3 +1,4 @@
+import { graphicsError } from './graphics-errors';
 import { useLicense } from './licensed';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
@@ -47,8 +48,7 @@ export async function checkChrome(
             errors.push(e.message);
           });
           page.on('console', (m) => {
-            if (m.type() === 'error' || /validation error|shader error/i.test(m.text()))
-              errors.push(m.text());
+            if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
           });
           if (backend === 'WebGL2')
             await page.addInitScript(() =>

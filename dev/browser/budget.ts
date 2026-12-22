@@ -1,3 +1,4 @@
+import { graphicsError } from './graphics-errors';
 import { sourceRevision } from '../headless/revision';
 import { useLicense } from './licensed';
 import { startShift } from './start-shift';
@@ -28,8 +29,7 @@ async function measure(url: string, fallback: boolean) {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (msg) => {
-      if (msg.type() === 'error' || /validation error|shader error/i.test(msg.text()))
-        errors.push(msg.text());
+      if (msg.type() === 'error' || graphicsError.test(msg.text())) errors.push(msg.text());
     });
     if (fallback)
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));

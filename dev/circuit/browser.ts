@@ -1,3 +1,4 @@
+import { graphicsError } from '../browser/graphics-errors';
 import { sections } from '../../src/shared/circuit/practice';
 import index from '../../src/data/generated/circuit-index.json';
 import { installPad } from './gamepad';
@@ -23,7 +24,7 @@ async function check(url: string, fallback: boolean) {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => {
-      if (/validation error|shader error/i.test(m.text())) errors.push(m.text());
+      if (graphicsError.test(m.text())) errors.push(m.text());
     });
     if (fallback) await useLicense(page);
     await page.addInitScript(

@@ -170,7 +170,9 @@ export class BodyReflections {
     const opening = fract(units).sub(0.5).abs();
     const window = smoothstep(0.21, 0.42, max(opening.x, opening.y)).oneMinus();
     const corner = faceX.select(box.z.add(box.w), box.z.sub(box.w).abs());
-    const seed = dot(floor(units), vec2(1, 73)).add(family.w.add(corner).round());
+    // Match the source wall at exactly n + 0.5 on both shader backends.
+    const roomKey = floor(family.w.add(corner).add(0.5));
+    const seed = dot(floor(units), vec2(1, 73)).add(roomKey);
     const lit = step(0.66, hash(seed));
     // Fade fine lit panes to average coverage before they alias to a
     // single pixel. Keep the silhouette and lamp reflections independent.

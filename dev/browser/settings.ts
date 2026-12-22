@@ -1,3 +1,4 @@
+import { graphicsError } from './graphics-errors';
 import { issued, useLicense } from './licensed';
 import { useEnglish } from './language';
 import assert from 'node:assert/strict';
@@ -64,8 +65,7 @@ await chromeBuild(async (browser, url, fallback) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   page.on('console', (msg) => {
-    if (msg.type() === 'error' || /validation error|shader error/i.test(msg.text()))
-      errors.push(msg.text());
+    if (msg.type() === 'error' || graphicsError.test(msg.text())) errors.push(msg.text());
   });
   page.setDefaultTimeout(10000);
   await page.addInitScript(installDrawCounter, fallback);

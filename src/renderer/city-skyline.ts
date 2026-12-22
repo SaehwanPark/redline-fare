@@ -121,9 +121,12 @@ export function skylineGeometry(edge: number, river: WaterZoneDef) {
   const firstSteel = roofs.vertexCount;
   viaduct(roofs, river, edge);
   const g = roofs.build();
-  const isBuilding = new Uint8Array(roofs.vertexCount);
+  // Match the float mix factor on both backends. An unnormalised byte
+  // selects an integer shader input but a floating-point pointer in WebGL2,
+  // causing the entire skyline and bridge draw to be rejected.
+  const isBuilding = new Float32Array(roofs.vertexCount);
   isBuilding.fill(1, 0, firstSteel);
-  g.setAttribute('building', new THREE.Uint8BufferAttribute(isBuilding, 1));
+  g.setAttribute('building', new THREE.BufferAttribute(isBuilding, 1));
   return g;
 }
 

@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.37.0] - 2026-12-22
+
+- Restore the [steel arch and distant Philadelphia buildings](docs/art-skyline.md) on WebGL2, including their lit windows at night.
+- Keep lit rooms, blinds and their reflections on the car consistent between the two renderers.
+
 ## [1.36.1] - 2026-12-22
 
 - Rest the wheels on the street from the [opening screen](docs/art-stance.md) through the first driving frame.

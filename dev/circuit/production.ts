@@ -1,3 +1,4 @@
+import { graphicsError } from '../browser/graphics-errors';
 import { recordInputs } from './production-record';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import { installClock, saveKey } from '../browser/keyboard';
@@ -62,8 +63,7 @@ async function check(fallback: boolean, hz: number) {
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('crash', () => errors.push('crash'));
     page.on('console', (m) => {
-      if (m.type() === 'error' || /shader error|validation error/i.test(m.text()))
-        errors.push(m.text());
+      if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
     });
     if (device === 'pad') await installPad(page);
     if (device === 'mouse')
