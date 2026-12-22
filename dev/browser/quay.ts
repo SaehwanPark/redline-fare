@@ -23,6 +23,8 @@ await checkChrome('quay', async (page, url, backend, path) => {
   );
   const views = [];
   for (const scene of approaches) {
+    const dial = scene.id.startsWith('dial-');
+    if (dial !== process.argv.includes('--clocks')) continue;
     const road = scene.id.startsWith('stripe-');
     if (road !== process.argv.includes('--stripes')) continue;
     if (scene.id.startsWith('mirror') !== process.argv.includes('--mirrors')) continue;
@@ -47,14 +49,19 @@ await checkChrome('quay', async (page, url, backend, path) => {
     let pedal: number[] | undefined;
     let frame = 0;
     const arch = scene.id.startsWith('arch');
-    const marks =
-      scene.id === 'river' || scene.id.startsWith('mirror')
+    const input = dial ? '' : 'W';
+    const marks = dial
+      ? [48, 64]
+      : scene.id === 'river' || scene.id.startsWith('mirror')
         ? [12, 48, 71, 90]
         : [12, 54, 81, 96, 110, 131];
     for (const mark of marks) {
       while (frame < mark - 1) {
         const count = Math.min(mark - frame - 1, 10);
-        await page.evaluate((n) => window.replayKeys(Array(n).fill('W')), count);
+        await page.evaluate(([n, key]) => window.replayKeys(Array(n).fill(key)), [
+          count,
+          input,
+        ] as const);
         frame += count;
       }
       await page.waitForTimeout(90);
@@ -64,15 +71,15 @@ await checkChrome('quay', async (page, url, backend, path) => {
         raw,
         trajectory,
         ...state
-      } = await page.evaluate(async () => {
-        window.replayKeys(['W']);
+      } = await page.evaluate(async (key) => {
+        window.replayKeys([key]);
         const { inputs: raw, trajectory, camera, vehicle } = await window.artTrace();
         return { ...window.quay(), raw, trajectory, camera, car: vehicle.presetId };
-      });
+      }, input);
       frame++;
       const sequence = Buffer.from(raw, 'base64');
       assert.equal(sequence.length, 9 * 8 * state.tick);
-      if (!road && !hall && !scene.id.startsWith('mirror') && frame === marks.at(-1))
+      if (!dial && !road && !hall && !scene.id.startsWith('mirror') && frame === marks.at(-1))
         pedal = Array.from({ length: state.tick }, (_, i) => sequence.readDoubleLE(i * 72));
       const recorded = {
         ...state,
@@ -84,8 +91,10 @@ await checkChrome('quay', async (page, url, backend, path) => {
       if (backend === 'WebGPU') states.set(key, recorded);
       else assert.deepEqual(recorded, states.get(key));
       await page.waitForTimeout(130);
+      const label = dial ? await page.locator('.hud-street time').innerText() : undefined;
       const png = await page.screenshot({ path: path + '-' + key + '.png' });
       frames.push({
+        label,
         frame,
         calls,
         actual,
@@ -95,7 +104,7 @@ await checkChrome('quay', async (page, url, backend, path) => {
     }
     const last = frames.at(-1)!.state;
     console.log(backend, scene.id, last.tick, last.first, last.speed, frames.at(-1)!.calls);
-    if (!before) assert(arch || road ? !last.first : last.first > 0, scene.id);
+    if (!before) assert(arch || road || dial ? !last.first : last.first > 0, scene.id);
     const light =
       scene.id === 'mirror-station' || scene.id === 'mirror-night'
         ? await page.evaluate(() => window.quayLight())

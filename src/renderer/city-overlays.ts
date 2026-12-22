@@ -1,3 +1,4 @@
+import { TIME_STAGE_META } from '../shared/time-cycle';
 import { riverPlane } from './quay';
 import { waitingPlaces } from './boarding';
 import { WaitingPassenger } from './waiting-passenger';
@@ -278,13 +279,15 @@ export class CityOverlays {
     troubles: readonly ActiveTrouble[],
     nightGlowFactor = 0,
     poles?: PoleSnapshot,
+    clockHour = TIME_STAGE_META.midday.clockStartHour,
+    sky?: THREE.Color,
   ): void {
     for (let i = 0; i < this.nearby.length; i++) this.nearby[i]!.update(x, z, simTimeSec, poles);
     if (this.waves) this.waves.offset.y = simTimeSec * 0.012;
     const blinkOn = Math.floor(simTimeSec * 4.8) % 2 === 0;
     this.streetLights?.update(nightGlowFactor, poles);
-    this.facades.update(nightGlowFactor);
-    this.builtLandmarks?.setNightGlow(nightGlowFactor);
+    this.facades.update(nightGlowFactor, sky);
+    this.builtLandmarks?.update(nightGlowFactor, clockHour);
 
     this.signals.update(x, z, simTimeSec, poles);
     this.traffic.update(npcs, blinkOn, nightGlowFactor);

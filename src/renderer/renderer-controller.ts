@@ -393,6 +393,8 @@ export class RendererController {
         city.troubles,
         this.glow,
         snapshot.poles,
+        TIME_STAGE_META[timeOfDay].clockStartHour,
+        this.currentSkyColor,
       );
     }
 

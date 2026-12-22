@@ -3,21 +3,14 @@ import type { Page } from 'playwright';
 import assert from 'node:assert/strict';
 import type {} from './steady-probe';
 
-export async function steady(page: Page, base: string) {
+export async function steady(page: Page, base: string, clocks = false) {
   const client = await page.context().newCDPSession(page);
   await client.send('HeapProfiler.enable');
   const rows = [];
-  for (const part of [
-    'control',
-    'arm',
-    'chase',
-    'hood',
-    'passenger',
-    'sun',
-    'lamps',
-    'reflections',
-    'sky',
-  ]) {
+  const parts = clocks
+    ? ['control', 'hall', 'hands']
+    : ['control', 'arm', 'chase', 'hood', 'passenger', 'sun', 'lamps', 'reflections', 'sky'];
+  for (const part of parts) {
     const times = 32768;
     const value = await page.evaluate(({ part, times }) => window.artSteady(part, times), {
       part,

@@ -268,6 +268,8 @@ GP 피트와 북쪽 금속 방호벽, 남쪽 목재 벽과 볏짚 등 시설을 
 
 [1.33.0 승하차 제동](art-braking.md)에서 1.32.1 후보의 정차 중 가속과 바퀴 회전을 수정했다. 합류와 파크웨이는 정차한 상태에서 같은 경로로 출발해 1.26.0부터 다시 비교한다. 원래 승차 입력과 실패 위치도 보존한다.
 
+[1.34.0의 시계탑과 광장](art-depth.md)에서 창에 비치는 건물의 위치, 시청과 독립기념관의 시계 바늘 및 차량 높이의 외벽과 조명을 대조한다. 도심 네 장면에 더해 시계탑과 현관을 다섯 위치에서 확인한다.
+
 **통과 조건** — 동일 후보의 화면·장거리 회귀·음향 포함 영상과 배포 자료를 대조한다.
 
 기존 검사 · `npm run package:release` · `npm run test:browser:circuit-production -- --track=north --minutes=30` · `npm run test:browser:endurance -- chrome` · `npm run capture:circuit` · `npm run test:browser:pace`

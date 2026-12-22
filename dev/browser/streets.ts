@@ -20,6 +20,8 @@ mkdirSync(dir, { recursive: true });
 const viewport = { width: 1280, height: 720 };
 const requested = process.argv.slice(2);
 const art = requested.includes('--art');
+const clocks = requested.includes('--clock-steps');
+const probe = art && (clocks || requested.includes('--steady'));
 const compare = requested.includes('--camera');
 
 const checkDrs = requested.includes('--drs');
@@ -94,7 +96,7 @@ async function captureView(
         (art ? '&art&camera' : '') +
         (requested.includes('--shops') ? '&shops' : '') +
         (floor ? '&floor=1' : '') +
-        (art && requested.includes('--steady') ? '&steady' : '') +
+        (probe ? '&steady' : '') +
         (art && checkDrs && dpr === 1 ? '&coverage' : '') +
         (art && requested.includes('--mesh') ? '&mesh' : ''),
     );
@@ -182,7 +184,7 @@ async function captureView(
       await inspectDrs(page, base, result.scale, false);
       assert.deepEqual(errors, []);
     }
-    if (art && requested.includes('--steady')) await steady(page, base);
+    if (probe) await steady(page, base, clocks);
     return checkDrs ? await hudPixels(page, base, result.scale) : undefined;
   } finally {
     await page.close();
