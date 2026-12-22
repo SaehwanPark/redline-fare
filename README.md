@@ -6,7 +6,11 @@
 
 도심 영업에서는 필라델피아를 2×2km로 압축한 네 구역을 달립니다. 승객을 태우고 운임과 팁으로 차고를 채우세요. 서킷에서 어떤 차를 타도 도심의 차고와 잔액, 면허는 그대로입니다.
 
-[![노르트슐라이페 비퍼만에서 150m 제동 표지를 향해 달리는 전륜구동 해치백](docs/images/art/1.28.0/wippermann.webp)](https://saehwanpark.github.io/redline-fare/)
+| 필라델피아 · 올드 시티 야간 승차 | 노르트슐라이페 · 카루셀 진입 |
+| --- | --- |
+| [![거리 조명 아래 손을 든 승객 앞으로 접근하는 해치백](docs/images/art/1.38.0/old-city-webgpu.png)](https://saehwanpark.github.io/redline-fare/) | [![콘크리트 경사를 따라 좌회전하는 전륜구동 해치백](docs/images/art/1.38.0/S4-webgpu.png)](https://saehwanpark.github.io/redline-fare/) |
+
+[같은 조작으로 달린 열 장면 비교](docs/art-candidate.md) · [합류로에서 만나는 차량과 등화](docs/art-traffic.md)
 
 [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [같은 거리의 전후 화면](docs/visual-comparison.md)에서 바뀐 차체와 상점, 가로수와 야간 조명을 볼 수 있습니다.
 

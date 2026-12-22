@@ -1,3 +1,4 @@
+import { controls, verifyControls } from './art-light-controls.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -26,20 +27,10 @@ function collect() {
       png: file(root, 'steady', id + '.png'),
       steps: read(root, 'steady', id + '.steps.json'),
     }));
-    const held = ['', '-80'].map((suffix) => {
-      const shot = 'S2-' + key + suffix;
-      const input = read(dir, 'still/drs-1', shot + '.trace.json');
-      assert.deepEqual(input, read(dir, 'check/drs-1', shot + '.trace.json'));
-      const image = file(dir, 'still/drs-1', shot + '.png');
-      assert.equal(image, file(dir, 'check/drs-1', shot + '.png'));
-      return { image, input, frame: read(dir, 'still/drs-1', shot + '.hold.json') };
-    });
     return {
       sessions,
       probes,
-      held,
-      idle: read(dir, 'idle', key + '.json'),
-      settings: read(dir, 'settings', key + '.json'),
+      ...controls(dir, key),
       cold: read(dir, 'cold', 'local-' + key + '.json'),
       credits: read(dir, 'credits', key + '.json'),
       poles: read(dir, 'poles', name + '.json'),
@@ -62,46 +53,16 @@ assert.equal(new Set(routes.map((r) => r.seed + '/' + r.presetId)).size, 64);
 assert(routes.every((r) => r.peak <= 48 && !r.failures.length));
 const chrome = live.results['broad-webgpu'].chrome;
 for (const [i, run] of runs.entries()) {
-  const { settings, idle, cold, credits, probes, sessions, poles, shadows, occlusion } = run;
+  const { cold, credits, probes, sessions, poles, shadows, occlusion } = run;
   const key = backends[i];
-  assert.equal(run.held.length, 2);
-  for (const [j, { input, image, frame }] of run.held.entries()) {
-    assert.deepEqual(input.build, live.build);
-    assert.equal(input.state.chrome, chrome);
-    assert.equal(input.state.input, live.results['S2-' + key].input);
-    assert.equal(input.state.trajectory, live.results['S2-' + key].trajectory);
-    assert.equal(input.state.scenario.scale, j ? 0.8 : 1);
-    if (j === 0) assert.equal(image, live.results['S2-' + key].image);
-    assert(frame.backend.toLowerCase().endsWith(key));
-    assert.deepEqual([frame.width, frame.height], j ? [1024, 576] : [1280, 720]);
-    assert.equal(frame.rows.length, 120);
-    for (const [n, r] of frame.rows.entries()) {
-      assert.equal(r.index, n);
-      assert(!r.changed && r.peak >= 0 && r.peak < 8 && r.sum >= r.peak);
-    }
-  }
-  assert.equal(idle.backend, key);
+  verifyControls(run, key, live);
   assert.equal(credits.backend, key);
   assert.equal(cold.backend.toLowerCase(), key);
-  assert.equal(settings.browser, chrome);
-  assert.equal(idle.version, chrome);
   assert.equal(cold.browser, chrome);
   assert.equal(credits.version, version);
-  for (const result of [settings, idle, cold, credits]) assert.deepEqual(result.errors, []);
+  for (const result of [cold, credits]) assert.deepEqual(result.errors, []);
   assert(cold.wireBytes > 0 && cold.wireBytes <= 20000000 && !cold.isolated);
   assert(credits.assets > 0 && credits.downloads.length === 4);
-  for (const [k, v] of [settings.quality, settings.performance, settings.restored].entries()) {
-    assert.deepEqual([v.width, v.height], k === 1 ? [768, 432] : [960, 540]);
-    assert.deepEqual([v.hudWidth, v.hudHeight], [960, 540]);
-    assert(v.drawCalls > 0 && v.drawCalls <= 100);
-  }
-  for (const s of settings.steering) assert(s.fast.initial > s.slow.initial);
-  assert(idle.unchanged && idle.reduced.frames === 120 && idle.pause.frames === 120);
-  for (const s of [idle.reduced, idle.resized, idle.modal, idle.controls, idle.pause])
-    assert(s.frames > 0 && !s.draws && !s.updates);
-  for (const s of [idle.animated, idle.closed, idle.resumed])
-    assert(s.updates === s.frames && s.peak <= 100 && s.peak > 0);
-
   assert.equal(poles.length, 144);
   assert.equal(shadows.length, 12);
   for (let j = 0; j < 4; j++) {
@@ -134,7 +95,8 @@ for (const [i, run] of runs.entries()) {
       assert.equal(a.backend, key);
       assert.equal(a.interval, 4096);
       assert.equal(a.startFrame, 1000);
-      assert.equal(a.frames, a === s.city ? 2348 : 3920);
+      const firstReceipt = ['1.33.0', '1.38.0'].includes(s.build.version) ? 3422 : 3348;
+      assert.equal(a.frames, a === s.city ? firstReceipt - a.startFrame : 3920);
       assert(a.categories.renderer > 0 && a.bytesPerFrame > a.categories.renderer);
     }
     console.log(

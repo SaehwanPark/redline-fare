@@ -48,7 +48,9 @@ function city({ summary: s, csv }, key, build) {
       '1.35.1',
       '1.36.0',
       '1.36.1',
+      '1.36.2',
       '1.37.0',
+      '1.38.0',
     ].includes(build.version) ||
     s.initial
   ) {

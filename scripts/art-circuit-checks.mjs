@@ -17,15 +17,16 @@ const output = 'circuit-checks';
 const courses = ['gp', 'north', 'south'];
 const backends = ['gpu', 'gl'];
 const devices = version === '1.28.0' ? ['pad'] : ['pad', 'keyboard', 'mouse'];
-const ui = 'artifacts/browser';
 const reference = archive('1.25.0', 'circuit-controllers').conditions;
 
-// Browser and practice runners are also used independently, so their
-// results need not point at a particular comparison directory.
+// The Phase 14 capture used the individual tools' output directories.
+// Later captures must use a frozen copy to avoid mixing separate runs.
 function collect() {
   const { build } = load(dir, 'S1-webgpu.trace.json');
   assert.equal(hash(readFileSync('artifacts/redline-fare-' + version + '.zip')), build.zip);
-  const practice = load('artifacts/circuits/practice.json');
+  const original = version === '1.28.0';
+  const ui = original ? 'artifacts/browser' : join(dir, 'browser');
+  const practice = load(original ? 'artifacts/circuits' : dir, 'practice.json');
   const inputs = [],
     checks = [];
   for (const id of courses) {
@@ -40,10 +41,10 @@ function collect() {
   }
   for (const k of backends) {
     const backend = k === 'gl' ? 'webgl2' : 'webgpu';
-    const cold = load(ui, 'cold', 'local-' + backend + '.json');
+    const cold = load(original ? ui : dir, 'cold', 'local-' + backend + '.json');
     const credits = load(dir, 'credits', backend + '.json');
     const revisit = load(ui, 'circuit-controls', k + '-revisit.json');
-    const runs = courses.map((id) => load(ui, 'circuits', id, k + '.json'));
+    const runs = courses.map((id) => load(original ? join(ui, 'circuits') : ui, id, k + '.json'));
     const allocation = load(dir, 'allocations', backend + '.json');
     const before = base ? load(base, 'allocations', backend + '.json') : undefined;
     checks.push({ cold, credits, revisit, runs, allocation, before });

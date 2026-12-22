@@ -1,6 +1,9 @@
 import * as THREE from 'three';
+import type { CitySky } from './city-sky';
+import { trafficFinish } from './traffic-finish';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
-import { attribute, mix, vec3 } from 'three/tsl';
+import { attribute, mix, vec3, vec2, texture, positionGeometry } from 'three/tsl';
+import { fleetPlates } from './traffic-plates';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   NPC_ARCHETYPE_CODES as code,
@@ -18,34 +21,55 @@ function instances(geo: THREE.BufferGeometry, mat: THREE.Material, slots = capac
   return mesh;
 }
 
-function fleet(kind: Parameters<typeof trafficBody>[0]) {
+function fleet(kind: Parameters<typeof trafficBody>[0], plates: THREE.Texture) {
   // Paint, glazing and hardware share a draw. An instance tint applies
   // only to painted metal, never to the lenses, glass or bright trim.
-  const { shell, glazing, details } = trafficBody(kind);
-  const geo = mergeGeometries([shell, glazing, details]);
+  const { shell, glazing, details, plate } = trafficBody(kind);
+  const geo = mergeGeometries([shell, glazing, details, plate]);
   const painted = shell.getAttribute('position').count;
   const windows = glazing.getAttribute('position').count;
-  const regions = new Float32Array(geo.getAttribute('position').count * 2);
-  for (let i = 0; i < painted; i++) regions[2 * i] = 1;
-  for (let i = painted; i < painted + windows; i++) regions[2 * i + 1] = 1;
-  geo.setAttribute('finishMask', new THREE.BufferAttribute(regions, 2));
-  const tint = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
+  const count = geo.getAttribute('position').count;
+  const regions = new Float32Array(count * 3);
+  for (let i = 0; i < painted; i++) regions[3 * i] = 1;
+  for (let i = painted; i < painted + windows; i++) regions[3 * i + 1] = 1;
+  for (let i = count - plate.getAttribute('position').count; i < count; i++) regions[3 * i + 2] = 1;
+  geo.setAttribute('finishMask', new THREE.BufferAttribute(regions, 3));
+  const tint = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
   tint.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('carTint', tint);
-  for (const source of [shell, glazing, details]) source.dispose();
+  for (const source of [shell, glazing, details, plate]) source.dispose();
   const mat = new MeshStandardNodeMaterial();
-  const masks = attribute('finishMask', 'vec2');
+  const masks = attribute('finishMask', 'vec3');
   const base = attribute('color', 'vec3');
-  mat.colorNode = base.mul(mix(vec3(1), attribute('carTint', 'vec3'), masks.x));
+  const color = attribute('carTint', 'vec4');
+  const bus = kind === 'bus';
+  const uv = positionGeometry.xy
+    .add(vec2(0, bus ? 0.254 : 0.19))
+    .div(bus ? vec2(0.162, -0.052) : vec2(0.213, -0.082))
+    .add(0.5)
+    .clamp(0, 1);
+  const ink = texture(plates, vec2(uv.x, uv.y.add(color.w).div(capacity))).r;
+  mat.colorNode = mix(
+    base.mul(mix(vec3(1), color.rgb, masks.x)),
+    vec3(0.008, 0.018, 0.046),
+    ink.mul(masks.z),
+  );
   mat.roughnessNode = mix(mix(0.375, 0.233, masks.x), 0.087, masks.y);
   mat.metalnessNode = mix(mix(0.302, 0.45, masks.x), 0.155, masks.y);
-  return { paint: instances(geo, mat), tint };
+  return {
+    paint: instances(geo, mat),
+    tint,
+    coat(sky: CitySky) {
+      mat.outputNode = trafficFinish(sky, kind === 'bus');
+    },
+  };
 }
 
 /** One transform per vehicle, with independent pooled lamp and shadow layers. */
 export class TrafficModels {
-  private readonly cars = fleet('saloon');
-  private readonly hatches = fleet('hatch');
+  private readonly plates = fleetPlates();
+  private readonly cars = fleet('saloon', this.plates);
+  private readonly hatches = fleet('hatch', this.plates);
   private readonly wheels = instances(
     trafficWheel(),
     new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.49 }),
@@ -56,7 +80,7 @@ export class TrafficModels {
   private readonly lastZ = new Float64Array(capacity);
   private readonly seen = new Int32Array(capacity);
   private frame = 0;
-  private readonly buses = fleet('bus');
+  private readonly buses = fleet('bus', this.plates);
   private readonly lenses = new THREE.MeshBasicMaterial({ vertexColors: true });
   private readonly lamps = instances(runningLights(), this.lenses);
   private readonly blob = createBlobShadowTexture(true);
@@ -71,7 +95,7 @@ export class TrafficModels {
   );
   private readonly signals = instances(
     trafficSignal(true),
-    new THREE.MeshBasicMaterial({ color: 0xf59e0b, toneMapped: false }),
+    new THREE.MeshBasicMaterial({ color: 0xf59e0b, vertexColors: true, toneMapped: false }),
     capacity * 2,
   );
   private readonly brakes = instances(
@@ -99,14 +123,22 @@ export class TrafficModels {
   private readonly stopSaloon = new THREE.Matrix4().makeTranslation(0, 0.406, 0.196);
   private readonly stopHatch = new THREE.Matrix4().makeTranslation(0, 0.406, 0.358);
   private readonly stopBus = new THREE.Matrix4().makeTranslation(0, 0.33, 0.503);
-  private readonly leftTurn = new THREE.Matrix4().makeTranslation(-0.425, -0.1, 0);
-  private readonly rightTurn = new THREE.Matrix4().makeTranslation(0.425, -0.1, 0);
+  private readonly leftTurn = new THREE.Matrix4()
+    .makeRotationY(Math.PI)
+    .setPosition(-0.338, -0.149, 0);
+  private readonly rightTurn = new THREE.Matrix4().makeTranslation(0.338, -0.149, 0);
   private readonly leftBrake = new THREE.Matrix4().makeTranslation(-0.301, -0.036, 0);
   private readonly rightBrake = new THREE.Matrix4().makeTranslation(0.301, -0.036, 0);
   private readonly transform = new THREE.Object3D();
   private readonly color = new THREE.Color();
   constructor(group: THREE.Group) {
     group.add(...this.meshes);
+  }
+
+  coat(sky: CitySky) {
+    this.cars.coat(sky);
+    this.hatches.coat(sky);
+    this.buses.coat(sky);
   }
 
   update(npcs: Readonly<NpcRenderBuffer>, blinkOn: boolean, night: number) {
@@ -135,7 +167,9 @@ export class TrafficModels {
       t.scale.set(w, h, l);
       t.updateMatrix();
       this.color.setHex(npcs.colorHex[i]!);
-      this.color.toArray(fleet.tint.array, fleet.paint.count * 3);
+      const id = npcs.id[i]!;
+      this.color.toArray(fleet.tint.array, fleet.paint.count * 4);
+      fleet.tint.array[fleet.paint.count * 4 + 3] = id;
       fleet.paint.setMatrixAt(fleet.paint.count++, t.matrix);
       this.lamps.setMatrixAt(this.lamps.count++, t.matrix);
       const blink = blinkOn ? npcs.blinkerCode[i]! : 0;
@@ -171,7 +205,6 @@ export class TrafficModels {
         radius = h * (bus ? 0.144 : 0.217);
       // Track the stable simulation slot, not the compacted instance index.
       // A new car in a recycled slot starts at rest, without a jump in phase.
-      const id = npcs.id[i]!;
       const distance = (this.lastX[id]! - x) * sin + (this.lastZ[id]! - z) * cos;
       const angle =
         this.frame > 1 && this.seen[id] === this.frame - 1 && Math.abs(distance) < 6
@@ -215,6 +248,7 @@ export class TrafficModels {
       mesh.geometry.dispose();
       if (!Array.isArray(mesh.material)) mesh.material.dispose();
     }
+    this.plates.dispose();
     this.blob.dispose();
   }
 }

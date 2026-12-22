@@ -1,3 +1,4 @@
+import { ghostOpacity } from './ghost-opacity';
 import { graphicsError } from '../browser/graphics-errors';
 import { fixedCamera } from './fixed-camera';
 import assert from 'node:assert/strict';
@@ -101,14 +102,25 @@ async function visit(
         );
         if (state.ghost) {
           assert(state.ghost.transparent && !state.ghost.depthWrite);
-          assert(state.ghost.opacity > 0 && state.ghost.opacity <= 0.44);
+          // This straight is beyond the fade zone in all eight cars.
+          // The 1.30 lighting pass raised the tint from 0.44 to 0.49.
+          assert.equal(state.ghost.opacity, 0.49, car + ' ghost opacity');
         }
         if (lap === 2) assert(state.ghost, car + ' has no visible ghost');
         const name = [car, time, view, backend].join('-'),
           base = join(out, name);
         await page.waitForTimeout(110);
         const png = await page.screenshot({ path: base + '.png' });
+        const blend = state.ghost ? await page.evaluate(ghostOpacity) : null;
+        if (blend) {
+          assert.equal(blend.changed, 0, name + ' changed on restore');
+          assert(
+            blend.translucent > 0 && blend.translucent <= blend.visible,
+            name + ' opaque or missing ghost ' + JSON.stringify(blend),
+          );
+        }
         const item = {
+          blend,
           name,
           ...fixedCamera,
           revision,

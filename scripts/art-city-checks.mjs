@@ -13,6 +13,10 @@ const hash = (path) => createHash('sha256').update(readFileSync(path)).digest('h
 const backends = ['WebGPU', 'WebGL2'];
 const rideMaps = ['mini_city', 'philly'];
 const pack = 'city-checks';
+const braking = version === '1.38.0';
+const receipts = braking
+  ? archive('docs/metrics/1.33.0-braking.json.gz').keys.trips.slice(0, 3)
+  : null;
 
 function collect() {
   const read = (name) => JSON.parse(readFileSync(join(dir, name + '.json'), 'utf8'));
@@ -109,7 +113,7 @@ assert(
 assert.equal(shops.length, 8);
 assert.equal(new Set(shops.map((row) => row.name)).size, 8);
 for (const row of shops) {
-  const fixed = ['1.31.0', '1.31.1', '1.32.0', '1.32.1'].includes(version);
+  const fixed = ['1.31.0', '1.31.1', '1.32.0', '1.32.1', '1.38.0'].includes(version);
   assert.deepEqual(
     row.after,
     fixed ? { ...build, cameraRevision: 'b086436e2ea29a263c858c8a7395071c5d54b72e' } : build,
@@ -206,13 +210,13 @@ for (const r of anchors)
   );
 assert(
   license.skills === 100 &&
-    license.road === 97 &&
+    license.road === (braking ? 100 : 97) &&
     license.settlements === 1 &&
-    license.report.totalPayout === 152,
+    license.report.totalPayout === (braking ? 162 : 152),
 );
 assert(
   license.report.collisionsDuringRide === 0 &&
-    journeys.log.length === 42 &&
+    journeys.log.length === (braking ? 41 : 42) &&
     journeys.log.every((r) => !r.failure),
 );
 assert(data.continuity.every((r) => !r.summary.visible));
@@ -303,19 +307,27 @@ for (const [i, b] of data.browsers.entries()) {
     assert(
       r.backend === key && r.peak === Math.max(...r.draws) && r.peak <= 100 && r.overBudget === 0,
     );
-  assert.deepEqual(b.receipts, [
-    'philly 1 3348 +$147 147',
-    'philly 2 8514 +$259 406',
-    'philly 3 15139 +$232 638',
-  ]);
+  assert.deepEqual(
+    b.receipts,
+    receipts
+      ? receipts.map(
+          ({ frame, report, progression }, i) =>
+            `philly ${i + 1} ${frame} +$${report.totalPayout} ${progression.wallet}`,
+        )
+      : ['philly 1 3348 +$147 147', 'philly 2 8514 +$259 406', 'philly 3 15139 +$232 638'],
+  );
   assert.equal(allocation.backend, key);
   assert.equal(allocation.chrome, cold.browser);
   assert(
-    allocation.frames === 2348 && allocation.startFrame === 1000 && allocation.interval === 4096,
+    allocation.frames === (receipts ? receipts[0].frame - 1000 : 2348) &&
+      allocation.startFrame === 1000 &&
+      allocation.interval === 4096,
   );
-  if (before)
-    for (const field of ['backend', 'chrome', 'frames', 'startFrame', 'interval'])
+  if (before) {
+    assert.equal(before.frames, 2348);
+    for (const field of ['backend', 'chrome', 'startFrame', 'interval'])
       assert.equal(before[field], allocation[field]);
+  }
   console.log(
     backend,
     backups.completed,

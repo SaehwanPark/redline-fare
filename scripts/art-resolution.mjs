@@ -3,6 +3,8 @@ import { AlwaysDepth } from 'three';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
+import { delta, stable } from './art-zip-replay.mjs';
+import { frame } from './art-sheets.mjs';
 import { backends, file, read, sha } from './art-camera-views.mjs';
 
 const [version, dir] = process.argv.slice(2);
@@ -28,12 +30,21 @@ function capture(key, scale) {
   assert.equal(result.backend, state.scenario.backend);
   assert.equal(result.tick, state.vehicle.tick);
   assert.equal(result.scale, scale);
+  const imageFile = join(root, name + '.png');
+  const nativeFile = join(dir, key + '.png');
+  const image = file(imageFile);
+  const native = file(nativeFile);
+  const difference =
+    scale === 1 && image !== native
+      ? delta(frame(imageFile, 'null'), frame(nativeFile, 'null'))
+      : undefined;
   return {
     ...data,
     build,
     browser: state.chrome,
-    image: file(root, name + '.png'),
-    native: file(dir, key + '.png'),
+    image,
+    native,
+    difference,
     lights,
     baseline,
     map,
@@ -143,6 +154,10 @@ const report = dir ? collect() : JSON.parse(gunzipSync(readFileSync(out)));
 const { rows, pressure } = report;
 const { build, browser } = rows[0].frames[0];
 assert.equal(build.version, version);
+if (!dir) {
+  const release = JSON.parse(gunzipSync(readFileSync('docs/metrics/' + version + '-art.json.gz')));
+  assert.deepEqual(build, release.build);
+}
 assert.equal(rows.length, 20);
 assert.deepEqual(
   rows.map((r) => r.key),
@@ -165,7 +180,7 @@ for (const {
     assert.equal(v.height, 720 * scale);
     assert.equal(v.boxes.length, 4);
     assert(v.calls > 0 && v.calls <= 100 && v.baseline.calls <= 100);
-    if (!key.startsWith('S') && (version === '1.37.0' || v.street))
+    if (!key.startsWith('S') && (['1.37.0', '1.38.0'].includes(version) || v.street))
       assert.deepEqual(
         v.street,
         ['asphalt', 'setts', 'rails'].map((name, index) => ({
@@ -179,6 +194,8 @@ for (const {
     assert.equal(v.repeat.changed, 0);
     assert.deepEqual(v.map, [2048, 2048]);
   }
+  assert.equal(a.native, b.native);
+  if (a.image !== a.native) assert(a.difference && stable(a.difference), key + ' native repeat');
   for (const k of ['signature', 'sight', 'boxes', 'digest', 'lights', 'baseline', 'tick', 'calls'])
     assert.deepEqual(a[k], b[k], key + ' ' + k);
   assert.equal(city.length, key.startsWith('S') ? 0 : 2);

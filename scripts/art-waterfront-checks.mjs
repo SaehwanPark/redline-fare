@@ -1,4 +1,4 @@
-import { readJourneys, checkJourneys } from './art-journeys.mjs';
+import { readJourneys, checkJourneys, checkFareReplay } from './art-journeys.mjs';
 import { hash, packed, save, strikes } from './art-water-strikes.mjs';
 import { streets, stills, checkViews } from './art-water-views.mjs';
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 const [version, dir, original, red, uncorrected, invalid, previous, priorWater] =
   process.argv.slice(2);
 const first = version === '1.31.0';
-assert(first || ['1.31.1', '1.32.0', '1.32.1'].includes(version));
+assert(first || ['1.31.1', '1.32.0', '1.32.1', '1.38.0'].includes(version));
 const metrics = (v) => join('docs', 'metrics', v + '-waterfront.json.gz');
 const read = (root, file) => JSON.parse(readFileSync(join(root, file + '.json'), 'utf8'));
 function rejected() {
@@ -80,6 +80,8 @@ if (!dir) {
 checkViews(base, data);
 checkDrives(base.opening.drives, drives, build.revision);
 checkJourneys(journeys, build.revision);
+if (version === '1.38.0')
+  checkFareReplay(journeys, packed('docs/metrics/1.33.0-curb-drives.json.gz'));
 if (!first) {
   assert.deepEqual(contacts, base.contacts);
   assert.deepEqual(drives, { ...base.drives, revision: build.revision });

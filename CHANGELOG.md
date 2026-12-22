@@ -3,6 +3,13 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.38.0] - 2026-12-22
+
+- Compare the ten original drives using the camera from 1.26.0 and the current chase camera. Replay the controls against the files extracted from each ZIP.
+- Check the files Chrome received, saved progress, lap and ghost compatibility, tyre contact, curb stops and the two 30-minute drives on each renderer.
+- Round the bodywork of nearby traffic and reflect the live sky on its glass and paint. Separate turn signals from brake lights and keep each vehicle's plate through changes in the visible fleet.
+- Verify both the steel bridge and the lit rooms of Old City in the same candidate ZIP.
+
 ## [1.37.0] - 2026-12-22
 
 - Restore the [steel arch and distant Philadelphia buildings](docs/art-skyline.md) on WebGL2, including their lit windows at night.
@@ -38,6 +45,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 - Leave room for traffic that turns across the rear quarter of a nearby car.
 - Check all 44 stops in eight cars. Retain the previous steering recordings, their timing differences, the original timeouts and the successful replays in the [braking report](docs/art-braking.md).
 
+## [1.32.1] - 2026-12-21
+
+- Withdraw the second internal candidate after reproducing unwanted acceleration at a pickup. See [the stopping tests](docs/art-braking.md) in 1.33.0.
+
 ## [1.32.0] - 2026-12-21
 
 - Carry the edge lines and lane dividers across long blocks, keeping crossings and stop bars at actual junctions. Round the asphalt into side streets and remove overlapping surfaces at merges.
@@ -55,6 +66,10 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 - Give the Schuylkill River solid banks and continuous edges at bridges, including the I-676 ramp. Keep the sidewalks and breakaway signals accessible.
 - Light the boathouse roofs, windows and bays after dusk. Give the Friendship Gate swept tile roofs and hanging lanterns. Add stone courses, water stains and reflectors to the river wall.
 - Match individual Boathouse Row buildings and the Chinatown gate pillars to the space occupied by the car. Keep the central crossing and gaps between houses open.
+
+## [1.30.1] - 2026-12-21
+
+- Withdraw the first internal candidate after reproducing a drive across open water. See [the riverbank tests](docs/art-waterfront.md) in 1.31.0.
 
 ## [1.30.0] - 2026-12-21
 

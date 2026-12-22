@@ -40,7 +40,7 @@ for (const key of backends) {
   );
   pairs(
     'boarding',
-    [410, 542, 658, 730].map((tick) =>
+    [410, 542, 658, build.version === '1.38.0' ? 846 : 730].map((tick) =>
       join(candidate, 'old-city-' + key + '-boarding-' + tick + '.png'),
     ),
   );

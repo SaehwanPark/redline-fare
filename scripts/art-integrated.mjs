@@ -1,3 +1,9 @@
+import {
+  crossings,
+  verifyCrossings,
+  verifyApproaches,
+  approachView,
+} from './art-light-passages.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
@@ -12,25 +18,9 @@ const unpack = (...f) => JSON.parse(gunzipSync(readFileSync(join(...f))));
 const prefix = 'docs/metrics/' + version + '-';
 const archive = prefix + 'integrated.json.gz';
 const control = unpack(prefix + 'camera.json.gz');
-const stages = ['north-day', 'north-night', 'south-day', 'south-night'];
-function crossings(path) {
-  const all = [];
-  for (const b of backends)
-    for (const scene of stages) {
-      const r = read(path, scene + '-' + b + '.portal.json');
-      for (const row of r.rows) row.image = file(path, row.key + '.png');
-      all.push(r);
-    }
-  return all;
-}
 function collect() {
   const fixed = join(dir, 'fixed');
-  const approach = control.approach.map(([, , ref]) => {
-    const r = read(dir, 'aim', ref.key + '.json');
-    for (const [i, row] of r.rows.entries())
-      assert.equal(file(dir, 'aim', r.key + '-' + ref.rows[i].mark + '.png'), row.image);
-    return r;
-  });
+  const approach = control.approach.map(([, , ref]) => approachView(dir, 'aim', ref));
   const wall = read(dir, 'wall', 'wall.json');
   for (const take of wall.sessions)
     for (const img of take.images)
@@ -46,12 +36,7 @@ function collect() {
     approach,
     linear: control.approach.map(([, , ref]) =>
       ref.key.startsWith('gp-')
-        ? [guide, dir].map((path) => {
-            const r = read(path, 'depth', ref.key + '.json');
-            for (const [i, row] of r.rows.entries())
-              assert.equal(file(path, 'depth', r.key + '-' + ref.rows[i].mark + '.png'), row.image);
-            return r;
-          })
+        ? [guide, dir].map((path) => approachView(path, 'depth', ref))
         : null,
     ),
     axes: read(dir, 'axes', 'camera', 'summary.json'),
@@ -65,46 +50,6 @@ function collect() {
       backends.map((b) => read(path, 'old-city-' + b + '.boarding.json')),
     ),
   };
-}
-function verifyCrossings([a, b], previous, current) {
-  let count = 0,
-    area = Infinity,
-    contrast = Infinity;
-  assert.equal(a.length, 8);
-  assert.equal(b.length, 8);
-  for (const [i, x] of a.entries()) {
-    const y = b[i];
-    assert.equal(x.stamp, previous.revision);
-    assert.equal(y.stamp, current.revision);
-    assert.equal(y.chrome, browser);
-    assert.equal(x.chrome, browser);
-    assert.equal(x.id, y.id);
-    assert.equal(x.pack, y.pack);
-    assert.equal(y.rows.length, y.id.startsWith('north') ? 7 : 12);
-    assert.equal(x.rows.length, y.rows.length);
-    for (const [j, row] of y.rows.entries()) {
-      const old = x.rows[j];
-      assert.equal(old.key, row.key);
-      assert.deepEqual(old.state, row.state);
-      const p = old.light,
-        q = row.light;
-      for (const light of [p, q])
-        assert(
-          light.noise <= 1 &&
-            light.road > 8 &&
-            light.guide > 20 &&
-            light.black < 0.05 &&
-            light.clipped < 0.02 &&
-            light.contrast > 5,
-        );
-      assert(q.contrast + 1 >= p.contrast * 0.9 && q.guide >= p.guide * 0.9, row.key);
-      contrast = Math.min(contrast, q.contrast / p.contrast);
-      area = Math.min(area, q.guide / p.guide);
-      count++;
-    }
-  }
-  assert.equal(count, 76);
-  console.log('portals', count, contrast.toFixed(4), area.toFixed(4));
 }
 const report = dir ? collect() : unpack(archive);
 const { live, fixed, hood, reduced, quiet, gate, masks, wall, approach, light } = report;
@@ -128,7 +73,7 @@ for (const [i, previous] of [stock, camera].entries()) {
     assert.deepEqual(m.after, view.build);
     assert(compareMasks(m.a, m.b).ok);
   }
-  verifyCrossings(report.crossings[i], previous.build, build);
+  verifyCrossings(report.crossings[i], previous.build, build, browser);
   assert.equal(report.stops[i].length, 2);
   for (const ride of report.stops[i]) {
     assert.deepEqual(
@@ -169,45 +114,14 @@ for (const { name, before, after, baseline, candidate, state } of light.pairs) {
   }
 }
 assert.equal(samples, 24);
-assert.equal(approach.length, 8);
-for (const [n, current] of approach.entries()) {
-  const [, , a] = control.approach[n];
-  for (const k of ['key', 'chrome', 'start', 's', 'pack']) assert.deepEqual(a[k], current[k]);
-  assert.deepEqual(current.build, build);
-  assert.equal(current.rows.length, a.rows.length);
-  for (const [i, r] of current.rows.entries()) {
-    const old = a.rows[i];
-    for (const k of ['state', 'slot', 'metres']) assert.deepEqual(r[k], old[k]);
-    if (a.key.startsWith('north')) {
-      assert(r.shown.affected > 0);
-      assert.equal(r.shown.affected, r.max.affected);
-      assert.equal(r.shown.area, r.max.area);
-      if (old.shown.area >= 10) assert(r.shown.area >= 10);
-    } else {
-      // The background colour changes the count of partially
-      // covered edge pixels after ACES. Keep the screen check and
-      // require identical sample masks in a separate linear pass.
-      if (old.shown.area >= 10) assert(r.shown.area >= 10);
-      const [left, right] = report.linear[n];
-      assert.deepEqual(left.build, camera.build);
-      assert.deepEqual(right.build, build);
-      for (const d of [left, right]) {
-        assert.equal(d.chrome, browser);
-        assert.equal(d.key, current.key);
-        assert.deepEqual(d.rows[i].state, r.state);
-        assert.equal(d.rows[i].metres, r.metres);
-        assert(d.rows[i].shown.subsamples <= d.rows[i].max.subsamples);
-      }
-      for (const k of ['shown', 'max']) {
-        assert.match(left.rows[i][k].sha, /^[0-9a-f]{64}$/);
-        assert.deepEqual(left.rows[i][k], right.rows[i][k], current.key + ' ' + r.metres + ' ' + k);
-      }
-    }
-  }
-  const onset = (rows) => rows.find((r) => r.shown.area >= 10).metres;
-  assert(onset(current.rows) >= onset(a.rows));
-  console.log(current.key, onset(current.rows).toFixed(2));
-}
+verifyApproaches(
+  control.approach.map(([, , ref]) => ref),
+  approach,
+  report.linear,
+  camera.build,
+  build,
+  browser,
+);
 assert.deepEqual(report.axes, control.axes[1]);
 assert.equal(wall.chrome, browser);
 assert.deepEqual(wall.build, build);

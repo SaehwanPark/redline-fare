@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { backends, file, read } from './art-camera-views.mjs';
+import { pixelChanges } from './art-pixel-changes.mjs';
 import { measure } from './art-skyline-mask.mjs';
 import { contactSheet, frame } from './art-sheets.mjs';
 
 export const marks = [30, 60, 90, 120, 150, 180, 203];
 const path = (dir, id, mark, name) => join(dir, 'rooms', id + '-' + mark + '-' + name + '.png');
 
-export function captureRooms(dir) {
+export function captureRooms(dir, reference) {
   const manifest = read(dir, 'candidate.json');
   assert.equal(file(dir, 'sample.zip'), manifest.zip);
   const views = backends.map((api) => {
@@ -28,7 +29,7 @@ export function captureRooms(dir) {
   });
   const cross = [];
   for (const [i, mark] of marks.entries()) {
-    const both = views.map(({ id, rows }) => {
+    const both = views.map(({ id, rows }, j) => {
       const row = rows[i];
       const get = (key) => {
         const src = path(dir, id, mark, key);
@@ -37,10 +38,17 @@ export function captureRooms(dir) {
       };
       const actual = get('full'),
         upper = get('upper'),
+        lower = get('lower'),
         walls = get('wallsOnly');
+      if (reference) {
+        row.control = {
+          upper: pixelChanges(reference[i][j].upper, upper, 128),
+          lower: pixelChanges(reference[i][j].lower, lower, 128),
+        };
+      }
       row.differences = {
         repeat: measure(actual, get('again'), 1),
-        tie: measure(upper, get('lower'), 64),
+        tie: measure(upper, lower, 64),
         windows: measure(actual, walls, 8),
         car: measure(walls, upper, 8),
       };

@@ -1,3 +1,4 @@
+import { checkAudio } from './audio-checks';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -113,25 +114,7 @@ async function check(browser: Browser, url: string) {
       r.voices,
     );
   assert.deepEqual(errors, []);
-  assert(radio.length > 0);
-  assert(music.left.rms > 0.005 && music.right.rms > 0.005 && !music.paused);
-  assert(passingLeft.left.rms > passingLeft.right.rms * 4 && passingLeft.left.rms > 0.01);
-  assert(passingRight.right.rms > passingRight.left.rms * 4 && passingRight.right.rms > 0.01);
-  assert(road.left.rms > 0.01 && road.paused && !busy.paused);
-  assert(left.left.rms > left.right.rms * 1.25, 'left cue masked');
-  assert(right.right.rms > right.left.rms * 1.25, 'right cue masked');
-  assert(scrub.tire.rms > road.tire.rms * 1.35, 'scrub band masked');
-  assert(skid.tire.rms > scrub.tire.rms * 1.4, 'skid band masked');
-  assert(zero.left.peak < 0.0001 && latch.left.peak > 0.04 && fare.right.peak > 0.04);
-  for (const r of [paused, muted])
-    assert(r.left.peak < 0.0001 && r.right.peak < 0.0001 && r.paused);
-  assert(
-    unmuted.playhead > muted.playhead && back.playhead > paused.playhead && back.left.rms > 0.01,
-  );
-  for (const entry of Object.values(readings)) {
-    assert.deepEqual(entry.nodes, { loop: 11, oscillator: 4, media: 1, spatial: 3 });
-    assert(entry.left.peak < 1 && entry.right.peak < 1 && entry.voices <= 16);
-  }
+  checkAudio(radio, readings);
   await page.close();
 }
 
