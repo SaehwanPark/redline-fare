@@ -1,7 +1,20 @@
 import type { Frame } from './take-frame';
 import type {} from './zip-driver';
 
-export type Layer = 'surface' | 'trees' | 'grass' | 'street' | 'redraw';
+export type Layer = 'surface' | 'trees' | 'grass' | 'street' | 'redraw' | 'signals';
+
+// The signal mast list refreshes on its own clock, independently from
+// the street grid. An equal count can still mean two exchanged masts.
+export function signalSelection() {
+  const city = window.zipReplay.street()!;
+  const group = window.zipRenderer!['cityOverlays']!['signals'];
+  if (group['lastUpdate'] !== city.getVehicleSnapshot().simTimeSec) return null;
+  const mesh = group['poles'];
+  const ids = [];
+  for (let i = 0; i < mesh.count; i++)
+    ids.push(mesh.instanceMatrix.array[16 * i + 12] + ',' + mesh.instanceMatrix.array[16 * i + 14]);
+  return ids;
+}
 
 // Revisit the frames at which the two city recordings of the same game
 // differed outside the minimap. Repeat on the other backend as well.
@@ -53,9 +66,19 @@ export async function compareSelection(args: { layer: Layer; previous: number[] 
     throw Error('Missing frame layers');
   const nearby = renderer['cityOverlays']?.['nearby'];
   const counts = nearby?.map((o) => o.mesh.count);
+  const signals = renderer['cityOverlays']?.['signals'];
+  const time = signals?.['lastUpdate'];
+  const before = signals?.['poles'].count;
   const { select } = {
     select(x: number, z: number) {
       if (args.layer === 'redraw') return;
+      if (args.layer === 'signals') {
+        if (!signals || time !== sim.getSnapshot().simTimeSec || sim.getSnapshot().totalCollisions)
+          throw Error('Invalid signals');
+        signals['lastUpdate'] = -1;
+        signals.update(x, z, time);
+        return;
+      }
       if (args.layer === 'street') {
         if (!nearby?.length || sim.getSnapshot().totalCollisions)
           throw Error('Invalid street control');
@@ -128,6 +151,8 @@ export async function compareSelection(args: { layer: Layer; previous: number[] 
   const c = await draw();
   if (
     tick !== sim.getSnapshot().tick ||
+    signals?.['poles'].count !== before ||
+    signals?.['lastUpdate'] !== time ||
     nearby?.some((o, i) => o.mesh.count !== counts![i]) ||
     items.some((o, i) => o.visible !== active[i])
   )

@@ -11,6 +11,7 @@ export const streetRanges = {
   furniture: { full: 202, end: 296 },
   trunk: { full: 283, end: 370 },
   lamp: { full: 270, end: 367 },
+  signal: { full: 272, end: 339 },
   pool: { full: 171, end: 281 },
 } as const;
 type Band = (typeof streetRanges)[keyof typeof streetRanges];

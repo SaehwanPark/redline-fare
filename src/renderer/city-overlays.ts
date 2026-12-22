@@ -90,11 +90,13 @@ export class CityOverlays {
     this.facades = buildFacades(blocks, useNodes, !!layout?.landmarks?.length);
     this.group.add(this.facades.walls);
     this.disposables.push(this.facades);
+    this.range = new StreetRange(useNodes);
     this.signals = new TrafficSignals(
       graph,
       this.group,
       !!layout?.landmarks?.length,
       layout?.street?.signals,
+      this.range,
     );
 
     // 0. World Water (Schuylkill River), Parks, Road Deck (clean bridges & curves), & Potholes
@@ -167,7 +169,6 @@ export class CityOverlays {
       this.disposables.push(pGeom, pMat, pMesh);
     }
 
-    this.range = new StreetRange(useNodes);
     this.nearby = buildRoadway(
       graph,
       this.group,

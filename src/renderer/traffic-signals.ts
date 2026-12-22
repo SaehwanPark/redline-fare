@@ -3,6 +3,7 @@ import { evaluateSignalAspect, type RoadEdge, type RoadGraph } from '../shared/r
 import type { PoleSnapshot } from '../shared/types';
 import { fixture, signalMasts } from '../shared/street-layout';
 import { fallenPole, bendPole, FALL_SEC } from './fallen-pole';
+import { streetRanges, StreetRange } from './street-range';
 import { StreetNames } from './street-names';
 import { MeshBatch } from './mesh-batch';
 
@@ -118,6 +119,7 @@ export class TrafficSignals {
     group: THREE.Group,
     showNames = false,
     masts = signalMasts(graph),
+    range = new StreetRange(false),
   ) {
     for (const mast of masts) {
       const edge = graph.edges[mast.edgeIndex]!;
@@ -126,16 +128,17 @@ export class TrafficSignals {
         .setPosition(mast.centerX, 0, mast.centerZ);
       this.signals.push({ id: mast.id, edge, transform });
     }
-    if (showNames && this.signals.length) this.names = new StreetNames(graph, this.signals, group);
+    if (showNames && this.signals.length)
+      this.names = new StreetNames(graph, this.signals, group, range);
     const count = Math.max(1, this.signals.length);
     this.poles = new THREE.InstancedMesh(
       signalHousing(),
-      new THREE.MeshStandardMaterial({ vertexColors: true }),
+      range.surface(streetRanges.signal, { vertexColors: true }),
       count,
     );
     this.lights = new THREE.InstancedMesh(
       new THREE.CircleGeometry(0.196, 36),
-      new THREE.MeshBasicMaterial({
+      range.light(streetRanges.signal, {
         color: new THREE.Color(1.47, 1.47, 1.47),
         map: signalLens(),
         toneMapped: false,
@@ -160,9 +163,12 @@ export class TrafficSignals {
     let visible = 0;
     for (let i = 0; i < this.signals.length; i++) {
       const { id, edge, transform } = this.signals[i]!;
-      const dx = edge.endX - x,
-        dz = edge.endZ - z;
-      if (dx * dx + dz * dz > 315 * 315) continue;
+      // The render pivot is beside the lane, offset from its graph node.
+      // Reserve the sweep of the mast and motion until the next update.
+      const dx = transform.elements[12] - x,
+        dz = transform.elements[14] - z;
+      const radius = streetRanges.signal.end + 24;
+      if (dx * dx + dz * dz > radius * radius) continue;
       const broken = fallenPole(poles, id);
       this.poles.setMatrixAt(
         this.poles.count++,

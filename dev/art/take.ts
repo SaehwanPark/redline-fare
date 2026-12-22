@@ -10,7 +10,7 @@ import { player } from './take-player';
 import { filmRecorder } from './take-encode';
 import type { Frame } from './take-frame';
 import { mapPaint } from './take-map';
-import { compareSelection, crossings } from './take-cuts';
+import { compareSelection, crossings, signalSelection } from './take-cuts';
 
 const [source, current, root, name, ...options] = process.argv.slice(2);
 assert(source && current && root && name && Object.hasOwn(takes, name));
@@ -50,6 +50,8 @@ try {
     const film = await player(page, server.resolvedUrls!.local[0]!, archive, take, gl);
     const rows: Frame[] = [];
     const cuts = [];
+    let lastSignals: { frame: number; list: string[] } | null = null;
+    const signals = [];
     const maps = [];
     const mapReady = recording && !!take.scenario.view && !options.includes('--first-paint');
     if (inspect) assert(ref === releases.after);
@@ -61,6 +63,31 @@ try {
       for (let frame = 0; frame < frames; frame++) {
         const r = await film.frame(frame);
         rows.push(r);
+        if (inspect && take.scenario.view) {
+          const list = await page.evaluate(signalSelection);
+          if (list) {
+            signals.push({ frame, list });
+            if (lastSignals) {
+              const previous = lastSignals;
+              const enter = list.filter((a) => !previous.list.includes(a));
+              const leave = previous.list.filter((a) => !list.includes(a));
+              if (enter.length || leave.length) {
+                const control: Awaited<ReturnType<typeof compareSelection>> = await page.evaluate(
+                  compareSelection,
+                  {
+                    layer: 'signals' as const,
+                    previous: rows[previous.frame]!.position,
+                  },
+                );
+                assert.deepEqual(control.here, r.position);
+                assert.deepEqual(await page.evaluate(signalSelection), list);
+                cuts.push({ frame, ...control, enter, leave, previous: previous.frame });
+                await page.evaluate(() => new Promise(window.nativeFrame!));
+              }
+            }
+            lastSignals = { frame, list };
+          }
+        }
         if (inspect && frame > 0) {
           const previous = rows[frame - 1]!;
           for (const layer of crossings(previous, r, id, frame)) {
@@ -135,7 +162,7 @@ try {
       rows,
       hashes,
       ...(mapReady ? { maps } : {}),
-      ...(inspect ? { cuts } : {}),
+      ...(inspect ? { cuts, signals } : {}),
       held,
       media: movie?.encode(),
       ...report,
