@@ -14,7 +14,7 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [Phase 12~17 최종 판정](docs/art-release.md#baseline)에서 다음 비교 기준을 **1.39.0 ZIP**으로 확정했다. [원본과 재현 방법](docs/art-release.md#replay)에서 게임 소스 `298b6f0`과 ZIP의 SHA-256을 대조한다. 1.26.0과 1.38.0은 이전 비교의 재현에 쓴다.
 
-[Legends](docs/legends.md) 작업은 [독립 검증 구간과 시드](docs/legends-reference.md#holdout)를 튜닝에서 제외한다. [1.39.1 물리 검증](docs/legends-physics.md)은 시험 사양의 400km/h와 기존 물리 3의 24개 입력을 대조한다. [1.39.2 만타이 두 대](docs/legends-manthey.md), [1.39.3 전동 프로토타입](docs/legends-electric.md)과 [1.39.4 V6 하이브리드](docs/legends-hybrid.md)의 구간 기록·외형·접지·음향과 비용은 [차량별 재현 절차](docs/legends-replay.md)에 따라 확인한다.
+[Legends](docs/legends.md) 작업은 [독립 검증 구간과 시드](docs/legends-reference.md#holdout)를 튜닝에서 제외한다. [1.39.1 물리 검증](docs/legends-physics.md)은 시험 사양의 400km/h와 기존 물리 3의 24개 입력을 대조한다. [1.39.2 만타이 두 대](docs/legends-manthey.md), [1.39.3 전동 프로토타입](docs/legends-electric.md), [1.39.4 V6 하이브리드](docs/legends-hybrid.md)와 [1.39.5 V4 프로토타입](docs/legends-sprint.md)의 구간 기록·외형·접지·음향과 비용은 [차량별 재현 절차](docs/legends-replay.md)에 따라 확인한다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
@@ -85,6 +85,7 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 - `npm run test:browser:circuit` — [서킷 주행](docs/circuit-validation.md) 800×500에서 무효 랩, 정상 기록, 재접속과 저장 격리를 검증한다. 두 서킷 명령에 `--track=gp|north|south`로 코스를 지정한다. 남쪽에서 방호벽 충돌과 경사 복구도 확인한다. `--storage`는 IndexedDB 손상·용량 초과와 패드 결과 메뉴를 추가한다.
 - `npm run test:circuit -- --record` — [솔로 서킷 검증](docs/circuit-validation.md) 개발용 시험장 24조건의 120Hz 입력을 저장하고 재생한다.
 
+- `node --import tsx dev/legends/crests.ts` · `node --import tsx dev/legends/pursuit.ts` — [V4의 검증 입력과 Chrome 촬영](docs/legends-replay.md#v4-프로토타입)을 바탕으로 네 바퀴의 하중과 복귀, 차체 여유와 고속 추적 시야를 대조한다.
 - `node --import tsx dev/legends/hybrid.ts` · `node --import tsx dev/legends/energy.ts one` — [앞뒤 차고·속도 제한·전력 배분](docs/legends-replay.md#v6-하이브리드)과 윙·벤트, 57랩의 에너지 수지를 대조한다.
 - `node --import tsx dev/legends/brake.ts` · `node --import tsx dev/legends/energy.ts idr` — 충전 상한에서의 마찰 제동 보충과 [일반·연속 57랩의 잔량](docs/legends-replay.md#전동-프로토타입)을 대조한다.
 - `node --import tsx dev/legends/matrix.ts gt2 north validation` · `node --import tsx dev/legends/holdout.ts gt2` — 북쪽 한계 주행 세 랩과 구간별 검증이다. `validation` 대신 `inputs`는 아날로그·키·마우스 완주, `endurance`는 각각 5랩 연속 주행이다.

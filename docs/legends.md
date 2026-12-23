@@ -2,7 +2,7 @@
 
 [로드맵](roadmap.md#legends) · [현재 서킷 이용법](circuit-driving.md) · [코스 복원 범위](circuit-sources.md) · [1.39.0 기준선](art-release.md#baseline)
 
-**[Phase 18 자료 확정](legends-reference.md) · [19 물리 검증](legends-physics.md) · [20 두 만타이 차량](legends-manthey.md) · [21 전동 프로토타입](legends-electric.md) · [22 V6 하이브리드](legends-hybrid.md) 통과.** 아래 목표와 차량별 검증 결과를 구분한다. 각 단계의 체크리스트와 해당 [공통 기준](#criteria)을 충족한 뒤 다음 단계에 진입한다. 실패 또는 필수 자료 누락 시 원인과 재검사 조건을 선행 이슈에 남긴다.
+**[Phase 18 자료 확정](legends-reference.md) · [19 물리 검증](legends-physics.md) · [20 두 만타이 차량](legends-manthey.md) · [21 전동 프로토타입](legends-electric.md) · [22 V6 하이브리드](legends-hybrid.md) · [23 V4 프로토타입](legends-sprint.md) 통과.** 아래 목표와 차량별 검증 결과를 구분한다. 각 단계의 체크리스트와 해당 [공통 기준](#criteria)을 충족한 뒤 다음 단계에 진입한다. 실패 또는 필수 자료 누락 시 원인과 재검사 조건을 선행 이슈에 남긴다.
 
 ## 기록 주행 사양
 
@@ -111,9 +111,9 @@ Evo의 좁은 캐노피, 스플리터·디퓨저·샤크핀·리어윙을 반영
 
 ### 통과 기준
 
-- [ ] 기록 랩에서 [실측 최고속도 369.4km/h](https://newsroom.porsche.com/en/motorsports/porsche-919-hybrid-evo-top-5-series-technical-check-16834.html) 대비 오차 ±3% 이내이고 정상 주행 중 보호 상한 개입이 없다.
-- [ ] Flugplatz·Fuchsröhre·Pflanzgarten에서 네 바퀴의 하중, 접지 해제·복귀 틱과 착지 자세를 대조한다. 노면 관통·비정상 발사·복구 강제 개입이 없다.
-- [ ] 전동 보조 유무에 따른 전륜 토크와 잔량 변화를 확인한다. 고속에서 제동판·고스트와 카메라 시야를 유지하고 공통 차량·랩 검사를 통과한다.
+- [x] 기록 랩에서 [실측 최고속도 369.4km/h](https://newsroom.porsche.com/en/motorsports/porsche-919-hybrid-evo-top-5-series-technical-check-16834.html) 대비 오차 ±3% 이내이고 정상 주행 중 보호 상한 개입이 없다.
+- [x] Flugplatz·Fuchsröhre·Pflanzgarten에서 네 바퀴의 하중, 접지 해제·복귀 틱과 착지 자세를 대조한다. 노면 관통·비정상 발사·복구 강제 개입이 없다.
+- [x] 전동 보조 유무에 따른 전륜 토크와 잔량 변화를 확인한다. 고속에서 제동판·고스트와 카메라 시야를 유지하고 공통 차량·랩 검사를 통과한다.
 
 <a id="phase-24"></a>
 

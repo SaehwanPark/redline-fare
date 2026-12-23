@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.39.5] - 2026-12-23
+
+- Add a development-only V4 track prototype with temporary front drive, exhaust recovery and a moving diffuser linked to the rear wing. Separate its turbo response from the electric motor and engine sounds.
+- Check all four suspension rays against the track, compare acceleration with and without assistance and verify high-speed ghost visibility. Retain both rejected setups alongside the final 57-lap results.
+
 ## [1.39.4] - 2026-12-23
 
 - Add an isolated V6 hybrid circuit setup. Drive the rear through a seven-speed gearbox, keep the front motors active through shifts and balance exhaust recovery, braking and boost against a finite charge.

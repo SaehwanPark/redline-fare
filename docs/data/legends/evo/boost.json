@@ -1,0 +1,598 @@
+{
+  "enabled": {
+    "assist": true,
+    "top": 374.1716391991688,
+    "peakKW": 853.1785499999999,
+    "peakRegen": 360,
+    "peakExhaust": 49.999999999999936,
+    "samples": [
+      {
+        "state": "one second",
+        "tick": 120,
+        "kmh": 30.5358331038142,
+        "gear": 1,
+        "front": 1358.0916761306646,
+        "rear": 2601.5075550038086,
+        "engineKW": 63.68281373216817,
+        "frontKW": 33.24499253361214,
+        "exhaustKW": 1.713180059517966,
+        "regenKW": 0,
+        "energy": 5.997240850078016,
+        "delivered": 0.0029836937673245406,
+        "recovered": 0.00038919382190795627,
+        "losses": 0.000164649976566663,
+        "opening": 0,
+        "loadN": [
+          93.04048016972004,
+          89.1637934959817
+        ],
+        "dragN": 68.70350271791827
+      },
+      {
+        "state": "speed 100",
+        "tick": 304,
+        "kmh": 100.17865043620854,
+        "gear": 1,
+        "front": 284.88305399999996,
+        "rear": 3990.7913112614733,
+        "engineKW": 323.03105099999993,
+        "frontKW": 23.059605268264615,
+        "exhaustKW": 30.465003042792162,
+        "regenKW": 0,
+        "energy": 5.994841166762564,
+        "delivered": 0.011771605676975416,
+        "recovered": 0.00823359282833929,
+        "losses": 0.001620820388807789,
+        "opening": 0,
+        "loadN": [
+          1017.2835589496045,
+          974.8967439933709
+        ],
+        "dragN": 751.1885539465829
+      },
+      {
+        "state": "speed 200",
+        "tick": 633,
+        "kmh": 200.1120178133031,
+        "gear": 4,
+        "front": 299.5300569721371,
+        "rear": 3267.6006215142233,
+        "engineKW": 529.5591,
+        "frontKW": 48.54291749999999,
+        "exhaustKW": 49.99999988949421,
+        "regenKW": 0,
+        "energy": 5.976324990501532,
+        "delivered": 0.05533307188954272,
+        "recovered": 0.03937422382635177,
+        "losses": 0.00771616143527076,
+        "opening": 1,
+        "loadN": [
+          3099.2440791302784,
+          2970.1089091665162
+        ],
+        "dragN": 2198.224198060026
+      },
+      {
+        "state": "speed 300",
+        "tick": 1328,
+        "kmh": 300.01866091234524,
+        "gear": 6,
+        "front": 819.2291833928203,
+        "rear": 2177.598409460125,
+        "engineKW": 529.5591,
+        "frontKW": 199.22418530733268,
+        "exhaustKW": 49.999999999999936,
+        "regenKW": 0,
+        "energy": 5.880562898867333,
+        "delivered": 0.2126328518723669,
+        "recovered": 0.11802084571652918,
+        "losses": 0.024825094976599196,
+        "opening": 1,
+        "loadN": [
+          6978.435479473626,
+          6687.667334495558
+        ],
+        "dragN": 4949.647508848146
+      },
+      {
+        "state": "straight",
+        "tick": 4663,
+        "kmh": 374.1714749544832,
+        "gear": 7,
+        "front": 1066.6504076950089,
+        "rear": 1717.5080690168236,
+        "engineKW": 521.0882709611392,
+        "frontKW": 323.61945,
+        "exhaustKW": 49.20019984182488,
+        "regenKW": 0,
+        "energy": 3.667990857058233,
+        "delivered": 2.6636531340679044,
+        "recovered": 0.5008809031050765,
+        "losses": 0.16923691197860635,
+        "opening": 1,
+        "loadN": [
+          10861.99988345314,
+          10409.416554975924
+        ],
+        "dragN": 7704.172492871991
+      },
+      {
+        "state": "braking",
+        "tick": 4664,
+        "kmh": 372.08866425091196,
+        "gear": 7,
+        "front": 0,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 360,
+        "energy": 3.668703357058233,
+        "delivered": 2.6636531340679044,
+        "recovered": 0.5017142364384098,
+        "losses": 0.16935774531193967,
+        "opening": 0,
+        "loadN": [
+          14292.104876689704,
+          13696.60050682763
+        ],
+        "dragN": 10553.660777000036
+      },
+      {
+        "state": "stop",
+        "tick": 4983,
+        "kmh": 4.470114640188278,
+        "gear": 1,
+        "front": 0,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 3.832349055834286,
+        "delivered": 2.6636531340679044,
+        "recovered": 0.6931127145390417,
+        "losses": 0.19711052463653064,
+        "opening": 0,
+        "loadN": [
+          2.7514458570066984,
+          2.636802279631419
+        ],
+        "dragN": 2.031738954595224
+      }
+    ],
+    "shifts": [
+      {
+        "state": "shift",
+        "tick": 336,
+        "kmh": 110.66739912283401,
+        "gear": 2,
+        "front": 2615.319839999999,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 234.26250047466888,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 5.9943412891657974,
+        "delivered": 0.014058630210308058,
+        "recovered": 0.010420839627057813,
+        "losses": 0.0020209202509604645,
+        "opening": 0,
+        "loadN": [
+          1245.739809262608,
+          1193.8339838766658
+        ],
+        "dragN": 919.8865721175276
+      },
+      {
+        "state": "shift",
+        "tick": 460,
+        "kmh": 152.6774000839667,
+        "gear": 3,
+        "front": 2538.541858879007,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 313.9108665,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 5.988715918729825,
+        "delivered": 0.02866955100892944,
+        "recovered": 0.021550056156334003,
+        "losses": 0.004164586417603694,
+        "opening": 0.49999999999999994,
+        "loadN": [
+          2089.286294789457,
+          2002.2326991732293
+        ],
+        "dragN": 1516.4857264118498
+      },
+      {
+        "state": "shift",
+        "tick": 601,
+        "kmh": 193.22601698952414,
+        "gear": 4,
+        "front": 2066.7378749740787,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 323.61945,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 5.981278827061393,
+        "delivered": 0.04815401387449648,
+        "recovered": 0.03646708722084688,
+        "losses": 0.0070342462849579115,
+        "opening": 1,
+        "loadN": [
+          2893.232023689101,
+          2772.6806893687217
+        ],
+        "dragN": 2052.1044753791452
+      },
+      {
+        "state": "shift",
+        "tick": 812,
+        "kmh": 236.17317738467798,
+        "gear": 5,
+        "front": 1690.2560351769873,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 323.61945,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 5.972436362437673,
+        "delivered": 0.0760836708825986,
+        "recovered": 0.05997607567194068,
+        "losses": 0.011456042351593069,
+        "opening": 1,
+        "loadN": [
+          4325.626732653694,
+          4145.392285459789
+        ],
+        "dragN": 3068.0698624301453
+      },
+      {
+        "state": "shift",
+        "tick": 1151,
+        "kmh": 281.27466896452404,
+        "gear": 6,
+        "front": 1418.8548010978511,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 323.61945,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 5.935926215776321,
+        "delivered": 0.14294719319844645,
+        "recovered": 0.09831347625704201,
+        "losses": 0.019440067282085305,
+        "opening": 1,
+        "loadN": [
+          6138.7240088151275,
+          5882.9438417811625
+        ],
+        "dragN": 4354.059027573035
+      },
+      {
+        "state": "shift",
+        "tick": 1626,
+        "kmh": 328.74993463867224,
+        "gear": 7,
+        "front": 1213.7117230670406,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 323.61945,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 5.7268348993572085,
+        "delivered": 0.38934232452456474,
+        "recovered": 0.15239584571653098,
+        "losses": 0.03621862183445058,
+        "opening": 1,
+        "loadN": [
+          8389.245575582052,
+          8039.693676599465
+        ],
+        "dragN": 5950.303414917739
+      }
+    ]
+  },
+  "disabled": {
+    "assist": false,
+    "top": 319.48043077285996,
+    "peakKW": 529.5591,
+    "peakRegen": 0,
+    "peakExhaust": 0,
+    "samples": [
+      {
+        "state": "one second",
+        "tick": 120,
+        "kmh": 13.311721913757848,
+        "gear": 1,
+        "front": 0,
+        "rear": 3319.7753593814114,
+        "engineKW": 35.04841783547036,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 6,
+        "delivered": 0,
+        "recovered": 0,
+        "losses": 0,
+        "opening": 0,
+        "loadN": [
+          17.307286764075123,
+          16.58614981557199
+        ],
+        "dragN": 12.780149254027693
+      },
+      {
+        "state": "speed 100",
+        "tick": 403,
+        "kmh": 100.32361804904613,
+        "gear": 1,
+        "front": 0,
+        "rear": 3983.963944817883,
+        "engineKW": 323.03105099999993,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 6,
+        "delivered": 0,
+        "recovered": 0,
+        "losses": 0,
+        "opening": 0,
+        "loadN": [
+          1020.7730957534167,
+          978.2408834303575
+        ],
+        "dragN": 753.7653183919905
+      },
+      {
+        "state": "speed 200",
+        "tick": 778,
+        "kmh": 200.02955337063165,
+        "gear": 4,
+        "front": 0,
+        "rear": 3268.515382879054,
+        "engineKW": 529.5590999999998,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 6,
+        "delivered": 0,
+        "recovered": 0,
+        "losses": 0,
+        "opening": 1,
+        "loadN": [
+          3097.509409134198,
+          2968.4465170869394
+        ],
+        "dragN": 2196.9938356027064
+      },
+      {
+        "state": "speed 300",
+        "tick": 1872,
+        "kmh": 300.0105652961663,
+        "gear": 6,
+        "front": 0,
+        "rear": 2177.127246623527,
+        "engineKW": 529.5591,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 6,
+        "delivered": 0,
+        "recovered": 0,
+        "losses": 0,
+        "opening": 1,
+        "loadN": [
+          6981.456257249277,
+          6690.562246530556
+        ],
+        "dragN": 4951.790078659963
+      },
+      {
+        "state": "straight",
+        "tick": 5315,
+        "kmh": 319.48043077285996,
+        "gear": 6,
+        "front": 0,
+        "rear": 2044.2240769106154,
+        "engineKW": 529.5591,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 6,
+        "delivered": 0,
+        "recovered": 0,
+        "losses": 0,
+        "opening": 1,
+        "loadN": [
+          7918.750236687324,
+          7588.802310158685
+        ],
+        "dragN": 5616.591641134798
+      },
+      {
+        "state": "braking",
+        "tick": 5316,
+        "kmh": 317.5721111963871,
+        "gear": 6,
+        "front": 0,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 6,
+        "delivered": 0,
+        "recovered": 0,
+        "losses": 0,
+        "opening": 0,
+        "loadN": [
+          10419.41570144541,
+          9985.273380551851
+        ],
+        "dragN": 7693.966686946957
+      },
+      {
+        "state": "stop",
+        "tick": 5608,
+        "kmh": 4.770661440914531,
+        "gear": 1,
+        "front": 0,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 6,
+        "delivered": 0,
+        "recovered": 0,
+        "losses": 0,
+        "opening": 0,
+        "loadN": [
+          3.0853534527726336,
+          2.9567970589071066
+        ],
+        "dragN": 2.278304980172384
+      }
+    ],
+    "shifts": [
+      {
+        "state": "shift",
+        "tick": 436,
+        "kmh": 110.10861933074061,
+        "gear": 2,
+        "front": 0,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 6,
+        "delivered": 0,
+        "recovered": 0,
+        "losses": 0,
+        "opening": 0,
+        "loadN": [
+          1238.3970890324956,
+          1186.7972103228083
+        ],
+        "dragN": 914.4645171327919
+      },
+      {
+        "state": "shift",
+        "tick": 577,
+        "kmh": 152.40605039103434,
+        "gear": 3,
+        "front": 0,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 6,
+        "delivered": 0,
+        "recovered": 0,
+        "losses": 0,
+        "opening": 0.7666666666666666,
+        "loadN": [
+          1936.084450562274,
+          1855.414265122179
+        ],
+        "dragN": 1389.3583061154989
+      },
+      {
+        "state": "shift",
+        "tick": 737,
+        "kmh": 192.84830364100543,
+        "gear": 4,
+        "front": 0,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 6,
+        "delivered": 0,
+        "recovered": 0,
+        "losses": 0,
+        "opening": 1,
+        "loadN": [
+          2887.426685256363,
+          2767.1172400373475
+        ],
+        "dragN": 2047.9868792508807
+      },
+      {
+        "state": "shift",
+        "tick": 980,
+        "kmh": 235.7338248686764,
+        "gear": 5,
+        "front": 0,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 6,
+        "delivered": 0,
+        "recovered": 0,
+        "losses": 0,
+        "opening": 1,
+        "loadN": [
+          4315.042222986527,
+          4135.248797028754
+        ],
+        "dragN": 3060.5625075136218
+      },
+      {
+        "state": "shift",
+        "tick": 1445,
+        "kmh": 280.7617169728897,
+        "gear": 6,
+        "front": 0,
+        "rear": 0,
+        "engineKW": 0,
+        "frontKW": 0,
+        "exhaustKW": 0,
+        "regenKW": 0,
+        "energy": 6,
+        "delivered": 0,
+        "recovered": 0,
+        "losses": 0,
+        "opening": 1,
+        "loadN": [
+          6121.843744588325,
+          5866.766921897144
+        ],
+        "dragN": 4342.08623538707
+      }
+    ]
+  },
+  "comparison": [
+    {
+      "id": "gp",
+      "input": "d070c0e81b4bbebd06ab9b63e580d7219f21eabdb6474ef21d89433c792d6751",
+      "length": 5148,
+      "gates": [
+        0.15636323476949895,
+        1.7057790425693027
+      ],
+      "mj": 5.5778969080792935,
+      "mjPer7004m": 7.588886935545332
+    },
+    {
+      "id": "south",
+      "input": "a9166941dca2eeb248e05043a3560ae896a68e42c9178f91e6303f662463b44e",
+      "length": 7747,
+      "gates": [
+        0.15273006563273323,
+        3.15390010586034
+      ],
+      "mj": 10.804212144819386,
+      "mjPer7004m": 9.768000756720664
+    }
+  ]
+}
