@@ -4,6 +4,25 @@
 
 ---
 
+<a id="legends"></a>
+
+## Phase 18~25 · Nürburgring Legends 계획
+
+서킷 전용 5대를 기록 주행 사양으로 제공한다. 세 코스에서 연습과 타임 어택을 지원하고, 북쪽 20.832km에서 역사적 기록에 도전한다. 기존 도심 8대와 서킷 물리 3의 기록은 보존한다.
+
+**Phase 18부터 착수 가능** · 전 단계 미구현. [차량별 기록과 공통 판정 기준](legends.md#criteria)에 따라 각 단계의 근거를 이슈에 남긴 뒤 다음 단계로 진행한다. 기준 랩 중앙값의 실차 대비 오차는 차마다 ±3% 이내를 요구하고 ±1% 달성 여부를 따로 공개한다.
+
+| 단계 | 산출물 | 다음 단계 진입 또는 후보 채택 기준 | 이슈 |
+| --- | --- | --- | --- |
+| [Phase 18](legends.md#phase-18) | 실차 자료와 코스 기준선 | 5대 × 10지점의 자료와 결측, 독립 검증 구간·허용폭·권리 범위를 확정한다. | [#135](https://github.com/SaehwanPark/redline-fare/issues/135) |
+| [Phase 19](legends.md#phase-19) | 서킷 물리와 한계 주행 AI | 400km/h 시험과 물리 3의 기존 24개 입력 재생을 통과한다. | [#136](https://github.com/SaehwanPark/redline-fare/issues/136) |
+| [Phase 20](legends.md#phase-20) | 포르쉐 911 만타이 두 대 | GT2 RS와 GT3 RS의 공력과 구간 성능, 실차 2.089초 차이를 대조한다. | [#137](https://github.com/SaehwanPark/redline-fare/issues/137) |
+| [Phase 21](legends.md#phase-21) | Volkswagen ID.R | 모터 출력·회생 한계·가변 윙과 기준 랩을 검증한다. | [#138](https://github.com/SaehwanPark/redline-fare/issues/138) |
+| [Phase 22](legends.md#phase-22) | Mercedes-AMG ONE | Race Plus 차고·하이브리드 배분·공력 전환과 기준 랩을 검증한다. | [#139](https://github.com/SaehwanPark/redline-fare/issues/139) |
+| [Phase 23](legends.md#phase-23) | Porsche 919 Hybrid Evo | 369.4km/h 실측값과 최고속도·정상부 접지·기준 랩을 대조한다. | [#140](https://github.com/SaehwanPark/redline-fare/issues/140) |
+| [Phase 24](legends.md#phase-24) | Legends 선택과 기록 도전 | 메달 경계, 세 입력, 한영 화면과 개인·기준 고스트 격리를 확인한다. | [#141](https://github.com/SaehwanPark/redline-fare/issues/141) |
+| [Phase 25](legends.md#phase-25) | 통합 검증과 출시 후보 | 동일 후보의 신규 225랩, 기존 72조건, 도심 회귀와 성능·배포 예산을 확인한다. | [#142](https://github.com/SaehwanPark/redline-fare/issues/142) |
+
 <a id="post-launch"></a>
 
 ## Phase 12~17 · 도심과 서킷 주행 품질 개선 완료
