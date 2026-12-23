@@ -11,6 +11,9 @@ export class GateProgress {
   private backwards = 0;
   private air = 0;
   private readonly gates: number[];
+  private readonly perLap: number;
+  completed = 0;
+  lastLine = -1;
   distance = 0;
   gate = 0;
   inside = true;
@@ -21,6 +24,7 @@ export class GateProgress {
     readonly track: Track,
     readonly from: number,
     readonly length: number,
+    readonly laps = 1,
   ) {
     this.wheel = new TrackPosition(track, 0);
     this.gates = [0];
@@ -28,13 +32,18 @@ export class GateProgress {
       const d = track.points[index]!.s - from;
       if (d > 0 && d < length) this.gates.push(d);
     }
-    this.gates.push(length);
+    this.perLap = this.gates.length;
+    for (let lap = 1; lap < laps; lap++) {
+      for (let j = 0; j < this.perLap; j++) this.gates.push(lap * length + this.gates[j]!);
+    }
+    this.gates.push(length * laps);
   }
   reset(s: number) {
     this.previous = s;
     this.distance = gap(this.from, s, this.track.length);
     this.backwards = this.air = this.gate = 0;
-    this.start = this.finish = -1;
+    this.completed = 0;
+    this.start = this.finish = this.lastLine = -1;
     this.fault = null;
     this.inside = true;
   }
@@ -73,7 +82,11 @@ export class GateProgress {
       return;
     }
     const crossing = tick - (this.distance - gate) / ds;
-    if (this.gate === 0) this.start = crossing;
+    if (this.gate % this.perLap === 0) {
+      this.lastLine = crossing;
+      if (this.gate === 0) this.start = crossing;
+      else this.completed++;
+    }
     if (++this.gate === this.gates.length) this.finish = crossing;
   }
 }
