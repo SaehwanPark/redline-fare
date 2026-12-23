@@ -9,16 +9,25 @@ import { evidence, manifest, served, backends, catalog } from './legends-proof.m
 const controls = read('docs/data/legends/menu/controls.json');
 const failures = read('docs/data/legends/menu/storage.json');
 const assets = read('assets-manifest.json');
+const delayed = ['menu', 'stylesheet', 'preview', 'body', 'course', 'reference'];
 function capture(dir) {
   const base = readFileSync('ASSETS_LICENSE.md', 'utf8');
   const shipped = readFileSync(join(dir, 'site', 'ASSETS_LICENSE.md'), 'utf8');
   assert(shipped.startsWith(base));
-  const results = { append: shipped.slice(base.length), menus: [], recovery: [], city: [] };
+  const results = {
+    append: shipped.slice(base.length),
+    menus: [],
+    recovery: [],
+    city: [],
+    reconnect: [],
+  };
   for (const { backend, language, id, car, device } of controls) {
     const key = [backend, language, id, car, device].join('-');
     results.menus.push(read(dir, 'menu', key + '.json'));
   }
   for (const backend of backends) {
+    for (const test of delayed)
+      results.reconnect.push(read(dir, 'reconnect', backend + '-' + test + '.json'));
     results.recovery.push(read(dir, 'menu', backend + '-storage.json'));
     const prefix = backend === 'webgpu' ? 'gpu' : 'gl';
     const exams = [];
@@ -152,6 +161,23 @@ function check(r) {
   assert.equal(r.city.length, 2);
   assert.equal(r.menus.length, 12);
   assert.equal(r.recovery.length, 2);
+  assert.equal(r.reconnect.length, 12);
+  for (const [i, state] of r.reconnect.entries()) {
+    const test = delayed[i % delayed.length];
+    assert.equal(state.test, test);
+    assert.equal(state.backend, backends[Math.floor(i / delayed.length)]);
+    served(state, [state.name, 'circuits/gp.json', 'circuits/ghosts/gp-gt2.bin']);
+    assert.equal(state.target, 'Game AI · 2:15.469');
+    assert(state.refused > 0 && state.refused === state.failures.length);
+    assert(state.failures.every((f) => f === 'net::ERR_INTERNET_DISCONNECTED'));
+    const menu = test === 'menu' || test === 'stylesheet';
+    assert.deepEqual(state.alerts, menu ? ['Could not load circuit menu.'] : []);
+    if (test === 'reference') assert.equal(state.retry, 'running session');
+    else if (test === 'course') assert.equal(state.retry, 'same menu');
+    else if (test === 'body') assert(['same menu', 'reload'].includes(state.retry));
+    else assert.equal(state.retry, 'reload');
+  }
+  assert.equal(new Set(r.reconnect.map((s) => s.name)).size, 6);
   for (const [i, m] of r.menus.entries()) {
     const old = controls[i];
     served(m, ['circuits/' + m.id + '.json', 'circuits/ghosts/' + m.id + '-' + m.car + '.bin']);
@@ -201,6 +227,7 @@ function check(r) {
   console.log({
     menus: r.menus.length,
     recovery: r.recovery.length,
+    reconnected: r.reconnect.length,
     cold: r.city.map((v) => v.cold.wireBytes),
     assets: assets.assets.length,
   });

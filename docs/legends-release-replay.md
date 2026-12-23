@@ -142,10 +142,13 @@ npm run test:browser:license -- --quota --full
 npm run test:browser:license-mouse
 REDLINE_VIEWS_DIR="$root/menu" node --import tsx dev/legends/controls.ts
 REDLINE_VIEWS_DIR="$root/menu" node --import tsx dev/legends/storage.ts
+node --import tsx dev/legends/reconnect.ts
 node scripts/legends-interface.mjs "$root"
 ```
 
 캐시 없는 첫 전송과 크레딧의 다운로드·고지문을 각각 확인한다. `--quota`는 저장 불능을 유도한다. 쓰기가 거부된 같은 탭에서 면허 획득과 영업 진입을 확인한다. 정상 저장 조건에서는 첫 요금 정산과 다시 열기를 검사한다. [기록 도전](legends-challenge.md)과 같은 메뉴 조합, 연습, 개인 최고 기록과 AI 고스트의 선택, 용량 초과, 손상과 재시도를 비교한다.
+
+[연결 복구 검사](../dev/legends/reconnect.ts)는 새 탭마다 메뉴 스크립트·스타일·미리보기·차체 모듈·GP 코스·게임 AI 중 한 경로만 차단한다. Chrome이 요청 실패를 보고한 뒤 연결을 복원한다. 메뉴 또는 배경 그림을 다시 읽을 때는 페이지를 새로 연다. 코스는 같은 메뉴, AI는 같은 주행에서 다시 불러온다. 차체는 같은 메뉴에서 먼저 재시도하고 브라우저가 모듈 실패를 유지하면 다시 연다. 실제 재요청 바이트, 표시된 AI 기록, 가속과 영업 저장을 확인한다.
 
 ## 기준선과 신규 차량의 화면·음향
 
