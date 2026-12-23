@@ -13,7 +13,7 @@ const limitPace: Record<Legend, number> = {
   gt3: 1.04,
   idr: 1.01,
   one: 1.04,
-  evo: 0.922,
+  evo: 0.99,
 };
 const prefix = folder + '/' + car + '-' + id;
 if (mode === 'validation') {

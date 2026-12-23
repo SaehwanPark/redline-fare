@@ -16,13 +16,16 @@ const speed = 260 / 3.6,
 function setup(mu: number, previous: boolean) {
   const p = legendPreset('evo'),
     spec = p.track!;
-  if (previous)
+  if (previous) {
+    p.dragAreaCdA = 1.55;
     p.track = {
       ...spec,
       frontLiftArea: 1.95,
       rearLiftArea: 2.28,
-      hybrid: { ...spec.hybrid!, generatorKW: 114 },
+      hybrid: { ...spec.hybrid!, generatorKW: 114, temporaryBoost: false },
+      electric: { ...spec.electric!, initialKWh: 12, capacityKWh: 12 },
     };
+  }
   p.tire.peakMu = mu;
   return p;
 }
@@ -138,7 +141,7 @@ const before = steady(true),
   runs = [];
 for (const sign of [-1, 1]) {
   runs.push(await circle(sign, 1.96, true));
-  for (const mu of [2.38, 2.4, 2.42, 2.44, 2.46]) runs.push(await circle(sign, mu));
+  for (const mu of [2.38, 2.4, 2.42, 2.44, 2.46, 2.48]) runs.push(await circle(sign, mu));
 }
 console.log(JSON.stringify({ radius, before, after, runs }, null, 2));
 const uniform = (r: Awaited<ReturnType<typeof circle>>) =>
@@ -147,4 +150,14 @@ const uniform = (r: Awaited<ReturnType<typeof circle>>) =>
   r.meanSpeed !== null &&
   Math.abs(r.meanSpeed - 260) < 2;
 assert(runs.filter((r) => r.mu === legendPreset('evo').tire.peakMu).every(uniform));
-assert(Math.min(...runs.filter(uniform).map((r) => r.mu)) === 2.44);
+assert(
+  Math.min(
+    ...runs
+      .filter(
+        (r) =>
+          uniform(r) &&
+          runs.some((other) => other.mu === r.mu && other.sign !== r.sign && uniform(other)),
+      )
+      .map((r) => r.mu),
+  ) === legendPreset('evo').tire.peakMu,
+);

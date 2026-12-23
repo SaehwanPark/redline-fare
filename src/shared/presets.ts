@@ -114,6 +114,7 @@ export interface HybridSpec {
   readonly generatorKW: number;
   readonly electricCompressor: boolean;
   readonly frontFlapRad: number;
+  readonly temporaryBoost?: boolean;
   readonly frontRatio: number;
   readonly frontTorqueNm: number;
   readonly crankNm: number;

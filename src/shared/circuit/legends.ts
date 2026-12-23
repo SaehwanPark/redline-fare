@@ -262,7 +262,7 @@ function sprintPrototype(): VehiclePreset {
   p.comOffsetYM = -0.166;
   p.brakeForceMaxN = 55100;
   p.frontBrakeBias = 0.564;
-  p.dragAreaCdA = 1.55;
+  p.dragAreaCdA = 1.595;
   p.rollingResistanceN = 138;
   p.bodyColorHex = 0x4ec69c;
   const engineKW = 720 * 0.73549875,
@@ -278,8 +278,8 @@ function sprintPrototype(): VehiclePreset {
     bumpStopRate: 660000,
     electric: {
       // Fixed session allowance. The usable energy of the record car is unknown.
-      initialKWh: 12,
-      capacityKWh: 12,
+      initialKWh: 6,
+      capacityKWh: 6,
       chargeKW: 360,
       recovery: 0.855,
       efficiency: 0.965,
@@ -294,7 +294,8 @@ function sprintPrototype(): VehiclePreset {
       crankNm: 0,
       frontTorqueNm: 218,
       frontRatio: 14.8,
-      generatorKW: 128,
+      generatorKW: 50,
+      temporaryBoost: true,
       electricCompressor: false,
       frontFlapRad: 0.105,
       reserveKWh: 1.9,
@@ -303,7 +304,7 @@ function sprintPrototype(): VehiclePreset {
     },
   };
   Object.assign(p.tire, {
-    peakMu: 2.44,
+    peakMu: 2.46,
     loadSensitivity: 0.012,
     frontGripBias: 0.975,
     refWheelLoadN: 3000,

@@ -74,7 +74,19 @@ export class HybridDrive implements HybridTelemetry {
       compressor === 0 && brake === 0 && !reverse
         ? e.harvest(h.generatorKW * this.boost * (this.engineKW / h.engineKW), dt)
         : 0;
-    const assist = reverse || brake > 0 ? 0 : pedal * reserve;
+    let assist = reverse || brake > 0 ? 0 : pedal * reserve;
+    if (h.temporaryBoost && assist > 0) {
+      // Reserve energy for filling turbo and shift gaps and overcoming drag.
+      // Use a fixed low-drag reference to avoid a feedback loop with DRS.
+      const roadPower = 0.6125 * p.dragAreaCdA * (1 - e.spec.dragReduction) * speed ** 3;
+      const load = clamp01((roadPower / (1000 * h.engineKW) - 0.45) / 0.6);
+      const fraction = Math.max(1 - this.clutch, 1 - this.boost, 0.15 + 0.85 * load);
+      // In sustained high-g turns share the demand before the rears
+      // saturate, even at part throttle. No front drive under braking.
+      const transfer = clamp01((Math.abs(lateral) / 9.81 - 3.1) / 1.1);
+      const straight = clamp01((pedal - 0.7) / 0.3) * fraction;
+      assist = (straight + transfer * (pedal - straight)) * reserve;
+    }
     const front =
       assist *
       gearing *
