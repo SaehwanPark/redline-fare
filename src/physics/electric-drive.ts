@@ -16,7 +16,9 @@ export class ElectricDrive implements ElectricTelemetry {
   opening = 0;
   private steady = 0;
   wingRad = 0.37;
-  energyKWh: number;
+  // A numeric field from construction lets V8 update the charge in place
+  // instead of boxing a new double on every transfer.
+  energyKWh = 0;
   readonly capacityKWh: number;
   constructor(readonly spec: ElectricSpec) {
     this.energyKWh = spec.initialKWh;
