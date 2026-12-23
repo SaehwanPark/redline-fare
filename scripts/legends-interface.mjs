@@ -10,6 +10,17 @@ const controls = read('docs/data/legends/menu/controls.json');
 const failures = read('docs/data/legends/menu/storage.json');
 const assets = read('assets-manifest.json');
 const delayed = ['menu', 'stylesheet', 'preview', 'body', 'course', 'reference'];
+
+function initialLoad(dir, backend) {
+  const { url, assets, ...record } = read(dir, 'cold', 'local-' + backend + '.json');
+  // Keep the requested files, excluding the local server's ephemeral port.
+  const files = assets.map(({ url: request, ...item }) => {
+    assert(request.startsWith(url));
+    return { ...item, path: request.slice(url.length) || 'index.html' };
+  });
+  return { ...record, assets: files };
+}
+
 function capture(dir) {
   const base = readFileSync('ASSETS_LICENSE.md', 'utf8');
   const shipped = readFileSync(join(dir, 'site', 'ASSETS_LICENSE.md'), 'utf8');
@@ -35,7 +46,7 @@ function capture(dir) {
       for (const language of ['ko', 'en'])
         exams.push(read(dir, group, prefix + '-' + language + '.json'));
     results.city.push({
-      cold: read(dir, 'cold', 'local-' + backend + '.json'),
+      cold: initialLoad(dir, backend),
       credits: read(dir, 'credits', backend + '.json'),
       backup: read(dir, 'backups', backend + '.json'),
       mouse: read(dir, 'license-mouse', prefix + '.json'),
@@ -106,6 +117,9 @@ function city({ cold, credits, backup, exams, mouse }, backend) {
   served(cold);
   assert.equal(cold.backend.toLowerCase(), backend);
   assert(!cold.isolated && cold.wireBytes > 0 && cold.wireBytes <= 20000000);
+  assert(cold.timingBytes > 0 && cold.timingBytes <= 20000000);
+  assert(cold.assets.every((a) => a.status === 200 && a.bytes > 0));
+  assert.deepEqual(cold.assets.map((a) => a.path).sort(), Object.keys(cold.candidate.files).sort());
   assert.equal(
     cold.assets.reduce((s, a) => s + a.bytes, 0),
     cold.wireBytes,
@@ -122,6 +136,10 @@ function city({ cold, credits, backup, exams, mouse }, backend) {
   assert.deepEqual(credits.notices, ['Figtree', ...assets.software.map((s) => s.name)]);
   served(backup);
   assert.equal(backup.backend, backend);
+  assert.deepEqual(backup.garage, ['ff_compact', 'rr_classic']);
+  assert.equal(backup.wallet, 7);
+  assert.equal(backup.completed, 13);
+  assert.equal(backup.totalStars, 45);
   assert.equal(backup.invalidRejected, 5);
   assert.deepEqual(backup.protected, [
     'quota',
@@ -142,18 +160,30 @@ function city({ cold, credits, backup, exams, mouse }, backend) {
       assert.equal(e.firstFare, 3422);
       assert.equal(e.progression.license, 'issued');
       assert.equal(e.progression.completedCalls, 1);
+      assert.equal(e.progression.wallet, 114);
       assert.deepEqual(e.progression, exams[0].progression);
     }
   }
   served(mouse);
   assert.equal(mouse.backend.toLowerCase(), backend);
-  assert(
-    mouse.peak > 0 &&
-      mouse.peak <= 100 &&
-      mouse.skills >= 80 &&
-      mouse.road >= 80 &&
-      mouse.payout > 0,
-  );
+  assert(mouse.peak > 0 && mouse.peak <= 100);
+  assert.equal(mouse.skills, 100);
+  assert.equal(mouse.road, 100);
+  assert.equal(mouse.trip, 3636);
+  assert.equal(mouse.payout, 147);
+}
+
+function frames(actual, prior) {
+  assert.equal(actual.frames, prior.frames);
+  assert(actual.calls > 0 && actual.calls <= 100);
+}
+
+function saveNotice(message) {
+  // The live lap clock and delta keep running until IndexedDB settles.
+  const [lap, clock, label, best, s1, s2, s3, delta, ...notice] = message.split('\n');
+  assert.match(clock, /^\d+:\d\d\.\d{3}$/);
+  assert.match(delta, /^Δ [+-]\d+\.\d{3}$/);
+  return [lap, label, best, s1, s2, s3, ...notice];
 }
 
 function check(r) {
@@ -202,7 +232,11 @@ function check(r) {
     ])
       assert.deepEqual(m[k], old[k], k);
     assert.equal(m.drills.length, 2);
-    assert(m.stats.calls <= 100);
+    for (const [j, run] of m.drills.entries()) {
+      frames(run, old.drills[j]);
+      assert.equal(run.time, old.drills[j].time);
+    }
+    frames(m.stats, old.stats);
   }
   for (const [i, backend] of backends.entries()) {
     city(r.city[i], backend);
@@ -211,18 +245,18 @@ function check(r) {
     served(s, ['circuits/gp.json', 'circuits/ghosts/gp-evo.bin']);
     assert.equal(s.backend, backend);
     assert.equal(s.ai, old.ai);
+    frames(s.first, old.first);
     assert.deepEqual(s.original, old.original);
     assert.deepEqual(s.retained, old.retained);
-    assert.deepEqual(
-      s.recovery.map((p) => [p.problem, p.label]),
-      old.recovery.map((p) => [p.problem, p.label]),
-    );
-    assert.deepEqual(
-      s.quotaResults.map((p) => [p.mode, p.label]),
-      old.quotaResults.map((p) => [p.mode, p.label]),
-    );
+    assert.deepEqual(s.recovery, old.recovery);
     assert.equal(s.recovery.length, 4);
     assert.equal(s.quotaResults.length, 3);
+    for (const [j, result] of s.quotaResults.entries()) {
+      const prior = old.quotaResults[j];
+      frames(result.stats, prior.stats);
+      for (const k of ['mode', 'label', 'restored']) assert.equal(result[k], prior[k]);
+      assert.deepEqual(saveNotice(result.notice), saveNotice(prior.notice));
+    }
   }
   console.log({
     menus: r.menus.length,

@@ -9,6 +9,7 @@ import { keys } from './art-zip-replay.mjs';
 import { differences, verifyOutside } from './art-pixel-changes.mjs';
 
 const archive = 'docs/data/legends/release/stills.json.gz';
+const published = 'docs/data/legends/release/stills-published.json.gz';
 const previous = packed('docs/metrics/1.39.0-release-views.json.gz').after;
 const dir = argv[2];
 const groups = ['production-views', 'production-repeat'];
@@ -104,7 +105,7 @@ function check({ manifest, rows }) {
     assert.equal(pairs.length, routes.length);
     routes.forEach(([a, b], i) => {
       verifyOutside(pairs[i]);
-      if (png[a] === png[b]) assert.equal(pairs[i].length, 0);
+      assert.equal(png[a] === png[b], pairs[i].length === 0);
       if (pairs[i].length) console.log(key, a, b, pairs[i].slice(0, 4));
     });
     if (png[0] === png[2]) exact++;
@@ -112,16 +113,44 @@ function check({ manifest, rows }) {
   }
   console.log({ cases: keys.length, exact, duplicates, max });
 }
-if (dir && argv[3] === '--check') {
-  // Fresh checkout with published tapes. Require a known complete PNG,
-  // including the two documented one-channel variations on WebGPU.
-  const saved = packed(archive);
+// Preserve the first comparison. Check the repeat made from the repository
+// tapes independently against both original 1.39.0 PNGs before recording it.
+function compareTapes(saved, replay) {
+  assert.deepEqual(replay.manifest, saved.manifest);
   check(saved);
+  check(replay);
+  for (const key of keys)
+    for (const row of replay.rows[key].passes)
+      for (const field of ['files', 'reference'])
+        assert.deepEqual(row[field], saved.rows[key].passes[0][field]);
+}
+
+if (!dir || argv[3] === '--check') {
+  const saved = packed(archive);
+  const replay = packed(published);
+  compareTapes(saved, replay);
+  if (dir) checkHashes(saved, replay);
+} else {
+  const result = capture(argv[3]);
+  if (argv[4] === '--published') {
+    compareTapes(packed(archive), result);
+    save(published, result);
+  } else {
+    assert.equal(argv.length, 4);
+    check(result);
+    save(archive, result);
+  }
+}
+
+function checkHashes(saved, replay) {
+  // A new raster still needs a full pixel comparison with the original ZIP.
   assert.deepEqual(read(dir, 'candidate.json'), saved.manifest);
   assert.equal(file(dir, 'sample.zip'), saved.manifest.zip);
   for (const key of keys) {
     const prior = saved.rows[key].passes;
-    const known = [...prior, ...previous.rows[key].main.passes].map((p) => p.png);
+    const known = [...prior, ...replay.rows[key].passes, ...previous.rows[key].main.passes].map(
+      (p) => p.png,
+    );
     for (const group of groups) {
       const current = read(dir, group, key + '.json');
       assert.equal(current.png, file(dir, group, key + '.png'));
@@ -149,8 +178,4 @@ if (dir && argv[3] === '--check') {
     }
   }
   console.log('Verified both fresh captures against the archived production hashes');
-} else if (dir) {
-  const result = capture(argv[3]);
-  check(result);
-  save(archive, result);
-} else check(packed(archive));
+}
