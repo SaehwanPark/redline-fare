@@ -1,3 +1,4 @@
+import { HybridDrive } from './hybrid-drive';
 import { ElectricDrive } from './electric-drive';
 import { clamp } from '../shared/math';
 import type { TrackSpec, VehiclePreset } from '../shared/presets';
@@ -38,10 +39,12 @@ export class TrackDynamics implements TrackTelemetry {
   angularLimits = 0;
   private readonly pressure = new Float64Array(4).fill(1);
   readonly electric?: ElectricDrive;
+  readonly hybrid?: HybridDrive;
   constructor(readonly spec: TrackSpec) {
     if (spec.electric) {
       this.electric = new ElectricDrive(spec.electric);
-      this.cylinders = 0;
+      this.cylinders = spec.hybrid?.cylinders ?? 0;
+      if (spec.hybrid) this.hybrid = new HybridDrive(spec.hybrid, this.electric);
     }
   }
   drive(
@@ -53,7 +56,16 @@ export class TrackDynamics implements TrackTelemetry {
     dt: number,
     brake = 0,
     lateral = 0,
+    traction = 1,
   ) {
+    if (this.hybrid) {
+      this.hybrid.deliver(p, out, speed, throttle, rpm, dt, brake, lateral, traction);
+      this.boost = this.hybrid.boost;
+      this.axleFrontNm = 2 * out.frontLeftTorqueNm;
+      this.axleRearNm = 2 * out.rearLeftTorqueNm;
+      this.absMask = 0;
+      return;
+    }
     const turbo = this.spec.model === 'gt2';
     const demandBoost = turbo ? throttle * clamp((rpm - 1300) / 1300, 0, 1) : 0;
     this.boost +=

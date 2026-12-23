@@ -58,6 +58,20 @@ export class ElectricDrive implements ElectricTelemetry {
     this.motorKW = Math.min(requestKW, delivered / step);
     return requestKW > 0 ? Math.min(1, this.motorKW / requestKW) : 1;
   }
+  // Exhaust energy can charge the DC bus only up to the remaining room.
+  // It is accounted for once, independently of wheel regeneration.
+  harvest(requestKW: number, dt: number) {
+    const time = dt / 3600;
+    const stored = Math.min(
+      this.capacityKWh - this.energyKWh,
+      requestKW * time * this.spec.recovery,
+    );
+    const recovered = stored / this.spec.recovery;
+    this.recoveredKWh += recovered;
+    this.lossesKWh += recovered - stored;
+    this.energyKWh += stored;
+    return recovered / time;
+  }
   // Allocate only service braking actually transmitted by a grounded tyre
   // after ABS and combined-slip limits. Friction fills the remainder.
   blend(force: number, speed: number, dt: number, motorLimitN: number) {

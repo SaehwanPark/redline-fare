@@ -5,6 +5,13 @@ import { legends, records, type Legend } from '../../src/shared/circuit/legends'
 
 // Frozen before the first vehicle implementation in docs/legends-reference.md.
 const gates: Record<Legend, number[][]> = {
+  one: [
+    [202, 30],
+    [106, 21],
+    [22, 4],
+    [324, 26],
+    [11.35, 1.3],
+  ],
   idr: [
     [228, 34],
     [125, 24],
