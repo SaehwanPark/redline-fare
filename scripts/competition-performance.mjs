@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { argv } from 'node:process';
 import { file, read, sha } from './art-camera-views.mjs';
-import { backends, directory, evidence, verified } from './competition-proof.mjs';
+import { archive, backends, directory, evidence, verified } from './competition-proof.mjs';
 import { packSamples, unpackSamples } from './competition-frames.mjs';
 import { laps } from './competition-results.mjs';
 
@@ -183,4 +183,66 @@ function check({ rows, before }, manifest) {
   }
 }
 
-evidence('timing', collect, check);
+// Keep the human-readable measurements tied to the same validated
+// samples. The two pre-fix diagnostics are never counted as candidate rows.
+function measurements(rows) {
+  const lines = [
+    'group,circuit,kind,entrants,illumination,width,height,renderer,rounds,seconds,frames,' +
+      'p95_ms,p99_ms,maximum_ms,over_33_4_ms,draws_internal,draws_native,scale_min,scale_max,' +
+      'heap_before_B,heap_after_B,max_heap_MiB,audible_frames,peak_amplitude,all_inputs,' +
+      'active_ticks,missing_inputs,tape_sha256,frame_sha256',
+  ];
+  function addRow(group, { tape: t, result: r, summary: s, before, menu, after, samples }) {
+    const missing = r.active + r.round * t.warmup - r.inputs;
+    const values = [
+      group,
+      t.id,
+      t.kind,
+      t.initial.length,
+      r.stage,
+      r.width,
+      r.height,
+      r.api,
+      r.round,
+      s.seconds,
+      s.frames,
+      s.p95,
+      s.p99,
+      s.worst,
+      s.slow,
+      s.statsPeak,
+      s.native,
+      s.minScale,
+      s.maxScale,
+      before ?? menu,
+      after,
+      s.heapMiB,
+      s.audible,
+      s.soundPeak,
+      r.inputs,
+      r.active,
+      missing,
+      t.digest,
+      samples.hash,
+    ];
+    assert(values.every((v) => typeof v === 'string' || Number.isFinite(v)));
+    lines.push(values.join(','));
+  }
+  for (const group of ['timing', 'sizes', 'long']) {
+    for (const key of Object.keys(rows)
+      .filter((k) => expected[k].group === group)
+      .sort()) {
+      const row = rows[key];
+      addRow(group, row);
+      if (row.reentry) addRow('reentry', row.reentry);
+    }
+  }
+  assert.equal(lines.length, 67);
+  return lines.join('\n') + '\n';
+}
+
+const { rows } = evidence('timing', collect, check);
+const dir = argv[2] && !argv.includes('--archive') ? join(argv[2], 'checked') : archive;
+const csv = join(dir, 'timing.csv');
+if (argv[2]) writeFileSync(csv, measurements(rows));
+else assert.equal(readFileSync(csv, 'utf8'), measurements(rows));
