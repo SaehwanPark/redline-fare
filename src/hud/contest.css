@@ -1,0 +1,59 @@
+.ct-menu header .ct-disciplines {
+  display: flex;
+  border-radius: 10px;
+  align-items: center;
+  gap: 0.25em;
+  background: #06111f;
+  border: 1px solid #91abb633;
+  padding: 3px;
+}
+.ct-menu header .ct-disciplines button {
+  flex: none;
+  color: var(--muted);
+  border-radius: 7px;
+  padding: 0.53em 1.05em;
+  font-size: 0.96em;
+}
+.ct-menu header .ct-disciplines button[aria-pressed='true'] {
+  color: #021e2a;
+  background: var(--gold);
+}
+.ct-disciplines .ct-chequer {
+  margin: 0 0.45em;
+}
+.ct-rules {
+  display: grid;
+  gap: 0.58em;
+  border-left: 3px solid var(--gold);
+  padding-left: 1em;
+}
+.ct-rules b {
+  color: var(--gold);
+  font-size: 0.95em;
+}
+.ct-match .ct-go {
+  width: 100%;
+}
+.ct-match .ct-selects select {
+  padding-inline: 0.35em;
+}
+@media (max-width: 1000px) {
+  .ct-menu header .ct-disciplines button {
+    padding: 0.48em 0.68em;
+  }
+}
+.ct-duel-clock {
+  display: grid;
+  gap: 0.18em;
+  min-width: 10.6em;
+}
+.ct-duel-clock b {
+  font-size: 1.16em;
+  color: var(--gold);
+}
+.ct-duel-clock span {
+  font-size: 1.37em;
+}
+.ct-verdict {
+  color: var(--aqua);
+}

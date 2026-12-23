@@ -15,6 +15,7 @@ declare global {
   }
 }
 const root = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/28';
+const battle = process.argv.includes('--battle');
 const quick = process.argv.includes('--quick');
 const seconds = quick ? 10 : 180;
 const dir = root + (quick ? '/quick' : '/budget');
@@ -55,8 +56,13 @@ await withPreview(
         await page.goto(url);
         await page.click('.title-track');
         await page.locator('.ct-routes button').nth(1).click();
-        await page.locator('.ct-setup>.ct-choice:first-child button').nth(1).click();
-        await page.check('.ct-live-option');
+        if (battle) {
+          await page.click('.ct-battle');
+          await page.locator('.ct-battle-route select').first().selectOption('3');
+        } else {
+          await page.locator('.ct-setup>.ct-choice:first-child button').nth(1).click();
+          await page.check('.ct-live-option');
+        }
         await page.locator('.ct-selects select').first().selectOption('rr_classic');
         await page.click('.ct-go');
         await page.waitForFunction(
@@ -71,6 +77,7 @@ await withPreview(
           const { testField: field, circuitHooks: hooks, drawCount: counter } = window;
           const player = field.cars[0]!,
             rival = field.cars[1]!;
+          const opening = field.cars.map((c) => c.state.tick);
           const step = hooks.step;
           let inputs = 0;
           hooks.step = () => {
@@ -125,8 +132,9 @@ await withPreview(
             panMax,
             frames: Array.from(values.subarray(0, n)),
             inputs,
-            ticks: player.state.tick,
-            other: rival.state.tick,
+            opening,
+            ticks: player.state.tick - opening[0]!,
+            other: rival.state.tick - opening[1]!,
             webgpu: !!counter.webgpu,
           };
         }, seconds);
@@ -139,6 +147,7 @@ await withPreview(
           revision,
           backend,
           chrome: browser.version(),
+          battle,
           ...details,
           errors,
           seconds: ms.reduce((a, b) => a + b, 0) / 1000,

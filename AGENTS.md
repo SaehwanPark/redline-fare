@@ -26,6 +26,8 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [1.43.0 실시간 상대](docs/competition-live.md)는 `REDLINE_VIEWS_DIR`를 정해 `python3 dev/competition/matrix.py`로 117회 입력과 재생을 대조한다. `node scripts/competition-live.mjs`로 두 차량의 게이트와 21개 기동, Chrome 주행과 프레임 간격을 재집계한다.
 
+[1.44.0 배틀](docs/competition-battle.md)은 `python3 dev/competition/matrix.py --battle`로 12개 경로의 양쪽 역할을 대조한다. `node scripts/competition-battles.mjs`로 72조건, 100회 교대와 별도 추월·격차 판정 12건을 다시 확인한다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서

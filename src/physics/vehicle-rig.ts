@@ -726,11 +726,18 @@ export class VehiclePhysicsRig {
     this.finish(dt);
   }
 
+  // A staggered launch holds the second entrant off the live grid until
+  // its own starting tick. Neither controller can move a running chassis.
+  setOnGrid(enabled: boolean) {
+    this.chassisBody.setEnabled(enabled);
+  }
+
   // Each chassis samples the same pre-step scene. Integrate once for the field.
-  stepField(inputs: readonly Readonly<RawInputFrame>[]) {
+  stepField(inputs: readonly Readonly<RawInputFrame>[], waiting = -1) {
     const cars = this.field;
     if (cars.length !== inputs.length || !this.terrain) throw Error('Missing grid input');
     for (let i = 0; i < cars.length; i++) {
+      if (i === waiting) continue;
       const car = cars[i]!;
       car.lastImpulseNs = 0;
       car.racingContact.mask = car.racingContact.began = 0;
@@ -738,7 +745,7 @@ export class VehiclePhysicsRig {
     }
     stepRigidWorld(this.world, this.eventQueue);
     this.eventQueue.drainContactForceEvents(this.fieldContact);
-    for (let i = 0; i < cars.length; i++) cars[i]!.finish(FIXED_DT);
+    for (let i = 0; i < cars.length; i++) if (i !== waiting) cars[i]!.finish(FIXED_DT);
   }
 
   private readonly fieldContact = (ev: RAPIER.TempContactForceEvent) => {

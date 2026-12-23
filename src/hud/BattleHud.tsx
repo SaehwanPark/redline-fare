@@ -1,0 +1,129 @@
+import type { ComponentChildren } from 'preact';
+import type { BattleJudge, BattlePosition, Decision } from '../shared/circuit/battle';
+import type { Section } from '../shared/circuit/practice';
+import { focusPrimary } from './circuit-focus';
+
+export interface ContestPanels {
+  status: ComponentChildren;
+  banner: ComponentChildren;
+  dialog: ComponentChildren;
+  section: Section | null;
+  over: boolean;
+}
+export interface ContestActions {
+  en: boolean;
+  paused: boolean;
+  pad: boolean;
+  resume: () => void;
+  retry: () => void;
+  retire: () => void;
+  leave: () => void;
+}
+export function battlePanels(
+  judge: Readonly<BattleJudge>,
+  cars: readonly BattlePosition[],
+  section: Section,
+  actions: ContestActions,
+): ContestPanels {
+  const { en, paused, pad, resume, retry, retire, leave } = actions;
+  const t = (ko: string, eng: string) => (en ? eng : ko);
+  const role = judge.leader === 0 ? t('선행', 'Leader') : t('후행', 'Chaser');
+  const mode = judge.setup.rule === 'classic' ? 'Classic' : 'Breakaway';
+  const total = section.to - section.from;
+  const left = Math.max(0, Math.ceil(total - cars[0]!.distance));
+  const gap = cars[0]!.distance - cars[1]!.distance;
+  const next = judge.decision === 'swap' || judge.decision === 'both';
+  const label = t('라운드', 'Round') + ' ' + judge.round + ' · ' + role;
+  const messages: Record<Decision, string> = {
+    pass: t('유효 추월', 'Clean pass'),
+    breakaway: t('3초 격차', '3 s lead'),
+    both: t('동시 실격 · 재경기', 'Both disqualified · Replay'),
+    swap: t('승부 미정 · 역할 교대', 'No winner · Swap roles'),
+    recovery: t('차량 복구로 실격', 'Recovery · Disqualified'),
+    retire: t('기권', 'Retired'),
+    reverse: t('역주행', 'Wrong way'),
+    shortcut: t('경로 이탈 · 게이트 누락', 'Shortcut or missed gate'),
+    running: t('롤링 출발', 'Rolling start'),
+  };
+  const headline = judge.over
+    ? judge.winner === 0
+      ? t('승리', 'Victory')
+      : t('패배', 'Defeat')
+    : t('일시정지', 'Paused');
+  const entering = Math.ceil(-cars[judge.chaser]!.distance);
+  return {
+    over: judge.over,
+    section,
+    status: (
+      <div class="ct-duel-clock">
+        <small>
+          {mode} · {section.name === 'Full' ? t('전체', 'Full') : section.name}
+        </small>
+        <b>{label}</b>
+        <span>
+          {gap >= 0 ? t('앞섬', 'Ahead') : t('뒤짐', 'Behind')} {Math.abs(gap).toFixed(1)} m
+        </span>
+        <small>
+          {t('남은 거리', 'To finish')} {left} m
+        </small>
+      </div>
+    ),
+    banner: next ? (
+      <div>{messages[judge.decision]}</div>
+    ) : !judge.started ? (
+      <div>
+        {messages.running} · {entering} m
+        <small>
+          {t('자동 진입 · 후행 통과 후 조작', 'Auto roll · Drive after chaser crosses')}
+        </small>
+      </div>
+    ) : judge.held > 0 ? (
+      <div>
+        {t('추월 유지', 'Hold pass')} {(judge.held / 120).toFixed(2)} / 1 s
+      </div>
+    ) : null,
+    dialog:
+      paused || judge.over ? (
+        <div
+          class={judge.over ? 'ct-stop ct-result' : 'ct-stop'}
+          key={judge.over ? 'result' : 'pause'}
+        >
+          <section role="dialog" aria-modal="true" aria-label={headline}>
+            <small>
+              {mode} · {label}
+            </small>
+            <h2>{headline}</h2>
+            {judge.over ? (
+              <p class="ct-verdict">{messages[judge.decision]}</p>
+            ) : (
+              <p>
+                {t(
+                  '차량 복구는 실격으로 처리됩니다.',
+                  'Recovering the car ends this battle in disqualification.',
+                )}
+              </p>
+            )}
+            {judge.over ? (
+              <button class="ct-go" ref={focusPrimary} onClick={retry}>
+                {t('다시 대결', 'Rematch')} <span>{pad ? 'Y' : 'R'}</span>
+              </button>
+            ) : (
+              <>
+                <button class="ct-go" ref={focusPrimary} onClick={resume}>
+                  {t('계속 주행', 'Resume')} <span>{pad ? 'B' : 'Esc'}</span>
+                </button>
+                <button class="ct-retire" onClick={retire}>
+                  {t('기권', 'Retire')}
+                </button>
+              </>
+            )}
+            {judge.over && (
+              <button class="ct-leave" onClick={leave}>
+                {t('서킷 선택으로', 'Circuit menu')} {pad ? 'B' : 'Esc'}
+              </button>
+            )}
+          </section>
+        </div>
+      ) : null,
+  };
+}

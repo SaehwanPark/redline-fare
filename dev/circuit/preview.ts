@@ -29,7 +29,10 @@ export async function withPreview(
               );
             }
             if (competition && id.endsWith('/src/circuit-session.tsx'))
-              return code.replace('draw(false)', 'window.testField=field;draw(false)');
+              return code.replace(
+                'session.input.resetForCircuit();',
+                'window.testField=field;session.input.resetForCircuit();',
+              );
             if (legend && id.endsWith('/dev/circuit/probe.ts'))
               return code
                 .replace(
@@ -51,8 +54,8 @@ export async function withPreview(
                 (film ? (legend ? '../legends/film' : 'film-probe') : 'probe') +
                 ".ts';\n" +
                 code.replace(
-                  'draw(false)',
-                  'attach(window.circuitHooks,()=>clock,replay);draw(false)',
+                  'session.input.resetForCircuit();',
+                  'attach(window.circuitHooks,()=>clock,replay);session.input.resetForCircuit();',
                 )
               );
           },

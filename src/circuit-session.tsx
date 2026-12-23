@@ -1,3 +1,7 @@
+import { Battle, battleGrid } from './core/competition/battle';
+import { battleRoutes } from './shared/circuit/battle';
+import { battleChoice, type Contest } from './shared/circuit/contest';
+import { battlePanels } from './hud/BattleHud';
 import { CircuitField, stationBefore } from './core/competition/field';
 import { connectedPad, moveInMenu, watchPad } from './input/gamepad-menu';
 import { CornerGuide } from './shared/circuit/guide';
@@ -24,7 +28,13 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
     let setup = readSetup(),
       loading = false,
       failed = false;
+    let contest: Contest | null = null;
     let menuId = 0;
+    function selectContest(next: Contest | null) {
+      contest = next;
+      failed = false;
+      menu();
+    }
     let onPad: (pressed: number) => void = setupPad;
     const unwatch = watchPad((pressed) => {
       if (!loading) onPad(pressed);
@@ -33,7 +43,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       const root = hud.querySelector('.ct-menu');
       if (!root) return;
       if (pressed & (1 << 9)) void go();
-      else if (setup.attack && pressed & 4) change(nextGhost(setup));
+      else if (!contest && setup.attack && pressed & 4) change(nextGhost(setup));
       else moveInMenu(root, pressed, back, go);
     }
     function change(s: Setup) {
@@ -62,8 +72,9 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
         return;
       if (e.code === 'Escape') back();
       else if (e.target instanceof HTMLSelectElement) return;
+      else if (e.code === 'KeyB') selectContest(battleChoice);
       else if (e.code === 'KeyN') change({ ...setup, guide: !setup.guide });
-      else if (setup.attack && e.code === 'KeyG') change(nextGhost(setup));
+      else if (!contest && setup.attack && e.code === 'KeyG') change(nextGhost(setup));
       else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) void go();
     }
     function menu() {
@@ -72,10 +83,12 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       const map = index[setup.id];
       const token = ++menuId;
       const k = recordKey(setup, map.version, settings);
-      const best = readLap(k, map.length);
+      const best = contest ? null : readLap(k, map.length);
       const show = (seconds: number) =>
         render(
           <CircuitMenu
+            contest={contest}
+            selectContest={selectContest}
             language={settings.language}
             setup={setup}
             best={seconds}
@@ -88,7 +101,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
           hud,
         );
       show(best?.time ?? Infinity);
-      if (!loading && setup.group === 'legends' && setup.attack)
+      if (!loading && !contest && setup.group === 'legends' && setup.attack)
         void loadLegendBest(k, map.length).then(({ lap }) => {
           if (menuId === token && lap && lap.time !== (best?.time ?? Infinity)) show(lap.time);
         });
@@ -106,7 +119,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
         const track = parseTrack(await response.json(), setup.id);
         if (track.version !== index[setup.id].version || track.length !== index[setup.id].length)
           throw new Error('Unexpected layout');
-        onPad = await drive(canvas, hud, settings, setup, track, menu, () => {
+        onPad = await drive(canvas, hud, settings, setup, track, contest, menu, () => {
           setup = { ...setup, practice: null, attack: true };
           void go();
         });
@@ -128,15 +141,28 @@ async function drive(
   settings: DriverSettings,
   setup: Setup,
   track: Track,
+  contest: Contest | null,
   menu: () => void,
   attack: () => void,
 ) {
+  const solo = setup;
+  if (contest) setup = { ...solo, practice: null, attack: false, live: false };
+  function remember() {
+    solo.hood = setup.hood;
+    solo.guide = setup.guide;
+    return writeSetup(solo);
+  }
+  const route = contest ? battleRoutes(setup.id, index[setup.id])[contest.route]! : null;
   const section =
     setup.practice === null ? null : sections(setup.id, index[setup.id])[setup.practice]!;
   let practice = section ? new PracticeTimer(track, section) : null;
   let previous: PracticeTimer | null = null;
   const live = setup.live && !setup.attack && !practice;
-  const start = live ? stationBefore(track, 125) : (practice?.start ?? circuitStart(setup, track));
+  const start = route
+    ? battleGrid(track, route)
+    : live
+      ? stationBefore(track, 125)
+      : (practice?.start ?? circuitStart(setup, track));
   const key = recordKey(setup, track.version, settings);
   const fixed = setup.group === 'legends';
   const prior = fixed && setup.attack ? await loadLegendBest(key, track.length) : null;
@@ -150,18 +176,24 @@ async function drive(
   });
   sim.loadPreset(spec, true);
   if (practice) sim.reset();
-  const field = live
-    ? new CircuitField(
-        sim,
-        track,
-        [start, stationBefore(track, 110)].map((index) => ({
-          preset: spec,
-          mode: sim.getDrivingMode(),
-          start: index,
-        })),
-        71,
-      )
-    : null;
+  const battle =
+    contest && route
+      ? new Battle(sim, track, route, spec, sim.getDrivingMode(), contest, 71)
+      : null;
+  const field =
+    battle?.field ??
+    (live
+      ? new CircuitField(
+          sim,
+          track,
+          [start, stationBefore(track, 110)].map((index) => ({
+            preset: spec,
+            mode: sim.getDrivingMode(),
+            start: index,
+          })),
+          71,
+        )
+      : null);
   let renderer: RendererController;
   try {
     renderer = await RendererController.create(canvas, layout, sim.getPreset());
@@ -179,20 +211,21 @@ async function drive(
     }
   }
   if (section) renderer.markPractice(section);
+  if (route && route.name !== 'Full') renderer.markPractice(route);
   renderer.circuitTime = setup.time;
   renderer.hoodView = setup.hood;
   function toggleView() {
     renderer.hoodView = setup.hood = !setup.hood;
-    if (!writeSetup(setup)) unsaved = true;
+    if (!remember()) unsaved = true;
   }
   const guide = new CornerGuide(track, setup.guide);
   renderer.guide = guide;
   function toggleGuide() {
     guide.enabled = setup.guide = !setup.guide;
-    if (!writeSetup(setup)) unsaved = true;
+    if (!remember()) unsaved = true;
   }
   let idle = true,
-    unsaved = !writeSetup(setup),
+    unsaved = !remember(),
     lapFailed = false,
     reset = false;
   function fresh() {
@@ -213,7 +246,7 @@ async function drive(
     if (!replay) return;
     Object.assign(setup, nextGhost(setup));
     replay.select(ghostChoice(setup));
-    if (!writeSetup(setup)) unsaved = true;
+    if (!remember()) unsaved = true;
   }
   const v = sim.getSnapshot();
   function leave() {
@@ -225,12 +258,30 @@ async function drive(
     reset = true;
     session.restart();
   }
+  function retire() {
+    if (!battle) return;
+    battle.judge.concede(0, 'retire');
+    draw(false);
+  }
   function draw(paused: boolean) {
     guide.update(clock.loc, v.speedMs);
     const gamepad = !!connectedPad();
-    const blocked = gamepad && !paused && !practice?.done && !session.startForController();
+    const blocked =
+      gamepad && !paused && !practice?.done && !battle?.judge.over && !session.startForController();
+    const panels = battle
+      ? battlePanels(battle.judge, battle.progress, battle.route, {
+          en: settings.language === 'en',
+          paused,
+          pad: gamepad,
+          resume: session.toggle,
+          retry: restart,
+          retire,
+          leave,
+        })
+      : undefined;
     render(
       <CircuitHud
+        contest={panels}
         setup={setup}
         practice={practice}
         previous={previous}
@@ -272,9 +323,19 @@ async function drive(
     sim,
     competitors: field?.sound,
     draw,
-    blocked: () => practice?.done ?? false,
+    blocked: () => battle?.judge.over ?? practice?.done ?? false,
     controls: { onToggleNav3d: toggleGuide },
     menu(e) {
+      if (battle?.judge.over && !e.repeat) {
+        if (e.code === 'Escape') leave();
+        else if (
+          e.code === 'KeyR' ||
+          (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement))
+        )
+          restart();
+        else return false;
+        return true;
+      }
       if (e.code === 'KeyV' && !e.repeat && !practice?.done) {
         toggleView();
         return true;
@@ -292,6 +353,12 @@ async function drive(
     step(raw) {
       if (idle && !raw.throttle && !raw.brake) return;
       idle = false;
+      if (battle) {
+        battle.step(raw);
+        if (battle.ticks === 0) renderer.resetVisuals(v);
+        clock.loc.update(v.position, battle.field.cars[0]!.loc.index);
+        return;
+      }
       if (field) field.step(raw);
       else sim.step(raw);
       if (practice) {
@@ -303,6 +370,15 @@ async function drive(
       } else clock.loc.update(v.position);
     },
     restart() {
+      if (battle) {
+        if (battle.judge.over || reset) {
+          battle.restart();
+          reset = false;
+          idle = true;
+          clock.loc.update(v.position, battle.field.cars[0]!.loc.index);
+        } else battle.judge.concede(0, 'recovery');
+        return;
+      }
       idle = true;
       replay?.reset();
       if (reset || practice || field) {
@@ -330,7 +406,13 @@ async function drive(
   session.input.resetForCircuit();
   draw(false);
   return (pressed: number) => {
-    if (pressed & (1 << 8)) return leave();
+    if (pressed & (1 << 8)) return battle && !battle.judge.over ? retire() : leave();
+    if (battle?.judge.over) {
+      if (pressed & 8) return restart();
+      const result = hud.querySelector('.ct-stop');
+      if (result) moveInMenu(result, pressed, leave, restart);
+      return;
+    }
     if (pressed & 8) return session.restart();
     if (pressed & (1 << 9)) return session.toggle();
     const dialog = hud.querySelector('.ct-stop');

@@ -72,7 +72,9 @@ export class HeadlessSimulation {
       contacts: rigs.map((r) => r.racingContact),
       stage: (slot: number, index: number, lateral: number, speed: number, yaw = 0) =>
         rigs[slot]!.stage(index, lateral, speed, yaw),
-      step: (inputs: readonly Readonly<RawInputFrame>[]) => this.rig.stepField(inputs),
+      onGrid: (slot: number, enabled: boolean) => rigs[slot]!.setOnGrid(enabled),
+      step: (inputs: readonly Readonly<RawInputFrame>[], waiting = -1) =>
+        this.rig.stepField(inputs, waiting),
     };
   }
 
