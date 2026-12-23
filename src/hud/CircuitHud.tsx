@@ -1,3 +1,4 @@
+import type { ContestPanels } from './BattleHud';
 import { focusPrimary } from './circuit-focus';
 import { LapAward, legendNames } from './LegendChallenge';
 import { ghostChoice, targetCar } from '../shared/circuit/challenge';
@@ -16,6 +17,7 @@ import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
 
 interface Props {
+  contest?: ContestPanels | undefined;
   setup: Setup;
   practice: PracticeTimer | null;
   guide: Readonly<CornerGuide>;
@@ -47,6 +49,7 @@ interface Props {
   leave: () => void;
 }
 export function CircuitHud({
+  contest,
   setup,
   practice,
   guide,
@@ -111,91 +114,97 @@ export function CircuitHud({
   return (
     <div class="ct-live">
       <div class="ct-hud ct-clock">
-        <small>
-          {course.name} ·
-          {attack
-            ? c.lap
-              ? 'LAP ' + String(c.lap).padStart(2, '0')
-              : t('준비 주행', 'Out lap')
-            : practice
-              ? t('구간 연습', 'Practice')
-              : live
-                ? t('AI와 함께 주행', 'Drive with AI')
-                : t('자유 주행', 'Free drive')}
-        </small>
-        {practice && (
+        {contest ? (
+          contest.status
+        ) : (
           <>
-            <strong>{formatTime(practice.elapsed)}</strong>
-            <div class="ct-best">{practice.section.name}</div>
-            {practice.started && (
-              <small>
-                {t('진입', 'Entry')} {Math.round(practice.entry)} · {t('최저', 'Min')}{' '}
-                {Math.round(practice.minimum)}
-              </small>
-            )}
-          </>
-        )}
-        {attack && (
-          <>
-            <strong>{formatTime(c.elapsed)}</strong>
-            <div class="ct-best">
-              <small>{t('개인 최고', 'Best')}</small>
-              {formatTime(c.best?.time ?? Infinity)}
-            </div>
-            {target && (
+            <small>
+              {course.name} ·
+              {attack
+                ? c.lap
+                  ? 'LAP ' + String(c.lap).padStart(2, '0')
+                  : t('준비 주행', 'Out lap')
+                : practice
+                  ? t('구간 연습', 'Practice')
+                  : live
+                    ? t('AI와 함께 주행', 'Drive with AI')
+                    : t('자유 주행', 'Free drive')}
+            </small>
+            {practice && (
               <>
-                <div class="ct-best ct-historic">
-                  <small>{t('실차 기록', 'Real record')}</small>
-                  {formatTime(records[target])}
-                </div>
-                {c.best && <LapAward car={target} seconds={c.best.time} en={en} />}
+                <strong>{formatTime(practice.elapsed)}</strong>
+                <div class="ct-best">{practice.section.name}</div>
+                {practice.started && (
+                  <small>
+                    {t('진입', 'Entry')} {Math.round(practice.entry)} · {t('최저', 'Min')}{' '}
+                    {Math.round(practice.minimum)}
+                  </small>
+                )}
               </>
             )}
-            <Sectors clock={c} />
-            {c.sector > 0 && (
-              <div class="ct-best">
-                <small>
-                  {t('누적 구간', 'Split')} {c.sector}
-                </small>
-                {formatTime(c.split)}
-              </div>
+            {attack && (
+              <>
+                <strong>{formatTime(c.elapsed)}</strong>
+                <div class="ct-best">
+                  <small>{t('개인 최고', 'Best')}</small>
+                  {formatTime(c.best?.time ?? Infinity)}
+                </div>
+                {target && (
+                  <>
+                    <div class="ct-best ct-historic">
+                      <small>{t('실차 기록', 'Real record')}</small>
+                      {formatTime(records[target])}
+                    </div>
+                    {c.best && <LapAward car={target} seconds={c.best.time} en={en} />}
+                  </>
+                )}
+                <Sectors clock={c} />
+                {c.sector > 0 && (
+                  <div class="ct-best">
+                    <small>
+                      {t('누적 구간', 'Split')} {c.sector}
+                    </small>
+                    {formatTime(c.split)}
+                  </div>
+                )}
+                {delta !== null && (
+                  <b class={delta > 0 ? 'ct-loss' : 'ct-gain'}>
+                    Δ {delta > 0 ? '+' : ''}
+                    {delta.toFixed(3)}
+                  </b>
+                )}
+              </>
             )}
-            {delta !== null && (
-              <b class={delta > 0 ? 'ct-loss' : 'ct-gain'}>
-                Δ {delta > 0 ? '+' : ''}
-                {delta.toFixed(3)}
-              </b>
+            {attack && source !== 'off' && (
+              <small class="ct-ghost-source" role="status">
+                {ghostFailed
+                  ? t('AI 고스트 불러오기 실패', 'AI ghost unavailable')
+                  : source === 'ai' && referenceTime !== undefined
+                    ? ghostReady
+                      ? (fixed ? ghostLabel : t('순정 AI', 'Stock AI') + ' · Comfort') +
+                        ' · ' +
+                        formatTime(referenceTime)
+                      : t('게임 AI 준비 중…', 'Loading game AI…')
+                    : ghostReady
+                      ? t('개인 최고 고스트', 'Personal ghost')
+                      : c.best
+                        ? t('개인 고스트 없음', 'Personal ghost unavailable')
+                        : t('첫 유효 랩부터 표시', 'After a valid lap')}
+              </small>
+            )}
+            {backup !== undefined && (
+              <small role="alert">
+                {backup === null
+                  ? t('보조 저장 중…', 'Saving backup…')
+                  : backup
+                    ? t('기록은 보조 저장소에 저장됨', 'Lap saved to backup')
+                    : t('기록 저장 실패 · 이번 주행만 유지', 'Lap not saved · session only')}
+              </small>
+            )}
+            {attack && ghostUnsaved && !unsaved && backup !== false && (
+              <small>{t('고스트 저장 불가', 'Ghost not saved')}</small>
             )}
           </>
-        )}
-        {attack && source !== 'off' && (
-          <small class="ct-ghost-source" role="status">
-            {ghostFailed
-              ? t('AI 고스트 불러오기 실패', 'AI ghost unavailable')
-              : source === 'ai' && referenceTime !== undefined
-                ? ghostReady
-                  ? (fixed ? ghostLabel : t('순정 AI', 'Stock AI') + ' · Comfort') +
-                    ' · ' +
-                    formatTime(referenceTime)
-                  : t('게임 AI 준비 중…', 'Loading game AI…')
-                : ghostReady
-                  ? t('개인 최고 고스트', 'Personal ghost')
-                  : c.best
-                    ? t('개인 고스트 없음', 'Personal ghost unavailable')
-                    : t('첫 유효 랩부터 표시', 'After a valid lap')}
-          </small>
-        )}
-        {backup !== undefined && (
-          <small role="alert">
-            {backup === null
-              ? t('보조 저장 중…', 'Saving backup…')
-              : backup
-                ? t('기록은 보조 저장소에 저장됨', 'Lap saved to backup')
-                : t('기록 저장 실패 · 이번 주행만 유지', 'Lap not saved · session only')}
-          </small>
-        )}
-        {attack && ghostUnsaved && !unsaved && backup !== false && (
-          <small>{t('고스트 저장 불가', 'Ghost not saved')}</small>
         )}
         {unsaved && (
           <small role="alert">
@@ -205,7 +214,7 @@ export function CircuitHud({
           </small>
         )}
       </div>
-      <div class="ct-buttons" inert={paused || !!practice?.done}>
+      <div class="ct-buttons" inert={paused || !!practice?.done || !!contest?.over}>
         <div class="ct-tools">
           {ghostFailed && (
             <button class="ct-retry" onClick={retryGhost}>
@@ -274,15 +283,19 @@ export function CircuitHud({
             {ghostLabel} {gamepad ? 'X' : 'G'}
           </button>
         )}
-        <button onClick={recover}>
-          {practice || live ? t('재시작', 'Retry') : t('복구', 'Recover')} {gamepad ? 'Y' : 'R'}
-        </button>
+        {!contest && (
+          <button onClick={recover}>
+            {practice || live ? t('재시작', 'Retry') : t('복구', 'Recover')} {gamepad ? 'Y' : 'R'}
+          </button>
+        )}
         <button aria-label={t('일시정지', 'Pause')} onClick={toggle}>
           Ⅱ {gamepad ? 'Start' : 'Esc'}
         </button>
       </div>
       <div class="ct-banner" role="status">
-        {practice ? (
+        {contest ? (
+          contest.banner
+        ) : practice ? (
           <div class={practice.fault ? 'ct-fault' : ''}>
             {practice.fault ? (
               faults[practice.fault] + ' · ' + t('다시 시작 ', 'Retry ') + (gamepad ? 'Y' : 'R')
@@ -320,7 +333,7 @@ export function CircuitHud({
       </div>
       <div class="ct-hud ct-mini">
         <CourseMap
-          section={practice?.section ?? null}
+          section={contest?.section ?? practice?.section ?? null}
           id={setup.id}
           x={v.position.x}
           z={v.position.z}
@@ -373,11 +386,15 @@ export function CircuitHud({
       </div>
       {hint ? (
         <div class="ct-hint">
-          {gamepad
-            ? t('RT 가속  LT 제동  Y 복구  RB 안내', 'RT Throttle  LT Brake  Y Reset  RB Guide')
-            : settings.scheme === 'mouse_steer'
-              ? t('W 가속  S 제동  드래그 조향', 'W Throttle  S Brake  Drag to steer')
-              : hint}
+          {contest
+            ? gamepad
+              ? t('RT로 출발', 'RT to start')
+              : t('W 또는 ↑로 출발', 'W or ↑ to start')
+            : gamepad
+              ? t('RT 가속  LT 제동  Y 복구  RB 안내', 'RT Throttle  LT Brake  Y Reset  RB Guide')
+              : settings.scheme === 'mouse_steer'
+                ? t('W 가속  S 제동  드래그 조향', 'W Throttle  S Brake  Drag to steer')
+                : hint}
         </div>
       ) : (
         settings.scheme === 'mouse_steer' && (
@@ -400,51 +417,53 @@ export function CircuitHud({
           attack={attackNow}
         />
       )}
-      {paused && (
-        <div class="ct-stop">
-          <section role="dialog" aria-modal="true" aria-label={t('일시정지', 'Paused')}>
-            <small>
-              {course.name} / {fixed ? legendNames[legends.indexOf(setup.legend)] : mode}
-            </small>
-            <h2>{t('일시정지', 'Paused')}</h2>
-            {target && (
-              <div class="ct-podium">
-                <span>
-                  {t('실차 기록', 'Real record')} · {formatTime(records[target])}
-                </span>
-                {c.last > 0 && !c.lastFault ? (
-                  <>
-                    <span>{t('직전', 'Last')}</span>
-                    <LapAward car={target} seconds={c.last} en={en} />
-                  </>
-                ) : null}
-              </div>
-            )}
-            {attack && <LapTable clock={c} en={en} />}
-            <button class="ct-go" onClick={toggle} ref={focusPrimary}>
-              {t('계속 주행', 'Resume')} <span>{gamepad ? 'B' : 'Esc'}</span>
-            </button>
-            {practice ? (
-              <>
-                <button onClick={restart}>
-                  {t('구간 다시 시작', 'Retry section')} {gamepad ? 'Y' : 'R'}
-                </button>
-                <button onClick={attackNow}>{t('타임 어택으로', 'Time attack')}</button>
-              </>
-            ) : (
-              <>
-                {!live && (
-                  <button onClick={recover}>
-                    {t('가까운 지점으로 복구', 'Recover nearby')} {gamepad ? 'Y' : 'R'}
-                  </button>
+      {contest
+        ? contest.dialog
+        : paused && (
+            <div class="ct-stop">
+              <section role="dialog" aria-modal="true" aria-label={t('일시정지', 'Paused')}>
+                <small>
+                  {course.name} / {fixed ? legendNames[legends.indexOf(setup.legend)] : mode}
+                </small>
+                <h2>{t('일시정지', 'Paused')}</h2>
+                {target && (
+                  <div class="ct-podium">
+                    <span>
+                      {t('실차 기록', 'Real record')} · {formatTime(records[target])}
+                    </span>
+                    {c.last > 0 && !c.lastFault ? (
+                      <>
+                        <span>{t('직전', 'Last')}</span>
+                        <LapAward car={target} seconds={c.last} en={en} />
+                      </>
+                    ) : null}
+                  </div>
                 )}
-                <button onClick={restart}>{t('처음부터 다시 시작', 'Restart session')}</button>
-              </>
-            )}
-            <button onClick={leave}>{t('서킷 선택으로', 'Circuit menu')}</button>
-          </section>
-        </div>
-      )}
+                {attack && <LapTable clock={c} en={en} />}
+                <button class="ct-go" onClick={toggle} ref={focusPrimary}>
+                  {t('계속 주행', 'Resume')} <span>{gamepad ? 'B' : 'Esc'}</span>
+                </button>
+                {practice ? (
+                  <>
+                    <button onClick={restart}>
+                      {t('구간 다시 시작', 'Retry section')} {gamepad ? 'Y' : 'R'}
+                    </button>
+                    <button onClick={attackNow}>{t('타임 어택으로', 'Time attack')}</button>
+                  </>
+                ) : (
+                  <>
+                    {!live && (
+                      <button onClick={recover}>
+                        {t('가까운 지점으로 복구', 'Recover nearby')} {gamepad ? 'Y' : 'R'}
+                      </button>
+                    )}
+                    <button onClick={restart}>{t('처음부터 다시 시작', 'Restart session')}</button>
+                  </>
+                )}
+                <button onClick={leave}>{t('서킷 선택으로', 'Circuit menu')}</button>
+              </section>
+            </div>
+          )}
     </div>
   );
 }

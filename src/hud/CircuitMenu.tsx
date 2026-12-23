@@ -1,3 +1,6 @@
+import { BattleMenu } from './BattleMenu';
+import { battleChoice, type Contest } from '../shared/circuit/contest';
+import { battleRoutes } from '../shared/circuit/battle';
 import { FixedSetup, RecordSummary, legendNames } from './LegendChallenge';
 import { legends } from '../shared/circuit/legends';
 import { nextGhost, targetCar } from '../shared/circuit/challenge';
@@ -91,6 +94,8 @@ export function CourseMap({
   );
 }
 interface Props {
+  contest: Contest | null;
+  selectContest: (next: Contest | null) => void;
   language: Language;
   setup: Setup;
   best: number;
@@ -101,6 +106,8 @@ interface Props {
   go: () => void;
 }
 export function CircuitMenu({
+  contest,
+  selectContest,
   language,
   setup: s,
   best,
@@ -115,20 +122,78 @@ export function CircuitMenu({
   const course = courses.find((c) => c.id === s.id)!,
     map = index[s.id];
   const practice = sections(s.id, map);
-  const section = s.practice === null ? null : practice[s.practice]!;
+  const routes = battleRoutes(s.id, map);
+  const section = contest
+    ? routes[contest.route]!
+    : s.practice === null
+      ? null
+      : practice[s.practice]!;
   const spec = circuitPreset(s);
   const fixed = s.group === 'legends',
-    challenge = targetCar(s);
+    challenge = contest ? null : targetCar(s);
   const light = [t('아침', 'Morning'), t('낮', 'Midday'), t('노을', 'Sunset'), t('심야', 'Night')];
+  const vehicle = (
+    <div class="ct-selects">
+      <label>
+        {t('차량', 'Vehicle')}
+        <select
+          value={fixed ? s.legend : s.car}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            if (isVehicleId(value)) change({ ...s, group: 'road', car: value });
+            else {
+              const legend = legends.find((id) => id === value);
+              if (legend) change({ ...s, group: 'legends', legend });
+            }
+          }}
+        >
+          {s.filter !== 'legends' &&
+            VEHICLE_PRESET_ORDER.map((id) => (
+              <option key={id} value={id}>
+                {VEHICLE_PRESETS[id].name}
+              </option>
+            ))}
+          {s.filter !== 'road' &&
+            legends.map((id, i) => (
+              <option key={id} value={id}>
+                {legendNames[i]}
+              </option>
+            ))}
+        </select>
+      </label>
+      <label>
+        {t('시간대', 'Time')}
+        <select
+          value={s.time}
+          onChange={(e) => change({ ...s, time: times[e.currentTarget.selectedIndex]! })}
+        >
+          {times.map((time, i) => (
+            <option value={time}>{light[i]}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
   return (
-    <main class={section ? 'ct-menu ct-drills' : 'ct-menu'}>
+    <main class={contest ? 'ct-menu ct-match' : section ? 'ct-menu ct-drills' : 'ct-menu'}>
       <header>
         <button class="ct-back" onClick={back} disabled={loading}>
           ← {t('메인 메뉴', 'Main menu')}
         </button>
-        <strong>
-          <i class="ct-chequer" /> {t('서킷 주행', 'Circuit driving')}
-        </strong>
+        <div class="ct-disciplines" role="group" aria-label={t('서킷 주행', 'Circuit driving')}>
+          <i class="ct-chequer" />
+          <button disabled={loading} aria-pressed={!contest} onClick={() => selectContest(null)}>
+            {t('솔로', 'Solo')}
+          </button>
+          <button
+            disabled={loading}
+            class="ct-battle"
+            aria-pressed={!!contest}
+            onClick={() => selectContest(contest ?? battleChoice)}
+          >
+            {t('배틀', 'Battle')}
+          </button>
+        </div>
         <div class="ct-roster" role="group" aria-label={t('차량 필터', 'Car filter')}>
           {(['all', 'road', 'legends'] as const).map((filter) => (
             <button
@@ -154,7 +219,7 @@ export function CircuitMenu({
                 key={c.id}
                 disabled={loading}
                 aria-pressed={s.id === c.id}
-                onClick={() => change({ ...s, id: c.id, practice: section ? 0 : null })}
+                onClick={() => change({ ...s, id: c.id, practice: s.practice === null ? null : 0 })}
               >
                 0{i + 1} {c.name}
               </button>
@@ -213,7 +278,11 @@ export function CircuitMenu({
               </div>
               <div>
                 <small>
-                  {section ? t('연습 거리', 'Section') : t('개인 최고', 'Personal best')}
+                  {contest
+                    ? t('대결 거리', 'Route')
+                    : section
+                      ? t('연습 거리', 'Section')
+                      : t('개인 최고', 'Personal best')}
                 </small>
                 <b>
                   {section ? (
@@ -232,180 +301,156 @@ export function CircuitMenu({
           </span>
         </section>
         <fieldset class="ct-setup" disabled={loading}>
-          <div class="ct-choice">
-            {[true, false].map((attack) => (
-              <button
-                aria-pressed={!section && s.attack === attack}
-                onClick={() => change({ ...s, attack, practice: null })}
-              >
-                {attack ? t('타임 어택', 'Time attack') : t('자유 주행', 'Free drive')}
-              </button>
-            ))}
-            <button
-              aria-pressed={!!section}
-              onClick={() => change({ ...s, attack: false, practice: s.practice ?? 0 })}
-            >
-              {t('구간 연습', 'Practice')}
-            </button>
-          </div>
-          {section && (
-            <div class="ct-selects ct-section">
-              <label>
-                {t('코너 또는 섹터', 'Corner or sector')}
-                <select
-                  value={s.practice!}
-                  onChange={(e) => change({ ...s, practice: e.currentTarget.selectedIndex })}
-                >
-                  {practice.map((item, i) => (
-                    <option value={i}>
-                      {item.name.startsWith('S') && item.name.length === 2
-                        ? t('섹터 ', 'Sector ') + item.name[1]
-                        : item.name}{' '}
-                      · {Math.round(item.to - item.from)} m
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <span>
-                {t('준비 거리', 'Run-up')}
-                <b>180 m</b>
-              </span>
-            </div>
-          )}
-          <div class="ct-selects">
-            <label>
-              {t('차량', 'Vehicle')}
-              <select
-                value={fixed ? s.legend : s.car}
-                onChange={(e) => {
-                  const value = e.currentTarget.value;
-                  if (isVehicleId(value)) change({ ...s, group: 'road', car: value });
-                  else {
-                    const legend = legends.find((id) => id === value);
-                    if (legend) change({ ...s, group: 'legends', legend });
-                  }
-                }}
-              >
-                {s.filter !== 'legends' &&
-                  VEHICLE_PRESET_ORDER.map((id) => (
-                    <option key={id} value={id}>
-                      {VEHICLE_PRESETS[id].name}
-                    </option>
-                  ))}
-                {s.filter !== 'road' &&
-                  legends.map((id, i) => (
-                    <option key={id} value={id}>
-                      {legendNames[i]}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <label>
-              {t('시간대', 'Time')}
-              <select
-                value={s.time}
-                onChange={(e) => change({ ...s, time: times[e.currentTarget.selectedIndex]! })}
-              >
-                {times.map((time, i) => (
-                  <option value={time}>{light[i]}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-          {fixed ? (
-            <FixedSetup
-              setup={s}
-              version={map.version}
-              spec={spec}
-              best={best}
-              en={en}
-              change={change}
-            />
+          {contest ? (
+            <BattleMenu setup={s} contest={contest} routes={routes} en={en} change={selectContest}>
+              {vehicle}
+            </BattleMenu>
           ) : (
-            <CircuitTuning setup={s} spec={spec} en={en} change={change} />
-          )}
-          <div class="ct-driver-options">
-            {!section && !s.attack && (
-              <label class="ct-ghost-toggle">
-                <input
-                  type="checkbox"
-                  class="ct-live-option"
-                  checked={s.live}
-                  onChange={() => change({ ...s, live: !s.live })}
+            <>
+              <div class="ct-choice">
+                {[true, false].map((attack) => (
+                  <button
+                    aria-pressed={!section && s.attack === attack}
+                    onClick={() => change({ ...s, attack, practice: null })}
+                  >
+                    {attack ? t('타임 어택', 'Time attack') : t('자유 주행', 'Free drive')}
+                  </button>
+                ))}
+                <button
+                  aria-pressed={!!section}
+                  onClick={() => change({ ...s, attack: false, practice: s.practice ?? 0 })}
+                >
+                  {t('구간 연습', 'Practice')}
+                </button>
+              </div>
+              {section && (
+                <div class="ct-selects ct-section">
+                  <label>
+                    {t('코너 또는 섹터', 'Corner or sector')}
+                    <select
+                      value={s.practice!}
+                      onChange={(e) => change({ ...s, practice: e.currentTarget.selectedIndex })}
+                    >
+                      {practice.map((item, i) => (
+                        <option value={i}>
+                          {item.name.startsWith('S') && item.name.length === 2
+                            ? t('섹터 ', 'Sector ') + item.name[1]
+                            : item.name}{' '}
+                          · {Math.round(item.to - item.from)} m
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <span>
+                    {t('준비 거리', 'Run-up')}
+                    <b>180 m</b>
+                  </span>
+                </div>
+              )}
+              {vehicle}
+              {fixed ? (
+                <FixedSetup
+                  setup={s}
+                  version={map.version}
+                  spec={spec}
+                  best={best}
+                  en={en}
+                  change={change}
                 />
-                {t('AI와 함께 주행', 'Drive with AI')}
-              </label>
-            )}
-            {fixed && (section || s.attack) && (
-              <span class="ct-access">{t('면허·구매 불필요', 'No license or purchase')}</span>
-            )}
-            {s.attack && !fixed && (
-              <button
-                class="ct-ghost-toggle ct-road-ghost"
-                onClick={() => change(nextGhost(s))}
-                aria-keyshortcuts="G"
-                aria-pressed={s.roadGhost !== 'off'}
-              >
-                {t('고스트', 'Ghost')} ·{' '}
-                {s.roadGhost === 'ai'
-                  ? t('순정 AI', 'Stock AI') + ' (Comfort)'
-                  : s.roadGhost === 'personal'
-                    ? t('개인 최고', 'Best')
-                    : t('끄기', 'Off')}{' '}
-                <kbd>G</kbd>
-              </button>
-            )}
-            <label class="ct-ghost-toggle">
-              <input
-                type="checkbox"
-                checked={s.guide}
-                onChange={() => change({ ...s, guide: !s.guide })}
-              />
-              {t('코너 안내', 'Corner guide')} <kbd>N</kbd>
-            </label>
-          </div>
-          <p role="status" class={failed ? 'ct-error' : ''}>
-            {failed
-              ? t(
-                  '코스를 불러오지 못했습니다. 연결을 확인해 주세요.',
-                  'Could not load this course. Check your connection.',
-                )
-              : section && s.id !== 'south'
-                ? t(
-                    'R로 구간을 반복합니다. 연습 시간은 랩 기록에 포함되지 않습니다.',
-                    'Press R to retry. Practice times stay out of your lap records.',
-                  )
-                : !section && !s.attack && s.live && s.id !== 'south'
+              ) : (
+                <CircuitTuning setup={s} spec={spec} en={en} change={change} />
+              )}
+              <div class="ct-driver-options">
+                {!section && !s.attack && (
+                  <label class="ct-ghost-toggle">
+                    <input
+                      type="checkbox"
+                      class="ct-live-option"
+                      checked={s.live}
+                      onChange={() => change({ ...s, live: !s.live })}
+                    />
+                    {t('AI와 함께 주행', 'Drive with AI')}
+                  </label>
+                )}
+                {fixed && (section || s.attack) && (
+                  <span class="ct-access">{t('면허·구매 불필요', 'No license or purchase')}</span>
+                )}
+                {s.attack && !fixed && (
+                  <button
+                    class="ct-ghost-toggle ct-road-ghost"
+                    onClick={() => change(nextGhost(s))}
+                    aria-keyshortcuts="G"
+                    aria-pressed={s.roadGhost !== 'off'}
+                  >
+                    {t('고스트', 'Ghost')} ·{' '}
+                    {s.roadGhost === 'ai'
+                      ? t('순정 AI', 'Stock AI') + ' (Comfort)'
+                      : s.roadGhost === 'personal'
+                        ? t('개인 최고', 'Best')
+                        : t('끄기', 'Off')}{' '}
+                    <kbd>G</kbd>
+                  </button>
+                )}
+                <label class="ct-ghost-toggle">
+                  <input
+                    type="checkbox"
+                    checked={s.guide}
+                    onChange={() => change({ ...s, guide: !s.guide })}
+                  />
+                  {t('코너 안내', 'Corner guide')} <kbd>N</kbd>
+                </label>
+              </div>
+              <p role="status" class={failed ? 'ct-error' : ''}>
+                {failed
                   ? t(
-                      '같은 사양의 AI와 함께 출발합니다. R로 두 차량을 다시 배치합니다.',
-                      'Start with a matching AI car. Press R to restart both cars.',
+                      '코스를 불러오지 못했습니다. 연결을 확인해 주세요.',
+                      'Could not load this course. Check your connection.',
                     )
-                  : s.id === 'south'
+                  : section && s.id !== 'south'
                     ? t(
-                        '1968년 복원판입니다. 옛 피트와 분기, Bocksberg와 Müllenbach 일부는 추정해 만들었습니다.',
-                        '1968 reconstruction. The pits, junctions and parts of Bocksberg and Müllenbach are estimated.',
+                        'R로 구간을 반복합니다. 연습 시간은 랩 기록에 포함되지 않습니다.',
+                        'Press R to retry. Practice times stay out of your lap records.',
                       )
-                    : fixed
-                      ? challenge
+                    : !section && !s.attack && s.live && s.id !== 'south'
+                      ? t(
+                          '같은 사양의 AI와 함께 출발합니다. R로 두 차량을 다시 배치합니다.',
+                          'Start with a matching AI car. Press R to restart both cars.',
+                        )
+                      : s.id === 'south'
                         ? t(
-                            'T13 통과부터 한 바퀴를 잽니다. 유효 랩만 메달을 받습니다.',
-                            'Cross T13 to start timing. Only valid laps earn medals.',
+                            '1968년 복원판입니다. 옛 피트와 분기, Bocksberg와 Müllenbach 일부는 추정해 만들었습니다.',
+                            '1968 reconstruction. The pits, junctions and parts of Bocksberg and Müllenbach are estimated.',
                           )
-                        : t(
-                            '고정 세팅으로 주행합니다. 차고와 잔액은 그대로 유지됩니다.',
-                            'Drive the fixed setup. Your garage and balance stay unchanged.',
-                          )
-                      : t(
-                          '면허 없이 모든 차량과 부품을 사용할 수 있습니다. 차고와 잔액은 그대로 유지됩니다.',
-                          'All cars and parts are available without a license. Your garage and balance stay unchanged.',
-                        )}
-          </p>
+                        : fixed
+                          ? challenge
+                            ? t(
+                                'T13 통과부터 한 바퀴를 잽니다. 유효 랩만 메달을 받습니다.',
+                                'Cross T13 to start timing. Only valid laps earn medals.',
+                              )
+                            : t(
+                                '고정 세팅으로 주행합니다. 차고와 잔액은 그대로 유지됩니다.',
+                                'Drive the fixed setup. Your garage and balance stay unchanged.',
+                              )
+                          : t(
+                              '면허 없이 모든 차량과 부품을 사용할 수 있습니다. 차고와 잔액은 그대로 유지됩니다.',
+                              'All cars and parts are available without a license. Your garage and balance stay unchanged.',
+                            )}
+              </p>
+            </>
+          )}
+          {contest && failed && (
+            <p class="ct-error" role="alert">
+              {t('코스 로드 실패', 'Could not load track')}
+            </p>
+          )}
           <button class="ct-go" onClick={go} aria-keyshortcuts="Enter">
             {loading
               ? t('코스 준비 중…', 'Preparing track…')
               : failed
                 ? t('다시 시도', 'Retry')
-                : t('주행 시작', 'Start driving')}
+                : contest
+                  ? t('배틀 시작', 'Start battle')
+                  : t('주행 시작', 'Start driving')}
             <span>Enter / Start ❯❯</span>
           </button>
         </fieldset>

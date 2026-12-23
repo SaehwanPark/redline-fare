@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.44.0] - 2026-12-23
+
+- Start a rolling one-on-one battle on any sector or full circuit. Take turns leading and chasing in Classic, or enable the three-second finish margin in Breakaway. A clean pass takes a full second ahead.
+- Keep personal laps separate. Restart from the results, retire from pause or forfeit by using recovery.
+
 ## [1.43.0] - 2026-12-23
 
 - Enable Drive with AI in circuit free drive to share the track with another car on the same setup. Both cars use the same road, barriers and collision solver. Restart both together without affecting personal records.

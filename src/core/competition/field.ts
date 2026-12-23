@@ -59,17 +59,17 @@ export class CircuitField {
       const speed = this.entries[leader]!.speed!;
       for (let i = 0; i < 120; i++) this.roll(speed, waiting);
       this.physics.onGrid(waiting, true);
-      this.stage(waiting);
+      this.stage(waiting, true);
     }
     this.refresh();
   }
-  private stage(i: number) {
+  private stage(i: number, chaser = false) {
     const c = this.cars[i]!,
       e = this.entries[i]!;
     this.physics.stage(i, e.start, e.lateral ?? 0, e.speed ?? 0, e.yaw);
     c.loc.update(c.state.position, e.start);
     c.distance = c.loc.s - this.track.length;
-    c.driver.reset();
+    c.driver.reset(chaser);
   }
   roll(speed: number, waiting = -1) {
     for (let i = 0; i < this.cars.length; i++) {

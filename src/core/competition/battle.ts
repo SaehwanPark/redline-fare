@@ -68,6 +68,10 @@ export class Battle {
       b = field.cars[1]!;
     progress[0]!.tick(this.ticks, a);
     progress[1]!.tick(this.ticks, b);
-    judge.advance(this.ticks, progress, !!a.contact.mask);
+    judge.advance(
+      this.ticks,
+      progress,
+      !!a.contact.mask || a.state.lastImpulseNs > 0 || b.state.lastImpulseNs > 0,
+    );
   }
 }

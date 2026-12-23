@@ -52,6 +52,8 @@ export class CircuitDriver {
     gearShiftRequest: 0,
   };
   tactic: Tactic = 'line';
+  private chaser = false;
+  private following = 0;
   private side = 0;
   private offset = 0;
   private passing = -1;
@@ -64,7 +66,9 @@ export class CircuitDriver {
   ) {
     this.plan = brakingPlan(track, 5.1 * pace ** 2, 4.5 * pace);
   }
-  reset() {
+  reset(chaser = false) {
+    this.chaser = chaser;
+    this.following = 0;
     this.side = this.offset = 0;
     this.passing = -1;
     this.tactic = 'line';
@@ -165,9 +169,15 @@ export class CircuitDriver {
         return Math.sign(diff) * Math.min(1.6, p.width - own - 0.5);
       }
     }
+    if (ahead < 0 || near > headway + 13) this.following = 0;
     if (ahead >= 0 && near < headway + 13) {
       const rival = cars[ahead]!,
         delta = v.speedMs - rival.state.speedMs;
+      // A battle chaser can be speed matched to a slower leader by the
+      // headway controller. Wait for a sustained gap in pace before attacking.
+      if (this.chaser && Math.abs(delta) < 0.5 && this.limit > rival.state.speedMs + 5)
+        this.following++;
+      else this.following = 0;
       const margin = own + rival.spec.halfWidthM + 0.65;
       const left = station.left + rival.loc.lateral - own - 0.45;
       const right = station.right - rival.loc.lateral - own - 0.45;
@@ -183,7 +193,7 @@ export class CircuitDriver {
               : 0;
       if (
         side &&
-        delta > 2 &&
+        (delta > 2 || this.following >= 120) &&
         this.limit > v.speedMs - 1 &&
         near > 8 &&
         near < 34 &&
