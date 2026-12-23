@@ -29,6 +29,13 @@ const drawings = new Map(
     ];
   }),
 );
+export function MapCredit() {
+  return (
+    <span class="ct-credit">
+      © OpenStreetMap contributors · ODbL / © GeoBasis-DE / LVermGeoRP 2026
+    </span>
+  );
+}
 export function CourseMap({
   id,
   x,
@@ -96,6 +103,7 @@ export function CourseMap({
 }
 interface Props {
   contest: Contest | null;
+  events: () => void;
   selectContest: (next: Contest | null) => void;
   language: Language;
   setup: Setup;
@@ -108,6 +116,7 @@ interface Props {
 }
 export function CircuitMenu({
   contest,
+  events,
   selectContest,
   language,
   setup: s,
@@ -188,9 +197,14 @@ export function CircuitMenu({
       }
     >
       <header>
-        <button class="ct-back" onClick={back} disabled={loading}>
-          ← {t('메인 메뉴', 'Main menu')}
-        </button>
+        <div class="ct-return">
+          <button class="ct-back" onClick={back} disabled={loading}>
+            ← {t('메인 메뉴', 'Main menu')}
+          </button>
+          <button class="ct-events-link" onClick={events} disabled={loading}>
+            {t('챔피언십 · 라이벌', 'Cup & Rivals')}
+          </button>
+        </div>
         <div class="ct-disciplines" role="group" aria-label={t('서킷 주행', 'Circuit driving')}>
           <i class="ct-chequer" />
           <button disabled={loading} aria-pressed={!contest} onClick={() => selectContest(null)}>
@@ -337,9 +351,7 @@ export function CircuitMenu({
               </div>
             </div>
           )}
-          <span class="ct-credit">
-            © OpenStreetMap contributors · ODbL / © GeoBasis-DE / LVermGeoRP 2026
-          </span>
+          <MapCredit />
         </section>
         <fieldset class="ct-setup" disabled={loading}>
           {contest?.kind === 'race' ? (

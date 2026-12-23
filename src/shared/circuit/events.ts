@@ -15,3 +15,13 @@ export function eventSetup(id: CourseId, model: Model, solo?: Setup): Setup {
     attack: false,
   });
 }
+
+export interface EventPage {
+  tab: 'crown' | 'rivals';
+  model: Model;
+  selected: number;
+  leader: 0 | 1;
+  reset: boolean;
+}
+
+export type SaveNotice = 'saved' | 'recovered' | 'invalid' | 'tab' | 'conflict';

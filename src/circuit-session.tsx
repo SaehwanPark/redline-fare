@@ -1,3 +1,5 @@
+import { CompetitionLobby, type EventSession } from './competition-session';
+import { EventsMenu } from './hud/EventsMenu';
 import { Race } from './core/competition/race';
 import { raceGrid } from './core/competition/grid';
 import { racePanels } from './hud/RaceHud';
@@ -32,7 +34,13 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       loading = false,
       failed = false;
     let contest: Contest | null = null;
+    let lobby: CompetitionLobby | null = null;
     let menuId = 0;
+    function events() {
+      lobby = new CompetitionLobby(setup);
+      failed = false;
+      menu();
+    }
     function selectContest(next: Contest | null) {
       contest = next;
       failed = false;
@@ -46,7 +54,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       const root = hud.querySelector('.ct-menu');
       if (!root) return;
       if (pressed & (1 << 9)) void go();
-      else if (!contest && setup.attack && pressed & 4) change(nextGhost(setup));
+      else if (!lobby && !contest && setup.attack && pressed & 4) change(nextGhost(setup));
       else moveInMenu(root, pressed, back, go);
     }
     function change(s: Setup) {
@@ -58,6 +66,15 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
     }
     function back() {
       if (loading) return;
+      if (lobby) {
+        const cancel = lobby.page.reset;
+        if (cancel) lobby.page.reset = false;
+        else lobby = null;
+        failed = false;
+        menu();
+        if (!cancel) hud.querySelector<HTMLButtonElement>('.ct-events-link')?.focus();
+        return;
+      }
       window.removeEventListener('keydown', key);
       menuId++;
       unwatch();
@@ -77,7 +94,9 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
         return;
       if (e.code === 'Escape') back();
       else if (e.target instanceof HTMLSelectElement) return;
-      else if (e.code === 'KeyB') selectContest(battleChoice);
+      else if (lobby) {
+        if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) void go();
+      } else if (e.code === 'KeyB') selectContest(battleChoice);
       else if (e.code === 'KeyN') change({ ...setup, guide: !setup.guide });
       else if (!contest && setup.attack && e.code === 'KeyG') change(nextGhost(setup));
       else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) void go();
@@ -87,12 +106,52 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       window.addEventListener('keydown', key);
       const map = index[setup.id];
       const token = ++menuId;
+      if (lobby) {
+        const { book, page } = lobby;
+        const redraw = () => {
+          failed = false;
+          menu();
+        };
+        render(
+          <EventsMenu
+            en={settings.language === 'en'}
+            page={page}
+            crown={book.results.crown}
+            progress={book.results.rivals}
+            notice={book.notice}
+            loading={loading}
+            failed={failed}
+            change={(fields) => {
+              Object.assign(page, fields);
+              redraw();
+            }}
+            go={go}
+            back={back}
+            retry={() => {
+              book.retry();
+              redraw();
+            }}
+            resetCrown={() => {
+              if (page.reset) book.resetCrown();
+              page.reset = !page.reset;
+              redraw();
+            }}
+            startFresh={() => {
+              book.startFresh();
+              redraw();
+            }}
+          />,
+          hud,
+        );
+        return;
+      }
       const k = recordKey(setup, map.version, settings);
       const best = contest ? null : readLap(k, map.length);
       const show = (seconds: number) =>
         render(
           <CircuitMenu
             contest={contest}
+            events={events}
             selectContest={selectContest}
             language={settings.language}
             setup={setup}
@@ -113,21 +172,34 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
     }
     async function go() {
       if (loading) return;
+      const event = lobby?.enter(setup) ?? null;
+      if (lobby && !event) return;
+      const id = event?.setup.id ?? setup.id;
       loading = true;
       failed = false;
       menu();
       try {
-        const response = await fetch('./circuits/' + setup.id + '.json', {
+        const response = await fetch('./circuits/' + id + '.json', {
           signal: AbortSignal.timeout(20000),
         });
         if (!response.ok) throw new Error('Track unavailable');
-        const track = parseTrack(await response.json(), setup.id);
-        if (track.version !== index[setup.id].version || track.length !== index[setup.id].length)
+        const track = parseTrack(await response.json(), id);
+        if (track.version !== index[id].version || track.length !== index[id].length)
           throw new Error('Unexpected layout');
-        onPad = await drive(canvas, hud, settings, setup, track, contest, menu, () => {
-          setup = { ...setup, practice: null, attack: true };
-          void go();
-        });
+        onPad = await drive(
+          canvas,
+          hud,
+          settings,
+          setup,
+          track,
+          event?.contest ?? contest,
+          event,
+          menu,
+          () => {
+            setup = { ...setup, practice: null, attack: true };
+            void go();
+          },
+        );
         window.removeEventListener('keydown', key);
       } catch {
         failed = true;
@@ -147,12 +219,15 @@ async function drive(
   setup: Setup,
   track: Track,
   contest: Contest | null,
+  event: EventSession | null,
   menu: () => void,
   attack: () => void,
 ) {
   const solo = setup;
-  if (contest) setup = { ...solo, practice: null, attack: false, live: false };
+  if (event) setup = event.setup;
+  else if (contest) setup = { ...solo, practice: null, attack: false, live: false };
   function remember() {
+    if (event) return true;
     solo.hood = setup.hood;
     solo.guide = setup.guide;
     return writeSetup(solo);
@@ -263,11 +338,13 @@ async function drive(
   }
   const v = sim.getSnapshot();
   function leave() {
+    if (event?.pending) return;
     replay?.cancel();
     session.dispose();
     menu();
   }
   function restart() {
+    if (event?.series && game?.results) return leave();
     reset = true;
     session.restart();
   }
@@ -277,6 +354,7 @@ async function drive(
     draw(false);
   }
   function draw(paused: boolean) {
+    if (event && game?.results) event.resolve(game, () => draw(false));
     guide.update(clock.loc, v.speedMs);
     const gamepad = !!connectedPad();
     const blocked =
@@ -284,6 +362,10 @@ async function drive(
     const actions = {
       en: settings.language === 'en',
       paused,
+      series: event?.series ? (event.book.results.crown ?? event.series) : null,
+      pending: event?.pending ?? false,
+      temporary: event?.book.temporary ?? false,
+      unlocked: event?.unlocked ?? false,
       pad: gamepad,
       resume: session.toggle,
       retry: restart,
@@ -322,7 +404,7 @@ async function drive(
         paused={paused}
         idle={idle}
         gamepad={gamepad}
-        unsaved={unsaved || (lapFailed && !fixed)}
+        unsaved={unsaved || !!event?.book.temporary || (lapFailed && !fixed)}
         backup={fixed && lapFailed ? replay?.backedUp : undefined}
         clock={clock}
         v={v}
@@ -335,14 +417,15 @@ async function drive(
       hud,
     );
   }
-  const session = runCenter(fixed ? { ...settings, assists: STOCK_ASSISTS } : settings, {
+  const session = runCenter(fixed || event ? { ...settings, assists: STOCK_ASSISTS } : settings, {
     renderer,
     sim,
     competitors: field?.sound,
     draw,
-    blocked: () => game?.over ?? practice?.done ?? false,
+    blocked: () => (event ? game?.results : game?.over) ?? practice?.done ?? false,
     controls: { onToggleNav3d: toggleGuide },
     menu(e) {
+      if (event?.pending) return true;
       if (game?.results && !e.repeat) {
         if (e.code === 'Escape') leave();
         else if (
@@ -389,6 +472,8 @@ async function drive(
     restart() {
       if (game) {
         if (game.results || reset) {
+          if (event?.series && game.results) return;
+          event?.rematch();
           game.restart();
           reset = false;
           idle = true;
@@ -423,6 +508,7 @@ async function drive(
   session.input.resetForCircuit();
   draw(false);
   return (pressed: number) => {
+    if (event?.pending) return;
     if (pressed & (1 << 8)) return game && !game.results ? retire() : leave();
     if (game?.results) {
       if (pressed & 8) return restart();

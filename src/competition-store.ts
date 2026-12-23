@@ -1,3 +1,4 @@
+import type { SaveNotice } from './shared/circuit/events';
 import { advanceCrown, isCrown, type Crown, type Heat } from './shared/circuit/championship';
 import { isRivals, recordChallenge, type Challenge, type Rivals } from './shared/circuit/rivals';
 
@@ -15,7 +16,6 @@ interface RecordSlot {
   sequence: number;
   results: Results;
 }
-export type SaveNotice = 'saved' | 'recovered' | 'invalid' | 'tab' | 'conflict';
 
 function initial(): Results {
   return { crown: null, rivals: { cleared: 0, last: [] } };
