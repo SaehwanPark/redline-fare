@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { argv } from 'node:process';
 import { file, read, sha } from './art-camera-views.mjs';
@@ -22,7 +22,7 @@ function collect(dir) {
   for (const asset of catalog.assets)
     if (asset.download) sources[asset.download] = file(asset.path);
   for (const path of Object.keys(rebuilt.files)) {
-    if (path.startsWith('circuits/')) sources[path] = file('public', path);
+    if (existsSync(join('public', path))) sources[path] = file('public', path);
   }
   for (const sw of catalog.software)
     sources[sw.notice] = file(sw.notice.replace(/^licenses\//, 'node_modules/'));
@@ -74,6 +74,7 @@ function distribution({ rebuilt, sources, notices, manifestText, logs, wheels },
   const catalog = JSON.parse(manifestText);
   assert.equal(sha(manifestText), files['assets-manifest.json'].sha256);
   assert.equal(sha(notices), files['ASSETS_LICENSE.md'].sha256);
+  for (const [path, hash] of Object.entries(sources)) assert.equal(files[path].sha256, hash, path);
   assert.equal(catalog.assets.length, 164);
   assert.equal(catalog.software.length, 5);
   assert.equal(catalog.assets.filter((a) => a.download).length, 8);
