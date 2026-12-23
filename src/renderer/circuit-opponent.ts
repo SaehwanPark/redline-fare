@@ -3,9 +3,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { VehicleSnapshot } from '../shared/types';
 import type { VehiclePreset } from '../shared/presets';
 import type { TrackPosition } from '../shared/circuit/track';
-import { CircuitShadow } from './circuit-shadow';
+import { MeshStandardNodeMaterial } from 'three/webgpu';
+import { uniform, attribute, vec3 } from 'three/tsl';
+import type { OpponentShadows } from './opponent-shadows';
 import { buildWheel, tyreRadius } from './alloy-wheel';
-import { createBlobShadowTexture } from './textures';
+import { trafficWheel } from './traffic-coachwork';
 import { buildCoachwork } from './vehicle-coachwork';
 import type { MeshBatch, Point } from './mesh-batch';
 
@@ -34,9 +36,9 @@ export class CircuitOpponent {
   private readonly chassis = new THREE.Group();
   private readonly wheels;
   private readonly shell;
-  private readonly brakes;
-  private readonly shadow = new CircuitShadow();
-  private readonly decal;
+  private readonly braking = uniform(0);
+  private readonly near;
+  private readonly far = trafficWheel().scale(tyreRadius, tyreRadius, tyreRadius);
   private readonly part = new THREE.Object3D();
   private readonly q = new THREE.Quaternion();
   private readonly end = new THREE.Vector3();
@@ -64,48 +66,47 @@ export class CircuitOpponent {
       );
     if (parts.vents)
       for (const v of parts.vents) pieces.push(v.panel.build().translate(...v.pivot));
-    this.shell = new THREE.Mesh(
-      mergeGeometries(pieces),
-      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.25 }),
-    );
+    const lamps = paint(parts.brakes, 0x6d0e07);
+    pieces.push(lamps);
+    const body = mergeGeometries(pieces);
+    const mask = new Float32Array(body.getAttribute('position').count);
+    mask.fill(1, mask.length - lamps.getAttribute('position').count);
+    body.setAttribute('stopLight', new THREE.BufferAttribute(mask, 1));
+    const mat = new MeshStandardNodeMaterial({
+      vertexColors: true,
+      roughness: 0.38,
+      metalness: 0.25,
+    });
+    mat.emissiveNode = vec3(1, 0.036, 0.012).mul(attribute('stopLight', 'float')).mul(this.braking);
+    this.shell = new THREE.Mesh(body, mat);
     for (const g of pieces) g.dispose();
     this.shell.receiveShadow = true;
-    this.brakes = new THREE.Mesh(
-      parts.brakes.build(),
-      new THREE.MeshBasicMaterial({ color: 0xbf1510, toneMapped: false }),
-    );
+    this.near = buildWheel(spec.id);
     this.wheels = new THREE.InstancedMesh(
-      buildWheel(spec.id),
+      this.near,
       new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.57 }),
       4,
     );
     this.wheels.frustumCulled = false;
     this.wheels.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.chassis.add(this.shell, this.brakes, this.wheels);
-    this.decal = new THREE.Mesh(
-      this.shadow.geometry,
-      new THREE.MeshBasicMaterial({
-        transparent: true,
-        depthWrite: false,
-        opacity: 0.52,
-        map: createBlobShadowTexture(),
-      }),
-    );
-    this.decal.scale.set(spec.halfWidthM * 2.8, 1, spec.halfLengthM * 2.48);
-    scene.add(this.chassis, this.decal);
+    this.chassis.add(this.shell, this.wheels);
+    scene.add(this.chassis);
   }
-  update(player: THREE.Vector3, alpha: number) {
-    const { state: v, spec, loc } = this.car,
+  update(player: THREE.Vector3, alpha: number, shadows: OpponentShadows) {
+    const { state: v, spec } = this.car,
       root = this.chassis;
     const p = v.position,
       last = v.prevPosition,
       a = v.prevRotation,
       b = v.rotation;
     root.position.set(last.x, last.y, last.z).lerp(this.end.set(p.x, p.y, p.z), alpha);
-    root.visible = this.decal.visible = root.position.distanceToSquared(player) < 500 ** 2;
+    const distance = root.position.distanceTo(player);
+    root.visible = distance < 500;
     if (!root.visible) return;
     root.quaternion.set(a.x, a.y, a.z, a.w).slerp(this.q.set(b.x, b.y, b.z, b.w), alpha);
-    this.brakes.material.color.setHex(v.brakingLightsOn ? 0xff5135 : 0x96110b);
+    this.braking.value = v.brakingLightsOn ? 2.8 : 0.28;
+    if (distance > 90) this.wheels.geometry = this.far;
+    else if (distance < 78) this.wheels.geometry = this.near;
     const scale = spec.wheelRadiusM / tyreRadius;
     for (let i = 0; i < 4; i++) {
       const w = v.wheels[i]!,
@@ -126,17 +127,16 @@ export class CircuitOpponent {
       this.wheels.setMatrixAt(i, this.part.matrix);
     }
     this.wheels.instanceMatrix.needsUpdate = true;
-    this.shadow.update(this.decal, root, loc);
+    shadows.add(root, this.car, distance);
   }
   dispose() {
     this.chassis.removeFromParent();
-    this.decal.removeFromParent();
-    this.decal.material.map?.dispose();
     this.wheels.dispose();
-    for (const mesh of [this.shell, this.brakes, this.wheels, this.decal]) {
-      mesh.geometry.dispose();
-      mesh.material.dispose();
-    }
+    this.near.dispose();
+    this.far.dispose();
+    this.wheels.material.dispose();
+    this.shell.geometry.dispose();
+    this.shell.material.dispose();
   }
 }
 export async function createOpponent(scene: THREE.Scene, car: RivalView, slot: number) {
