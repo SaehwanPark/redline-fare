@@ -467,6 +467,15 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/opponent-shadows.ts",
+      "purpose": "Shared ground shadow geometry for nearby circuit opponents",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
       "path": "src/renderer/street-range.ts",
       "purpose": "Distance falloff for street details, traffic signals and lighting",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",

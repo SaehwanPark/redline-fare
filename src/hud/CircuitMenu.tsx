@@ -245,7 +245,13 @@ export function CircuitMenu({
             ))}
           </div>
           {contest?.kind === 'race' && contest.format !== 'oneMake' ? (
-            <RaceLineup contest={contest} en={en} change={selectContest} setup={s} />
+            <RaceLineup
+              loading={loading}
+              contest={contest}
+              en={en}
+              change={selectContest}
+              setup={s}
+            />
           ) : (
             <>
               <div class="ct-art">

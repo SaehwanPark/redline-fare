@@ -203,9 +203,13 @@ evidence('grids', (data) => {
       assert(r.start === 'standing' ? r.kmh === 0 : r.kmh > 38 && r.kmh < 49);
     }
     controls(data[backend + '-race'].rows);
-    const finish = data[backend + '-finish'];
-    same(finish.errors, []);
-    same(finish.times, finish.expected.times);
-    same(finish.rank, finish.expected.rank);
+    for (const count of [4, 8]) {
+      const finish = data[backend + (count === 4 ? '-finish' : '-mixed-finish')];
+      same(finish.errors, []);
+      same(finish.times.length, count);
+      same(finish.times, finish.expected.times);
+      same(finish.rank, finish.expected.rank);
+      assert(finish.stats.calls <= 100);
+    }
   }
 });

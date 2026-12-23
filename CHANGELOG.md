@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.46.0] - 2026-12-23
+
+- Set up a two, four, six or eight-car race. Pick your starting position or draw a place, and choose a standing or rolling start.
+- Race identical cars, match opponents within 5% of your car’s median AI lap or choose each rival’s car. Rookie, Club, Pro and Expert drivers use different braking, throttle, line and passing decisions.
+- Give other cars room when passing in a pack and reduce the cost of rendering brake lights, wheels and shadows.
+
 ## [1.45.0] - 2026-12-23
 
 - Race three drivers in identical cars from a standing start. Choose one to five laps and follow your place and the gaps ahead and behind. The first crossing starts lap one.

@@ -33,7 +33,13 @@ function name(id: Model) {
   )[0]!;
 }
 
-export function RaceLineup({ contest: r, change, setup, en }: Props) {
+export function RaceLineup({
+  contest: r,
+  change,
+  setup,
+  en,
+  loading,
+}: Props & { loading: boolean }) {
   const t = (ko: string, eng: string) => (en ? eng : ko);
   const open = r.format === 'open';
   const drivers = lineUp(setup, r).sort((a, b) => a.place - b.place);
@@ -52,9 +58,10 @@ export function RaceLineup({ contest: r, change, setup, en }: Props) {
         return (
           <div key={slot} class={slot === 0 ? 'ct-player-entry' : ''}>
             <span>P{place + 1}</span>
-            <label for={'entry-' + slot}>{who}</label>
+            {open && slot !== 0 ? <label for={'entry-' + slot}>{who}</label> : <span>{who}</span>}
             {open && slot !== 0 ? (
               <select
+                disabled={loading}
                 id={'entry-' + slot}
                 value={model}
                 onChange={(e) => {
