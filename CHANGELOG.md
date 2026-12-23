@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.45.0] - 2026-12-23
+
+- Race three drivers in identical cars from a standing start. Choose one to five laps and follow your place and the gaps ahead and behind. The first crossing starts lap one.
+- Finish times include the run from the grid. Ties share a place. Retirement and disqualification have separate results. Electric and hybrid cars carry their remaining energy across laps.
+
 ## [1.44.0] - 2026-12-23
 
 - Start a rolling one-on-one battle on any sector or full circuit. Take turns leading and chasing in Classic, or enable the three-second finish margin in Breakaway. A clean pass takes a full second ahead.

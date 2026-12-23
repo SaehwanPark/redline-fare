@@ -41,6 +41,9 @@ export class Race {
   get over() {
     return this.board.pending === 0 || !!this.progress[0]!.fault;
   }
+  get results() {
+    return this.over || this.progress[0]!.finish >= 0;
+  }
   withdraw(reason: 'retire' | 'recovery') {
     const p = this.progress[0]!;
     if (p.finish < 0 && !p.fault) p.fault = reason;

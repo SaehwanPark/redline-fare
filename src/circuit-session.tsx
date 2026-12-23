@@ -1,6 +1,8 @@
+import { Race, oneMake } from './core/competition/race';
+import { racePanels } from './hud/RaceHud';
 import { Battle, battleGrid } from './core/competition/battle';
 import { battleRoutes } from './shared/circuit/battle';
-import { battleChoice, type Contest } from './shared/circuit/contest';
+import { battleChoice, raceChoice, type Contest } from './shared/circuit/contest';
 import { battlePanels } from './hud/BattleHud';
 import { CircuitField, stationBefore } from './core/competition/field';
 import { connectedPad, moveInMenu, watchPad } from './input/gamepad-menu';
@@ -47,6 +49,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       else moveInMenu(root, pressed, back, go);
     }
     function change(s: Setup) {
+      if (s.id !== setup.id && contest?.kind === 'race') contest = raceChoice(s.id);
       setup = s;
       failed = false;
       menu();
@@ -152,21 +155,25 @@ async function drive(
     solo.guide = setup.guide;
     return writeSetup(solo);
   }
-  const route = contest ? battleRoutes(setup.id, index[setup.id])[contest.route]! : null;
+  const route =
+    contest?.kind === 'battle' ? battleRoutes(setup.id, index[setup.id])[contest.route]! : null;
   const section =
     setup.practice === null ? null : sections(setup.id, index[setup.id])[setup.practice]!;
   let practice = section ? new PracticeTimer(track, section) : null;
   let previous: PracticeTimer | null = null;
   const live = setup.live && !setup.attack && !practice;
-  const start = route
-    ? battleGrid(track, route)
-    : live
-      ? stationBefore(track, 125)
-      : (practice?.start ?? circuitStart(setup, track));
-  const key = recordKey(setup, track.version, settings);
-  const fixed = setup.group === 'legends';
-  const prior = fixed && setup.attack ? await loadLegendBest(key, track.length) : null;
   const spec = circuitPreset(setup);
+  const fixed = setup.group === 'legends';
+  const grid = contest?.kind === 'race' ? oneMake(track, spec, fixed ? 'Sport' : setup.mode) : null;
+  const start = grid
+    ? grid[0]!.start
+    : route
+      ? battleGrid(track, route)
+      : live
+        ? stationBefore(track, 125)
+        : (practice?.start ?? circuitStart(setup, track));
+  const key = recordKey(setup, track.version, settings);
+  const prior = fixed && setup.attack ? await loadLegendBest(key, track.length) : null;
   const layout = circuitLayout(track, start);
   const sim = await HeadlessSimulation.create({
     layout,
@@ -176,12 +183,14 @@ async function drive(
   });
   sim.loadPreset(spec, true);
   if (practice) sim.reset();
-  const battle =
-    contest && route
-      ? new Battle(sim, track, route, spec, sim.getDrivingMode(), contest, 71)
-      : null;
+  const game =
+    contest?.kind === 'race' && grid
+      ? new Race(sim, track, grid, contest.laps, 71)
+      : contest?.kind === 'battle' && route
+        ? new Battle(sim, track, route, spec, sim.getDrivingMode(), contest, 71)
+        : null;
   const field =
-    battle?.field ??
+    game?.field ??
     (live
       ? new CircuitField(
           sim,
@@ -194,6 +203,7 @@ async function drive(
           71,
         )
       : null);
+  const names = grid?.map((e) => e.preset.name.split(' · ')[0]!) ?? [];
   let renderer: RendererController;
   try {
     renderer = await RendererController.create(canvas, layout, sim.getPreset());
@@ -259,26 +269,30 @@ async function drive(
     session.restart();
   }
   function retire() {
-    if (!battle) return;
-    battle.judge.concede(0, 'retire');
+    if (!game) return;
+    game.withdraw('retire');
     draw(false);
   }
   function draw(paused: boolean) {
     guide.update(clock.loc, v.speedMs);
     const gamepad = !!connectedPad();
     const blocked =
-      gamepad && !paused && !practice?.done && !battle?.judge.over && !session.startForController();
-    const panels = battle
-      ? battlePanels(battle.judge, battle.progress, battle.route, {
-          en: settings.language === 'en',
-          paused,
-          pad: gamepad,
-          resume: session.toggle,
-          retry: restart,
-          retire,
-          leave,
-        })
-      : undefined;
+      gamepad && !paused && !practice?.done && !game?.results && !session.startForController();
+    const actions = {
+      en: settings.language === 'en',
+      paused,
+      pad: gamepad,
+      resume: session.toggle,
+      retry: restart,
+      retire,
+      leave,
+    };
+    const panels =
+      game instanceof Battle
+        ? battlePanels(game.judge, game.progress, game.route, actions)
+        : game
+          ? racePanels(game.board, game.countdown, game.ticks, names, actions)
+          : undefined;
     render(
       <CircuitHud
         contest={panels}
@@ -323,10 +337,10 @@ async function drive(
     sim,
     competitors: field?.sound,
     draw,
-    blocked: () => battle?.judge.over ?? practice?.done ?? false,
+    blocked: () => game?.over ?? practice?.done ?? false,
     controls: { onToggleNav3d: toggleGuide },
     menu(e) {
-      if (battle?.judge.over && !e.repeat) {
+      if (game?.results && !e.repeat) {
         if (e.code === 'Escape') leave();
         else if (
           e.code === 'KeyR' ||
@@ -353,10 +367,10 @@ async function drive(
     step(raw) {
       if (idle && !raw.throttle && !raw.brake) return;
       idle = false;
-      if (battle) {
-        battle.step(raw);
-        if (battle.ticks === 0) renderer.resetVisuals(v);
-        clock.loc.update(v.position, battle.field.cars[0]!.loc.index);
+      if (game) {
+        game.step(raw);
+        if (game instanceof Battle && game.ticks === 0) renderer.resetVisuals(v);
+        clock.loc.update(v.position, game.field.cars[0]!.loc.index);
         return;
       }
       if (field) field.step(raw);
@@ -370,13 +384,13 @@ async function drive(
       } else clock.loc.update(v.position);
     },
     restart() {
-      if (battle) {
-        if (battle.judge.over || reset) {
-          battle.restart();
+      if (game) {
+        if (game.results || reset) {
+          game.restart();
           reset = false;
           idle = true;
-          clock.loc.update(v.position, battle.field.cars[0]!.loc.index);
-        } else battle.judge.concede(0, 'recovery');
+          clock.loc.update(v.position, game.field.cars[0]!.loc.index);
+        } else game.withdraw('recovery');
         return;
       }
       idle = true;
@@ -406,8 +420,8 @@ async function drive(
   session.input.resetForCircuit();
   draw(false);
   return (pressed: number) => {
-    if (pressed & (1 << 8)) return battle && !battle.judge.over ? retire() : leave();
-    if (battle?.judge.over) {
+    if (pressed & (1 << 8)) return game && !game.results ? retire() : leave();
+    if (game?.results) {
       if (pressed & 8) return restart();
       const result = hud.querySelector('.ct-stop');
       if (result) moveInMenu(result, pressed, leave, restart);

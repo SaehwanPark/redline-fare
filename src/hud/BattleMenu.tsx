@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import type { Contest } from '../shared/circuit/contest';
+import type { Duel } from '../shared/circuit/contest';
 import type { Section } from '../shared/circuit/practice';
 import type { Setup } from '../shared/circuit/setup';
 import './contest.css';
@@ -7,9 +7,9 @@ import './contest.css';
 interface Props {
   en: boolean;
   setup: Setup;
-  contest: Contest;
+  contest: Duel;
   routes: Section[];
-  change: (next: Contest) => void;
+  change: (next: Duel) => void;
   children: ComponentChildren;
 }
 export function BattleMenu({ en, contest: c, change, routes, children, setup }: Props) {
