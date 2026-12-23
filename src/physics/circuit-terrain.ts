@@ -7,36 +7,41 @@ import type { ChunkActivationStats } from './chunk-collider-manager';
 export class CircuitTerrain {
   readonly stats: ChunkActivationStats;
   private readonly tiles: { x: number; z: number; body: RAPIER.RigidBody }[] = [];
+  private readonly regions: ChunkActivationStats[];
   private readonly wheel: TrackPosition;
   readonly center: TrackPosition;
   constructor(
     world: RAPIER.World,
     track: Track,
     register: (handle: number, kind: 'ground' | 'wall') => void,
+    shared?: CircuitTerrain,
   ) {
     this.center = new TrackPosition(track, 0);
     this.wheel = new TrackPosition(track, 0);
-    for (const tile of circuitTiles(track)) {
-      const body = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
-      for (const strip of [tile.floor, tile.wall]) {
-        const wall = strip === tile.wall;
-        // The two rail faces have opposite winding. Share exact duplicate
-        // vertices and constrain internal edge normals on both sides, or
-        // a grazing chassis can hit a triangle seam as if it were a post.
-        const col = world.createCollider(
-          RAPIER.ColliderDesc.trimesh(
-            new Float32Array(strip.xyz),
-            new Uint32Array(strip.indices),
-            wall ? RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES_TWO_SIDED : undefined,
-          )
-            .setFriction(wall ? 0.18 : 0.6)
-            .setRestitution(0.03),
-          body,
-        );
-        register(col.handle, wall ? 'wall' : 'ground');
+    this.regions = shared?.regions ?? [];
+    if (shared) this.tiles = shared.tiles;
+    else
+      for (const tile of circuitTiles(track)) {
+        const body = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+        for (const strip of [tile.floor, tile.wall]) {
+          const wall = strip === tile.wall;
+          // The two rail faces have opposite winding. Share exact duplicate
+          // vertices and constrain internal edge normals on both sides, or
+          // a grazing chassis can hit a triangle seam as if it were a post.
+          const col = world.createCollider(
+            RAPIER.ColliderDesc.trimesh(
+              new Float32Array(strip.xyz),
+              new Uint32Array(strip.indices),
+              wall ? RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES_TWO_SIDED : undefined,
+            )
+              .setFriction(wall ? 0.18 : 0.6)
+              .setRestitution(0.03),
+            body,
+          );
+          register(col.handle, wall ? 'wall' : 'ground');
+        }
+        this.tiles.push({ x: tile.x, z: tile.z, body });
       }
-      this.tiles.push({ x: tile.x, z: tile.z, body });
-    }
     this.stats = {
       cx: Infinity,
       cz: Infinity,
@@ -46,6 +51,7 @@ export class CircuitTerrain {
       totalStaticColliders: this.tiles.length * 2,
       changed: false,
     };
+    this.regions.push(this.stats);
   }
   update(x: number, z: number) {
     const cx = Math.floor(x / 200),
@@ -57,12 +63,22 @@ export class CircuitTerrain {
       s.cz = cz;
       s.activeChunkCount = 0;
       for (let i = 0; i < this.tiles.length; i++) {
-        const t = this.tiles[i]!,
-          on = Math.abs(cx - t.x) <= 1 && Math.abs(cz - t.z) <= 1;
+        const t = this.tiles[i]!;
+        let on = false;
+        for (let j = 0; j < this.regions.length; j++) {
+          const region = this.regions[j]!;
+          if (Math.abs(region.cx - t.x) <= 1 && Math.abs(region.cz - t.z) <= 1) {
+            on = true;
+            break;
+          }
+        }
         if (on) s.activeChunkCount++;
         if (t.body.isEnabled() !== on) t.body.setEnabled(on);
       }
-      s.activeStaticColliders = s.activeChunkCount * 2;
+      for (let i = 0; i < this.regions.length; i++) {
+        this.regions[i]!.activeChunkCount = s.activeChunkCount;
+        this.regions[i]!.activeStaticColliders = s.activeChunkCount * 2;
+      }
     }
     return s;
   }
