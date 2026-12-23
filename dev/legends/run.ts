@@ -7,6 +7,7 @@ import { parseTrack, circuitLayout, type Track } from '../../src/shared/circuit/
 import { LapClock } from '../../src/shared/circuit/timing';
 import { GhostRecorder, encodeGhost } from '../../src/shared/circuit/ghost';
 import type { VehiclePreset } from '../../src/shared/presets';
+import type { VehicleSnapshot } from '../../src/shared/types';
 import { DeviceInput, type Device } from '../circuit/devices';
 import { LimitDriver } from './driver';
 
@@ -21,6 +22,7 @@ export interface Trial {
   laps: number;
   pace: number;
   fault?: boolean;
+  inspect?: (v: Readonly<VehicleSnapshot>, s: number) => void;
 }
 const digest = (v: Float64Array | Uint8Array) => createHash('sha256').update(v).digest('hex');
 export async function drive(trial: Trial, replay?: Float64Array, telemetry = false) {
@@ -83,6 +85,7 @@ export async function drive(trial: Trial, replay?: Float64Array, telemetry = fal
       sim.step(u);
       const lap = clock.lap;
       clock.tick(v);
+      trial.inspect?.(v, loc.s);
       const completed = rec.tick(v, clock);
       if (completed && clock.personal) ghost = encodeGhost(completed);
       if (lap && lap !== clock.lap)
@@ -114,7 +117,7 @@ export async function drive(trial: Trial, replay?: Float64Array, telemetry = fal
           clock.lap,
           loc.s,
           clock.elapsed,
-          v.speedKmh,
+          Math.hypot(v.linearVelocity.x, v.linearVelocity.z) * 3.6,
           driver.target * 3.6,
           u.throttle,
           u.brake,

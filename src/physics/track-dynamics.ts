@@ -24,6 +24,8 @@ export function bumpForce(compression: number, travel: number, rate: number) {
 // Reserve lateral headroom before lockup. Each valve releases independently
 // and restores pressure over ~80 ms so a landing can't lock the light wheel.
 export class TrackDynamics implements TrackTelemetry {
+  boost = 0;
+  cylinders = 6;
   frontDownN = 0;
   rearDownN = 0;
   dragN = 0;
@@ -33,7 +35,25 @@ export class TrackDynamics implements TrackTelemetry {
   angularLimits = 0;
   private readonly pressure = new Float64Array(4).fill(1);
   constructor(readonly spec: TrackSpec) {}
-  drive(p: VehiclePreset, out: DrivetrainOutput, speed: number, throttle: number) {
+  drive(
+    p: VehiclePreset,
+    out: DrivetrainOutput,
+    speed: number,
+    throttle: number,
+    rpm: number,
+    dt: number,
+  ) {
+    const turbo = this.spec.model === 'gt2';
+    const demandBoost = turbo ? throttle * clamp((rpm - 1300) / 1300, 0, 1) : 0;
+    this.boost +=
+      (demandBoost - this.boost) * (1 - Math.exp(-dt * (demandBoost > this.boost ? 5 : 11)));
+    const response = turbo
+      ? 0.63 + 0.37 * this.boost
+      : this.spec.model === 'gt3'
+        ? 0.8 + 0.2 * clamp(rpm / 6500, 0, 1)
+        : 1;
+    out.frontLeftTorqueNm *= response;
+    out.rearLeftTorqueNm *= response;
     const omega = Math.abs(speed) / p.wheelRadiusM;
     const demand = 2 * Math.abs(out.frontLeftTorqueNm + out.rearLeftTorqueNm);
     const ratio = Math.min(

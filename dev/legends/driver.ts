@@ -77,11 +77,20 @@ export class LimitDriver {
         (Math.hypot(ax, az) + Math.hypot(bx, bz));
       curve[i] = Math.abs(k);
       const bank = -Math.sign(k) * p[i]!.bank;
+      // Unloading on crests reduces the lateral force available to turn.
+      const crest = Math.max(
+        0,
+        (p[a]!.grade - p[b]!.grade) / (Math.hypot(ax, az) + Math.hypot(bx, bz)),
+      );
       let low = 0,
         high = 117;
       for (let j = 0; j < 15; j++) {
         const v = (high + low) * 0.5;
-        if (v * v * Math.abs(k) <= gripAt(spec, v) * 0.78 * pace ** 2 + bank * 8) low = v;
+        if (
+          v * v * (Math.abs(k) + 0.45 * spec.tire.peakMu * crest) <=
+          gripAt(spec, v) * 0.78 * pace ** 2 + bank * 8
+        )
+          low = v;
         else high = v;
       }
       goals[i] = low;
@@ -95,7 +104,7 @@ export class LimitDriver {
       const brake = Math.min(g, spec.brakeForceMaxN / spec.massKg);
       const reserve = Math.sqrt(Math.max(0.16, 1 - ((curve[b]! * v * v) / g) ** 2));
       const decel =
-        brake * 0.68 * pace * reserve +
+        brake * 0.65 * pace * reserve +
         9.81 * p[j]!.grade +
         (0.6125 * spec.dragAreaCdA * v * v) / spec.massKg;
       goals[j] = Math.min(goals[j]!, Math.sqrt(v * v + 2 * ds * decel));

@@ -12,7 +12,11 @@ export class GhostCar {
     // Reuse the selected silhouette. Only copies enter this disposable batch.
     const batch = new MeshBatch();
     vehicle.bodyTiltGroup.traverse((child) => {
-      if (!(child instanceof THREE.Mesh) || !(child.geometry instanceof THREE.BufferGeometry))
+      if (
+        !child.visible ||
+        !(child instanceof THREE.Mesh) ||
+        !(child.geometry instanceof THREE.BufferGeometry)
+      )
         return;
       child.updateMatrix();
       const tint =
@@ -27,7 +31,10 @@ export class GhostCar {
       const p = vehicle.wheelOffsets[i]!,
         scale = vehicle.wheelPivots[i]!.scale;
       const tire = new THREE.CylinderGeometry(tyreRadius * scale.y, tyreRadius * scale.y, 0.24, 16);
-      batch.add(tire.rotateZ(Math.PI / 2).translate(p.x, p.y + 0.075, p.z), 0x0c697e);
+      batch.add(
+        tire.rotateZ(Math.PI / 2).translate(p.x, p.y + vehicle.ghostCompression, p.z),
+        0x0c697e,
+      );
     }
     this.mesh = new THREE.Mesh(
       batch.build(),

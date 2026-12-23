@@ -841,6 +841,8 @@ export class VehiclePhysicsRig {
         driveOut,
         forwardSpeed,
         this.drivetrainState.gear < 0 ? processed.brake : processed.throttle,
+        this.drivetrainState.engineRpm,
+        dt,
       );
     processed.tcsActive = driveOut.tcsActive;
 

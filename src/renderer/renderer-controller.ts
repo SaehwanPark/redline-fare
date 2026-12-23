@@ -141,8 +141,13 @@ export class RendererController {
     initialPreset: VehiclePreset,
     roadGraph?: RoadGraph,
   ): Promise<RendererController> {
+    // Load the optional mesh generator before acquiring a GPU context. A
+    // failed circuit request can then return to the menu without a canvas.
+    const coachwork = initialPreset.track?.model
+      ? (await import('./track-body')).trackBody
+      : undefined;
     const renderer = await createActiveRenderer(container);
-    const built = buildWhiteboxScene(layout, initialPreset, renderer.backendName);
+    const built = buildWhiteboxScene(layout, initialPreset, renderer.backendName, coachwork);
     const cityOverlays = roadGraph
       ? new CityOverlays(roadGraph, layout, renderer.backendName !== 'WebGL2', built.fog.color)
       : null;
@@ -250,11 +255,12 @@ export class RendererController {
     veh.root.position.copy(this.interpPos);
     veh.root.quaternion.copy(this.interpQuat);
 
-    // Visual-only weight-transfer exaggeration (1.3-1.5x) isolated from Rapier physics collider
+    // The stiff race cars already pitch and roll with the sprung body.
+    // The extra road-car lean would drive the outer fender into the tyre.
     this.tiltEuler.set(
-      snapshot.weightTransfer.visualPitchRad,
+      snapshot.track ? 0 : snapshot.weightTransfer.visualPitchRad,
       0,
-      snapshot.weightTransfer.visualRollRad,
+      snapshot.track ? 0 : snapshot.weightTransfer.visualRollRad,
     );
     veh.bodyTiltGroup.rotation.copy(this.tiltEuler);
 
@@ -436,6 +442,7 @@ export class RendererController {
         frameDtSec,
         grade,
         this.hoodView,
+        snapshot.track ? veh.footprint.y / 2 : undefined,
       );
 
     this.ghostCar?.update(this.playback, this.interpPos, this.cameraRig.camera.position, alpha);

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="530" viewBox="0 0 1100 530" role="img" aria-labelledby="title desc">
+<title id="title">GT3 − GT2 · 누적 시간차</title>
+<desc id="desc">한계 주행과 일반 주행 모두 18km 지점에서는 GT3가 앞선다. 결승점에서는 한계 주행에서 GT2가, 일반 주행에서 GT3가 앞선다.</desc>
+<rect width="1100" height="530" rx="14" fill="#101b27"/>
+<g font-family="Arial, sans-serif" font-size="17" fill="#d4dfeb">
+<text x="44" y="50" font-size="26" fill="white" font-weight="bold">GT3 − GT2 · 누적 시간차 (초)</text>
+<text x="44" y="83">북쪽 20.832km · 1km마다 두 차의 통과 시각 비교</text>
+<rect x="847" y="103" width="83" height="352" fill="#ffffff" fill-opacity=".055"/>
+<path d="M100 442H965" stroke="#304356"/><text x="78" y="448" text-anchor="end">-2</text>
+<path d="M100 360H965" stroke="#304356"/><text x="78" y="366" text-anchor="end">-1</text>
+<path d="M100 278H965" stroke="#889daf"/><text x="78" y="284" text-anchor="end">0</text>
+<path d="M100 196H965" stroke="#304356"/><text x="78" y="202" text-anchor="end">+1</text>
+<path d="M100 114H965" stroke="#304356"/><text x="78" y="120" text-anchor="end">+2</text>
+<path d="M100 103V455" stroke="#435668" stroke-opacity=".5" stroke-dasharray="4 5"/>
+<text x="100" y="490" text-anchor="middle">0</text>
+<path d="M183 103V455" stroke="#435668" stroke-opacity=".5" stroke-dasharray="4 5"/>
+<text x="183" y="490" text-anchor="middle">2</text>
+<path d="M266 103V455" stroke="#435668" stroke-opacity=".5" stroke-dasharray="4 5"/>
+<text x="266" y="490" text-anchor="middle">4</text>
+<path d="M349 103V455" stroke="#435668" stroke-opacity=".5" stroke-dasharray="4 5"/>
+<text x="349" y="490" text-anchor="middle">6</text>
+<path d="M432 103V455" stroke="#435668" stroke-opacity=".5" stroke-dasharray="4 5"/>
+<text x="432" y="490" text-anchor="middle">8</text>
+<path d="M515 103V455" stroke="#435668" stroke-opacity=".5" stroke-dasharray="4 5"/>
+<text x="515" y="490" text-anchor="middle">10</text>
+<path d="M598 103V455" stroke="#435668" stroke-opacity=".5" stroke-dasharray="4 5"/>
+<text x="598" y="490" text-anchor="middle">12</text>
+<path d="M681 103V455" stroke="#435668" stroke-opacity=".5" stroke-dasharray="4 5"/>
+<text x="681" y="490" text-anchor="middle">14</text>
+<path d="M764 103V455" stroke="#435668" stroke-opacity=".5" stroke-dasharray="4 5"/>
+<text x="764" y="490" text-anchor="middle">16</text>
+<path d="M847 103V455" stroke="#435668" stroke-opacity=".5" stroke-dasharray="4 5"/>
+<text x="847" y="490" text-anchor="middle">18</text>
+<path d="M930 103V455" stroke="#435668" stroke-opacity=".5" stroke-dasharray="4 5"/>
+<text x="930" y="490" text-anchor="middle">20</text>
+<text x="995" y="490">km</text>
+<path d="M638 49h42" stroke="#ffbe5c" stroke-width="4"/><text x="692" y="55">한계 · 91009</text>
+<polyline points="100.00,278.00 141.50,272.29 183.00,264.65 224.50,270.73 266.00,293.07 307.50,245.70 349.00,230.05 390.50,256.60 432.00,268.63 473.50,247.90 515.00,154.81 556.50,140.67 598.00,151.68 639.50,156.43 681.00,197.83 722.50,201.76 764.00,232.02 805.50,287.82 847.00,304.93 888.50,237.25 930.00,160.62 964.53,177.66" stroke="#ffbe5c" stroke-linejoin="round" stroke-width="3.5" fill="none"/>
+<circle cx="100" cy="278.00" r="4.5" fill="#ffbe5c"><title>0 km · 0.000 s</title></circle>
+<circle cx="141.5" cy="272.29" r="4.5" fill="#ffbe5c"><title>1 km · 0.070 s</title></circle>
+<circle cx="183" cy="264.65" r="4.5" fill="#ffbe5c"><title>2 km · 0.163 s</title></circle>
+<circle cx="224.5" cy="270.73" r="4.5" fill="#ffbe5c"><title>3 km · 0.089 s</title></circle>
+<circle cx="266" cy="293.07" r="4.5" fill="#ffbe5c"><title>4 km · -0.184 s</title></circle>
+<circle cx="307.5" cy="245.70" r="4.5" fill="#ffbe5c"><title>5 km · 0.394 s</title></circle>
+<circle cx="349" cy="230.05" r="4.5" fill="#ffbe5c"><title>6 km · 0.585 s</title></circle>
+<circle cx="390.5" cy="256.60" r="4.5" fill="#ffbe5c"><title>7 km · 0.261 s</title></circle>
+<circle cx="432" cy="268.63" r="4.5" fill="#ffbe5c"><title>8 km · 0.114 s</title></circle>
+<circle cx="473.5" cy="247.90" r="4.5" fill="#ffbe5c"><title>9 km · 0.367 s</title></circle>
+<circle cx="515" cy="154.81" r="4.5" fill="#ffbe5c"><title>10 km · 1.502 s</title></circle>
+<circle cx="556.5" cy="140.67" r="4.5" fill="#ffbe5c"><title>11 km · 1.675 s</title></circle>
+<circle cx="598" cy="151.68" r="4.5" fill="#ffbe5c"><title>12 km · 1.540 s</title></circle>
+<circle cx="639.5" cy="156.43" r="4.5" fill="#ffbe5c"><title>13 km · 1.483 s</title></circle>
+<circle cx="681" cy="197.83" r="4.5" fill="#ffbe5c"><title>14 km · 0.978 s</title></circle>
+<circle cx="722.5" cy="201.76" r="4.5" fill="#ffbe5c"><title>15 km · 0.930 s</title></circle>
+<circle cx="764" cy="232.02" r="4.5" fill="#ffbe5c"><title>16 km · 0.561 s</title></circle>
+<circle cx="805.5" cy="287.82" r="4.5" fill="#ffbe5c"><title>17 km · -0.120 s</title></circle>
+<circle cx="847" cy="304.93" r="4.5" fill="#ffbe5c"><title>18 km · -0.328 s</title></circle>
+<circle cx="888.5" cy="237.25" r="4.5" fill="#ffbe5c"><title>19 km · 0.497 s</title></circle>
+<circle cx="930" cy="160.62" r="4.5" fill="#ffbe5c"><title>20 km · 1.431 s</title></circle>
+<circle cx="964.528" cy="177.66" r="4.5" fill="#ffbe5c"><title>20.832 km · 1.224 s</title></circle>
+<text x="980" y="184.7" fill="#ffbe5c" font-size="21" font-weight="bold">+1.224</text>
+<path d="M854 49h42" stroke="#79dfcb" stroke-width="4"/><text x="908" y="55">일반 · 731</text>
+<polyline points="100.00,278.00 141.50,294.44 183.00,277.02 224.50,248.54 266.00,266.29 307.50,283.46 349.00,262.61 390.50,288.75 432.00,306.07 473.50,291.19 515.00,280.76 556.50,296.80 598.00,295.51 639.50,303.94 681.00,341.91 722.50,358.59 764.00,406.55 805.50,443.98 847.00,432.75 888.50,342.95 930.00,290.13 964.53,337.62" stroke="#79dfcb" stroke-linejoin="round" stroke-width="3.5" fill="none"/>
+<circle cx="100" cy="278.00" r="4.5" fill="#79dfcb"><title>0 km · 0.000 s</title></circle>
+<circle cx="141.5" cy="294.44" r="4.5" fill="#79dfcb"><title>1 km · -0.200 s</title></circle>
+<circle cx="183" cy="277.02" r="4.5" fill="#79dfcb"><title>2 km · 0.012 s</title></circle>
+<circle cx="224.5" cy="248.54" r="4.5" fill="#79dfcb"><title>3 km · 0.359 s</title></circle>
+<circle cx="266" cy="266.29" r="4.5" fill="#79dfcb"><title>4 km · 0.143 s</title></circle>
+<circle cx="307.5" cy="283.46" r="4.5" fill="#79dfcb"><title>5 km · -0.067 s</title></circle>
+<circle cx="349" cy="262.61" r="4.5" fill="#79dfcb"><title>6 km · 0.188 s</title></circle>
+<circle cx="390.5" cy="288.75" r="4.5" fill="#79dfcb"><title>7 km · -0.131 s</title></circle>
+<circle cx="432" cy="306.07" r="4.5" fill="#79dfcb"><title>8 km · -0.342 s</title></circle>
+<circle cx="473.5" cy="291.19" r="4.5" fill="#79dfcb"><title>9 km · -0.161 s</title></circle>
+<circle cx="515" cy="280.76" r="4.5" fill="#79dfcb"><title>10 km · -0.034 s</title></circle>
+<circle cx="556.5" cy="296.80" r="4.5" fill="#79dfcb"><title>11 km · -0.229 s</title></circle>
+<circle cx="598" cy="295.51" r="4.5" fill="#79dfcb"><title>12 km · -0.214 s</title></circle>
+<circle cx="639.5" cy="303.94" r="4.5" fill="#79dfcb"><title>13 km · -0.316 s</title></circle>
+<circle cx="681" cy="341.91" r="4.5" fill="#79dfcb"><title>14 km · -0.779 s</title></circle>
+<circle cx="722.5" cy="358.59" r="4.5" fill="#79dfcb"><title>15 km · -0.983 s</title></circle>
+<circle cx="764" cy="406.55" r="4.5" fill="#79dfcb"><title>16 km · -1.568 s</title></circle>
+<circle cx="805.5" cy="443.98" r="4.5" fill="#79dfcb"><title>17 km · -2.024 s</title></circle>
+<circle cx="847" cy="432.75" r="4.5" fill="#79dfcb"><title>18 km · -1.887 s</title></circle>
+<circle cx="888.5" cy="342.95" r="4.5" fill="#79dfcb"><title>19 km · -0.792 s</title></circle>
+<circle cx="930" cy="290.13" r="4.5" fill="#79dfcb"><title>20 km · -0.148 s</title></circle>
+<circle cx="964.528" cy="337.62" r="4.5" fill="#79dfcb"><title>20.832 km · -0.727 s</title></circle>
+<text x="980" y="344.6" fill="#79dfcb" font-size="21" font-weight="bold">-0.727</text>
+<text x="112" y="143">GT2 앞섬</text><text x="112" y="425">GT3 앞섬</text></g></svg>
