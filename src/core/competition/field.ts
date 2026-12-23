@@ -33,6 +33,7 @@ export class CircuitField {
     readonly track: Track,
     readonly entries: Entry[],
     readonly seed: number,
+    leader = -1,
   ) {
     this.physics = sim.createCircuitField(entries);
     this.sound = createNpcRenderBuffer(entries.length - 1);
@@ -46,26 +47,46 @@ export class CircuitField {
       driver: new CircuitDriver(track, seed + i, pace),
     }));
     this.inputs = this.cars.map((c) => c.driver.input);
-    this.reset();
+    this.reset(leader);
   }
-  reset() {
-    this.sim.loop.reset();
+  reset(leader = -1, resetClock = true) {
+    const waiting = leader < 0 ? -1 : 1 - leader;
+    if (waiting >= 0) this.physics.onGrid(waiting, false);
+    if (resetClock) this.sim.loop.reset();
     this.sim.eventBus.clearHistory();
-    for (let i = 0; i < this.cars.length; i++) {
-      const c = this.cars[i]!,
-        e = this.entries[i]!;
-      this.physics.stage(i, e.start, e.lateral ?? 0, e.speed ?? 0, e.yaw);
-      c.loc.update(c.state.position, e.start);
-      c.distance = c.loc.s - this.track.length;
-      c.driver.reset();
+    for (let i = 0; i < this.cars.length; i++) if (i !== waiting) this.stage(i);
+    if (waiting >= 0) {
+      const speed = this.entries[leader]!.speed!;
+      for (let i = 0; i < 120; i++) this.roll(speed, waiting);
+      this.physics.onGrid(waiting, true);
+      this.stage(waiting);
     }
     this.refresh();
+  }
+  private stage(i: number) {
+    const c = this.cars[i]!,
+      e = this.entries[i]!;
+    this.physics.stage(i, e.start, e.lateral ?? 0, e.speed ?? 0, e.yaw);
+    c.loc.update(c.state.position, e.start);
+    c.distance = c.loc.s - this.track.length;
+    c.driver.reset();
+  }
+  roll(speed: number, waiting = -1) {
+    for (let i = 0; i < this.cars.length; i++) {
+      if (i === waiting) continue;
+      const c = this.cars[i]!;
+      this.inputs[i] = c.driver.roll(c, speed);
+    }
+    this.advance(waiting);
   }
   step(player: Readonly<RawInputFrame>) {
     this.inputs[0] = player;
     for (let i = 1; i < this.cars.length; i++)
       this.inputs[i] = this.cars[i]!.driver.drive(this.cars, i);
-    this.physics.step(this.inputs);
+    this.advance();
+  }
+  private advance(waiting = -1) {
+    this.physics.step(this.inputs, waiting);
     for (let i = 0; i < this.cars.length; i++) {
       const c = this.cars[i]!,
         s = c.loc.s;

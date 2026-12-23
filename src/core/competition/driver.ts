@@ -69,6 +69,13 @@ export class CircuitDriver {
     this.passing = -1;
     this.tactic = 'line';
   }
+  roll(car: RunningCar, speed: number) {
+    const delta = speed - car.state.speedMs;
+    this.input.steer = this.steer(car, 0);
+    this.input.throttle = clamp(delta * 0.65 + 0.085, 0, 1);
+    this.input.brake = clamp(-delta * 0.65, 0, 1);
+    return this.input;
+  }
   drive(cars: readonly RunningCar[], slot: number) {
     const self = cars[slot]!,
       v = self.state,

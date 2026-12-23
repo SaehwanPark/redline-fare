@@ -14,7 +14,7 @@ SEEDS = ["26001", "26002", "26003"]
 def run(case):
   name = "-".join(case)
   path = directory / (name + ".log")
-  args = ["node", "--import", "tsx", "dev/competition/pair.ts", *case]
+  args = ["node", "--import", "tsx", "dev/competition/" + runner + ".ts", *case]
   if trial:
     args.append("--trial")
   with path.open("w") as log:
@@ -27,7 +27,12 @@ if __name__ == "__main__":
   trial = "--trial" in sys.argv
   directory = Path(os.environ["REDLINE_VIEWS_DIR"])
   directory.mkdir(parents=True, exist_ok=True)
-  cases = list(product(CARS, TRACKS, ["71"] if trial else SEEDS))
+  runner = "battles" if "--battle" in sys.argv else "pair"
+  seeds = ["71"] if trial else SEEDS
+  if runner == "battles":
+    cases = list(product(TRACKS, "0123", "01", seeds))
+  else:
+    cases = list(product(CARS, TRACKS, seeds))
   with ThreadPoolExecutor(int(os.getenv("JOBS", "8"))) as pool:
     failed = sum(bool(status) for status in pool.map(run, cases))
   print("cases", len(cases), "failed", failed)
