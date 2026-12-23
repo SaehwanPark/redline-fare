@@ -1,0 +1,830 @@
+[
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgpu",
+    "language": "ko",
+    "licensed": false,
+    "id": "gp",
+    "car": "gt2",
+    "device": "analog",
+    "practice": 0,
+    "drills": [
+      {
+        "time": "0:30.695 ",
+        "calls": 71,
+        "frames": 2200,
+        "seconds": 3.088
+      },
+      {
+        "time": "0:30.695 0.000 s",
+        "calls": 71,
+        "frames": 2200,
+        "seconds": 2.78
+      }
+    ],
+    "section": {
+      "elapsed": 30.695399140633967,
+      "entry": 185.06184477217914,
+      "minimum": 37.50413103935748,
+      "exit": 148.2676652250362
+    },
+    "sectionInput": "739afe028f0d29b6b35fae49902f08292a08afad30b5c10430f54ad5cff8a02d",
+    "key": "redline-fare:lap:gp:1:4:legends:gt2:1:Sport:keyboard:100:75",
+    "ticks": 18530,
+    "input": "11cf44686fac6280e7b3ba7e6a7a3433107fbacf05b64dbd4bf623b71f8c2b42",
+    "poses": "a3ab7f8ec4c4c63222267b6315c9c79c1538aca68d2b7fd86d94ec0d4c74962e",
+    "stats": {
+      "calls": 71,
+      "frames": 9265,
+      "seconds": 11.287
+    },
+    "stored": {
+      "time": 135.46942160747608,
+      "splits": [
+        46.3507165603888,
+        45.04777463955208,
+        44.0709304075352
+      ],
+      "trace": "9cb54cd2d966e44cc972980a4fb4774b4665fc0b8ce9a12a328b09b220f9f872",
+      "ghost": "9e513ca63aea58a4e6810ae602c3722f0e4c1d15718ce275663bd0b63155e688",
+      "bytes": 19012
+    },
+    "ref": {
+      "file": "gp-gt2.bin",
+      "time": 135.46942160747608,
+      "sha256": "c9aac78a99d7ef44c8770989056dd4ec0863d14d0a1751df684024e60c261383",
+      "seed": 731
+    },
+    "source": "게임 AI · 2:15.469",
+    "clock": "GP-Strecke ·LAP 02\n0:00.101\n개인 최고\n2:15.469\nS1\nS2\nS3\nΔ +0.001\n게임 AI · 2:15.469",
+    "banner": "개인 최고 기록 2:15.469",
+    "invalid": "차량 복구 · 무효 랩\n다음 출발선에서 다시 계측합니다",
+    "menu": "한 바퀴\n5.148 km\n고저차\n56 m\n개인 최고\n2:15.469",
+    "award": null,
+    "requests": [
+      "gp-gt2.bin",
+      "gp-gt2.bin"
+    ],
+    "errors": []
+  },
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgpu",
+    "language": "ko",
+    "licensed": false,
+    "id": "north",
+    "car": "gt3",
+    "device": "keyboard",
+    "practice": 1,
+    "drills": [
+      {
+        "time": "0:11.892 ",
+        "calls": 80,
+        "frames": 1121,
+        "seconds": 1.949
+      },
+      {
+        "time": "0:11.892 0.000 s",
+        "calls": 80,
+        "frames": 1121,
+        "seconds": 1.122
+      }
+    ],
+    "section": {
+      "elapsed": 11.892143240946623,
+      "entry": 165.12327385355567,
+      "minimum": 139.78079221131915,
+      "exit": 199.3382290970353
+    },
+    "sectionInput": "2dbcc5eb64a5b899a4fa17354f1e7b72f61be4b0b3ee32d588539f3a6d6d7d04",
+    "key": "redline-fare:lap:north:1:4:legends:gt3:1:Sport:keyboard:100:75",
+    "ticks": 60564,
+    "input": "317c7ff4c5bddd25fd7966a34ae67ac5cd2c6966c473e85dea2d51ef8172fd60",
+    "poses": "46e087fe2f37001528791861313da73c6c9bc06afe483b5238e0b1a9a67c4dae",
+    "stats": {
+      "calls": 79,
+      "frames": 30282,
+      "seconds": 27.555
+    },
+    "stored": {
+      "time": 482.93654162730707,
+      "splits": [
+        162.83383666922535,
+        170.06431318687666,
+        150.03839177120506
+      ],
+      "trace": "94221923aec23e630a28860e9cd4e28889fe01f9bb91170196e95bb9ceae7907",
+      "ghost": "fa59857a2b9ff7d26229a00dae905e8984592dc784e662a0bf81ae2c515b0f07",
+      "bytes": 67662
+    },
+    "ref": {
+      "file": "north-gt3.bin",
+      "time": 406.26683082312246,
+      "sha256": "4a1992c79ecdf5739cce7fe6f65ec236e044b518e282df913fadcc9054cfeff2",
+      "seed": 91009
+    },
+    "source": "게임 AI · 6:46.267",
+    "clock": "Nordschleife ·LAP 02\n0:00.072\n개인 최고\n8:02.937\n실차 기록\n6:45.389\nBronze · +77.548 s\nS1\nS2\nS3\nΔ +0.001\n게임 AI · 6:46.267",
+    "banner": "개인 최고 기록 8:02.937\nBronze · +77.548 s",
+    "invalid": "차량 복구 · 무효 랩\n다음 출발선에서 다시 계측합니다",
+    "menu": "실차 기록\n6:45.389\n개인 최고\n8:02.937\n실차와 차이\n+77.548 s",
+    "award": "Bronze",
+    "requests": [
+      "north-gt3.bin",
+      "north-gt3.bin"
+    ],
+    "errors": []
+  },
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgpu",
+    "language": "ko",
+    "licensed": false,
+    "id": "south",
+    "car": "idr",
+    "device": "mouse",
+    "practice": 0,
+    "drills": [
+      {
+        "time": "0:14.189 ",
+        "calls": 79,
+        "frames": 1363,
+        "seconds": 2.356
+      },
+      {
+        "time": "0:14.189 0.000 s",
+        "calls": 79,
+        "frames": 1363,
+        "seconds": 2.302
+      }
+    ],
+    "section": {
+      "elapsed": 14.189386586537202,
+      "entry": 127.20242278726832,
+      "minimum": 57.019546534882885,
+      "exit": 197.55847879075884
+    },
+    "sectionInput": "3d5243f7352e9adc6cd257068f80ec0b4b1d23f7f2c97fc26052d18da21e2b74",
+    "key": "redline-fare:lap:south:1:4:legends:idr:1:Sport:mouse_steer:100:75",
+    "ticks": 21260,
+    "input": "92e86a22ba09ca0016ce0c52844f7d361aeb9f347eaef27d36d28471f2bbf2c0",
+    "poses": "bd3e36bf95fc39111ba178fc14f5117e32fb313554f3ef802d80698ad369a602",
+    "stats": {
+      "calls": 91,
+      "frames": 10630,
+      "seconds": 16.278
+    },
+    "stored": {
+      "time": 160.05200794649926,
+      "splits": [
+        52.733621180807084,
+        55.74773581533204,
+        51.57065095036013
+      ],
+      "trace": "2d5473855387aed7d572e5f46ea57397c8646482b9245d201ef780157c64226a",
+      "ghost": "7b0f3da33baca12f154bc9e6b727e16094917f6a23d2a0c6c33195beaf423c8d",
+      "bytes": 22456
+    },
+    "ref": {
+      "file": "south-idr.bin",
+      "time": 156.94075455129732,
+      "sha256": "d6d8c3d822dbeafc8538ebb27c1de656083f4c448bbe979128352622337947de",
+      "seed": 731
+    },
+    "source": "게임 AI · 2:36.941",
+    "clock": "Südschleife ·LAP 02\n0:00.103\n개인 최고\n2:40.052\nS1\nS2\nS3\nΔ +0.000\n게임 AI · 2:36.941",
+    "banner": "개인 최고 기록 2:40.052",
+    "invalid": "차량 복구 · 무효 랩\n다음 출발선에서 다시 계측합니다",
+    "menu": "한 바퀴\n7.747 km\n고저차\n149 m\n개인 최고\n2:40.052",
+    "award": null,
+    "requests": [
+      "south-idr.bin",
+      "south-idr.bin"
+    ],
+    "errors": []
+  },
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgl2",
+    "language": "ko",
+    "licensed": false,
+    "id": "south",
+    "car": "gt3",
+    "device": "analog",
+    "practice": 0,
+    "drills": [
+      {
+        "time": "0:15.486 ",
+        "calls": 79,
+        "frames": 1474,
+        "seconds": 1.405
+      },
+      {
+        "time": "0:15.486 0.000 s",
+        "calls": 79,
+        "frames": 1474,
+        "seconds": 1.206
+      }
+    ],
+    "section": {
+      "elapsed": 15.485802562572433,
+      "entry": 116.67796361544666,
+      "minimum": 53.672350755078334,
+      "exit": 160.37841185551642
+    },
+    "sectionInput": "d1531a13bda0afd933ec97f62fb3a99505058b2db6ae33df4a3871358fc679c3",
+    "key": "redline-fare:lap:south:1:4:legends:gt3:1:Sport:keyboard:100:75",
+    "ticks": 23848,
+    "input": "6b8fd36fb41d55652b54eca08086f94433d0d4733f6fbe2f1c5a8c83d3b06583",
+    "poses": "d31313ba741bdab838042e56f78261ce920b0403976065a42c82f1a3c8128887",
+    "stats": {
+      "calls": 90,
+      "frames": 11924,
+      "seconds": 13.115
+    },
+    "stored": {
+      "time": 179.67547117708492,
+      "splits": [
+        59.282992205697134,
+        63.10732343505597,
+        57.285155536331814
+      ],
+      "trace": "d8314e57b74978192597a27e612de27f3b7afc1e21a93cf7a33224b6a6a526a2",
+      "ghost": "e4e3be3efbb05dc8c3fbfd5156e557f14ea73eb72b7f64be187e9ce1dfcb5374",
+      "bytes": 25200
+    },
+    "ref": {
+      "file": "south-gt3.bin",
+      "time": 179.67547117708492,
+      "sha256": "3fad08ea1d9f153a2e6395afcd97890fd088efd6ea721704fe743b77a6fb48f3",
+      "seed": 731
+    },
+    "source": "게임 AI · 2:59.675",
+    "clock": "Südschleife ·LAP 02\n0:00.090\n개인 최고\n2:59.675\nS1\nS2\nS3\nΔ +0.000\n게임 AI · 2:59.675",
+    "banner": "개인 최고 기록 2:59.675",
+    "invalid": "차량 복구 · 무효 랩\n다음 출발선에서 다시 계측합니다",
+    "menu": "한 바퀴\n7.747 km\n고저차\n149 m\n개인 최고\n2:59.675",
+    "award": null,
+    "requests": [
+      "south-gt3.bin",
+      "south-gt3.bin"
+    ],
+    "errors": []
+  },
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgl2",
+    "language": "ko",
+    "licensed": false,
+    "id": "gp",
+    "car": "idr",
+    "device": "keyboard",
+    "practice": 0,
+    "drills": [
+      {
+        "time": "0:28.563 ",
+        "calls": 71,
+        "frames": 2052,
+        "seconds": 1.898
+      },
+      {
+        "time": "0:28.563 0.000 s",
+        "calls": 71,
+        "frames": 2052,
+        "seconds": 1.91
+      }
+    ],
+    "section": {
+      "elapsed": 28.562683963716776,
+      "entry": 211.13089281919403,
+      "minimum": 39.4007456398443,
+      "exit": 158.52130796884973
+    },
+    "sectionInput": "b9942f7d063b56864dc82cf3909f62d49f182f8cdb3d0c8a90424d28025e9ea0",
+    "key": "redline-fare:lap:gp:1:4:legends:idr:1:Sport:keyboard:100:75",
+    "ticks": 16855,
+    "input": "f601ca13d3c14671163c7e3426a8e8dc27b72e3208ef2bfc608d7732a86b4fc3",
+    "poses": "cbf4bc368df4cd98acca1a165fe953c868120fb5a4eb1fe6b8bba571923d6683",
+    "stats": {
+      "calls": 72,
+      "frames": 8428,
+      "seconds": 7.4
+    },
+    "stored": {
+      "time": 122.55903337133219,
+      "splits": [
+        42.6856248474172,
+        40.359752166718465,
+        39.513656357196524
+      ],
+      "trace": "34230d6b33ee7353aac58c21e6b2dfa320392ce0f844cf3eba737ab7616b6dad",
+      "ghost": "a2705e91dd8273c53a24b6527777baf206885330befd9bb4b44e0732e8279f83",
+      "bytes": 17206
+    },
+    "ref": {
+      "file": "gp-idr.bin",
+      "time": 118.8543392659649,
+      "sha256": "802f649b1cc238724cfa17d165d50ec71c96f27d76f5fc56e359f2512c7f12f4",
+      "seed": 731
+    },
+    "source": "게임 AI · 1:58.854",
+    "clock": "GP-Strecke ·LAP 02\n0:00.115\n개인 최고\n2:02.559\nS1\nS2\nS3\nΔ +0.001\n게임 AI · 1:58.854",
+    "banner": "개인 최고 기록 2:02.559",
+    "invalid": "차량 복구 · 무효 랩\n다음 출발선에서 다시 계측합니다",
+    "menu": "한 바퀴\n5.148 km\n고저차\n56 m\n개인 최고\n2:02.559",
+    "award": null,
+    "requests": [
+      "gp-idr.bin",
+      "gp-idr.bin"
+    ],
+    "errors": []
+  },
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgl2",
+    "language": "ko",
+    "licensed": false,
+    "id": "north",
+    "car": "one",
+    "device": "mouse",
+    "practice": 1,
+    "drills": [
+      {
+        "time": "0:11.134 ",
+        "calls": 84,
+        "frames": 1062,
+        "seconds": 0.994
+      },
+      {
+        "time": "0:11.134 0.000 s",
+        "calls": 84,
+        "frames": 1062,
+        "seconds": 0.854
+      }
+    ],
+    "section": {
+      "elapsed": 11.133732372335007,
+      "entry": 186.50216230785244,
+      "minimum": 140.3325180926418,
+      "exit": 216.64036149964693
+    },
+    "sectionInput": "be4b694a58ef1b2a2a26781244eb820df97e2c209a5d295793517250dd82fda2",
+    "key": "redline-fare:lap:north:1:4:legends:one:1:Sport:mouse_steer:100:75",
+    "ticks": 59188,
+    "input": "9147c405c013dec12778fcb3e7c2186e7f3964a84967ddc19788daf4a1a53d3b",
+    "poses": "f499be7ed7096ec475028ab6278c70522bd39459606992095d44765019376d16",
+    "stats": {
+      "calls": 83,
+      "frames": 29594,
+      "seconds": 23.654
+    },
+    "stored": {
+      "time": 472.1271121000195,
+      "splits": [
+        155.12756954363505,
+        166.74166666666667,
+        150.25787588971775
+      ],
+      "trace": "705c9052eca4f86bcb798f6a4e846a9e9438c29de535136f928a803963374365",
+      "ghost": "ff557f57cb41499b93f5cee4e78ecff5336b932d8775d6ad02ee51f1223b8511",
+      "bytes": 66150
+    },
+    "ref": {
+      "file": "north-one.bin",
+      "time": 388.9300005759897,
+      "sha256": "a7a1fc07c26d4346f635fc06d502d8be25ad1245e12aa0960a5fe4822b12df78",
+      "seed": 14729
+    },
+    "source": "게임 AI · 6:28.930",
+    "clock": "Nordschleife ·LAP 02\n0:00.084\n개인 최고\n7:52.127\n실차 기록\n6:29.090\n미획득 · +83.037 s\nS1\nS2\nS3\nΔ +0.012\n게임 AI · 6:28.930",
+    "banner": "개인 최고 기록 7:52.127\n미획득 · +83.037 s",
+    "invalid": "차량 복구 · 무효 랩\n다음 출발선에서 다시 계측합니다",
+    "menu": "실차 기록\n6:29.090\n개인 최고 · 미획득\n7:52.127\n실차와 차이\n+83.037 s",
+    "award": null,
+    "requests": [
+      "north-one.bin",
+      "north-one.bin"
+    ],
+    "errors": []
+  },
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgpu",
+    "language": "en",
+    "licensed": true,
+    "id": "north",
+    "car": "one",
+    "device": "analog",
+    "practice": 1,
+    "drills": [
+      {
+        "time": "0:10.943 ",
+        "calls": 85,
+        "frames": 1037,
+        "seconds": 1.132
+      },
+      {
+        "time": "0:10.943 0.000 s",
+        "calls": 85,
+        "frames": 1037,
+        "seconds": 1.384
+      }
+    ],
+    "section": {
+      "elapsed": 10.943179488294474,
+      "entry": 187.01739539261598,
+      "minimum": 140.5008295563951,
+      "exit": 224.64448936501236
+    },
+    "sectionInput": "9155bcdf8aee36d9db99c30ee6488b087fa1e8b8f2bc74f12e7ac4b810b0d6b5",
+    "key": "redline-fare:lap:north:1:4:legends:one:1:Sport:keyboard:100:75",
+    "ticks": 56897,
+    "input": "888127a6cbaec93a8e9274f5fcfc7e290f869c10ca925b7bbd21f3b803f7965e",
+    "poses": "d76f29ccf0a7cdcfc26d1d91fded7c6fdab789e03924dbc33105d217daf5054c",
+    "stats": {
+      "calls": 84,
+      "frames": 28449,
+      "seconds": 28.361
+    },
+    "stored": {
+      "time": 454.02627724099307,
+      "splits": [
+        151.65839192448055,
+        158.48708277910544,
+        143.88080253740708
+      ],
+      "trace": "8ffa96084467a037285edd9e76b6fe4a45e1a79fa4106e999ba270667b3e7cc5",
+      "ghost": "136a741478c8d930e77e00265798bb5be9dba784bc3a5602cf6a185caf655901",
+      "bytes": 63616
+    },
+    "ref": {
+      "file": "north-one.bin",
+      "time": 388.9300005759897,
+      "sha256": "a7a1fc07c26d4346f635fc06d502d8be25ad1245e12aa0960a5fe4822b12df78",
+      "seed": 14729
+    },
+    "source": "Game AI · 6:28.930",
+    "clock": "Nordschleife ·LAP 02\n0:00.078\nBest\n7:34.026\nReal record\n6:29.090\nBronze · +64.936 s\nS1\nS2\nS3\nΔ +0.011\nGame AI · 6:28.930",
+    "banner": "Personal best 7:34.026\nBronze · +64.936 s",
+    "invalid": "Recovery · Invalid lap\nTiming restarts at the next crossing",
+    "menu": "Real record\n6:29.090\nPersonal best\n7:34.026\nGap to record\n+64.936 s",
+    "award": "Bronze",
+    "requests": [
+      "north-one.bin",
+      "north-one.bin"
+    ],
+    "errors": []
+  },
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgpu",
+    "language": "en",
+    "licensed": true,
+    "id": "south",
+    "car": "evo",
+    "device": "keyboard",
+    "practice": 0,
+    "drills": [
+      {
+        "time": "0:13.693 ",
+        "calls": 80,
+        "frames": 1347,
+        "seconds": 1.956
+      },
+      {
+        "time": "0:13.693 0.000 s",
+        "calls": 80,
+        "frames": 1347,
+        "seconds": 1.804
+      }
+    ],
+    "section": {
+      "elapsed": 13.692812605893375,
+      "entry": 146.54250310234744,
+      "minimum": 63.089523166613304,
+      "exit": 194.373900420117
+    },
+    "sectionInput": "c9c9d3c367915b040a9e3646015fa776fff83696c54f7a60c5ab7c3f89b2c458",
+    "key": "redline-fare:lap:south:1:4:legends:evo:1:Sport:keyboard:100:75",
+    "ticks": 19996,
+    "input": "8ef0791879f1e7689f69b2c1a472cafe26a4ef3aec052a1bd407f72e7fd3a5ab",
+    "poses": "df5b512ce66672137bf7541e2498079bee9d96ab3bb069c0438545b186cb38f6",
+    "stats": {
+      "calls": 91,
+      "frames": 9998,
+      "seconds": 13.663
+    },
+    "stored": {
+      "time": 149.33339872748428,
+      "splits": [
+        48.527644186368285,
+        53.392324536716096,
+        47.4134300043999
+      ],
+      "trace": "dce86a2351768bfd021f40e970313adf22ebe0524e4530e14a304b933bae43c3",
+      "ghost": "e75a76edfa8e86850c4c59706118b660175de4e92bf475ffce1a7e2a18fa2add",
+      "bytes": 20958
+    },
+    "ref": {
+      "file": "south-evo.bin",
+      "time": 141.79203206000483,
+      "sha256": "523994bf15c587d97767fc8165261ac8592e1b06ff8f5479c3975b7d90a6ef9b",
+      "seed": 731
+    },
+    "source": "Game AI · 2:21.792",
+    "clock": "Südschleife ·LAP 02\n0:00.091\nBest\n2:29.333\nS1\nS2\nS3\nΔ +0.001\nGame AI · 2:21.792",
+    "banner": "Personal best 2:29.333",
+    "invalid": "Recovery · Invalid lap\nTiming restarts at the next crossing",
+    "menu": "Length\n7.747 km\nElevation range\n149 m\nPersonal best\n2:29.333",
+    "award": null,
+    "requests": [
+      "south-evo.bin",
+      "south-evo.bin"
+    ],
+    "errors": []
+  },
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgpu",
+    "language": "en",
+    "licensed": true,
+    "id": "gp",
+    "car": "gt2",
+    "device": "mouse",
+    "practice": 0,
+    "drills": [
+      {
+        "time": "0:31.672 ",
+        "calls": 71,
+        "frames": 2278,
+        "seconds": 2.978
+      },
+      {
+        "time": "0:31.672 0.000 s",
+        "calls": 71,
+        "frames": 2278,
+        "seconds": 2.741
+      }
+    ],
+    "section": {
+      "elapsed": 31.67239143379035,
+      "entry": 183.9215235082095,
+      "minimum": 36.78931304885347,
+      "exit": 138.09900681897503
+    },
+    "sectionInput": "dee610ba1f73eff88c8de75aa422db9a51c0c642edbba5347f9d8bd125b45849",
+    "key": "redline-fare:lap:gp:1:4:legends:gt2:1:Sport:mouse_steer:100:75",
+    "ticks": 19076,
+    "input": "e3a157926e7634e867eeda1f3de914a7e06016f2d3d95ca42457541855b44263",
+    "poses": "224f031b7073b57e7e21bbf5b9edeaef1791e21deffaa9357a440a69d52c521d",
+    "stats": {
+      "calls": 72,
+      "frames": 9538,
+      "seconds": 11.417
+    },
+    "stored": {
+      "time": 139.07206678644982,
+      "splits": [
+        47.59340801464321,
+        46.051686446908484,
+        45.42697232489813
+      ],
+      "trace": "9949587e5eabb6e9baa8e85b7f7c42bd0aa6b07cc129b151247cb4ffa6f4f505",
+      "ghost": "9dbb146b716388fb40d6f432967d9d60dae07c9303555131610bd9c6f48127ac",
+      "bytes": 19516
+    },
+    "ref": {
+      "file": "gp-gt2.bin",
+      "time": 135.46942160747608,
+      "sha256": "c9aac78a99d7ef44c8770989056dd4ec0863d14d0a1751df684024e60c261383",
+      "seed": 731
+    },
+    "source": "Game AI · 2:15.469",
+    "clock": "GP-Strecke ·LAP 02\n0:00.101\nBest\n2:19.072\nS1\nS2\nS3\nΔ +0.001\nGame AI · 2:15.469",
+    "banner": "Personal best 2:19.072",
+    "invalid": "Recovery · Invalid lap\nTiming restarts at the next crossing",
+    "menu": "Length\n5.148 km\nElevation range\n56 m\nPersonal best\n2:19.072",
+    "award": null,
+    "requests": [
+      "gp-gt2.bin",
+      "gp-gt2.bin"
+    ],
+    "errors": []
+  },
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgl2",
+    "language": "en",
+    "licensed": true,
+    "id": "gp",
+    "car": "evo",
+    "device": "analog",
+    "practice": 0,
+    "drills": [
+      {
+        "time": "0:25.246 ",
+        "calls": 72,
+        "frames": 1866,
+        "seconds": 1.725
+      },
+      {
+        "time": "0:25.246 0.000 s",
+        "calls": 72,
+        "frames": 1866,
+        "seconds": 1.701
+      }
+    ],
+    "section": {
+      "elapsed": 25.2460734623067,
+      "entry": 216.73700845647005,
+      "minimum": 44.25199044363708,
+      "exit": 170.02469891054167
+    },
+    "sectionInput": "3a7fdbb2bc7dde08d689fff949bb1bd220a62d684959fca9367eb05e198ad520",
+    "key": "redline-fare:lap:gp:1:4:legends:evo:1:Sport:keyboard:100:75",
+    "ticks": 15060,
+    "input": "5bd90e14a44ff102f045cb093ff41d972b66c0409cbdffe96841df276f6e937e",
+    "poses": "86dc2e8f6a93d1dff3988b20bbbfb1d24d562fee90a21e9bac8d0054f23ad459",
+    "stats": {
+      "calls": 72,
+      "frames": 7530,
+      "seconds": 6.512
+    },
+    "stored": {
+      "time": 109.27355030885103,
+      "splits": [
+        37.81702656755439,
+        36.051836943721256,
+        35.40468679757538
+      ],
+      "trace": "d487468d6787faf93d9941d3aadfadd61e19f9bf36fe9792090aca93fa215010",
+      "ghost": "ec87b9dfc5e192220a7c5b5f12fa0fb271de427db27db9ecfd549edc5b500176",
+      "bytes": 15344
+    },
+    "ref": {
+      "file": "gp-evo.bin",
+      "time": 109.27355030885103,
+      "sha256": "c71caedd9177a7b61de2c1c9850faee0c92cf3fa5d317494ce1a30cd6ff443b4",
+      "seed": 731
+    },
+    "source": "Game AI · 1:49.274",
+    "clock": "GP-Strecke ·LAP 02\n0:00.073\nBest\n1:49.274\nS1\nS2\nS3\nΔ +0.001\nGame AI · 1:49.274",
+    "banner": "Personal best 1:49.274",
+    "invalid": "Recovery · Invalid lap\nTiming restarts at the next crossing",
+    "menu": "Length\n5.148 km\nElevation range\n56 m\nPersonal best\n1:49.274",
+    "award": null,
+    "requests": [
+      "gp-evo.bin",
+      "gp-evo.bin"
+    ],
+    "errors": []
+  },
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgl2",
+    "language": "en",
+    "licensed": true,
+    "id": "north",
+    "car": "gt2",
+    "device": "keyboard",
+    "practice": 1,
+    "drills": [
+      {
+        "time": "0:11.810 ",
+        "calls": 80,
+        "frames": 1096,
+        "seconds": 0.867
+      },
+      {
+        "time": "0:11.810 0.000 s",
+        "calls": 80,
+        "frames": 1096,
+        "seconds": 0.944
+      }
+    ],
+    "section": {
+      "elapsed": 11.809581232618763,
+      "entry": 175.86282550203248,
+      "minimum": 134.7179430080284,
+      "exit": 203.57880810964394
+    },
+    "sectionInput": "d5ada4a6658f5598b5a25309cce256d2b54a98f343a42df1f3ab014bea303b0f",
+    "key": "redline-fare:lap:north:1:4:legends:gt2:1:Sport:keyboard:100:75",
+    "ticks": 60897,
+    "input": "e39f7cd17baf60daf8bfecd1f40aafedae754125c343a2bfff4ef68ed384f0c4",
+    "poses": "e459e882f1132dd1b97753e67e15b480eea986276a34c5b63f459e78212ac1f7",
+    "stats": {
+      "calls": 79,
+      "frames": 30449,
+      "seconds": 23.602
+    },
+    "stored": {
+      "time": 485.9234514016972,
+      "splits": [
+        163.73856908640468,
+        171.5159900811366,
+        150.66889223415592
+      ],
+      "trace": "0aa8b00759faf3eddf817c657f98a335dba1e9d4280602be8b58777a71ea2981",
+      "ghost": "028aa5a49ffe0480fb4903ddb9bd3d572534aaf932d33eb99c45af6c32f55569",
+      "bytes": 68082
+    },
+    "ref": {
+      "file": "north-gt2.bin",
+      "time": 405.04316548385464,
+      "sha256": "0bb4f0b1837d3116a7d0755bece6510d37b6cf0cdb6c80784696234af513426b",
+      "seed": 91009
+    },
+    "source": "Game AI · 6:45.043",
+    "clock": "Nordschleife ·LAP 02\n0:00.096\nBest\n8:05.923\nReal record\n6:43.300\nNo medal · +82.623 s\nS1\nS2\nS3\nΔ +0.003\nGame AI · 6:45.043",
+    "banner": "Personal best 8:05.923\nNo medal · +82.623 s",
+    "invalid": "Recovery · Invalid lap\nTiming restarts at the next crossing",
+    "menu": "Real record\n6:43.300\nPersonal best · No medal\n8:05.923\nGap to record\n+82.623 s",
+    "award": null,
+    "requests": [
+      "north-gt2.bin",
+      "north-gt2.bin"
+    ],
+    "errors": []
+  },
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgl2",
+    "language": "en",
+    "licensed": true,
+    "id": "south",
+    "car": "gt3",
+    "device": "mouse",
+    "practice": 0,
+    "drills": [
+      {
+        "time": "0:15.880 ",
+        "calls": 79,
+        "frames": 1518,
+        "seconds": 1.329
+      },
+      {
+        "time": "0:15.880 0.000 s",
+        "calls": 79,
+        "frames": 1518,
+        "seconds": 1.292
+      }
+    ],
+    "section": {
+      "elapsed": 15.87962794535341,
+      "entry": 116.27028888217238,
+      "minimum": 53.62792544426687,
+      "exit": 157.33699589092387
+    },
+    "sectionInput": "9002bcbcdf8ad2bfbcb1b820ae84eb8d6b980463e883e6d05894fcce035b0110",
+    "key": "redline-fare:lap:south:1:4:legends:gt3:1:Sport:mouse_steer:100:75",
+    "ticks": 24301,
+    "input": "7738663a6c59c82a840db351de8229b71c8c73a8a465354fbc7c3ab767aff48d",
+    "poses": "958927b2e7000fb147ce591b099293d7d5847110678274c853c15a0ba7a72d3c",
+    "stats": {
+      "calls": 91,
+      "frames": 12151,
+      "seconds": 12.954
+    },
+    "stored": {
+      "time": 182.96469136157347,
+      "splits": [
+        60.2837655969407,
+        64.45271958206892,
+        58.22820618256385
+      ],
+      "trace": "0c031f094e0f39fa9c23d977c35f32086d701a9a58750eec88f64080de1c443a",
+      "ghost": "adc23db405b2d51c619dd7f1e48df00e1b3827337f239f8c1aaf08baa6b02463",
+      "bytes": 25662
+    },
+    "ref": {
+      "file": "south-gt3.bin",
+      "time": 179.67547117708492,
+      "sha256": "3fad08ea1d9f153a2e6395afcd97890fd088efd6ea721704fe743b77a6fb48f3",
+      "seed": 731
+    },
+    "source": "Game AI · 2:59.675",
+    "clock": "Südschleife ·LAP 02\n0:00.109\nBest\n3:02.965\nS1\nS2\nS3\nΔ +0.001\nGame AI · 2:59.675",
+    "banner": "Personal best 3:02.965",
+    "invalid": "Recovery · Invalid lap\nTiming restarts at the next crossing",
+    "menu": "Length\n7.747 km\nElevation range\n149 m\nPersonal best\n3:02.965",
+    "award": null,
+    "requests": [
+      "south-gt3.bin",
+      "south-gt3.bin"
+    ],
+    "errors": []
+  }
+]
