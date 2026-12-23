@@ -11,7 +11,7 @@ const perLap = { gp: 101, north: 406, south: 151 };
 
 export function raceLog(r, id, count, seed, size) {
   assert.deepEqual([r.id, r.laps, r.seed, r.rank.length], [id, count, seed, size]);
-  assert(r.clearance > 0 && r.maxStop < 1200);
+  assert((size === 1 || r.clearance > 0) && r.maxStop < 1200);
   assert.match(r.input, /^[a-f0-9]{64}$/);
   assert.match(r.history, /^[a-f0-9]{64}$/);
   assert.equal(r.ticks, Math.ceil(Math.max(...r.finish)));

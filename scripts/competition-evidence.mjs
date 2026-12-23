@@ -3,8 +3,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
 
-export function evidence(name, validate) {
-  const source = process.argv[2];
+export function evidence(name, validate, source = process.argv[2]) {
   const file = 'docs/data/competition/' + name + '.json.gz';
   const data = {};
   if (source) {

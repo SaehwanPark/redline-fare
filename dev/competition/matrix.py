@@ -35,7 +35,10 @@ if __name__ == "__main__":
   five = "--five" in sys.argv
   runner = "battles" if "--battle" in sys.argv else "races" if "--race" in sys.argv or five else "pair"
   seeds = ["71"] if trial else SEEDS
-  if "--grid" in sys.argv:
+  if "--limits" in sys.argv:
+    runner = "limits"
+    cases = list(product(CARS, TRACKS))
+  elif "--grid" in sys.argv:
     runner = "grids"
     sizes = next((s.split("=")[1].split(",") for s in sys.argv if s.startswith("--size=")), ["2", "4"])
     cases = [(track, size, level, str(71 + i) if trial else seed, str(i))

@@ -5,7 +5,7 @@ import { standardLaps, lapLimit } from './race';
 import type { Difficulty } from './difficulty';
 import type { CourseId } from './setup';
 
-export const gridSizes = [2, 4] as const;
+export const gridSizes = [2, 4, 6] as const;
 export const formats = ['oneMake', 'class', 'open'] as const;
 export const positions = ['front', 'middle', 'back', 'draw'] as const;
 export const starts = ['standing', 'rolling'] as const;
