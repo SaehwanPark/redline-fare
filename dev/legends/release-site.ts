@@ -55,11 +55,30 @@ export function auditPage(page: Page, url: string) {
   page.on('console', (m) => {
     if (m.type() === 'error' || graphicsError.test(m.text())) errors.push(m.text());
   });
-  page.on('requestfailed', (r) => errors.push(r.url() + ' ' + r.failure()?.errorText));
+  // Chrome may discard a buffered range when leaving the city. Keep
+  // that event and require a checked 206 + full-file hash from servedFiles.
+  const discarded: string[] = [];
+  page.on('requestfailed', (r) => {
+    const name = r.url().slice(url.length);
+    if (
+      r.resourceType() === 'media' &&
+      r.url().startsWith(url) &&
+      name.endsWith('.ogg') &&
+      r.failure()?.errorText === 'net::ERR_ABORTED'
+    )
+      discarded.push(name);
+    else errors.push(r.url() + ' ' + r.failure()?.errorText);
+  });
   return async () => {
     const candidate = await collect();
     assert.deepEqual(errors, []);
-    return { candidate, errors };
+    for (const path of discarded) {
+      assert(
+        candidate.files[path] && candidate.ranges.some((range) => range.startsWith(path + ' ')),
+        'Unverified media range ' + path,
+      );
+    }
+    return { candidate, errors, discarded };
   };
 }
 
