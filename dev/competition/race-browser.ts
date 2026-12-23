@@ -127,6 +127,7 @@ await chromeBuild(async (browser, url, fallback) => {
       JSON.stringify({
         candidate: await proof?.(),
         revision: sourceRevision(),
+        chrome: browser.version(),
         backend,
         expected,
         times,

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { read, sha } from './art-camera-views.mjs';
 import { packed } from './art-water-strikes.mjs';
 import { evidence, revision, zip } from './competition-proof.mjs';
+import { raceLog, laps } from './competition-results.mjs';
 import { manifest as previous, archive as legends } from './legends-proof.mjs';
 
 const source = (name) => packed('docs/data/competition/' + name + '.json.gz');
@@ -13,7 +15,7 @@ assert.equal(prior.zip, previous.zip);
 // The final runs use the latest report schema that was independently checked
 // at each gate. Bind the entire row, including inputs, gate ticks and contacts,
 // without storing a second copy of several megabytes of matching history.
-function references() {
+function references(control) {
   const rows = {};
   function add(name, r) {
     assert(!Object.hasOwn(rows, name), name);
@@ -42,6 +44,37 @@ function references() {
   for (const r of source('classes'))
     add('calibration/' + [r.model, r.id, r.level, r.seed].join('-'), r);
   assert.equal(Object.keys(rows).length, 1092);
+  // Changes since the original Phase 30/31 trials include passing logic
+  // and zero input after the player finishes. Use the immediately preceding
+  // game's independently rerun reports for these two groups. Preserve and
+  // check all historical differences, including hashes after the finish.
+  const names = Object.keys(rows).filter((k) => /^(energy|passing)\//.test(k));
+  assert.equal(names.length, 45);
+  if (!control) return names;
+  assert.deepEqual(Object.keys(control).sort(), names.sort());
+  let input = 0,
+    history = 0;
+  const changed = [];
+  for (const name of names) {
+    const entry = control[name],
+      old = rows[name];
+    assert.equal(entry.revision, '97fb02f9faefe548598b533e4b3720c498f6f114');
+    const r = { ...entry, revision };
+    if (name.startsWith('energy/')) {
+      raceLog(r, old.id, 5, 71, 4);
+      assert.equal(r.model, old.model);
+      assert.deepEqual(r.launch, old.launch);
+      if (!isDeepStrictEqual(old, r)) changed.push(name);
+    } else {
+      raceLog(r, old.id, laps[old.id], old.seed, 6);
+      assert.deepEqual(r, { ...old, input: r.input, history: r.history }, name);
+      if (r.input !== old.input) input++;
+      if (r.history !== old.history) history++;
+    }
+    rows[name] = r;
+  }
+  assert.deepEqual(changed, ['energy/evo-gp-71', 'energy/idr-gp-71', 'energy/one-gp-71']);
+  assert.deepEqual([input, history], [26, 1]);
   return rows;
 }
 
@@ -52,7 +85,10 @@ function catalog() {
   };
 }
 function collect(dir) {
-  const rows = references();
+  const control = Object.fromEntries(
+    references().map((key) => [key, read(dir, 'check1470', key + '.json')]),
+  );
+  const rows = references(control);
   const area = join(dir, 'headless');
   const hashes = {};
   const paths = readdirSync(area, { recursive: true }).filter((path) => path.endsWith('.json'));
@@ -78,6 +114,7 @@ function collect(dir) {
         }),
     );
   return {
+    control,
     hashes,
     references: catalog(),
     roads: logged('road'),
@@ -87,7 +124,7 @@ function collect(dir) {
 }
 
 function check(data, manifest) {
-  const rows = references();
+  const rows = references(data.control);
   const keys = Object.keys(rows);
   assert.deepEqual(Object.keys(data.hashes).sort(), keys.sort());
   for (const [key, row] of Object.entries(rows))

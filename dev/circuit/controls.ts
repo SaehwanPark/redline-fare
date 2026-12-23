@@ -2,14 +2,18 @@ import { preview } from 'vite';
 import { chromium, type Page } from 'playwright';
 import { VEHICLE_PRESETS, VEHICLE_PRESET_ORDER } from '../../src/shared/presets';
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { candidateRun } from '../art/served';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import { SAVE_KEY } from '../../src/progression-store';
 import { installPad } from './gamepad';
 import { checkControllerAudio } from './controller-sound';
 import { revisit } from './revisit';
 
-const output = 'artifacts/browser/circuit-controls';
+const output = process.env.REDLINE_CANDIDATE
+  ? join(process.env.REDLINE_CANDIDATE, 'circuit-controls')
+  : 'artifacts/browser/circuit-controls';
 mkdirSync(output, { recursive: true });
 async function checkGarage(page: Page) {
   const car = page.locator('.ct-selects:not(.ct-section) select').first();
@@ -55,6 +59,7 @@ async function check(url: string, fallback: boolean) {
   const browser = await chromium.launch({ channel: 'chrome' });
   const backend = fallback ? 'gl' : 'gpu';
   const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
+  const proof = candidateRun(page, url);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const shot = async (name: string) =>
@@ -173,7 +178,18 @@ async function check(url: string, fallback: boolean) {
     await page.waitForSelector('.title-track');
     assert.equal(await save(), before);
     assert.deepEqual(errors, []);
-    await checkControllerAudio(browser, url, fallback);
+    const audio = await checkControllerAudio(browser, url, fallback);
+    if (proof) {
+      const report = {
+        candidate: await proof(),
+        audio,
+        chrome: browser.version(),
+        backend: fallback ? 'webgl2' : 'webgpu',
+        tuned: VEHICLE_PRESET_ORDER,
+        errors,
+      };
+      writeFileSync(join(output, backend + '.json'), JSON.stringify(report, null, 2) + '\n');
+    }
     if (process.argv.includes('--repeat'))
       await revisit(browser, url, fallback, output + '/' + backend + '-revisit.json');
     console.log(backend, 'virtual pad menu, audio, held trigger reset, keyboard and mouse OK');
