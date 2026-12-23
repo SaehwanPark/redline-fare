@@ -5,6 +5,7 @@ import { SETTINGS_KEY } from '../../src/settings-store';
 import { advanceCrown, calendar, newCrown, standings } from '../../src/shared/circuit/championship';
 import { rivals } from '../../src/shared/circuit/rivals';
 import { formatTime } from '../../src/shared/circuit/timing';
+import { uncachedNavigations } from '../art/served';
 import { chromeBuild } from '../browser/production';
 import { installClock } from '../browser/keyboard';
 import { installDrawCounter } from '../browser/draw-calls';
@@ -80,6 +81,7 @@ await chromeBuild(async (browser, url, fallback) => {
       },
       { key: SETTINGS_KEY, lang: fallback ? 'en' : 'ko' },
     );
+    const proof = await uncachedNavigations(page, url);
     await page.goto(url);
     await nav.enter();
     await page.click('.ct-events-link');
@@ -199,6 +201,7 @@ await chromeBuild(async (browser, url, fallback) => {
     writeFileSync(
       dir + '/' + backend + '-tour.json',
       JSON.stringify({
+        candidate: await proof?.(),
         revision: sourceRevision(),
         backend,
         chrome: browser.version(),

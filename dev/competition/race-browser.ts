@@ -8,6 +8,7 @@ import { raceChoice } from '../../src/shared/circuit/grid';
 import { circuitLayout } from '../../src/shared/circuit/track';
 import { circuitPreset, parseSetup } from '../../src/shared/circuit/setup';
 import { formatTime } from '../../src/shared/circuit/timing';
+import { candidateRun } from '../art/served';
 import { chromeBuild } from '../browser/production';
 import { installClock, saveKey } from '../browser/keyboard';
 import { installDrawCounter } from '../browser/draw-calls';
@@ -89,6 +90,7 @@ await chromeBuild(async (browser, url, fallback) => {
   await installPad(page);
   await page.addInitScript(installClock, 50);
   await page.addInitScript(installDrawCounter, fallback);
+  const proof = candidateRun(page, url);
   await page.goto(url);
   const nav = navigatorFor(page, 'analog');
   const before = await page.evaluate((k) => localStorage.getItem(k), saveKey);
@@ -122,7 +124,16 @@ await chromeBuild(async (browser, url, fallback) => {
     console.log(backend, rank, times, stats.calls);
     writeFileSync(
       dir + '/' + backend + suffix + '.json',
-      JSON.stringify({ revision: sourceRevision(), backend, expected, times, rank, stats, errors }),
+      JSON.stringify({
+        candidate: await proof?.(),
+        revision: sourceRevision(),
+        backend,
+        expected,
+        times,
+        rank,
+        stats,
+        errors,
+      }),
     );
   } catch (e) {
     console.error(errors, await page.innerText('body'));

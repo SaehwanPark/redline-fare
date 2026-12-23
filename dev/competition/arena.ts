@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { candidateRun } from '../art/served';
 import { chromeBuild } from '../browser/production';
 import { installClock, saveKey } from '../browser/keyboard';
 import { installDrawCounter } from '../browser/draw-calls';
@@ -155,6 +156,7 @@ export async function arenaTest(
               mode: name === 'grid' ? 'Comfort' : 'Sport',
             },
           );
+          const proof = candidateRun(page, url);
           await page.goto(url);
           await controls.nav.enter();
           const before = await saved();
@@ -164,7 +166,7 @@ export async function arenaTest(
           assert.deepEqual(await saved(), before);
           assert.deepEqual(requests, []);
           assert.deepEqual(errors, []);
-          rows.push({ language, device, ...result, errors });
+          rows.push({ candidate: await proof?.(), language, device, ...result, errors });
           console.log(backend, language, device, JSON.stringify(result));
         } catch (e) {
           console.error(errors, await page.innerText('body'));

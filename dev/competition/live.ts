@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { candidateRun } from '../art/served';
 import { chromeBuild } from '../browser/production';
 import { installClock, saveKey } from '../browser/keyboard';
 import { installDrawCounter } from '../browser/draw-calls';
@@ -53,6 +54,7 @@ await chromeBuild(async (browser, url, fallback) => {
           },
           { settings: SETTINGS_KEY, language, i },
         );
+        const proof = candidateRun(page, url);
         await page.goto(url);
         await nav.enter();
         const before = await saved();
@@ -167,7 +169,15 @@ await chromeBuild(async (browser, url, fallback) => {
         assert.equal(await car.inputValue(), language === 'en' ? 'rr_classic' : 'gt3');
         assert.deepEqual(errors, []);
         assert.equal(requests, 0);
-        rows.push({ language, device, speed, quota: true, requests, errors });
+        rows.push({
+          candidate: await proof?.(),
+          language,
+          device,
+          speed,
+          quota: true,
+          requests,
+          errors,
+        });
         console.log(backend, language, device, speed);
       } catch (e) {
         console.error(errors, await page.innerText('body'));

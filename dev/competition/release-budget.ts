@@ -155,16 +155,10 @@ async function measure(
     const { result, summary, raw } = await run(page, tape);
     await page.screenshot({ path: path + '.png' });
     writeFileSync(path + '.f64.gz', gzipSync(raw));
+    const renderer = backend === 'webgpu' ? 'WebGPU' : 'WebGPU→WebGL2';
     assert.deepEqual(
-      [
-        result.backend.toLowerCase(),
-        result.api,
-        result.stage,
-        result.width,
-        result.height,
-        result.ratio,
-      ],
-      [backend, backend, stage, width, height, 1],
+      [result.backend, result.api, result.stage, result.width, result.height, result.ratio],
+      [renderer, backend, stage, width, height, 1],
     );
     const after = await heap();
     let again;
@@ -177,8 +171,8 @@ async function measure(
       const second = await run(page, reentry);
       await page.screenshot({ path: path + '-again.png' });
       assert.deepEqual(
-        [second.result.api, second.result.backend.toLowerCase(), second.result.stage],
-        [backend, backend, stage],
+        [second.result.api, second.result.backend, second.result.stage],
+        [backend, renderer, stage],
       );
       writeFileSync(path + '-again.f64.gz', gzipSync(second.raw));
       const { data: _, ...info } = reentry;

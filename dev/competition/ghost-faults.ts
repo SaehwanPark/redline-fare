@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { candidateRun } from '../art/served';
 import { chromeBuild } from '../browser/production';
 import { installClock } from '../browser/keyboard';
 import { installDrawCounter } from '../browser/draw-calls';
@@ -56,6 +57,7 @@ await chromeBuild(async (browser, url, fallback) => {
       (key) => localStorage.setItem(key, JSON.stringify({ language: 'en', muted: true })),
       SETTINGS_KEY,
     );
+    const proof = candidateRun(page, url);
     await page.goto(url);
     await nav.enter();
     const faults = await page.evaluateHandle(() => {
@@ -135,6 +137,7 @@ await chromeBuild(async (browser, url, fallback) => {
     writeFileSync(
       root + '/' + backend + '-faults.json',
       JSON.stringify({
+        candidate: await proof?.(),
         revision: sourceRevision(),
         chrome: browser.version(),
         backend,
