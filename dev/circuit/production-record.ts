@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { HeadlessSimulation } from '../../src/core/simulation';
 import { circuitLayout, parseTrack } from '../../src/shared/circuit/track';
@@ -22,8 +23,8 @@ export async function recordInputs(
   minimumSeconds: number,
   device: ReplayDevice,
   padTicks: 3 | 12 = 3,
+  car: VehicleId = cars[id],
 ) {
-  const car = cars[id];
   const track = parseTrack(JSON.parse(readFileSync('public/circuits/' + id + '.json', 'utf8')), id);
   const start = track.points.length - 36;
   const sim = await HeadlessSimulation.create({
@@ -38,6 +39,8 @@ export async function recordInputs(
       driver = new Driver(track, sim.getPreset(), 71),
       c = new LapClock(track, start);
     const recorder = new GhostRecorder();
+    const poses = createHash('sha256'),
+      pose = new Float64Array(7);
     const keys = device === 'pad' ? null : new DeviceInput(device, sim.getPreset());
     const frameTicks = keys ? 2 : padTicks;
     const axes: number[] = [],
@@ -72,6 +75,16 @@ export async function recordInputs(
             );
         }
         sim.step(u);
+        const p = v.position,
+          q = v.rotation;
+        pose[0] = p.x;
+        pose[1] = p.y;
+        pose[2] = p.z;
+        pose[3] = q.x;
+        pose[4] = q.y;
+        pose[5] = q.z;
+        pose[6] = q.w;
+        poses.update(pose);
         c.tick(v);
         const best = recorder.tick(v, c);
         if (best) ghost = encodeGhost(best);
@@ -89,6 +102,8 @@ export async function recordInputs(
       axes,
       laps,
       ghost,
+      poses: poses.digest('hex'),
+      ticks: v.tick,
       expected: c.best,
       key: recordKey(setup, track.version, {
         ...DEFAULT_SETTINGS,

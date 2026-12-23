@@ -4,7 +4,7 @@
 
 첫 화면에서 **서킷 주행**(`C`, 패드 `X`)을 선택하면 면허 없이 차량 8종과 모든 부품을 쓸 수 있습니다. GP-Strecke에서 제동 시점을 익히고 Nordschleife의 20.832km 한 바퀴에 도전하거나 1968년 Südschleife 복원판을 달려 보세요. 놓친 코너는 **구간 연습**으로 돌아가 탈출 속도를 비교하고, 타임 어택에서는 자신의 최고 랩 고스트를 추격할 수 있습니다.
 
-**[Legends 기록 도전](docs/circuit-driving.md#legends)**은 1.40.0 소스에 추가했습니다. 일반 차량 8대와 별도로 고정 사양 5대를 골라 세 코스에서 연습하고, 북쪽에서는 실차 기록에 도전해 메달을 받을 수 있습니다. 게임 AI와 개인 최고 중 추격할 고스트를 고르세요. 로컬에서 `npm ci` 후 `npm run dev`로 이용할 수 있습니다. 공개 사이트 반영은 별도입니다.
+**[Legends 기록 도전](docs/circuit-driving.md#legends)**은 [로컬 1.40.1](#로컬에서-실행하기)에서 이용할 수 있습니다. **서킷 주행 → Legends · 5**에서 고정 사양 차량을 골라 세 코스에서 연습하세요. 북쪽에서는 실차 기록에 도전해 메달을 받을 수 있습니다. 주행 중 `G` 또는 패드 `X`로 게임 AI와 개인 최고 고스트를 전환할 수 있습니다. 공개 사이트에는 이 변경을 배포하지 않았습니다.
 
 도심 영업에서는 필라델피아를 2×2km로 압축한 네 구역을 달립니다. 승객을 태우고 운임과 팁으로 차고를 채우세요. 서킷에서 어떤 차를 타도 도심의 차고와 잔액, 면허는 그대로입니다.
 
@@ -20,13 +20,13 @@
 
 ## 로컬에서 실행하기
 
-설치 없이 [웹 버전](https://saehwanpark.github.io/redline-fare/)을 열 수 있습니다. 로컬에서 실행하려면 Node.js와 Python 3를 준비하고 저장소 루트에서 아래 명령을 실행한 뒤 [로컬 게임](http://127.0.0.1:8751/)을 여세요. `artifacts/`에 [검증한 1.39.0 ZIP](docs/art-release.md#baseline)이 있다면 압축 해제부터 시작하세요.
+설치 없이 [웹 버전](https://saehwanpark.github.io/redline-fare/)을 열 수 있습니다. 로컬에서 실행하려면 Node.js와 Python 3를 준비하고 저장소 루트에서 아래 명령을 실행한 뒤 [로컬 게임](http://127.0.0.1:8751/)을 여세요. `artifacts/`에 [1.40.1 ZIP](docs/legends-release.md#candidate)이 있다면 압축 해제부터 시작하세요.
 
 ```bash
 npm ci
 npm run package:release
-python3 -m zipfile -e artifacts/redline-fare-1.39.0.zip artifacts/game-1.39.0
-python3 -m http.server 8751 --bind 127.0.0.1 --directory artifacts/game-1.39.0
+python3 -m zipfile -e artifacts/redline-fare-1.40.1.zip artifacts/game-1.40.1
+python3 -m http.server 8751 --bind 127.0.0.1 --directory artifacts/game-1.40.1
 ```
 
 서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 영업 기록은 **백업**(영어판 **Backups**)으로 옮길 수 있습니다. 서킷 기록과 고스트는 주행한 사이트에 남습니다. 이전 타이틀의 영어판 [v1.0.0](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)은 도심 주행만 포함합니다.
@@ -133,12 +133,14 @@ npm run dev
 7. **Phase 6~11** · 독립 서킷 세 곳, 24개 구간 연습, 개인 고스트와 차종별 제동·탈출 조정
 8. **Phase 12~13** · [도심과 서킷의 충돌 기준](docs/art-baseline.md)과 [8차종의 새 외관과 바퀴 움직임](docs/art-vehicles.md)을 같은 주행 조건에서 검증했습니다.
 9. **Phase 14~16** · [세 서킷의 노면과 숲](docs/art-circuits.md), [필라델피아 거리](docs/art-city.md), [조명과 추적 카메라](docs/art-light.md)를 바꾸고 제동판과 승차 지점이 보이는 거리를 비교했습니다.
-10. **Phase 17** · 주행 영상에서 발견한 [가로등과 경사면 그림자 문제](docs/art-motion.md#영상으로-발견한-문제)를 고쳤습니다. [여섯 단계의 기준](docs/roadmap.md#post-launch)을 통과한 [1.39.0](docs/art-release.md)을 다음 비교에 사용합니다.
+10. **Phase 17** · 주행 영상에서 발견한 [가로등과 경사면 그림자 문제](docs/art-motion.md#영상으로-발견한-문제)를 고쳤습니다. [여섯 단계의 기준](docs/roadmap.md#post-launch)을 통과한 [1.39.0](docs/art-release.md)을 Legends 비교에 사용했습니다.
+11. **Phase 18~25** · [자료와 계측 기준](docs/legends-reference.md)을 정하고, [고정 사양 5대와 기록 도전](docs/legends-challenge.md)을 추가했습니다. [북쪽 15랩의 구간별 기록](docs/legends-sectors.md)과 [두 렌더러의 주행 성능](docs/legends-performance.md)을 확인할 수 있습니다.
 
 ## 문서 안내
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
 - [드라이빙 센터와 면허](docs/driving-center.md) — 접지 측정, 연습, 기능 시험과 도로주행, 저장 호환과 첫 영업
+- [1.40.1 통합 검증](docs/legends-release.md) · [Legends 단계별 근거](docs/legends.md) · [차량별 주행 재현](docs/legends-replay.md) · [같은 ZIP으로 전체 검사](docs/legends-release-replay.md)
 - [1.39.0 최종 판정](docs/art-release.md) · [이슈 20건과 검증 근거](docs/art-release.md#issues) · [주행 재현](docs/art-candidate-replay.md) · [영상 촬영](docs/art-motion-replay.md)
 - [1.25.0 통합 검증](docs/circuit-release.md) · [서킷 계측과 판정](docs/circuit-validation.md) · [차종별 물리 조정](docs/circuit-tuning.md) · [코스 원자료와 역사 복원](docs/circuit-sources.md)
 - [주행·설정·언어 개선 검증](docs/quality.md) · [차체·거리·야간 조명 비교](docs/visual-comparison.md)

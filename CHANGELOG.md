@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.40.1] - 2026-12-23
+
+- Verify the release candidate on both Chrome renderers with 225 Legends laps per renderer (five consecutive laps for each of 45 combinations), plus 15 independent Nordschleife laps and 72 road car runs on each.
+- Check earlier records and ghosts, interrupted downloads, vehicle changes and frame times against the same ZIP. Include replay instructions and measured results in the repository.
+
 ## [1.40.0] - 2026-12-23
 
 - Choose between eight road cars and five fixed Legends setups on all three circuits. Compare valid Nordschleife laps with historical times and earn medals from the unrounded result.

@@ -6,6 +6,8 @@ import { parseTrack, circuitLayout } from '../../src/shared/circuit/track';
 import { LapClock, PHYSICS_VERSION } from '../../src/shared/circuit/timing';
 import { GhostRecorder, encodeGhost } from '../../src/shared/circuit/ghost';
 import { VEHICLE_PRESETS, VEHICLE_PRESET_ORDER } from '../../src/shared/presets';
+import { parseSetup, recordKey } from '../../src/shared/circuit/setup';
+import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
 import { Driver } from '../circuit/driver';
 
 const [id, dir, action] = process.argv.slice(2);
@@ -20,6 +22,12 @@ const hash = (input: ArrayBufferView) =>
     .update(new Uint8Array(input.buffer, input.byteOffset, input.byteLength))
     .digest('hex');
 const rows = [];
+const fixtures = process.env.REDLINE_LEGACY_FIXTURES;
+const saved = [];
+if (fixtures) {
+  assert.equal(action, 'compare');
+  mkdirSync(fixtures, { recursive: true });
+}
 for (const car of VEHICLE_PRESET_ORDER) {
   const key = dir + '/' + id + '-' + car;
   const replay = action === 'compare';
@@ -38,6 +46,8 @@ for (const car of VEHICLE_PRESET_ORDER) {
     rec = new GhostRecorder();
   const pose = new Float64Array((7 * tape.length) / 3);
   let ghost = '';
+  let crossing = 0;
+  let bytes: Uint8Array | undefined;
   while (clock.lap < 2 && v.tick < tape.length / 3) {
     const k = v.tick * 3,
       u = driver.input;
@@ -56,8 +66,12 @@ for (const car of VEHICLE_PRESET_ORDER) {
       q = v.rotation;
     pose.set([p.x, p.y, p.z, q.x, q.y, q.z, q.w], (v.tick - 1) * 7);
     clock.tick(v);
+    if (clock.lap === 1 && !crossing) crossing = v.tick;
     const completed = rec.tick(v, clock);
-    if (completed) ghost = hash(encodeGhost(completed));
+    if (completed) {
+      bytes = encodeGhost(completed);
+      ghost = hash(bytes);
+    }
   }
   assert(clock.best && ghost && clock.valid === 1 && !sim.getPoseRevision() && !v.totalCollisions);
   const input = tape.subarray(0, 3 * v.tick);
@@ -73,6 +87,27 @@ for (const car of VEHICLE_PRESET_ORDER) {
     ghost,
   };
   if (!replay) writeFileSync(key + '.f64', input);
+  if (fixtures) {
+    assert(bytes && crossing > 0);
+    const approach = input.subarray(0, 3 * crossing);
+    const setup = parseSetup({ id, car });
+    saved.push({
+      ...row,
+      key: recordKey(setup, track.version, DEFAULT_SETTINGS),
+      record: clock.best,
+      data: Buffer.from(bytes).toString('base64'),
+      // Keep the original driver's steering through the flying start.
+      // The northern approach already turns before the timing line.
+      entry: {
+        ticks: crossing,
+        input: hash(approach),
+        poses: hash(pose.subarray(0, 7 * crossing)),
+        axes: Buffer.from(approach.buffer, approach.byteOffset, approach.byteLength).toString(
+          'base64',
+        ),
+      },
+    });
+  }
   rows.push(row);
   console.log(id, car, row.time);
   sim.dispose();
@@ -80,3 +115,7 @@ for (const car of VEHICLE_PRESET_ORDER) {
 if (action === 'capture')
   writeFileSync(dir + '/' + id + '.json', JSON.stringify(rows, null, 2) + '\n');
 else assert.deepEqual(rows, JSON.parse(readFileSync(dir + '/' + id + '.json', 'utf8')));
+
+// Only export records after comparing all eight input, pose, trace and
+// replay hashes to the archived results on this course.
+if (fixtures) writeFileSync(fixtures + '/' + id + '.json', JSON.stringify(saved));

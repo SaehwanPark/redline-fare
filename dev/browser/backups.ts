@@ -1,3 +1,4 @@
+import { uncachedNavigations } from '../art/served';
 import { graphicsError } from './graphics-errors';
 import { useEnglish } from './language';
 import assert from 'node:assert/strict';
@@ -28,6 +29,7 @@ await chromeBuild(async (browser, url, fallback) => {
   const page = await context.newPage();
   const backend = fallback ? 'webgl2' : 'webgpu';
   const prefix = dir + '/' + backend;
+  const proof = await uncachedNavigations(page, url);
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   page.on('console', (msg) => {
@@ -37,9 +39,15 @@ await chromeBuild(async (browser, url, fallback) => {
   await page.addInitScript(installDrawCounter, fallback);
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   const read = (key = SAVE_KEY) => page.evaluate((k) => localStorage.getItem(k), key);
+  const reload = async () => {
+    // Finish verifying this navigation's favicon and fonts before CDP
+    // discards their response ids in the next navigation.
+    if (proof) await page.waitForLoadState('networkidle');
+    await page.reload();
+  };
   const load = async (value: string) => {
     await page.evaluate(([key, value]) => localStorage.setItem(key!, value!), [SAVE_KEY, value]);
-    await page.reload();
+    await reload();
     await button('Backups').waitFor();
   };
   const preview = button('Replace progress');
@@ -149,7 +157,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await page.locator('.pause-menu').filter({ hasText: '911 Heritage' }).waitFor();
     await button('Resume').click();
     await button('Accept (F)').waitFor();
-    await page.reload();
+    await reload();
     await page.locator('.title-car').filter({ hasText: '911 Heritage' }).waitFor();
     await open();
     assert.equal(await download(), data);
@@ -177,7 +185,7 @@ await chromeBuild(async (browser, url, fallback) => {
     assert.equal(await read(), saved);
     assert.equal(await read(PREVIOUS_SAVE_KEY), previous);
     assert.equal(await download(), data);
-    await page.reload();
+    await reload();
     await open();
     await choose(before);
     await preview.waitFor();
@@ -220,7 +228,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await choose(await encodeBackup({ ...learner, license: 'skills' }));
     await replace();
     await button('Close backups').click();
-    await page.reload();
+    await reload();
     await page.locator('[data-license=skills]').waitFor();
     const { schema, license, ...v1 } = progress;
     assert.equal(schema, 2);
@@ -239,6 +247,8 @@ await chromeBuild(async (browser, url, fallback) => {
     assert(draws[backend] > 0);
     assert.deepEqual(errors, []);
     const result = {
+      candidate: await proof?.(),
+      chrome: browser.version(),
       backend,
       downloadBytes: Buffer.byteLength(data),
       invalidRejected: invalid.length,

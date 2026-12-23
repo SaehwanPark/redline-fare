@@ -10,7 +10,7 @@
 
 서킷 전용 5대를 기록 주행 사양으로 제공한다. 세 코스에서 연습과 타임 어택을 지원하고, 북쪽 20.832km에서 역사적 기록에 도전한다. 기존 도심 8대와 서킷 물리 3의 기록은 보존한다.
 
-**[Phase 18](legends-reference.md)·[19](legends-physics.md)·[20](legends-manthey.md)·[21](legends-electric.md)·[22](legends-hybrid.md)·[23](legends-sprint.md)·[24](legends-challenge.md) 통과** · Phase 25부터 착수 가능. [차량별 기록과 공통 판정 기준](legends.md#criteria)에 따라 각 단계의 근거를 이슈에 남긴 뒤 다음 단계로 진행한다. 기준 랩 중앙값의 실차 대비 오차는 차마다 ±3% 이내를 요구하고 ±1% 달성 여부를 따로 공개한다.
+**[Phase 18](legends-reference.md)·[19](legends-physics.md)·[20](legends-manthey.md)·[21](legends-electric.md)·[22](legends-hybrid.md)·[23](legends-sprint.md)·[24](legends-challenge.md)·[25](legends-release.md) 통과** · [공통 판정 기준](legends.md#criteria)에 따라 1.40.1 ZIP을 출시 후보로 채택했다. 북쪽 검증 15랩의 [차량별 중앙값](legends-sectors.md)은 실차 대비 오차가 최대 0.432%로 모두 ±3%와 ±1% 목표를 충족했다. [같은 ZIP의 재현 절차](legends-release-replay.md)와 [별도로 결정할 외부 배포 범위](legends-release.md#scope)를 확인한다.
 
 | 단계 | 산출물 | 다음 단계 진입 또는 후보 채택 기준 | 이슈 |
 | --- | --- | --- | --- |

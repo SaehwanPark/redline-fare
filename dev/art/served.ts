@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { Page, Response } from 'playwright';
+import type { Page, Request, Response } from 'playwright';
+
+const icons = new WeakMap<Request, Buffer>();
 
 export interface Manifest {
   version: string;
@@ -51,7 +53,27 @@ export function servedFiles(page: Page, base: string, manifest: Manifest) {
       body = await full.body();
     } else {
       assert.equal(r.status(), 200, name);
-      body = await r.body();
+      // A browser-owned favicon may lack a renderer response id. When the
+      // navigation probe is active we already have the exact bytes supplied
+      // to this specific request, independent of subsequent navigations.
+      body = icons.get(r.request()) ?? (await r.body());
+      // For a Markdown response without a charset Chrome's DevTools
+      // transport can expand Windows-1252 code points back into UTF-8.
+      // Require both the exact transformation and the raw response hash.
+      if (
+        name.endsWith('.md') &&
+        body.length !== expected.bytes &&
+        !/charset/i.test(r.headers()['content-type'] ?? '')
+      ) {
+        const direct = await page.request.get(r.url(), {
+          headers: { 'Cache-Control': 'no-cache' },
+        });
+        assert.equal(direct.status(), 200);
+        const bytes = await direct.body();
+        const decoded = new TextDecoder('windows-1252').decode(bytes);
+        assert(body.equals(Buffer.from(decoded, 'utf8')), 'Unexpected Markdown bytes ' + name);
+        body = bytes;
+      }
     }
     assert.equal(body.length, expected.bytes, name);
     const sha256 = createHash('sha256').update(body).digest('hex');
@@ -99,5 +121,26 @@ export function candidateRun(page: Page, url: string) {
       cached,
       ranges,
     };
+  };
+}
+
+// Cache-free, multi-navigation functional tests only. Save the bytes before
+// delivering each icon. Other requests are still verified at response time.
+export async function uncachedNavigations(page: Page, base: string) {
+  const proof = candidateRun(page, base);
+  if (proof) {
+    await page.route(new URL('favicon.svg', base).href, async (route) => {
+      const response = await route.fetch();
+      assert.equal(response.status(), 200);
+      const body = await response.body();
+      icons.set(route.request(), body);
+      await route.fulfill({ response, body });
+    });
+  }
+  if (!proof) return;
+  return async () => {
+    await page.waitForLoadState('networkidle');
+    await page.unrouteAll({ behavior: 'wait' });
+    return proof();
   };
 }

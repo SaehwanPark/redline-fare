@@ -12,12 +12,24 @@ import { installClock } from '../browser/keyboard';
 import { useLicense } from '../browser/licensed';
 import { courses } from '../../src/shared/circuit/setup';
 import { changedPixels, isolateLayers } from './zip-layers';
+import { reference139 } from './reference-139';
 import { installReplay, holdCircuit } from './zip-driver';
 
 const [folder, ...options] = process.argv.slice(2);
 assert(folder, 'Pass the evidence directory with a verified site and input traces');
 const dir = resolve(folder);
 const { site, entry, manifest, observe } = zipSite(dir);
+// Compare the candidate directly to archived 1.39.0 inputs. Keep the two
+// identities separate and leave all measured baseline files untouched.
+const baseline = process.env.REDLINE_REFERENCE;
+const referenceDir = baseline ? resolve(baseline) : dir;
+const published = baseline === '1.39.0' ? reference139() : undefined;
+const origin = published?.manifest ?? (baseline ? zipSite(referenceDir).manifest : manifest);
+if (baseline) {
+  assert.notEqual(referenceDir, dir);
+  assert.equal(origin.revision, '298b6f05abce9515a2ca8025327fde7881c6d733');
+  assert.equal(origin.zip, '784954ef387bd531e82b9e02f59ba2ce86d2b0a565575234f6eba64dbd515ec1');
+}
 const filter = options.filter((k) => !k.startsWith('--'));
 const software = options.includes('--canvas-control');
 const output = software ? 'canvas-control' : 'production';
@@ -30,20 +42,22 @@ const out = join(
 for (const name of options)
   if (name.startsWith('--'))
     assert(['--repeat', '--canvas-control', '--layers'].includes(name), 'Invalid argument ' + name);
-const read = (key: string) => JSON.parse(readFileSync(join(dir, key + '.json'), 'utf8'));
+const read = (key: string) => JSON.parse(readFileSync(join(referenceDir, key + '.json'), 'utf8'));
 const hash = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 if (layers || software) assert.equal(manifest.version, '1.26.0');
 mkdirSync(out, { recursive: true });
 async function replay(page: Page, url: string, key: string) {
-  const { build, state } = read(key + '.trace');
+  const archived = published?.rows[key];
+  const { build, state } = archived?.trace ?? read(key + '.trace');
   assert.deepEqual(build, {
-    revision: manifest.revision,
-    zip: manifest.zip,
-    version: manifest.version,
+    revision: origin.revision,
+    zip: origin.zip,
+    version: origin.version,
   });
   assert.equal(page.context().browser()?.version(), state.chrome);
   const { view, track, time, backend } = state.scenario;
-  const tape = gunzipSync(readFileSync(join(dir, key + '.f64.gz')));
+  const tape =
+    published?.controls.get(key) ?? gunzipSync(readFileSync(join(referenceDir, key + '.f64.gz')));
   assert.equal(hash(tape), state.input);
   assert.equal(tape.length, state.vehicle.tick * 72);
   const collect = servedFiles(page, url, manifest);
@@ -113,7 +127,8 @@ async function replay(page: Page, url: string, key: string) {
   );
   const trajectory = Buffer.from(result.trajectory).toString('hex');
   const row = {
-    build,
+    build: { revision: manifest.revision, zip: manifest.zip, version: manifest.version },
+    ...(baseline ? { referenceBuild: build } : {}),
     key,
     files,
     ranges,
@@ -123,7 +138,7 @@ async function replay(page: Page, url: string, key: string) {
     ...result,
     trajectory,
     png: hash(screenshot),
-    reference: hash(readFileSync(join(dir, key + '.png'))),
+    reference: archived?.png ?? hash(readFileSync(join(referenceDir, key + '.png'))),
     ...(software ? { canvasControl: true } : {}),
   };
   writeFileSync(join(out, key + '.json'), JSON.stringify(row));
@@ -134,7 +149,7 @@ async function replay(page: Page, url: string, key: string) {
     assert.equal(result.traffic, state.scenario.traffic);
     assert.equal(result.phase, state.scenario.phase);
   }
-  const reference = read(key).result;
+  const reference = archived?.result ?? read(key).result;
   assert.equal(result.calls, reference.calls);
   assert.equal(result.triangles, reference.triangles);
   console.log(
