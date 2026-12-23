@@ -28,6 +28,8 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [1.44.0 배틀](docs/competition-battle.md)은 `python3 dev/competition/matrix.py --battle`로 12개 경로의 양쪽 역할을 대조한다. `node scripts/competition-battles.mjs`로 72조건, 100회 교대와 별도 추월·격차 판정 12건을 다시 확인한다.
 
+[1.45.0 원메이크 레이스](docs/competition-race.md)는 `python3 dev/competition/matrix.py --race`로 117조건을, `--five`로 세 전동·하이브리드의 연속 5랩을 검사한다. `node scripts/competition-races.mjs`로 출발선·결승 틱과 순위, 충전량과 Chrome 두 경로를 대조한다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서
