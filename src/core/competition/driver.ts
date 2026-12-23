@@ -1,3 +1,4 @@
+import { styles, type DriverStyle } from '../../shared/circuit/difficulty';
 import { computeMaxSteerAngleRad } from '../../physics/input-assist';
 import { clamp, smoothstep, yawFromQuat } from '../../shared/math';
 import type { VehiclePreset } from '../../shared/presets';
@@ -63,8 +64,9 @@ export class CircuitDriver {
     readonly track: Track,
     readonly seed: number,
     readonly pace = 1,
+    readonly style: DriverStyle = styles.Pro,
   ) {
-    this.plan = brakingPlan(track, 5.1 * pace ** 2, 4.5 * pace);
+    this.plan = brakingPlan(track, style.corner * pace ** 2, style.deceleration * pace);
   }
   reset(chaser = false) {
     this.chaser = chaser;
@@ -90,8 +92,11 @@ export class CircuitDriver {
     const target = this.choose(cars, slot);
     const move = 0.014 + speed * 0.0001;
     this.offset += clamp(target - this.offset, -move, move);
-    this.input.steer = this.steer(self, this.offset + 0.08 * Math.sin(p.s * 0.018 + this.seed));
-    this.input.throttle = clamp((this.limit - speed) * 0.48 + 0.11, 0, 1);
+    this.input.steer = this.steer(
+      self,
+      this.offset + this.style.lineError * Math.sin(p.s * 0.018 + this.seed),
+    );
+    this.input.throttle = clamp((this.limit - speed) * 0.48 + 0.11, 0, this.style.throttle);
     this.input.brake = clamp((speed - this.limit) * 0.55, 0, 1);
     return this.input;
   }
@@ -193,7 +198,7 @@ export class CircuitDriver {
               : 0;
       if (
         side &&
-        (delta > 2 || this.following >= 120) &&
+        (delta > this.style.closingSpeed || this.following >= 120) &&
         this.limit > v.speedMs - 1 &&
         near > 8 &&
         near < 34 &&
