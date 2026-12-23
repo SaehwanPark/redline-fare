@@ -45,6 +45,15 @@ export class Battle {
     this.ticks = this.delay = 0;
     for (let i = 0; i < 2; i++) this.progress[i]!.reset(this.field.cars[i]!.loc.s);
   }
+  get over() {
+    return this.judge.over;
+  }
+  get results() {
+    return this.over;
+  }
+  withdraw(reason: 'retire' | 'recovery') {
+    this.judge.concede(0, reason);
+  }
   restart() {
     this.judge.reset();
     this.field.reset(this.judge.leader);

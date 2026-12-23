@@ -57,3 +57,80 @@
 .ct-verdict {
   color: var(--aqua);
 }
+.ct-grid-title,
+.ct-race-clock > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+}
+.ct-grid-title b,
+.ct-race-clock b {
+  color: var(--gold);
+  font-size: 1.35em;
+}
+.ct-grid-title span,
+.ct-laps label {
+  color: var(--muted);
+  font-size: 0.92em;
+}
+.ct-menu .ct-grid-laps {
+  margin-top: 0.6em;
+}
+.ct-menu .ct-grid-laps button[aria-pressed='true'] {
+  background: var(--aqua);
+  color: #072438;
+}
+.ct-race-clock {
+  display: grid;
+  gap: 0.22em;
+  min-width: 10.8em;
+}
+.ct-race-clock b small {
+  display: inline;
+}
+.ct-banner .ct-countdown {
+  color: var(--gold);
+  font-size: 2.3em;
+  padding: 0.25em 0.65em;
+}
+.ct-banner .ct-countdown.ct-green {
+  color: var(--aqua);
+}
+.ct-live .ct-race-dialog {
+  width: min(34em, 94vw);
+}
+.ct-finish {
+  font-size: 0.92em;
+}
+.ct-finish td:first-child,
+.ct-finish th:first-child {
+  width: 3.5em;
+  text-align: center;
+}
+.ct-finish td:nth-child(2),
+.ct-finish th:nth-child(2) {
+  text-align: left;
+  max-width: 16em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ct-finish .ct-own {
+  color: var(--aqua);
+}
+@media (max-height: 560px) {
+  .ct-stop .ct-race-dialog {
+    gap: 0.44em;
+    padding: 1em 1.2em;
+  }
+  .ct-race-dialog h2 {
+    font-size: 1.4em;
+    margin: 0;
+  }
+  .ct-finish td {
+    padding: 0.16em 0.32em;
+  }
+  .ct-race-dialog button {
+    padding: 0.8em 1em;
+  }
+}

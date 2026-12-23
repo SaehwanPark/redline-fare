@@ -1,5 +1,6 @@
+import { RaceMenu } from './RaceMenu';
 import { BattleMenu } from './BattleMenu';
-import { battleChoice, type Contest } from '../shared/circuit/contest';
+import { battleChoice, raceChoice, type Contest } from '../shared/circuit/contest';
 import { battleRoutes } from '../shared/circuit/battle';
 import { FixedSetup, RecordSummary, legendNames } from './LegendChallenge';
 import { legends } from '../shared/circuit/legends';
@@ -124,7 +125,7 @@ export function CircuitMenu({
   const practice = sections(s.id, map);
   const routes = battleRoutes(s.id, map);
   const section = contest
-    ? routes[contest.route]!
+    ? routes[contest.kind === 'battle' ? contest.route : 3]!
     : s.practice === null
       ? null
       : practice[s.practice]!;
@@ -188,10 +189,18 @@ export function CircuitMenu({
           <button
             disabled={loading}
             class="ct-battle"
-            aria-pressed={!!contest}
-            onClick={() => selectContest(contest ?? battleChoice)}
+            aria-pressed={contest?.kind === 'battle'}
+            onClick={() => selectContest(contest?.kind === 'battle' ? contest : battleChoice)}
           >
             {t('배틀', 'Battle')}
+          </button>
+          <button
+            disabled={loading}
+            class="ct-race"
+            aria-pressed={contest?.kind === 'race'}
+            onClick={() => selectContest(contest?.kind === 'race' ? contest : raceChoice(s.id))}
+          >
+            {t('레이스', 'Race')}
           </button>
         </div>
         <div class="ct-roster" role="group" aria-label={t('차량 필터', 'Car filter')}>
@@ -279,7 +288,9 @@ export function CircuitMenu({
               <div>
                 <small>
                   {contest
-                    ? t('대결 거리', 'Route')
+                    ? contest.kind === 'race'
+                      ? t('주행 거리', 'Race length')
+                      : t('대결 거리', 'Route')
                     : section
                       ? t('연습 거리', 'Section')
                       : t('개인 최고', 'Personal best')}
@@ -287,7 +298,15 @@ export function CircuitMenu({
                 <b>
                   {section ? (
                     <>
-                      {Math.round(section.to - section.from)} <em>m</em>
+                      {contest?.kind === 'race' ? (
+                        <>
+                          {((contest.laps * map.length) / 1000).toFixed(2)} <em>km</em>
+                        </>
+                      ) : (
+                        <>
+                          {Math.round(section.to - section.from)} <em>m</em>
+                        </>
+                      )}
                     </>
                   ) : (
                     formatTime(best)
@@ -301,7 +320,11 @@ export function CircuitMenu({
           </span>
         </section>
         <fieldset class="ct-setup" disabled={loading}>
-          {contest ? (
+          {contest?.kind === 'race' ? (
+            <RaceMenu setup={s} contest={contest} en={en} change={selectContest}>
+              {vehicle}
+            </RaceMenu>
+          ) : contest ? (
             <BattleMenu setup={s} contest={contest} routes={routes} en={en} change={selectContest}>
               {vehicle}
             </BattleMenu>
@@ -449,7 +472,9 @@ export function CircuitMenu({
               : failed
                 ? t('다시 시도', 'Retry')
                 : contest
-                  ? t('배틀 시작', 'Start battle')
+                  ? contest.kind === 'race'
+                    ? t('레이스 시작', 'Start race')
+                    : t('배틀 시작', 'Start battle')
                   : t('주행 시작', 'Start driving')}
             <span>Enter / Start ❯❯</span>
           </button>

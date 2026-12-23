@@ -16,6 +16,9 @@ declare global {
 }
 const root = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/28';
 const battle = process.argv.includes('--battle');
+const grid = Number(process.argv.find((s) => s.startsWith('--race='))?.slice(7) ?? 0);
+assert([0, 2, 4, 6, 8].includes(grid) && !(battle && grid));
+const night = process.argv.includes('--night');
 const quick = process.argv.includes('--quick');
 const seconds = quick ? 10 : 180;
 const dir = root + (quick ? '/quick' : '/budget');
@@ -56,7 +59,9 @@ await withPreview(
         await page.goto(url);
         await page.click('.title-track');
         await page.locator('.ct-routes button').nth(1).click();
-        if (battle) {
+        if (grid) {
+          await page.click('.ct-race');
+        } else if (battle) {
           await page.click('.ct-battle');
           await page.locator('.ct-battle-route select').first().selectOption('3');
         } else {
@@ -64,80 +69,98 @@ await withPreview(
           await page.check('.ct-live-option');
         }
         await page.locator('.ct-selects select').first().selectOption('rr_classic');
+        if (night) await page.locator('.ct-selects select').nth(1).selectOption('late_night');
         await page.click('.ct-go');
         await page.waitForFunction(
-          () =>
-            window.testField?.cars.length === 2 && window.circuitHooks.renderer.stats.drawCalls > 0,
+          (size) =>
+            window.testField?.cars.length === size &&
+            window.circuitHooks.renderer.stats.drawCalls > 0,
+          grid || 2,
         );
         await page.keyboard.press('Shift');
         await page.waitForTimeout(600);
         await page.screenshot({ path: dir + '/' + backend + '-start.png' });
         console.log(new Date(), backend, 'start', seconds);
-        const result = await page.evaluate(async (seconds) => {
-          const { testField: field, circuitHooks: hooks, drawCount: counter } = window;
-          const player = field.cars[0]!,
-            rival = field.cars[1]!;
-          const opening = field.cars.map((c) => c.state.tick);
-          const step = hooks.step;
-          let inputs = 0;
-          hooks.step = () => {
-            step(player.driver.drive(field.cars, 0));
-            inputs++;
-          };
-          const cold = performance
-            .getEntriesByType('resource')
-            .reduce((s, r) => s + (r as PerformanceResourceTiming).transferSize, 0);
-          const values = new Float64Array((seconds * 300 + 50) * 10);
-          let n = 0,
-            then = 0,
-            start = 0,
-            previous = 0,
-            panMin = Infinity,
-            panMax = -Infinity;
-          await new Promise<void>((resolve, reject) => {
-            const timer = {
-              frame(now: number) {
-                const count = counter.webgpu + counter.webgl2,
-                  stats = hooks.renderer.stats;
-                if (then) {
-                  values[n++] = now - then;
-                  values[n++] = player.state.tick;
-                  values[n++] = count - previous;
-                  values[n++] = stats.drawCalls;
-                  values[n++] = stats.drsScale;
-                  values[n++] = stats.jsHeapMb ?? 0;
-                  values[n++] = stats.physicsMs;
-                  values[n++] = player.distance;
-                  values[n++] = rival.distance;
-                  values[n++] = player.contact.mask;
-                } else start = now;
-                for (let i = 0; i < window.testPanners.length; i++) {
-                  const x = window.testPanners[i]!.positionX.value;
-                  panMin = Math.min(panMin, x);
-                  panMax = Math.max(panMax, x);
-                }
-                then = now;
-                previous = count;
-                if (n >= values.length) return reject(Error('Frame cap'));
-                if (now - start >= 1000 * seconds) resolve();
-                else requestAnimationFrame(timer.frame);
-              },
+        const result = await page.evaluate(
+          async ({ seconds, grid }) => {
+            const { testField: field, circuitHooks: hooks, drawCount: counter } = window;
+            const player = field.cars[0]!,
+              rival = field.cars[1]!;
+            const opening = field.cars.map((c) => c.state.tick);
+            const step = hooks.step;
+            let inputs = 0;
+            hooks.step = () => {
+              step(player.driver.drive(field.cars, 0));
+              inputs++;
             };
-            requestAnimationFrame(timer.frame);
-          });
-          hooks.step = step;
-          return {
-            cold,
-            panMin,
-            panMax,
-            frames: Array.from(values.subarray(0, n)),
-            inputs,
-            opening,
-            ticks: player.state.tick - opening[0]!,
-            other: rival.state.tick - opening[1]!,
-            webgpu: !!counter.webgpu,
-          };
-        }, seconds);
+            if (grid) {
+              await new Promise<void>((resolve) => {
+                const timer = {
+                  frame() {
+                    if (player.state.tick > 0) resolve();
+                    else requestAnimationFrame(timer.frame);
+                  },
+                };
+                requestAnimationFrame(timer.frame);
+              });
+            }
+            const cold = performance
+              .getEntriesByType('resource')
+              .reduce((s, r) => s + (r as PerformanceResourceTiming).transferSize, 0);
+            const values = new Float64Array((seconds * 300 + 50) * 10);
+            let n = 0,
+              then = 0,
+              start = 0,
+              previous = 0,
+              panMin = Infinity,
+              panMax = -Infinity;
+            await new Promise<void>((resolve, reject) => {
+              const timer = {
+                frame(now: number) {
+                  const count = counter.webgpu + counter.webgl2,
+                    stats = hooks.renderer.stats;
+                  if (then) {
+                    values[n++] = now - then;
+                    values[n++] = player.state.tick;
+                    values[n++] = count - previous;
+                    values[n++] = stats.drawCalls;
+                    values[n++] = stats.drsScale;
+                    values[n++] = stats.jsHeapMb ?? 0;
+                    values[n++] = stats.physicsMs;
+                    values[n++] = player.distance;
+                    values[n++] = rival.distance;
+                    values[n++] = player.contact.mask;
+                  } else start = now;
+                  for (let i = 0; i < window.testPanners.length; i++) {
+                    const x = window.testPanners[i]!.positionX.value;
+                    panMin = Math.min(panMin, x);
+                    panMax = Math.max(panMax, x);
+                  }
+                  then = now;
+                  previous = count;
+                  if (n >= values.length) return reject(Error('Frame cap'));
+                  if (now - start >= 1000 * seconds) resolve();
+                  else requestAnimationFrame(timer.frame);
+                },
+              };
+              requestAnimationFrame(timer.frame);
+            });
+            hooks.step = step;
+            return {
+              cold,
+              panMin,
+              panMax,
+              frames: Array.from(values.subarray(0, n)),
+              inputs: inputs - (grid ? 360 : 0),
+              cars: field.cars.map((c, i) => c.state.tick - opening[i]!),
+              opening,
+              ticks: player.state.tick - opening[0]!,
+              other: rival.state.tick - opening[1]!,
+              webgpu: !!counter.webgpu,
+            };
+          },
+          { seconds, grid },
+        );
         await page.screenshot({ path: dir + '/' + backend + '-end.png' });
         const { frames, ...details } = result;
         const column = (k: number) => frames.filter((_, i) => i % 10 === k);
@@ -148,6 +171,8 @@ await withPreview(
           backend,
           chrome: browser.version(),
           battle,
+          grid,
+          night,
           ...details,
           errors,
           seconds: ms.reduce((a, b) => a + b, 0) / 1000,
@@ -171,6 +196,7 @@ await withPreview(
         assert.equal(result.webgpu, !fallback);
         assert.equal(result.inputs, result.ticks);
         assert.equal(result.ticks, result.other);
+        assert(result.cars.every((t) => t === result.ticks));
         assert(summary.metres! > 0 && result.panMax > result.panMin && Math.min(...column(2)) > 0);
         assert(
           summary.p95 <= 17 &&
