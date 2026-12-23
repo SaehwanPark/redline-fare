@@ -6,6 +6,7 @@ import { argv } from 'node:process';
 import { gunzipSync } from 'node:zlib';
 import { read, sha } from './art-camera-views.mjs';
 import { legends, backends, catalog, served, evidence } from './legends-proof.mjs';
+import { rates } from './legends-rates.mjs';
 
 // Compact lossless copies of the seven channels used to grade each frame.
 // The full eleven-channel file stays with the capture and has its own hash.
@@ -41,6 +42,7 @@ function unpack(row) {
     const bytes = Uint8Array.from(Buffer.from(row.raw[k], 'base64'));
     out[k] = new Type(bytes.buffer);
     assert.equal(out[k].length, out.tick.length);
+    assert(out[k].every(Number.isFinite));
   }
   return out;
 }
@@ -108,6 +110,10 @@ function check(rows, expected = cases) {
     if (!tapes.has(key)) tapes.set(key, r.digest);
     assert.equal(tapes.get(key), r.digest);
     const raw = unpack(r);
+    assert(raw.scale.every((s) => s > 0 && s <= 1));
+    assert(raw.ghost.every((g) => g === 0 || g === 1));
+    assert.equal(result.visible, raw.ghost.filter(Boolean).length);
+    assert(Math.abs(result.elapsed - raw.ms.reduce((a, b) => a + b, 0)) < 0.00001);
     assert(raw.tick.every((t, j) => !j || t > raw.tick[j - 1]));
     assert.equal(raw.tick.at(-1), result.checked);
     assert(result.checked >= r.warmup + 120 * (city ? 210 : 180));
@@ -145,4 +151,7 @@ if (argv[3] === '--progress') {
     done.map((c) => capture(argv[2], c)),
     done,
   );
-} else evidence(argv[2], 'budget', (dir) => cases.map((c) => capture(dir, c)), check);
+} else {
+  const rows = evidence(argv[2], 'budget', (dir) => cases.map((c) => capture(dir, c)), check);
+  rates(rows);
+}

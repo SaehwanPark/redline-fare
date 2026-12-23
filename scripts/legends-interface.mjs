@@ -3,6 +3,7 @@ import { argv } from 'node:process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { read, file, sha } from './art-camera-views.mjs';
+import { packed } from './art-water-strikes.mjs';
 import { evidence, manifest, served, backends, catalog } from './legends-proof.mjs';
 
 const controls = read('docs/data/legends/menu/controls.json');
@@ -37,6 +38,13 @@ function capture(dir) {
 
 function distribution(append) {
   const { files } = manifest;
+  const old = packed('docs/metrics/1.39.0-release-views.json.gz').after.manifest;
+  assert.equal(old.zip, '784954ef387bd531e82b9e02f59ba2ce86d2b0a565575234f6eba64dbd515ec1');
+  assert.equal(manifest.bytes - old.bytes, 610113);
+  assert.equal(manifest.static - old.static, 765714);
+  for (const [name, entry] of Object.entries(old.files)) {
+    if (/^(circuits|licenses|audio|fonts)\//.test(name)) assert.deepEqual(files[name], entry);
+  }
   assert(manifest.bytes <= 50000000 && manifest.static <= 20 * 1024 * 1024);
   assert.equal(Object.keys(files).length, 49);
   assert.equal(
@@ -44,6 +52,7 @@ function distribution(append) {
     manifest.static,
   );
   assert.equal(assets.assets.length, 139);
+  assert.equal(assets.assets.filter((a) => a.download).length, 8);
   for (const row of assets.assets) assert(row.author && row.sourceUrl && row.license);
   for (const notice of assets.software) assert(files[notice.notice]);
   for (const path of ['assets-manifest.json', 'LICENSE'])
@@ -68,9 +77,20 @@ function distribution(append) {
     );
   }
   assert.equal(Object.keys(catalog).length, 15);
+  let bytes = 0;
   for (const { file: name, sha256 } of Object.values(catalog)) {
-    assert.equal(files['circuits/ghosts/' + name].sha256, sha256);
+    const path = 'circuits/ghosts/' + name;
+    assert.equal(files[path].sha256, sha256);
+    bytes += files[path].bytes;
+    const asset = assets.assets.find((v) => v.path === 'public/' + path);
+    assert(asset.lazy && asset.license.includes('MIT (simulation output)'));
+    assert(
+      asset.author.includes('OpenStreetMap contributors') && asset.author.includes('LVermGeoRP'),
+    );
+    assert(asset.license.includes('ODbL-1.0') && asset.license.includes('dl-de/by-2-0'));
   }
+  assert.equal(bytes, 468622);
+  assert.equal(files['circuits/legends.webp'].bytes, 187804);
 }
 
 function city({ cold, credits, backup, exams, mouse }, backend) {
@@ -89,8 +109,8 @@ function city({ cold, credits, backup, exams, mouse }, backend) {
   assert.equal(credits.backend, backend);
   assert.equal(credits.version, manifest.version);
   assert.equal(credits.assets, assets.assets.length);
-  assert.equal(credits.downloads.length, 4);
-  assert.equal(credits.notices.length, 6);
+  assert.deepEqual(credits.downloads, ['map', 'markdown', 'manifest', 'all notices']);
+  assert.deepEqual(credits.notices, ['Figtree', ...assets.software.map((s) => s.name)]);
   served(backup);
   assert.equal(backup.backend, backend);
   assert.equal(backup.invalidRejected, 5);
@@ -104,7 +124,9 @@ function city({ cold, credits, backup, exams, mouse }, backend) {
   for (const [i, e] of exams.entries()) {
     served(e);
     assert.equal(e.fallback, backend === 'webgl2');
-    assert(e.full && e.quota === i >= 2 && e.en === (i % 2 === 1));
+    assert(e.full);
+    assert.equal(e.quota, i >= 2);
+    assert.equal(e.en, i % 2 === 1);
     assert(e.peak > 0 && e.peak <= 100);
     if (e.quota) assert.equal(e.progression, null);
     else {

@@ -70,4 +70,5 @@ export function evidence(dir, basename, collect, check) {
     mkdirSync(output(dir), { recursive: true });
     save(path, data);
   }
+  return data.results;
 }
