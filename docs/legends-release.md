@@ -2,7 +2,7 @@
 
 [Phase 25 기준](legends.md#phase-25) · [이슈 #142](https://github.com/SaehwanPark/redline-fare/issues/142) · [검증 PR #150](https://github.com/SaehwanPark/redline-fare/pull/150) · [재현 절차](legends-release-replay.md) · [구간표](legends-sectors.md)
 
-**검증 중** · 배포용 ZIP과 비교 대상을 고정했다. 필수 검사가 전부 끝난 뒤에 채택 여부를 결정한다.
+**1.40.1 ZIP을 출시 후보로 채택했다.** [Phase 25 필수 검사](legends.md#phase-25)에서 실패·미실행·미해결 결함은 각각 0건이다. [외부 배포와 상업 출시는 별도로 결정한다.](#scope)
 
 ![북쪽 9km 표지 앞에서 노란 Flat Six Turbo가 청록색 게임 AI 고스트를 따라가는 모습](data/legends/release/gt2-chase.webp)
 
@@ -50,6 +50,25 @@ Apple M3 Max, macOS 27.3 arm64, Node 26.15.1, 단일 스레드 Rapier 0.21.0과 
 다섯 중앙값 모두 필수 ±3%와 도전 목표 ±1%를 충족했다. [북쪽 15랩의 315개 구간과 검증 지점](legends-sectors.md)에서 사전에 고정한 75개 측정값도 개별 허용폭 안이었다. Evo의 최고 속도는 369.4km/h에 대한 별도 ±3% 기준도 통과했다. 비접지는 연속 주행과 한계 주행 전체에서 센 값으로 1틱은 1/120초다. 가장 길었던 ONE의 남쪽 정상부에서도 착지 뒤 주행을 이어갔다.
 
 이 비교는 자료 조사 때 고정한 기록과 [독립 구간](legends-reference.md#holdout)에 한정한다. 복원한 도로 형상, 모델의 추정 질량·공력·타이어, 운전자의 주행선과 영상 판독 오차가 모두 영향을 준다. 개별 원인을 총시간 오차만으로 분리할 수 없다.
+
+<a id="browser"></a>
+
+## Chrome에서 같은 주행 재생
+
+[배포본 주행 결과](data/legends/release/browser-laps.json.gz)는 해제한 1.40.1에서 읽었다. Chrome 기본 WebGPU와 WebGL2에서 같은 입력으로 주행했다. 아래 표의 수치는 두 렌더러에서 같아 한쪽만 적었다. 틱은 120Hz 물리 계산, 프레임은 가상 패드의 축·키 상태·마우스 이동량을 전달한 횟수다.
+
+| 코스 | Legends 유효 랩 | Legends 틱 | Legends 입력 프레임 | 일반 유효 랩 | 일반 틱 | 일반 입력 프레임 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| GP | 75 | 1,198,011 | 599,007 | 24 | 645,344 | 287,110 |
+| 북쪽 | 75 | 4,089,740 | 2,044,874 | 24 | 2,312,999 | 1,028,765 |
+| 남쪽 | 75 | 1,559,976 | 779,993 | 24 | 835,480 | 371,588 |
+| 전체 | 225 | 6,847,727 | 3,423,874 | 72 | 3,793,823 | 1,687,463 |
+
+- **Legends**는 45개 조합마다 5랩씩 달렸다. 두 경로 합계 450랩 모두 유효했다. 매 틱의 좌표와 회전, 각 랩의 시간과 세 구간, 최고 랩의 10m 간격 기록과 저장 고스트가 Node 기준 주행과 일치했다. 리셋·위치 보정·충돌·보호 상한 개입은 각각 0건이다.
+- **북쪽 독립 검증**은 표와 별도다. 각 경로에서 같은 한계 주행 15랩을 710,033틱 재생했다. [검증표](legends-sectors.md)의 15개 기록과 구간·자세, 각 출발의 개인 최고와 고스트가 일치했다. 동봉한 게임 AI 고스트가 활성화된 시간은 678,679틱이었다. 검증 시드별 입력을 게임에 직접 전달한 결과이며 실차의 주행 궤적은 포함하지 않는다.
+- **일반 차량**은 세 코스와 세 입력으로 각 1랩씩 달렸다. 두 경로 합계 144랩이다. [1.39.0 소스에서 별도로 만든](legends-release-replay.md#주행-입력과-과거-기록-준비) 입력, 자세, 랩·구간·궤적과 고스트 바이트가 모두 일치했다. 일반 차량의 패드는 40Hz, 키보드와 마우스는 60Hz였다.
+
+세 입력 장치를 사용한 주행의 최대 드로우 콜은 Legends 800×500에서 96회, 일반 차량 960×600에서 89회였다. 이때는 입력을 빨리 재생했다. [실시간 프레임 간격](legends-performance.md)은 별도 주행에서 측정했다.
 
 ## 기존 8대와 도심
 
@@ -182,6 +201,8 @@ Apple M3 Max, macOS 27.3 arm64, Node 26.15.1, 단일 스레드 Rapier 0.21.0과 
 
 ## 배포 파일과 권리 검토
 
+사람이 직접 운전한 조작감과 음색 선호도는 평가하지 않았다. 실차 비교는 공개된 기록과 영상 관찰값으로 한정했다. 데스크톱 Chrome 이외 브라우저와 다른 하드웨어의 성능은 이번 판정에서 제외했다.
+
 공개한 근거는 소스, 자체 게임을 촬영한 화면, 원자료 링크와 관찰값, 시뮬레이션의 계측과 재현 절차다. 이 검증의 대상은 로컬에서 실행할 수 있는 ZIP이다. GitHub Pages 반영, 외부 배포, 상점 게시와 판매는 별도 결정으로 남긴다.
 
 - [에셋 목록](../assets-manifest.json) 139항목과 [고지문](../ASSETS_LICENSE.md)을 크레딧에 대조했다. 지도 자료 여덟 파일과 Figtree·게임·Three.js·Rapier·Preact·Vite의 고지문 여섯 개, 목록과 Markdown 다운로드가 원본에 맞았다. 글꼴은 OFL-1.1, Rapier는 Apache-2.0, 나머지 코드 네 항목은 MIT다.
@@ -202,6 +223,8 @@ Apple M3 Max, macOS 27.3 arm64, Node 26.15.1, 단일 스레드 Rapier 0.21.0과 
 | [#139](https://github.com/SaehwanPark/redline-fare/issues/139) | [#147](https://github.com/SaehwanPark/redline-fare/pull/147) · `ccce78e` | [V6 에너지와 가변 공력](legends-hybrid.md) |
 | [#140](https://github.com/SaehwanPark/redline-fare/issues/140) | [#148](https://github.com/SaehwanPark/redline-fare/pull/148) · `d9b4f1d` | [V4 최고속도와 정상부 접지](legends-sprint.md) |
 | [#141](https://github.com/SaehwanPark/redline-fare/issues/141) | [#149](https://github.com/SaehwanPark/redline-fare/pull/149) · `dbb4216` | [기록 도전과 15개 AI 고스트](legends-challenge.md) |
+
+신규 차량과 일반 차량의 마지막 [브라우저 집계와 결과](https://github.com/SaehwanPark/redline-fare/commit/bf9da28d3d11dcd43461f838810bb6edc6b1f83f)를 포함한 [검증 PR #150](https://github.com/SaehwanPark/redline-fare/pull/150)에서 이슈 #142를 마무리했다.
 
 ### 검사 중 발견한 문제
 

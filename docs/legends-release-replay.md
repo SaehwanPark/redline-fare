@@ -179,3 +179,5 @@ git worktree remove "$game"
 ```
 
 `legends-headless`, `legends-budget`, `legends-browser-laps`, `legends-interface`, `legends-media`에 결과 폴더를 넘기면 새로 집계한 자료는 `$root/checked`에 남는다. 원본을 보관하는 담당자는 모든 검사를 마친 뒤에만 `--archive`로 저장소의 요약 자료를 갱신한다. `stills`는 위의 별도 대조 절차를 따른다. 전체 ZIP, 매 틱의 입력과 화면 PNG 원본은 로컬 검증 폴더에 남긴다.
+
+후보는 위의 `npm run art:candidate -- "$root"`로 `candidate.json`과 대조한다. 원래 1.39.0의 로컬 촬영 폴더를 보관한 경우에만 `$old`를 그 경로로 설정하고 `npm run art:candidate -- "$old" --check-site`로 기존 ZIP도 확인할 수 있다. 이 옵션은 당시 촬영한 `broad-webgpu.trace.json`의 빌드 정보가 필요하다.
