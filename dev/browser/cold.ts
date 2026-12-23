@@ -1,3 +1,4 @@
+import { candidateRun } from '../art/served';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -18,6 +19,7 @@ async function measure(url: string, fallback: boolean, source: string) {
       deviceScaleFactor: 1,
       serviceWorkers: 'block',
     });
+    const proof = candidateRun(page, url);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('requestfailed', (r) => errors.push(r.url() + ' ' + r.failure()?.errorText));
@@ -63,6 +65,7 @@ async function measure(url: string, fallback: boolean, source: string) {
     const assets = [...log.values()];
     const wireBytes = assets.reduce((total, x) => total + x.bytes, 0);
     const report = {
+      candidate: await proof?.(),
       browser: browser.version(),
       backend,
       url,
@@ -72,9 +75,10 @@ async function measure(url: string, fallback: boolean, source: string) {
       assets,
       errors,
     };
-    mkdirSync('artifacts/browser/cold', { recursive: true });
+    const dir = process.env.REDLINE_COLD_DIR ?? 'artifacts/browser/cold';
+    mkdirSync(dir, { recursive: true });
     writeFileSync(
-      'artifacts/browser/cold/' + source + '-' + backend.toLowerCase() + '.json',
+      dir + '/' + source + '-' + backend.toLowerCase() + '.json',
       JSON.stringify(report, null, 2) + '\n',
     );
     console.log(

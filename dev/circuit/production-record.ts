@@ -22,8 +22,8 @@ export async function recordInputs(
   minimumSeconds: number,
   device: ReplayDevice,
   padTicks: 3 | 12 = 3,
+  car: VehicleId = cars[id],
 ) {
-  const car = cars[id];
   const track = parseTrack(JSON.parse(readFileSync('public/circuits/' + id + '.json', 'utf8')), id);
   const start = track.points.length - 36;
   const sim = await HeadlessSimulation.create({

@@ -11,12 +11,15 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
+import { isVehicleId } from '../../src/shared/presets';
 import { courses } from '../../src/shared/circuit/setup';
 import { sourceRevision } from '../headless/revision';
 import { installPad } from './gamepad';
 
 const args = process.argv.slice(2);
 const option = (k: string) => args.find((a) => a.startsWith('--' + k + '='))?.split('=')[1];
+const car = option('car');
+assert(car === undefined || isVehicleId(car), 'Unknown road car');
 const track = option('track') ?? 'gp';
 const route = courses.find((c) => c.id === track);
 assert(route);
@@ -33,11 +36,12 @@ const folder =
   option('out') ??
   'artifacts/browser/circuit-production/' +
     route.id +
+    (car ? '-' + car : '') +
     (device === 'pad' ? '' : '-' + device) +
     (minutes ? '-' + minutes + 'min' : refresh ? '-refresh' : '');
 const revision = sourceRevision();
 mkdirSync(folder, { recursive: true });
-const tape = await recordInputs(route.id, minutes * 60, device, refresh ? 12 : 3);
+const tape = await recordInputs(route.id, minutes * 60, device, refresh ? 12 : 3, car);
 console.log('reference', device, route.id, tape.car, tape.seconds, tape.laps, tape.ghost.length);
 writeFileSync(join(folder, device + '.f64.gz'), gzipSync(new Float64Array(tape.axes)));
 const server = await preview({

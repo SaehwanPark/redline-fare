@@ -1,3 +1,4 @@
+import { candidateRun } from '../art/served';
 import { graphicsError } from './graphics-errors';
 import { useLicense } from './licensed';
 import { useEnglish } from './language';
@@ -21,6 +22,7 @@ await chromeBuild(async (browser, url, fallback) => {
   page.setDefaultTimeout(12000);
   const backend = fallback ? 'webgl2' : 'webgpu';
   const prefix = dir + '/' + backend;
+  const proof = candidateRun(page, url);
   const errors: string[] = [];
   const requests: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -146,6 +148,8 @@ await chromeBuild(async (browser, url, fallback) => {
     assert(draws[backend] > 0);
     assert.deepEqual(errors, []);
     const result = {
+      candidate: await proof?.(),
+      chrome: browser.version(),
       version,
       backend,
       assets: rows.length,

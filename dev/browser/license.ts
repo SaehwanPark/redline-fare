@@ -1,5 +1,6 @@
+import { uncachedNavigations } from '../art/served';
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { RoadExam } from '../../src/core/road-exam';
 import { skillsFrames } from '../headless/skills-recording';
 import { driveRoad } from '../headless/road-driver';
@@ -17,13 +18,15 @@ exam.city.dispose();
 const shift = await record(true);
 const first = shift.trips[0]!;
 const quota = process.argv.includes('--quota');
-const dir = 'artifacts/browser/license' + (quota ? '-quota' : '');
+const dir =
+  (process.env.REDLINE_LICENSE_DIR ?? 'artifacts/browser/license') + (quota ? '-quota' : '');
 mkdirSync(dir, { recursive: true });
 
 await chromeBuild(async (browser, url, fallback) => {
   for (const en of [false, true]) {
     const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
     page.setDefaultTimeout(12000);
+    const proof = await uncachedNavigations(page, url);
     const errors: string[] = [];
     const path = dir + '/' + (fallback ? 'gl' : 'gpu') + (en ? '-en' : '-ko');
     const full = process.argv.includes('--full') || en === fallback;
@@ -68,8 +71,10 @@ await chromeBuild(async (browser, url, fallback) => {
       await press('.dc-panel .dc-actions button:last-child');
       await wait('[data-license=learner]');
       assert.equal(await read(), null);
+      if (proof) await page.waitForLoadState('networkidle');
       await page.goto(url + '?center=road');
       await wait('[data-section=launch]');
+      if (proof) await page.waitForLoadState('networkidle');
       await page.goto(url + '?seed=20261219');
       await wait('[data-license=learner]');
       await page.keyboard.press('Enter');
@@ -139,6 +144,26 @@ await chromeBuild(async (browser, url, fallback) => {
       } else assert.equal(await read(), null);
       console.log(path, 'peak', peak);
       assert(peak > 0 && peak <= 100);
+      if (proof)
+        writeFileSync(
+          path + '.json',
+          JSON.stringify(
+            {
+              candidate: await proof(),
+              chrome: browser.version(),
+              fallback,
+              en,
+              quota,
+              full,
+              peak,
+              errors,
+              progression: await read(),
+              firstFare: !quota && full ? first.frame : null,
+            },
+            null,
+            2,
+          ) + '\n',
+        );
     } finally {
       await page.close();
       assert.deepEqual(errors, []);
