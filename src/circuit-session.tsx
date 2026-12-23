@@ -1,3 +1,4 @@
+import { CircuitField, stationBefore } from './core/competition/field';
 import { connectedPad, moveInMenu, watchPad } from './input/gamepad-menu';
 import { CornerGuide } from './shared/circuit/guide';
 import { CircuitReplay } from './circuit-replay';
@@ -134,7 +135,8 @@ async function drive(
     setup.practice === null ? null : sections(setup.id, index[setup.id])[setup.practice]!;
   let practice = section ? new PracticeTimer(track, section) : null;
   let previous: PracticeTimer | null = null;
-  const start = practice?.start ?? circuitStart(setup, track);
+  const live = setup.live && !setup.attack && !practice;
+  const start = live ? stationBefore(track, 125) : practice?.start ?? circuitStart(setup, track);
   const key = recordKey(setup, track.version, settings);
   const fixed = setup.group === 'legends';
   const prior = fixed && setup.attack ? await loadLegendBest(key, track.length) : null;
@@ -148,12 +150,33 @@ async function drive(
   });
   sim.loadPreset(spec, true);
   if (practice) sim.reset();
+  const field = live
+    ? new CircuitField(
+        sim,
+        track,
+        [start, stationBefore(track, 110)].map((index) => ({
+          preset: spec,
+          mode: sim.getDrivingMode(),
+          start: index,
+        })),
+        71,
+      )
+    : null;
   let renderer: RendererController;
   try {
     renderer = await RendererController.create(canvas, layout, sim.getPreset());
   } catch (error) {
     sim.dispose();
     throw error;
+  }
+  if (field) {
+    try {
+      await renderer.showField(field.cars);
+    } catch (error) {
+      renderer.dispose();
+      sim.dispose();
+      throw error;
+    }
   }
   if (section) renderer.markPractice(section);
   renderer.circuitTime = setup.time;
@@ -247,6 +270,7 @@ async function drive(
   const session = runCenter(fixed ? { ...settings, assists: STOCK_ASSISTS } : settings, {
     renderer,
     sim,
+    competitors: field?.sound,
     draw,
     blocked: () => practice?.done ?? false,
     controls: { onToggleNav3d: toggleGuide },
@@ -268,7 +292,8 @@ async function drive(
     step(raw) {
       if (idle && !raw.throttle && !raw.brake) return;
       idle = false;
-      sim.step(raw);
+      if (field) field.step(raw);
+      else sim.step(raw);
       if (practice) {
         clock.tick(v);
         practice.advance(v.tick, clock.loc.s, v.speedKmh, clock.fault);
@@ -280,13 +305,14 @@ async function drive(
     restart() {
       idle = true;
       replay?.reset();
-      if (reset || practice) {
+      if (reset || practice || field) {
         if (practice) {
           if (practice.done && !practice.fault) previous = practice;
           practice = new PracticeTimer(track, practice.section);
         }
         reset = false;
-        sim.reset();
+        if (field) field.reset();
+        else sim.reset();
         const best = clock.best;
         clock = fresh();
         if (best && (!clock.best || best.time < clock.best.time)) clock.best = best;

@@ -15,6 +15,7 @@ export interface SessionHooks {
   menu?(event: KeyboardEvent): boolean;
   controls?: InputAdapterCallbacks;
   city?(): CityRenderInput;
+  competitors?: CityRenderInput['npcs'] | undefined;
 }
 
 export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
@@ -123,7 +124,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
         count,
         city,
       );
-      audio.update(snap, still, city?.npcs);
+      audio.update(snap, still, hooks.competitors ?? city?.npcs);
       if (still || now - lastHUD >= 50) {
         lastHUD = now;
         hooks.draw(paused);

@@ -101,7 +101,7 @@ async function run(tape?: Float64Array) {
         const gate = gates[j]!;
         if (gate < track.gates.length && car.distance >= track.points[track.gates[gate]!]!.s) {
           log.push([tick, j, gate]);
-          gates[j]++;
+          gates[j] = gate + 1;
         }
         if (!finish[j] && clock.valid) {
           finish[j] = tick;

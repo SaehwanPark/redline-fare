@@ -93,6 +93,7 @@ export function CircuitHud({
   next ??= track.landmarks[0]!;
   const remaining = (track.length + track.points[next[1]]!.s - loc.s) % track.length;
   const attack = setup.attack;
+  const live = setup.live && !attack && !practice;
   const fixed = setup.group === 'legends',
     target = targetCar(setup);
   const mode = fixed ? 'Sport' : setup.mode;
@@ -117,7 +118,9 @@ export function CircuitHud({
               : t('준비 주행', 'Out lap')
             : practice
               ? t('구간 연습', 'Practice')
-              : t('자유 주행', 'Free drive')}
+              : live
+                ? t('AI와 함께 주행', 'Drive with AI')
+                : t('자유 주행', 'Free drive')}
         </small>
         {practice && (
           <>
@@ -271,7 +274,7 @@ export function CircuitHud({
           </button>
         )}
         <button onClick={recover}>
-          {practice ? t('재시작', 'Retry') : t('복구', 'Recover')} {gamepad ? 'Y' : 'R'}
+          {practice || live ? t('재시작', 'Retry') : t('복구', 'Recover')} {gamepad ? 'Y' : 'R'}
         </button>
         <button aria-label={t('일시정지', 'Pause')} onClick={toggle}>
           Ⅱ {gamepad ? 'Start' : 'Esc'}
@@ -429,9 +432,11 @@ export function CircuitHud({
               </>
             ) : (
               <>
-                <button onClick={recover}>
-                  {t('가까운 지점으로 복구', 'Recover nearby')} {gamepad ? 'Y' : 'R'}
-                </button>
+                {!live && (
+                  <button onClick={recover}>
+                    {t('가까운 지점으로 복구', 'Recover nearby')} {gamepad ? 'Y' : 'R'}
+                  </button>
+                )}
                 <button onClick={restart}>{t('처음부터 다시 시작', 'Restart session')}</button>
               </>
             )}
