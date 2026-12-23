@@ -1,6 +1,6 @@
 import { FixedSetup, RecordSummary, legendNames } from './LegendChallenge';
 import { legends } from '../shared/circuit/legends';
-import { targetCar } from '../shared/circuit/challenge';
+import { nextGhost, targetCar } from '../shared/circuit/challenge';
 import { sections, type Section } from '../shared/circuit/practice';
 import index from '../data/generated/circuit-index.json';
 import { circuitPreset, courses, times, type Setup, type CourseId } from '../shared/circuit/setup';
@@ -329,14 +329,20 @@ export function CircuitMenu({
               <span class="ct-access">{t('면허·구매 불필요', 'No license or purchase')}</span>
             )}
             {s.attack && !fixed && (
-              <label class="ct-ghost-toggle">
-                <input
-                  type="checkbox"
-                  checked={s.ghost}
-                  onChange={() => change({ ...s, ghost: !s.ghost })}
-                />
-                {t('최고 기록 고스트', 'Best ghost')} <kbd>G</kbd>
-              </label>
+              <button
+                class="ct-ghost-toggle ct-road-ghost"
+                onClick={() => change(nextGhost(s))}
+                aria-keyshortcuts="G"
+                aria-pressed={s.roadGhost !== 'off'}
+              >
+                {t('고스트', 'Ghost')} ·{' '}
+                {s.roadGhost === 'ai'
+                  ? t('순정 AI', 'Stock AI') + ' (Comfort)'
+                  : s.roadGhost === 'personal'
+                    ? t('개인 최고', 'Best')
+                    : t('끄기', 'Off')}{' '}
+                <kbd>G</kbd>
+              </button>
             )}
             <label class="ct-ghost-toggle">
               <input

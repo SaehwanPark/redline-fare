@@ -71,7 +71,7 @@ describe('Legends record challenges', () => {
       }
     expect(ids.size).toBe(15);
   });
-  it('keeps the road toggle and cycles the separate reference choice', () => {
+  it('migrates the road toggle and cycles each group independently', () => {
     const a = parseSetup({
       ghost: false,
       group: 'legends',
@@ -82,6 +82,11 @@ describe('Legends record challenges', () => {
     expect(ghostChoice(nextGhost(a))).toBe('ai');
     expect(ghostChoice(nextGhost(nextGhost(a)))).toBe('off');
     expect(ghostChoice({ ...a, group: 'road' })).toBe('off');
-    expect(ghostChoice(nextGhost({ ...a, group: 'road' }))).toBe('personal');
+    const road = nextGhost({ ...a, group: 'road' });
+    expect(ghostChoice(road)).toBe('personal');
+    expect(ghostChoice(nextGhost(road))).toBe('ai');
+    expect(ghostChoice(nextGhost(nextGhost(road)))).toBe('off');
+    expect(ghostChoice(parseSetup(nextGhost(road)))).toBe('ai');
+    expect(ghostChoice({ ...nextGhost(road), group: 'legends' })).toBe('personal');
   });
 });

@@ -1,0 +1,722 @@
+[
+  {
+    "key": "gp:1:3:road:ff_compact:Comfort:stock:1",
+    "ref": {
+      "file": "gp-ff_compact.bin",
+      "time": 221.78071011076867,
+      "sha256": "539949f7d1db176e9ba6c504c1f12d3819fbcce44e687806b04e74e388759573",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 27498,
+    "input": "422a99d62ee519f6ad75a65a0c68bb9579f89b07c6cfd316e9cdf44e1430cbb5",
+    "poses": "cc3db77921ce840d9f1b6d471e91449d3a3af1fc41ed971f549ac580a7d614e3",
+    "trace": "674f33816ac16679b1d8d211c12e9f24ff9a1e4803144d545a0f6af9208bebde",
+    "splits": [
+      74.05357973744006,
+      73.60255956709054,
+      74.12457080623807
+    ]
+  },
+  {
+    "key": "gp:1:3:road:ff_exec:Comfort:stock:1",
+    "ref": {
+      "file": "gp-ff_exec.bin",
+      "time": 223.7096502238916,
+      "sha256": "83b7ae00294699c92b795c425aaf1c517c9b0b78ecfff5bc4d208b59c03dee65",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 27733,
+    "input": "20cf2b4045c7bca925ca919a52d580a79bf613e87a289fb7dfac53fb32ec82b2",
+    "poses": "8ff4d1b377ad6246ab0b7c37af40447e399337ddb87199f981d4ad2d6d49589c",
+    "trace": "ba440ff7de0a78a90de328af68e95890fb926ee441ad233433c9089a4b9dd362",
+    "splits": [
+      74.03277811999035,
+      74.57113833718063,
+      75.10573376672062
+    ]
+  },
+  {
+    "key": "gp:1:3:road:fr_coupe:Comfort:stock:1",
+    "ref": {
+      "file": "gp-fr_coupe.bin",
+      "time": 212.66819005141852,
+      "sha256": "4b22eeb165c51eca45479aa42bfff9d8cca164babe444fa8275cf84406351c8d",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 26296,
+    "input": "eff42bf295662ea93ab1a09d7817b3724c1f95aaacdf9392bf75edf2cdfd1b92",
+    "poses": "2bb4a542e7e22d20d561826cac250aa05a33c303de8910e3a98774cb216d047d",
+    "trace": "d1f6fe089d48d6983db6978a963f2d5be9b1faa46f396df2fa76604ee8e740e7",
+    "splits": [
+      71.11901868282983,
+      70.2794760773542,
+      71.26969529123448
+    ]
+  },
+  {
+    "key": "gp:1:3:road:fr_grand:Comfort:stock:1",
+    "ref": {
+      "file": "gp-fr_grand.bin",
+      "time": 210.22228080854632,
+      "sha256": "062e4f867d3eba7a86045ca9ae4ebca1cc4490d82ecb6d78f8daf419971dcd7f",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 25984,
+    "input": "4bcbfcf633e76a18a1478ada9fefd62b4538042b113ef4231b00efd374d232eb",
+    "poses": "486cd2f226bb6c3f0dec65cc7fc2883d6a18982a1e1d70b8f430fe989fd4f18a",
+    "trace": "99166dbbdcd80842f8635e4ea21215a76dd4387b69e66631f644ef62edb6213e",
+    "splits": [
+      70.30569747779052,
+      69.34828724488833,
+      70.56829608586747
+    ]
+  },
+  {
+    "key": "gp:1:3:road:awd_hatch:Comfort:stock:1",
+    "ref": {
+      "file": "gp-awd_hatch.bin",
+      "time": 212.99307836165457,
+      "sha256": "28a193c8549cea913907745b53571ae7f886ea7b968feef0ced379a6cf79c0e6",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 26270,
+    "input": "b590a65d45cf54e7de6491f3a22ef8f750476f39f8e84c121085cfd078384771",
+    "poses": "ec0903b89c08ef05600817e052c8d5739a1c47b6b920ed6e3880c04cfdb76a81",
+    "trace": "fc1f1881a2a5e136773f17caa1758480c045120ee4bba24ec2efc430016b088a",
+    "splits": [
+      70.93306345524685,
+      71.03632190654382,
+      71.0236929998639
+    ]
+  },
+  {
+    "key": "gp:1:3:road:awd_rally:Comfort:stock:1",
+    "ref": {
+      "file": "gp-awd_rally.bin",
+      "time": 205.56484546129707,
+      "sha256": "1326200f94715bcd9e23fa0b46de23b2810baa5ff49035556c398a9814753672",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 25313,
+    "input": "99ba03d4cf02bec9258046ea1f8cd584147db0ebec96ebaf6f116724b8382a6b",
+    "poses": "39e51e4d0d95cbfbe0d88400ac88e66b1788b787d59503f8563deb3422acaa9d",
+    "trace": "28e13f9edae4f641149edc66eae4794437e07a931c9ed25159a5a14f1bf0627d",
+    "splits": [
+      68.71892616490892,
+      68.49613035912093,
+      68.34978893726722
+    ]
+  },
+  {
+    "key": "gp:1:3:road:rr_targa:Comfort:stock:1",
+    "ref": {
+      "file": "gp-rr_targa.bin",
+      "time": 209.59097536796048,
+      "sha256": "68eda3f8950f9ed2dcf0281d1d98ba85fd60482ca83aef74839ed8a01dc5a2be",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 25866,
+    "input": "7bb7cec2b7d022a48ad9ad705fa79c5b4ecb768e8fff367972a630d3bd944b58",
+    "poses": "1906534c0dc2354d184e49bfe5495af98257cd8ed1dcc50f29d2c2d0841006d3",
+    "trace": "297dcc1c570d52c22f8ad6fe90a0b907a72550a8d929c56f5296c54e712cefa8",
+    "splits": [
+      70.08471397001928,
+      69.4100519477178,
+      70.0962094502234
+    ]
+  },
+  {
+    "key": "gp:1:3:road:rr_classic:Comfort:stock:1",
+    "ref": {
+      "file": "gp-rr_classic.bin",
+      "time": 206.70178612590453,
+      "sha256": "e0f4a70a1fa2b90651cc005502db0a65d827c7da94c8aa4a60148d789fa9fed9",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 25502,
+    "input": "ee9420ac282c28ae26e3b1a8309fdc97b05a1d5d054141ac18508375dbed8a9c",
+    "poses": "2026a353684f54671d0f77a3322c3013323336752ed54da103bb12dc714523d4",
+    "trace": "3a47df3b2ef81b0a5fadb069da1c8fd8c29f0eec140459941a3f462e1999066b",
+    "splits": [
+      69.31933026195529,
+      68.37657983965582,
+      69.00587602429343
+    ]
+  },
+  {
+    "key": "north:1:3:road:ff_compact:Comfort:stock:1",
+    "ref": {
+      "file": "north-ff_compact.bin",
+      "time": 818.3500784337542,
+      "sha256": "b35813501628627ef51cdb3e9d4053e75e4ec03247cb0c2eb71a132c89c52339",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 99340,
+    "input": "9293bff936d0224b9dbd296da063478a359dc61bb231e79d997915921b7800d4",
+    "poses": "32f8d8b4aeb81a2d5da308821e527797e4e34e0cdce879e79484f804c262e8b2",
+    "trace": "ec2408463238415125299f9197e1daad78f2534482e341ece0400f3965269adf",
+    "splits": [
+      273.7584117670876,
+      289.4362003670886,
+      255.15546629957805
+    ]
+  },
+  {
+    "key": "north:1:3:road:ff_exec:Comfort:stock:1",
+    "ref": {
+      "file": "north-ff_exec.bin",
+      "time": 820.125,
+      "sha256": "03afb309d154ee056c0d5f99298e1eb2841524768c01ccf0a35cfa855cba3286",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 99554,
+    "input": "0c2e962f7f1f567f4cd157916b96c70e2c9586f305ca26db82a60294b9c1eea4",
+    "poses": "bb3d2c2aaa543dabe0afe750eaf4d4bf593be94d015ef15f2796976709a8d438",
+    "trace": "fc87231533746c9cdbd7d7b405fd6ec823dc2dca7cc571ad031693e8f664191e",
+    "splits": [
+      274.025,
+      290.7833333333333,
+      255.31666666666672
+    ]
+  },
+  {
+    "key": "north:1:3:road:fr_coupe:Comfort:stock:1",
+    "ref": {
+      "file": "north-fr_coupe.bin",
+      "time": 784.8583333333333,
+      "sha256": "c80baf4df5c50509beb2456f43033f7bcdb00212fcb24ed01426e7fe5de5322a",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 95242,
+    "input": "1363768e1c40d4dd3d63c776cfff4ba4fd28c4a2c086a9e4e23de4e6a1d5e499",
+    "poses": "a07ec39eeae83fd859ac5965565cf38c1960397bce34b3d7173ad5dd6077f8d1",
+    "trace": "14e97bc51cc63a0adf3ab055cd8c4200e61bb8c1e286cb403b772adedc94e32a",
+    "splits": [
+      266.25,
+      277.225,
+      241.38333333333333
+    ]
+  },
+  {
+    "key": "north:1:3:road:fr_grand:Comfort:stock:1",
+    "ref": {
+      "file": "north-fr_grand.bin",
+      "time": 776.4957296124411,
+      "sha256": "d8c231c44a2999a5997f6ef201530ddbc4529531dca6e6ef09c1592d32b041f7",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 94223,
+    "input": "9e50acab9a0e01da1ac167dbe17142d82ba621a31e4bacad246121dbcf4ffb31",
+    "poses": "6a9fa945d2c8294494df7ac5677f2c6dda05e2381703eeaf5d35050ad0d54023",
+    "trace": "3a04ff866739d3f5401b6eac304b87c43af76369ffcf9328ec89b989bb10189a",
+    "splits": [
+      263.929554249289,
+      274.42602452930646,
+      238.1401508338456
+    ]
+  },
+  {
+    "key": "north:1:3:road:awd_hatch:Comfort:stock:1",
+    "ref": {
+      "file": "north-awd_hatch.bin",
+      "time": 786.2833333333333,
+      "sha256": "f63bd48d630850936a9a89726becbd3d353ab8d8401dc2733fde99b9c4146609",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 95338,
+    "input": "235854f22f54838ccbe09daf76526e061a8485f759e62a7c20b1eab1e2d3f006",
+    "poses": "09b3532bed0ac0443b9c39d358294f4e1da5e674c3105617fb1093de63e2dfd5",
+    "trace": "994ae4e77739de797f02440587abf7197dcfbf7983e7c2eae5cbecb9397897f7",
+    "splits": [
+      266.4083333333333,
+      278.2833333333333,
+      241.5916666666667
+    ]
+  },
+  {
+    "key": "north:1:3:road:awd_rally:Comfort:stock:1",
+    "ref": {
+      "file": "north-awd_rally.bin",
+      "time": 765.323255205969,
+      "sha256": "5f0184a644fced118e801edd9d966444d9842d4996fdc865cc2e212fb22b05b2",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 92777,
+    "input": "842a57be43faf746ee0e45cdfe2bc690e2c1dad6ab1647d5d833c93b968420ee",
+    "poses": "1ffdfad032e04a1b0315b334878583ae0583f3abc1fec2ae217adc43bbe3a5c1",
+    "trace": "713ec1b136ad60733fff56431954f4fe44d2a8b526f2ebf8977f015615324a93",
+    "splits": [
+      260.2916666666667,
+      270.78596616048964,
+      234.24562237881264
+    ]
+  },
+  {
+    "key": "north:1:3:road:rr_targa:Comfort:stock:1",
+    "ref": {
+      "file": "north-rr_targa.bin",
+      "time": 774.867375367633,
+      "sha256": "41d6b44193ffb734df8fce58191664e3a39af01854fd08d5187ff3a8f34dd849",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 93987,
+    "input": "d24230f0996cfe5fd01b9056933c8733353721f321240b6d770e5269422a202a",
+    "poses": "0d4c8d06d5dbd8585a0e7e3738f001d543bafe1ac0734c04c2667727e77dbabf",
+    "trace": "22c00439b0dae907b40a269e1b36f233d61abe93c125ef23d53f014c80c3b3a2",
+    "splits": [
+      263.98616403760474,
+      273.65000000000003,
+      237.23121133002826
+    ]
+  },
+  {
+    "key": "north:1:3:road:rr_classic:Comfort:stock:1",
+    "ref": {
+      "file": "north-rr_classic.bin",
+      "time": 765.2734164365029,
+      "sha256": "f29be5a27a5bb955ccad84b1ae8ce171ea73d23dbb4074dd3012a18ae47106c9",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 92825,
+    "input": "6c39153d601eeda98a9980b5bd4c3ace75651b97f7bb7e6b75b7203bab903e4c",
+    "poses": "3cacb27f16fa4b8458ff0e6c1d1add728b06bd2e27903da3e307d4bb63fa54a6",
+    "trace": "21ed56987dfde0e435d26b9bc82275f12cb6837cd5324f1048b58f7044a3473e",
+    "splits": [
+      260.8168694513597,
+      270.64582551368574,
+      233.81072147145744
+    ]
+  },
+  {
+    "key": "south:1:3:road:ff_compact:Comfort:stock:1",
+    "ref": {
+      "file": "south-ff_compact.bin",
+      "time": 293.9410582306444,
+      "sha256": "de271b77ca35db7d08320a6e23a68caec95bdff8b17de50bf6c68f820d84dabf",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 36159,
+    "input": "acbe6e62fbe14fbcf72553ce0724a75bd784a6c0986f37c7dac2b00fee390ae9",
+    "poses": "6c7224ec60e439b06543678a4c5790d32570154aee3b9064d74bd617374c50d1",
+    "trace": "086067485014f90b21078c5b4aa312b82e5ee8bb4ed2cacce8a03d7557959f97",
+    "splits": [
+      95.49166666666666,
+      106.45833333333333,
+      91.9910582306444
+    ]
+  },
+  {
+    "key": "south:1:3:road:ff_exec:Comfort:stock:1",
+    "ref": {
+      "file": "south-ff_exec.bin",
+      "time": 293.80682197621684,
+      "sha256": "24cdb8bbae44750443abfdddf6c081b007522f36463fc77b984a01d614bad112",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 36146,
+    "input": "5b648dd82a25bdfac378abea73e7124e3f9944ea1a643d77433e6a3b69210ee1",
+    "poses": "a30accac44141dee22756640ef899a9e202cc8138ec4d745e3c1df5294c20bb3",
+    "trace": "2137de56ba8c90cda158e1206bb78beb8158eb0d1358f7fffceafe22199346d1",
+    "splits": [
+      95.82045531418872,
+      105.05215650942056,
+      92.93421015260756
+    ]
+  },
+  {
+    "key": "south:1:3:road:fr_coupe:Comfort:stock:1",
+    "ref": {
+      "file": "south-fr_coupe.bin",
+      "time": 277.95348753841705,
+      "sha256": "744fc83e28e565286c8e76deffe4a3c72507c46d969ed79a93b179722f2dad3d",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 34133,
+    "input": "4ab908bd63ba0cc5568a194ed9db75639b5a9d3807a947309b27bf4dd055d2be",
+    "poses": "9466d7c7246079b97621862e9b59f1ba91daf974e794b81ab1e7a05a72e1cdcc",
+    "trace": "15ae5fb0aebce4986e339a961b81a9cdf4adf98e4c4fbbc778e4e0c70ee29b2f",
+    "splits": [
+      91.41417963447591,
+      100.77218657536801,
+      85.76712132857313
+    ]
+  },
+  {
+    "key": "south:1:3:road:fr_grand:Comfort:stock:1",
+    "ref": {
+      "file": "south-fr_grand.bin",
+      "time": 274.3022818615365,
+      "sha256": "fcb163d85dbcb4cb5cee9b6529514c3fce030c20bf788adcee80267575072f68",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 33676,
+    "input": "f167ae4381a0d5e7d715fd3c5cbef5a639d95761af78ce06200b08d1c9e1e410",
+    "poses": "a4a4a0d38e640b8aba8d5e3c4a1cca98126034d6731cee7141b1de02588cf3a2",
+    "trace": "5850ee68fe39944acbb938719c3015c079e4e5a4b66ffd167b02b8e49df70e41",
+    "splits": [
+      90.14686550522852,
+      100.02500000000002,
+      84.13041635630799
+    ]
+  },
+  {
+    "key": "south:1:3:road:awd_hatch:Comfort:stock:1",
+    "ref": {
+      "file": "south-awd_hatch.bin",
+      "time": 280.1093200043624,
+      "sha256": "05c1484c852b920079e62752db1dd95f0397d7cf444c11eed37cff5f16db8c06",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 34324,
+    "input": "ae222e73c44d11fda3c6eadb716ad5833a94c95ab52b22ddbd462dff98d17883",
+    "poses": "17d3de6daf3e0d4211ce97b116197e4e455b82b563601d4a32901e0daded39fe",
+    "trace": "2312800f4969b324f8b8e20c940a8a983de1e4727cf6040b3f8597f8152f06b6",
+    "splits": [
+      92.20833333333333,
+      102.16666666666667,
+      85.73432000436242
+    ]
+  },
+  {
+    "key": "south:1:3:road:awd_rally:Comfort:stock:1",
+    "ref": {
+      "file": "south-awd_rally.bin",
+      "time": 268.72021616620464,
+      "sha256": "af5117f5a204d10b754dade2dedbf5b9d0cf162dc1f90521fdeda7b88bf3b356",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 32891,
+    "input": "40d648fcb5a20bd5c3ce3e8b18da68af77934a295df1c47313253b58245551bc",
+    "poses": "d34718fac6e72cd8dd470cc578f64116ff63d9aafbb2238c8567ad02caa244c0",
+    "trace": "6d28a12dd54b81f7902cc0d819e5f8ce1cc1d4fe327eab4f014b3bba9145a2df",
+    "splits": [
+      88.68774354102689,
+      99.10308223148155,
+      80.9293903936962
+    ]
+  },
+  {
+    "key": "south:1:3:road:rr_targa:Comfort:stock:1",
+    "ref": {
+      "file": "south-rr_targa.bin",
+      "time": 274.699523643148,
+      "sha256": "f4218d4b88d3ad2812ed776db2f2c44ea9016e5cda2e7625e11ea93bbf7013fa",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 33681,
+    "input": "2d4e54b4419706cc7d218a9bb51beac6fec7d8d7c110d236f8c3cf0d73bf4169",
+    "poses": "9a35d0218e272c53f9f334e8798f5fb1bbe2f8a76d6af8e3b8c3ee0f6e500957",
+    "trace": "c63f045848eb74d3e8ddf7f96c4cd47b50d69051d5e187d652107d1ed7622a76",
+    "splits": [
+      90.34973344465615,
+      100.6893778737508,
+      83.66041232474103
+    ]
+  },
+  {
+    "key": "south:1:3:road:rr_classic:Comfort:stock:1",
+    "ref": {
+      "file": "south-rr_classic.bin",
+      "time": 268.95991949670355,
+      "sha256": "4a2a952f0759dc0dd7794c9d33cd9e1feea662819e3f6f3987a00307aa3d85ef",
+      "seed": 71
+    },
+    "parts": {
+      "suspension": 0,
+      "turbo": 0,
+      "tires": 0,
+      "brakes": 0
+    },
+    "mode": "Comfort",
+    "assists": {
+      "response": 100,
+      "countersteer": 100,
+      "stability": 100
+    },
+    "ticks": 32975,
+    "input": "df99f66cd7e2c765be1e93ae5d53aa74a0da4cb90d17b7dc906db5cebd1fe007",
+    "poses": "64497c16aa454ef6c8e0b10c69c7cbc5468dfd2f238da26a556dbadfc2d6cbb1",
+    "trace": "1508fdca396d2cf6bb2b4a19165102ad61cafd658d4cdc15ae08b021bd5b7325",
+    "splits": [
+      88.91017764012592,
+      98.41304757669273,
+      81.63669427988489
+    ]
+  }
+]

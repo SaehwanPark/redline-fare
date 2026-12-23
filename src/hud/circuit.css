@@ -597,6 +597,13 @@
   color: var(--muted);
   cursor: pointer;
 }
+.ct-menu .ct-road-ghost {
+  font-size: 0.9em;
+  padding: 0.3em 0;
+}
+.ct-menu .ct-road-ghost[aria-pressed='true'] {
+  color: var(--aqua);
+}
 .ct-ghost-toggle input {
   width: 1.2em;
   height: 1.2em;

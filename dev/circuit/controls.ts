@@ -131,6 +131,7 @@ async function check(url: string, fallback: boolean) {
     await page.click('.ct-setup > .ct-choice:first-child button:first-child');
     await page.keyboard.press('n');
     await page.keyboard.press('g');
+    await page.keyboard.press('g');
     await page.locator('.ct-menu button:focus').blur();
     await page.keyboard.press('Enter');
     await page.waitForSelector('.ct-live');

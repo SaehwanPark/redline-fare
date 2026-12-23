@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.42.0] - 2026-12-23
+
+- Race a stock Comfort ghost on every road car and circuit. Cycle between off, personal best and game AI with G or controller X. Keep road and Legends preferences separate.
+- Check 24 recorded laps against their original steering and pedal inputs. Load only the chosen replay and allow retries without interrupting lap timing.
+
 ## [1.41.0] - 2026-12-23
 
 - Browse all 13 circuit cars together or filter by Road and Legends. Keep the last selection in each class and restore road tuning when returning from a fixed setup.

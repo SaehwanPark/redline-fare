@@ -100,10 +100,7 @@ await chromeBuild(async (browser, url, fallback) => {
       await nav.launch();
       await rest(page);
       assert((await page.innerText('.ct-clock')).includes(formatTime(road.expected.time)));
-      assert.match(
-        (await page.getAttribute('.ct-ghost', 'title')) ?? '',
-        /Show best ghost|Personal ghost/i,
-      );
+      assert.equal(await page.innerText('.ct-ghost-source'), 'Personal ghost');
       await leave();
       await page.click('.ct-roster button:last-child');
       assert.equal(await vehicle.inputValue(), fixed.car);

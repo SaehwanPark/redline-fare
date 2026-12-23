@@ -32,6 +32,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       const root = hud.querySelector('.ct-menu');
       if (!root) return;
       if (pressed & (1 << 9)) void go();
+      else if (setup.attack && pressed & 4) change(nextGhost(setup));
       else moveInMenu(root, pressed, back, go);
     }
     function change(s: Setup) {

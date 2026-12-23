@@ -1,3 +1,5 @@
+import type { VehicleId } from '../presets';
+import { PHYSICS_VERSION } from './timing';
 import { records } from './legends';
 import type { Legend } from './legends';
 import type { CourseId, Setup } from './setup';
@@ -11,6 +13,9 @@ export type GhostChoice = (typeof ghostChoices)[number];
 
 export function referenceId(course: CourseId, version: number, car: Legend) {
   return [course, version, LEGEND_PHYSICS_VERSION, 'legends', car, LEGEND_SETUP_VERSION].join(':');
+}
+export function roadReferenceId(course: CourseId, version: number, car: VehicleId) {
+  return [course, version, PHYSICS_VERSION, 'road', car, 'Comfort', 'stock', 1].join(':');
 }
 export function targetCar(s: Setup) {
   return s.group === 'legends' && s.id === 'north' && s.attack && s.practice === null
@@ -38,10 +43,10 @@ export function medal(car: Legend, seconds: number, valid: boolean) {
 }
 
 export function ghostChoice(s: Setup): GhostChoice {
-  return s.group === 'legends' ? s.legendGhost : s.ghost ? 'personal' : 'off';
+  return s.group === 'legends' ? s.legendGhost : s.roadGhost;
 }
 export function nextGhost(s: Setup): Setup {
-  if (s.group === 'road') return { ...s, ghost: !s.ghost };
-  const index = ghostChoices.indexOf(s.legendGhost);
-  return { ...s, legendGhost: ghostChoices[(index + 1) % ghostChoices.length]! };
+  const index = ghostChoices.indexOf(ghostChoice(s));
+  const choice = ghostChoices[(index + 1) % ghostChoices.length]!;
+  return s.group === 'road' ? { ...s, roadGhost: choice } : { ...s, legendGhost: choice };
 }

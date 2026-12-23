@@ -164,13 +164,15 @@ export function CircuitHud({
             )}
           </>
         )}
-        {attack && fixed && source !== 'off' && (
+        {attack && source !== 'off' && (
           <small class="ct-ghost-source" role="status">
             {ghostFailed
               ? t('AI 고스트 불러오기 실패', 'AI ghost unavailable')
               : source === 'ai' && referenceTime !== undefined
                 ? ghostReady
-                  ? ghostLabel + ' · ' + formatTime(referenceTime)
+                  ? (fixed ? ghostLabel : t('순정 AI', 'Stock AI') + ' · Comfort') +
+                    ' · ' +
+                    formatTime(referenceTime)
                   : t('게임 AI 준비 중…', 'Loading game AI…')
                 : ghostReady
                   ? t('개인 최고 고스트', 'Personal ghost')
@@ -260,18 +262,12 @@ export function CircuitHud({
         {attack && (
           <button
             class="ct-ghost"
-            aria-label={fixed ? t('고스트 전환', 'Cycle ghost') + ' · ' + ghostLabel : undefined}
+            aria-label={t('고스트 전환', 'Cycle ghost') + ' · ' + ghostLabel}
             aria-pressed={source !== 'off'}
             onClick={toggleGhost}
-            title={
-              fixed
-                ? t('고스트 전환', 'Cycle ghost') + ' · ' + ghostLabel
-                : ghostReady
-                  ? t('개인 최고 고스트 표시', 'Show best ghost')
-                  : t('첫 유효 랩 이후 표시', 'Available after a valid lap')
-            }
+            title={t('고스트 전환', 'Cycle ghost') + ' · ' + ghostLabel}
           >
-            {fixed ? ghostLabel : t('고스트', 'Ghost')} {gamepad ? 'X' : 'G'}
+            {ghostLabel} {gamepad ? 'X' : 'G'}
           </button>
         )}
         <button onClick={recover}>
