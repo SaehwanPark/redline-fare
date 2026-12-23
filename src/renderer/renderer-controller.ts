@@ -1,3 +1,4 @@
+import { OpponentWheels } from './opponent-wheels';
 import { OpponentShadows } from './opponent-shadows';
 import { type CircuitOpponent, createOpponent, type RivalView } from './circuit-opponent';
 import { SunShadow } from './sun-shadow';
@@ -175,11 +176,13 @@ export class RendererController {
     this.gates = practiceGates(this.road.track, section, this.built.scene);
   }
   private rivalShadows?: OpponentShadows;
+  private rivalWheels?: OpponentWheels;
   private readonly rivals: CircuitOpponent[] = [];
   async showField(cars: readonly RivalView[]) {
     this.rivalShadows = new OpponentShadows(this.built.scene, cars.length - 1);
     for (let i = 1; i < cars.length; i++)
       this.rivals.push(await createOpponent(this.built.scene, cars[i]!, i - 1));
+    this.rivalWheels = new OpponentWheels(this.built.scene, this.rivals);
   }
   private ghostCar: GhostCar | null = null;
   private playback: GhostPlayback | null = null;
@@ -465,6 +468,7 @@ export class RendererController {
       for (let i = 0; i < this.rivals.length; i++)
         this.rivals[i]!.update(this.interpPos, alpha, this.rivalShadows);
       this.rivalShadows.finish();
+      this.rivalWheels?.update();
     }
     this.ghostCar?.update(this.playback, this.interpPos, this.cameraRig.camera.position, alpha);
     this.sky?.update(timeOfDay, blend, this.currentSkyColor, this.sunlight, this.cameraRig.camera);
@@ -493,6 +497,7 @@ export class RendererController {
     this.marks?.dispose();
     this.gates?.dispose();
     this.rivalShadows?.dispose();
+    this.rivalWheels?.dispose();
     for (const rival of this.rivals) rival.dispose();
     this.ghostCar?.dispose();
     this.skidMarks.dispose();

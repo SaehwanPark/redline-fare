@@ -6,8 +6,6 @@ import type { TrackPosition } from '../shared/circuit/track';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { uniform, attribute, vec3 } from 'three/tsl';
 import type { OpponentShadows } from './opponent-shadows';
-import { buildWheel, tyreRadius } from './alloy-wheel';
-import { trafficWheel } from './traffic-coachwork';
 import { buildCoachwork } from './vehicle-coachwork';
 import type { MeshBatch, Point } from './mesh-batch';
 
@@ -31,15 +29,16 @@ function paint(part: MeshBatch, tint: number) {
   return geometry;
 }
 
-// Consolidate fixed panels at scene creation. Four wheel transforms share a draw.
+// Keep each wheel attached to its own axle under the interpolated chassis.
 export class CircuitOpponent {
   private readonly chassis = new THREE.Group();
-  private readonly wheels;
+  readonly wheels = Array.from({ length: 4 }, () => new THREE.Bone());
   private readonly shell;
   private readonly braking = uniform(0);
-  private readonly near;
-  private readonly far = trafficWheel().scale(tyreRadius, tyreRadius, tyreRadius);
-  private readonly part = new THREE.Object3D();
+  private close = true;
+  get wheelDetail() {
+    return !this.chassis.visible ? 0 : this.close ? 2 : 1;
+  }
   private readonly q = new THREE.Quaternion();
   private readonly end = new THREE.Vector3();
   constructor(
@@ -48,7 +47,6 @@ export class CircuitOpponent {
     parts: Coachwork,
     color: number,
   ) {
-    const spec = car.spec;
     const pieces = [
       paint(parts.paint, color),
       paint(parts.glass, 0x244760),
@@ -81,15 +79,7 @@ export class CircuitOpponent {
     this.shell = new THREE.Mesh(body, mat);
     for (const g of pieces) g.dispose();
     this.shell.receiveShadow = true;
-    this.near = buildWheel(spec.id);
-    this.wheels = new THREE.InstancedMesh(
-      this.near,
-      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.57 }),
-      4,
-    );
-    this.wheels.frustumCulled = false;
-    this.wheels.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.chassis.add(this.shell, this.wheels);
+    this.chassis.add(this.shell, ...this.wheels);
     scene.add(this.chassis);
   }
   update(player: THREE.Vector3, alpha: number, shadows: OpponentShadows) {
@@ -105,9 +95,8 @@ export class CircuitOpponent {
     if (!root.visible) return;
     root.quaternion.set(a.x, a.y, a.z, a.w).slerp(this.q.set(b.x, b.y, b.z, b.w), alpha);
     this.braking.value = v.brakingLightsOn ? 2.8 : 0.28;
-    if (distance > 90) this.wheels.geometry = this.far;
-    else if (distance < 78) this.wheels.geometry = this.near;
-    const scale = spec.wheelRadiusM / tyreRadius;
+    if (distance > 90) this.close = false;
+    else if (distance < 78) this.close = true;
     for (let i = 0; i < 4; i++) {
       const w = v.wheels[i]!,
         front = i < 2,
@@ -115,26 +104,19 @@ export class CircuitOpponent {
       const y =
         -spec.halfHeightM +
         (spec.track?.model ? 0.28 + (front ? spec.track.frontDropM : spec.track.rearDropM) : 0.08);
-      this.part.position.set(
+      const part = this.wheels[i]!;
+      part.position.set(
         (left ? -1 : 1) * spec.halfTrackM,
         y - (w.grounded ? w.suspensionLength : spec.suspension.restLengthM),
         front ? -spec.frontAxleZM : spec.rearAxleZM,
       );
-      this.part.rotation.set(-w.spinAngleRad, w.steerAngleRad, 0, 'YXZ');
-      if (left) this.part.rotateY(Math.PI);
-      this.part.scale.set(1, scale, scale);
-      this.part.updateMatrix();
-      this.wheels.setMatrixAt(i, this.part.matrix);
+      part.rotation.set(-w.spinAngleRad, w.steerAngleRad, 0, 'YXZ');
+      if (left) part.rotateY(Math.PI);
     }
-    this.wheels.instanceMatrix.needsUpdate = true;
     shadows.add(root, this.car, distance);
   }
   dispose() {
     this.chassis.removeFromParent();
-    this.wheels.dispose();
-    this.near.dispose();
-    this.far.dispose();
-    this.wheels.material.dispose();
     this.shell.geometry.dispose();
     this.shell.material.dispose();
   }
