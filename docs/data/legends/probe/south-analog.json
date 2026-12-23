@@ -1,0 +1,39 @@
+{
+  "id": "south",
+  "device": "analog",
+  "seed": 731,
+  "pace": 1,
+  "start": 7150.126,
+  "ticks": 19490,
+  "valid": 1,
+  "results": [
+    {
+      "time": 146.7414834826018,
+      "splits": [
+        48.473042365844584,
+        51.345680274306396,
+        46.92276084245083
+      ],
+      "fault": null
+    }
+  ],
+  "peak": 338.05558064931705,
+  "maxSide": 2.8232838615497453,
+  "minHeight": 0.5893401506544246,
+  "maxHeight": 0.6870137184087722,
+  "maxAir": 18,
+  "brakes": 148,
+  "abs": 4400,
+  "firstBrake": 7234.177160072371,
+  "fault": null,
+  "at": 0.024515100524412,
+  "collisions": 0,
+  "revisions": 0,
+  "speed": 0,
+  "vertical": 0,
+  "angular": 0,
+  "input": "fdefb15fb7c878ce32826612819b80b21714b03f86c1c915e9db03832dbf72ae",
+  "poses": "b6384563c6b2e486fa4985e7676a3ec5858ac6d82aa460264577cf9e99c857bb",
+  "ghost": "573ea699f6eb68b384c2651608020ebb9e2dddc8997cc015c915d8d2f404482e",
+  "trace": "3fe0df3b1508e3da3500a0d68a4a7a51dc2bb752d428327cc2158552a4ba1980"
+}

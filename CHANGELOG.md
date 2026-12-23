@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.39.1] - 2026-12-23
+
+- Add an isolated circuit test specification with axle aero loads, ride height, progressive bump stops and per-wheel brake pressure control. Preserve the eight standard cars and physics 3 records.
+- Record and replay a development driver that plans braking from curvature, grip, speed and grade. Check all 24 standard car and course pairs against pre-change input, pose and ghost hashes.
+
 ## [1.39.0] - 2026-12-22
 
 - Keep distant storefront trim, street furniture, verges and lamp pools from appearing in groups on the I-676 merge and the Old City pickup approach. Fade each layer before its nearest streaming boundary.
