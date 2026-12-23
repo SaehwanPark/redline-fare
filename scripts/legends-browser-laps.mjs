@@ -1,0 +1,154 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { argv } from 'node:process';
+import { gunzipSync } from 'node:zlib';
+import { read, sha } from './art-camera-views.mjs';
+import { packed } from './art-water-strikes.mjs';
+import {
+  archive,
+  backends,
+  roads,
+  courses,
+  inputs,
+  manifest,
+  evidence,
+  served,
+} from './legends-proof.mjs';
+
+const headless = packed(join(archive, 'headless.json.gz'));
+assert.equal(headless.zip, manifest.zip);
+const runs = headless.results.rows;
+function capture(dir) {
+  const legends = [],
+    legacy = [],
+    restored = [];
+  for (const backend of backends) {
+    for (const { car, id, device, seed } of runs) {
+      const regular = seed === 731;
+      const name = [car, id, regular ? device : seed, backend].join('-');
+      legends.push(read(dir, regular ? 'production-laps' : 'limit-replay', name + '.json'));
+    }
+    for (const id of courses)
+      for (const car of roads)
+        for (const input of inputs) {
+          const device = input === 'analog' ? 'pad' : input;
+          const folder = join(dir, 'legacy-laps', [id, car, device, backend].join('-'));
+          const prefix = backend === 'webgpu' ? 'gpu' : 'gl';
+          const { samples, ...record } = read(folder, prefix + '.json');
+          assert(samples.length > 0);
+          const data = gunzipSync(readFileSync(join(folder, device + '.f64.gz')));
+          assert.equal(data.length, 24 * record.frames);
+          legacy.push({ ...record, input: sha(data) });
+        }
+    restored.push(read(dir, 'v3', backend + '-restored.json'));
+  }
+  return { legends, legacy, restored };
+}
+
+function compare(row, r, backend) {
+  const { car, id, device, seed, match } = r;
+  const regular = seed === 731;
+  assert.equal(row.backend, backend);
+  assert.equal(row.car, car);
+  assert.equal(row[regular ? 'device' : 'seed'], regular ? device : seed);
+  assert.equal(row.input, regular ? match.axes : r.input);
+  assert.equal(
+    row.key,
+    regular ? match.key : 'redline-fare:lap:north:1:4:legends:' + car + ':1:Sport:keyboard:100:75',
+  );
+  served(row, ['circuits/' + id + '.json', 'circuits/ghosts/' + id + '-' + car + '.bin']);
+  const { observed: o, stored: s } = row;
+  assert.equal(o.poses, r.poses);
+  assert.equal(o.ticks, r.ticks);
+  assert.equal(o.valid, regular ? 5 : 1);
+  assert.equal(o.errors, 0);
+  assert.deepEqual(
+    o.times,
+    r.results.map((v) => v.time),
+  );
+  assert.deepEqual(
+    o.sectors,
+    r.results.map((v) => v.splits),
+  );
+  assert(o.ghostTicks > 0.7 * r.ticks);
+  const best = r.results.find((v) => v.time === Math.min(...o.times));
+  assert.equal(s.time, best.time);
+  assert.deepEqual(s.splits, best.splits);
+  assert.equal(s.trace, r.trace);
+  assert(s.bytes > 0);
+  if (regular) {
+    assert.equal(row.id, id);
+    assert.equal(row.expectedPoses, r.poses);
+    assert.equal(s.ghost, match.ghost);
+    assert.equal(row.stats.frames, Math.ceil(r.ticks / 2));
+    assert(row.stats.calls > 0 && row.stats.calls <= 100);
+  }
+}
+
+function check({ legends, legacy, restored }) {
+  assert.equal(legends.length, 120);
+  assert.equal(legacy.length, 144);
+  assert.equal(restored.length, 2);
+  for (const [i, r] of runs.entries()) {
+    compare(legends[i], r, 'webgpu');
+    compare(legends[i + 60], r, 'webgl2');
+    assert.deepEqual(legends[i].stored, legends[i + 60].stored);
+  }
+  const keys = new Map();
+  for (const b of legacy) {
+    served(b, ['circuits/' + b.id + '.json']);
+    assert(b.key.includes(':' + b.id + ':1:3:' + b.car + ':Sport:0:0:0:0:'));
+    assert.equal(b.hz, b.device === 'pad' ? 40 : 60);
+    assert(b.inputHz === b.hz && b.frames === Math.round(b.simulated * b.hz));
+    assert.equal(b.laps.length, 1);
+    assert.equal(b.laps[0], b.best);
+    assert(b.calls > 0 && b.calls <= 100);
+    assert(b.ghostBytes > 0 && b.splits.length === 3);
+    keys.set([b.id, b.car, b.device, b.backend].join('/'), b);
+  }
+  for (const id of courses)
+    for (const car of roads)
+      for (const d of ['pad', 'keyboard', 'mouse']) {
+        const [a, b] = backends.map((k) => keys.get([id, car, d, k].join('/')));
+        assert(a && b);
+        for (const name of [
+          'input',
+          'key',
+          'laps',
+          'splits',
+          'frames',
+          'ghostBytes',
+          'ghostSha256',
+          'lapSha256',
+        ])
+          assert.deepEqual(a[name], b[name]);
+      }
+  const previous = courses.flatMap((id) => read('docs/data/legends/legacy', id + '.json'));
+  for (const [i, r] of restored.entries()) {
+    served(
+      r,
+      courses.map((id) => 'circuits/' + id + '.json'),
+    );
+    assert.equal(r.backend, backends[i]);
+    assert.equal(r.unchanged, 24);
+    assert.equal(r.checked.length, 24);
+    assert.equal(r.back.ghost, r.checked[0].ghost);
+    for (const [j, item] of r.checked.entries()) {
+      const p = previous[j];
+      assert(item.key.includes(':' + p.id + ':1:3:' + p.car + ':Sport:'));
+      assert.equal(item.time, p.time);
+      assert.equal(item.ghost, p.ghost);
+      assert.equal(item.trace, p.trace);
+      assert(item.elapsed >= 0);
+    }
+  }
+  console.log({
+    races: legends.filter((r) => r.device).length,
+    validation: legends.filter((r) => r.seed).length,
+    legacy: legacy.length,
+    restored: 48,
+    calls: Math.max(...legacy.map((r) => r.calls), ...legends.map((r) => r.stats?.calls ?? 0)),
+  });
+}
+evidence(argv[2], 'browser-laps', capture, check);

@@ -112,7 +112,44 @@ function check({ manifest, rows }) {
   }
   console.log({ cases: keys.length, exact, duplicates, max });
 }
-if (dir) {
+if (dir && argv[3] === '--check') {
+  // Fresh checkout with published tapes. Require a known complete PNG,
+  // including the two documented one-channel variations on WebGPU.
+  const saved = packed(archive);
+  check(saved);
+  assert.deepEqual(read(dir, 'candidate.json'), saved.manifest);
+  assert.equal(file(dir, 'sample.zip'), saved.manifest.zip);
+  for (const key of keys) {
+    const prior = saved.rows[key].passes;
+    const known = [...prior, ...previous.rows[key].main.passes].map((p) => p.png);
+    for (const group of groups) {
+      const current = read(dir, group, key + '.json');
+      assert.equal(current.png, file(dir, group, key + '.png'));
+      assert(known.includes(current.png), 'New raster variant ' + key);
+      const reference = prior[0];
+      for (const name of [
+        'key',
+        'build',
+        'referenceBuild',
+        'input',
+        'trajectory',
+        'camera',
+        'vehicle',
+        'scale',
+        'backend',
+        'calls',
+        'triangles',
+        'coverage',
+        'traffic',
+        'phase',
+        'files',
+        'reference',
+      ])
+        assert.deepEqual(current[name], reference[name], key + ' ' + name);
+    }
+  }
+  console.log('Verified both fresh captures against the archived production hashes');
+} else if (dir) {
   const result = capture(argv[3]);
   check(result);
   save(archive, result);
