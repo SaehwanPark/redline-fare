@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.41.0] - 2026-12-23
+
+- Browse all 13 circuit cars together or filter by Road and Legends. Keep the last selection in each class and restore road tuning when returning from a fixed setup.
+
 ## [1.40.1] - 2026-12-23
 
 - Verify the release candidate on both Chrome renderers with 225 Legends laps per renderer (five consecutive laps for each of 45 combinations), plus 15 independent Nordschleife laps and 72 road car runs on each.

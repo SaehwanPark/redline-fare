@@ -65,7 +65,7 @@ export function navigatorFor(page: Page, device: Device) {
     if (pad) {
       await press(13);
       await press(12);
-      await press(15);
+      await press(14);
       await press(13);
       for (let i = 0; i < route; i++) await press(15);
       await press(13);
