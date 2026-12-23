@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { argv } from 'node:process';
 import { file, read, sha } from './art-camera-views.mjs';
-import { archive, backends, directory, evidence, verified } from './competition-proof.mjs';
+import { archive, backends, chrome, directory, evidence, verified } from './competition-proof.mjs';
 import { packSamples, unpackSamples } from './competition-frames.mjs';
 import { laps } from './competition-results.mjs';
 
@@ -67,7 +67,7 @@ function collect(dir) {
     directory(join(old, 'site'), manifest);
     before = { manifest, rows: backends.map((b) => capture(old, oldName(b))) };
   }
-  return { rows, before };
+  return { rows, before, heap: read(dir, 'observer-heap.json') };
 }
 
 function timing(row, spec, seconds, baseline = false) {
@@ -120,7 +120,7 @@ function timing(row, spec, seconds, baseline = false) {
   return excess;
 }
 
-function check({ rows, before }, manifest) {
+function check({ rows, before, heap }, manifest) {
   assert.deepEqual(Object.keys(rows).sort(), Object.keys(expected).sort());
   const totals = {};
   for (const [key, spec] of Object.entries(expected)) {
@@ -144,6 +144,21 @@ function check({ rows, before }, manifest) {
     (totals[group] ??= []).push(r);
   }
   assert.deepEqual([totals.timing.length, totals.sizes.length, totals.long.length], [48, 14, 2]);
+  // The separate blank-page control uses the same tapes, with no game.
+  // It explains allocation at setup and is excluded from performance totals.
+  assert.equal(heap.chrome, chrome);
+  assert.equal(heap.zip, manifest.zip);
+  assert.equal(heap.rows.length, 6);
+  for (const [i, r] of heap.rows.entries()) {
+    const seconds = i < 3 ? 180 : 1800;
+    const group = seconds === 180 ? 'timing' : 'long';
+    const tape = rows[group + '/north-race-8-late_night-1080-webgpu'].tape;
+    assert.deepEqual([r.seconds, r.attempt, r.digest], [seconds, 1 + (i % 3), tape.digest]);
+    assert.equal(r.inputs, ((seconds + 3) * 120 + tape.warmup) * tape.stride * 8);
+    assert.equal(r.buffer, 13 * (seconds + 5) * 180 * 8);
+    for (const n of [r.before, r.expanded, r.held, r.released])
+      assert(Number.isSafeInteger(n) && n > 0);
+  }
   totals.reentry = totals.long.map((r) => r.reentry);
   for (const [group, set] of Object.entries(totals)) {
     const max = (k) => Math.max(...set.map((r) => r.summary[k]));
