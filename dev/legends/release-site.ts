@@ -8,6 +8,7 @@ import { candidateRun } from '../art/served';
 import { productionSite } from '../browser/production';
 import { graphicsError } from '../browser/graphics-errors';
 import { sourceRevision } from '../headless/revision';
+import road from '../../src/data/generated/road-references.json';
 import entries from '../../src/data/generated/legend-references.json';
 
 // A release test can change observers, but must never fall back to another
@@ -40,8 +41,8 @@ export function releaseSite() {
   ]);
   assert.equal(manifest.version, JSON.parse(readFileSync('package.json', 'utf8')).version);
   const ghosts = Object.entries(manifest.files).filter(([k]) => k.startsWith('circuits/ghosts/'));
-  assert.equal(ghosts.length, 15);
-  for (const ref of Object.values(entries))
+  assert.equal(ghosts.length, 39);
+  for (const ref of Object.values({ ...entries, ...road }))
     assert.equal(manifest.files['circuits/ghosts/' + ref.file]?.sha256, ref.sha256);
   return { ...verified, root, tools: sourceRevision() };
 }

@@ -1,0 +1,146 @@
+{
+  "gp:1:3:road:ff_compact:Comfort:stock:1": {
+    "file": "gp-ff_compact.bin",
+    "time": 221.78071011076867,
+    "sha256": "539949f7d1db176e9ba6c504c1f12d3819fbcce44e687806b04e74e388759573",
+    "seed": 71
+  },
+  "gp:1:3:road:ff_exec:Comfort:stock:1": {
+    "file": "gp-ff_exec.bin",
+    "time": 223.7096502238916,
+    "sha256": "83b7ae00294699c92b795c425aaf1c517c9b0b78ecfff5bc4d208b59c03dee65",
+    "seed": 71
+  },
+  "gp:1:3:road:fr_coupe:Comfort:stock:1": {
+    "file": "gp-fr_coupe.bin",
+    "time": 212.66819005141852,
+    "sha256": "4b22eeb165c51eca45479aa42bfff9d8cca164babe444fa8275cf84406351c8d",
+    "seed": 71
+  },
+  "gp:1:3:road:fr_grand:Comfort:stock:1": {
+    "file": "gp-fr_grand.bin",
+    "time": 210.22228080854632,
+    "sha256": "062e4f867d3eba7a86045ca9ae4ebca1cc4490d82ecb6d78f8daf419971dcd7f",
+    "seed": 71
+  },
+  "gp:1:3:road:awd_hatch:Comfort:stock:1": {
+    "file": "gp-awd_hatch.bin",
+    "time": 212.99307836165457,
+    "sha256": "28a193c8549cea913907745b53571ae7f886ea7b968feef0ced379a6cf79c0e6",
+    "seed": 71
+  },
+  "gp:1:3:road:awd_rally:Comfort:stock:1": {
+    "file": "gp-awd_rally.bin",
+    "time": 205.56484546129707,
+    "sha256": "1326200f94715bcd9e23fa0b46de23b2810baa5ff49035556c398a9814753672",
+    "seed": 71
+  },
+  "gp:1:3:road:rr_targa:Comfort:stock:1": {
+    "file": "gp-rr_targa.bin",
+    "time": 209.59097536796048,
+    "sha256": "68eda3f8950f9ed2dcf0281d1d98ba85fd60482ca83aef74839ed8a01dc5a2be",
+    "seed": 71
+  },
+  "gp:1:3:road:rr_classic:Comfort:stock:1": {
+    "file": "gp-rr_classic.bin",
+    "time": 206.70178612590453,
+    "sha256": "e0f4a70a1fa2b90651cc005502db0a65d827c7da94c8aa4a60148d789fa9fed9",
+    "seed": 71
+  },
+  "north:1:3:road:ff_compact:Comfort:stock:1": {
+    "file": "north-ff_compact.bin",
+    "time": 818.3500784337542,
+    "sha256": "b35813501628627ef51cdb3e9d4053e75e4ec03247cb0c2eb71a132c89c52339",
+    "seed": 71
+  },
+  "north:1:3:road:ff_exec:Comfort:stock:1": {
+    "file": "north-ff_exec.bin",
+    "time": 820.125,
+    "sha256": "03afb309d154ee056c0d5f99298e1eb2841524768c01ccf0a35cfa855cba3286",
+    "seed": 71
+  },
+  "north:1:3:road:fr_coupe:Comfort:stock:1": {
+    "file": "north-fr_coupe.bin",
+    "time": 784.8583333333333,
+    "sha256": "c80baf4df5c50509beb2456f43033f7bcdb00212fcb24ed01426e7fe5de5322a",
+    "seed": 71
+  },
+  "north:1:3:road:fr_grand:Comfort:stock:1": {
+    "file": "north-fr_grand.bin",
+    "time": 776.4957296124411,
+    "sha256": "d8c231c44a2999a5997f6ef201530ddbc4529531dca6e6ef09c1592d32b041f7",
+    "seed": 71
+  },
+  "north:1:3:road:awd_hatch:Comfort:stock:1": {
+    "file": "north-awd_hatch.bin",
+    "time": 786.2833333333333,
+    "sha256": "f63bd48d630850936a9a89726becbd3d353ab8d8401dc2733fde99b9c4146609",
+    "seed": 71
+  },
+  "north:1:3:road:awd_rally:Comfort:stock:1": {
+    "file": "north-awd_rally.bin",
+    "time": 765.323255205969,
+    "sha256": "5f0184a644fced118e801edd9d966444d9842d4996fdc865cc2e212fb22b05b2",
+    "seed": 71
+  },
+  "north:1:3:road:rr_targa:Comfort:stock:1": {
+    "file": "north-rr_targa.bin",
+    "time": 774.867375367633,
+    "sha256": "41d6b44193ffb734df8fce58191664e3a39af01854fd08d5187ff3a8f34dd849",
+    "seed": 71
+  },
+  "north:1:3:road:rr_classic:Comfort:stock:1": {
+    "file": "north-rr_classic.bin",
+    "time": 765.2734164365029,
+    "sha256": "f29be5a27a5bb955ccad84b1ae8ce171ea73d23dbb4074dd3012a18ae47106c9",
+    "seed": 71
+  },
+  "south:1:3:road:ff_compact:Comfort:stock:1": {
+    "file": "south-ff_compact.bin",
+    "time": 293.9410582306444,
+    "sha256": "de271b77ca35db7d08320a6e23a68caec95bdff8b17de50bf6c68f820d84dabf",
+    "seed": 71
+  },
+  "south:1:3:road:ff_exec:Comfort:stock:1": {
+    "file": "south-ff_exec.bin",
+    "time": 293.80682197621684,
+    "sha256": "24cdb8bbae44750443abfdddf6c081b007522f36463fc77b984a01d614bad112",
+    "seed": 71
+  },
+  "south:1:3:road:fr_coupe:Comfort:stock:1": {
+    "file": "south-fr_coupe.bin",
+    "time": 277.95348753841705,
+    "sha256": "744fc83e28e565286c8e76deffe4a3c72507c46d969ed79a93b179722f2dad3d",
+    "seed": 71
+  },
+  "south:1:3:road:fr_grand:Comfort:stock:1": {
+    "file": "south-fr_grand.bin",
+    "time": 274.3022818615365,
+    "sha256": "fcb163d85dbcb4cb5cee9b6529514c3fce030c20bf788adcee80267575072f68",
+    "seed": 71
+  },
+  "south:1:3:road:awd_hatch:Comfort:stock:1": {
+    "file": "south-awd_hatch.bin",
+    "time": 280.1093200043624,
+    "sha256": "05c1484c852b920079e62752db1dd95f0397d7cf444c11eed37cff5f16db8c06",
+    "seed": 71
+  },
+  "south:1:3:road:awd_rally:Comfort:stock:1": {
+    "file": "south-awd_rally.bin",
+    "time": 268.72021616620464,
+    "sha256": "af5117f5a204d10b754dade2dedbf5b9d0cf162dc1f90521fdeda7b88bf3b356",
+    "seed": 71
+  },
+  "south:1:3:road:rr_targa:Comfort:stock:1": {
+    "file": "south-rr_targa.bin",
+    "time": 274.699523643148,
+    "sha256": "f4218d4b88d3ad2812ed776db2f2c44ea9016e5cda2e7625e11ea93bbf7013fa",
+    "seed": 71
+  },
+  "south:1:3:road:rr_classic:Comfort:stock:1": {
+    "file": "south-rr_classic.bin",
+    "time": 268.95991949670355,
+    "sha256": "4a2a952f0759dc0dd7794c9d33cd9e1feea662819e3f6f3987a00307aa3d85ef",
+    "seed": 71
+  }
+}

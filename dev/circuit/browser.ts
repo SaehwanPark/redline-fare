@@ -168,6 +168,7 @@ async function check(url: string, fallback: boolean) {
     assert.deepEqual(await ghost(), loaded);
     await page.keyboard.press('p');
     await page.keyboard.press('g');
+    await page.keyboard.press('g');
     await shot('ghost-off');
     const withoutGhost = await page.evaluate(() => window.circuitProbe.stats());
     assert.equal((await ghost()).bytes, 0);
@@ -181,6 +182,7 @@ async function check(url: string, fallback: boolean) {
     await page.click('.ct-stop button:nth-last-child(2)');
     assert.equal((await page.evaluate(() => window.circuitProbe.read())).tick, 0);
     assert.equal((await ghost()).bytes, 0);
+    await page.keyboard.press('g');
     await page.keyboard.press('g');
     assert.deepEqual(await drive(1, 35), approach);
     await page.evaluate(() => window.circuitProbe.coast(175));

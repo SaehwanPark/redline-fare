@@ -36,7 +36,7 @@ export interface Setup {
   parts: UpgradeLoadout;
   time: TimeOfDay;
   attack: boolean;
-  ghost: boolean;
+  roadGhost: GhostChoice;
   guide: boolean;
   hood: boolean;
   practice: number | null;
@@ -56,7 +56,8 @@ export function parseSetup(value: unknown): Setup {
     legendGhost:
       ghostChoices.find((c) => c === r.legendGhost) ?? (r.ghost === false ? 'off' : 'ai'),
     practice,
-    ghost: r.ghost !== false,
+    roadGhost:
+      ghostChoices.find((c) => c === r.roadGhost) ?? (r.ghost === false ? 'off' : 'personal'),
     guide: r.guide !== false,
     hood: r.hood === true,
     car: isVehicleId(r.car) ? r.car : 'ff_compact',

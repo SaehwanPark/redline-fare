@@ -1,3 +1,6 @@
+import { referenceFor } from '../../src/data/circuit-references';
+import { parseSetup } from '../../src/shared/circuit/setup';
+import index from '../../src/data/generated/circuit-index.json';
 import { sourceRevision } from '../headless/revision';
 import { chromium } from 'playwright';
 import type {} from './probe';
@@ -6,6 +9,7 @@ import { SETTINGS_KEY } from '../../src/settings-store';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
+const ai = process.argv.includes('--ai');
 const fullHD = process.argv.includes('--1080p');
 const viewport = fullHD ? { width: 1920, height: 1080 } : { width: 1440, height: 900 };
 const dir =
@@ -46,9 +50,14 @@ async function sample(url: string, fallback: boolean, time: (typeof stamp)[numbe
     await page.locator('.ct-routes button').nth(1).click();
     await page.locator('.ct-selects select').first().selectOption('rr_classic');
     await page.locator('.ct-selects select').last().selectOption(time);
+    if (ai) {
+      await page.click('.ct-mode button:first-child');
+      await page.click('.ct-road-ghost');
+    }
     const menu = performance.now();
     await page.click('.ct-go');
     await page.waitForFunction(() => window.circuitProbe?.stats().drawCalls > 0);
+    if (ai) await page.locator('.ct-ghost-source').filter({ hasText: 'Comfort' }).waitFor();
     const first = performance.now();
     // Deliver a trusted gesture after the input adapter exists to unlock Web Audio.
     await page.keyboard.press('w');
@@ -69,6 +78,11 @@ async function sample(url: string, fallback: boolean, time: (typeof stamp)[numbe
     const backend = await page.evaluate(() => window.circuitProbe.stats().backendName);
     assert(fallback ? backend.includes('WebGL2') : backend === 'WebGPU');
     assert(ghost.bytes > 0);
+    if (ai)
+      assert.equal(
+        ghost.time,
+        referenceFor(parseSetup({ id: 'north', car: 'rr_classic' }), index.north.version)!.time,
+      );
     const before = await heap();
     await shot('approach');
     const run = (n: number) => page.evaluate((n) => window.circuitProbe.measure(n), n);
@@ -103,6 +117,8 @@ async function sample(url: string, fallback: boolean, time: (typeof stamp)[numbe
       titleMs: Math.round(menu - start),
       courseMs: Math.round(first - menu),
       ghostBytes: ghost.bytes,
+      ghostTime: ghost.time,
+      ai,
       chrome: browser.version(),
       end,
     };

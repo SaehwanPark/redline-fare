@@ -3,9 +3,10 @@ import { expect, it } from 'vitest';
 import { courses, parseSetup } from '../src/shared/circuit/setup';
 import { legends } from '../src/shared/circuit/legends';
 import { referenceFor, verifiedReference } from '../src/data/circuit-references';
+import { VEHICLE_PRESET_ORDER } from '../src/shared/presets';
 import { encodeGhost } from '../src/shared/circuit/ghost';
 
-it('replays the actual fifteen verified laps and rejects swapped, damaged and mistimed ghosts', async () => {
+it('replays all 39 verified laps and rejects swapped, damaged and mistimed ghosts', async () => {
   const names = new Set<string>();
   let other = new ArrayBuffer(0);
   for (const legend of legends) {
@@ -22,7 +23,7 @@ it('replays the actual fifteen verified laps and rejects swapped, damaged and mi
       const ref = referenceFor(s, 1)!;
       names.add(ref.file);
       expect(referenceFor(s, 2)).toBeUndefined();
-      expect(referenceFor({ ...s, group: 'road' }, 1)).toBeUndefined();
+      expect(referenceFor({ ...s, group: 'road' }, 1)?.file).not.toBe(ref.file);
       expect(referenceFor({ ...s, attack: false }, 1)).toBeUndefined();
       const record = reports.find(
         (r) => r.device === 'analog' && r.seed === ref.seed && r.id === id,
@@ -43,5 +44,26 @@ it('replays the actual fifteen verified laps and rejects swapped, damaged and mi
       expect(await verifiedReference(ref, bytes.buffer)).toBeNull();
     }
   }
-  expect(names.size).toBe(15);
+  for (const car of VEHICLE_PRESET_ORDER)
+    for (const { id } of courses) {
+      const s = parseSetup({ car, id, mode: 'Comfort' });
+      const ref = referenceFor(s, 1)!;
+      expect(ref.file).toBe(id + '-' + car + '.bin');
+      names.add(ref.file);
+      expect(referenceFor({ ...s, mode: 'Sport', parts: { ...s.parts, turbo: 2 } }, 1)).toEqual(
+        ref,
+      );
+      expect(referenceFor({ ...s, attack: false }, 1)).toBeUndefined();
+      expect(referenceFor({ ...s, practice: 0 }, 1)).toBeUndefined();
+      expect(referenceFor(s, 2)).toBeUndefined();
+      const bytes = Uint8Array.from(readFileSync('public/circuits/ghosts/' + ref.file));
+      const lap = await verifiedReference(ref, bytes.buffer);
+      expect(lap?.time).toBe(ref.time);
+      expect(Buffer.from(encodeGhost(lap!)).equals(bytes)).toBe(true);
+      expect(await verifiedReference(ref, other)).toBeNull();
+      other = bytes.buffer.slice(0);
+      bytes[38] = bytes[38]! ^ 1;
+      expect(await verifiedReference(ref, bytes.buffer)).toBeNull();
+    }
+  expect(names.size).toBe(39);
 });

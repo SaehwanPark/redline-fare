@@ -80,6 +80,7 @@ async function check(url: string, fallback: boolean) {
     await shot('title');
     await tap(2);
     await page.waitForSelector('.ct-menu');
+    assert.match(await page.innerText('.ct-road-ghost'), /개인 최고|Best/);
     await tap(13);
     await tap(15);
     assert.equal(await page.textContent('.ct-track-name h1'), 'Nordschleife');
@@ -130,6 +131,7 @@ async function check(url: string, fallback: boolean) {
     await page.waitForSelector('.ct-drills');
     await page.click('.ct-setup > .ct-choice:first-child button:first-child');
     await page.keyboard.press('n');
+    await page.keyboard.press('g');
     await page.keyboard.press('g');
     await page.locator('.ct-menu button:focus').blur();
     await page.keyboard.press('Enter');

@@ -1,5 +1,6 @@
 import entries from './generated/legend-references.json';
-import { referenceId } from '../shared/circuit/challenge';
+import road from './generated/road-references.json';
+import { referenceId, roadReferenceId } from '../shared/circuit/challenge';
 import type { Setup } from '../shared/circuit/setup';
 import { decodeGhost } from '../shared/circuit/ghost';
 
@@ -9,11 +10,14 @@ export interface ReferenceLap {
   readonly time: number;
   readonly seed: number;
 }
-const catalog: Readonly<Partial<Record<string, ReferenceLap>>> = entries;
+const catalog: Readonly<Partial<Record<string, ReferenceLap>>> = { ...entries, ...road };
 export function referenceFor(setup: Setup, trackVersion: number) {
-  return setup.group === 'legends' && setup.attack && setup.practice === null
-    ? catalog[referenceId(setup.id, trackVersion, setup.legend)]
-    : undefined;
+  if (!setup.attack || setup.practice !== null) return undefined;
+  const key =
+    setup.group === 'legends'
+      ? referenceId(setup.id, trackVersion, setup.legend)
+      : roadReferenceId(setup.id, trackVersion, setup.car);
+  return catalog[key];
 }
 
 // Bind the *entire* recording to its catalog entry. Never accept a different

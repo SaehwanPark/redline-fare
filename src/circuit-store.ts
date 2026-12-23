@@ -20,7 +20,7 @@ export function readSetup() {
   return parseSetup(read(key));
 }
 export function writeSetup(setup: Setup) {
-  return write(key, setup);
+  return write(key, { ...setup, ghost: setup.roadGhost !== 'off' });
 }
 // A moved or partially damaged record must not award a medal. Keep the
 // original road-car JSON byte layout and scope the check to new keys only.

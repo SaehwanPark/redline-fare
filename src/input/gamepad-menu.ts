@@ -8,8 +8,20 @@ export function connectedPad(): Gamepad | null {
   return null;
 }
 
+function padState(pad: Gamepad) {
+  let buttons = 0;
+  for (let i = 0; i < 16; i++) if (pad.buttons[i]?.pressed) buttons |= 1 << i;
+  const x = pad.axes[0] ?? 0,
+    y = pad.axes[1] ?? 0;
+  if (Math.abs(y) > 0.62 && Math.abs(y) > Math.abs(x)) buttons |= 1 << (y < 0 ? 12 : 13);
+  else if (Math.abs(x) > 0.62) buttons |= 1 << (x < 0 ? 14 : 15);
+  return buttons;
+}
+
 export function watchPad(action: (pressed: number) => void) {
-  let last = 0,
+  // A button held across a screen change belongs to the previous menu.
+  const initial = connectedPad();
+  let last = initial ? padState(initial) : 0,
     request = 0,
     live = true;
   function poll() {
@@ -20,12 +32,7 @@ export function watchPad(action: (pressed: number) => void) {
       last = 0;
       return;
     }
-    let buttons = 0;
-    for (let i = 0; i < 16; i++) if (pad.buttons[i]?.pressed) buttons |= 1 << i;
-    const x = pad.axes[0] ?? 0,
-      y = pad.axes[1] ?? 0;
-    if (Math.abs(y) > 0.62 && Math.abs(y) > Math.abs(x)) buttons |= 1 << (y < 0 ? 12 : 13);
-    else if (Math.abs(x) > 0.62) buttons |= 1 << (x < 0 ? 14 : 15);
+    const buttons = padState(pad);
     const pressed = buttons & ~last;
     last = buttons;
     if (pressed && document.visibilityState === 'visible' && document.hasFocus()) action(pressed);
@@ -35,7 +42,7 @@ export function watchPad(action: (pressed: number) => void) {
     if (!request) request = requestAnimationFrame(poll);
   }
   window.addEventListener('gamepadconnected', connect);
-  if (connectedPad()) connect();
+  if (initial) connect();
   return () => {
     live = false;
     window.removeEventListener('gamepadconnected', connect);
