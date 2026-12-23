@@ -107,6 +107,8 @@ await chromeBuild(async (browser, url, fallback) => {
       await page.setViewportSize({ width: 800, height: 500 });
       await rest(page);
       assert.deepEqual(await store(), raw);
+      // Leave with a redraw pending. No disposed session may paint over the menu.
+      await page.evaluate(() => window.dispatchEvent(new Event('resize')));
       await nav.press(0);
       await waitFor(page, '.ct-standings');
       const scoreboard = await page.innerText('.ct-standings');
