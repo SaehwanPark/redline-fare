@@ -15,6 +15,8 @@ def run(case):
   name = "-".join(case)
   path = directory / (name + ".log")
   args = ["node", "--import", "tsx", "dev/competition/" + runner + ".ts", *case]
+  if five:
+    args.append("--five")
   if trial:
     args.append("--trial")
   with path.open("w") as log:
@@ -27,9 +29,12 @@ if __name__ == "__main__":
   trial = "--trial" in sys.argv
   directory = Path(os.environ["REDLINE_VIEWS_DIR"])
   directory.mkdir(parents=True, exist_ok=True)
-  runner = "battles" if "--battle" in sys.argv else "pair"
+  five = "--five" in sys.argv
+  runner = "battles" if "--battle" in sys.argv else "races" if "--race" in sys.argv or five else "pair"
   seeds = ["71"] if trial else SEEDS
-  if runner == "battles":
+  if five:
+    cases = list(product(["idr", "one", "evo"], TRACKS, ["71"]))
+  elif runner == "battles":
     cases = list(product(TRACKS, "0123", "01", seeds))
   else:
     cases = list(product(CARS, TRACKS, seeds))

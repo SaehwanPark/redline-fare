@@ -74,7 +74,11 @@ export class GateProgress {
       return;
     }
     const before = this.distance;
-    this.distance += ds;
+    // Sum only to choose the lap. Take the station directly so an exact
+    // zero at the line cannot drift a few ulps short of the next gate.
+    const local = s - this.from;
+    const turn = Math.round((before + ds - local) / this.track.length);
+    this.distance = turn * this.track.length + local;
     const gate = this.gates[this.gate]!;
     if (ds <= 0 || before >= gate || this.distance < gate) return;
     if (!this.inside) {
