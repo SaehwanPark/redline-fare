@@ -119,6 +119,9 @@ export class LimitDriver {
       goals[j] = Math.min(goals[j]!, Math.sqrt(v * v + 2 * ds * decel));
     }
   }
+  targetAt(index: number) {
+    return Math.min(this.targets[index]!, this.targets[(index + 1) % this.targets.length]!);
+  }
   drive(v: Readonly<VehicleSnapshot>, loc: TrackPosition) {
     const { points: p, length } = this.track,
       n = p.length,
@@ -150,7 +153,7 @@ export class LimitDriver {
       );
     const u = this.input;
     u.steer = command;
-    this.target = Math.min(this.targets[loc.index]!, this.targets[(loc.index + 1) % n]!);
+    this.target = this.targetAt(loc.index);
     u.throttle = clamp((this.target - speed) * 0.8 + 0.2, 0, 1);
     u.brake = clamp((speed - this.target) * 0.8, 0, 1);
     return u;

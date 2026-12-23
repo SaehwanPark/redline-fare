@@ -63,6 +63,9 @@ export async function drive(trial: Trial, replay?: Float64Array, telemetry = fal
       const t = v.tick,
         loc = clock.loc;
       if (replay) {
+        // Keep the pre-step target in the diagnostic stream. The controls
+        // still come entirely from the recorded tape.
+        if (telemetry) driver.target = driver.targetAt(loc.index);
         assert(t * 4 < replay.length);
         u.throttle = replay[t * 4]!;
         u.brake = replay[t * 4 + 1]!;
@@ -196,7 +199,9 @@ export async function check(trial: Trial, key: string, details = false) {
   writeFileSync(key + '.f64.gz', gzipSync(a.tape));
   if (details) writeFileSync(key + '.samples.gz', gzipSync(Float64Array.from(a.samples)));
   writeFileSync(key + '.ghost', a.ghost);
-  const b = await drive(trial, a.tape);
+  const b = await drive(trial, a.tape, details);
+  if (details)
+    assert.equal(digest(Float64Array.from(b.samples)), digest(Float64Array.from(a.samples)));
   assert.deepEqual(b.report, r);
   if (trial.fault) assert.equal(r.fault, 'outside');
   else {
