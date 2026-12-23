@@ -65,7 +65,7 @@ export function navigatorFor(page: Page, device: Device) {
     if (pad) {
       await press(13);
       await press(12);
-      await press(15);
+      await press(14);
       await press(13);
       for (let i = 0; i < route; i++) await press(15);
       await press(13);
@@ -144,7 +144,7 @@ export function navigatorFor(page: Page, device: Device) {
   return { enter, choose, launch, retry, attack, pause, leave, ghost, press };
 }
 
-export async function play(page: Page, tape: Controls) {
+export async function play(page: Page, tape: Pick<Controls, 'device' | 'axes'>) {
   const start = Date.now();
   let calls = 0;
   if (tape.device === 'mouse') {

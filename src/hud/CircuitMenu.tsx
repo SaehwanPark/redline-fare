@@ -4,7 +4,7 @@ import { targetCar } from '../shared/circuit/challenge';
 import { sections, type Section } from '../shared/circuit/practice';
 import index from '../data/generated/circuit-index.json';
 import { circuitPreset, courses, times, type Setup, type CourseId } from '../shared/circuit/setup';
-import { VEHICLE_PRESET_ORDER, VEHICLE_PRESETS } from '../shared/presets';
+import { isVehicleId, VEHICLE_PRESET_ORDER, VEHICLE_PRESETS } from '../shared/presets';
 import { CircuitTuning } from './CircuitTuning';
 import type { Language } from '../shared/driver-settings';
 import { formatTime } from '../shared/circuit/timing';
@@ -129,21 +129,21 @@ export function CircuitMenu({
         <strong>
           <i class="ct-chequer" /> {t('서킷 주행', 'Circuit driving')}
         </strong>
-        <div class="ct-roster" role="group" aria-label={t('차량 그룹', 'Car group')}>
-          <button
-            disabled={loading}
-            aria-pressed={!fixed}
-            onClick={() => change({ ...s, group: 'road' })}
-          >
-            {t('일반', 'Road')} · 8
-          </button>
-          <button
-            disabled={loading}
-            aria-pressed={fixed}
-            onClick={() => change({ ...s, group: 'legends' })}
-          >
-            Legends · 5
-          </button>
+        <div class="ct-roster" role="group" aria-label={t('차량 필터', 'Car filter')}>
+          {(['all', 'road', 'legends'] as const).map((filter) => (
+            <button
+              key={filter}
+              disabled={loading}
+              aria-pressed={s.filter === filter}
+              onClick={() => change({ ...s, filter, group: filter === 'all' ? s.group : filter })}
+            >
+              {filter === 'all'
+                ? t('전체', 'All') + ' · 13'
+                : filter === 'road'
+                  ? t('일반', 'Road') + ' · 8'
+                  : 'Legends · 5'}
+            </button>
+          ))}
         </div>
       </header>
       <div class="ct-layout">
@@ -274,22 +274,30 @@ export function CircuitMenu({
           )}
           <div class="ct-selects">
             <label>
-              {fixed ? 'Legends' : t('차량', 'Vehicle')}
+              {t('차량', 'Vehicle')}
               <select
                 value={fixed ? s.legend : s.car}
                 onChange={(e) => {
-                  const i = e.currentTarget.selectedIndex;
-                  if (i < 0) return;
-                  change(
-                    fixed ? { ...s, legend: legends[i]! } : { ...s, car: VEHICLE_PRESET_ORDER[i]! },
-                  );
+                  const value = e.currentTarget.value;
+                  if (isVehicleId(value)) change({ ...s, group: 'road', car: value });
+                  else {
+                    const legend = legends.find((id) => id === value);
+                    if (legend) change({ ...s, group: 'legends', legend });
+                  }
                 }}
               >
-                {fixed
-                  ? legends.map((id, i) => <option value={id}>{legendNames[i]}</option>)
-                  : VEHICLE_PRESET_ORDER.map((id) => (
-                      <option value={id}>{VEHICLE_PRESETS[id].name}</option>
-                    ))}
+                {s.filter !== 'legends' &&
+                  VEHICLE_PRESET_ORDER.map((id) => (
+                    <option key={id} value={id}>
+                      {VEHICLE_PRESETS[id].name}
+                    </option>
+                  ))}
+                {s.filter !== 'road' &&
+                  legends.map((id, i) => (
+                    <option key={id} value={id}>
+                      {legendNames[i]}
+                    </option>
+                  ))}
               </select>
             </label>
             <label>

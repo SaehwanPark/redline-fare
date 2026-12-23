@@ -81,7 +81,10 @@ await withRelease(async (release, browser, url) => {
           if (quick && ![0, 1, 2, 3, 4, 15].includes(i)) continue;
           const { id, car, fixed } = task;
           const time = i % 2 ? 'late_night' : 'midday';
-          await page.locator('.ct-roster button').nth(Number(fixed)).click();
+          await page
+            .locator('.ct-roster button')
+            .nth(1 + Number(fixed))
+            .click();
           await page
             .locator('.ct-routes button')
             .nth(courses.findIndex((c) => c.id === id))

@@ -28,6 +28,7 @@ export type CourseId = (typeof courses)[number]['id'];
 export interface Setup {
   id: CourseId;
   group: 'road' | 'legends';
+  filter: 'all' | 'road' | 'legends';
   legend: Legend;
   legendGhost: GhostChoice;
   car: VehicleId;
@@ -46,9 +47,11 @@ export function parseSetup(value: unknown): Setup {
   const id = courses.find((c) => c.id === r.id)?.id ?? 'gp';
   const practice = validSection(id, r.practice) ? r.practice : null;
   const legend = legends.find((c) => c === r.legend);
+  const group = r.group === 'legends' && legend ? 'legends' : 'road';
   return {
     id,
-    group: r.group === 'legends' && legend ? 'legends' : 'road',
+    group,
+    filter: r.filter === group ? group : 'all',
     legend: legend ?? legends[0],
     legendGhost:
       ghostChoices.find((c) => c === r.legendGhost) ?? (r.ghost === false ? 'off' : 'ai'),
