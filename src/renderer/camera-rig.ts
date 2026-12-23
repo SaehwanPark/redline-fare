@@ -102,6 +102,7 @@ export class ChaseCameraRig {
     dt: number,
     slope = 0,
     hood = false,
+    noseM?: number,
   ): void {
     if (!this.initialized) {
       this.resetToSnapshot(snapshot);
@@ -200,7 +201,7 @@ export class ChaseCameraRig {
     // Keep the chase damper warm when switching views. A chassis-mounted
     // camera uses the interpolated pose, including the actual grade and bank.
     if (hood) {
-      this.hood.update(this.camera, snapshot, interpPos, interpQuat, dt, reduced);
+      this.hood.update(this.camera, snapshot, interpPos, interpQuat, dt, reduced, noseM);
     } else {
       this.hood.reset();
       this.camera.up.set(0, 1, 0);

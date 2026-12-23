@@ -24,6 +24,7 @@ export class HoodCamera {
     rotation: Quaternion,
     dt: number,
     reduced: boolean,
+    noseM?: number,
   ) {
     const pose = this.angles.setFromQuaternion(rotation, 'YXZ');
     const follow = reduced ? 8 : 16;
@@ -35,9 +36,9 @@ export class HoodCamera {
     this.tilt.setFromEuler(pose);
 
     // Fix the distance to the front lip across long and short cars.
-    const front = VEHICLE_PRESETS[v.presetId].halfLengthM;
+    const front = noseM ?? VEHICLE_PRESETS[v.presetId].halfLengthM;
     camera.position
-      .set(0, 0.615, 1.36 - front)
+      .set(0, v.track ? 0.697 : 0.615, (v.track ? 1.24 : 1.36) - front)
       .applyQuaternion(rotation)
       .add(position);
     const yaw = v.freelookYaw;

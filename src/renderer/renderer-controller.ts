@@ -436,6 +436,7 @@ export class RendererController {
         frameDtSec,
         grade,
         this.hoodView,
+        snapshot.track ? veh.footprint.y / 2 : undefined,
       );
 
     this.ghostCar?.update(this.playback, this.interpPos, this.cameraRig.camera.position, alpha);

@@ -138,7 +138,9 @@ export function trackBody(p: VehiclePreset) {
   // Low central deck and arched fenders flank the cooling outlets.
   const bonnet = rs ? paint : trim;
   bonnet.add(
-    new THREE.BoxGeometry(1.07, 0.041, 1.131).rotateX(-0.017).translate(0, -0.033, -1.54),
+    new THREE.BoxGeometry(1.07, 0.041, 1.131, 10, 1, 16)
+      .rotateX(-0.017)
+      .translate(0, -0.031, -1.54),
     rs ? white : carbon,
   );
   for (let i = 0; i < 7; i++)
@@ -155,6 +157,12 @@ export function trackBody(p: VehiclePreset) {
     paint.box(white, [0.19, 0.097, 0.147], [x * 1.058, 0.059, -0.526], 0.046);
     trim.box(0x526474, [0.15, 0.068, 0.024], [x * 1.058, 0.059, -0.452], 0.012);
     // Swept front lenses and two rows of cooling fins.
+    paint.add(
+      new THREE.SphereGeometry(1, 28, 16)
+        .scale(0.204, 0.215, 0.602)
+        .translate(x * 0.735, -0.201, -1.57),
+      white,
+    );
     const lamp = new THREE.SphereGeometry(0.15, 24, 14)
       .scale(1, 0.43, 1.41)
       .rotateX(-0.16)
