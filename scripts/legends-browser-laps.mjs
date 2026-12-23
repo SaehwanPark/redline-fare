@@ -105,6 +105,7 @@ function check({ legends, legacy, restored, starts, baseline }) {
   for (const [i, r] of runs.entries()) {
     compare(legends[i], r, 'webgpu');
     compare(legends[i + 60], r, 'webgl2');
+    assert.deepEqual(legends[i].observed, legends[i + 60].observed);
     assert.deepEqual(legends[i].stored, legends[i + 60].stored);
   }
   const keys = new Map();
@@ -153,6 +154,7 @@ function check({ legends, legacy, restored, starts, baseline }) {
           'ghostBytes',
           'ghostSha256',
           'lapSha256',
+          'observed',
         ])
           assert.deepEqual(a[name], b[name]);
       }
@@ -184,6 +186,20 @@ function check({ legends, legacy, restored, starts, baseline }) {
   }
   assert.deepEqual(restored[0].checked, restored[1].checked);
   assert.deepEqual(restored[0].legend, restored[1].legend);
+  // The same physical inputs run on both backends. Count each tape once.
+  const total = (records, value) => records.reduce((n, r) => n + value(r), 0);
+  for (const id of courses) {
+    const fixed = legends.filter((r) => r.backend === 'webgpu' && r.device && r.id === id);
+    const road = legacy.filter((r) => r.backend === 'webgpu' && r.id === id);
+    console.log(id, {
+      legendLaps: total(fixed, (r) => r.observed.valid),
+      legendTicks: total(fixed, (r) => r.observed.ticks),
+      legendFrames: total(fixed, (r) => r.stats.frames),
+      roadLaps: total(road, (r) => r.observed.valid),
+      roadTicks: total(road, (r) => r.observed.ticks),
+      roadFrames: total(road, (r) => r.frames),
+    });
+  }
   console.log({
     races: legends.filter((r) => r.device).length,
     validation: legends.filter((r) => r.seed).length,
