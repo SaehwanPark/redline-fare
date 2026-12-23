@@ -2,7 +2,7 @@
 
 [차량과 통과 기준](legends.md#criteria) · [실차 자료와 검증 전용 구간](legends-reference.md#holdout) · [시험 물리](legends-physics.md)
 
-차량별 문서의 게임 소스에서 실행한다. 만타이 두 대는 `models="gt2 gt3"`, 전동 프로토타입은 `models=idr`로 지정한다. `pair.ts`와 `gap.ts`는 만타이 두 대의 비교 전용이다. 검사 도구만 뒤에 추가된 경우 해당 PR의 마지막 커밋으로 실행해도 된다. 메인 루프에서 사용하는 모델, 제동, 계측 방식은 같다. Node 26, 고정된 npm 의존성, 데스크톱 Chrome을 쓴다. `npm ci` 이후 실행하며, 축약본 작성에는 FFmpeg의 libopus와 cwebp도 필요하다. 재검사 결과는 기본적으로 `artifacts/legends`에 남긴다. 배포 파일에는 검사 스크립트와 원시 계측을 넣지 않는다.
+차량별 문서의 게임 소스에서 실행한다. 만타이 두 대는 `models="gt2 gt3"`, 전동 프로토타입은 `models=idr`, V6 하이브리드는 `models=one`으로 지정한다. `pair.ts`와 `gap.ts`는 만타이 두 대의 비교 전용이다. 검사 도구만 뒤에 추가된 경우 해당 PR의 마지막 커밋으로 실행해도 된다. 메인 루프에서 사용하는 모델, 제동, 계측 방식은 같다. Node 26, 고정된 npm 의존성, 데스크톱 Chrome을 쓴다. `npm ci` 이후 실행하며, 축약본 작성에는 FFmpeg의 libopus와 cwebp도 필요하다. 재검사 결과는 기본적으로 `artifacts/legends`에 남긴다. 배포 파일에는 검사 스크립트와 원시 계측을 넣지 않는다.
 
 ## 120Hz 입력과 대조
 
@@ -70,6 +70,26 @@ node --import tsx dev/legends/electric-chart.ts "$root/evidence/idr"
 - [힙 대조](../dev/legends/electric-heap.ts)는 Node에서 전력 공급과 제동 연산을 분리하고 40회 예열 후 각 표본 직전 GC를 요청한다. 비교 전 소스 ad484a7에는 b91811d의 검사 파일만 복사한다. 힙 증분이 음수인 표본은 GC 개입으로 구분한다. 전후 아홉 표본에 음수는 없었다.
 - [주행 중 윙](../dev/legends/film.ts)은 물리 스냅샷과 메시의 X축 회전을 같은 틱에서 읽는다. 4개 전환과 기존 48시점을 별도 저장한다. 상면 정투영은 1.39.3부터 차의 길이 방향으로 화면 가로축을 맞춘다.
 - 전동차 [녹음](../dev/legends/recording.ts)은 RMS 앞에 모터 rpm, 전달·회생 kW, 개방률과 잔량 kWh를 추가한다. [음향 대조](../dev/legends/tone.ts)는 100ms씩 한 창에서 회전수에 대응하는 차수와 스펙트럼 극대값을 비교한다. [그래프](../dev/legends/electric-chart.ts)는 두 렌더러의 제어 신호 일치와 표본 간 24틱을 검증한 후 그린다.
+
+## V6 하이브리드
+
+`models=one`으로 위의 일반 입력, 검증, 치수, Chrome 검사를 마친 뒤 아래 명령을 실행한다. `--long`을 붙인 결과는 장거리 입력과 에너지까지 포함한다.
+
+```sh
+for track in gp north south; do
+  node --import tsx dev/legends/matrix.ts one "$track" endurance "$root/long"
+done
+node --import tsx dev/legends/contacts.ts one "$root/long" --endurance
+node --import tsx dev/legends/hybrid.ts > "$root/one-hybrid.json"
+node --import tsx dev/legends/energy.ts one
+node --import tsx dev/legends/evidence.ts one "$root" "$root/evidence/one" --long
+node --expose-gc --import tsx dev/legends/hybrid-heap.ts one > "$root/evidence/one/heap.json"
+node --import tsx dev/legends/hybrid-chart.ts one "$root/evidence/one"
+```
+
+- [평지 검사](../dev/legends/hybrid.ts)는 시드 731에서 기본 차고와 트랙 차고를 각각 600틱 안정시켜 1,800틱 동안 바닥 높이와 네 레이 원점을 측정한다. 별도 가속 시험에서 속도 제한, 변속과 제동 전환을 검사하고 225km/h 주행 중 조향으로 윙과 벤트의 복귀를 대조한다. 배터리 경계 실험 4건은 주행 중 잔량만 바꾼 뒤 제동과 가속을 반복한다.
+- [에너지](../dev/legends/energy.ts)의 회수량에는 제동과 배기 발전이 포함된다. 누계는 출발부터 끝까지이며 `flying`은 T13 통과 사이의 값이다. [녹음](../dev/legends/recording.ts) 표본은 전동차의 잔량 뒤에 엔진·전륜·크랭크·압축기·발전기 kW, 벤트 rad, RMS를 둔다. [그래프](../dev/legends/hybrid-chart.ts)는 두 렌더러에서 RMS를 제외한 같은 제어값을 확인하고 16초까지 0.2초 간격으로 그린다. 변속의 정확한 틱은 평지 검사를 쓴다.
+- [힙 표본](../dev/legends/hybrid-heap.ts)은 각 회차마다 새 구동계를 준비해 240틱 가속·180틱 제동 주기를 반복한다. 40회 예열 뒤 9회를 측정한다. 비교 전 6fdbb7b에는 이 파일을 복사해 `d.input.speed`부터 `d.drive`까지를 `d.drive(spec, out, speed, brake ? 0 : 1, 8900, dt, brake ? 0.7 : 0, 0, 1)`로 바꾼다. 이전 버전에서 마지막 힙 한도 단언이 실패하는 것은 비교 대상 현상이다.
 
 ## 실시간 측정
 
