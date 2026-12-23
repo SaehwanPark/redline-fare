@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="555" viewBox="0 0 1040 555" role="img">
+<title>하이브리드 직선 시험</title><desc>1초에 가속한 뒤 10초에 가속 페달을 놓고 11초부터 제동한다. 위는 구동, 아래는 회수 출력이며 중간 띠는 날개 개방률이다.</desc>
+<rect width="1040" height="555" fill="#fbfcfd"/>
+<g font-family="system-ui, sans-serif" font-size="16" fill="#182e3b">
+<text x="34" y="41" fill="#182e3b" text-anchor="start" font-size="26" font-weight="700">구동과 에너지 회수</text>
+<text x="984" y="40" fill="#405b6b" text-anchor="end" font-size="16" font-weight="500">V4 Sprint · 2018   /   0.2초 간격</text>
+<path d="M104 114V482" stroke="#cedce1"/>
+<text x="104" y="518" fill="#486471" text-anchor="middle" font-size="16" font-weight="500">0</text>
+<path d="M214 114V482" stroke="#cedce1"/>
+<text x="214" y="518" fill="#486471" text-anchor="middle" font-size="16" font-weight="500">2</text>
+<path d="M324 114V482" stroke="#cedce1"/>
+<text x="324" y="518" fill="#486471" text-anchor="middle" font-size="16" font-weight="500">4</text>
+<path d="M434 114V482" stroke="#cedce1"/>
+<text x="434" y="518" fill="#486471" text-anchor="middle" font-size="16" font-weight="500">6</text>
+<path d="M544 114V482" stroke="#cedce1"/>
+<text x="544" y="518" fill="#486471" text-anchor="middle" font-size="16" font-weight="500">8</text>
+<path d="M654 114V482" stroke="#cedce1"/>
+<text x="654" y="518" fill="#486471" text-anchor="middle" font-size="16" font-weight="500">10</text>
+<path d="M764 114V482" stroke="#cedce1"/>
+<text x="764" y="518" fill="#486471" text-anchor="middle" font-size="16" font-weight="500">12</text>
+<path d="M874 114V482" stroke="#cedce1"/>
+<text x="874" y="518" fill="#486471" text-anchor="middle" font-size="16" font-weight="500">14</text>
+<path d="M984 114V482" stroke="#cedce1"/>
+<text x="984" y="518" fill="#486471" text-anchor="middle" font-size="16" font-weight="500">16초</text>
+<path d="M104 289H984" stroke="#cedce1"/>
+<text x="88" y="294" fill="#182e3b" text-anchor="end" font-size="16" font-weight="500">0</text>
+<path d="M104 482H984" stroke="#cedce1"/>
+<text x="88" y="487" fill="#182e3b" text-anchor="end" font-size="16" font-weight="500">0</text>
+<path d="M104 201.5H984" stroke="#cedce1"/>
+<text x="88" y="206.5" fill="#182e3b" text-anchor="end" font-size="16" font-weight="500">300</text>
+<path d="M104 433.5H984" stroke="#cedce1"/>
+<text x="88" y="438.5" fill="#182e3b" text-anchor="end" font-size="16" font-weight="500">200</text>
+<path d="M104 114H984" stroke="#cedce1"/>
+<text x="88" y="119" fill="#182e3b" text-anchor="end" font-size="16" font-weight="500">600</text>
+<path d="M104 385H984" stroke="#cedce1"/>
+<text x="88" y="390" fill="#182e3b" text-anchor="end" font-size="16" font-weight="500">400</text>
+<text x="88" y="85" fill="#182e3b" text-anchor="end" font-size="16" font-weight="700">구동 kW</text>
+<text x="88" y="361" fill="#182e3b" text-anchor="end" font-size="16" font-weight="700">회수 kW</text>
+<path d="M120 80h24" stroke="#aa3d20" stroke-width="4"/>
+<text x="154" y="85" fill="#aa3d20" text-anchor="start" font-size="16" font-weight="500">엔진</text>
+<path d="M148,289.00 159,288.80 170,284.44 181,282.58 192,277.71 203,275.47 214,269.53 225,259.67 236,246.67 247,233.61 258,221.00 269,209.19 280,198.84 291,194.78 302,194.78 313,265.75 324,164.80 335,159.26 346,159.26 357,159.26 368,159.26 379,140.05 390,139.18 401,139.18 412,139.18 423,139.18 434,268.90 445,134.55 456,134.55 467,134.55 478,134.55 489,134.55 500,134.55 511,134.55 522,134.55 533,214.85 544,134.55 555,134.55 566,134.55 577,134.55 588,134.55 599,134.55 610,134.55 621,134.55 632,134.55 643,134.55 654,289.00" fill="none" stroke="#aa3d20" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M819,289.00 830,288.70 841,289.00" fill="none" stroke="#aa3d20" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M232 80h24" stroke="#00758d" stroke-width="4"/>
+<text x="266" y="85" fill="#00758d" text-anchor="start" font-size="16" font-weight="500">전륜 모터</text>
+<path d="M148,289.00 159,288.85 170,287.80 181,288.09 192,286.70 203,282.13 214,279.17 225,279.94 236,283.86 247,285.16 258,284.53 269,283.88 280,283.23 291,282.60 302,282.02 313,234.65 324,277.94 335,277.11 346,277.11 357,277.11 368,277.11 379,275.27 390,275.27 401,275.27 412,275.27 423,275.27 434,207.72 445,274.84 456,274.84 467,274.84 478,274.84 489,274.84 500,274.84 511,274.84 522,274.84 533,240.49 544,274.84 555,274.84 566,274.84 577,274.08 588,271.61 599,269.12 610,266.62 621,264.10 632,261.57 643,259.02 654,289.00" fill="none" stroke="#00758d" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M120 356h24" stroke="#aa3d20" stroke-width="4"/>
+<text x="154" y="361" fill="#aa3d20" text-anchor="start" font-size="16" font-weight="500">배기 발전</text>
+<path d="M148,482.00 159,482.00 170,481.81 181,481.63 192,481.41 203,481.64 214,481.55 225,480.87 236,479.47 247,478.05 258,476.85 269,475.82 280,474.96 291,474.62 302,474.61 313,480.18 324,472.25 335,471.82 346,471.82 357,471.82 368,471.82 379,470.31 390,470.24 401,470.24 412,470.24 423,470.24 434,480.42 445,469.88 456,469.88 467,469.88 478,469.88 489,469.88 500,469.88 511,469.88 522,469.88 533,476.18 544,469.88 555,469.88 566,469.88 577,469.88 588,469.88 599,469.88 610,469.88 621,469.88 632,469.88 643,469.88 654,482.00" fill="none" stroke="#aa3d20" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M266 356h24" stroke="#146442" stroke-width="4"/>
+<text x="300" y="361" fill="#146442" text-anchor="start" font-size="16" font-weight="500">회생 제동</text>
+<path d="M698,482.00 709,394.70 720,394.70 731,394.70 742,482.00" fill="none" stroke="#146442" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="88" y="322" fill="#182e3b" text-anchor="end" font-size="16" font-weight="500">DRS</text>
+<path d="M104 316H984" stroke="#e4ebee" stroke-width="12"/>
+<rect x="368" y="310" width="11" height="12" fill="#182e3b" opacity="0.4666666666666666"/>
+<rect x="379" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="390" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="401" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="412" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="423" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="434" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="445" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="456" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="467" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="478" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="489" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="500" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="511" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="522" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="533" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="544" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="555" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="566" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="577" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="588" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="599" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="610" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="621" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="632" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="643" y="310" width="11" height="12" fill="#182e3b" opacity="1"/>
+<rect x="654" y="310" width="11" height="12" fill="#182e3b" opacity="0.8333333333333333"/>
+<path d="M159 99V482" stroke="#4d6272" stroke-dasharray="3 5"/>
+<text x="167" y="138" fill="#4d6272" text-anchor="start" font-size="16" font-weight="500">가속</text>
+<path d="M654 99V482" stroke="#4d6272" stroke-dasharray="3 5"/>
+<text x="662" y="138" fill="#4d6272" text-anchor="start" font-size="16" font-weight="500">타력</text>
+<path d="M709 99V482" stroke="#4d6272" stroke-dasharray="3 5"/>
+<text x="717" y="138" fill="#4d6272" text-anchor="start" font-size="16" font-weight="500">제동</text>
+<text x="830" y="273" fill="#aa3d20" text-anchor="middle" font-size="16" font-weight="500">R</text>
+</g></svg>

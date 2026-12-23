@@ -1,0 +1,1834 @@
+[
+  {
+    "base": "webgpu-day-pursuit-19107-chase",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 61,
+    "triangles": 681527,
+    "hood": false,
+    "tick": 89240,
+    "vents": {
+      "angle": 0,
+      "blades": [
+        0
+      ]
+    },
+    "wing": [
+      0.034999999999999976,
+      0.034999999999999976
+    ],
+    "s": 19107.756666905887,
+    "speed": 365.3933554192105,
+    "maxGap": 0.000023866813497438356,
+    "minClearance": 0.07973903243839264,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.604870365565674,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 640.0596615001762,
+      "y": 327.2299515077674,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 350.828569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      1469.6360318132422,
+      239.26351059473566,
+      -1185.1481308131463
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 401,
+    "total": 30841,
+    "peak": 170
+  },
+  {
+    "base": "webgpu-day-pursuit-19107-hood",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 52,
+    "triangles": 666999,
+    "hood": true,
+    "tick": 89240,
+    "vents": {
+      "angle": 0,
+      "blades": [
+        0
+      ]
+    },
+    "wing": [
+      0.034999999999999976,
+      0.034999999999999976
+    ],
+    "s": 19107.756666905887,
+    "speed": 365.3933554192105,
+    "maxGap": 0.000023866813497438356,
+    "minClearance": 0.07973903243839264,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.604870365565674,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 640.1268064109166,
+      "y": 326.5254869503202,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 350.828569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      1461.4785451744533,
+      237.42500700309324,
+      -1180.3321491088036
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 619,
+    "total": 52719,
+    "peak": 202
+  },
+  {
+    "base": "webgpu-day-pursuit-19800-chase",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 51,
+    "triangles": 636613,
+    "hood": false,
+    "tick": 90056,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 19800.604173029573,
+    "speed": 362.79712969219247,
+    "maxGap": 0.00002095829857173514,
+    "minClearance": 0.07598445474260773,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.24743488370267,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 630.8578275238316,
+      "y": 330.49863536194454,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 357.628569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      873.4261704097515,
+      265.3826544994844,
+      -833.2573423201216
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 390,
+    "total": 26615,
+    "peak": 124
+  },
+  {
+    "base": "webgpu-day-pursuit-19800-hood",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 43,
+    "triangles": 628573,
+    "hood": true,
+    "tick": 90056,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 19800.604173029573,
+    "speed": 362.79712969219247,
+    "maxGap": 0.00002095829857173514,
+    "minClearance": 0.07598445474260773,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.24743488370267,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 628.9183914856446,
+      "y": 329.25378100648254,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 357.628569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      865.5113768371683,
+      263.08475576589836,
+      -827.9817411875183
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 652,
+    "total": 54827,
+    "peak": 239
+  },
+  {
+    "base": "webgpu-day-pursuit-20350-chase",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 61,
+    "triangles": 844441,
+    "hood": false,
+    "tick": 90738,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20350.20333949728,
+    "speed": 262.2704900446811,
+    "maxGap": 0.000011461651145481526,
+    "minClearance": 0.08683363765662172,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 23.147303351376603,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 653.2067151000939,
+      "y": 342.20732521138507,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 363.31190279795436,
+      "opacity": 0.49
+    },
+    "eye": [
+      511.3876642385391,
+      274.61174204028936,
+      -427.4309064618584
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 609.9362562421574,
+        "y": 292.4826481388666,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 671.0372188148674,
+        "y": 293.3220297725357,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 714,
+    "total": 50576,
+    "peak": 127
+  },
+  {
+    "base": "webgpu-day-pursuit-20350-hood",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 53,
+    "triangles": 836401,
+    "hood": true,
+    "tick": 90738,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20350.20333949728,
+    "speed": 262.2704900446811,
+    "maxGap": 0.000011461651145481526,
+    "minClearance": 0.08683363765662172,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 23.147303351376603,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 657.8449019998964,
+      "y": 334.14846792500833,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 363.31190279795436,
+      "opacity": 0.49
+    },
+    "eye": [
+      505.9172472555959,
+      272.88245095299067,
+      -419.71251073763824
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 605.1636707417346,
+        "y": 306.17510108250093,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 672.2365886532946,
+        "y": 313.0331253120123,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 855,
+    "total": 55947,
+    "peak": 166
+  },
+  {
+    "base": "webgpu-day-pursuit-20405-chase",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 61,
+    "triangles": 844183,
+    "hood": false,
+    "tick": 90838,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20405.367717183228,
+    "speed": 231.8939246331417,
+    "maxGap": 0.000015616857260810123,
+    "minClearance": 0.0869568392330789,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 22.355961408989383,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 648.3280329920593,
+      "y": 342.8360586246579,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 364.1452361312877,
+      "opacity": 0.49
+    },
+    "eye": [
+      477.6061435686605,
+      278.07765515335643,
+      -384.8836461108475
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 394.31176336773876,
+        "y": 289.25082109088453,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 576.5276455365386,
+        "y": 289.24258655374655,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20527.866",
+        "x": 599.2486237602863,
+        "y": 288.84141111670175,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 756,
+    "total": 50956,
+    "peak": 124
+  },
+  {
+    "base": "webgpu-day-pursuit-20405-hood",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 53,
+    "triangles": 836143,
+    "hood": true,
+    "tick": 90838,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20405.367717183228,
+    "speed": 231.8939246331417,
+    "maxGap": 0.000015616857260810123,
+    "minClearance": 0.0869568392330789,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 22.355961408989383,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 651.1379732624606,
+      "y": 333.61213428244366,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 364.1452361312877,
+      "opacity": 0.49
+    },
+    "eye": [
+      470.95907854144724,
+      276.2486050517128,
+      -378.1502456915378
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 273.3193207202041,
+        "y": 251.95276197786552,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 567.3017586487277,
+        "y": 300.84895865612725,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20527.866",
+        "x": 595.2496378990863,
+        "y": 308.0104298538074,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 861,
+    "total": 51765,
+    "peak": 124
+  },
+  {
+    "base": "webgpu-night-pursuit-19107-chase",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 60,
+    "triangles": 676829,
+    "hood": false,
+    "tick": 89240,
+    "vents": {
+      "angle": 0,
+      "blades": [
+        0
+      ]
+    },
+    "wing": [
+      0.034999999999999976,
+      0.034999999999999976
+    ],
+    "s": 19107.756666905887,
+    "speed": 365.3933554192105,
+    "maxGap": 0.000023866813497438356,
+    "minClearance": 0.07973903243839264,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.604870365565674,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 640.0596615001762,
+      "y": 327.2299515077674,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 350.828569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      1469.6360318132422,
+      239.26351059473566,
+      -1185.1481308131463
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 401,
+    "total": 39182,
+    "peak": 170
+  },
+  {
+    "base": "webgpu-night-pursuit-19107-hood",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 51,
+    "triangles": 662301,
+    "hood": true,
+    "tick": 89240,
+    "vents": {
+      "angle": 0,
+      "blades": [
+        0
+      ]
+    },
+    "wing": [
+      0.034999999999999976,
+      0.034999999999999976
+    ],
+    "s": 19107.756666905887,
+    "speed": 365.3933554192105,
+    "maxGap": 0.000023866813497438356,
+    "minClearance": 0.07973903243839264,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.604870365565674,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 640.1268064109166,
+      "y": 326.5254869503202,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 350.828569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      1461.4785451744533,
+      237.42500700309324,
+      -1180.3321491088036
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 620,
+    "total": 59424,
+    "peak": 202
+  },
+  {
+    "base": "webgpu-night-pursuit-19800-chase",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 51,
+    "triangles": 636613,
+    "hood": false,
+    "tick": 90056,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 19800.604173029573,
+    "speed": 362.79712969219247,
+    "maxGap": 0.00002095829857173514,
+    "minClearance": 0.07598445474260773,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.24743488370267,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 630.8578275238316,
+      "y": 330.49863536194454,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 357.628569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      873.4261704097515,
+      265.3826544994844,
+      -833.2573423201216
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 390,
+    "total": 38654,
+    "peak": 157
+  },
+  {
+    "base": "webgpu-night-pursuit-19800-hood",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 43,
+    "triangles": 628573,
+    "hood": true,
+    "tick": 90056,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 19800.604173029573,
+    "speed": 362.79712969219247,
+    "maxGap": 0.00002095829857173514,
+    "minClearance": 0.07598445474260773,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.24743488370267,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 628.9183914856446,
+      "y": 329.25378100648254,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 357.628569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      865.5113768371683,
+      263.08475576589836,
+      -827.9817411875183
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 647,
+    "total": 64286,
+    "peak": 239
+  },
+  {
+    "base": "webgpu-night-pursuit-20350-chase",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 66,
+    "triangles": 1057482,
+    "hood": false,
+    "tick": 90738,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20350.20333949728,
+    "speed": 262.2704900446811,
+    "maxGap": 0.000011461651145481526,
+    "minClearance": 0.08683363765662172,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 23.147303351376603,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 653.2067151000939,
+      "y": 342.20732521138507,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 363.31190279795436,
+      "opacity": 0.49
+    },
+    "eye": [
+      511.3876642385391,
+      274.61174204028936,
+      -427.4309064618584
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 609.9362562421574,
+        "y": 292.4826481388666,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 671.0372188148674,
+        "y": 293.3220297725357,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 714,
+    "total": 64549,
+    "peak": 144
+  },
+  {
+    "base": "webgpu-night-pursuit-20350-hood",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 58,
+    "triangles": 1049442,
+    "hood": true,
+    "tick": 90738,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20350.20333949728,
+    "speed": 262.2704900446811,
+    "maxGap": 0.000011461651145481526,
+    "minClearance": 0.08683363765662172,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 23.147303351376603,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 657.8449019998964,
+      "y": 334.14846792500833,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 363.31190279795436,
+      "opacity": 0.49
+    },
+    "eye": [
+      505.9172472555959,
+      272.88245095299067,
+      -419.71251073763824
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 605.1636707417346,
+        "y": 306.17510108250093,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 672.2365886532946,
+        "y": 313.0331253120123,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 858,
+    "total": 71373,
+    "peak": 154
+  },
+  {
+    "base": "webgpu-night-pursuit-20405-chase",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 66,
+    "triangles": 1057224,
+    "hood": false,
+    "tick": 90838,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20405.367717183228,
+    "speed": 231.8939246331417,
+    "maxGap": 0.000015616857260810123,
+    "minClearance": 0.0869568392330789,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 22.355961408989383,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 648.3280329920593,
+      "y": 342.8360586246579,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 364.1452361312877,
+      "opacity": 0.49
+    },
+    "eye": [
+      477.6061435686605,
+      278.07765515335643,
+      -384.8836461108475
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 394.31176336773876,
+        "y": 289.25082109088453,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 576.5276455365386,
+        "y": 289.24258655374655,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20527.866",
+        "x": 599.2486237602863,
+        "y": 288.84141111670175,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 756,
+    "total": 67512,
+    "peak": 154
+  },
+  {
+    "base": "webgpu-night-pursuit-20405-hood",
+    "model": "evo",
+    "backendName": "WebGPU",
+    "drawCalls": 58,
+    "triangles": 1049184,
+    "hood": true,
+    "tick": 90838,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20405.367717183228,
+    "speed": 231.8939246331417,
+    "maxGap": 0.000015616857260810123,
+    "minClearance": 0.0869568392330789,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 22.355961408989383,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 651.1379732624606,
+      "y": 333.61213428244366,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 364.1452361312877,
+      "opacity": 0.49
+    },
+    "eye": [
+      470.95907854144724,
+      276.2486050517128,
+      -378.1502456915378
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 273.3193207202041,
+        "y": 251.95276197786552,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 567.3017586487277,
+        "y": 300.84895865612725,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20527.866",
+        "x": 595.2496378990863,
+        "y": 308.0104298538074,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 864,
+    "total": 74133,
+    "peak": 149
+  },
+  {
+    "base": "webgl2-day-pursuit-19107-chase",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 61,
+    "triangles": 681527,
+    "hood": false,
+    "tick": 89240,
+    "vents": {
+      "angle": 0,
+      "blades": [
+        0
+      ]
+    },
+    "wing": [
+      0.034999999999999976,
+      0.034999999999999976
+    ],
+    "s": 19107.756666905887,
+    "speed": 365.3933554192105,
+    "maxGap": 0.000023866813497438356,
+    "minClearance": 0.07973903243839264,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.604870365565674,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 640.0596615001762,
+      "y": 327.2299515077674,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 350.828569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      1469.6360318132422,
+      239.26351059473566,
+      -1185.1481308131463
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 399,
+    "total": 30788,
+    "peak": 173
+  },
+  {
+    "base": "webgl2-day-pursuit-19107-hood",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 52,
+    "triangles": 666999,
+    "hood": true,
+    "tick": 89240,
+    "vents": {
+      "angle": 0,
+      "blades": [
+        0
+      ]
+    },
+    "wing": [
+      0.034999999999999976,
+      0.034999999999999976
+    ],
+    "s": 19107.756666905887,
+    "speed": 365.3933554192105,
+    "maxGap": 0.000023866813497438356,
+    "minClearance": 0.07973903243839264,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.604870365565674,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 640.1268064109166,
+      "y": 326.5254869503202,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 350.828569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      1461.4785451744533,
+      237.42500700309324,
+      -1180.3321491088036
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 614,
+    "total": 52943,
+    "peak": 219
+  },
+  {
+    "base": "webgl2-day-pursuit-19800-chase",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 51,
+    "triangles": 636613,
+    "hood": false,
+    "tick": 90056,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 19800.604173029573,
+    "speed": 362.79712969219247,
+    "maxGap": 0.00002095829857173514,
+    "minClearance": 0.07598445474260773,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.24743488370267,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 630.8578275238316,
+      "y": 330.49863536194454,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 357.628569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      873.4261704097515,
+      265.3826544994844,
+      -833.2573423201216
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 395,
+    "total": 26594,
+    "peak": 124
+  },
+  {
+    "base": "webgl2-day-pursuit-19800-hood",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 43,
+    "triangles": 628573,
+    "hood": true,
+    "tick": 90056,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 19800.604173029573,
+    "speed": 362.79712969219247,
+    "maxGap": 0.00002095829857173514,
+    "minClearance": 0.07598445474260773,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.24743488370267,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 628.9183914856446,
+      "y": 329.25378100648254,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 357.628569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      865.5113768371683,
+      263.08475576589836,
+      -827.9817411875183
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 651,
+    "total": 54908,
+    "peak": 239
+  },
+  {
+    "base": "webgl2-day-pursuit-20350-chase",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 61,
+    "triangles": 844441,
+    "hood": false,
+    "tick": 90738,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20350.20333949728,
+    "speed": 262.2704900446811,
+    "maxGap": 0.000011461651145481526,
+    "minClearance": 0.08683363765662172,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 23.147303351376603,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 653.2067151000939,
+      "y": 342.20732521138507,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 363.31190279795436,
+      "opacity": 0.49
+    },
+    "eye": [
+      511.3876642385391,
+      274.61174204028936,
+      -427.4309064618584
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 609.9362562421574,
+        "y": 292.4826481388666,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 671.0372188148674,
+        "y": 293.3220297725357,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 715,
+    "total": 50540,
+    "peak": 127
+  },
+  {
+    "base": "webgl2-day-pursuit-20350-hood",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 53,
+    "triangles": 836401,
+    "hood": true,
+    "tick": 90738,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20350.20333949728,
+    "speed": 262.2704900446811,
+    "maxGap": 0.000011461651145481526,
+    "minClearance": 0.08683363765662172,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 23.147303351376603,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 657.8449019998964,
+      "y": 334.14846792500833,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 363.31190279795436,
+      "opacity": 0.49
+    },
+    "eye": [
+      505.9172472555959,
+      272.88245095299067,
+      -419.71251073763824
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 605.1636707417346,
+        "y": 306.17510108250093,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 672.2365886532946,
+        "y": 313.0331253120123,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 855,
+    "total": 55816,
+    "peak": 166
+  },
+  {
+    "base": "webgl2-day-pursuit-20405-chase",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 61,
+    "triangles": 844183,
+    "hood": false,
+    "tick": 90838,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20405.367717183228,
+    "speed": 231.8939246331417,
+    "maxGap": 0.000015616857260810123,
+    "minClearance": 0.0869568392330789,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 22.355961408989383,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 648.3280329920593,
+      "y": 342.8360586246579,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 364.1452361312877,
+      "opacity": 0.49
+    },
+    "eye": [
+      477.6061435686605,
+      278.07765515335643,
+      -384.8836461108475
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 394.31176336773876,
+        "y": 289.25082109088453,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 576.5276455365386,
+        "y": 289.24258655374655,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20527.866",
+        "x": 599.2486237602863,
+        "y": 288.84141111670175,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 757,
+    "total": 51146,
+    "peak": 124
+  },
+  {
+    "base": "webgl2-day-pursuit-20405-hood",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 53,
+    "triangles": 836143,
+    "hood": true,
+    "tick": 90838,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20405.367717183228,
+    "speed": 231.8939246331417,
+    "maxGap": 0.000015616857260810123,
+    "minClearance": 0.0869568392330789,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 22.355961408989383,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 651.1379732624606,
+      "y": 333.61213428244366,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 364.1452361312877,
+      "opacity": 0.49
+    },
+    "eye": [
+      470.95907854144724,
+      276.2486050517128,
+      -378.1502456915378
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 273.3193207202041,
+        "y": 251.95276197786552,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 567.3017586487277,
+        "y": 300.84895865612725,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20527.866",
+        "x": 595.2496378990863,
+        "y": 308.0104298538074,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 859,
+    "total": 51720,
+    "peak": 124
+  },
+  {
+    "base": "webgl2-night-pursuit-19107-chase",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 60,
+    "triangles": 676829,
+    "hood": false,
+    "tick": 89240,
+    "vents": {
+      "angle": 0,
+      "blades": [
+        0
+      ]
+    },
+    "wing": [
+      0.034999999999999976,
+      0.034999999999999976
+    ],
+    "s": 19107.756666905887,
+    "speed": 365.3933554192105,
+    "maxGap": 0.000023866813497438356,
+    "minClearance": 0.07973903243839264,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.604870365565674,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 640.0596615001762,
+      "y": 327.2299515077674,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 350.828569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      1469.6360318132422,
+      239.26351059473566,
+      -1185.1481308131463
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 399,
+    "total": 38932,
+    "peak": 173
+  },
+  {
+    "base": "webgl2-night-pursuit-19107-hood",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 51,
+    "triangles": 662301,
+    "hood": true,
+    "tick": 89240,
+    "vents": {
+      "angle": 0,
+      "blades": [
+        0
+      ]
+    },
+    "wing": [
+      0.034999999999999976,
+      0.034999999999999976
+    ],
+    "s": 19107.756666905887,
+    "speed": 365.3933554192105,
+    "maxGap": 0.000023866813497438356,
+    "minClearance": 0.07973903243839264,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.604870365565674,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 640.1268064109166,
+      "y": 326.5254869503202,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 350.828569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      1461.4785451744533,
+      237.42500700309324,
+      -1180.3321491088036
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 613,
+    "total": 59432,
+    "peak": 218
+  },
+  {
+    "base": "webgl2-night-pursuit-19800-chase",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 51,
+    "triangles": 636613,
+    "hood": false,
+    "tick": 90056,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 19800.604173029573,
+    "speed": 362.79712969219247,
+    "maxGap": 0.00002095829857173514,
+    "minClearance": 0.07598445474260773,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.24743488370267,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 630.8578275238316,
+      "y": 330.49863536194454,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 357.628569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      873.4261704097515,
+      265.3826544994844,
+      -833.2573423201216
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 395,
+    "total": 38625,
+    "peak": 155
+  },
+  {
+    "base": "webgl2-night-pursuit-19800-hood",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 43,
+    "triangles": 628573,
+    "hood": true,
+    "tick": 90056,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 19800.604173029573,
+    "speed": 362.79712969219247,
+    "maxGap": 0.00002095829857173514,
+    "minClearance": 0.07598445474260773,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 34.24743488370267,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 628.9183914856446,
+      "y": 329.25378100648254,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 357.628569464621,
+      "opacity": 0.49
+    },
+    "eye": [
+      865.5113768371683,
+      263.08475576589836,
+      -827.9817411875183
+    ],
+    "fov": 64.82084313727772,
+    "inside": [],
+    "changed": 647,
+    "total": 64360,
+    "peak": 239
+  },
+  {
+    "base": "webgl2-night-pursuit-20350-chase",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 66,
+    "triangles": 1057482,
+    "hood": false,
+    "tick": 90738,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20350.20333949728,
+    "speed": 262.2704900446811,
+    "maxGap": 0.000011461651145481526,
+    "minClearance": 0.08683363765662172,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 23.147303351376603,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 653.2067151000939,
+      "y": 342.20732521138507,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 363.31190279795436,
+      "opacity": 0.49
+    },
+    "eye": [
+      511.3876642385391,
+      274.61174204028936,
+      -427.4309064618584
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 609.9362562421574,
+        "y": 292.4826481388666,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 671.0372188148674,
+        "y": 293.3220297725357,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 715,
+    "total": 64467,
+    "peak": 144
+  },
+  {
+    "base": "webgl2-night-pursuit-20350-hood",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 58,
+    "triangles": 1049442,
+    "hood": true,
+    "tick": 90738,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20350.20333949728,
+    "speed": 262.2704900446811,
+    "maxGap": 0.000011461651145481526,
+    "minClearance": 0.08683363765662172,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 23.147303351376603,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 657.8449019998964,
+      "y": 334.14846792500833,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 363.31190279795436,
+      "opacity": 0.49
+    },
+    "eye": [
+      505.9172472555959,
+      272.88245095299067,
+      -419.71251073763824
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 605.1636707417346,
+        "y": 306.17510108250093,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 672.2365886532946,
+        "y": 313.0331253120123,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 859,
+    "total": 71261,
+    "peak": 154
+  },
+  {
+    "base": "webgl2-night-pursuit-20405-chase",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 66,
+    "triangles": 1057224,
+    "hood": false,
+    "tick": 90838,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20405.367717183228,
+    "speed": 231.8939246331417,
+    "maxGap": 0.000015616857260810123,
+    "minClearance": 0.0869568392330789,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 22.355961408989383,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 648.3280329920593,
+      "y": 342.8360586246579,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 364.1452361312877,
+      "opacity": 0.49
+    },
+    "eye": [
+      477.6061435686605,
+      278.07765515335643,
+      -384.8836461108475
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 394.31176336773876,
+        "y": 289.25082109088453,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 576.5276455365386,
+        "y": 289.24258655374655,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20527.866",
+        "x": 599.2486237602863,
+        "y": 288.84141111670175,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 757,
+    "total": 67881,
+    "peak": 154
+  },
+  {
+    "base": "webgl2-night-pursuit-20405-hood",
+    "model": "evo",
+    "backendName": "WebGPU→WebGL2",
+    "drawCalls": 58,
+    "triangles": 1049184,
+    "hood": true,
+    "tick": 90838,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "wing": [
+      0.37,
+      0.37
+    ],
+    "s": 20405.367717183228,
+    "speed": 231.8939246331417,
+    "maxGap": 0.000015616857260810123,
+    "minClearance": 0.0869568392330789,
+    "patch": 4,
+    "ghost": {
+      "name": "ghost",
+      "distance": 22.355961408989383,
+      "covered": 0,
+      "outside": 0,
+      "blocked": 0,
+      "offscreen": 0,
+      "x": 651.1379732624606,
+      "y": 333.61213428244366,
+      "hud": false,
+      "lap": 375.3165119190819,
+      "elapsed": 364.1452361312877,
+      "opacity": 0.49
+    },
+    "eye": [
+      470.95907854144724,
+      276.2486050517128,
+      -378.1502456915378
+    ],
+    "fov": 64.82084313727772,
+    "inside": [
+      {
+        "name": "board-20425.219",
+        "x": 273.3193207202041,
+        "y": 251.95276197786552,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20476.54",
+        "x": 567.3017586487277,
+        "y": 300.84895865612725,
+        "blocked": 0,
+        "hud": false
+      },
+      {
+        "name": "board-20527.866",
+        "x": 595.2496378990863,
+        "y": 308.0104298538074,
+        "blocked": 0,
+        "hud": false
+      }
+    ],
+    "changed": 865,
+    "total": 74048,
+    "peak": 149
+  }
+]

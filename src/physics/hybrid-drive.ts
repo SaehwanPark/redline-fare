@@ -15,13 +15,15 @@ export class HybridDrive implements HybridTelemetry {
   compressorKW = 0;
   outputKW = 0;
   governor = 1;
-  ventRad = 0.49;
+  ventRad = 0;
   boost = 0;
   private clutch = 1;
   constructor(
     readonly spec: HybridSpec,
     readonly electric: ElectricDrive,
-  ) {}
+  ) {
+    this.ventRad = spec.frontFlapRad;
+  }
   deliver(
     p: VehiclePreset,
     out: DrivetrainOutput,
@@ -46,12 +48,15 @@ export class HybridDrive implements HybridTelemetry {
     const rear = gearing * this.clutch;
     const frontRpm = (omega * h.frontRatio * 30) / Math.PI;
     e.begin(speed, throttle, brake, lateral, frontRpm, dt);
-    this.ventRad = 0.49 * (1 - e.opening);
+    // The V4 moves the lip of its front diffuser together with the wing.
+    this.ventRad = h.frontFlapRad * (1 - e.opening);
     const demand = pedal * clamp01((rpm - 1500) / 2000);
     const spool = Math.max(0, demand - this.boost);
     const reserve = clamp01(e.energyKWh / h.reserveKWh);
     const compressor =
-      reverse || brake > 0 || spool < 0.003 ? 0 : spool * reserve * h.generatorKW * 0.36;
+      !h.electricCompressor || reverse || brake > 0 || spool < 0.003
+        ? 0
+        : spool * reserve * h.generatorKW * 0.36;
     const rate = demand > this.boost ? 4.8 + compressor * 0.28 : 10;
     this.boost += (demand - this.boost) * (1 - Math.exp(-dt * rate));
     const raw = (2 * (out.frontLeftTorqueNm + out.rearLeftTorqueNm)) / efficiency;
@@ -69,7 +74,19 @@ export class HybridDrive implements HybridTelemetry {
       compressor === 0 && brake === 0 && !reverse
         ? e.harvest(h.generatorKW * this.boost * (this.engineKW / h.engineKW), dt)
         : 0;
-    const assist = reverse || brake > 0 ? 0 : pedal * reserve;
+    let assist = reverse || brake > 0 ? 0 : pedal * reserve;
+    if (h.temporaryBoost && assist > 0) {
+      // Reserve energy for filling turbo and shift gaps and overcoming drag.
+      // Use a fixed low-drag reference to avoid a feedback loop with DRS.
+      const roadPower = 0.6125 * p.dragAreaCdA * (1 - e.spec.dragReduction) * speed ** 3;
+      const load = clamp01((roadPower / (1000 * h.engineKW) - 0.45) / 0.6);
+      const fraction = Math.max(1 - this.clutch, 1 - this.boost, 0.15 + 0.85 * load);
+      // In sustained high-g turns share the demand before the rears
+      // saturate, even at part throttle. No front drive under braking.
+      const transfer = clamp01((Math.abs(lateral) / 9.81 - 3.1) / 1.1);
+      const straight = clamp01((pedal - 0.7) / 0.3) * fraction;
+      assist = (straight + transfer * (pedal - straight)) * reserve;
+    }
     const front =
       assist *
       gearing *

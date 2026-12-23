@@ -197,7 +197,7 @@ export function buildVehicleMeshes(
         mesh.geometry.dispose();
         mesh.geometry = panel.build();
         mesh.position.set(...pivot);
-        mesh.rotation.x = -0.49;
+        mesh.rotation.x = -(next.track?.hybrid?.frontFlapRad ?? 0);
       }
     }
     if (wing && parts.wing) {

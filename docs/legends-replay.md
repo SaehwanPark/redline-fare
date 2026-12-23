@@ -2,7 +2,7 @@
 
 [차량과 통과 기준](legends.md#criteria) · [실차 자료와 검증 전용 구간](legends-reference.md#holdout) · [시험 물리](legends-physics.md)
 
-차량별 문서의 게임 소스에서 실행한다. 만타이 두 대는 `models="gt2 gt3"`, 전동 프로토타입은 `models=idr`, V6 하이브리드는 `models=one`으로 지정한다. `pair.ts`와 `gap.ts`는 만타이 두 대의 비교 전용이다. 검사 도구만 뒤에 추가된 경우 해당 PR의 마지막 커밋으로 실행해도 된다. 메인 루프에서 사용하는 모델, 제동, 계측 방식은 같다. Node 26, 고정된 npm 의존성, 데스크톱 Chrome을 쓴다. `npm ci` 이후 실행하며, 축약본 작성에는 FFmpeg의 libopus와 cwebp도 필요하다. 재검사 결과는 기본적으로 `artifacts/legends`에 남긴다. 배포 파일에는 검사 스크립트와 원시 계측을 넣지 않는다.
+차량별 문서의 게임 소스에서 실행한다. 만타이 두 대는 `models="gt2 gt3"`, 전동 프로토타입은 `models=idr`, V6 하이브리드는 `models=one`, V4 프로토타입은 `models=evo`로 지정한다. `pair.ts`와 `gap.ts`는 만타이 두 대의 비교 전용이다. 검사 도구만 뒤에 추가된 경우 해당 PR의 마지막 커밋으로 실행해도 된다. 메인 루프에서 사용하는 모델, 제동, 계측 방식은 같다. Node 26, 고정된 npm 의존성, 데스크톱 Chrome을 쓴다. `npm ci` 이후 실행하며, 축약본 작성에는 FFmpeg의 libopus와 cwebp도 필요하다. 재검사 결과는 기본적으로 `artifacts/legends`에 남긴다. 배포 파일에는 검사 스크립트와 원시 계측을 넣지 않는다.
 
 ## 120Hz 입력과 대조
 
@@ -90,6 +90,29 @@ node --import tsx dev/legends/hybrid-chart.ts one "$root/evidence/one"
 - [평지 검사](../dev/legends/hybrid.ts)는 시드 731에서 기본 차고와 트랙 차고를 각각 600틱 안정시켜 1,800틱 동안 바닥 높이와 네 레이 원점을 측정한다. 별도 가속 시험에서 속도 제한, 변속과 제동 전환을 검사하고 225km/h 주행 중 조향으로 윙과 벤트의 복귀를 대조한다. 배터리 경계 실험 4건은 주행 중 잔량만 바꾼 뒤 제동과 가속을 반복한다.
 - [에너지](../dev/legends/energy.ts)의 회수량에는 제동과 배기 발전이 포함된다. 누계는 출발부터 끝까지이며 `flying`은 T13 통과 사이의 값이다. [녹음](../dev/legends/recording.ts) 표본은 전동차의 잔량 뒤에 엔진·전륜·크랭크·압축기·발전기 kW, 벤트 rad, RMS를 둔다. [그래프](../dev/legends/hybrid-chart.ts)는 두 렌더러에서 RMS를 제외한 같은 제어값을 확인하고 16초까지 0.2초 간격으로 그린다. 변속의 정확한 틱은 평지 검사를 쓴다.
 - [힙 표본](../dev/legends/hybrid-heap.ts)은 각 회차마다 새 구동계를 준비해 240틱 가속·180틱 제동 주기를 반복한다. 40회 예열 뒤 9회를 측정한다. 비교 전 6fdbb7b에는 이 파일을 복사해 `d.input.speed`부터 `d.drive`까지를 `d.drive(spec, out, speed, brake ? 0 : 1, 8900, dt, brake ? 0.7 : 0, 0, 1)`로 바꾼다. 이전 버전에서 마지막 힙 한도 단언이 실패하는 것은 비교 대상 현상이다.
+
+## V4 프로토타입
+
+`models=evo`로 위의 일반 입력과 독립 검증, 치수, Chrome 검사를 먼저 마친다. 두 실패 사양의 수치는 [첫 시안](data/legends/evo/initial.json)과 [두 번째 시안](data/legends/evo/second.json)에서 확인한다. 각 파일의 `source`로 별도 작업 경로를 만들어 당시의 `matrix.ts evo north validation`과 `holdout.ts evo`를 실행하면 해당 판정에서 중단된다.
+
+```sh
+for track in gp north south; do
+  node --import tsx dev/legends/matrix.ts evo "$track" endurance "$root/long"
+done
+node --import tsx dev/legends/contacts.ts evo "$root/long" --endurance
+node --import tsx dev/legends/energy.ts evo
+node --import tsx dev/legends/sprint-grip.ts > "$root/evo-grip.json"
+node --import tsx dev/legends/sprint-boost.ts > "$root/evo-boost.json"
+node --import tsx dev/legends/crests.ts "$root"
+node --import tsx dev/legends/evidence.ts evo "$root" "$root/evidence/evo" --long
+node --import tsx dev/legends/pursuit.ts "$root" "$root/evidence/evo"
+node --expose-gc --import tsx dev/legends/hybrid-heap.ts evo > "$root/evidence/evo/heap.json"
+node --import tsx dev/legends/hybrid-chart.ts evo "$root/evidence/evo"
+```
+
+- [원선회](../dev/legends/sprint-grip.ts)는 북쪽과 분리한 평지에서 좌우 두 방향, 초기 시안과 여섯 가지 정점 마찰계수를 비교한다. [가속 대조](../dev/legends/sprint-boost.ts)는 시드 731로 전륜 양의 구동 출력만 0으로 만든 차와 비교한다. 정지에서 전개한 뒤 같은 위치에서 제동한다. GP와 남쪽의 랩당 전기 전달량은 계수 0.99에서 따로 잰다. 이전 전달량은 같은 함수에서 시안 5219b3e의 상시 보조·배기 128kW·초기와 상한 12kWh·항력 면적 1.55㎡·정점 2.44를 쓰고 계수 0.922·0.99·1.0을 비교했다.
+- [접지 검증](../dev/legends/crests.ts)은 원시 입력 재생 중 각 틱의 적분 전 자세에서 차체 9점과 바퀴 4곳을 검사한다. 약 10m 간격의 `samples`는 틱·거리·속력·접지 비트·왼앞부터 좌우 순서의 네 하중·직립도다. `events`는 표본 사이도 포함한 모든 전환 틱, 적분 후 자세와 속도, 네 하중이다. 0N이 된 접지 틱과 레이가 노면에 닿지 않는 틱을 분리한다. [하중 그림](data/legends/evo/loads.svg)은 시드 14729의 원시 `.samples.gz`에서 44열씩 묶어 거리(0부터 세어 2열)에 따라 25·30·35·40열을 1,000으로 나눈 값이다. 아래는 같은 시드의 `events`에서 각 바퀴의 해제 틱부터 복귀 직전까지를 채웠다.
+- [고속 추적](../dev/legends/pursuit.ts)은 `inspect.ts`가 두 번째 랩에 촬영한 파일을 쓴다. 4곳에서 두 시점의 고스트를 켜고 끈 PNG를 같은 틱과 같은 카메라로 대조한다. 39×27 창에서 채널 하나라도 8 이상 달라진 픽셀이 20개를 넘고 최대 차이가 24 이상이어야 한다. 음향은 V6와 같은 열 순서이며 크랭크와 전동 압축기는 0이다.
 
 ## 실시간 측정
 

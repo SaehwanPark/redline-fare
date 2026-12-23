@@ -56,9 +56,36 @@ try {
               }
             }
             const wing = await page.evaluate(() => window.legendProbe.wing());
-            if (car === 'idr' || car === 'one') {
+            if (car === 'idr' || car === 'one' || car === 'evo') {
               assert(wing.length === 4 && results.every((s) => s.wing && s.wing[0] === s.wing[1]));
               writeFileSync(prefix + '.wing.json', JSON.stringify(wing));
+            }
+            if (car === 'evo') {
+              const ghosts = [];
+              for (const s of [19107, 19800, 20350, 20405]) {
+                await page.evaluate((s) => window.legendProbe.pursuit(s), s);
+                for (const hood of [false, true]) {
+                  const frame = prefix + '-pursuit-' + s + '-' + (hood ? 'hood' : 'chase');
+                  const r = await page.evaluate((h) => window.legendProbe.shot(h), hood);
+                  await page.screenshot({ path: frame + '.png' });
+                  const off = await page.evaluate((h) => window.legendProbe.shot(h, true), hood);
+                  await page.screenshot({ path: frame + '-off.png' });
+                  assert(!off.ghost && off.tick === r.tick);
+                  assert.deepEqual(off.eye, r.eye);
+                  ghosts.push(r);
+                  console.log(
+                    'pursuit',
+                    s,
+                    hood,
+                    Math.round(r.speed),
+                    r.ghost?.distance,
+                    r.ghost?.outside,
+                    r.ghost?.blocked,
+                    r.inside.map((n) => n.blocked),
+                  );
+                }
+              }
+              writeFileSync(prefix + '.ghost.json', JSON.stringify(ghosts));
             }
             const boards = results.flatMap((r) => r.inside),
               min = Math.min(...results.map((r) => r.minClearance)),

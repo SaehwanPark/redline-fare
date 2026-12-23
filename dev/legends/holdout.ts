@@ -5,6 +5,13 @@ import { legends, records, type Legend } from '../../src/shared/circuit/legends'
 
 // Frozen before the first vehicle implementation in docs/legends-reference.md.
 const gates: Record<Legend, number[][]> = {
+  evo: [
+    [272, 40],
+    [146, 28],
+    [19, 4],
+    [369, 12],
+    [9.85, 0.85],
+  ],
   one: [
     [202, 30],
     [106, 21],
@@ -143,7 +150,9 @@ function measure(car: Legend, suffix: number | 'analog') {
     windowFrom(rolling[k]!.s - 1000);
   }
   const values = [f, b, tb - tf, d, km];
-  const pass = values.every((x, i) => Math.abs(x - gates[car][i]![0]!) <= gates[car][i]![1]!);
+  const pass =
+    (car !== 'evo' || Math.abs(peak / 369.4 - 1) <= 0.03) &&
+    values.every((x, i) => Math.abs(x - gates[car][i]![0]!) <= gates[car][i]![1]!);
   return {
     seed,
     time: r.results[0].time,

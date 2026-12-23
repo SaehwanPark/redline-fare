@@ -1,0 +1,470 @@
+[
+  {
+    "id": "gp",
+    "device": "analog",
+    "seed": 731,
+    "pace": 0.8,
+    "start": 4550.241,
+    "ticks": 15060,
+    "valid": 1,
+    "results": [
+      {
+        "time": 109.27355030885103,
+        "splits": [
+          37.81702656755439,
+          36.051836943721256,
+          35.40468679757538
+        ],
+        "fault": null
+      }
+    ],
+    "peak": 321.00021071979234,
+    "maxSide": 5.170377935210313,
+    "minHeight": 0.5061087032923469,
+    "maxHeight": 0.5656685395452212,
+    "maxAir": 0,
+    "brakes": 329,
+    "abs": 2918,
+    "firstBrake": 4618.260038507052,
+    "fault": null,
+    "at": 0.4225861499148619,
+    "collisions": 0,
+    "revisions": 0,
+    "speed": 0,
+    "vertical": 0,
+    "angular": 0,
+    "input": "6330ffe8fe0b03ddc7f6903cdbf97175d1946ecf85a7ab9c82b589b094e62496",
+    "poses": "86dc2e8f6a93d1dff3988b20bbbfb1d24d562fee90a21e9bac8d0054f23ad459",
+    "ghost": "c71caedd9177a7b61de2c1c9850faee0c92cf3fa5d317494ce1a30cd6ff443b4",
+    "trace": "d487468d6787faf93d9941d3aadfadd61e19f9bf36fe9792090aca93fa215010"
+  },
+  {
+    "id": "gp",
+    "device": "keyboard",
+    "seed": 731,
+    "pace": 0.8,
+    "start": 4550.241,
+    "ticks": 16073,
+    "valid": 1,
+    "results": [
+      {
+        "time": 115.83175108867886,
+        "splits": [
+          40.13443379769961,
+          38.09261488270955,
+          37.6047024082697
+        ],
+        "fault": null
+      }
+    ],
+    "peak": 298.4127213310767,
+    "maxSide": 5.683921687304508,
+    "minHeight": 0.5068808286933223,
+    "maxHeight": 0.5646012428575091,
+    "maxAir": 0,
+    "brakes": 348,
+    "abs": 1668,
+    "firstBrake": 4769.030412262743,
+    "fault": null,
+    "at": 0.4532717478044549,
+    "collisions": 0,
+    "revisions": 0,
+    "speed": 0,
+    "vertical": 0,
+    "angular": 0,
+    "input": "0dfbc6d84db1da63664aa6a43a5859875d04ce4e3ad861239cb4c59af8029c16",
+    "poses": "42c56f0f59d574040ded9431508fbb9787170eda39399988f519f9b0930d15e0",
+    "ghost": "4ce66001bcefaddfc0143666a4c56041b0c0f807570b8e063ff674edc2be4a80",
+    "trace": "8d4936f3d3993d76db8f3b92f85f3a376daf44008dcbf87bff1c72dfd3600758"
+  },
+  {
+    "id": "gp",
+    "device": "mouse",
+    "seed": 731,
+    "pace": 0.8,
+    "start": 4550.241,
+    "ticks": 15930,
+    "valid": 1,
+    "results": [
+      {
+        "time": 114.86221553220246,
+        "splits": [
+          39.608140621169795,
+          37.906641833710836,
+          37.347433077321824
+        ],
+        "fault": null
+      }
+    ],
+    "peak": 314.6861910022205,
+    "maxSide": 5.326615138804017,
+    "minHeight": 0.5074561272531599,
+    "maxHeight": 0.5640504668353445,
+    "maxAir": 0,
+    "brakes": 359,
+    "abs": 1684,
+    "firstBrake": 4769.6863044193815,
+    "fault": null,
+    "at": 0.5189945387067658,
+    "collisions": 0,
+    "revisions": 0,
+    "speed": 0,
+    "vertical": 0,
+    "angular": 0,
+    "input": "302d862ce86d958304f8276f651f2b890b7cdbeb4d9154013d89fd4f7cd234ab",
+    "poses": "156e8eb4463560edefaa09aca9201b17ace2b3401956b23e75ccf491512c558a",
+    "ghost": "68301ac9435519080425fde35578cd5ecf2b271a015726f8fdad992e399695b5",
+    "trace": "1a2c27fefef2730856d59e44b9c02446cd1c63ffaaabfdfcf4c482655bf7e1a1"
+  },
+  {
+    "id": "north",
+    "device": "analog",
+    "seed": 731,
+    "pace": 0.8,
+    "start": 20232.616,
+    "ticks": 47145,
+    "valid": 1,
+    "results": [
+      {
+        "time": 375.29632260975745,
+        "splits": [
+          127.60297427872716,
+          131.38048222208425,
+          116.31286610894603
+        ],
+        "fault": null
+      }
+    ],
+    "peak": 368.84569561657815,
+    "maxSide": 3.752918632318078,
+    "minHeight": 0.49614384336095246,
+    "maxHeight": 0.5837260292569669,
+    "maxAir": 3,
+    "brakes": 931,
+    "abs": 8332,
+    "firstBrake": 20499.27772645283,
+    "fault": null,
+    "at": 0.2582968667989059,
+    "collisions": 0,
+    "revisions": 0,
+    "speed": 0,
+    "vertical": 0,
+    "angular": 0,
+    "input": "3ca448f131ded641d3e5783b7f347cc22829b55597e89a222bfc22be0781fe31",
+    "poses": "e29f0c82dc291bc1d8fafe9ad008e507634ebf6fa38e4e3a42079ac310859e03",
+    "ghost": "56f4290511cc2f33f0ed672296131e1ef4fd08e64c046357f71c4be11ed37c78",
+    "trace": "1b7e0e3f6edab9ffb9d1087a36fe178c3ecb1eca8bd2ab263ed317628e88a793"
+  },
+  {
+    "id": "north",
+    "device": "keyboard",
+    "seed": 731,
+    "pace": 0.8,
+    "start": 20232.616,
+    "ticks": 50551,
+    "valid": 1,
+    "results": [
+      {
+        "time": 402.0430078910326,
+        "splits": [
+          135.8801574746979,
+          141.13969371727853,
+          125.02315669905613
+        ],
+        "fault": null
+      }
+    ],
+    "peak": 352.4208873679749,
+    "maxSide": 3.8973571427405562,
+    "minHeight": 0.5050392267014076,
+    "maxHeight": 0.5835282869275784,
+    "maxAir": 3,
+    "brakes": 947,
+    "abs": 4428,
+    "firstBrake": 20506.37359027367,
+    "fault": null,
+    "at": 0.11944109483672422,
+    "collisions": 0,
+    "revisions": 0,
+    "speed": 0,
+    "vertical": 0,
+    "angular": 0,
+    "input": "7c0d451166af0494e59cee0da1bfb440b26959c2f08727c4ef37efc4c1082891",
+    "poses": "993c0081c768dda3ceb1d7adbf4760a92acdcb3cb7027ed5732e5b33891f4118",
+    "ghost": "99581d0a0e9e83d464e7cc672d07b6e1f0dc24ad7c44522761cd93825b8ee720",
+    "trace": "af75f18083d997b5f69c438d4568c62f04d2f4f852d821e523fce65e554c5d8d"
+  },
+  {
+    "id": "north",
+    "device": "mouse",
+    "seed": 731,
+    "pace": 0.8,
+    "start": 20232.616,
+    "ticks": 50187,
+    "valid": 1,
+    "results": [
+      {
+        "time": 398.85342501938646,
+        "splits": [
+          135.1155687535386,
+          140.32010499471718,
+          123.41775127113067
+        ],
+        "fault": null
+      }
+    ],
+    "peak": 368.3575362731665,
+    "maxSide": 3.83374006298368,
+    "minHeight": 0.5004428885205779,
+    "maxHeight": 0.5846131225837802,
+    "maxAir": 4,
+    "brakes": 970,
+    "abs": 4453,
+    "firstBrake": 20506.112849141988,
+    "fault": null,
+    "at": 0.039289042277496966,
+    "collisions": 0,
+    "revisions": 0,
+    "speed": 0,
+    "vertical": 0,
+    "angular": 0,
+    "input": "c3c3587367e6a3998b2d2edad8670de91a92a2a212c4b04bd520bfa39b7ef55d",
+    "poses": "5b6d0fbbff8858ad11d69a52bdea27dfedeb33d048f3cb279bae0d390011d0cb",
+    "ghost": "25669f665e2f67fa41be116a0517d76db218edb0194821db29e18968cff0474d",
+    "trace": "4a235a58c53e76c092adcac2d5836c6776e6df332213897045e063dc25c25ddf"
+  },
+  {
+    "id": "north",
+    "device": "analog",
+    "seed": 14729,
+    "pace": 0.99,
+    "start": 20232.616,
+    "ticks": 40247,
+    "valid": 1,
+    "results": [
+      {
+        "time": 319.62827645432935,
+        "splits": [
+          108.81481012640049,
+          111.46023710197792,
+          99.35322922595094
+        ],
+        "fault": null
+      }
+    ],
+    "peak": 369.4359854616294,
+    "maxSide": 5.76159018313934,
+    "minHeight": 0.4969809885560704,
+    "maxHeight": 0.5773607328642982,
+    "maxAir": 2,
+    "brakes": 357,
+    "abs": 5569,
+    "firstBrake": 20531.285134879603,
+    "fault": null,
+    "at": 0.13827843898926195,
+    "collisions": 0,
+    "revisions": 0,
+    "speed": 0,
+    "vertical": 0,
+    "angular": 0,
+    "input": "1d956d92863271f140e043327842f37c05399255956593defecbc6997440bf4d",
+    "poses": "d2f107271d822c1566f768e08cb4d9db4ee4a3b9c7470b18025d064f169625a4",
+    "ghost": "f40a16a1aa51b921c0c3d98af0cdcb589900c5a4506b7b96914bb7c912f3e0a8",
+    "trace": "53ea40e9b323ec5ace13f4f301d6f79cf32d6c571c0704b0124532ebbcd1f90d"
+  },
+  {
+    "id": "north",
+    "device": "analog",
+    "seed": 58313,
+    "pace": 0.99,
+    "start": 20232.616,
+    "ticks": 40250,
+    "valid": 1,
+    "results": [
+      {
+        "time": 319.6522610288747,
+        "splits": [
+          108.8355300537689,
+          111.45232378535616,
+          99.36440718974964
+        ],
+        "fault": null
+      }
+    ],
+    "peak": 369.42685371221353,
+    "maxSide": 5.95667070596201,
+    "minHeight": 0.49689325346427177,
+    "maxHeight": 0.577416141149131,
+    "maxAir": 3,
+    "brakes": 362,
+    "abs": 5576,
+    "firstBrake": 20531.383540209506,
+    "fault": null,
+    "at": 0.1545381608304822,
+    "collisions": 0,
+    "revisions": 0,
+    "speed": 0,
+    "vertical": 0,
+    "angular": 0,
+    "input": "9bd573b9d1d510559a29273bbaa88b8420c0bc84c9f163e5b9371ab7c20b7aa6",
+    "poses": "b020d52bc7273f2c293a7a5150097c8dea657d2a97edbb64274fe74709ee920e",
+    "ghost": "934201341163a998f09b6649e006b379eeafb3e73498b14d6d916ae93b018272",
+    "trace": "7e6905b8131e093a9b6491265ea0f59435db5019f3556ca1352d86b9a3196419"
+  },
+  {
+    "id": "north",
+    "device": "analog",
+    "seed": 91009,
+    "pace": 0.99,
+    "start": 20232.616,
+    "ticks": 40252,
+    "valid": 1,
+    "results": [
+      {
+        "time": 319.67165171944293,
+        "splits": [
+          108.82386715708489,
+          111.48936714049398,
+          99.35841742186406
+        ],
+        "fault": null
+      }
+    ],
+    "peak": 369.42144002695994,
+    "maxSide": 5.726974089428841,
+    "minHeight": 0.49673011673394907,
+    "maxHeight": 0.5782416926838341,
+    "maxAir": 3,
+    "brakes": 375,
+    "abs": 5567,
+    "firstBrake": 20531.391630378297,
+    "fault": null,
+    "at": 0.1681300643799996,
+    "collisions": 0,
+    "revisions": 0,
+    "speed": 0,
+    "vertical": 0,
+    "angular": 0,
+    "input": "6f50c8070681de02a257aa6d3ceb64fbb22c7621ca09091056263a17c1d6dce4",
+    "poses": "a2e3c493d68d29b2a22d91dc7cdb326cf0902c22e69c22e6eccee4898b9ba36c",
+    "ghost": "f0f283dd2cd27368954fddb1d900513738e3f29a7bc7bb04cd47184a7ca03e83",
+    "trace": "e8eb382a409fb080d12c46163d66452a3542cc9603b7b20a2787a5c1e203e523"
+  },
+  {
+    "id": "south",
+    "device": "analog",
+    "seed": 731,
+    "pace": 0.8,
+    "start": 7150.126,
+    "ticks": 18937,
+    "valid": 1,
+    "results": [
+      {
+        "time": 141.79203206000483,
+        "splits": [
+          46.468743726906936,
+          50.33872944468206,
+          44.98455888841583
+        ],
+        "fault": null
+      }
+    ],
+    "peak": 358.45474508673885,
+    "maxSide": 2.9039638246363007,
+    "minHeight": 0.5091949861792868,
+    "maxHeight": 0.5545512050265591,
+    "maxAir": 4,
+    "brakes": 409,
+    "abs": 2962,
+    "firstBrake": 7250.325949659475,
+    "fault": null,
+    "at": 0.03336127245629789,
+    "collisions": 0,
+    "revisions": 0,
+    "speed": 0,
+    "vertical": 0,
+    "angular": 0,
+    "input": "30fb6baed0ab400f9aaa843be54a2d64e373783209c7ec58ca00b090a50ac5a7",
+    "poses": "a28f356058536b2d480f5680e1668b426e075f2f1c539e7ceb1a1df45e753e65",
+    "ghost": "523994bf15c587d97767fc8165261ac8592e1b06ff8f5479c3975b7d90a6ef9b",
+    "trace": "0b33d815155e8cc98148db88131148759d34ec2924118e1938b2f71be8a4201b"
+  },
+  {
+    "id": "south",
+    "device": "keyboard",
+    "seed": 731,
+    "pace": 0.8,
+    "start": 7150.126,
+    "ticks": 19996,
+    "valid": 1,
+    "results": [
+      {
+        "time": 149.33339872748428,
+        "splits": [
+          48.527644186368285,
+          53.392324536716096,
+          47.4134300043999
+        ],
+        "fault": null
+      }
+    ],
+    "peak": 345.7778479055432,
+    "maxSide": 2.9642435025738374,
+    "minHeight": 0.5082698195977974,
+    "maxHeight": 0.5545871664840547,
+    "maxAir": 1,
+    "brakes": 436,
+    "abs": 1753,
+    "firstBrake": 7254.935545098185,
+    "fault": null,
+    "at": 0.534587184388869,
+    "collisions": 0,
+    "revisions": 0,
+    "speed": 0,
+    "vertical": 0,
+    "angular": 0,
+    "input": "7f32f92320c8c08e7c698affe03b4965c3dd1d2c25b4e4d6bb6ed3304b672f2e",
+    "poses": "df5b512ce66672137bf7541e2498079bee9d96ab3bb069c0438545b186cb38f6",
+    "ghost": "590997f4b9a4a07ad8a778545e8d0f0081fcaf8b21c8044d36e0fa398ed5f289",
+    "trace": "dce86a2351768bfd021f40e970313adf22ebe0524e4530e14a304b933bae43c3"
+  },
+  {
+    "id": "south",
+    "device": "mouse",
+    "seed": 731,
+    "pace": 0.8,
+    "start": 7150.126,
+    "ticks": 19812,
+    "valid": 1,
+    "results": [
+      {
+        "time": 148.11948895090345,
+        "splits": [
+          48.12087210189522,
+          53.11323112177974,
+          46.88538572722848
+        ],
+        "fault": null
+      }
+    ],
+    "peak": 357.0799126746699,
+    "maxSide": 2.8733722598541784,
+    "minHeight": 0.5096151478329336,
+    "maxHeight": 0.5543989105273925,
+    "maxAir": 3,
+    "brakes": 441,
+    "abs": 1753,
+    "firstBrake": 7253.754532429226,
+    "fault": null,
+    "at": 0.5964236682850098,
+    "collisions": 0,
+    "revisions": 0,
+    "speed": 0,
+    "vertical": 0,
+    "angular": 0,
+    "input": "01f319047daa2f5c532a9a02159e7e7fb7bd25a6047c8f5b895ac2b0968c56c9",
+    "poses": "4ba0ec222214ae51ac84d7004e4f56f0f7bb763d790ad99ab39c7a7510eed5ec",
+    "ghost": "00e78efa8ba9bcacd9a2f60556135e09fb31b001a791801d813435318ce730c8",
+    "trace": "15f053b475e22b83e270cf675f7c1c55bfbf345c08e37594e6e0754fcad7c81c"
+  }
+]

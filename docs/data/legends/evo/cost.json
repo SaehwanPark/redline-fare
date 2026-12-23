@@ -1,0 +1,506 @@
+{
+  "revision": "b898d25ff918a5531ffa3a199f788e5f96d5f03a",
+  "browser": "159.0.8154.113",
+  "north": [
+    {
+      "car": "evo",
+      "name": "gpu-midday",
+      "revision": "b898d25ff918a5531ffa3a199f788e5f96d5f03a",
+      "backend": "WebGPU",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "seconds": 180,
+      "frames": 10799,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "over34": 0,
+      "worstM": 17335,
+      "calls": 74,
+      "triangles": 1419671,
+      "scale": [
+        1,
+        1
+      ],
+      "heap": [
+        29610480,
+        30434200,
+        32564808
+      ],
+      "peakMiB": 163.5708589553833,
+      "cold": 2774087,
+      "titleMs": 1300,
+      "courseMs": 859,
+      "ghostBytes": 52598,
+      "chrome": "159.0.8154.113",
+      "end": [
+        93023,
+        221.28129272884124,
+        -7.45019006729126,
+        300.6468200683594,
+        -370.6789245605469,
+        71.40414671798591,
+        5.495488881927183
+      ],
+      "duration": 179.9761,
+      "raw": "941f13ec38c2f72fa31e177c5a8596f561458244b13330366bd188c79a30724d"
+    },
+    {
+      "car": "evo",
+      "name": "gl-midday",
+      "revision": "b898d25ff918a5531ffa3a199f788e5f96d5f03a",
+      "backend": "WebGPU→WebGL2",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "seconds": 180,
+      "frames": 10799,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 16.8,
+      "over34": 0,
+      "worstM": 17274,
+      "calls": 74,
+      "triangles": 1419671,
+      "scale": [
+        1,
+        1
+      ],
+      "heap": [
+        29513076,
+        30438784,
+        32660536
+      ],
+      "peakMiB": 166.32174682617188,
+      "cold": 2774087,
+      "titleMs": 1510,
+      "courseMs": 1029,
+      "ghostBytes": 52598,
+      "chrome": "159.0.8154.113",
+      "end": [
+        93023,
+        221.28129272884124,
+        -7.45019006729126,
+        300.6468200683594,
+        -370.6789245605469,
+        71.40414671798591,
+        5.495488881927183
+      ],
+      "duration": 179.9761,
+      "raw": "4a509e0c2e00ea1ebb12128c1b7a18b23e3b601cb5684d95afe4a1881f372a41"
+    },
+    {
+      "car": "evo",
+      "name": "gpu-late_night",
+      "revision": "b898d25ff918a5531ffa3a199f788e5f96d5f03a",
+      "backend": "WebGPU",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "seconds": 180,
+      "frames": 10799,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "over34": 0,
+      "worstM": 17206,
+      "calls": 74,
+      "triangles": 1419671,
+      "scale": [
+        1,
+        1
+      ],
+      "heap": [
+        29592960,
+        31130496,
+        28105716
+      ],
+      "peakMiB": 164.58974266052246,
+      "cold": 2774087,
+      "titleMs": 1246,
+      "courseMs": 858,
+      "ghostBytes": 52598,
+      "chrome": "159.0.8154.113",
+      "end": [
+        93023,
+        221.28129272884124,
+        -7.45019006729126,
+        300.6468200683594,
+        -370.6789245605469,
+        71.40414671798591,
+        5.495488881927183
+      ],
+      "duration": 179.9761,
+      "raw": "1d880ba57967175db51905aebc698ed6dc5142e871c1da039c1adbcf9a41bf81"
+    },
+    {
+      "car": "evo",
+      "name": "gl-late_night",
+      "revision": "b898d25ff918a5531ffa3a199f788e5f96d5f03a",
+      "backend": "WebGPU→WebGL2",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "seconds": 180,
+      "frames": 10799,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "over34": 0,
+      "worstM": 17279,
+      "calls": 74,
+      "triangles": 1419671,
+      "scale": [
+        1,
+        1
+      ],
+      "heap": [
+        29526788,
+        31129272,
+        32674980
+      ],
+      "peakMiB": 167.24027061462402,
+      "cold": 2774087,
+      "titleMs": 1473,
+      "courseMs": 1013,
+      "ghostBytes": 52598,
+      "chrome": "159.0.8154.113",
+      "end": [
+        93023,
+        221.28129272884124,
+        -7.45019006729126,
+        300.6468200683594,
+        -370.6789245605469,
+        71.40414671798591,
+        5.495488881927183
+      ],
+      "duration": 179.9761,
+      "raw": "d5b0229097483546af6cbe73fd94209630afbe4ed4adb3b0766ff7f6796971df"
+    },
+    {
+      "car": "evo",
+      "name": "gpu-midday",
+      "revision": "b898d25ff918a5531ffa3a199f788e5f96d5f03a",
+      "backend": "WebGPU",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "seconds": 180,
+      "frames": 10799,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "over34": 0,
+      "worstM": 17276,
+      "calls": 77,
+      "triangles": 1426935,
+      "scale": [
+        1,
+        1
+      ],
+      "heap": [
+        29613500,
+        31083304,
+        28077204
+      ],
+      "peakMiB": 163.54940605163574,
+      "cold": 2774087,
+      "titleMs": 1276,
+      "courseMs": 857,
+      "ghostBytes": 52598,
+      "chrome": "159.0.8154.113",
+      "end": [
+        93023,
+        221.28129272884124,
+        -7.45019006729126,
+        300.6468200683594,
+        -370.6789245605469,
+        71.40414671798591,
+        5.495488881927183
+      ],
+      "duration": 179.97619999999998,
+      "raw": "dcda80418e6006e8b5903548a010f676bcefbdc9b63c9784bbc7451e64eca8a5"
+    },
+    {
+      "car": "evo",
+      "name": "gl-midday",
+      "revision": "b898d25ff918a5531ffa3a199f788e5f96d5f03a",
+      "backend": "WebGPU→WebGL2",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "seconds": 180,
+      "frames": 10799,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 16.8,
+      "over34": 0,
+      "worstM": 17203,
+      "calls": 77,
+      "triangles": 1426935,
+      "scale": [
+        1,
+        1
+      ],
+      "heap": [
+        29505176,
+        31087284,
+        32642436
+      ],
+      "peakMiB": 166.4805669784546,
+      "cold": 2774087,
+      "titleMs": 1480,
+      "courseMs": 1015,
+      "ghostBytes": 52598,
+      "chrome": "159.0.8154.113",
+      "end": [
+        93023,
+        221.28129272884124,
+        -7.45019006729126,
+        300.6468200683594,
+        -370.6789245605469,
+        71.40414671798591,
+        5.495488881927183
+      ],
+      "duration": 179.9761,
+      "raw": "2fd0eee7f3e89df68407862d807abff006b3d720a436250b9eda0a858b1bd95c"
+    },
+    {
+      "car": "evo",
+      "name": "gpu-late_night",
+      "revision": "b898d25ff918a5531ffa3a199f788e5f96d5f03a",
+      "backend": "WebGPU",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "seconds": 180,
+      "frames": 10799,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "over34": 0,
+      "worstM": 17183,
+      "calls": 77,
+      "triangles": 1426935,
+      "scale": [
+        1,
+        1
+      ],
+      "heap": [
+        29627932,
+        31134876,
+        28094132
+      ],
+      "peakMiB": 163.8365936279297,
+      "cold": 2774087,
+      "titleMs": 1260,
+      "courseMs": 857,
+      "ghostBytes": 52598,
+      "chrome": "159.0.8154.113",
+      "end": [
+        93023,
+        221.28129272884124,
+        -7.45019006729126,
+        300.6468200683594,
+        -370.6789245605469,
+        71.40414671798591,
+        5.495488881927183
+      ],
+      "duration": 179.97619999999998,
+      "raw": "a4190e61fbc59fe12e161f179aaaf84ea1dda0b96e89294097f2b696a8733295"
+    },
+    {
+      "car": "evo",
+      "name": "gl-late_night",
+      "revision": "b898d25ff918a5531ffa3a199f788e5f96d5f03a",
+      "backend": "WebGPU→WebGL2",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "seconds": 180,
+      "frames": 10800,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "over34": 0,
+      "worstM": 17183,
+      "calls": 77,
+      "triangles": 1426937,
+      "scale": [
+        1,
+        1
+      ],
+      "heap": [
+        29551272,
+        31052704,
+        32675124
+      ],
+      "peakMiB": 165.18675899505615,
+      "cold": 2774087,
+      "titleMs": 1464,
+      "courseMs": 1025,
+      "ghostBytes": 52598,
+      "chrome": "159.0.8154.113",
+      "end": [
+        93023,
+        221.28129272884124,
+        -7.45019006729126,
+        300.6468200683594,
+        -370.6789245605469,
+        71.40414671798591,
+        5.495488881927183
+      ],
+      "duration": 179.99280000000002,
+      "raw": "fbb96eb4297363daaa30d37d0d45706808b5dba40a414c71575892e2889b6d5e"
+    }
+  ],
+  "city": [
+    {
+      "exercise": false,
+      "sizes": [],
+      "backend": "WebGPU",
+      "chunks": 13,
+      "firstSettlementTick": 24638,
+      "trips": 1,
+      "poseChanges": 0,
+      "stage": "evening_rush",
+      "browser": "159.0.8154.113",
+      "revision": "b898d25ff918a5531ffa3a199f788e5f96d5f03a",
+      "frames": 12601,
+      "initial": {
+        "frames": 10801,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8
+      },
+      "elapsedSec": 210.0083,
+      "meanFps": 60.00239038171349,
+      "floorFrames": 0,
+      "floorP95Ms": null,
+      "floorP99Ms": null,
+      "over17Ms": 0,
+      "over33Ms": 0,
+      "p50Ms": 16.69999999999709,
+      "p95Ms": 16.70000000001164,
+      "p99Ms": 16.80000000000291,
+      "over500Ms": 0,
+      "worstFrame": [
+        15609,
+        16.800000000017462,
+        80,
+        911248,
+        1,
+        0.20000004768371582,
+        455.7976989746094,
+        -619.2928466796875,
+        95.34442138671875
+      ],
+      "peakHeapMiB": 123.97810363769531,
+      "peakCalls": 94,
+      "peakTriangles": 1122260,
+      "scales": [
+        100
+      ],
+      "fields": [
+        "tick",
+        "frameMs",
+        "drawCalls",
+        "triangles",
+        "drs",
+        "physicsMs",
+        "x",
+        "z",
+        "heapMiB"
+      ],
+      "errors": [],
+      "all": {
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 16.8
+      },
+      "raw": "3ce649248f689a10626bb9952ea62d20adac4d20afcfef1861bd042c9b0db188"
+    },
+    {
+      "exercise": false,
+      "sizes": [],
+      "backend": "WebGPU→WebGL2",
+      "chunks": 13,
+      "firstSettlementTick": 24638,
+      "trips": 1,
+      "poseChanges": 0,
+      "stage": "evening_rush",
+      "browser": "159.0.8154.113",
+      "revision": "b898d25ff918a5531ffa3a199f788e5f96d5f03a",
+      "frames": 12601,
+      "initial": {
+        "frames": 10801,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8
+      },
+      "elapsedSec": 210.0083,
+      "meanFps": 60.00239038171349,
+      "floorFrames": 0,
+      "floorP95Ms": null,
+      "floorP99Ms": null,
+      "over17Ms": 0,
+      "over33Ms": 0,
+      "p50Ms": 16.69999999999709,
+      "p95Ms": 16.79999999998836,
+      "p99Ms": 16.80000000000291,
+      "over500Ms": 0,
+      "worstFrame": [
+        15555,
+        16.800000000017462,
+        80,
+        911280,
+        1,
+        0.19999998807907104,
+        449.4893493652344,
+        -619.29296875,
+        92.70692920684814
+      ],
+      "peakHeapMiB": 124.95566082000732,
+      "peakCalls": 94,
+      "peakTriangles": 1122260,
+      "scales": [
+        100
+      ],
+      "fields": [
+        "tick",
+        "frameMs",
+        "drawCalls",
+        "triangles",
+        "drs",
+        "physicsMs",
+        "x",
+        "z",
+        "heapMiB"
+      ],
+      "errors": [],
+      "all": {
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8
+      },
+      "raw": "1f35d533976b5121fdfab7f8a6995e588d923e5d5be479e1ecb3f4f32dc02c48"
+    }
+  ]
+}

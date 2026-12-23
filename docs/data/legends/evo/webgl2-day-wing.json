@@ -1,0 +1,70 @@
+[
+  {
+    "tick": 1,
+    "state": "start",
+    "opening": 0,
+    "angle": 0.37,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "rendered": 0.37,
+    "service": 0,
+    "drag": 0,
+    "front": 0,
+    "rear": 0
+  },
+  {
+    "tick": 486,
+    "state": "moving",
+    "opening": 0.5333333333333333,
+    "angle": 0.19133333333333333,
+    "vents": {
+      "angle": 0.049,
+      "blades": [
+        0.049
+      ]
+    },
+    "rendered": 0.19133333333333333,
+    "service": 0,
+    "drag": 1468.1741882164235,
+    "front": 2025.411952501537,
+    "rear": 1941.0197878139725
+  },
+  {
+    "tick": 501,
+    "state": "open",
+    "opening": 1,
+    "angle": 0.034999999999999976,
+    "vents": {
+      "angle": 0,
+      "blades": [
+        0
+      ]
+    },
+    "rendered": 0.034999999999999976,
+    "service": 0,
+    "drag": 1308.468721563432,
+    "front": 1844.7908732928502,
+    "rear": 1767.9245869056476
+  },
+  {
+    "tick": 893,
+    "state": "braking",
+    "opening": 0,
+    "angle": 0.37,
+    "vents": {
+      "angle": 0.105,
+      "blades": [
+        0.105
+      ]
+    },
+    "rendered": 0.37,
+    "service": 41787.8109889199,
+    "drag": 4013.3276016244113,
+    "front": 5434.976563955316,
+    "rear": 5208.519207123843
+  }
+]

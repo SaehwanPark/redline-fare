@@ -7,6 +7,7 @@ import type { VehicleSnapshot } from '../shared/types';
 const tau = 2 * Math.PI;
 const sampleRate = 24000;
 const cylinders = [32, 88, 156, 224] as const;
+const v4Bands = [92, 184] as const;
 const hybridBands = [144, 240] as const;
 export const DRIVE_VOICES = cylinders.length + 3;
 
@@ -111,8 +112,12 @@ export class DriveSound {
     motorFilter.Q.value = 0.61;
     motorFilter.connect(drive);
     this.cutoff = motorFilter.frequency;
-    this.bands = model === 'one' ? hybridBands : cylinders;
-    if (model === 'one') this.hybrid = { axle: rotor(ctx, drive, 2), turbo: rotor(ctx, drive, 8) };
+    this.bands = model === 'one' ? hybridBands : model === 'evo' ? v4Bands : cylinders;
+    if (model === 'one' || model === 'evo')
+      this.hybrid = {
+        axle: rotor(ctx, drive, model === 'evo' ? 4 : 2),
+        turbo: rotor(ctx, drive, 8),
+      };
     this.motor =
       model === 'idr'
         ? []
@@ -160,7 +165,10 @@ export class DriveSound {
     }
     const rpm = clamp01((v.engineRpm - 750) / Math.max(v.maxRpm - 750, 1));
     const h = v.track?.hybrid;
-    const load = h ? clamp01((h.engineKW + h.crankKW) / 542) : clamp01(v.engineLoad);
+    const sprint = v.track?.cylinders === 4;
+    const load = h
+      ? clamp01((h.engineKW + h.crankKW) / (sprint ? 529.56 : 542))
+      : clamp01(v.engineLoad);
     const firing = Math.max(28, (v.engineRpm * (v.track?.cylinders ?? 4)) / 120);
     const boost = v.track?.boost ?? 0;
     if (h && e && this.hybrid) {
@@ -170,13 +178,20 @@ export class DriveSound {
       const motion = clamp01((v.speedMs - 0.25) / 3);
       axle.rate.setTargetAtTime(clamp(e.motorRpm / 6300, 0.025, 8), now, 0.025);
       axle.level.setTargetAtTime(
-        motion * (0.098 * clamp01(h.frontKW / 240) + 0.082 * clamp01(e.regenKW / 200)),
+        motion *
+          (sprint
+            ? 0.13 * Math.sqrt(clamp01(h.frontKW / 323.62)) + 0.093 * clamp01(e.regenKW / 360)
+            : 0.098 * clamp01(h.frontKW / 240) + 0.082 * clamp01(e.regenKW / 200)),
         now,
         0.024,
       );
-      turbo.rate.setTargetAtTime(0.42 + 1.63 * boost, now, 0.023);
+      turbo.rate.setTargetAtTime(sprint ? 0.52 + 1.88 * boost : 0.42 + 1.63 * boost, now, 0.023);
       turbo.level.setTargetAtTime(
-        0.021 * boost + 0.031 * clamp01(h.compressorKW / 32) + 0.014 * clamp01(h.generatorKW / 90),
+        sprint
+          ? 0.026 * boost + 0.022 * clamp01(h.generatorKW / 50)
+          : 0.021 * boost +
+              0.031 * clamp01(h.compressorKW / 32) +
+              0.014 * clamp01(h.generatorKW / 90),
         now,
         0.022,
       );

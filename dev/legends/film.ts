@@ -6,6 +6,7 @@ import {
 } from '../../src/renderer/vehicle-arches';
 import { Vector3, Quaternion } from 'three';
 import { visibility } from '../art/sight';
+import type { CircuitReplay } from '../../src/circuit-replay';
 import type { SessionHooks } from '../../src/center-session';
 import type { LapClock } from '../../src/shared/circuit/timing';
 import { boardPositions } from '../../src/renderer/circuit-boards';
@@ -14,7 +15,7 @@ import { edge } from '../../src/shared/circuit/ribbon';
 import { LimitDriver } from './driver';
 import { recording } from './recording';
 
-export function attach(hooks: SessionHooks, get: () => LapClock) {
+export function attach(hooks: SessionHooks, get: () => LapClock, replay: CircuitReplay | null) {
   const { renderer, sim } = hooks;
   const v = sim.getSnapshot(),
     spec = sim.getPreset(),
@@ -24,12 +25,14 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
     cam = renderer['cameraRig'].camera;
   const meshes = rig.bodyTiltGroup.children.filter((m) => m.visible);
   const driver = new LimitDriver(c.track, spec, 731, 0.8);
+  const chase = spec.track?.model === 'evo' ? new LimitDriver(c.track, spec, 731, 0.799) : null;
   const boards = boardPositions(c.track).brakes;
   const vents = () => {
-    if (spec.track?.model !== 'one') return;
+    if (spec.track?.model !== 'one' && spec.track?.model !== 'evo') return;
     const angle = v.track!.hybrid!.ventRad;
     const blades = rig.vents.map((m) => -m.rotation.x);
-    if (blades.length !== 5 || blades.some((a) => a !== angle)) throw Error('vent desync');
+    if (blades.length !== (spec.track.model === 'one' ? 5 : 1) || blades.some((a) => a !== angle))
+      throw Error('vent desync');
     return { angle, blades };
   };
   const wingChecks: {
@@ -45,7 +48,7 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
     rear: number;
   }[] = [];
   function step() {
-    hooks.step(driver.drive(v, c.loc));
+    hooks.step((c.lap === 2 && chase ? chase : driver).drive(v, c.loc));
     const aero = v.track,
       e = aero?.electric;
     if (aero && e && wingChecks.length < 4) {
@@ -126,18 +129,45 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
     return { maxGap, minClearance, patch };
   };
   function sight() {
+    const m = renderer['ghostCar']?.mesh;
+    const playback = !!(chase && replay?.lap && m?.visible);
+    const mask = playback ? [...meshes, m!] : meshes;
     const targets = boards
       .filter(({ p }) => p.s - c.loc.s >= 16 && p.s - c.loc.s < 130)
       .map(({ p, side, h }) => {
         const [x, y, z] = offset(p, edge(p, side * 4) + side * 1.14, h + 0.515);
         return { name: 'board-' + p.s, x, y, z };
       });
-    const view = visibility(cam, v, targets, meshes);
+    const view = visibility(cam, v, targets, mask);
+    const projected = playback
+      ? visibility(
+          cam,
+          v,
+          [{ name: 'ghost', x: m!.position.x, y: m!.position.y + 0.12, z: m!.position.z }],
+          meshes,
+        ).targets[0]
+      : undefined;
     const panels = Array.from(document.querySelectorAll('.ct-hud, .ct-live button'), (n) =>
       n.getBoundingClientRect(),
     );
     const inside = view.targets.filter((t) => !t.outside);
     return {
+      ghost:
+        projected && replay?.lap && m
+          ? {
+              ...projected,
+              hud: panels.some(
+                (r) =>
+                  r.left < projected.x &&
+                  r.right > projected.x &&
+                  r.top < projected.y &&
+                  r.bottom > projected.y,
+              ),
+              lap: replay.lap.time,
+              elapsed: replay.elapsed,
+              opacity: m.material.opacity,
+            }
+          : undefined,
       eye: view.eye,
       fov: view.fov,
       inside: inside.map((t) => ({
@@ -158,7 +188,17 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
         step();
       }
     },
-    async shot(hood: boolean) {
+    pursuit(s: number) {
+      if (!chase || !replay) throw Error('missing pursuit');
+      replay.enabled = true;
+      while (c.lap < 2 || c.loc.s < s) {
+        if (v.tick > 115000 || c.lap > 2) throw Error('missing second lap');
+        step();
+      }
+      if (!replay.lap || replay.lap.time !== c.best?.time) throw Error('missing personal best');
+    },
+    async shot(hood: boolean, hide = false) {
+      if (chase && replay) replay.enabled = !hide;
       renderer.hoodView = hood;
       renderer.resetVisuals(v);
       hooks.draw(false);
