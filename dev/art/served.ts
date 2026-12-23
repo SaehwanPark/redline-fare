@@ -137,5 +137,10 @@ export async function uncachedNavigations(page: Page, base: string) {
       await route.fulfill({ response, body });
     });
   }
-  return proof;
+  if (!proof) return;
+  return async () => {
+    await page.waitForLoadState('networkidle');
+    await page.unrouteAll({ behavior: 'wait' });
+    return proof();
+  };
 }

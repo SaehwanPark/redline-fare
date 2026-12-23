@@ -86,6 +86,7 @@ await chromeBuild(async (browser, url, fallback) => {
         await press('.dc-panel .dc-actions button:last-child');
         await wait('[data-license=learner]');
         assert.equal(await read(), null);
+        await proof?.();
         continue;
       }
       console.log(path, 'skills');

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, type Browser } from 'playwright';
 import { preview } from 'vite';
-import { candidateRun } from '../art/served';
+import { uncachedNavigations } from '../art/served';
 import { installDrawCounter } from '../browser/draw-calls';
 import { installClock, saveKey } from '../browser/keyboard';
 import { useLicense } from '../browser/licensed';
@@ -27,7 +27,7 @@ const previous = formatTime(prior.best!.time);
 async function check(browser: Browser, url: string, fallback: boolean) {
   const backend = fallback ? 'webgl2' : 'webgpu';
   const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
-  const proof = candidateRun(page, url);
+  const proof = await uncachedNavigations(page, url);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
