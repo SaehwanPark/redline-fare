@@ -5,15 +5,16 @@ import { join } from 'node:path';
 import { HeadlessSimulation } from '../../src/core';
 import { Battle, battleGrid } from '../../src/core/competition/battle';
 import { CircuitDriver } from '../../src/core/competition/driver';
+import { CircuitField, stationBefore } from '../../src/core/competition/field';
 import { raceGrid } from '../../src/core/competition/grid';
 import { Race } from '../../src/core/competition/race';
 import { battleRoutes, defaultBattle } from '../../src/shared/circuit/battle';
-import { raceChoice } from '../../src/shared/circuit/grid';
+import { raceChoice, type RaceSetup } from '../../src/shared/circuit/grid';
 import { circuitPreset, parseSetup, type CourseId } from '../../src/shared/circuit/setup';
 import { circuitLayout, parseTrack } from '../../src/shared/circuit/track';
 import index from '../../src/data/generated/circuit-index.json';
 
-export type EventKind = 'race' | 'battle';
+export type EventKind = 'race' | 'battle' | 'live';
 const seed = 71;
 const model = 'rr_classic';
 
@@ -24,6 +25,7 @@ export async function competitionTape(
   id: CourseId,
   kind: EventKind,
   seconds: number,
+  count: RaceSetup['count'] = 8,
 ) {
   const track = parseTrack(
     JSON.parse(readFileSync(join(site, 'circuits', id + '.json'), 'utf8')),
@@ -32,12 +34,17 @@ export async function competitionTape(
   const setup = parseSetup({ id, car: model, mode: 'Sport' });
   const preset = circuitPreset(setup);
   const config = raceChoice(id);
-  config.count = 8;
+  config.count = count;
   if (seconds > 180) config.laps = 5;
   const grid = raceGrid(track, setup, config);
   const duel = { ...defaultBattle, route: 3 };
   const section = battleRoutes(id, index[id])[duel.route]!;
-  const start = kind === 'race' ? grid[0]!.start : battleGrid(track, section);
+  const start =
+    kind === 'race'
+      ? grid[0]!.start
+      : kind === 'battle'
+        ? battleGrid(track, section)
+        : stationBefore(track, 125);
   const sim = await HeadlessSimulation.create({
     layout: circuitLayout(track, start),
     presetId: preset.id,
@@ -49,8 +56,19 @@ export async function competitionTape(
     const game =
       kind === 'race'
         ? new Race(sim, track, grid, config.laps, seed)
-        : new Battle(sim, track, section, preset, 'Sport', duel, seed);
-    const cars = game.field.cars;
+        : kind === 'battle'
+          ? new Battle(sim, track, section, preset, 'Sport', duel, seed)
+          : new CircuitField(
+              sim,
+              track,
+              [start, stationBefore(track, 110)].map((start) => ({
+                start,
+                preset,
+                mode: 'Sport',
+              })),
+              seed,
+            );
+    const cars = game instanceof CircuitField ? game.cars : game.field.cars;
     const player = cars[0]!;
     const pilot = new CircuitDriver(track, seed);
     pilot.reset(kind === 'battle');
@@ -61,7 +79,8 @@ export async function competitionTape(
     let n = 0,
       warmup = 0;
     while (n < length + warmup) {
-      const active = game instanceof Race ? !game.countdown : game.judge.started;
+      const active =
+        game instanceof Race ? !game.countdown : !(game instanceof Battle) || game.judge.started;
       const u = active ? pilot.drive(cars, 0) : pilot.input;
       if (!active) {
         assert(++warmup < 1200);
@@ -93,10 +112,11 @@ export async function competitionTape(
         assert.equal(game.judge.held, 120);
         break;
       }
-      assert(!game.results && (game instanceof Race || game.judge.decision === 'running'));
+      if (!(game instanceof CircuitField))
+        assert(!game.results && (game instanceof Race || game.judge.decision === 'running'));
     }
     assert.equal(sim.getPoseRevision(), 0);
-    assert(game.progress.every((c) => !c.fault));
+    if (!(game instanceof CircuitField)) assert(game.progress.every((c) => !c.fault));
     const bytes = Buffer.from(data.buffer, 0, n * stride * 8);
     return {
       id,
@@ -107,7 +127,7 @@ export async function competitionTape(
       warmup,
       stride,
       initial,
-      finish: game.results ? n : 0,
+      finish: game instanceof Battle && game.results ? n : 0,
       laps: kind === 'race' ? config.laps : 1,
       digest: createHash('sha256').update(bytes).digest('hex'),
       data: bytes.toString('base64'),
