@@ -1,3 +1,4 @@
+import type { Legend } from './circuit/legends';
 import type { DrivingMode, DrivetrainType, VehicleId } from './types';
 
 export type { DrivingMode, DrivetrainType, VehicleId };
@@ -95,7 +96,7 @@ export interface DrivingModeParams {
 
 /** Circuit-only coefficients. Areas include their dimensionless coefficients. */
 export interface TrackSpec {
-  readonly model?: import('./circuit/legends').Legend;
+  readonly model?: Legend;
   readonly frontLiftArea: number;
   readonly rearLiftArea: number;
   readonly frontDropM: number;

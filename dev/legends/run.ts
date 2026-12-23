@@ -114,7 +114,7 @@ export async function drive(trial: Trial, replay?: Float64Array, telemetry = fal
           clock.lap,
           loc.s,
           clock.elapsed,
-          v.speedKmh,
+          Math.hypot(v.linearVelocity.x, v.linearVelocity.z) * 3.6,
           driver.target * 3.6,
           u.throttle,
           u.brake,

@@ -143,6 +143,21 @@ export function buildVehicleMeshes(
     wheelOffsets.push(new THREE.Vector3());
   }
 
+  if (preset.track?.model) {
+    const cap = new THREE.CylinderGeometry(0.227, 0.227, 0.012, 36).rotateZ(Math.PI / 2);
+    const cover = new THREE.MeshStandardMaterial({
+      color: 0x293441,
+      metalness: 0.6,
+      roughness: 0.29,
+    });
+    for (let i = 2; i < 4; i++) {
+      const disk = new THREE.Mesh(cap, cover);
+      disk.position.x = i === 2 ? -0.122 : 0.122;
+      wheelSpinners[i]!.add(disk);
+    }
+    disposables.push(cap, cover);
+  }
+
   // Only rebuild on a garage change. The simulation keeps the same original
   // dimensions, axle centres and steer/spin transforms for every wheel.
   function applyDimensions(next: Readonly<VehiclePreset>) {
@@ -160,13 +175,16 @@ export function buildVehicleMeshes(
       mesh.geometry.dispose();
       mesh.geometry = parts[key].build();
     }
+    plateMesh.visible = !next.track;
     plateMesh.position.set(0, -0.477, next.halfLengthM + 0.042);
     blobShadow.scale.set(next.halfWidthM * 2.8, 1, next.halfLengthM * 2.48);
     for (let i = 0; i < 4; i++) {
       wheelPivots[i]!.scale.set(1, next.wheelRadiusM / tyreRadius, next.wheelRadiusM / tyreRadius);
       wheelOffsets[i]!.set(
         i % 2 === 0 ? -next.halfTrackM : next.halfTrackM,
-        -next.halfHeightM + 0.08 - next.suspension.restLengthM,
+        -next.halfHeightM +
+          (next.track ? 0.28 + (i < 2 ? next.track.frontDropM : next.track.rearDropM) : 0.08) -
+          next.suspension.restLengthM,
         i < 2 ? -next.frontAxleZM : next.rearAxleZM,
       );
     }
@@ -193,6 +211,9 @@ export function buildVehicleMeshes(
     positionWheels,
     tyreShadows: contact.mesh,
     footprint,
+    ghostCompression: preset.track
+      ? (preset.massKg * 9.81 * 0.25) / preset.suspension.springRateNm
+      : 0.075,
     wheelOffsets,
     bodyTiltGroup,
     bodyMat,
