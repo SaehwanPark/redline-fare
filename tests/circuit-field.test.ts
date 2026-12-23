@@ -42,3 +42,29 @@ it('steps both rigid bodies once, updates relative audio and clears contact on a
     sim.dispose();
   }
 });
+
+it('brakes for the queue in its lane even when another car is closer alongside', async () => {
+  const track = readTrack('gp');
+  const start = stationBefore(track, 145);
+  const preset = circuitPreset(parseSetup({}));
+  const sim = await HeadlessSimulation.create({ layout: circuitLayout(track, start), seed: 71 });
+  try {
+    sim.loadPreset(preset, true);
+    const field = new CircuitField(
+      sim,
+      track,
+      [
+        { preset, mode: 'Sport', start, lateral: 1.55, speed: 22 },
+        { preset, mode: 'Sport', start: start + 1, lateral: -1.55, speed: 22 },
+        { preset, mode: 'Sport', start: start + 4, lateral: 1.55, speed: 4 },
+      ],
+      71,
+    );
+    const player = field.cars[0]!;
+    const input = player.driver.drive(field.cars, 0);
+    expect(input.throttle).toBe(0);
+    expect(input.brake).toBeGreaterThan(0.9);
+  } finally {
+    sim.dispose();
+  }
+});
