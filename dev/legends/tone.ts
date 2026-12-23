@@ -78,9 +78,9 @@ export function motorTones(pcm: Buffer, rate: number, cues: number[][], levels: 
 }
 
 // Search the spectrum rather than measuring only the commanded frequency.
-function peakNear(window: Float64Array, rate: number, expected: number) {
+function peakNear(window: Float64Array, rate: number, expected: number, maxSpan = Infinity) {
   const frames = window.length;
-  const span = Math.max(65, Math.round(expected * 0.1));
+  const span = Math.min(maxSpan, Math.max(65, Math.round(expected * 0.1)));
   let peak = 0,
     hz = 0,
     total = 0;
@@ -123,8 +123,18 @@ export function hybridTones(pcm: Buffer, rate: number, cues: number[][], cylinde
     for (let i = 0; i < frames; i++)
       window[i] =
         pcm.readFloatLE(8 * (start + i)) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / frames));
+    const front = cue[10]! / (cylinders === 4 ? 15 : 30);
+    const turbo = 840 * (cylinders === 4 ? 0.52 + 1.88 * cue[7]! : 0.42 + 1.63 * cue[7]!);
+    // A front motor sweeping past the turbine can be louder. Split
+    // the two search bands at their midpoint and verify both peaks.
+    const split = Math.floor(Math.abs(front - turbo) / 2);
     const take = (source: string, expected: number) => {
-      const { peak, hz, aboveMean } = peakNear(window, rate, expected);
+      const { peak, hz, aboveMean } = peakNear(
+        window,
+        rate,
+        expected,
+        source === 'engine' ? Infinity : split,
+      );
       const row = { seconds, source, expected, hz, aboveMean };
       assert(
         peak > 0 && aboveMean > 3 && Math.abs(hz - expected) < Math.max(8, 0.045 * expected),
@@ -133,11 +143,11 @@ export function hybridTones(pcm: Buffer, rate: number, cues: number[][], cylinde
       readings.push(row);
     };
     take('engine', (cue[3]! * cylinders) / 120);
-    if ([5, 6, 7, 11.3, 11.55].includes(seconds)) {
+    if ([5, 6, 7, 11.3, 11.55].includes(seconds) || (cylinders === 4 && seconds === 9)) {
       assert(seconds < 10 ? cue[16]! > 0 : cue[12]! > 0);
-      take('front', cue[10]! / 30);
+      take('front', front);
     }
-    if ([5, 6, 8, 9].includes(seconds)) take('turbo', 840 * (0.42 + 1.63 * cue[7]!));
+    if ([5, 6, 8, 9].includes(seconds)) take('turbo', turbo);
     assert(Math.abs(cue[16]! + cue[17]! + cue[18]! - cue[11]!) < 1e-8);
   }
   return { readings };

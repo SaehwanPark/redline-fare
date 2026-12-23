@@ -12,7 +12,8 @@ const white = 0xffffff,
 
 // Separate wheel pods. Sweep the arch itself up to the roof of the pod so
 // that neither face nor inner liner can fill the tyre's circular cut-out.
-function pod(body: Body, p: VehiclePreset, side: number, front: boolean) {
+export function pod(body: Body, p: VehiclePreset, side: number, front: boolean) {
+  const sprint = p.track?.model === 'evo';
   const { paint, trim } = body;
   const well = wheelOpening(p),
     r = well.radius,
@@ -41,7 +42,7 @@ function pod(body: Body, p: VehiclePreset, side: number, front: boolean) {
   };
   const row = (d: number, h: number) => section(d, h);
   const stations: Point[][] = [];
-  const start = front ? -1.126 : -0.896,
+  const start = front ? (sprint ? -0.957 : -1.126) : -0.896,
     end = front ? 0.891 : 1.011;
   for (let i = 0; i <= 10; i++) stations.push(row(start - ((start + r) * i) / 10, -0.463));
   for (let i = 0; i <= archSegments; i++) {
@@ -87,7 +88,14 @@ function pod(body: Body, p: VehiclePreset, side: number, front: boolean) {
       q[5]![1] + 0.003 - 0.18 * sideOffset,
       q[5]![2],
     ];
-    face(trim, lemon, mark(a, 0.008), mark(b, 0.008), mark(b, 0.027), mark(a, 0.027));
+    face(
+      trim,
+      sprint ? 0xe9f5f1 : lemon,
+      mark(a, 0.008),
+      mark(b, 0.008),
+      mark(b, 0.027),
+      mark(a, 0.027),
+    );
   }
   for (const n of [0, stations.length - 1]) {
     const station = stations[n]!;
@@ -132,7 +140,11 @@ function pod(body: Body, p: VehiclePreset, side: number, front: boolean) {
     trim.add(
       new THREE.BoxGeometry(0.222, 0.017, 0.045)
         .rotateX(-0.24)
-        .translate(side * 0.91, 0.315 - 0.43 * (j * 0.057) ** 2, axle + j * 0.057),
+        .translate(
+          side * (sprint ? 0.696 : 0.91),
+          (sprint ? 0.313 : 0.315) - 0.43 * (j * 0.057) ** 2,
+          axle + j * 0.057,
+        ),
       carbon,
     );
   }

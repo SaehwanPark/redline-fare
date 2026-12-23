@@ -101,7 +101,7 @@ if (process.argv.includes('--long')) {
       runs.push(row);
     }
   save('endurance', { runs, wheels });
-  if (car === 'idr' || car === 'one') {
+  if (car === 'idr' || car === 'one' || car === 'evo') {
     const energy = read<{
       results: { hash: string; ticks: number; maxEnergyError: number; maxBrakeError: number }[];
     }>(car + '-energy');
@@ -116,7 +116,37 @@ if (process.argv.includes('--long')) {
       );
     });
     save('energy', energy);
-    if (car === 'one') {
+    if (car === 'evo') {
+      const crests = read<
+        {
+          input: string;
+          poses: string;
+          groups: { minBody: number; maxRayError: number; events: unknown[] }[];
+        }[]
+      >('evo-crests');
+      assert.equal(crests.length, seeds.length);
+      for (const [i, run] of crests.entries()) {
+        const expected = reports.find((r) => r.seed === seeds[i])!;
+        assert(run.input === expected.input && run.poses === expected.poses);
+        assert(
+          run.groups.length === 4 &&
+            run.groups.every((g) => g.minBody > 0 && g.maxRayError < 0.001),
+        );
+        assert(run.groups.some((g) => g.events.length > 0));
+      }
+      const boost = read<{
+        enabled: { peakKW: number; peakRegen: number };
+        disabled: { peakKW: number; peakRegen: number };
+      }>('evo-boost');
+      assert(
+        boost.enabled.peakKW > boost.disabled.peakKW &&
+          boost.enabled.peakRegen > 0 &&
+          boost.disabled.peakRegen === 0,
+      );
+      save('crests', crests);
+      save('boost', boost);
+      save('grip', read('evo-grip'));
+    } else if (car === 'one') {
       const audit = read<{
         pull: { peak: number; top: number };
         mountDelta: number[];
@@ -197,8 +227,8 @@ for (const backend of ['webgpu', 'webgl2']) {
         ? sixCylinderTones(pcm, info.rate, cues)
         : car === 'idr'
           ? motorTones(pcm, info.rate, cues, levels)
-          : car === 'one'
-            ? hybridTones(pcm, info.rate, cues, 6)
+          : car === 'one' || car === 'evo'
+            ? hybridTones(pcm, info.rate, cues, car === 'evo' ? 4 : 6)
             : undefined,
     samples: cues.filter((_, i) => i % 12 === 0).map((c, i) => [...c, levels[12 * i]]),
   };
@@ -239,7 +269,7 @@ for (const backend of ['webgpu', 'webgl2']) {
     const ticks: number[] = shots.map((r) => r.tick);
     if (reference) assert.deepEqual(ticks, reference);
     else reference = ticks;
-    if (car === 'idr' || car === 'one') {
+    if (car === 'idr' || car === 'one' || car === 'evo') {
       const wing = read<ReturnType<Window['legendProbe']['wing']>>(folder + '/' + key + '.wing');
       assert.deepEqual(
         wing.map((w) => w.state),
@@ -252,14 +282,17 @@ for (const backend of ['webgpu', 'webgl2']) {
           wing[3]!.service > 500,
       );
       assert(shots.every((s) => s.wing && s.wing[0] === s.wing[1]));
-      if (car === 'one') {
+      if (car === 'one' || car === 'evo') {
         assert(
           [...shots, ...wing].every(
             ({ vents }) =>
-              vents?.blades.length === 5 && vents.blades.every((a) => a === vents.angle),
+              vents?.blades.length === (car === 'one' ? 5 : 1) &&
+              vents.blades.every((a) => a === vents.angle),
           ),
         );
-        assert(wing.every((w) => w.vents!.angle === 0.49 * (1 - w.opening)));
+        assert(
+          wing.every((w) => w.vents!.angle === (car === 'one' ? 0.49 : 0.105) * (1 - w.opening)),
+        );
       }
       save(key + '-wing', wing);
     }

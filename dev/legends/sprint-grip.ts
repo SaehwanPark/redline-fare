@@ -138,7 +138,7 @@ async function circle(sign: number, mu: number, previous = false) {
 }
 const before = steady(true),
   after = steady(false),
-  runs = [];
+  runs: Awaited<ReturnType<typeof circle>>[] = [];
 for (const sign of [-1, 1]) {
   runs.push(await circle(sign, 1.96, true));
   for (const mu of [2.38, 2.4, 2.42, 2.44, 2.46, 2.48]) runs.push(await circle(sign, mu));

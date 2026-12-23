@@ -1149,6 +1149,15 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/track-sprint.ts",
+      "purpose": "Original V4 sprint body, moving diffuser, stabiliser and rear wing",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/circuit-coachwork.ts",
       "purpose": "Original circuit lamp, wheel and aero detailing",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
