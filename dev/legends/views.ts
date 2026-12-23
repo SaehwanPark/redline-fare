@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 
 // Published dimensions in millimetres. A missing datum is never treated as zero.
 const references: Record<Legend, (number | null)[]> = {
+  idr: [5219, 2350, 979, 2850],
   gt2: [4549, 1880, 1297, 2453],
   gt3: [4572, 1900, 1322, 2457],
 };

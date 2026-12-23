@@ -1,3 +1,4 @@
+import { ElectricDrive } from './electric-drive';
 import { clamp } from '../shared/math';
 import type { TrackSpec, VehiclePreset } from '../shared/presets';
 import type { TrackTelemetry } from '../shared/types';
@@ -11,9 +12,11 @@ export function aerodynamicLoads(
   out: TrackTelemetry,
 ) {
   const pressure = 0.5 * 1.225 * speedSq;
-  out.frontDownN = pressure * spec.frontLiftArea;
-  out.rearDownN = pressure * spec.rearLiftArea;
-  out.dragN = pressure * dragArea;
+  const opening = out.electric?.opening ?? 0;
+  const load = pressure * (1 - opening * (spec.electric?.loadReduction ?? 0));
+  out.frontDownN = load * spec.frontLiftArea;
+  out.rearDownN = load * spec.rearLiftArea;
+  out.dragN = pressure * dragArea * (1 - opening * (spec.electric?.dragReduction ?? 0));
 }
 
 export function bumpForce(compression: number, travel: number, rate: number) {
@@ -34,7 +37,13 @@ export class TrackDynamics implements TrackTelemetry {
   absMask = 0;
   angularLimits = 0;
   private readonly pressure = new Float64Array(4).fill(1);
-  constructor(readonly spec: TrackSpec) {}
+  readonly electric?: ElectricDrive;
+  constructor(readonly spec: TrackSpec) {
+    if (spec.electric) {
+      this.electric = new ElectricDrive(spec.electric);
+      this.cylinders = 0;
+    }
+  }
   drive(
     p: VehiclePreset,
     out: DrivetrainOutput,
@@ -42,6 +51,8 @@ export class TrackDynamics implements TrackTelemetry {
     throttle: number,
     rpm: number,
     dt: number,
+    brake = 0,
+    lateral = 0,
   ) {
     const turbo = this.spec.model === 'gt2';
     const demandBoost = turbo ? throttle * clamp((rpm - 1300) / 1300, 0, 1) : 0;
@@ -56,11 +67,19 @@ export class TrackDynamics implements TrackTelemetry {
     out.rearLeftTorqueNm *= response;
     const omega = Math.abs(speed) / p.wheelRadiusM;
     const demand = 2 * Math.abs(out.frontLeftTorqueNm + out.rearLeftTorqueNm);
-    const ratio = Math.min(
+    let ratio = Math.min(
       1,
       (throttle * 1000 * this.spec.powerKW * p.drivetrain.drivetrainEfficiency) /
         Math.max(1, demand * omega),
     );
+    if (this.electric) {
+      this.electric.begin(speed, throttle, brake, lateral, rpm, dt);
+      const kw = Math.min(
+        this.spec.powerKW,
+        (demand * omega * ratio) / (1000 * p.drivetrain.drivetrainEfficiency),
+      );
+      ratio *= this.electric.supply(kw, dt);
+    }
     out.frontRightTorqueNm = out.frontLeftTorqueNm *= ratio;
     out.rearRightTorqueNm = out.rearLeftTorqueNm *= ratio;
     this.axleFrontNm = 2 * out.frontLeftTorqueNm;

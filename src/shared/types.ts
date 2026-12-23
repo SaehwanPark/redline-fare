@@ -138,7 +138,24 @@ export interface PoleSnapshot {
   readonly impulse: number;
 }
 
+export interface ElectricTelemetry {
+  motorRpm: number;
+  motorKW: number;
+  regenKW: number;
+  serviceN: number;
+  regenN: number;
+  frictionN: number;
+  energyKWh: number;
+  capacityKWh: number;
+  deliveredKWh: number;
+  recoveredKWh: number;
+  lossesKWh: number;
+  opening: number;
+  wingRad: number;
+}
+
 export interface TrackTelemetry {
+  readonly electric?: Readonly<ElectricTelemetry>;
   boost: number;
   cylinders: number;
   frontDownN: number;
