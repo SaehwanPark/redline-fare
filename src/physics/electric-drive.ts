@@ -14,6 +14,7 @@ export class ElectricDrive implements ElectricTelemetry {
   recoveredKWh = 0;
   lossesKWh = 0;
   opening = 0;
+  private steady = 0;
   wingRad = 0.37;
   energyKWh: number;
   readonly capacityKWh: number;
@@ -25,11 +26,19 @@ export class ElectricDrive implements ElectricTelemetry {
     this.motorRpm = rpm;
     this.motorKW = this.regenKW = 0;
     this.regenN = this.serviceN = this.frictionN = 0;
-    const straight = speed > 35 && pedal > 0.8 && Math.abs(lateral) < 3;
+    // Brief steering corrections must not chatter the actuator. Require a
+    // sustained straight to arm, then allow a wider band until the next bend.
+    const armed = this.steady >= 0.55;
+    const straight =
+      brake === 0 &&
+      speed > 35 &&
+      pedal > (armed ? 0.65 : 0.8) &&
+      Math.abs(lateral) < (armed ? 4.5 : 3);
+    this.steady = straight ? Math.min(0.55, this.steady + dt) : 0;
     this.opening =
       brake > 0
         ? 0
-        : straight
+        : this.steady >= 0.55
           ? Math.min(1, this.opening + 4 * dt)
           : Math.max(0, this.opening - 10 * dt);
     this.wingRad = 0.37 - 0.335 * this.opening;

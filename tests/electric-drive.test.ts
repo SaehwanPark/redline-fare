@@ -65,7 +65,13 @@ describe('single reduction electric prototype', () => {
       return [d.dragN, d.frontDownN, d.rearDownN];
     };
     const full = sample();
-    for (let i = 0; i < 36; i++) e.begin(60, 1, 0, 0, 13369, dt);
+    for (let step = 0; step < 6; step++) {
+      for (let i = 0; i < 60; i++) e.begin(60, 1, 0, 0, 13369, dt);
+      e.begin(60, 1, 0, 3.9, 13369, dt);
+      expect(e.opening).toBe(0);
+    }
+    for (let i = 0; i < 102; i++) e.begin(60, 1, 0, 0, 13369, dt);
+    e.begin(60, 0.7, 0, 3.9, 13369, dt);
     expect(e.opening).toBe(1);
     const reduced = sample();
     full.forEach((v, i) => expect(reduced[i]).toBeCloseTo(v * 0.8));

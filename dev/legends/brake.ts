@@ -11,7 +11,7 @@ const p = legendPreset('idr'),
   electric = track.electric!;
 const d = new TrackDynamics(track);
 function loads(pedal: number, brake: number) {
-  for (let i = 0; i < 36; i++) d.electric!.begin(60, pedal, brake, 0, 13369, 1 / 120);
+  for (let i = 0; i < 102; i++) d.electric!.begin(60, pedal, brake, 0, 13369, 1 / 120);
   aerodynamicLoads(track, p.dragAreaCdA, 60 ** 2, d);
   return { angle: d.electric!.wingRad, drag: d.dragN, front: d.frontDownN, rear: d.rearDownN };
 }

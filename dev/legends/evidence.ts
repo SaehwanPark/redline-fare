@@ -1,4 +1,4 @@
-import { sixCylinderTones } from './tone';
+import { sixCylinderTones, motorTones } from './tone';
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { gunzipSync } from 'node:zlib';
@@ -79,6 +79,59 @@ for (const [i, c] of contacts.entries()) {
   assert.equal(Math.max(0, ...c.landings.map((l) => l.end - l.start)), r.maxAir);
 }
 save('contacts', contacts);
+if (process.argv.includes('--long')) {
+  const wheels = read<typeof contacts>('long/' + car + '-contacts');
+  const runs: Report[] = [];
+  for (const id of ['gp', 'north', 'south'])
+    for (const device of devices) {
+      const path = 'long/' + car + '-' + id + '-' + device;
+      const row = read<Report>(path),
+        w = wheels[runs.length]!;
+      assert(row.id === id && row.device === device && row.valid === 5 && row.results.length === 5);
+      assert(
+        row.results.every((l) => !l.fault) &&
+          [row.speed, row.vertical, row.angular, row.collisions, row.revisions].every(
+            (n) => n === 0,
+          ),
+      );
+      assert(row.input === digest(gunzipSync(readFileSync(root + '/' + path + '.f64.gz'))));
+      assert(row.ghost === digest(readFileSync(root + '/' + path + '.ghost')));
+      assert(w.id === id && w.suffix === device && w.samples === row.ticks * 12);
+      assert(w.minSpace > 0 && w.maxPlane < 0.002 && w.maxPatch < 0.001);
+      runs.push(row);
+    }
+  save('endurance', { runs, wheels });
+  if (car === 'idr') {
+    const energy = read<{
+      results: { hash: string; ticks: number; maxEnergyError: number; maxBrakeError: number }[];
+    }>(car + '-energy');
+    assert(energy.results.length === reports.length + runs.length);
+    [...reports, ...runs].forEach((r, i) => {
+      const e = energy.results[i]!;
+      assert(
+        e.hash === r.input &&
+          e.ticks === r.ticks &&
+          e.maxEnergyError < 1e-7 &&
+          e.maxBrakeError < 1e-7,
+      );
+    });
+    save('energy', energy);
+    const brake = read<{ equal: boolean; brake: { distance: number; regen: number }[] }>(
+      'idr-brake',
+    );
+    assert(
+      brake.equal &&
+        brake.brake.length === 3 &&
+        brake.brake.every((s) => s.distance === brake.brake[0]!.distance),
+    );
+    assert(
+      !brake.brake[0]!.regen &&
+        brake.brake[1]!.regen > 0 &&
+        brake.brake[2]!.regen > brake.brake[1]!.regen,
+    );
+    save('brake', brake);
+  }
+}
 const folder = 'views/' + car;
 const dimensions = read<{ error: (number | null)[] }>(folder);
 assert(dimensions.error.every((x) => x === null || Math.abs(x) <= 2));
@@ -119,7 +172,12 @@ for (const backend of ['webgpu', 'webgl2']) {
   audio[backend] = {
     ...info,
     hash: digest(pcm),
-    tones: car === 'gt2' || car === 'gt3' ? sixCylinderTones(pcm, info.rate, cues) : undefined,
+    tones:
+      car === 'gt2' || car === 'gt3'
+        ? sixCylinderTones(pcm, info.rate, cues)
+        : car === 'idr'
+          ? motorTones(pcm, info.rate, cues, levels)
+          : undefined,
     samples: cues.filter((_, i) => i % 12 === 0).map((c, i) => [...c, levels[12 * i]]),
   };
   if (backend === 'webgpu')
@@ -159,6 +217,21 @@ for (const backend of ['webgpu', 'webgl2']) {
     const ticks: number[] = shots.map((r) => r.tick);
     if (reference) assert.deepEqual(ticks, reference);
     else reference = ticks;
+    if (car === 'idr') {
+      const wing = read<ReturnType<Window['legendProbe']['wing']>>(folder + '/' + key + '.wing');
+      assert.deepEqual(
+        wing.map((w) => w.state),
+        ['start', 'moving', 'open', 'braking'],
+      );
+      assert(
+        wing.every((w) => w.angle === w.rendered) &&
+          wing[2]!.opening === 1 &&
+          wing[3]!.opening === 0 &&
+          wing[3]!.service > 500,
+      );
+      assert(shots.every((s) => s.wing && s.wing[0] === s.wing[1]));
+      save(key + '-wing', wing);
+    }
     views[key] = shots;
     for (const angle of ['chase', 'hood']) {
       const mark = hour === 'day' ? 4824 : 19107;
