@@ -22,6 +22,8 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [1.41.0 차량 필터](docs/competition-selection.md)에서 전체 13대와 이전 기록의 호환성을 확인했다. `node scripts/competition-selection.mjs`는 Chrome 주행 결과와 프레임 표본을 재검사한다.
 
+[1.42.0 AI 고스트](docs/competition-ghosts.md)는 `node --import tsx dev/competition/references.ts --check`로 순정 일반차 24개의 입력을 재생한다. `dev/competition/ghosts.ts`는 Chrome에서 전체 39개의 파일 선택을 확인하고 `ghost-faults.ts`는 손상·지연과 재시도를 확인한다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서
