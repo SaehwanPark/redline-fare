@@ -1,3 +1,4 @@
+import { focusPrimary } from './circuit-focus';
 import { LapAward, legendNames } from './LegendChallenge';
 import { ghostChoice, targetCar } from '../shared/circuit/challenge';
 import { legends, records } from '../shared/circuit/legends';
@@ -420,7 +421,7 @@ export function CircuitHud({
               </div>
             )}
             {attack && <LapTable clock={c} en={en} />}
-            <button class="ct-go" onClick={toggle} autoFocus>
+            <button class="ct-go" onClick={toggle} ref={focusPrimary}>
               {t('계속 주행', 'Resume')} <span>{gamepad ? 'B' : 'Esc'}</span>
             </button>
             {practice ? (

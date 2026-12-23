@@ -19,6 +19,10 @@ await chromeBuild(async (browser, url, fallback) => {
       const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
       page.setDefaultTimeout(10000);
       const errors: string[] = [];
+      let requests = 0;
+      page.on('request', (r) => {
+        if (r.url().includes('/ghosts/')) requests++;
+      });
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('console', (m) => {
         if (m.type() === 'error') errors.push(m.text());
@@ -79,6 +83,11 @@ await chromeBuild(async (browser, url, fallback) => {
             () => document.querySelector('.ct-go')!.getBoundingClientRect().bottom <= innerHeight,
           ),
         );
+        assert(
+          await page.evaluate(
+            () => document.querySelector('.ct-menu')!.scrollHeight <= innerHeight,
+          ),
+        );
         await shot('menu');
         await nav.launch();
         assert.match(await page.innerText('.ct-clock'), /AI/);
@@ -99,6 +108,15 @@ await chromeBuild(async (browser, url, fallback) => {
         await rest(page);
         const speed = Number(await page.innerText('.ct-speed strong'));
         assert(speed > 4);
+        assert(
+          await page.evaluate(() => {
+            const elements = document.querySelectorAll('.ct-clock,.ct-speed,.ct-buttons button');
+            return Array.from(elements).every((e) => {
+              const b = e.getBoundingClientRect();
+              return b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight;
+            });
+          }),
+        );
         await shot('chase');
         if (pad) await nav.press(4);
         else if (keyboard) await page.keyboard.press('v');
@@ -107,6 +125,7 @@ await chromeBuild(async (browser, url, fallback) => {
         await shot('hood');
         assert.equal(await page.getAttribute('.ct-view', 'aria-pressed'), 'true');
         await nav.pause();
+        assert(await page.evaluate(() => document.activeElement?.matches('.ct-stop .ct-go')));
         const paused = await page.innerText('.ct-speed');
         await rest(page, 30);
         assert.equal(await page.innerText('.ct-speed'), paused);
@@ -129,11 +148,26 @@ await chromeBuild(async (browser, url, fallback) => {
         );
         const car = page.locator('.ct-selects select').first();
         await car.selectOption(language === 'en' ? 'rr_classic' : 'gt3');
+        const setup = await page.evaluate(() => {
+          const current = localStorage.getItem('redline-fare:circuit:v1');
+          Storage.prototype.setItem = () => {
+            throw new DOMException('Full', 'QuotaExceededError');
+          };
+          return current;
+        });
         await nav.launch();
+        assert.equal(await page.locator('.ct-clock [role=alert]').count(), 1);
         await nav.pause();
         await nav.leave();
+        assert.equal(
+          await page.evaluate(() => localStorage.getItem('redline-fare:circuit:v1')),
+          setup,
+        );
+        assert.deepEqual(await saved(), before);
+        assert.equal(await car.inputValue(), language === 'en' ? 'rr_classic' : 'gt3');
         assert.deepEqual(errors, []);
-        rows.push({ language, device, speed, errors });
+        assert.equal(requests, 0);
+        rows.push({ language, device, speed, quota: true, requests, errors });
         console.log(backend, language, device, speed);
       } catch (e) {
         console.error(errors, await page.innerText('body'));
