@@ -1,3 +1,5 @@
+import { ghostChoices, referenceId, type GhostChoice } from './challenge';
+import { legends, type Legend } from './legends';
 import { validSection } from './practice';
 import type { DriverSettings } from '../driver-settings';
 import { isVehicleId, isDrivingMode, type VehicleId, type DrivingMode } from '../presets';
@@ -13,6 +15,9 @@ export const courses = [
 export type CourseId = (typeof courses)[number]['id'];
 export interface Setup {
   id: CourseId;
+  group: 'road' | 'legends';
+  legend: Legend;
+  legendGhost: GhostChoice;
   car: VehicleId;
   mode: DrivingMode;
   parts: UpgradeLoadout;
@@ -28,8 +33,13 @@ export function parseSetup(value: unknown): Setup {
   const r = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
   const id = courses.find((c) => c.id === r.id)?.id ?? 'gp';
   const practice = validSection(id, r.practice) ? r.practice : null;
+  const legend = legends.find((c) => c === r.legend);
   return {
     id,
+    group: r.group === 'legends' && legend ? 'legends' : 'road',
+    legend: legend ?? legends[0],
+    legendGhost:
+      ghostChoices.find((c) => c === r.legendGhost) ?? (r.ghost === false ? 'off' : 'ai'),
     practice,
     ghost: r.ghost !== false,
     guide: r.guide !== false,
@@ -42,6 +52,16 @@ export function parseSetup(value: unknown): Setup {
   };
 }
 export function recordKey(s: Setup, version: number, settings: DriverSettings) {
+  if (s.group === 'legends')
+    return [
+      'redline-fare',
+      'lap',
+      referenceId(s.id, version, s.legend),
+      'Sport',
+      settings.scheme,
+      settings.keyboard,
+      settings.mouse,
+    ].join(':');
   const { suspension, turbo, tires, brakes } = s.parts;
   const { response, countersteer, stability } = settings.assists;
   return [
