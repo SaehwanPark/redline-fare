@@ -121,7 +121,7 @@ function Series({ crown, page, en, change, go, resetCrown, loading }: Props) {
       </section>
       <fieldset class="ct-setup ct-event-card" disabled={loading}>
         <div class="ct-tour-title">
-          <h2>{next ? course.name : t('시리즈 완주', 'Series complete')}</h2>
+          <h2>{next ? course.name : t('시리즈 종료', 'Series complete')}</h2>
           <b>{next ? next.contest.laps + ' LAP' : 'P' + rank}</b>
         </div>
         <div class="ct-event-plan">

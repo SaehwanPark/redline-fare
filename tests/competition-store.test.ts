@@ -13,6 +13,9 @@ function device() {
     getItem(key: string) {
       return files.get(key) ?? null;
     },
+    removeItem(key: string) {
+      files.delete(key);
+    },
     setItem(key: string, value: string) {
       if (this.full) throw new Error('Quota');
       files.set(key, value);
@@ -74,8 +77,23 @@ describe('Competition results', () => {
     expect(disk.files.get(b)).toBe('{');
     empty.startFresh();
     expect(empty.notice).toBe('saved');
+    expect(disk.open().notice).toBe('saved');
     expect(disk.open().results.crown).toBeNull();
     expect(disk.open().results.rivals.cleared).toBe(0);
+  });
+  it('retains unreadable slots until an explicit reset succeeds, even after a quota error', () => {
+    const disk = device();
+    for (const key of competitionKeys) disk.files.set(key, 'broken');
+    const book = disk.open();
+    disk.port.full = true;
+    book.startFresh();
+    expect(book.notice).toBe('tab');
+    for (const key of competitionKeys) expect(disk.files.get(key)).toBe('broken');
+    disk.port.full = false;
+    book.retry();
+    expect(disk.open().notice).toBe('saved');
+    expect(disk.open().results).toEqual(book.results);
+    expect(disk.files.get('redline-fare:circuit:v1')).toBe('solo');
   });
   it('keeps tab progress and can retry a failed write without rescoring', () => {
     const disk = device();

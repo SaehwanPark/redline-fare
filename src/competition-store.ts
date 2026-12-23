@@ -7,7 +7,7 @@ export const competitionKeys = [
   'redline-fare:competition:v1:a',
   'redline-fare:competition:v1:b',
 ] as const;
-type StoragePort = Pick<Storage, 'getItem' | 'setItem'>;
+type StoragePort = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 interface Results {
   readonly crown: Crown | null;
   readonly rivals: Rivals;
@@ -84,7 +84,10 @@ export class CompetitionBook {
           this.current = slot.results;
         }
       }
-      if (this.notice === 'recovered' && !this.sequence) this.notice = 'invalid';
+      if (this.notice === 'recovered' && !this.sequence) {
+        this.notice = 'invalid';
+        if (this.saved[0] === null) this.next = 1;
+      }
     } catch {
       this.notice = 'tab';
     }
@@ -112,6 +115,12 @@ export class CompetitionBook {
       this.saved[this.next] = raw;
       this.next = 1 - this.next;
       this.sequence = slot.sequence;
+      // Explicit fresh start succeeded. Discard a second unreadable slot
+      // only now, so a failed write leaves the originals intact for retry.
+      if (this.sequence === 1 && this.saved[this.next] !== null) {
+        port.removeItem(competitionKeys[this.next]!);
+        this.saved[this.next] = null;
+      }
       this.notice = 'saved';
     } catch {
       this.notice = 'tab';

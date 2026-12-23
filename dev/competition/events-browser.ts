@@ -42,6 +42,7 @@ await chromeBuild(async (browser, url, fallback) => {
     const record = new CompetitionBook(() => ({
       getItem: (k) => raw[competitionKeys.findIndex((key) => key === k)] ?? null,
       setItem: () => assert.fail('read only'),
+      removeItem: () => assert.fail('read only'),
     }));
     assert.equal(record.notice, 'saved');
     return record.results;
@@ -122,7 +123,7 @@ await chromeBuild(async (browser, url, fallback) => {
         standings(crown).map((r) => String(r.points)),
       );
       const next = await page.innerText('.ct-event-card h2');
-      assert.match(next, [/Südschleife/, /Nordschleife/, /완주|complete/][i]!);
+      assert.match(next, [/Südschleife/, /Nordschleife/, /종료|complete/][i]!);
       assert.equal(await page.locator('.ct-crown-car').count(), 0);
       console.log(backend, heat.id, heat.ranks, next, stats.calls);
       races.push({ heat, input, pending, stats, values, next });
@@ -162,8 +163,9 @@ await chromeBuild(async (browser, url, fallback) => {
     const raw = await store();
     await page.evaluate((keys) => {
       const [a, b] = keys;
-      const sequence = (k: string) => JSON.parse(localStorage.getItem(k)!).sequence;
-      localStorage.setItem(sequence(a) > sequence(b) ? a : b, '{');
+      const first = JSON.parse(localStorage.getItem(a)!).sequence;
+      const second = JSON.parse(localStorage.getItem(b)!).sequence;
+      localStorage.setItem(first > second ? a : b, '{');
     }, competitionKeys);
     await reopen();
     assert.match(await page.innerText('.ct-saving'), /직전|restored/);
@@ -185,6 +187,10 @@ await chromeBuild(async (browser, url, fallback) => {
     await page.click('.ct-events-link');
     await page.click('.ct-confirm');
     await waitFor(page, '.ct-crown-car');
+    await reopen();
+    assert.equal(await page.locator('.ct-saving[role=alert]').count(), 0);
+    const fresh = await saved();
+    assert.deepEqual(fresh, { crown: null, rivals: { cleared: 0, last: [] } });
     await page.click('.ct-tab-rivals');
     assert.equal(await page.locator('.ct-rival-list button:disabled').count(), 4);
     assert.deepEqual(await unrelated(), before);
@@ -201,6 +207,7 @@ await chromeBuild(async (browser, url, fallback) => {
         final,
         raw,
         recovered,
+        fresh,
         errors,
       }),
     );

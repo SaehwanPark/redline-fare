@@ -12,7 +12,7 @@ await arenaTest(
       await page.evaluate(() => {
         const set = Storage.prototype.setItem;
         Storage.prototype.setItem = function (k, v) {
-          if (k.startsWith('redline-fare:competition:'))
+          if (k.startsWith('redline-fare:competition:') && !sessionStorage.getItem('allow'))
             throw new DOMException('Full', 'QuotaExceededError');
           set.call(this, k, v);
         };
@@ -100,8 +100,23 @@ await arenaTest(
         Object.keys(localStorage).filter((k) => k.startsWith('redline-fare:competition:')).length,
     );
     assert.equal(saved, i === 2 ? 0 : 2);
+    if (i === 2) {
+      await button('.ct-save-again');
+      assert.equal(await page.locator('.ct-saving[role=alert]').count(), 1);
+      await page.evaluate(() => sessionStorage.setItem('allow', 'yes'));
+      await button('.ct-save-again');
+      assert.equal(await page.locator('.ct-saving[role=alert]').count(), 0);
+      await page.reload();
+      await nav.enter();
+      await button('.ct-events-link');
+      await waitFor(page, '.ct-standings');
+      assert.match(await page.innerText('.ct-standings .ct-own'), /DNF/);
+      assert.match(await page.innerText('.ct-event-card h2'), /Südschleife/);
+      await button('.ct-tab-rivals');
+      assert.match(await page.innerText('.ct-event-card'), /패배|loss/);
+    }
     assert.equal(await solo(), before);
     await button('.ct-event-back');
-    return { model: models[model], score, leader: en ? 1 : 0, saved };
+    return { model: models[model], score, leader: en ? 1 : 0, saved, retried: i === 2 };
   },
 );

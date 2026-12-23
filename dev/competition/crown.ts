@@ -25,6 +25,7 @@ const open = () =>
   new CompetitionBook(() => ({
     getItem: (k) => store.get(k) ?? null,
     setItem: (k, v) => store.set(k, v),
+    removeItem: (k) => store.delete(k),
   }));
 let book = open();
 const rounds = [];
