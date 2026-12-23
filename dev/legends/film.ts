@@ -1,3 +1,9 @@
+import {
+  wheelOpening,
+  trackBodyY,
+  rolledLip,
+  archSegments,
+} from '../../src/renderer/vehicle-arches';
 import { Vector3, Quaternion } from 'three';
 import { visibility } from '../art/sight';
 import type { SessionHooks } from '../../src/center-session';
@@ -27,6 +33,7 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
     return renderer.renderFrame(v, 1, 1 / 60, 1000 / 60, 0, blank, blank, 0);
   }
   const inspect = () => {
+    const well = wheelOpening(spec);
     const shadow = rig.tyreShadows.geometry.getAttribute('position');
     const center = new Vector3(),
       corner = new Vector3(),
@@ -51,10 +58,10 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
             .applyQuaternion(q)
             .add(pivot.position)
             .applyMatrix4(body);
-          const distance = Math.hypot(Math.max(0, point.y + 0.278), point.z - z);
+          const distance = Math.hypot(Math.max(0, point.y - (well.y + trackBodyY)), point.z - z);
           minClearance = Math.min(
             minClearance,
-            (radius + 0.1 - 0.014) * Math.cos(Math.PI / 40) - distance,
+            (well.radius - rolledLip) * Math.cos(Math.PI / (2 * archSegments)) - distance,
           );
         }
       }

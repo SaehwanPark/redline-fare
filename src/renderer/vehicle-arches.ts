@@ -3,6 +3,8 @@ import type { MeshBatch, Point } from './mesh-batch';
 
 // The arch plane is local to the coachwork, not the road. Leave room for
 // the tread and the swept leading shoulder during pitch and steering.
+// Chassis-space offset of the independently drawn circuit panels.
+export const trackBodyY = 0.351;
 export const archSegments = 20;
 export const rolledLip = 0.014;
 export function wheelOpening(p: VehiclePreset) {

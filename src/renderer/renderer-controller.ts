@@ -255,11 +255,12 @@ export class RendererController {
     veh.root.position.copy(this.interpPos);
     veh.root.quaternion.copy(this.interpQuat);
 
-    // Visual-only weight-transfer exaggeration (1.3-1.5x) isolated from Rapier physics collider
+    // The stiff race cars already pitch and roll with the sprung body.
+    // The extra road-car lean would drive the outer fender into the tyre.
     this.tiltEuler.set(
-      snapshot.weightTransfer.visualPitchRad,
+      snapshot.track ? 0 : snapshot.weightTransfer.visualPitchRad,
       0,
-      snapshot.weightTransfer.visualRollRad,
+      snapshot.track ? 0 : snapshot.weightTransfer.visualRollRad,
     );
     veh.bodyTiltGroup.rotation.copy(this.tiltEuler);
 

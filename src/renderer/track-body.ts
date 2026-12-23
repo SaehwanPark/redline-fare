@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MeshBatch, type Point } from './mesh-batch';
-import { lowerFlank } from './vehicle-arches';
+import { lowerFlank, trackBodyY } from './vehicle-arches';
 import { buildCabin, buildShoulder, bumper } from './vehicle-panels';
 import type { VehiclePreset } from '../shared/presets';
 
@@ -115,7 +115,7 @@ export function trackBody(p: VehiclePreset) {
   const rs = p.track?.model === 'gt3',
     w = p.halfWidthM - 0.014,
     l = p.halfLengthM - 0.027;
-  const roof = rs ? 0.29 : 0.264;
+  const roof = rs ? 0.272 : 0.246;
   buildShoulder(paint, w, l, -0.94, 1.68);
   buildCabin(paint, glass, trim, w - 0.045, roof, -0.94, 1.68, -0.24, 0.495, 0.582, false, true);
   for (const sign of [-1, 1]) bumper(paint, w, l, sign);
@@ -233,7 +233,7 @@ export function trackBody(p: VehiclePreset) {
   wing(body, rs, l);
   for (const part of Object.values(body)) {
     part.shape(coupe);
-    part.translateY(0.333);
+    part.translateY(trackBodyY);
   }
   return body;
 }
