@@ -139,6 +139,8 @@ export interface PoleSnapshot {
 }
 
 export interface TrackTelemetry {
+  boost: number;
+  cylinders: number;
   frontDownN: number;
   rearDownN: number;
   dragN: number;
