@@ -1,8 +1,11 @@
+import { FixedSetup, RecordSummary, legendNames } from './LegendChallenge';
+import { legends } from '../shared/circuit/legends';
+import { targetCar } from '../shared/circuit/challenge';
 import { sections, type Section } from '../shared/circuit/practice';
 import index from '../data/generated/circuit-index.json';
-import { courses, times, type Setup, type CourseId } from '../shared/circuit/setup';
-import { DRIVING_MODE_ORDER, VEHICLE_PRESET_ORDER, VEHICLE_PRESETS } from '../shared/presets';
-import { UPGRADE_SLOTS, isUpgradeTier, applyUpgradeLoadout } from '../shared/upgrades';
+import { circuitPreset, courses, times, type Setup, type CourseId } from '../shared/circuit/setup';
+import { VEHICLE_PRESET_ORDER, VEHICLE_PRESETS } from '../shared/presets';
+import { CircuitTuning } from './CircuitTuning';
 import type { Language } from '../shared/driver-settings';
 import { formatTime } from '../shared/circuit/timing';
 import './circuit.css';
@@ -113,28 +116,9 @@ export function CircuitMenu({
     map = index[s.id];
   const practice = sections(s.id, map);
   const section = s.practice === null ? null : practice[s.practice]!;
-  const spec = applyUpgradeLoadout(VEHICLE_PRESETS[s.car], s.parts).preset;
-  const values = {
-    suspension: [
-      (spec.suspension.springRateNm / 1000).toFixed(1) + ' N/mm',
-      t('스프링 강성', 'Spring rate'),
-    ],
-    turbo: [Math.round(spec.drivetrain.peakTorqueNm) + ' N·m', t('최대 토크', 'Peak torque')],
-    tires: [
-      'μ ' + spec.tire.peakMu.toFixed(2),
-      t('타이어 최대 마찰 계수', 'Peak tire friction coefficient'),
-    ],
-    brakes: [
-      (spec.brakeForceMaxN / 1000).toFixed(1) + ' kN',
-      t('최대 제동력', 'Maximum braking force'),
-    ],
-  } as const;
-  const labels = [
-    t('서스펜션', 'Suspension'),
-    t('터보', 'Turbo'),
-    t('타이어', 'Tires'),
-    t('브레이크', 'Brakes'),
-  ];
+  const spec = circuitPreset(s);
+  const fixed = s.group === 'legends',
+    challenge = targetCar(s);
   const light = [t('아침', 'Morning'), t('낮', 'Midday'), t('노을', 'Sunset'), t('심야', 'Night')];
   return (
     <main class={section ? 'ct-menu ct-drills' : 'ct-menu'}>
@@ -145,7 +129,22 @@ export function CircuitMenu({
         <strong>
           <i class="ct-chequer" /> {t('서킷 주행', 'Circuit driving')}
         </strong>
-        <span>REDLINE FARE</span>
+        <div class="ct-roster" role="group" aria-label={t('차량 그룹', 'Car group')}>
+          <button
+            disabled={loading}
+            aria-pressed={!fixed}
+            onClick={() => change({ ...s, group: 'road' })}
+          >
+            {t('일반', 'Road')} · 8
+          </button>
+          <button
+            disabled={loading}
+            aria-pressed={fixed}
+            onClick={() => change({ ...s, group: 'legends' })}
+          >
+            Legends · 5
+          </button>
+        </div>
       </header>
       <div class="ct-layout">
         <section class="ct-guide">
@@ -165,16 +164,21 @@ export function CircuitMenu({
             <div class="ct-stamp">EIFEL / DE</div>
             <CourseMap id={s.id} section={section} />
             <div
-              class="ct-showroom"
+              class={fixed ? 'ct-showroom ct-legend-car' : 'ct-showroom'}
               aria-hidden="true"
               style={{
                 backgroundPositionY:
-                  (100 * VEHICLE_PRESET_ORDER.indexOf(s.car)) / (VEHICLE_PRESET_ORDER.length - 1) +
-                  '%',
+                  (fixed
+                    ? (100 * legends.indexOf(s.legend)) / (legends.length - 1)
+                    : (100 * VEHICLE_PRESET_ORDER.indexOf(s.car)) /
+                      (VEHICLE_PRESET_ORDER.length - 1)) + '%',
               }}
             />
             <div class="ct-track-name">
-              <small>{course.year}</small>
+              <small>
+                {course.year}
+                {challenge ? ' · ' + (map.length / 1000).toFixed(3) + ' km' : ''}
+              </small>
               <h1>{course.name}</h1>
             </div>
           </div>
@@ -191,32 +195,38 @@ export function CircuitMenu({
               fill="#54dbd32e"
             />
           </svg>
-          <div class="ct-measures">
-            <div>
-              <small>{t('한 바퀴', 'Length')}</small>
-              <b>
-                {(map.length / 1000).toFixed(3)} <em>km</em>
-              </b>
+          {challenge ? (
+            <RecordSummary car={challenge} best={best} en={en} />
+          ) : (
+            <div class="ct-measures">
+              <div>
+                <small>{t('한 바퀴', 'Length')}</small>
+                <b>
+                  {(map.length / 1000).toFixed(3)} <em>km</em>
+                </b>
+              </div>
+              <div>
+                <small>{t('고저차', 'Elevation range')}</small>
+                <b>
+                  {map.relief} <em>m</em>
+                </b>
+              </div>
+              <div>
+                <small>
+                  {section ? t('연습 거리', 'Section') : t('개인 최고', 'Personal best')}
+                </small>
+                <b>
+                  {section ? (
+                    <>
+                      {Math.round(section.to - section.from)} <em>m</em>
+                    </>
+                  ) : (
+                    formatTime(best)
+                  )}
+                </b>
+              </div>
             </div>
-            <div>
-              <small>{t('고저차', 'Elevation range')}</small>
-              <b>
-                {map.relief} <em>m</em>
-              </b>
-            </div>
-            <div>
-              <small>{section ? t('연습 거리', 'Section') : t('개인 최고', 'Personal best')}</small>
-              <b>
-                {section ? (
-                  <>
-                    {Math.round(section.to - section.from)} <em>m</em>
-                  </>
-                ) : (
-                  formatTime(best)
-                )}
-              </b>
-            </div>
-          </div>
+          )}
           <span class="ct-credit">
             © OpenStreetMap contributors · ODbL / © GeoBasis-DE / LVermGeoRP 2026
           </span>
@@ -264,16 +274,22 @@ export function CircuitMenu({
           )}
           <div class="ct-selects">
             <label>
-              {t('차량', 'Vehicle')}
+              {fixed ? 'Legends' : t('차량', 'Vehicle')}
               <select
-                value={s.car}
-                onChange={(e) =>
-                  change({ ...s, car: VEHICLE_PRESET_ORDER[e.currentTarget.selectedIndex]! })
-                }
+                value={fixed ? s.legend : s.car}
+                onChange={(e) => {
+                  const i = e.currentTarget.selectedIndex;
+                  if (i < 0) return;
+                  change(
+                    fixed ? { ...s, legend: legends[i]! } : { ...s, car: VEHICLE_PRESET_ORDER[i]! },
+                  );
+                }}
               >
-                {VEHICLE_PRESET_ORDER.map((id) => (
-                  <option value={id}>{VEHICLE_PRESETS[id].name}</option>
-                ))}
+                {fixed
+                  ? legends.map((id, i) => <option value={id}>{legendNames[i]}</option>)
+                  : VEHICLE_PRESET_ORDER.map((id) => (
+                      <option value={id}>{VEHICLE_PRESETS[id].name}</option>
+                    ))}
               </select>
             </label>
             <label>
@@ -288,42 +304,23 @@ export function CircuitMenu({
               </select>
             </label>
           </div>
-          <div class="ct-choice ct-mode">
-            {DRIVING_MODE_ORDER.map((mode) => (
-              <button aria-pressed={s.mode === mode} onClick={() => change({ ...s, mode })}>
-                {mode}
-              </button>
-            ))}
-          </div>
-          <div class="ct-parts">
-            {UPGRADE_SLOTS.map((slot, i) => (
-              <div class="ct-part">
-                <span>{labels[i]}</span>
-                <output
-                  title={values[slot][1]}
-                  aria-label={values[slot][1]}
-                  class={s.parts[slot] ? 'ct-upgraded' : ''}
-                >
-                  {values[slot][0]}
-                </output>
-                <div class="ct-choice">
-                  {[0, 1, 2].map((n) => (
-                    <button
-                      aria-label={labels[i] + ' ' + n}
-                      aria-pressed={n === s.parts[slot]}
-                      onClick={() => {
-                        if (isUpgradeTier(n)) change({ ...s, parts: { ...s.parts, [slot]: n } });
-                      }}
-                    >
-                      {n || t('순정', 'Stock')}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+          {fixed ? (
+            <FixedSetup
+              setup={s}
+              version={map.version}
+              spec={spec}
+              best={best}
+              en={en}
+              change={change}
+            />
+          ) : (
+            <CircuitTuning setup={s} spec={spec} en={en} change={change} />
+          )}
           <div class="ct-driver-options">
-            {s.attack && (
+            {fixed && (
+              <span class="ct-access">{t('면허·구매 불필요', 'No license or purchase')}</span>
+            )}
+            {s.attack && !fixed && (
               <label class="ct-ghost-toggle">
                 <input
                   type="checkbox"
@@ -358,10 +355,20 @@ export function CircuitMenu({
                       '1968년 복원판입니다. 옛 피트와 분기, Bocksberg와 Müllenbach 일부는 추정해 만들었습니다.',
                       '1968 reconstruction. The pits, junctions and parts of Bocksberg and Müllenbach are estimated.',
                     )
-                  : t(
-                      '면허 없이 모든 차량과 부품을 사용할 수 있습니다. 차고와 잔액은 그대로 유지됩니다.',
-                      'All cars and parts are available without a license. Your garage and balance stay unchanged.',
-                    )}
+                  : fixed
+                    ? challenge
+                      ? t(
+                          'T13 통과부터 한 바퀴를 잽니다. 유효 랩만 메달을 받습니다.',
+                          'Cross T13 to start timing. Only valid laps earn medals.',
+                        )
+                      : t(
+                          '고정 세팅으로 주행합니다. 차고와 잔액은 그대로 유지됩니다.',
+                          'Drive the fixed setup. Your garage and balance stay unchanged.',
+                        )
+                    : t(
+                        '면허 없이 모든 차량과 부품을 사용할 수 있습니다. 차고와 잔액은 그대로 유지됩니다.',
+                        'All cars and parts are available without a license. Your garage and balance stay unchanged.',
+                      )}
           </p>
           <button class="ct-go" onClick={go} aria-keyshortcuts="Enter">
             {loading

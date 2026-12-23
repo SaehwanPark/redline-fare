@@ -2,7 +2,7 @@
 
 [로드맵](roadmap.md#legends) · [현재 서킷 이용법](circuit-driving.md) · [코스 복원 범위](circuit-sources.md) · [1.39.0 기준선](art-release.md#baseline)
 
-**[Phase 18 자료 확정](legends-reference.md) · [19 물리 검증](legends-physics.md) · [20 두 만타이 차량](legends-manthey.md) · [21 전동 프로토타입](legends-electric.md) · [22 V6 하이브리드](legends-hybrid.md) · [23 V4 프로토타입](legends-sprint.md) 통과.** 아래 목표와 차량별 검증 결과를 구분한다. 각 단계의 체크리스트와 해당 [공통 기준](#criteria)을 충족한 뒤 다음 단계에 진입한다. 실패 또는 필수 자료 누락 시 원인과 재검사 조건을 선행 이슈에 남긴다.
+**[Phase 18 자료 확정](legends-reference.md) · [19 물리 검증](legends-physics.md) · [20 두 만타이 차량](legends-manthey.md) · [21 전동 프로토타입](legends-electric.md) · [22 V6 하이브리드](legends-hybrid.md) · [23 V4 프로토타입](legends-sprint.md) · [24 기록 도전](legends-challenge.md) 통과.** 아래 목표와 차량별 검증 결과를 구분한다. 각 단계의 체크리스트와 해당 [공통 기준](#criteria)을 충족한 뒤 다음 단계에 진입한다. 실패 또는 필수 자료 누락 시 원인과 재검사 조건을 선행 이슈에 남긴다.
 
 ## 기록 주행 사양
 
@@ -125,9 +125,9 @@ Evo의 좁은 캐노피, 스플리터·디퓨저·샤크핀·리어윙을 반영
 
 ### 통과 기준
 
-- [ ] 유효 랩의 원시 계측값으로 실차 기록보다 빠르면 Legend, 동률부터 +1%까지 Platinum, 이후 +5% Gold, +10% Silver, +20% Bronze, 초과는 미획득으로 판정한다. 각 경계와 직전·직후, 무효 랩을 검사한다.
-- [ ] 코스·사양·물리 버전 불일치 고스트는 제외한다. 재접속·저장 용량 부족·손상에서 개인 기록을 보호하고 기준 랩이 개인 기록을 덮어쓰지 않는다.
-- [ ] Chrome WebGPU·WebGL2에서 800×500 한영 화면과 세 입력으로 선택·연습·재시작·완주·종료를 확인한다. GP·남쪽에는 북쪽 메달이 없고 영업·면허 저장 변화가 없다.
+- [x] 유효 랩의 원시 계측값으로 실차 기록보다 빠르면 Legend, 동률부터 +1%까지 Platinum, 이후 +5% Gold, +10% Silver, +20% Bronze, 초과는 미획득으로 판정한다. 각 경계와 직전·직후, 무효 랩을 검사한다.
+- [x] 코스·사양·물리 버전 불일치 고스트는 제외한다. 재접속·저장 용량 부족·손상에서 개인 기록을 보호하고 기준 랩이 개인 기록을 덮어쓰지 않는다.
+- [x] Chrome WebGPU·WebGL2에서 800×500 한영 화면과 세 입력으로 선택·연습·재시작·완주·종료를 확인한다. GP·남쪽에는 북쪽 메달이 없고 영업·면허 저장 변화가 없다.
 
 <a id="phase-25"></a>
 

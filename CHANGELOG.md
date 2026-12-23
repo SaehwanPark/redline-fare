@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.40.0] - 2026-12-23
+
+- Choose between eight road cars and five fixed Legends setups on all three circuits. Compare valid Nordschleife laps with historical times and earn medals from the unrounded result.
+- Switch between personal ghosts and 15 verified game AI laps. Load the selected AI on demand and retry interrupted loads while driving.
+- Keep a second copy of Legends times and splits with the matching personal replay. Retain the existing road car records, physics and career saves.
+
 ## [1.39.5] - 2026-12-23
 
 - Add a development-only V4 track prototype with temporary front drive, exhaust recovery and a moving diffuser linked to the rear wing. Separate its turbo response from the electric motor and engine sounds.

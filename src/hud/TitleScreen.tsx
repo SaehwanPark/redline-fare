@@ -1,4 +1,4 @@
-import { useEffect } from 'preact/hooks';
+import { useLayoutEffect } from 'preact/hooks';
 import { connectedPad, watchPad } from '../input/gamepad-menu';
 import { tripCount, useText } from './messages';
 import { LanguagePicker } from './LanguagePicker';
@@ -14,7 +14,7 @@ export function TitleScreen({
   actions: HudActions;
 }) {
   const panel = snapshot.panel;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!panel)
       return watchPad((pressed) => {
         if (pressed & 4) actions.onCircuit();

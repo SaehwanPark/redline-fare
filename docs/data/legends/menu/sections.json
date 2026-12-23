@@ -1,0 +1,5405 @@
+{
+  "revision": "3f6ed602f2d6a04087ed90956afa10f3f850cb43",
+  "results": [
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 4399,
+      "poses": "74960926c2f88aaccb39d354931e1f8632c9dc70e6bd68d8a2ba0af95f3e575a",
+      "input": "739afe028f0d29b6b35fae49902f08292a08afad30b5c10430f54ad5cff8a02d",
+      "section": {
+        "elapsed": 30.695399140633967,
+        "entry": 185.06184477217914,
+        "minimum": 37.50413103935748,
+        "exit": 148.2676652250362
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 4565,
+      "poses": "62f88eb8252ca6f5ce1b8d64743c584fa2d1fe2d6cc56eabdd6a17c390020398",
+      "input": "6240f92d4fcf84f060ce9ebf02d53c9b194a0993a08b0812ca51bcc5c6e341fc",
+      "section": {
+        "elapsed": 31.74698328455344,
+        "entry": 182.61737948930516,
+        "minimum": 36.82199653209638,
+        "exit": 136.30080841487052
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 4555,
+      "poses": "38a5c482dc17e6a3fe9e04b54d7abcc1d28c63628edbe5d8b4be3bad3382cb6c",
+      "input": "dee610ba1f73eff88c8de75aa422db9a51c0c642edbba5347f9d8bd125b45849",
+      "section": {
+        "elapsed": 31.67239143379035,
+        "entry": 183.9215235082095,
+        "minimum": 36.78931304885347,
+        "exit": 138.09900681897503
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 4455,
+      "poses": "80a9093e8bf4cd936b17dc0b694fa07cfbda76c0726144c7535d38c7f4f5f1ce",
+      "input": "4f0dec26b156867f46f03fe7aadd85e955b136e2359be7e9cf02418f85d9f087",
+      "section": {
+        "elapsed": 30.67799731923172,
+        "entry": 170.51662908824915,
+        "minimum": 37.91164741438359,
+        "exit": 137.3943560257799
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 4592,
+      "poses": "244304d63e35affec1218edca9996821022bf8a782d27b848a730549690cc108",
+      "input": "d8e8aebeb1c058c0fd99ab17bbde1fd2343e15887c67015025c72123bb1078bc",
+      "section": {
+        "elapsed": 31.579874848163747,
+        "entry": 169.45231607134667,
+        "minimum": 37.22121890462361,
+        "exit": 130.39713848119524
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 4576,
+      "poses": "e3236360b8215be42946f08aa416e2bb8ad0730c39f846cc3cb297a4605059ba",
+      "input": "e2f675ebd1b51a9564ecf56e8d33de377ce0b01301c49d414b3fa05997aaecc0",
+      "section": {
+        "elapsed": 31.458167874968417,
+        "entry": 170.15211428877595,
+        "minimum": 37.43227528906161,
+        "exit": 131.64572574171254
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 3956,
+      "poses": "2bced8758ab21bead5d5abf07b9340384543e2e65ddbbb0721297259a4152e9f",
+      "input": "6e3b8eef22400a1b0c66d70b21fb6519141f36d7110d2db1ff0a4c629dcb99b3",
+      "section": {
+        "elapsed": 27.53984907352567,
+        "entry": 212.36054532220948,
+        "minimum": 40.27973414882535,
+        "exit": 170.20667276859675
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 4104,
+      "poses": "770b9fb7871a91fc615acd470760e2b8629c55e1da389e8c2c5e06f393036aa5",
+      "input": "b9942f7d063b56864dc82cf3909f62d49f182f8cdb3d0c8a90424d28025e9ea0",
+      "section": {
+        "elapsed": 28.562683963716776,
+        "entry": 211.13089281919403,
+        "minimum": 39.4007456398443,
+        "exit": 158.52130796884973
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 4089,
+      "poses": "30ae7b1e5e049f6d3ec505755bf95a0bdb2f35dd5ab499178062629da5caf5f7",
+      "input": "5843b86adaf4cfa787c62eb093a39e1fd078189ba3da293dce2fb72d3c841b16",
+      "section": {
+        "elapsed": 28.429126169486267,
+        "entry": 212.14580298226352,
+        "minimum": 39.531905013136424,
+        "exit": 159.45117666472694
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 4342,
+      "poses": "f9f61df64ec3bbc71f29c73e98163241229d1a7b30f4051acb4488ebf3bbd55d",
+      "input": "3aeb2ad0b92c3eefc08c1a514eebde06aec1bc8212e9bd1875cec8f45645b334",
+      "section": {
+        "elapsed": 29.849323805098393,
+        "entry": 189.128195530529,
+        "minimum": 38.39114975593348,
+        "exit": 150.32301522616615
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 4461,
+      "poses": "cbc8edbeddecf937a9b4b58d580e605c516a7e78e9cc2db7903862a39e5678db",
+      "input": "4f850b795a9c12dd8c857e34ac9262d9907858fad43891daba7eb9e0268ba4cc",
+      "section": {
+        "elapsed": 30.628456817002544,
+        "entry": 188.12611454767077,
+        "minimum": 37.96348124823417,
+        "exit": 143.14951475254534
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 4465,
+      "poses": "36c5ed6b8686cc895bef249ee8b7d554aa406c721b36a3d0d82eefaa0c486cab",
+      "input": "b53457342ff9fede9e6a5c3f7ce6a09eeaf88ee0a46733940d99d58b99bf70ab",
+      "section": {
+        "elapsed": 30.65852228863525,
+        "entry": 189.01796824246335,
+        "minimum": 38.06652158049934,
+        "exit": 144.06709240417464
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 3731,
+      "poses": "e7690b476c5970d186ba9b8653e2f08458b686f5c901941cb1834b82c86758aa",
+      "input": "3a7fdbb2bc7dde08d689fff949bb1bd220a62d684959fca9367eb05e198ad520",
+      "section": {
+        "elapsed": 25.2460734623067,
+        "entry": 216.73700845647005,
+        "minimum": 44.25199044363708,
+        "exit": 170.02469891054167
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 3955,
+      "poses": "aa8b6becf319855762963228418762710164add13ac56112a44ea7879d422a48",
+      "input": "84c649588f04277e8212234874c8847d8bef720a0ce9967526803f819f2c69a8",
+      "section": {
+        "elapsed": 26.841601450187127,
+        "entry": 213.94728542047238,
+        "minimum": 44.26900484137067,
+        "exit": 149.75855005222465
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 3955,
+      "poses": "1dd4ebd20954bd460e301f0d3d64db29828f68b8601842123e5d99d3a23e771f",
+      "input": "3ac9f8e3ef24986e5c6049dba17e1b9dd10037a9c8676dbfe3873cf967071fc3",
+      "section": {
+        "elapsed": 26.86836989830904,
+        "entry": 216.44315428461306,
+        "minimum": 44.25654830651107,
+        "exit": 152.2453205021777
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 2370,
+      "poses": "3d7ad2322d52c2853cdc65ce0931ee5bd4c405d21d3310a95a44a64e7abc3385",
+      "input": "1d4e2135fee233dc875520a315df906ed9232084fe0999993bedbf4f9cc11d69",
+      "section": {
+        "elapsed": 13.920570568051314,
+        "entry": 188.25391067563555,
+        "minimum": 62.56610407405929,
+        "exit": 153.14628047426226
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 2480,
+      "poses": "5b17508c2aab397b4839ea658cc829ee684a0ea65d20910f7895770d24af6c0c",
+      "input": "0386ac2a41991d8f76abf38d0fb17efe73e8228221acaaac8dfc1f8c47c08820",
+      "section": {
+        "elapsed": 14.297221611608636,
+        "entry": 179.48289730414703,
+        "minimum": 62.77042357645782,
+        "exit": 142.4097773367256
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 2454,
+      "poses": "a922478d7ee2670312b8a18e0688ac7ae1bad5e491b98132576503c1c2cceae0",
+      "input": "cfeb5cc95ca5933e2bd9ac277ead14b1a92827b136abff430a917fee231df741",
+      "section": {
+        "elapsed": 14.22056577250739,
+        "entry": 183.85874064063339,
+        "minimum": 62.77493159291458,
+        "exit": 144.96465956739488
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 2438,
+      "poses": "98d66afc80e645c86ac1decd9f8da8fb04d6851df6b4a9e37c0795aad658b0df",
+      "input": "cb87dc0ad7e172e6f11f7c7291a4d6635d0f8f70b064c08ddd82f7d803aba77f",
+      "section": {
+        "elapsed": 13.988127449334216,
+        "entry": 173.72628291340584,
+        "minimum": 63.647632966589285,
+        "exit": 142.341781625356
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 2519,
+      "poses": "6b5bf234606cdcd9ee34b772d41bb04dc05128102e9ac0fb206664c4d217e58f",
+      "input": "07f71e4ec9cf8f1dfd9e6d2669a426b57e18827048f9e8bd607fdc05a2d56443",
+      "section": {
+        "elapsed": 14.273146716741756,
+        "entry": 168.8812919172405,
+        "minimum": 63.1959053491282,
+        "exit": 136.35121639139697
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 2496,
+      "poses": "927e95f283a344ba0247e205ea2718641dc4542ff6ac27f9c0ad2a5950b7983f",
+      "input": "0c0103d47c73dd9cda908b1cdd224471a3ee50931eba91d2cb0423322fa2bcc4",
+      "section": {
+        "elapsed": 14.200906689674435,
+        "entry": 171.905999135799,
+        "minimum": 63.28692341095207,
+        "exit": 137.7293774397789
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 2138,
+      "poses": "dd601dfd50ccbe106213418f211e26e920073bce5925b5209b813aab683118e6",
+      "input": "ebf365010f7d42c5d92e3fd16d389ed207cbb01dcd3328463c322c03ac4631f5",
+      "section": {
+        "elapsed": 12.399667919785108,
+        "entry": 213.50354284370482,
+        "minimum": 68.29159058664999,
+        "exit": 175.92443037392894
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 2226,
+      "poses": "04c7fc3c11b07a001205cc3e93aeb2a5dd96fd5bd6a9bdb63112f34d38533f06",
+      "input": "0245c8c5c1c2381503cc6fb807fbb1c4dca2b030d3a5dac28d4a2f168e94c747",
+      "section": {
+        "elapsed": 12.79932874200454,
+        "entry": 206.26857658318306,
+        "minimum": 68.49313761262798,
+        "exit": 163.97761629491046
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 2209,
+      "poses": "3f7f9dcf801ecb818a915680b56f969b728427b196ee4ffc80d8e4ab65b20992",
+      "input": "ddc072ccc447d99b2ab19e7a646542b5d0904b4f21264d1abc8f3f9980485172",
+      "section": {
+        "elapsed": 12.790816552375812,
+        "entry": 209.21974491230907,
+        "minimum": 68.4983504398837,
+        "exit": 165.04613611069038
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 2367,
+      "poses": "4ebb93e51ace460e9966a94f1c36b7012730ab5fd84aa53b3043b39a381c6133",
+      "input": "16e68edf5340a8ddbe0b64a246dcec29f1419ca02b612cf7287f07a181af73c1",
+      "section": {
+        "elapsed": 13.485055819785098,
+        "entry": 191.90252092168055,
+        "minimum": 64.5025936761446,
+        "exit": 156.61547014224385
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 2449,
+      "poses": "2cfa48bcef5a79904826df7be6f172bdfc3f83318bbb9ed65d9517efc8504ab6",
+      "input": "a69f987e1d21c0874909a039de08b411ad823a89b1d4ec88d4f53b173fdcf2dc",
+      "section": {
+        "elapsed": 13.806346121506204,
+        "entry": 186.2267834623938,
+        "minimum": 64.79890909857308,
+        "exit": 148.18944519380247
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 2425,
+      "poses": "2555cbb5ccede16550cbce664faf1ae382d41be7632f9dd14802d48263c8ce65",
+      "input": "935ccda99e63116e212f32c1bfbb4912f2ef224894de15214d074ca2e0eb252a",
+      "section": {
+        "elapsed": 13.753154218515196,
+        "entry": 189.4513823431721,
+        "minimum": 64.80634171277913,
+        "exit": 149.51138864135675
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 2048,
+      "poses": "c72413bc0bca135fe077d3651a08611f35c10d01a476d4aa0f23cfc4b26eb58f",
+      "input": "8bc40f2fb2bbaf9fb61436befaf964ecc83ac296e60426097ba779d2a3a11549",
+      "section": {
+        "elapsed": 11.39944702037981,
+        "entry": 215.32102008468715,
+        "minimum": 75.61592545512757,
+        "exit": 179.0777975722567
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 2184,
+      "poses": "2a1d14adc04abfca4192c6301689abef96a349f0521c504147f17fd6883f020d",
+      "input": "cf519586e32dd8dcd8be1dad524cd20ad75f4d4b20a0cc640954f7b1277bca51",
+      "section": {
+        "elapsed": 11.98796793354539,
+        "entry": 204.09367297267073,
+        "minimum": 75.51076352799465,
+        "exit": 158.7103277572337
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 2167,
+      "poses": "f0d1d2e18bd04752e7f6b6dee2422c3c68b3ab2639125a0d7825eca691278559",
+      "input": "34df87dea22109372585f60846a2f9942c5f7e70b9be5e75b3bd7982194f4c6d",
+      "section": {
+        "elapsed": 11.974313165562913,
+        "entry": 208.58771635846003,
+        "minimum": 75.09433016613494,
+        "exit": 160.92915247899398
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 2153,
+      "poses": "788a9fd7f001645adeba3e03178621e0f72e8ed3f7e02f85968b6933233f18eb",
+      "input": "145d5f846170172c737e05a2853cf333519d5752e411bed3c286e96770296b65",
+      "section": {
+        "elapsed": 11.017441065125615,
+        "entry": 168.71248029156396,
+        "minimum": 114.97731249049964,
+        "exit": 189.4578786151226
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 2254,
+      "poses": "256307051e04af05b246a0d55dc0102b0392f391f76ec99a7b02759b8c54b911",
+      "input": "3a75bf5eed5eb5c41383e28a87ef5cc502ce1cffeb633cd9910ad38ddbdcbcea",
+      "section": {
+        "elapsed": 11.288410263062305,
+        "entry": 160.65026513471486,
+        "minimum": 115.16905559078532,
+        "exit": 181.11861975871992
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 2236,
+      "poses": "97d59e2250d43fe9ca889526aeaf730397e48df79bb196809cae0ebb793128b2",
+      "input": "2eff5ffb27f3e2b951a4df9caa443bad31d39867b0e92f3b2c7fe0e63364f830",
+      "section": {
+        "elapsed": 11.240272013743503,
+        "entry": 163.24427954562015,
+        "minimum": 115.27031983090606,
+        "exit": 182.54745798250016
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 2172,
+      "poses": "36456c52ab0e31e277d2dc6fa403426872a452b35c0db03c3c74151ced30d29c",
+      "input": "d635fc3f59ee5ff38b0cb3172f648133aabc1369722842b0947c9280a6d26061",
+      "section": {
+        "elapsed": 10.908975001611312,
+        "entry": 157.62703870379224,
+        "minimum": 119.13341422912963,
+        "exit": 184.71203279138456
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 2247,
+      "poses": "9d3f8c73cbe3e13fac7a0f152156f79be45b63b1ef518786fe7bc70a02081067",
+      "input": "ae85b8246daf113b844afd0d0a54ef2f43192be82ce472105f9d23a3057c61cf",
+      "section": {
+        "elapsed": 11.122008217728075,
+        "entry": 152.2635313760371,
+        "minimum": 119.32030589336038,
+        "exit": 179.27906960679812
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 2240,
+      "poses": "2445146881a5978c33bb260140f4b18b3e34486d15ac0ce6d954b0287fb472eb",
+      "input": "4602c6761cd3607f89568635b9d6f96adf5821388b2714c3bfc4af56c53826b0",
+      "section": {
+        "elapsed": 11.106746834377665,
+        "entry": 153.7300056739051,
+        "minimum": 118.86585721073105,
+        "exit": 180.1283141618535
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 1849,
+      "poses": "1d293ff4ab0417261a275d7a412d8ff6cc5a12d57694eefe615a7f8cc47b925f",
+      "input": "8e1218759e027afe26ac1340f783b392259aa8f963d6162ed4f350e616afb2ac",
+      "section": {
+        "elapsed": 9.116014493016635,
+        "entry": 195.84674453094323,
+        "minimum": 134.35551018596394,
+        "exit": 227.3360583725111
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 1939,
+      "poses": "9104890a067b26338c99be0a458320d71bc5fd6554ff689082f89a58bcac5f5c",
+      "input": "ebb63c2721b3666ba90aa1d68cce27ab5fdfe5fbd59f84971aaa04a22c60c585",
+      "section": {
+        "elapsed": 9.374549664031727,
+        "entry": 186.64767495325748,
+        "minimum": 134.03800482071304,
+        "exit": 218.2919579433668
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 1935,
+      "poses": "86b23f5f67a4c4a78afef04c30d0ffb7c3df3ba3f9e71da31327b1d3187548cd",
+      "input": "8cefe830fa3a9e9ca3fb9fcac4899ce6f37825da18fc06e95d4cf705fb917c78",
+      "section": {
+        "elapsed": 9.398293994145732,
+        "entry": 188.4486441174268,
+        "minimum": 134.29734829550435,
+        "exit": 218.99296224816698
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 2087,
+      "poses": "c7c7cb0d5bad33535cd993065d30d7d340af3ed7f299f654b6e024e0007b4c2c",
+      "input": "b8be279fb6bcbd3de3b58251cde10eb603006ff7cce4197af95d365e22459e3b",
+      "section": {
+        "elapsed": 10.339442978152283,
+        "entry": 175.63932187099155,
+        "minimum": 120.38114027110677,
+        "exit": 202.1562749446103
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 2169,
+      "poses": "6005db98a9113ec80dbc4f129a8b55099c70fc7fede8687f0b181f11ebd95f35",
+      "input": "7c41f7f890740672ff03ad8b68612df34cbab3a209a3de8111da50e7fa2fefdd",
+      "section": {
+        "elapsed": 10.578491236404629,
+        "entry": 169.09423476786887,
+        "minimum": 120.64218393938427,
+        "exit": 194.5370260232055
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 2167,
+      "poses": "422c6a35b5b1f3a6d2f6218ac57fe2aa4aff294436927c195c876d580b3da2c6",
+      "input": "8753e2fb76f41a42f2424f67acf99af86a64b34356589b397291e818b541c8ee",
+      "section": {
+        "elapsed": 10.566104459498472,
+        "entry": 170.05389772994323,
+        "minimum": 120.6467034628025,
+        "exit": 195.64092017013894
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 1775,
+      "poses": "083efba7b3e5020014cd7a75200a8510e13ec2087c00aad6175575eaab76262b",
+      "input": "2a07bd4aeac4ce423d2862e057e4fae93564bc3cd53c2d219db9fa5ac64f1afd",
+      "section": {
+        "elapsed": 8.487261663553907,
+        "entry": 199.90430247730825,
+        "minimum": 150.50685873674414,
+        "exit": 235.72655363695824
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 1944,
+      "poses": "2f574d4a2f3573da045cd7a770c503ec5d97d1603c2db3c71e0a1c70c5a43af5",
+      "input": "5c9d9879593b6163d6674a2a63d63abf315ce9b519c05522ed1fac6e59d891c7",
+      "section": {
+        "elapsed": 9.032822746820537,
+        "entry": 184.1668558864201,
+        "minimum": 148.51871497254447,
+        "exit": 219.49370610719455
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 1918,
+      "poses": "ca60148efae2ead1a84c2fba566e29d1c5f39796c3cbf1749496a386238ad016",
+      "input": "0b92bf323ff4aa33024e450558bb06d1aab80e17f66d475730c84886175db8fb",
+      "section": {
+        "elapsed": 8.942158349128755,
+        "entry": 188.7295982175847,
+        "minimum": 150.3175117047276,
+        "exit": 221.29581201609568
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 1951,
+      "poses": "5d8715fdca6fec26c5bd797b758d6c4a100a995823c13605341d548a73422c19",
+      "input": "0388dbd4393b09f52c561d7c6262a83dc90d8204c7ba169f5a56935586e6ad48",
+      "section": {
+        "elapsed": 10.164477229686959,
+        "entry": 180.85142086697658,
+        "minimum": 78.86745694996941,
+        "exit": 142.60290118190812
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 2052,
+      "poses": "b482c2e06bed48964a14dd46859bebc50e71de1f86c30327528b56fa09f22c52",
+      "input": "9195a3df70c187c5b3416037fd3fc3b9a292f4887be1b53a1f362e931e277d08",
+      "section": {
+        "elapsed": 10.531928591303682,
+        "entry": 176.05095254182967,
+        "minimum": 78.43162006843745,
+        "exit": 131.29975254344149
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 2035,
+      "poses": "3021b6122d145af0f31e8e221f4afd2094cd90a1514db41beae8a9e9f79d5a10",
+      "input": "753f0acce3d53d12e0265f717552fba4cec455c271165aa822acbb43d183e889",
+      "section": {
+        "elapsed": 10.496483218045915,
+        "entry": 179.2906751940631,
+        "minimum": 78.40946103030102,
+        "exit": 131.49037231074087
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 2021,
+      "poses": "841aebf87e40a63a15a503db4ed3165d208b5fa5eb3ae800822b07e6040b98ce",
+      "input": "573f8a6ad17416c70089145ac9adbf11165c9788c58b1773cf7770911df81b26",
+      "section": {
+        "elapsed": 10.276425382653727,
+        "entry": 166.44239854308876,
+        "minimum": 80.44067930641648,
+        "exit": 137.348190217303
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 2096,
+      "poses": "48d21b0604cae9e46f34afe8d5f0714de3b5cacfeab4d04ad64162e666cade93",
+      "input": "964f65b49df5f0990c059d7ce710e0aa04df4f741b9ee510d24e95aad20248b4",
+      "section": {
+        "elapsed": 10.53645629640528,
+        "entry": 164.03899489547996,
+        "minimum": 79.88846264514791,
+        "exit": 129.51828083498037
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 2080,
+      "poses": "2b9ed3afbf168ee48b53d678a1035ee1375bf62bf1d5c9f91eecae26bafe97a3",
+      "input": "f620d13e19cacc7f248bcbbf3ef3b255f58bc62a59453dc119bd318e5c92f833",
+      "section": {
+        "elapsed": 10.50047595862788,
+        "entry": 165.9317765597653,
+        "minimum": 79.84145994813238,
+        "exit": 129.61475619684967
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 1727,
+      "poses": "0c4b29b2a6593c84c75eb3aceaae79b12a8f3d2ce7df23dfe37b1200218f3d37",
+      "input": "a5ef53ad39b8fc8892fa743d920ca48a3fdd7a4791f76090d9a2601b93314479",
+      "section": {
+        "elapsed": 8.890548975724455,
+        "entry": 209.01023547392478,
+        "minimum": 86.33895341933292,
+        "exit": 168.18727054582823
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 1823,
+      "poses": "816d31e2311f85bcf7266578b1446089265eb2da3fd4d060aa1d34b3516c9cfb",
+      "input": "d11c0f27e4abd2a4eac807250c6c8adbb363be5abb82b5da546211b97fe055ab",
+      "section": {
+        "elapsed": 9.379051189130006,
+        "entry": 205.86659389573802,
+        "minimum": 86.54303076371255,
+        "exit": 151.37897535508773
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 1810,
+      "poses": "b72f7dce6db4e46baf45e71af50a176845bea2f791b9a3cccd47f828158bf514",
+      "input": "f7150035a7f7d6c6db88916681060e41aab9c506d60ca467ab99aebbb9c4a3e2",
+      "section": {
+        "elapsed": 9.346036496956188,
+        "entry": 208.6458499981108,
+        "minimum": 86.29678703243812,
+        "exit": 151.0154518966825
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 1945,
+      "poses": "440cb9d5f45b4d011870ef050c6e000d1aeadc68d377517d6a9875321f8ec280",
+      "input": "c8917fbc4e27c97a38b55288b345e2be1b3f6b73d052aa8b5085e9dd26670bf8",
+      "section": {
+        "elapsed": 9.766705501738382,
+        "entry": 186.23494261846577,
+        "minimum": 81.31057148017007,
+        "exit": 149.70971450785544
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 2026,
+      "poses": "ed18d217f58b1ee3bb25c87c79f4ae53f5f0a68ac734be284d1b01804857851b",
+      "input": "1906a93532b104ab892a440de340ec2ce5516806fce7614b93970e8dd3e40f98",
+      "section": {
+        "elapsed": 10.110417198463582,
+        "entry": 183.33297129719574,
+        "minimum": 80.85573461148367,
+        "exit": 140.3261796247347
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 2006,
+      "poses": "1b16813e4f2a1e4a6d5001b5fb94cea9e2c52e28e64dd049ec3113f7d476980b",
+      "input": "108e0fa8f63684668a0bbf30db65948738423577279051c330532b13827e05b6",
+      "section": {
+        "elapsed": 10.040771427232102,
+        "entry": 186.0531668151242,
+        "minimum": 81.67287170952775,
+        "exit": 140.54119751913703
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 1687,
+      "poses": "f03a3d77cfd463a9d8a1f70050d06c2e2bc0d64f858a98b5644059113103bf74",
+      "input": "4d027a7bf22ab09488703a6fe9856a5cefd08109634b8fc1fb40a654bd7f854f",
+      "section": {
+        "elapsed": 8.154230270830112,
+        "entry": 213.52925213711515,
+        "minimum": 97.03289466816724,
+        "exit": 174.32634128203932
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 1819,
+      "poses": "dbd5b9da4df8d8337bd52a6ff67e7959859a2d85772abf01a82ffbb8bba5ac41",
+      "input": "7872eb7d5a690148485cc7acbdbbd2e2ebab5a211789009b9af3b9a8dddd5419",
+      "section": {
+        "elapsed": 8.770015534724124,
+        "entry": 207.65944805404465,
+        "minimum": 97.14720657081811,
+        "exit": 145.36400809245214
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 1803,
+      "poses": "e7304f76d1567beb1583c695492dc1d367e51136ccf02cedf6a5c5c133336828",
+      "input": "d04d0d778ab1fb7a18dd674818e4c0e1302f6f3501c75507ab20a7300888ba20",
+      "section": {
+        "elapsed": 8.71290613648294,
+        "entry": 212.69293121910883,
+        "minimum": 96.49526172579499,
+        "exit": 145.89388665139072
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 6327,
+      "poses": "c1eef3c24354623a0eef9e5296bdefac7ed9b882dfffa0b4fafa41afc7c3d31d",
+      "input": "2521f535a416f2e8cdbd5d2f4d7aa740812501fdc28dc97695621df43ced1e33",
+      "section": {
+        "elapsed": 46.684921101961635,
+        "entry": 183.47980392096912,
+        "minimum": 37.48315510562622,
+        "exit": 86.19437682954596
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 6556,
+      "poses": "c0d84a4b19842b54584a6485adc66e7410f1ae8e68f7854869ea5673e91f2948",
+      "input": "5757056340a8a1c0899eab28babf640d589178abed3393d61baf7b04a4ca1ec7",
+      "section": {
+        "elapsed": 48.074420388352785,
+        "entry": 179.84031489349803,
+        "minimum": 37.20313735432448,
+        "exit": 86.3648417398573
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 6524,
+      "poses": "07d910edf97f876edbbe0a7f278f862f4b14a36e3fbb375cfb30a63974ee3614",
+      "input": "780053bbde44fb2ad3019735feff2350f4e6d1cb62c36dc1038ae76ce50ef3e0",
+      "section": {
+        "elapsed": 47.89354943878148,
+        "entry": 180.7713918675402,
+        "minimum": 36.95016354156852,
+        "exit": 86.35478753988123
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 6462,
+      "poses": "7d6bc408658dd74d1ba51417fa3414691afb26663e7e2790210310a3858623a8",
+      "input": "223eefc38869d080d5f866d27d1f17b30ae6ef1176ec0ccba3ef63a29415ba8d",
+      "section": {
+        "elapsed": 47.346774556019156,
+        "entry": 169.25835885299676,
+        "minimum": 37.89039556193059,
+        "exit": 88.25031587200507
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 6642,
+      "poses": "f319513de28b1037248f08f763b15b8385991b985c2e405b6306b3c999b06325",
+      "input": "fd87fb0885ee8266de18b2cfc13736b901141c3e545d6acc98cc9a327574daed",
+      "section": {
+        "elapsed": 48.46779121234372,
+        "entry": 167.41719932595717,
+        "minimum": 37.5595953987402,
+        "exit": 88.41836792950487
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 6617,
+      "poses": "1b692b35916d74065c9afba02a5c5590d4437a94ac467b4189a67b9f8552a50b",
+      "input": "345b8cf481a581632f9100ecace217893f898250e7b43d025da431969c2845f1",
+      "section": {
+        "elapsed": 48.33576372766427,
+        "entry": 168.04947247679456,
+        "minimum": 37.29959443036477,
+        "exit": 88.49933847315306
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 5671,
+      "poses": "bd74ca37fc9612cc030147147fcee47a516aae144c88f2fc1c360f289f47b99e",
+      "input": "f12a2c96c02762a01281547ca47eeead669c5fc79582ed413753f2312e45edf2",
+      "section": {
+        "elapsed": 41.73711347914838,
+        "entry": 211.2523599855587,
+        "minimum": 40.267192638053295,
+        "exit": 96.63978661077537
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 5849,
+      "poses": "29305ae77e97395357738a97c6f4ad51583ad2ab10941b1b3f5c5083f543ed51",
+      "input": "d49291ec2dd11e63650a9e3f4f07f25d4ab4066d134c064c5c7f5419bfaec0ad",
+      "section": {
+        "elapsed": 42.876736571037426,
+        "entry": 208.90463724285027,
+        "minimum": 39.47342503772318,
+        "exit": 96.86632571086099
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 5832,
+      "poses": "28b83792fbb1bf107ca65a9ee5e946074ecc629ac3cee42e7bea12e0ff7de18a",
+      "input": "27a01f171a45e5382b22d908b0af6dda40985a2a5e0d7cedc5fbe2f3ff1b0362",
+      "section": {
+        "elapsed": 42.845836233709186,
+        "entry": 209.84986302420896,
+        "minimum": 39.66779654094046,
+        "exit": 96.77923200266476
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 6186,
+      "poses": "63f7948aa9d1cdf79930def63be36e2261326c31412b01406e7753f019497e48",
+      "input": "86a92a7d7b476b9f76a2e35e0b0e81f61f54655786a9a1ea5d3e013f033277b7",
+      "section": {
+        "elapsed": 45.14597516896764,
+        "entry": 187.94113377733404,
+        "minimum": 38.391047182864504,
+        "exit": 89.43420348327898
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 6357,
+      "poses": "223b564e44f15a68f98c20812e98e9d7244fe1ed3269f640b0447dce6cedb20e",
+      "input": "4d8147e09a521900b87e4bdf74754d05039de2ddf09bb3b510930fe14a98ccd7",
+      "section": {
+        "elapsed": 46.20367730048228,
+        "entry": 186.44652945284585,
+        "minimum": 37.9956277443976,
+        "exit": 89.82207598883117
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 6326,
+      "poses": "4373b2c8c3741afedd57f8b7669d33cfcc1f818b212b2f0113cae3e072d5b3fe",
+      "input": "af6c3d223030f6881abbc487d6019bf3db0beb04a05ec3947fb4d7bc272183a1",
+      "section": {
+        "elapsed": 46.0573269126668,
+        "entry": 187.07402491638163,
+        "minimum": 38.10442195426753,
+        "exit": 89.70277813456059
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 5281,
+      "poses": "8b7e8da4e30faf08475f63ff281a8151373f2342266ead287449d9db6eec2ec2",
+      "input": "5718107b396b4edae763b74c34799efbfaefa4fc1cbbb8fe1e37ff9c89fa6242",
+      "section": {
+        "elapsed": 38.16547757785497,
+        "entry": 215.76306106272213,
+        "minimum": 44.232647940844366,
+        "exit": 107.24374593246492
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 5606,
+      "poses": "ab099ae93e53ea9db0da6c48b7d73abe2287536a754c8c898c2502462c87df86",
+      "input": "f60fa9994d3f454b3a74fee4b007509e3c6940b40621860f96f2b09e4681326b",
+      "section": {
+        "elapsed": 40.359068713685865,
+        "entry": 212.25141745264725,
+        "minimum": 43.83813434776448,
+        "exit": 107.31445687483772
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 5544,
+      "poses": "ace54e905033c45c496af07ee79ff6c9a21307fd3c4f2763e4c8fbcf09ed4a1e",
+      "input": "ea454d96761af2ac49f46d1f8ecfb14009a32a4f6312ee8392f3bd0ec813457f",
+      "section": {
+        "elapsed": 39.98327028291559,
+        "entry": 213.7924139962841,
+        "minimum": 44.2196062012303,
+        "exit": 107.15526874759408
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 6236,
+      "poses": "eb7ca27e3103c7936f2fcc062db6fe9985220afdab77fd752fec46c421bc9a35",
+      "input": "02e1d82b20bcb8a50a29224c2dc826f2275e86dca1056d22fe7607b2960edbf3",
+      "section": {
+        "elapsed": 45.048054857042416,
+        "entry": 86.18204136903788,
+        "minimum": 62.33341139570487,
+        "exit": 72.29787912534536
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 6428,
+      "poses": "d29a998e859e276dd4a9b98b6a6321d6d4c5fe85e4a455249d24dfe432b35547",
+      "input": "f8afe416a0628f0d89defdeacb02e23e02443fb423a03638b3c5ceed8b193814",
+      "section": {
+        "elapsed": 46.18365252224877,
+        "entry": 86.27797573832787,
+        "minimum": 62.11863983013827,
+        "exit": 72.51653647395189
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 6399,
+      "poses": "774b12ed829f06e8f0318dc8c7e91a6c6260eca04329acda6ff0bf1c2c9fd7c1",
+      "input": "2121ebe4b2e3d81081b82c0fc3ec0ed331aa62bb69ba6686fd413c30c0108054",
+      "section": {
+        "elapsed": 46.025770642698376,
+        "entry": 86.34884794356736,
+        "minimum": 62.11959583309561,
+        "exit": 72.53075596382827
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 6280,
+      "poses": "859314b7bb3867a7fa2817d679215dc349dc367820f354263ab1f4c561e43f88",
+      "input": "eab1fb3b95264aa1cbe039b5fe95d476cea1de7984a4c5be1fe3b4bfe16a2258",
+      "section": {
+        "elapsed": 45.157334808575094,
+        "entry": 88.25796579440181,
+        "minimum": 63.39331533839952,
+        "exit": 73.66864413949614
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 6429,
+      "poses": "c000ef932ae4b55609dbd09b8645be6fdcf887f24f9efe04d23f048267e5e127",
+      "input": "63209530c45340f649f05523a6a4e533bf64c3e716078d44a1a8cdc7a5755986",
+      "section": {
+        "elapsed": 46.04476137027151,
+        "entry": 88.52252569074126,
+        "minimum": 62.83555472881725,
+        "exit": 73.8323789842679
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 6402,
+      "poses": "6d4df60dc364ee8eef0284f45ee4fbc200a8d01bbda2f8b38a27d59840448725",
+      "input": "fa6f91d170ee88bcb9ff37d4eb8524b35a4d0d6147b7cc7d7542ea3680ab72ee",
+      "section": {
+        "elapsed": 45.901057176232854,
+        "entry": 88.51998100350092,
+        "minimum": 62.93867715009867,
+        "exit": 73.83234446786837
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 5454,
+      "poses": "7a731450862c14171911a4019cb23ebee89be49c047d98f8cd0d795e0ce597c7",
+      "input": "0d1f8c5991aa3badde96c0c5d829376882c1ee8b24c008798bc05211409b9698",
+      "section": {
+        "elapsed": 39.14472033998639,
+        "entry": 96.64156387699595,
+        "minimum": 68.01705850464761,
+        "exit": 79.12267241278437
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 5642,
+      "poses": "7a5fc003cc6c1482c897b8b872944af316dfc342a042a0d7ee9d5129d41b8735",
+      "input": "344a909a813503db30ede7de8cce7facc562336191c3706f9f1f296b5659bcfd",
+      "section": {
+        "elapsed": 40.39457862647457,
+        "entry": 96.84778061436984,
+        "minimum": 67.61059134289374,
+        "exit": 79.37182031175986
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 5614,
+      "poses": "ed8f47d6da9476ea674f45247513204247756809b67b24ede298723f522632a8",
+      "input": "7ec0fd301a828b603a47a2dfc98edddb7bdd194f6698753322d5375729e9217f",
+      "section": {
+        "elapsed": 40.288525615503524,
+        "entry": 96.90863830898772,
+        "minimum": 67.53655058649485,
+        "exit": 79.33631418210317
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 6039,
+      "poses": "8226822d11d1306bbc878d46cd922ee478afff80bf740be90c1302fe3fdcc70a",
+      "input": "04fb60d91f185c9302400c2087171832f71a81aa4d42ff42508b856bf92d64f6",
+      "section": {
+        "elapsed": 43.12640873949047,
+        "entry": 89.43480935302944,
+        "minimum": 64.26103603842941,
+        "exit": 74.54349033740607
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 6193,
+      "poses": "12e290863afd46b94996cfec080ec141b1fb84311c279ecc0fbaebd30b3019ff",
+      "input": "b2df2d0a3b2818ace273a078dc6eff8ff9a79bafc7a0445a912987b6163ee456",
+      "section": {
+        "elapsed": 44.0509409936528,
+        "entry": 89.86344618169643,
+        "minimum": 63.89028433902365,
+        "exit": 74.42793060795998
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 6168,
+      "poses": "7385ce6706a32ff6d6942b9f1a163fc0719c727ae6df2e81ac40cdcdf4e51ac8",
+      "input": "62422b2bbfa8b09d7ece98d77cedd29b13a371e0bc47bc0f2782838e62d6b6ff",
+      "section": {
+        "elapsed": 43.95721146417007,
+        "entry": 89.67756276056531,
+        "minimum": 63.519099900667584,
+        "exit": 74.87715899627466
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 5088,
+      "poses": "9ffacfac6a6ef2327b8d96d1b8662557e159cf24e64e19ba3f7fb2341cc8e2fd",
+      "input": "ee2be54f93fc7220deee537a545a3d91989725c69c333ddd8277f41a58b90494",
+      "section": {
+        "elapsed": 36.05717297884071,
+        "entry": 107.25602290976505,
+        "minimum": 75.15856211027447,
+        "exit": 88.12154120318208
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 5391,
+      "poses": "e608a43ed8539fa5e71f88bc894f580f59003863686cf2408e0f2ad4e3e989a2",
+      "input": "647de9b10e88cbf24c778ccc95134bcfc0c4cfa31944991830487ee629f88814",
+      "section": {
+        "elapsed": 38.043109151017006,
+        "entry": 107.15052796025157,
+        "minimum": 75.28059447809719,
+        "exit": 88.3449084502239
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 5357,
+      "poses": "3a1abad0c3b02d07a3684d8373adf4ee46de1553703a41ba447111e40e4e61d7",
+      "input": "56f0f804e5173c528cae7f69e80f0c1b067fd252cc057844ff1ad5a755186168",
+      "section": {
+        "elapsed": 37.922349441468526,
+        "entry": 107.14803038692463,
+        "minimum": 74.00439225315878,
+        "exit": 88.2939441864793
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 6126,
+      "poses": "95e23130d941090558bce9d50986ae697e7cf997200f323534847009701dc8f2",
+      "input": "aedc78a110d44bb38745b8f7f6977a39b30861c397d01320faa89f48d218a50a",
+      "section": {
+        "elapsed": 44.076182071463364,
+        "entry": 72.29359025465584,
+        "minimum": 67.11777377061661,
+        "exit": 205.01380847833872
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 6352,
+      "poses": "f44702d55e236c15e9cc1e6270aff67fccdb76da20af996afa078df8b6819509",
+      "input": "c44155b284ca20503ad0f44922cfe3889bfc04bbc036b56289f69ff55661af65",
+      "section": {
+        "elapsed": 45.53563481602416,
+        "entry": 72.51269619242075,
+        "minimum": 66.94966544478554,
+        "exit": 199.28063001461004
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 6332,
+      "poses": "24efcdbbce69583735e7ea1a4ef740bac9fe310c2f98c1e346a7cbc0b86b393f",
+      "input": "f811a4b09affbe0596942d4ee1afd33c2a97b6da537d171054b063cecff2c334",
+      "section": {
+        "elapsed": 45.431160597075895,
+        "entry": 72.53339938301572,
+        "minimum": 66.94857890005531,
+        "exit": 200.82374616509276
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 6194,
+      "poses": "e395d4521392829cc8fd27d976f8037b2416f905090bc4d7a4723aba94d2227c",
+      "input": "c1cad436c45601f5c7415cde849fc6464fce0420c5fe293523b449e59e0fa28a",
+      "section": {
+        "elapsed": 44.364891696994235,
+        "entry": 73.66844536519172,
+        "minimum": 68.33771041214533,
+        "exit": 189.26176641966748
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 6365,
+      "poses": "7ef15c827ff1a3b60b8a36405960131c012c53d6175e9861c3128a7d59c9a9af",
+      "input": "ea5e66942991d67e38ecd585f9b097aa5072a68595ba89900af3b166658e746e",
+      "section": {
+        "elapsed": 45.476925055189575,
+        "entry": 73.81307133483843,
+        "minimum": 68.23817042543818,
+        "exit": 185.66882826519935
+      }
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 6347,
+      "poses": "4c1adbb5408f88f697bf743244807367af94f2c3588276bed38795de1cbdbfd0",
+      "input": "cc9df16cf83fc9548dc7f7f3706fcc36626579287233b4b72fc2967407e0c63a",
+      "section": {
+        "elapsed": 45.375320783192905,
+        "entry": 73.81504971430927,
+        "minimum": 68.22089870860607,
+        "exit": 186.89955375599408
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 5331,
+      "poses": "408987d56901936d94e6958330d24c37a42e8ddc64f40f165e21bd909699333f",
+      "input": "52f48e77a00a9bda92ee3f8fc8192433d09337fe0410810f132a2c126417feca",
+      "section": {
+        "elapsed": 38.10694166066025,
+        "entry": 79.12308066112973,
+        "minimum": 73.41451070404109,
+        "exit": 236.10788498745376
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 5526,
+      "poses": "18974001bf36a9ea01f93566f675735e51e86528c76086ba7941501a0c80c04f",
+      "input": "a267a36e6fefdc2b5f03924d65382bdac78a2c68926c4669c5f7f1ffafd0bd00",
+      "section": {
+        "elapsed": 39.48306641989531,
+        "entry": 79.37660078528616,
+        "minimum": 73.18117588159937,
+        "exit": 230.15706070710633
+      }
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 5512,
+      "poses": "be0e1c9b56e2491560f7b349d226534e901cb2b1bea2157776646c138ed06a3f",
+      "input": "cbd6b9b8cda14e1794ee9510fe73671c8b974ad34a422055ef4208f30a9f7ac6",
+      "section": {
+        "elapsed": 39.384485636091554,
+        "entry": 79.38375540817394,
+        "minimum": 73.35155004743915,
+        "exit": 231.46631208618132
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 5930,
+      "poses": "7d56043e74a48cbb690034a23ac071e0be0a158d7fcbaa2ea054fa96130d6ab9",
+      "input": "9efabf3a45922767607ea75d0e9b98d9a9793e3674a5e2c0e821c97345bb35cc",
+      "section": {
+        "elapsed": 42.156971396283126,
+        "entry": 74.5437616837493,
+        "minimum": 69.22104129385713,
+        "exit": 213.78032872846458
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 6112,
+      "poses": "fb7342b6e7071c8b75a0204214e2ad9cf2410bf824532a8729c606673e4b0045",
+      "input": "27ebf6d77004918cfd14fd8f1157483d9e3f16793ae45b1622f3a3fef6a167b6",
+      "section": {
+        "elapsed": 43.40030160107581,
+        "entry": 74.85769468862657,
+        "minimum": 69.01243116694708,
+        "exit": 209.48805890816362
+      }
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 6089,
+      "poses": "590239304980871c1b872fa4673e8314f3b8f14224863e2eeafff606338e38d4",
+      "input": "2c2aebf3104df32f5513d127fa9d00f69805afdfae603e50027f73a7534f9bfd",
+      "section": {
+        "elapsed": 43.25056583139035,
+        "entry": 74.88559724280387,
+        "minimum": 69.20620337625031,
+        "exit": 210.65961178105442
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 5020,
+      "poses": "6c11d30e7c2e4f02815cd5d8939196d8a8a51b4d5d97ec2d51ebaed08f1b6f0e",
+      "input": "ea48377adc49438fafc14983c164d428337da8e3aaf77fc22a2e37e16f75da12",
+      "section": {
+        "elapsed": 35.39775508105186,
+        "entry": 88.12392106673457,
+        "minimum": 81.53868257125956,
+        "exit": 241.92434122914054
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 5365,
+      "poses": "a8bf659a3b190dd68b66e2de26d1ed458989ff4367b072c524296395064c1095",
+      "input": "3f3b476d034776dac4d93b1594b4b75fdeadbcdf7b0807101e8e75984f50d7c4",
+      "section": {
+        "elapsed": 37.699462952927924,
+        "entry": 87.41192068837543,
+        "minimum": 81.52205953836965,
+        "exit": 229.40235033706082
+      }
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 5340,
+      "poses": "90351c3cd440e930deca8f816e4c0f3a2705765aee7960076ac3527dcc788b85",
+      "input": "caaf06c84a513ac496d4de94a7fb6d1cdb26cd8eadfd07221a0dd7a806add08d",
+      "section": {
+        "elapsed": 37.54227010118025,
+        "entry": 88.24845213324434,
+        "minimum": 80.9237087020837,
+        "exit": 236.03416393932062
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 2524,
+      "poses": "12bd294fc25a52f702db024aa82ae88a750507e5a58686c233a004e5c471d4c0",
+      "input": "2100629664bacb485401e8572177cb9fb074d9a1f3371022615b43722ae3caf5",
+      "section": {
+        "elapsed": 14.243439942390145,
+        "entry": 166.16294227009564,
+        "minimum": 66.03699174389573,
+        "exit": 169.3195747594647
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 2657,
+      "poses": "fb11eae3d852b893193c936e14551062967c919bef6e42f027c5175a07854fbd",
+      "input": "b3020b2785f99c27a020ac2161517e136144520f2e8bd8eb45e477352c50290c",
+      "section": {
+        "elapsed": 14.864138666711547,
+        "entry": 158.87677843309896,
+        "minimum": 65.81354110295518,
+        "exit": 155.7846756173447
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 2652,
+      "poses": "884e3cae31b7a6cbdf1adbcffcb769ed9946bcdc4ac5551fe4fe1da17c1eb405",
+      "input": "7513e9da84516996afeb245613e731084ea6f215ed26272943ec40460dc8d595",
+      "section": {
+        "elapsed": 14.897817605570168,
+        "entry": 160.4556695253253,
+        "minimum": 65.85126175802627,
+        "exit": 155.10825489610247
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 2551,
+      "poses": "0ca9f59496ce4061246edb84022bca51253aff235d68978ab5a67c2ee886e02a",
+      "input": "11bc74ad82041d2876d0dc92d41bbc2fb9fb0709cc7a053848c5a110881cabe4",
+      "section": {
+        "elapsed": 14.301581976773091,
+        "entry": 157.87659926346757,
+        "minimum": 66.99743437401969,
+        "exit": 162.85364958604308
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 2691,
+      "poses": "339753cf1d36bff4b183d6c0d9d5716bb0e4ac95ec39c738753f1eb9a465efae",
+      "input": "dcd33ae3fcf158ade12c1322069b99995d8d484862d94d908563d7e800a1ee81",
+      "section": {
+        "elapsed": 15.034655434164756,
+        "entry": 152.15438391487595,
+        "minimum": 66.56689556680563,
+        "exit": 147.79167759193896
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 2679,
+      "poses": "a1a87cdace52e1bb4203d2087f225c14b710c9311ca25dfdec1841d034cd2b44",
+      "input": "b5aeb8a524aaebe8783f01ca8849f6859d07bd571a3af0b5be2a3e5c424ab326",
+      "section": {
+        "elapsed": 15.01195160664993,
+        "entry": 153.4806878379397,
+        "minimum": 66.63577060903543,
+        "exit": 147.4817418584972
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 2260,
+      "poses": "aace426e058d1c98a83034c3901f7d72378577b66b5e667484393f5959567b70",
+      "input": "89e3720ec49cb822e0e9147c556b0e3ad666dcaba57787b531dd448eb12a720c",
+      "section": {
+        "elapsed": 12.807893398522374,
+        "entry": 194.73851411366383,
+        "minimum": 71.08687559637974,
+        "exit": 196.88604048312666
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 2415,
+      "poses": "af68076546b23edb8fdce729ad4581571bf3548cc857e227be11bbae1c9a8bcc",
+      "input": "b89405d5527d462fa7bde232de96baf8527a51d76d4e0cdb92aca5554114a581",
+      "section": {
+        "elapsed": 13.679632855218458,
+        "entry": 184.64451283549974,
+        "minimum": 70.70499113648589,
+        "exit": 173.26644356352358
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 2403,
+      "poses": "21148572594b98bec7af4a8868b59c5c1fe2add87a71d045550036081552ed42",
+      "input": "f77ab4c8a198463600906d2a5f15cf65e592a69e97c2de5870844aca6d318ecf",
+      "section": {
+        "elapsed": 13.6301975243296,
+        "entry": 185.10538277491827,
+        "minimum": 70.73748559712269,
+        "exit": 173.47350049225784
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 2477,
+      "poses": "ea8e44fcbf3304efab7e51fb68a2f09aa40af8fa74896e2bc310195748f2ec28",
+      "input": "00f14878084406f60aef25281d9afa0843f5f803bac19b27504a0eb533a1255d",
+      "section": {
+        "elapsed": 13.79428442333696,
+        "entry": 174.83772934046794,
+        "minimum": 67.69120974123481,
+        "exit": 177.58866844953994
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 2628,
+      "poses": "fcb3416231f485f31a9c9eaa78b9cc555c775d2832a306956bd2cf8cc5a4df77",
+      "input": "1dda97c2c28d44741110ba3c69f163f79f26c3fab0e50714b7056c560739e926",
+      "section": {
+        "elapsed": 14.567409839734777,
+        "entry": 166.6824513230739,
+        "minimum": 67.43869306598002,
+        "exit": 158.81550500369298
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 2603,
+      "poses": "f7c8effcf4400f8dd714c39bb4bb9e1fe83b64712fdaed9632cb4e8fc32615b3",
+      "input": "4709fcb8ce707fa5b9a8da12ebf424ae0bf598e29669842ac12028b9fc2e04c5",
+      "section": {
+        "elapsed": 14.49035127949179,
+        "entry": 168.8173510627717,
+        "minimum": 67.48262492407812,
+        "exit": 158.65814576575997
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 2145,
+      "poses": "a57e7c7454334964e0a8f74f57d817c788ca078a572911296bd2ba7a4fdb92cb",
+      "input": "2d23de051a50ecd857f024c5632acd9d0e85c2914f8a59113a30c970d1e1f91d",
+      "section": {
+        "elapsed": 11.811160563098275,
+        "entry": 201.97805515686989,
+        "minimum": 77.21554485586336,
+        "exit": 197.4702209231308
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 2402,
+      "poses": "21ae9a2b048ea3effe95b3e872060ccaff5eb6d4df9428bf8ca4eb6da940c858",
+      "input": "d7480f5f1e3fabcc4343b8495ad51849bf31cc7cd96a108f92533e24b57f0569",
+      "section": {
+        "elapsed": 12.800866196969197,
+        "entry": 179.10019048596405,
+        "minimum": 76.6133480407247,
+        "exit": 168.71086925021024
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 2389,
+      "poses": "d3f716d6debf1df58a7edca270c1718ed71d91fc6b348350d27d79e31022f7ea",
+      "input": "153174d78e31610eccd09902752157728a0c2a5fcd625fd9ccbd925129579c3c",
+      "section": {
+        "elapsed": 12.78667728927551,
+        "entry": 181.0352622093764,
+        "minimum": 76.64805943412277,
+        "exit": 168.15123254393998
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 2099,
+      "poses": "fb40284d50027a5e45b4b0763269afde5156225493061d5f0e7d5027fff7f9cb",
+      "input": "c89da6d22608bdadb5b0453e02da8891e38e9074b0d04deda2138a8a70d972c6",
+      "section": {
+        "elapsed": 11.517774968111462,
+        "entry": 182.56254674314098,
+        "minimum": 134.44435580369657,
+        "exit": 212.66917785846084
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 2192,
+      "poses": "9b874fcfc7b0e3fbba4f3e945a87114c5cbe57f42276330a323e501fe9f84179",
+      "input": "d5ada4a6658f5598b5a25309cce256d2b54a98f343a42df1f3ab014bea303b0f",
+      "section": {
+        "elapsed": 11.809581232618763,
+        "entry": 175.86282550203248,
+        "minimum": 134.7179430080284,
+        "exit": 203.57880810964394
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 2170,
+      "poses": "cd49db2ea6d2e95d4191c7c5618d8be71f11da21a488ffb5ca5ab3a8031193f1",
+      "input": "be988e6589fdc89995a82a3e083238e688c84ddf3e7c2190c65b396fcd2a6c2f",
+      "section": {
+        "elapsed": 11.734867473962609,
+        "entry": 179.92127136923924,
+        "minimum": 134.44012337898187,
+        "exit": 205.50187878128057
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 2174,
+      "poses": "6dfe830af8f6fce59510e663b76f56e751db0696a9e1369400942060eb74e0ed",
+      "input": "27b1a5f41875971c420e7e7dc6e2d847bc8d0450801562aade78a0c5485d9bb0",
+      "section": {
+        "elapsed": 11.666133700165835,
+        "entry": 168.16357687531996,
+        "minimum": 140.24501089752542,
+        "exit": 205.9441836198846
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 2241,
+      "poses": "f0aa575ca4b2dda62201eda10599e52518e762c26d5a486c49acb6b4634196d4",
+      "input": "2dbcc5eb64a5b899a4fa17354f1e7b72f61be4b0b3ee32d588539f3a6d6d7d04",
+      "section": {
+        "elapsed": 11.892143240946623,
+        "entry": 165.12327385355567,
+        "minimum": 139.78079221131915,
+        "exit": 199.3382290970353
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 2222,
+      "poses": "964696bfd1d1e62e584b147a14c5b66ce384da64661c9bb4fe2165410ffdb992",
+      "input": "6b2646bce31664ce705978e238453ddb5b7f911397d3038eed8f957c268e8f56",
+      "section": {
+        "elapsed": 11.831175630643152,
+        "entry": 167.52422237623563,
+        "minimum": 139.90481532305654,
+        "exit": 200.2454378225587
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 1805,
+      "poses": "aca6082a48944dadeb6251d7c5a4d525cd531bd9e1b538f3ce052e2374945e55",
+      "input": "f0f6021f12158e5260ce1ec5195b6066a038b2a716ea6d3e30c512e0ce064206",
+      "section": {
+        "elapsed": 9.610243751352858,
+        "entry": 210.3808517553423,
+        "minimum": 158.30192715377552,
+        "exit": 250.52254313631443
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 1872,
+      "poses": "e14984ef07e1071c00d61bdb5fc166b5c0f819b181c93a8bcd62580d089d2753",
+      "input": "d590709b38937cc90ea0d46f548b5b9399a4a449be8cd766a12a9821ee52095e",
+      "section": {
+        "elapsed": 9.84544775620293,
+        "entry": 204.6795347868662,
+        "minimum": 158.41954676524944,
+        "exit": 240.6554214476591
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 1856,
+      "poses": "7c72bbbf71fe97c247c4933f2a3aae83deceb9e98bb7459e840e77b93a5a6099",
+      "input": "168c4a757f061b3b8ea244cb8980daeae810f1f6597f1678348cafb26b075be2",
+      "section": {
+        "elapsed": 9.814837697072738,
+        "entry": 208.12533996083155,
+        "minimum": 157.98422718069978,
+        "exit": 240.88478086320674
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 2074,
+      "poses": "3a5ad196f3c1d36ee9af58a18d331538261dbe6ff8f042a2438ab3480b58decd",
+      "input": "9155bcdf8aee36d9db99c30ee6488b087fa1e8b8f2bc74f12e7ac4b810b0d6b5",
+      "section": {
+        "elapsed": 10.943179488294474,
+        "entry": 187.01739539261598,
+        "minimum": 140.5008295563951,
+        "exit": 224.64448936501236
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 2142,
+      "poses": "47786718703e07ae09490a20556ae7a0233be866ba46c3763d3797accbb26bb5",
+      "input": "e6568aa22e7175c55bb83608f9262086b80333307f23a407856efe2099c13ddc",
+      "section": {
+        "elapsed": 11.185301890874863,
+        "entry": 183.9309029146699,
+        "minimum": 140.85555301407035,
+        "exit": 215.34217171209718
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 2123,
+      "poses": "18a2c73e620306f6046db5ca28fc971052f022a50abaee495dcbdae1c336e7f5",
+      "input": "be4b694a58ef1b2a2a26781244eb820df97e2c209a5d295793517250dd82fda2",
+      "section": {
+        "elapsed": 11.133732372335007,
+        "entry": 186.50216230785244,
+        "minimum": 140.3325180926418,
+        "exit": 216.64036149964693
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 1791,
+      "poses": "f8a1bee8e224b9c452ab0d33a86d380eff6709912bcbd69b1b94fc68f42beb76",
+      "input": "2376db0357dbfdda24c5aea8806d78753b7cf4506e8d809915db1b00bc9ee8e3",
+      "section": {
+        "elapsed": 9.060487952217432,
+        "entry": 214.4766065396169,
+        "minimum": 179.86241304312105,
+        "exit": 254.7044934837947
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 1914,
+      "poses": "ffd43de8a310d1876eed0f99ef92856dcc199e6ab35ed8abfec46dc7abf248c0",
+      "input": "a71b8e76ed70220354b98950bc85e0707edc15552fe20ad515434a3a209c73e0",
+      "section": {
+        "elapsed": 9.574360636122863,
+        "entry": 202.59972503323075,
+        "minimum": 179.4849332916555,
+        "exit": 234.5153707493258
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 1892,
+      "poses": "a4adc64bcfd9e9dc282a3889bf973375c0a560a6f872ed24f84e358759433324",
+      "input": "35497674d10158895a3a9e8c591318cf6391c3c0fbc670fe46b71e1faee873b5",
+      "section": {
+        "elapsed": 9.459073562731206,
+        "entry": 210.71858387619056,
+        "minimum": 178.34936031093707,
+        "exit": 235.4038140978232
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 2334,
+      "poses": "7ba28daf983d38edaca4877a9991f60c994d599195f3973ea2d981a471bc4e63",
+      "input": "77c8596d346b36b668ecb2ad86bed071fa75bbd498eda4468a2ee6f50ac3bcc8",
+      "section": {
+        "elapsed": 12.668694157808542,
+        "entry": 171.19109884771643,
+        "minimum": 171.19109884771643,
+        "exit": 214.41772423493308
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 2415,
+      "poses": "604e0a895c4af90daab3fc23f5eb40ebeb3b3318ff5f53578f2ea13e8b4e6668",
+      "input": "afafa2d9f70f70c2263184f25aca127f4f0018937ae2567d2c1887e1b94b01db",
+      "section": {
+        "elapsed": 12.948175194570938,
+        "entry": 165.2477104470701,
+        "minimum": 165.2477104470701,
+        "exit": 209.57181284060795
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 2402,
+      "poses": "b070380656edc205f6848e308fc660829c8b9cfcb983f3987ec79364b4ee0a1f",
+      "input": "f41dad4b61f9b87d05d1f4264377fc4cfb71341b012c5e1fbfea021c82669312",
+      "section": {
+        "elapsed": 12.865204378695715,
+        "entry": 165.75755279934484,
+        "minimum": 165.75755279934484,
+        "exit": 210.097215296357
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 2340,
+      "poses": "5e1e41d8ff81a6b97be9a843cbe881b4cef2b38c0295fbdc5f91383410b79437",
+      "input": "6795a4fd07bfb355ace03b57503fc9fcd013496b2e21e46a8b0e95ed756cde97",
+      "section": {
+        "elapsed": 12.553301517890926,
+        "entry": 163.92733100936823,
+        "minimum": 163.92733100936823,
+        "exit": 226.82356105151527
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 2413,
+      "poses": "23d8c07af9fe660b738d5778a141b3f8e53092e72dda767952fd4f55b58b2478",
+      "input": "ae1500cf213c89d0097e52f5fdceeacb80533ee9ba6c06cda29d58da2c35ebb4",
+      "section": {
+        "elapsed": 12.865712856821743,
+        "entry": 159.90194978261303,
+        "minimum": 159.90194978261303,
+        "exit": 225.52769592963602
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 2406,
+      "poses": "cf904368c5504c1156a362996d51d23b294a2973a89bc4323d7c84332ccb9493",
+      "input": "284f200fab8a6dcaa692b7edf25feae233537343a16afd6cffb252662f8c7a41",
+      "section": {
+        "elapsed": 12.813807949090554,
+        "entry": 160.09220921119515,
+        "minimum": 160.09220921119515,
+        "exit": 224.86742876325047
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 2128,
+      "poses": "052336b81c47748ed5587b755b483c94c44213fe442981aa352e04753b68abfc",
+      "input": "5fea13dea81983d713626c1dc65d8da927aa6c26d7f4ca07bb5232718ae34430",
+      "section": {
+        "elapsed": 11.581350764180437,
+        "entry": 197.50366387082292,
+        "minimum": 197.50366387082292,
+        "exit": 251.89961770073998
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 2178,
+      "poses": "db8d69ee9a85051d39b49627dabb7e0b2c980fbb141b39f3bc7f3af0c8021b23",
+      "input": "538e4b5f528ff89e000ba5b0e815a62dc976481370995ec75f2e90fb70f1f27c",
+      "section": {
+        "elapsed": 11.68723669534202,
+        "entry": 190.73978910013815,
+        "minimum": 190.73978910013815,
+        "exit": 251.03836409779368
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 2170,
+      "poses": "a4e8d2214647de92897c3a5f5259debbde9c5cd50ce5a367bb188ad2f680b2c6",
+      "input": "c2f92a676aef9489d110f1b122b9fa504a9372c6773d012a62dcc0a3b6f8b988",
+      "section": {
+        "elapsed": 11.666004045506805,
+        "entry": 191.0632605308023,
+        "minimum": 191.0632605308023,
+        "exit": 251.11115500026654
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 2242,
+      "poses": "846d37f4d37bf9e6c4e05dbeee6129e615ed881786606c657df5b6639b4980d7",
+      "input": "97cd667b73ab2bb37779bdf74c59d671900252f8a030e269576725766e5aa71c",
+      "section": {
+        "elapsed": 11.78996931369982,
+        "entry": 178.80985586762966,
+        "minimum": 178.80985586762966,
+        "exit": 228.17171599360285
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 2311,
+      "poses": "e8f459f54d9403bbaefc896dbfb8a024437648d1bd6edf9fa349623b47419ba1",
+      "input": "8d73e099ed08f53522ef4f98f509dfe30ec5177db8699b67035df1bb2cb97000",
+      "section": {
+        "elapsed": 12.035879059861834,
+        "entry": 173.32823057164495,
+        "minimum": 173.32823057164495,
+        "exit": 228.08003964110725
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 2295,
+      "poses": "f66c62374a2c15ad8833b3a867ef736898efce57f8af30a8ddbca6c01e028293",
+      "input": "44d9d7826a3c390477a248164e1cf3c86a51205d5169bc6fa0080a64076882ff",
+      "section": {
+        "elapsed": 11.976539514972357,
+        "entry": 173.80263342931377,
+        "minimum": 173.80263342931377,
+        "exit": 227.44023290170048
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 1953,
+      "poses": "43b2d590b4dd681777d4bf6206610258bbc4a017b1a82800e3ca717764f559f1",
+      "input": "dac02c9ed3217845440a24093f8bcf5359f4554480a2cb685f2b04ff8bcae25f",
+      "section": {
+        "elapsed": 10.183790346254819,
+        "entry": 204.90194790887242,
+        "minimum": 204.90194790887242,
+        "exit": 315.92140828348806
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 2115,
+      "poses": "50a6e132d8bfaa162a284ca50acf165450832b5c6c9937a99022ecc59531c442",
+      "input": "243fb367e2a7b79b86417c095a189abd241ddec312658219450f217859bff64e",
+      "section": {
+        "elapsed": 10.943192644018575,
+        "entry": 191.5994739170905,
+        "minimum": 191.5994739170905,
+        "exit": 285.05636330996725
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 2089,
+      "poses": "cbc6a4239f00736db6646e427d646cf13bdff9d951c3d9d884601c79f873cad3",
+      "input": "2bf03bef75c6ce6db1773155ab9895569a478c77f02e68e3c2560c920348e74b",
+      "section": {
+        "elapsed": 10.827220246160069,
+        "entry": 193.55894330030964,
+        "minimum": 193.55894330030964,
+        "exit": 287.0947222112741
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 2823,
+      "poses": "a1f4a0911b829cdf47166d6d96f96d08a95e86dab41c380261e24aac4b992226",
+      "input": "6adf0152ccba44b77cbdacb065aadf9dadb39b3b979d090a5be6c8dcfb9804bd",
+      "section": {
+        "elapsed": 17.730036199248715,
+        "entry": 183.6126294841311,
+        "minimum": 62.954119961674785,
+        "exit": 149.81266973767148
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 2950,
+      "poses": "7add2f73d7b8e08e70f0c760124d30f414673f8038e5715a098d42687fcd5501",
+      "input": "9f0e719eb3625d9d440893e2f8a8fa618808b70c8b34d705f927f16492812240",
+      "section": {
+        "elapsed": 18.308069005564928,
+        "entry": 173.68792893669243,
+        "minimum": 62.62467887179361,
+        "exit": 138.68302061288892
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 2931,
+      "poses": "953e7b3b6c018607ea6ff7f597572d6b7408dec448a0456c63ca7e9a6b9e7cf8",
+      "input": "62a35b64163d594c0569bc722ec625c5f5fa810a73640d4af53c149e87a0640a",
+      "section": {
+        "elapsed": 18.27083218800544,
+        "entry": 176.54907672102618,
+        "minimum": 63.02609630341135,
+        "exit": 139.91058248796526
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 2864,
+      "poses": "74da06a47410572939258af6c995ef489ce032dabcce89c252e472874346222d",
+      "input": "e3ce34688c3b755426783b4c53fcf0811ab831d450133f023b72782cb146efb4",
+      "section": {
+        "elapsed": 17.53188228896472,
+        "entry": 168.7997729604428,
+        "minimum": 64.00722450444418,
+        "exit": 140.30301203419887
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 2961,
+      "poses": "12c010fbc90c3207a7afbaf334e87f0ff158e0419dd2aa9db8c9477091ade8b6",
+      "input": "ed0f59838304260299d2274508dcf3ba809dda09fb8d1599b85df7f44fb10ca2",
+      "section": {
+        "elapsed": 17.999006656641583,
+        "entry": 163.69208517229674,
+        "minimum": 63.74634398212291,
+        "exit": 133.93889063862585
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 2943,
+      "poses": "f130f543be2d3ae302408147b98891882844995c9b80e759cc7a1823d1e4572c",
+      "input": "fcca931a02c6702237ebe2e313af7cd8f3a1d95609646618e3ffdaf7c21da3d1",
+      "section": {
+        "elapsed": 17.955228838067654,
+        "entry": 165.91748848348445,
+        "minimum": 63.95182391251285,
+        "exit": 134.79331987371367
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 2511,
+      "poses": "6fe496af5d40552290dc65859407f3a06d4789c0afa370c0f58099e3d8eb8b24",
+      "input": "68923a6ffdd6b1326b58088ae612d8f8463e50ac08c66bf8c06c089accd72055",
+      "section": {
+        "elapsed": 15.573436369713505,
+        "entry": 209.6308281323973,
+        "minimum": 68.25682521864854,
+        "exit": 171.6378113192329
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 2639,
+      "poses": "f2865014f5ca779edad77d6c96c54cc3bf3d52eec7d494a5c1b3fe93d34be87a",
+      "input": "641d9edd919492e2130974a2d196b5da0cd501d752f1f60665e51c3be9e628f6",
+      "section": {
+        "elapsed": 16.301339818321125,
+        "entry": 199.72573252901086,
+        "minimum": 67.51948474492579,
+        "exit": 160.77180165459708
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 2623,
+      "poses": "bdd0ffeb77200ef3baa3c709c0a1f12d9c93a7d7d85be3a79127c768c07dd761",
+      "input": "f0967688b287a4a581d396a20eb46064849d01b83e60ebfe5eb104ab683ec83b",
+      "section": {
+        "elapsed": 16.27284684129071,
+        "entry": 201.42872775478466,
+        "minimum": 67.596671259661,
+        "exit": 161.36790255209388
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 2788,
+      "poses": "ffd70bf11bb0094f6f56178437052c484789c3def06f4762e21916b3c0b81178",
+      "input": "a263992a4ef9b5d562c4aa739811cd109b93a58ccfaee246608f05095a006917",
+      "section": {
+        "elapsed": 17.04665804543213,
+        "entry": 187.06109309369563,
+        "minimum": 64.72299671789138,
+        "exit": 152.81367025388522
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 2890,
+      "poses": "066e8bc1348b2dccfee872e1de1aac2c4620b37ca1bf21d71ddfc3389836417e",
+      "input": "39c245638eb8197cd8422e3b2a2f08f965b0f44a17ca5e930c4a7f7758387e71",
+      "section": {
+        "elapsed": 17.558178761131014,
+        "entry": 180.6242384433249,
+        "minimum": 65.05997640742477,
+        "exit": 145.38714220278274
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 2874,
+      "poses": "4cc96813b733ccf10dd99ede46c82535457d73b8b6cd89b0bece4f64c097094d",
+      "input": "5512367da64b81834a2e35766049b5cc4950087b6ede5888b29481595b12f60a",
+      "section": {
+        "elapsed": 17.537307355580438,
+        "entry": 182.9260209449841,
+        "minimum": 64.26447951140102,
+        "exit": 146.3205823529143
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 2391,
+      "poses": "cdf15c45b7b044d22753e10673f2b744d70dacef945612db124114ca993b1047",
+      "input": "ddcf2cc3dcfd26fbce899cd2cbfeadf05125f44b7920eb2d3004d1932439052f",
+      "section": {
+        "elapsed": 14.315161929535751,
+        "entry": 211.7004838072434,
+        "minimum": 75.37984993955399,
+        "exit": 174.68330530717688
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 2587,
+      "poses": "58a361f7ee7931557d436f7da6f48a1ea5cf86b08ffb3a0447b346eb9c6f9064",
+      "input": "12b59cd1bf137c7f73840eacca27d25f6d0ef24fe4db6025482a4702267cccae",
+      "section": {
+        "elapsed": 15.400347650263205,
+        "entry": 197.42336033648192,
+        "minimum": 74.906271968118,
+        "exit": 154.63551446953332
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 2568,
+      "poses": "3a066e02eb1e03140ebaa742f2e099bb09df3c29d05ef3e36c86ead14c40224a",
+      "input": "c90e72c2cfd8a27bb31702726f81f66438ad0cc632a71f1e213f961bf5d1a2a5",
+      "section": {
+        "elapsed": 15.366633081057653,
+        "entry": 199.64686761135314,
+        "minimum": 74.25697646518103,
+        "exit": 155.8394256890901
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 3358,
+      "poses": "deba15873ac6f73d54ae65abf42b1a967bafea624d806097ddd62859c6c48317",
+      "input": "0956618705e1d6cda840839cc4cb7f6ec90e0509e7800ce1240db6093b93e851",
+      "section": {
+        "elapsed": 21.348156110404446,
+        "entry": 94.36975168659177,
+        "minimum": 78.85622662606804,
+        "exit": 137.01721645071692
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 3486,
+      "poses": "1b62ef93357568db5f133ff5d18f367290c2261d5ac651ac43e9b158c943f826",
+      "input": "fd513a301698697a57baf4da809d4bc180d3eee5c197c6f61dd5421c10092f0d",
+      "section": {
+        "elapsed": 21.887799084253643,
+        "entry": 92.70238450978265,
+        "minimum": 78.77306557820019,
+        "exit": 133.97915932444758
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 3464,
+      "poses": "c86435129d6f847f06cc9aee100d6852c2bae76a13ebe28fbd14f99db3249a8f",
+      "input": "8ad0f23aa221fb782f40f19d44778ca7797f2f73227f34e2c4dd007ed1585bdb",
+      "section": {
+        "elapsed": 21.81229535560922,
+        "entry": 93.31849426689719,
+        "minimum": 78.73413533085441,
+        "exit": 134.85210525976146
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 3353,
+      "poses": "7c968ea0ce3a09af0bab64900b94e8f9704c36be2e45629394208ea22067e6fc",
+      "input": "daa393fcc6ada4e61f82c1d65666a41cb3f012f79b5344da4775965162640643",
+      "section": {
+        "elapsed": 21.01870502856839,
+        "entry": 96.62140346450788,
+        "minimum": 80.40201911506635,
+        "exit": 142.89300005527954
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 3472,
+      "poses": "2f70f7e6d0d49a3c8aa324f315fae34cfba9a0946a104b1c1c5f7a4a7f66aa45",
+      "input": "09b4aab8239f30a345626ead1ad05f239e204b871b9039134e5b7d38d2b5d34a",
+      "section": {
+        "elapsed": 21.608332670709515,
+        "entry": 95.60417226928092,
+        "minimum": 80.25416375415784,
+        "exit": 139.76399105275553
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 3454,
+      "poses": "67eaf50c79d249f49a94bcfd06ea2806d85f90a478d95434ee8bfba874c3130b",
+      "input": "f4ee3228b46ac437cbdc3ecbcbf80a01429e79f9c1bcc0c73573481ba7b0e7a0",
+      "section": {
+        "elapsed": 21.55091928007905,
+        "entry": 95.74177077548237,
+        "minimum": 80.39822579262643,
+        "exit": 139.36712926268356
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 2862,
+      "poses": "3b2a5fcf719ff935e68f4d255f5f689c192236bc864b52dd0805c8b13497e73c",
+      "input": "85bea96000d43bac3ba687833c5dfe255dd51acaf46252d223b496daf217e0d2",
+      "section": {
+        "elapsed": 17.92496272784549,
+        "entry": 105.19569813623701,
+        "minimum": 86.6551418636064,
+        "exit": 166.18053506790292
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 2986,
+      "poses": "9619413a471cf564be56769a2d450f7d81d757a468ff703db487c5b8be432003",
+      "input": "26b48c048af5b97d0b345d9786815cbb708c32dbca0ef6b8f57958cea4cad88c",
+      "section": {
+        "elapsed": 18.602413686508978,
+        "entry": 105.49810811478784,
+        "minimum": 86.52471530194735,
+        "exit": 160.97564927461215
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 2966,
+      "poses": "d8116268d5fabe1649fa61bfaaff0b0c85aba251194ad3e990d11eb03df16cc4",
+      "input": "71c989e8b84c7d0f9e2f92a14c85e073b10e67eacf1292d105952ebacd3f3106",
+      "section": {
+        "elapsed": 18.521805301297267,
+        "entry": 105.5799620202495,
+        "minimum": 86.20695598368519,
+        "exit": 162.50933040037967
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 3266,
+      "poses": "ea006c039cc33b978e3e3a4bc39718cc573627c2584a5d33ea0076420a8ecedb",
+      "input": "3132563a691e63c08fcb6c8b3151c8925b7c86f7b025ad7a9ab5b8f761181f8c",
+      "section": {
+        "elapsed": 20.32261163018654,
+        "entry": 97.42910420891833,
+        "minimum": 81.35560510452547,
+        "exit": 146.56263686520487
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 3373,
+      "poses": "44fe734720bc4bb47f8b27e8adc62650ea8e8401d96cfe8416bb7bf5cfe67715",
+      "input": "afc7f886c24a8bdaff8e2aa5382ee222195a750344952d585e7499c9edada071",
+      "section": {
+        "elapsed": 20.8470331861891,
+        "entry": 97.15928117623397,
+        "minimum": 80.83707057343317,
+        "exit": 141.83542140412504
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 3352,
+      "poses": "c00875f81529bb8b6c31494abd75ab8e9913fa35c93195839110cb05678b6a06",
+      "input": "a35a46328982a06fde52feb4fa9f56498592f6073aca61cba54b571964f2eea1",
+      "section": {
+        "elapsed": 20.78079069695293,
+        "entry": 97.74728405188358,
+        "minimum": 81.41394356699244,
+        "exit": 142.23220767535233
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 2727,
+      "poses": "41aaf808da82dc31f431e9e978e4277789097a266b52cc7a0af9731d68021f06",
+      "input": "b8c1dc8abcccfd1ca9dd3ae314c63ca716d4e37b6ed6dbe2a3508f4d58deb1fc",
+      "section": {
+        "elapsed": 16.60483595400516,
+        "entry": 117.5890800931643,
+        "minimum": 96.74954360233413,
+        "exit": 182.39145003704166
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 2953,
+      "poses": "20e43ef78fb74b90ce65a04e4d8fdf4bae5043ca59a0a5e5c85af34852e32788",
+      "input": "b0e9ed5e94addd6388b240fc08e6f50ee2287de2bba6df65ece0c6de39612f9d",
+      "section": {
+        "elapsed": 17.84739288590305,
+        "entry": 116.73181900492409,
+        "minimum": 96.01544162074678,
+        "exit": 176.8376411504012
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 2942,
+      "poses": "39f394385415776c505690b9bf6dff8c82a05bf0c34c32ee807be2ee72624eda",
+      "input": "89f26077ecba74cd15f1b21585703bc4a872cf53c4ceaa54a07356a237146a16",
+      "section": {
+        "elapsed": 17.81112510263538,
+        "entry": 116.83754873573683,
+        "minimum": 96.76079837625839,
+        "exit": 177.8652512130641
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 4473,
+      "poses": "dbdc1f5fd01fba6b533fd9b9c2c8dc9275baf65cb63a76783453bcdbee59232f",
+      "input": "410e828103d6d5140f85853d9998b0e270390792faf0baad1606f0a0f2a62f5c",
+      "section": {
+        "elapsed": 31.343275299262356,
+        "entry": 183.50089769301277,
+        "minimum": 183.50089769301277,
+        "exit": 266.0670020587493
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 4569,
+      "poses": "57a9d05e7a56497aa0859c4d88a53d823fc24332fd709991cc333e129f3d352f",
+      "input": "124f7ccca667d2690997c2dbd100c866b7788813a86858e0632a2dfbbda9c82e",
+      "section": {
+        "elapsed": 31.67354383290235,
+        "entry": 176.39416130866113,
+        "minimum": 176.39416130866113,
+        "exit": 265.04801688094494
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 4542,
+      "poses": "26ac71ada1858d55cb24ab43c8e03c5f0bef730f10738f18772bf38f2408d492",
+      "input": "3b5121b086720cfe2831e64116c28df95d800c333cd0131b22cf4c34014cd562",
+      "section": {
+        "elapsed": 31.531536517798347,
+        "entry": 179.20041593143773,
+        "minimum": 179.20041593143773,
+        "exit": 265.0375093992948
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 4776,
+      "poses": "ab68d6452a0c2ffb3d053e808045ee77ce51213fa7f87d1b89a2fde51198de7d",
+      "input": "1d0265c95622d619a59a189a7a288a210d5a4dafd3bf137bf5ce15f162e40c9a",
+      "section": {
+        "elapsed": 33.33626238104811,
+        "entry": 168.71500102429746,
+        "minimum": 168.71500102429746,
+        "exit": 280.95940038556637
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 4847,
+      "poses": "f0d8446cb0759fcf43e13986e47e22fa89352fa373b2e39391b5cb9607aca7e4",
+      "input": "1d9b1e9c2034029baecca407cfe31b63077c2db85ac93e8d9a3c859f70f3af9c",
+      "section": {
+        "elapsed": 33.584594746896244,
+        "entry": 165.05520163449594,
+        "minimum": 165.05520163449594,
+        "exit": 279.9928815551874
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 4823,
+      "poses": "a401dbb34a0ed7d0db92e59e430217f08d760313515c6e8a69a4426bb3cfe92d",
+      "input": "55f9bbdd8c4877e1b36ca79309c5f8b8dffcb2870a462263c353efd42abf5eb1",
+      "section": {
+        "elapsed": 33.45962943432518,
+        "entry": 166.9980706086899,
+        "minimum": 166.9980706086899,
+        "exit": 279.5267715293378
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 4806,
+      "poses": "4437b13fd60864b7308f1010286bb7114210ce9c53e64287fe32f0c2f530ac00",
+      "input": "fa2d7a69c0f9b7594e5dbe7e69df8d2c50cf457d4c2b505e8c39979e7b762ada",
+      "section": {
+        "elapsed": 34.60106562990987,
+        "entry": 210.0701117697313,
+        "minimum": 210.0701117697313,
+        "exit": 252.08250490516124
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 4858,
+      "poses": "a378bbbe8a34313a1c655df163ac5cd1ad304834f7cfc465444455466e3a8d99",
+      "input": "0c8970413dd2d31c4dac29c82a5efe1f53ceffc5b6596343ab1043256f1e7f4b",
+      "section": {
+        "elapsed": 34.67380288687869,
+        "entry": 203.32449228258756,
+        "minimum": 203.32449228258756,
+        "exit": 251.5247324790817
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 4842,
+      "poses": "4803c207a4c673b5d57c5eb4ca308633ca4804ee0741832c4934992e8721a3e5",
+      "input": "5728b12b51b7fbf0de81711ab1ee2cbf57c50773b619791b1e707452ab4d7510",
+      "section": {
+        "elapsed": 34.644431379967095,
+        "entry": 205.4344763695616,
+        "minimum": 205.4344763695616,
+        "exit": 251.61124045317322
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 4178,
+      "poses": "59631e2bc2826535233803a684cdd0c3ae20c980a69615a9442eb0acf16daef2",
+      "input": "b80df3468eb42abff2ca66926905127a5827578e794079e5814cc69e12c431f2",
+      "section": {
+        "elapsed": 28.478293466579817,
+        "entry": 187.22768347943293,
+        "minimum": 187.22768347943293,
+        "exit": 285.16606742246324
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 4252,
+      "poses": "eab813ee3c9135336607fccc10f620ab1d851136e89fb25a7ee4af6e5c8d5ab9",
+      "input": "8e94669b383f8ba4b5361a6b786eeb7be0fcc329f182c491934745053db84b63",
+      "section": {
+        "elapsed": 28.72929215826218,
+        "entry": 182.56177473420374,
+        "minimum": 182.56177473420374,
+        "exit": 283.31286238423087
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 4224,
+      "poses": "a2a91d71df1044a618258e74d2b8f2dcf3ccbfd4ca456eaa406488ee6d549b06",
+      "input": "dd2bf1b59c6611278039ac2df66ef615ac8eded9f6276fa6768a535093606233",
+      "section": {
+        "elapsed": 28.61795810458727,
+        "entry": 185.48424807331477,
+        "minimum": 185.48424807331477,
+        "exit": 283.9891549941391
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 3818,
+      "poses": "eeb2917140c7df0db435054b605933ce5159f0634e6101c80eb9e2c1e92dba3c",
+      "input": "b8ffd08e23373efbaa45896fd1d924dd8c761ba9891938862e0ff45ae5c9c3d3",
+      "section": {
+        "elapsed": 26.05915118737039,
+        "entry": 212.63986942146738,
+        "minimum": 212.63986942146738,
+        "exit": 346.79099628330704
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 4059,
+      "poses": "3d32b06b17d08fd9e51c849e4b7b493bf65d995e8fb84d651ed6813c9e6bceb8",
+      "input": "15a640e069db80ae1e9cc34669b9e5358891dd940b00fb0731f4664993cd7ec8",
+      "section": {
+        "elapsed": 27.54193741305183,
+        "entry": 202.83119374650727,
+        "minimum": 202.83119374650727,
+        "exit": 312.1788647948443
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 3915,
+      "poses": "117b0b694cf3a5189f4b9ca260dacc327b5d094e50ea5b953a73856cd3d791c8",
+      "input": "033176a06cee294c8c6561d26c095482f1157c825ea3e44f1105641fcb28d701",
+      "section": {
+        "elapsed": 26.425711149655886,
+        "entry": 206.24425582342212,
+        "minimum": 206.24425582342212,
+        "exit": 323.4685874937129
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 20081,
+      "poses": "40c16a9748b320856174fdf12af6ed27c6e7cbe5b2817ad5783a9f09f82d7032",
+      "input": "a74ca1f07ad61ad6d0de2b7cbc14e01ec0f3f677300c3aab65196c4ecb41d93f",
+      "section": {
+        "elapsed": 159.14740564851667,
+        "entry": 128.35580184227828,
+        "minimum": 54.78544965545994,
+        "exit": 175.98727384130692
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 20720,
+      "poses": "bfb2454d2a39dc171e95d20b2ec94dca8afaf8c0927baff6f3c09a2b6b9de6db",
+      "input": "5ef42901420412303f97debf6637b5c42d3d9f6991223e0e71dc831854158e0a",
+      "section": {
+        "elapsed": 163.69383093438813,
+        "entry": 114.62748700183569,
+        "minimum": 54.64880182584892,
+        "exit": 167.18004156755737
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 20656,
+      "poses": "6a25d8abef4e5e57d3912acad1011a09569fdee580eeed8a97f749a439e4e23a",
+      "input": "3d100d444764c3e7bdeb333559c2b13a5bf90821aac8646d113c035c5b732fe7",
+      "section": {
+        "elapsed": 163.22086089700193,
+        "entry": 115.22995172748071,
+        "minimum": 54.62493440838897,
+        "exit": 167.19069942774425
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 20086,
+      "poses": "330c72512238b887e41529d659993aa2f94039d8ba4a35bcbef9dc4c0bb27079",
+      "input": "5cedcefca76247e24c785e6a76aa6539a131d4020a8bf62e0a4e73aeb1dbda6f",
+      "section": {
+        "elapsed": 159.0547090560693,
+        "entry": 121.98738845919871,
+        "minimum": 55.54076991596636,
+        "exit": 177.28225810917135
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 20622,
+      "poses": "fc6142691a5e7975cb571bcf940a13636437f8e42f6078f0e50f6964f1d438ce",
+      "input": "8261a7019bd3649cdc295292b1a7f0ebae6eac24f9533eb3b6ec624dc46deb80",
+      "section": {
+        "elapsed": 162.83428133750772,
+        "entry": 112.83714287597694,
+        "minimum": 55.52648504521988,
+        "exit": 171.65273850382226
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 20544,
+      "poses": "9a1d1432a951886ad97ab4a1eef4e8fe85c77c52b9e873ad100c4ec49b5be525",
+      "input": "0c39bb362065db212ef4a33b6c83b6f70620e9c026eff3749dc78a53d5c25a4b",
+      "section": {
+        "elapsed": 162.24859000100156,
+        "entry": 113.56765678569796,
+        "minimum": 55.40679735509024,
+        "exit": 171.80891933710348
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 17740,
+      "poses": "8074a69c9505dc790f21f70bd94dcac1aa48b347c4ac6c1425d68ea7b56b4c4a",
+      "input": "3bc44bbb2e4005b0dfe15729d9044e43e7702b51dc7243f4e3351ed5ca564cef",
+      "section": {
+        "elapsed": 140.38136585684498,
+        "entry": 147.84160468956935,
+        "minimum": 59.039824709781854,
+        "exit": 208.76168023982586
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 18242,
+      "poses": "64a7130794b3953eef9baba6fb2655f87965c1f68af3541a3292a09461bedcb9",
+      "input": "b83b1a84126cae240876df0edaaecf1531e629c32aaf0e8247c8ed38edacce11",
+      "section": {
+        "elapsed": 143.86849849045956,
+        "entry": 129.30406106901944,
+        "minimum": 59.102256669039875,
+        "exit": 200.9937120487692
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 18218,
+      "poses": "ef3a3ad391e51fec5d04591087bc22462dde70c695cbf0a16e09e4a761a1f51a",
+      "input": "7a383bafc53a778f244cdde262a5e8edf7ce57c7f18aa92b127963b1b98dff69",
+      "section": {
+        "elapsed": 143.71388294956841,
+        "entry": 129.05818023412323,
+        "minimum": 59.05929357874224,
+        "exit": 197.68494360109324
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 19196,
+      "poses": "81c80f1b1ffcfb6b12ecf3e2a0ef7c867ae3850e9b8a269a945fefc0fc6aeb8b",
+      "input": "d8a02c72262842412eea7b2abcd06bbe5584d4400cce6c7411f72ff677e4a3d1",
+      "section": {
+        "elapsed": 151.67209757517313,
+        "entry": 131.8517162364991,
+        "minimum": 56.231564420499765,
+        "exit": 186.9589953578222
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 19747,
+      "poses": "fa515987ea0ce7971e60a97e733254edd3c1e04dfab616e960055c1c826a4d01",
+      "input": "1457340458f96b7032a5c789b3b41f5bdcc018031b46ef7feda197b2e86d542e",
+      "section": {
+        "elapsed": 155.57883579136768,
+        "entry": 119.04993035105083,
+        "minimum": 56.27535234377955,
+        "exit": 178.83270425646973
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 19675,
+      "poses": "d2efe0ea6a98c136683969d10f568f91ef3387847b2d1d86bf97d8783b94b5c0",
+      "input": "1f599d8982498ec8bb4f910fdc88dddab2f921fbe1312329ea2aa141e6422e08",
+      "section": {
+        "elapsed": 155.06046018447293,
+        "entry": 119.71686968641338,
+        "minimum": 56.1877157235775,
+        "exit": 178.96283483465754
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 16230,
+      "poses": "eb94aa1a1ae003d29e37d239e6c03767a235bfcf9c99362a1f9046a24894058b",
+      "input": "a0d530c932fe7fa6d2f83fa1dfe6fcd47f0b0d4ca7d3fe97ec936208db40271c",
+      "section": {
+        "elapsed": 127.60497750492401,
+        "entry": 145.9418764229032,
+        "minimum": 65.33595046977197,
+        "exit": 223.7825753329822
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 17357,
+      "poses": "00136f9440b070e6784d3be9ac730847a782fc3e21535cecc40844b93e5d0cfc",
+      "input": "4a01de252a0c448ec9041d8c3676debb17f4238d00b15a553767ffc64f9da60f",
+      "section": {
+        "elapsed": 135.8387001015701,
+        "entry": 114.97941094181078,
+        "minimum": 65.18499794639459,
+        "exit": 202.5232401944292
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 17265,
+      "poses": "a45cba0699670370df6d628f40a7496cfe76aac03464d14878cdb9f281f5d9b6",
+      "input": "9ecc9af107fb509b04691299f7f5d7c28cac96fc8a0790bda0eae2db5e42b3cc",
+      "section": {
+        "elapsed": 135.0287058262395,
+        "entry": 116.337653313445,
+        "minimum": 65.48261154205449,
+        "exit": 203.2196502383034
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 7,
+      "ticks": 20604,
+      "poses": "d5d4be2432dcd0f66eb169b76b3c28f33dede0327fea03ca289b2f77b4ac2c6c",
+      "input": "6d00d57ace115101416a69dbf5ad064d58140e6fb02a75c12a869e344853fafa",
+      "section": {
+        "elapsed": 165.74118921864704,
+        "entry": 176.3502810386349,
+        "minimum": 50.729047255722826,
+        "exit": 132.93410552617823
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 7,
+      "ticks": 21371,
+      "poses": "24af7d06a0284c757080a43229d9668caa5d608ae300dae109ae1e7ca4e1bc75",
+      "input": "d8d9826e3e6c09e0829c502530544738607e0ddb7cc5c70e5be294ab4f7e07f4",
+      "section": {
+        "elapsed": 171.56343861482645,
+        "entry": 168.9531719788177,
+        "minimum": 49.93205598438028,
+        "exit": 127.43895032476247
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 7,
+      "ticks": 21270,
+      "poses": "0238ab7d5796e0fb6565b4496f5ceee38bb6402b764dbe0b57b6758784a5cc15",
+      "input": "a816e4effc357f1391454ef19321d0e9443e10bfd38f1efc6f07d179b3dcee95",
+      "section": {
+        "elapsed": 170.81486398382592,
+        "entry": 169.05408846284024,
+        "minimum": 50.07467936394638,
+        "exit": 129.764518313205
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 7,
+      "ticks": 20566,
+      "poses": "df4963fd4fedb8d74f4786de53b1c8a5e9cf76ae671e0f5de9d376ab32182696",
+      "input": "6e2a59f04874c1805e9812e025a0e8cdea4e26d4ceb03f3170ebf5e943e3ce47",
+      "section": {
+        "elapsed": 165.05596863715812,
+        "entry": 175.53088555631007,
+        "minimum": 51.37877804479709,
+        "exit": 132.41882702989398
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 7,
+      "ticks": 21222,
+      "poses": "ecb088609a54fcf0e52c028f8047c1a8b5ba843f01122001e2a9849728c7f0fa",
+      "input": "e6e8fc2fc01805fa6d9ea64ec4d7f7cbb9f453e943bfbce6caf033dd0578ff5c",
+      "section": {
+        "elapsed": 170.13465992190626,
+        "entry": 166.48828349418457,
+        "minimum": 50.79933595868904,
+        "exit": 128.8654259834444
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 7,
+      "ticks": 21132,
+      "poses": "05422976f0a29341aeb4dc4368f8f89403fc55b447b0a3fc6674aaaf37a27849",
+      "input": "e52bf0205f21e8b3ea7610095d7ce4e325acaebe573b3282993e52f669e96672",
+      "section": {
+        "elapsed": 169.4267730517797,
+        "entry": 167.21152095524994,
+        "minimum": 50.6461803590711,
+        "exit": 128.9937444367334
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "analog",
+      "practice": 7,
+      "ticks": 17765,
+      "poses": "5e9f0ac6aab72c4177879a079ad3974e854bf0f3cb49ec33d8e232f76ba50c66",
+      "input": "844c1ddde44472df902c20b14f4cfad2cd3a692020ab62addffbf60805f437cc",
+      "section": {
+        "elapsed": 142.57776173852415,
+        "entry": 208.67264969604315,
+        "minimum": 54.54236393539032,
+        "exit": 157.17521085924764
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 7,
+      "ticks": 18488,
+      "poses": "3c47c03a6979eb9d3d93a87d69f655722eb2057e24c0d8b210354cc1a16634ba",
+      "input": "4754d6469868ed099a956eda9ac880982c0af0190255c7b733585df37488955e",
+      "section": {
+        "elapsed": 148.01129394361755,
+        "entry": 194.95492443001137,
+        "minimum": 54.386486062352105,
+        "exit": 153.9577298810828
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 7,
+      "ticks": 18434,
+      "poses": "b6d66fd2107d7d4e0aa83805f2609c4e5c9980559cf18b59a8f21dd566e850b3",
+      "input": "0ae8dc0f0dc3712d2f23988c8b1a489c9449f47262aaca4d7f640b5e3fc38dc5",
+      "section": {
+        "elapsed": 147.6597176396062,
+        "entry": 196.054534752819,
+        "minimum": 54.248882842056254,
+        "exit": 149.7303694151283
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "analog",
+      "practice": 7,
+      "ticks": 19611,
+      "poses": "e5a3a2e56cb2aa6c306ea685e5de643aef314f689b9a16fb53e54125e906a78e",
+      "input": "e94b31c1c34303c626316c87d7a75ae22126feeedf50c4c3e6483d576f84b632",
+      "section": {
+        "elapsed": 157.19469683313287,
+        "entry": 187.0368060273014,
+        "minimum": 52.035864219462724,
+        "exit": 139.84274289309712
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 7,
+      "ticks": 20299,
+      "poses": "24a359fdc458c5505ccc6e97ac1ba0ff382a728f86cd5b0b6e887b1efb2ba421",
+      "input": "96caf074fcd45fa7e23a823580834590496ab6f713fb17e6832db97975304fd8",
+      "section": {
+        "elapsed": 162.50378237599955,
+        "entry": 180.36677868334314,
+        "minimum": 51.19679312582452,
+        "exit": 134.0451346349705
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "mouse",
+      "practice": 7,
+      "ticks": 20217,
+      "poses": "9f7c0b1c987b57234bccb18036a3712bc7b6dc7ea1bdae3b328be80822f97f66",
+      "input": "3291179b6a86d315f0281098a39fc5e0d3142448e0cce9867341e1e8779d3fe4",
+      "section": {
+        "elapsed": 161.92644983868692,
+        "entry": 181.23236848969225,
+        "minimum": 51.19432379459763,
+        "exit": 134.95566480233225
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "analog",
+      "practice": 7,
+      "ticks": 16457,
+      "poses": "78d2eed68239a8086758d87e307208af50bd6ed1caf5f3efa60fda693085f429",
+      "input": "1d56728c798eabf32f9b8b21bd9657266267190277903dd86894507e523427db",
+      "section": {
+        "elapsed": 131.38794103893957,
+        "entry": 214.08219914517613,
+        "minimum": 60.220441760034724,
+        "exit": 167.78392644409627
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 7,
+      "ticks": 17726,
+      "poses": "e221aba5cb2baba912c90ef1b63838b0266ee7c6ca308abb60bc5bf6c2e38c7f",
+      "input": "54ba5a4f6b431e0b35a93f1bb63282f9ee38302f0bb586e908354b662c400ad6",
+      "section": {
+        "elapsed": 141.125,
+        "entry": 188.28683592594072,
+        "minimum": 60.5456391018417,
+        "exit": 153.36809943776532
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 7,
+      "ticks": 17625,
+      "poses": "eabc08fec84ecb029645e965326c462efa55b0c65f390796c675585c685b7019",
+      "input": "927b0e928755a9986f84872cb47af14127880e654d3a92390319b6510c5f3f9a",
+      "section": {
+        "elapsed": 140.36008414796922,
+        "entry": 189.48815878889656,
+        "minimum": 60.2614809221229,
+        "exit": 150.07678317493557
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 8,
+      "ticks": 18434,
+      "poses": "53964c758d7bb403f3291892ce9ab526523bf939afd08cc0fba68b478873c720",
+      "input": "4e7953c15da6c585b140004c13680ca459d3b44c5360b902113a49f8a84591e3",
+      "section": {
+        "elapsed": 146.64997781573686,
+        "entry": 132.8695408424782,
+        "minimum": 62.65522127110931,
+        "exit": 128.38198983996423
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 8,
+      "ticks": 18946,
+      "poses": "b88c058b42b1418cdb79bacbb74a0028fc26e9da885c6cf428bedc6ae5f700ba",
+      "input": "04d572ae84a9eb2c11499ab69d7bf5fc20b477d43f712212f4d550c4dd9be429",
+      "section": {
+        "elapsed": 150.46834168305278,
+        "entry": 128.5513769911628,
+        "minimum": 62.26594589501572,
+        "exit": 114.23154054418195
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 8,
+      "ticks": 18900,
+      "poses": "f2cc646113f35bd3815726e2f6cb2657e91d6729d3e0cefb3ccf9fad202cdc2e",
+      "input": "43ef55e507f07f0f57e4afe1e8a673c0d3412a9304c528969870ffd14d475a0f",
+      "section": {
+        "elapsed": 150.1921639101941,
+        "entry": 127.76800114740963,
+        "minimum": 62.350148899468074,
+        "exit": 115.10167902317674
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 8,
+      "ticks": 18473,
+      "poses": "9a2ae48b3f29c764c93799c0eb6294c41aaca22c758f93246c6877ec221ee87c",
+      "input": "b8eb5afa844447efdc358867788a5cc88c147c20586453b1f450f3d623d6032d",
+      "section": {
+        "elapsed": 146.7186079758936,
+        "entry": 132.4260382725698,
+        "minimum": 63.73321636525496,
+        "exit": 122.05726023712971
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 8,
+      "ticks": 18906,
+      "poses": "1d7553bd18c4fb00e298a63de6d181d0d7815784ef56a7d75b27d1d0bfb2103b",
+      "input": "37984238e08c88d6df91154484354b1fb356fbd34811a7ca9b000e60f1135478",
+      "section": {
+        "elapsed": 149.98943020495366,
+        "entry": 129.04475976525643,
+        "minimum": 63.69873373979564,
+        "exit": 112.98384633963224
+      }
+    },
+    {
+      "id": "north",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 8,
+      "ticks": 18874,
+      "poses": "d1237fb0320486f3ad81c82db179f96040a05789b157f85c94bfe003a420137f",
+      "input": "f596adb3df954b4e0cf9fc9e0e01f8e5a8a7524ae831a86695286e026d074ff5",
+      "section": {
+        "elapsed": 149.77807139572423,
+        "entry": 128.26921612742274,
+        "minimum": 63.33129395684062,
+        "exit": 113.54844887533463
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "analog",
+      "practice": 8,
+      "ticks": 16634,
+      "poses": "08915b9a38dedc36856dfd7cfb1adb09fe9148ec661df111c9f9266b9b72fc89",
+      "input": "4e2dc2be2ecc38e0c57a328d7a0cb0271c4ecc5271c40196f44ecd113139b0b8",
+      "section": {
+        "elapsed": 132.2782039270427,
+        "entry": 157.0631889336438,
+        "minimum": 68.05816409241692,
+        "exit": 147.82597462555688
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 8,
+      "ticks": 17141,
+      "poses": "47f6695c76509d39b7a5159580f963a24609219795b364ac378bf7c00db56737",
+      "input": "4194c37288efd6fc0e36330c848c8f1c0856083d00ffad9ecf446620db6c6248",
+      "section": {
+        "elapsed": 136.21512522002777,
+        "entry": 153.68407909348366,
+        "minimum": 67.7937906804721,
+        "exit": 127.385334195214
+      }
+    },
+    {
+      "id": "north",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 8,
+      "ticks": 17115,
+      "poses": "58c9786c04dc668b336f9b91d17250bf6b2440bcb30a76899c8d74b562efc9c4",
+      "input": "c66efd1a98be27f17f3e079331607c3749ac35e22ee052d7f2c9c2700ae7f8cf",
+      "section": {
+        "elapsed": 136.05125928894768,
+        "entry": 149.6552698815738,
+        "minimum": 68.21645483532185,
+        "exit": 129.4456042819449
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "analog",
+      "practice": 8,
+      "ticks": 17399,
+      "poses": "52827c3b684ad7a8ab40d02a3a9f78d0cf4cf9f0344a4201948845d9b57e7950",
+      "input": "8a74b9d916b464b5e3efa5c702ef006856a5d5e21932ceff1c803a3543a072b1",
+      "section": {
+        "elapsed": 137.75821202680766,
+        "entry": 139.83155763304526,
+        "minimum": 64.50128104772742,
+        "exit": 131.8331288950807
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 8,
+      "ticks": 17867,
+      "poses": "c56b9aa476db99de1ce706478cd3aa86841524cc46ecae0e91ff26744d28d949",
+      "input": "fc439892cc65a2959ebd200aa6527f0943912c90eb6244ce4f96477dedd96198",
+      "section": {
+        "elapsed": 141.33653123400455,
+        "entry": 134.41238633295546,
+        "minimum": 64.18941715526555,
+        "exit": 119.25468919658621
+      }
+    },
+    {
+      "id": "north",
+      "car": "one",
+      "device": "mouse",
+      "practice": 8,
+      "ticks": 17817,
+      "poses": "1740297c7fdd81862148d80e75473be4bd8c610d14bc53ad3fa213ad0ecef7a3",
+      "input": "28058375b55846edaefbcecfc7fdfeb169762edf851c822b5eabcb0a3db2cfa5",
+      "section": {
+        "elapsed": 141.0067653505893,
+        "entry": 135.25924881710705,
+        "minimum": 64.83600742968834,
+        "exit": 119.99512510033925
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "analog",
+      "practice": 8,
+      "ticks": 14722,
+      "poses": "5a4c1613d646c355d4f20ef7d08a89a77207cfa50dcb1be580b2a346039e40b7",
+      "input": "3d54eb3d7b58fcf8da57930df3b80fa958bee6984f7de4070f509d3c3d7f1bf5",
+      "section": {
+        "elapsed": 116.30220408560676,
+        "entry": 167.42734834493464,
+        "minimum": 75.72258521632038,
+        "exit": 145.91596249265274
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 8,
+      "ticks": 15836,
+      "poses": "f402f26b06c14cbf1c782474f18128771f1ef0367b7a1ac10181bc60b61e3b60",
+      "input": "2b3e61f48b707e321a9bc5b8c6ad2bf53a486e02a690b5416e33501711fd6088",
+      "section": {
+        "elapsed": 125.02698013001024,
+        "entry": 152.47172763500862,
+        "minimum": 75.64331344920195,
+        "exit": 114.93145529611259
+      }
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 8,
+      "ticks": 15615,
+      "poses": "decf4e28ef0cd5374f1fe437c03e314e91a702cecffa51b7ed9e9324c03763e4",
+      "input": "70cdb97c1b3d549409b36d266fc14320ce02771cd21bb3b13e7b16204c12bd1f",
+      "section": {
+        "elapsed": 123.27374467323551,
+        "entry": 152.04649285079225,
+        "minimum": 75.80467323075663,
+        "exit": 116.61487963392969
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 2914,
+      "poses": "2b3ebe33446233fa72644340d1064c6b8a54dd197ab8aa93f24bcbd580f2b31d",
+      "input": "58056bd4eaa90902732e4496cf42a134563d5c2d3fcbdccbc2db474714cf0473",
+      "section": {
+        "elapsed": 15.380147321429552,
+        "entry": 114.04250403763861,
+        "minimum": 52.95910914078757,
+        "exit": 172.68456040114302
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 3048,
+      "poses": "7a8cdd366d0b99615e91fb5ed09a72bf417e9ff116ea42255b9babd927ae5b7b",
+      "input": "5d06afc1e782bef91ae87b73284e2a4804d7552d852676beb493665c6e1a37d8",
+      "section": {
+        "elapsed": 15.957678998142072,
+        "entry": 113.13438269922969,
+        "minimum": 52.91185526234156,
+        "exit": 166.72526833380093
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 3033,
+      "poses": "12a6ed2062c92d906db8ad0d3a8bf4c502a34d48044d1e2fabbc129752b13e7e",
+      "input": "3a297a12ca7d304277e7fb5aa29480530d8dc10602fac3066c13aa9a4daf3335",
+      "section": {
+        "elapsed": 15.914546347129255,
+        "entry": 113.00428548716532,
+        "minimum": 52.96121689174444,
+        "exit": 168.31044549214104
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 2947,
+      "poses": "d3b714640cbd566b7bb8d8939643dfe8abda08753777ba5c994bb13e15b6ab0a",
+      "input": "d1531a13bda0afd933ec97f62fb3a99505058b2db6ae33df4a3871358fc679c3",
+      "section": {
+        "elapsed": 15.485802562572433,
+        "entry": 116.67796361544666,
+        "minimum": 53.672350755078334,
+        "exit": 160.37841185551642
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 3047,
+      "poses": "0fced765d6c07f3ecac7bbe6144f469c2c6076e6ec30b83742e892484323a171",
+      "input": "f73200dc8de7daccf00ba93091ab4dfdd0193ef39e0de1819c3c895f03edf8b3",
+      "section": {
+        "elapsed": 15.915809523985223,
+        "entry": 115.54657680865064,
+        "minimum": 53.61241700990368,
+        "exit": 156.18141138645
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 3035,
+      "poses": "17ca287fde8ddf9cb4486f1646f810eefa7b7fabc2812dc78d254f19d6e6da26",
+      "input": "9002bcbcdf8ad2bfbcb1b820ae84eb8d6b980463e883e6d05894fcce035b0110",
+      "section": {
+        "elapsed": 15.87962794535341,
+        "entry": 116.27028888217238,
+        "minimum": 53.62792544426687,
+        "exit": 157.33699589092387
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 2639,
+      "poses": "6f8209462ff294697f0dbb99b905d9644e463020f1b5b9a1d5b2ac6b79e7b287",
+      "input": "119390a47d179942faece89fb9a37674b715184ab54aed8e2a0039a0bbc2d797",
+      "section": {
+        "elapsed": 13.774850017954137,
+        "entry": 127.0284675269976,
+        "minimum": 56.900807759463305,
+        "exit": 201.66614568864563
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 2750,
+      "poses": "18ea5d061935a0e0811725eeda11290ea40e1d8174c7637f27f9044c9a1a99f7",
+      "input": "73b08f2f8188dd27540cc0b171035c5d53c9431f1d949549f416a010dbb8d70a",
+      "section": {
+        "elapsed": 14.270298717498527,
+        "entry": 127.05151109016421,
+        "minimum": 57.01641704991997,
+        "exit": 195.76888030176286
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 2726,
+      "poses": "95eec467532f96ca11b4c39f7d85fe30a58762e59ad95f06cadcb8a43f86fecf",
+      "input": "3d5243f7352e9adc6cd257068f80ec0b4b1d23f7f2c97fc26052d18da21e2b74",
+      "section": {
+        "elapsed": 14.189386586537202,
+        "entry": 127.20242278726832,
+        "minimum": 57.019546534882885,
+        "exit": 197.55847879075884
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 2884,
+      "poses": "1daf6314505a94312d083d43d288dae426d42f5d04c7dad04e21c9ef1bad1423",
+      "input": "0566fcff34af8db6cebf3c851a05a4d465dff55310d4f6a982cd171516cc2b5b",
+      "section": {
+        "elapsed": 14.957681857600926,
+        "entry": 118.20558633660514,
+        "minimum": 54.30971533774831,
+        "exit": 180.1139508620931
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 2991,
+      "poses": "4724726624a539dd7017bb522996d12888a17fc4e4148fa6de5b8c29d1660da9",
+      "input": "22aad8aa46ca83822495ee82c87570487949a7ab8664ed8421d7417fb7f8ec06",
+      "section": {
+        "elapsed": 15.40842478136621,
+        "entry": 117.3579355080906,
+        "minimum": 54.32991715711238,
+        "exit": 175.0978985751005
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 2976,
+      "poses": "b10dd13963d19201c1ccf32ef8cd2fe4db6c8d6f52ab41c016d501edbec1f5f2",
+      "input": "241eb8d8d5349586b8eb2ba69c32e9b81e4cf9ab92840a9b77845a9b75bcee34",
+      "section": {
+        "elapsed": 15.369623593928113,
+        "entry": 117.92926203733465,
+        "minimum": 54.41414031801387,
+        "exit": 176.61152945509258
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "analog",
+      "practice": 0,
+      "ticks": 2482,
+      "poses": "32534dd1c8fdf6449346f8dd03587d55cd9750205cd3bd7dfb2c340024912a54",
+      "input": "291c0c331185bf016f9789b7c52605228c7817495cb384f18922bb6a8b02212b",
+      "section": {
+        "elapsed": 12.716482373615285,
+        "entry": 149.64340782121818,
+        "minimum": 63.3292301359816,
+        "exit": 206.32174965311012
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 0,
+      "ticks": 2693,
+      "poses": "572572b3a9c5e29054b9cb0c2cde8e45e4aed2a447bef78fa087ee69154c36df",
+      "input": "c9c9d3c367915b040a9e3646015fa776fff83696c54f7a60c5ab7c3f89b2c458",
+      "section": {
+        "elapsed": 13.692812605893375,
+        "entry": 146.54250310234744,
+        "minimum": 63.089523166613304,
+        "exit": 194.373900420117
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 0,
+      "ticks": 2662,
+      "poses": "f813cc593fc9e2a5b978fa55e93935f6b3b00e49fc02cf8624016b6c426200ac",
+      "input": "25b1db40aff25d742cee8a0453d235df9e6acd8ef5c281d2c9882be237406e7b",
+      "section": {
+        "elapsed": 13.620920365142645,
+        "entry": 147.73961520846476,
+        "minimum": 62.88178711160241,
+        "exit": 196.43464229998483
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 4018,
+      "poses": "300637b150871d09d636d909627a8b25ff7770bf8839f5777088ec5f53468a11",
+      "input": "92df7097251435f6a0300976576f5aa4044ded6c20da92ff11c4ba075eb39859",
+      "section": {
+        "elapsed": 27.297292461303364,
+        "entry": 135.12354560469473,
+        "minimum": 85.58119372909478,
+        "exit": 189.28609598161395
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 4153,
+      "poses": "5eb06f95c3c44e57ea5b756a48916cab244e94e82f26bc929cef26a486ea0bd2",
+      "input": "cc0d8de17cbac7d96771b19ba7af6705b7afc58b73e967e3325c6df6ab0d7fc2",
+      "section": {
+        "elapsed": 27.91007341998051,
+        "entry": 134.04068286513694,
+        "minimum": 85.53810052008268,
+        "exit": 179.1345653588839
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 4138,
+      "poses": "9b2baf17a5abdfba8ce9f609117b5680e189db30c6517ecacd9fa1d56580f309",
+      "input": "2e749253d7bad84efb699e982ccba50960bef2e56a68693fe7ee2465fbcc1ffc",
+      "section": {
+        "elapsed": 27.856683017639522,
+        "entry": 133.92270782571825,
+        "minimum": 85.07008715248534,
+        "exit": 180.2419594085908
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 4005,
+      "poses": "4290c3b635dea9e241bb5e6ac19323d61d1c790792919328cd0cd6bd84ee19d8",
+      "input": "9c2bb76287f99d455efb9e350850740fe42e05c0a40d943929014a1365713037",
+      "section": {
+        "elapsed": 26.917012385855642,
+        "entry": 141.0887449996529,
+        "minimum": 87.56857696412305,
+        "exit": 178.2972012661706
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 4119,
+      "poses": "dc9e4ed1b59cebe03a1ab95a7c073fb77da34e90cf8478978e900c2ae7fb19da",
+      "input": "76511050493317206ca2fdec8e85c0e07753ebb3bb18e4167a2c9dfe8516bf8f",
+      "section": {
+        "elapsed": 27.40514195563262,
+        "entry": 140.0941332417105,
+        "minimum": 87.14379042022118,
+        "exit": 172.1742609431503
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 4108,
+      "poses": "caa268cfdb646d643e14d983b6d09e65983c7f84be9d12ff46b4805ce7677a7f",
+      "input": "c997cf9a141c6e26a6ec541abb5f90ee2de8e777e24c0859487a2123fd3a6a4e",
+      "section": {
+        "elapsed": 27.363707485774533,
+        "entry": 140.40278747816325,
+        "minimum": 87.04770659153169,
+        "exit": 173.21957382316998
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 3466,
+      "poses": "d4db17f5d56277a1c9bfb21f0a11c60106ed3710d9032c6861478788f681d7d4",
+      "input": "a16d3948aa609f064bce43ca28e89bc456751ef672b564a1474e766cf8b2b7e0",
+      "section": {
+        "elapsed": 23.407507745704887,
+        "entry": 165.8032931627649,
+        "minimum": 95.88069428298613,
+        "exit": 217.3537568111237
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 3594,
+      "poses": "e3ebc407719feb73178547e150224f2354348b211672b73297962acd3339cfd5",
+      "input": "53b36f56d4586f86c04888f6dd375c4ce2af62bc218a71621847cb6d106fcd39",
+      "section": {
+        "elapsed": 23.97487883234826,
+        "entry": 165.7628255946696,
+        "minimum": 95.73655461720234,
+        "exit": 205.87329451605603
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 3584,
+      "poses": "7df2998d6350d4768f140e16ed2a0f8edf8482508bba3614ef0b7e435bef0ec1",
+      "input": "b9418bf8ee5097cb40bb9e56f8bed8c82447037272cb7471bbda52c26edb117a",
+      "section": {
+        "elapsed": 23.953795557325652,
+        "entry": 164.64223760079156,
+        "minimum": 95.7088271306714,
+        "exit": 206.23718784077786
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 3891,
+      "poses": "944f0d9dc5742dbdd89fecb8e995923713c25c58860d1b9bfaa2e10cbc9054f3",
+      "input": "1620583beb93aa847ae7f285880cc7c493680addd6e4f319c0d87e78d3805322",
+      "section": {
+        "elapsed": 26.03730905621505,
+        "entry": 142.61963251895895,
+        "minimum": 88.71940507008723,
+        "exit": 197.2190714743727
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 4007,
+      "poses": "d3973ef92b107aac810cdab08d0e63ac8293c5f0f23f5d5a5bc94415340b1696",
+      "input": "cbe4eb2ef9eb9d7080ff7a7aa6a59c29ad50904bcf5b30a804291841f423166b",
+      "section": {
+        "elapsed": 26.526588899026024,
+        "entry": 142.07755334327393,
+        "minimum": 88.81726918867147,
+        "exit": 188.571523183506
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 4005,
+      "poses": "f879584c242fdcadc16423f32bed957c228253d8b6befd0d45cb96aefbbdaf80",
+      "input": "169550da77cc866ae9f625c8af3aa9a9a9d0811e7aac27701a894feba7a4c95b",
+      "section": {
+        "elapsed": 26.584191460025252,
+        "entry": 141.8494312980174,
+        "minimum": 88.72607544181808,
+        "exit": 188.7262989990396
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "analog",
+      "practice": 1,
+      "ticks": 3231,
+      "poses": "bc3432470915e82d6cb82d07c89a89bfbc883f793f21d5195a3a7389b9fd11d3",
+      "input": "f5fb140ae4649a798ccd57eb8d1b6ec517d1d7bf4751df6446cba15476ded222",
+      "section": {
+        "elapsed": 21.157434158905023,
+        "entry": 180.95458768613136,
+        "minimum": 106.50666536808218,
+        "exit": 226.2970240303109
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 1,
+      "ticks": 3417,
+      "poses": "5cb6b180720731768ed62332eaa452fe0adc23efb9fc09a34e7f87058a0f8378",
+      "input": "bc52da11c020a6cb98f00645bd539c42277c97f702b120fdca8e2a9dbf121671",
+      "section": {
+        "elapsed": 21.98406775312575,
+        "entry": 180.06104234397867,
+        "minimum": 106.0159826386981,
+        "exit": 210.5224624452369
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 1,
+      "ticks": 3401,
+      "poses": "fb8b7149e445dadfbc215ba4d7ddb1a94b12d3cf420016baa1eebf556b6034e5",
+      "input": "a4fbb13e9c73ee80d7daa0b2c41d449d1f07d4e57fe00458fa1b1442b3606990",
+      "section": {
+        "elapsed": 21.952670065928608,
+        "entry": 180.5659393731075,
+        "minimum": 105.7698350972515,
+        "exit": 210.65117595668738
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 2367,
+      "poses": "630fa5f1ac5a91d2178b0a77466117bfe84745ac0935197805ff7238ddf8bd8b",
+      "input": "f07027297a2d8e4b2f072e3e17ee260c7b67a843a0817ebe18358fa86acab391",
+      "section": {
+        "elapsed": 13.387076176082507,
+        "entry": 129.19093735739148,
+        "minimum": 50.33155714200595,
+        "exit": 92.44506463792894
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 2450,
+      "poses": "63dc8016d88886c4319d4e860732abb2f82f5def23dcd7a37d609eba6c122681",
+      "input": "a764e093e0d83c6e6de5e0d2ce10a14e4c8fa1f63cf2ee98c6aaafb79a998279",
+      "section": {
+        "elapsed": 13.650686458883305,
+        "entry": 128.84241846519586,
+        "minimum": 49.68385024500105,
+        "exit": 91.5192977657696
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 2436,
+      "poses": "a141ead40e072c6c33f4ea40c30c0e13f8f4bc8ce68531158a611d4bef026fbd",
+      "input": "34b48e34799e9e6f1811c97fb94007fb9fdbad0996bce8ed01b0dae668df1b9f",
+      "section": {
+        "elapsed": 13.628542513815605,
+        "entry": 128.75357330413013,
+        "minimum": 49.735490070300855,
+        "exit": 92.16375933678808
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 2372,
+      "poses": "523d5c6e1efade62d60be63acc509d5506565717fd0556955ae91698e8c84e40",
+      "input": "d3d1d958747b161afd4fc584fe74d39d83ad2acc7401b48580b3dc663c2cce39",
+      "section": {
+        "elapsed": 13.133111747247105,
+        "entry": 134.77191719061787,
+        "minimum": 50.9770625361486,
+        "exit": 94.03720479156
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 2438,
+      "poses": "03c73fda8c0b18ec4a668ddf2e8e44835fa2e872531c44d5ece1e9f35365b650",
+      "input": "b8984b77ee3b41731187ab41e4e1e725219ad9cb893539b2cfabcebc93b0c8ff",
+      "section": {
+        "elapsed": 13.34607595912486,
+        "entry": 134.05011516028674,
+        "minimum": 50.5027572736134,
+        "exit": 93.87643456703901
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 2428,
+      "poses": "ef51a6c1eeeee5d02df2ba5489293b269953331a10d3255a5a9ebcbbe3f33e18",
+      "input": "c4b23aca622880373729b57832d6a422c89a81834792fe1909877bb8f72879ad",
+      "section": {
+        "elapsed": 13.33029057753018,
+        "entry": 134.00383182512724,
+        "minimum": 50.35758232578277,
+        "exit": 93.82424724028104
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 2096,
+      "poses": "0d67ee8c553b4bb7043d7a10b498e0b4330f75d3c3c1f6e9d87f4bfeec3cae84",
+      "input": "848af2a99a0b5bab82c2b9248fc8410c8bb36040720d361a95a45b7678171a07",
+      "section": {
+        "elapsed": 11.793542298960585,
+        "entry": 157.9318778683437,
+        "minimum": 54.20997588256212,
+        "exit": 101.20617273847796
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 2166,
+      "poses": "880c1501444075e31fdecea22577371d2790435e16a2071fa54999189c5d8341",
+      "input": "1d6f301c1716cfc463a68cb170f4c49f1ef2baa49b4e5b58223b5f94d4bf44ff",
+      "section": {
+        "elapsed": 12.06937112519997,
+        "entry": 158.0193193616639,
+        "minimum": 54.36366847960897,
+        "exit": 100.10932545465195
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 2143,
+      "poses": "e79cf0b3c0433fc43d8847f2130e692f2b3cda01881d3a82267abe2057697b4a",
+      "input": "c3a494c1dfb63ec168d401b9a8b29c68887871dcf4acdb48a533ad019b099f11",
+      "section": {
+        "elapsed": 11.95142876734476,
+        "entry": 157.3560712409988,
+        "minimum": 54.39272682805315,
+        "exit": 101.26172628727318
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 2340,
+      "poses": "1fa6f9a4797293037a76e8f1a57650bb863645d93b93a89adb7f81d6bfa33a5f",
+      "input": "3c5f55ba8b282df77a50bc4456612e4ca4608183413721bb9215508dcf0f98fa",
+      "section": {
+        "elapsed": 12.863783142645172,
+        "entry": 136.4040598070492,
+        "minimum": 51.63494845107166,
+        "exit": 95.2737066128231
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 2409,
+      "poses": "d5367be81b4cd684b48a073c16745afdc32ba0ddb406350eafbbba698cca4706",
+      "input": "8d7b5cd697b0f8cf048dbe8c70d6cdb756e7b695ae47df4eded7448a3c744d33",
+      "section": {
+        "elapsed": 13.11305606996765,
+        "entry": 135.6526055764164,
+        "minimum": 51.92153035630476,
+        "exit": 95.04079218780602
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 2395,
+      "poses": "bdfc531fe1712e342643c43854e40eb57bd65e60e737f1bc3971f7a57fa14eae",
+      "input": "919bd3f9f2b86fafa9209d89746e8d2389150a875a563506aa61dee7c95227ba",
+      "section": {
+        "elapsed": 13.09474191178575,
+        "entry": 135.4661615876626,
+        "minimum": 51.98206376013383,
+        "exit": 94.84268752749408
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "analog",
+      "practice": 2,
+      "ticks": 1971,
+      "poses": "c52b0dd213e958523bcff921c1e06820a77608b5033af6e7b7439c6b255f32ae",
+      "input": "85da1326e5f979a4aa69d1a953ac427683689b5d217be377a6b6a1bf5a8162a0",
+      "section": {
+        "elapsed": 10.600810648176388,
+        "entry": 173.0705396606096,
+        "minimum": 60.00253243129621,
+        "exit": 116.29938122995894
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 2,
+      "ticks": 2082,
+      "poses": "b3fb1638b9d6423feb6ef46d060a51dc765625c867da7f0bdd628c32ce95df83",
+      "input": "2bf49601ed3e4a22572d739b8672cb4cf8ee6f7f56aa680123f2067205899606",
+      "section": {
+        "elapsed": 10.993472574435987,
+        "entry": 172.66172636764858,
+        "minimum": 59.87872684042295,
+        "exit": 115.14725124142656
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 2,
+      "ticks": 2071,
+      "poses": "e0ddf9eff3c08cfff17fd9d77263040d35f871dc3e3d936a64521c0bb663143e",
+      "input": "b6de862e01add2747cf25a731163aa71651ca46f927c90064fe21157d3ba3b27",
+      "section": {
+        "elapsed": 10.982856314545442,
+        "entry": 172.96972256598417,
+        "minimum": 60.01617309950422,
+        "exit": 114.95658199720927
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 2993,
+      "poses": "b94029bbcbfdc145a041f67b333c2a5abdf5d3d8dcfba8f8910ca99c3550cf65",
+      "input": "fecab702caeb17de7f18c9064357033788b9c0fe85ccc7c6e6d1f97b441869bc",
+      "section": {
+        "elapsed": 18.522450124362553,
+        "entry": 171.66333390372466,
+        "minimum": 70.69113174258447,
+        "exit": 179.1350322809924
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 3148,
+      "poses": "27196981ef841a66f612a61c25fb9177ca03d3355b73b9abe192dab0b27f5cf2",
+      "input": "c4a43d70424a7d13f7dad338c85e1ddfe0a37ba812915a0754b00dbb82e15067",
+      "section": {
+        "elapsed": 19.096566007740705,
+        "entry": 162.44824107832645,
+        "minimum": 70.32758124617466,
+        "exit": 170.7549605475344
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 3134,
+      "poses": "57c4bc27d245312aea648a4acaf6ab8311c35e506332a9fbbbd84959aa9a15e2",
+      "input": "0aed4d1e09eeaf84dd7d40acd7b09ccebf5755911c3bf270eb43e07b6769acdd",
+      "section": {
+        "elapsed": 19.09787594189735,
+        "entry": 164.2741319866785,
+        "minimum": 70.3548552683112,
+        "exit": 172.33208995324094
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 3080,
+      "poses": "095394e6ec20cbfb1d14db6cca442d012752fab0d7e31f4a86f349981711aac5",
+      "input": "10b7c377e1a9d938c632b69d84b682a7e882648b9c352ac389255cbddb518778",
+      "section": {
+        "elapsed": 18.803630677721937,
+        "entry": 157.8007890422214,
+        "minimum": 72.03086871248993,
+        "exit": 169.53668665331074
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 3200,
+      "poses": "03a40dd1c46878ce990e810204304cb4bd7edc6e5a5a688f33df9da9b320250b",
+      "input": "0508fd9695929066ab610a905ac5d7f9df4c35ab5eebcd80ce2b583a732dcbf8",
+      "section": {
+        "elapsed": 19.297174292943367,
+        "entry": 152.24336396018663,
+        "minimum": 71.77792679135126,
+        "exit": 163.39810990765073
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 3181,
+      "poses": "f3faf0a3888653342fd1c4b83033b89ff3cb4e5468649bf38e0af1c7f2ecaad2",
+      "input": "0f5182dbdf8588b19b9a257a6b395654f59c91360e9a5275ae53489764eb47da",
+      "section": {
+        "elapsed": 19.230422591995655,
+        "entry": 153.84720295498633,
+        "minimum": 71.73898992566991,
+        "exit": 164.59563944710013
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 2617,
+      "poses": "524edc7a0b3153981355aaf4c8ef8fbfca7104e760bad8be317da75e42bb0bb6",
+      "input": "eb44590daa61c760227b36459bde49c01f33b1a9cf96bf70a88c41905cd22606",
+      "section": {
+        "elapsed": 16.155723234525635,
+        "entry": 201.21452240817592,
+        "minimum": 77.60838990591722,
+        "exit": 208.71730598819008
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 2719,
+      "poses": "aaede287680250d43708746059679fd16a478a6d5189d5e8786301b0d980f8f6",
+      "input": "194b3b066108d77181cc47a4354f0d07130b9cf0b6b3be0046eef0e70cc53611",
+      "section": {
+        "elapsed": 16.57427978701434,
+        "entry": 192.7702672758049,
+        "minimum": 77.00923199994412,
+        "exit": 198.63297220293347
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 2711,
+      "poses": "bd618f5caa40cbd395b0518de4040b34d0b555406a3b6a045cc5623e7b4ba1a5",
+      "input": "8f5dcdd8280fb359c304ed15e6e64585f036e4a7667ffa5241a21cbcbfcd1d1f",
+      "section": {
+        "elapsed": 16.53227943035159,
+        "entry": 194.8076633795875,
+        "minimum": 77.25419188696914,
+        "exit": 200.2543204910432
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 2944,
+      "poses": "0307421084ce62d3fc99830dfd6d00b885b8ea3c1637ba7e722c5db625fb6786",
+      "input": "98b4c9e7da54933c419b2d1da8c779006a1180a31a06cf83cc59f4857296e998",
+      "section": {
+        "elapsed": 17.829473426791505,
+        "entry": 177.77133201496858,
+        "minimum": 72.95996000041718,
+        "exit": 187.2217519396324
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 3043,
+      "poses": "fc8919686f5c2a82001f6ac1fe9892375e8285438d78b95f9cc847811138b7dc",
+      "input": "25d35dab6d0c5fa98d6ca2b29fbd967926a0293eb44d3dc35f06cce8307b8733",
+      "section": {
+        "elapsed": 18.21611023237783,
+        "entry": 171.6797950037958,
+        "minimum": 72.91347246864083,
+        "exit": 180.89680060793975
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 3027,
+      "poses": "2175a1d01195cd6ed214260bccedbad1ef1d5bec18cfa7a063a1ae06e8be0582",
+      "input": "948f4269270e607e848621bdd469ea817f74567f9132650edf3c8d416c190190",
+      "section": {
+        "elapsed": 18.168209852193726,
+        "entry": 173.29269378270982,
+        "minimum": 72.70782431370286,
+        "exit": 182.67216689689715
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "analog",
+      "practice": 3,
+      "ticks": 2544,
+      "poses": "ea0c5033da7ea5ab81b4fc239d0c4b75f68e7d1d1794b9312bab894b5d721f63",
+      "input": "746ab031bf70e8f35620d11966c0179f1cd631d2823272a783fa897fbab84b65",
+      "section": {
+        "elapsed": 14.898615232934583,
+        "entry": 202.5125101422109,
+        "minimum": 86.17394122468802,
+        "exit": 217.1641805856898
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 3,
+      "ticks": 2734,
+      "poses": "67a2b64d536de999cb87332a1b92cd3ac38d419ffa964716ae555edc87ed3b64",
+      "input": "4ad1882181b1a43936babdda26501d10198a08a959d897c2e4e14c4ce337a522",
+      "section": {
+        "elapsed": 15.852156778541941,
+        "entry": 188.29560098865906,
+        "minimum": 85.99898333149913,
+        "exit": 198.74410993136607
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 3,
+      "ticks": 2754,
+      "poses": "4318f22207c0828e23df10f1ae080176638256ca1dc40d18c4a9d8b35b4f0ec5",
+      "input": "792a90af2cfca85542428891f08ce55af25af65af39ac33ec4c4653ee1546424",
+      "section": {
+        "elapsed": 15.765500430556495,
+        "entry": 190.4346432175191,
+        "minimum": 86.11726106757477,
+        "exit": 200.89217731989532
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 2591,
+      "poses": "cd89617d8b2fbffe296c3c6242751c0aedae00565456308f899392b856fccc17",
+      "input": "8f32ab98adb19b02b0f756fce09e0226bc3b72106c27350f89bd759195db2fae",
+      "section": {
+        "elapsed": 15.551925849098811,
+        "entry": 183.19868867898725,
+        "minimum": 65.81499271263137,
+        "exit": 189.26004227753108
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 2667,
+      "poses": "56a1667b8fc540b7a5a397ab1bf0b742ec0aea78c7f505efad2f9150c0017602",
+      "input": "31d3b6d9eec24612ee2e03c2cfbb1ed4d6ea647632d8005728409d05abb28907",
+      "section": {
+        "elapsed": 15.85880843139548,
+        "entry": 181.60627542705527,
+        "minimum": 65.49586971472259,
+        "exit": 180.94786438697207
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 2663,
+      "poses": "597ea12959dc965eeeeacebce27a3e5fac30cef1e5e14e74e40d1399af1d5076",
+      "input": "e6fc878a09dacd9b83bddcbb21e79e04f0b63baaf3976339cb538e6d4777999d",
+      "section": {
+        "elapsed": 15.81847459401134,
+        "entry": 181.92661866695732,
+        "minimum": 65.49362884522583,
+        "exit": 183.57481325335507
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 2666,
+      "poses": "a00880a25d95425bf914c277e8a6d9e048dc1a599fb0e5f26179625acb8deaec",
+      "input": "da8b295478faff0fe28a0d65735c67d7a4eecb81bc5cbcd845ffbfbf0f061584",
+      "section": {
+        "elapsed": 15.711597382332071,
+        "entry": 168.67002829225777,
+        "minimum": 66.92892735129743,
+        "exit": 176.74633696454688
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 2728,
+      "poses": "965f88dbf21a1274594978bb976d04d102dc78830c1f60c9c6ba046b58f1f22d",
+      "input": "f15651e619ae2abb663741d6417b9313e2ae0906e98885254da896d6cfc0f0d2",
+      "section": {
+        "elapsed": 15.981277084052545,
+        "entry": 168.11618893906626,
+        "minimum": 66.48453427127279,
+        "exit": 171.56840261778947
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 2726,
+      "poses": "6d5bc3dcf3a2da0dda737ce247cda2e9040fa1fd931d31edf9c25d71e62261b5",
+      "input": "98eacbac44470a6edb7669ff9892ab05f611d9623c8dd00f9f4e147bd5c53dec",
+      "section": {
+        "elapsed": 15.966291892309712,
+        "entry": 168.2704584238323,
+        "minimum": 66.51161703218735,
+        "exit": 172.78680878882153
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 2310,
+      "poses": "bc1faab91b0e9c29fc1b6a30075219d9bd9a0e3de060240c6c77f63ab24bdd82",
+      "input": "1ed42d2b41b3fe620dff1aab3913b1f3a20bc9feb81c655d6024d3ec27ced7db",
+      "section": {
+        "elapsed": 13.787921651422089,
+        "entry": 210.84395451623175,
+        "minimum": 71.67899685351875,
+        "exit": 219.39043322383085
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 2366,
+      "poses": "6979aecbe9a9ca495dfc3e03ba63d30067e8bdaa94f2f5dbc39d2b46e64c25aa",
+      "input": "69cbd2e85a19dfd3ccc8c61fb20e8386c6f9b6e8516bfc8907946bc1597b8656",
+      "section": {
+        "elapsed": 14.068924677748127,
+        "entry": 210.54008119937848,
+        "minimum": 70.87904548802035,
+        "exit": 210.0945458911373
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 2357,
+      "poses": "a98110c5dfad38f357883e6b17f7ea2a1ab188adc5f280bbf27e179ce6531259",
+      "input": "d2f05a469b41af199bdee70a72ca6692f961de5b63d1411da4b6de493fc6f449",
+      "section": {
+        "elapsed": 13.96553242712913,
+        "entry": 210.77003833293836,
+        "minimum": 71.15475815472318,
+        "exit": 213.7491079298024
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 2570,
+      "poses": "b682b90fbe17bf29a0e2a22e1645831aa8dfde8cac995a86ca62626ab54dc4c8",
+      "input": "cf0a5268525d4c76bb362d01ff4b5a4ff40bd901a513d791734edf7ed1e245cb",
+      "section": {
+        "elapsed": 15.022772744322197,
+        "entry": 187.35173064277404,
+        "minimum": 67.76389905552843,
+        "exit": 197.88251053427146
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 2625,
+      "poses": "17186903e5623daa632a8e447e277b42c078be92252aa0d95ac94f7066736bdc",
+      "input": "d22204406754008525988c03439090e108caf554b1e4476ca017a5c81e08f612",
+      "section": {
+        "elapsed": 15.289701608747404,
+        "entry": 187.1242385463569,
+        "minimum": 67.49039818174295,
+        "exit": 190.27437360683686
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 2624,
+      "poses": "2c5a5c9d9dda1e72367daa0cb9d1c85cf061f2815690367c7c02c75134713e7e",
+      "input": "d914321c4d76a948716e5cea529c569c3e73418862c7ebaa636b83ab27142d21",
+      "section": {
+        "elapsed": 15.28033800199667,
+        "entry": 187.31214389450136,
+        "minimum": 67.47519538353178,
+        "exit": 192.25170977650686
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "analog",
+      "practice": 4,
+      "ticks": 2222,
+      "poses": "adbd221f6fad897dcd5256553566eb0ce8069d0536f37f96fef0181e945594f3",
+      "input": "09056e087af66615e07bc84146113e7fd2a840e44b69e748a54b2f5ad33bd312",
+      "section": {
+        "elapsed": 12.67704124540703,
+        "entry": 215.296706418782,
+        "minimum": 79.04014469686598,
+        "exit": 225.61196194410272
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 4,
+      "ticks": 2321,
+      "poses": "63a41f3d335c7c0d10b3b24b5fd02ce4e1f774698998bef65802d0095c7db227",
+      "input": "fe9ab9123ca3c98dc12a009fc04356ace71fc6fed78d0d19b109d8a8b16f8ad0",
+      "section": {
+        "elapsed": 13.205430693398105,
+        "entry": 214.69478132893846,
+        "minimum": 77.99232861611719,
+        "exit": 207.88466697317406
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 4,
+      "ticks": 2339,
+      "poses": "9ae4e0cfb5f5eec8ba88b17cf798b001dc1b570cc335489664ab864fe574d007",
+      "input": "2ef8fcaa7fb68344e299b9c08e19aa14828a3960e8cef5a74bc95ae199999958",
+      "section": {
+        "elapsed": 13.229358969828109,
+        "entry": 214.99416163780927,
+        "minimum": 78.11359302050549,
+        "exit": 212.6067727595439
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 7909,
+      "poses": "177805fcd69f0a3c0122e6dea6e5d5317677b976b12df5cb077cc5cd9647518c",
+      "input": "6fca17d6f7333137487381d85c61cf938f245bdc1715e1b2501036d900dce082",
+      "section": {
+        "elapsed": 59.8631732405376,
+        "entry": 184.41605338742593,
+        "minimum": 75.35843011126681,
+        "exit": 158.3279414251233
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 8123,
+      "poses": "c666683ffaba15c1f18f8e3e4962de7cc46b942cb8f61de987f44ef0242398a7",
+      "input": "d804f253ce996fed03294c6420f58a437c86215424cbc2b174943a04555e7e10",
+      "section": {
+        "elapsed": 61.18803435421658,
+        "entry": 181.39378449804425,
+        "minimum": 75.52862663185337,
+        "exit": 157.12643642256478
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 8088,
+      "poses": "0b37112b9edbb9132175b0954fde59a22861ca5ae1372e5fbc525693c9a749a9",
+      "input": "671c8c0c31ffa5ac287198eed359e933da04de735098623b65032860c638f0d8",
+      "section": {
+        "elapsed": 61.00038589327044,
+        "entry": 183.0390241681505,
+        "minimum": 75.53934871406743,
+        "exit": 157.52005083048385
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 7996,
+      "poses": "cc682140eeb25828a525a279ca1b54414e58b179e3e4f0ec416641ee9ac50d97",
+      "input": "d87a7616299d91bcd2d6b9a61a14538d22ef826c22a80ef5464ae598d0f2305c",
+      "section": {
+        "elapsed": 60.099125289476866,
+        "entry": 169.8229076005935,
+        "minimum": 76.74968077135983,
+        "exit": 164.85820102913522
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 8170,
+      "poses": "353fc159480368a3e4bb8e0c1e67fb8fa0e06dfb3eb1bb7f4446aa7acc648165",
+      "input": "09a5fc2f536d32892dab5322675a0b3160d22852ca89aa2fdd1a8b183851c53e",
+      "section": {
+        "elapsed": 61.20826150862382,
+        "entry": 168.2688832656063,
+        "minimum": 76.93528917060532,
+        "exit": 164.01570172070356
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 8152,
+      "poses": "47ba9086392b722d3b4c43245b68178069b33db374900c473dfb5c5803af08cd",
+      "input": "3c12338f395ee1073095acb76ebb2f210562f8a84a3c79a1beee043f19723588",
+      "section": {
+        "elapsed": 61.139294214406206,
+        "entry": 169.3259561187544,
+        "minimum": 76.92994433596158,
+        "exit": 164.4080937749122
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 6879,
+      "poses": "188741bcb1b930989141eb81a5bee64369e084fcb58320f3846dcaafcd50dc66",
+      "input": "424373feb3aa85cc4bf440fbc17d1881178ff34e1cdd4bed0621bb371d195f68",
+      "section": {
+        "elapsed": 51.837818388071035,
+        "entry": 212.0373274249074,
+        "minimum": 82.38335011107574,
+        "exit": 189.18820660521644
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 7051,
+      "poses": "73ec6f036fc64ecf5bbf4b68192184c15c2d0a3780f06cd3418d3e63d45f1a85",
+      "input": "b56c3466c235e20b99af0c1dcc428a1b479d9f6e1c6c480a5e6b7e5b391e33ed",
+      "section": {
+        "elapsed": 52.98021827566565,
+        "entry": 210.46078405949,
+        "minimum": 82.58215577119853,
+        "exit": 187.97492976990335
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 7034,
+      "poses": "eb7046f3da0df1e628fc329201203b835bb749dca446e7d4ee3e169641a91b74",
+      "input": "9e3ac430e1882de1a2129b047152597084d9f0d9a548537812d60c93956080f1",
+      "section": {
+        "elapsed": 52.91593391684669,
+        "entry": 211.86334215138749,
+        "minimum": 82.58182256513547,
+        "exit": 188.14744844722887
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 7624,
+      "poses": "8bc74a726c7eb9ba459464a870ea9529bc3b33e7511e2b9435f167982f072ff3",
+      "input": "af40db06705f90f7841878a9649fd4ebb1ac90bc0b5578f7c2e633b9803634f2",
+      "section": {
+        "elapsed": 57.12184926673438,
+        "entry": 188.64176715644973,
+        "minimum": 77.63437298484087,
+        "exit": 166.16155684100877
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 7792,
+      "poses": "667859b2fb3389baaa39f76fed16478041711fb7de90760b37270db98e0329db",
+      "input": "567cb8eb2d0a8e28b5d5581387473ebba83fa5fbe966917025dfd73515880737",
+      "section": {
+        "elapsed": 58.19283339032257,
+        "entry": 187.11677854694818,
+        "minimum": 77.8868640575743,
+        "exit": 165.88571717354907
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 7782,
+      "poses": "244a642aeb3ef3cce3b463fb7bdb4bf9cecda55b941735088adc13fb70984dd9",
+      "input": "be02011fe4a76b4a8a16e715ea7c6964fc307821d8557debdee97bf3f2408821",
+      "section": {
+        "elapsed": 58.1969301064339,
+        "entry": 188.48448511771326,
+        "minimum": 77.91925206558875,
+        "exit": 165.41014059865057
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "analog",
+      "practice": 5,
+      "ticks": 6353,
+      "poses": "e324db413a1eec085c7bf4e4ec302b3f7031a0923477e8a895905aab540635e2",
+      "input": "9c50511d5a880e27b105002d792489e416499f96a16650f26d03a51f848cd43c",
+      "section": {
+        "elapsed": 47.16276606614407,
+        "entry": 216.57535233039624,
+        "minimum": 90.88945672025085,
+        "exit": 229.1724012393251
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 5,
+      "ticks": 6642,
+      "poses": "f3436d34755f913e36378336ae9aed9deaf1835119160254fc86e4f3734c571f",
+      "input": "57085c5fcb5f8990600f8ccb47c83db195ce2da622fb8cb75c183703e0b5f2f5",
+      "section": {
+        "elapsed": 49.03853804482768,
+        "entry": 214.2844547687514,
+        "minimum": 91.02071683808057,
+        "exit": 227.1157736196855
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 5,
+      "ticks": 6624,
+      "poses": "e56b3a3fa2e77b81a01bca609ff61bd66cedcb05410ec6a189a938fa8d155338",
+      "input": "ee78bebe1fbf2d7b53e032c1d060594d6f49458470b8fee53acf12b549d09c1e",
+      "section": {
+        "elapsed": 48.976027774474,
+        "entry": 216.21293896450086,
+        "minimum": 90.77428623170866,
+        "exit": 226.3522584562463
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 8303,
+      "poses": "f6b07a099e9960d3248012778ccc06faa2f7c01197e2ef66b9adabe378655a27",
+      "input": "12d107601082acaad6431bc28cedc11b9510628d6d8bbdae6f57d84720aec91a",
+      "section": {
+        "elapsed": 63.24768778986003,
+        "entry": 158.18570283032025,
+        "minimum": 50.331183243050575,
+        "exit": 163.8503868971095
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 8542,
+      "poses": "5dd65bce00725603865b40e3af9248fff3cf5bd3ec4ef4025f994957292f3af9",
+      "input": "0d96501dad9e64892026d9d19ea3ed2cadc210252a3366cedb5a969007c6dbae",
+      "section": {
+        "elapsed": 64.79050070134598,
+        "entry": 157.16006857422298,
+        "minimum": 50.411452091415505,
+        "exit": 163.6802622524288
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 8506,
+      "poses": "c8997e69f7097fa88785841c045950f76fd1be790c4006d4beb02b7faa3ce6c2",
+      "input": "fa9913cd9ecee6b365908e8dfade21878193024b0993b663ab2d595ade3c6cb0",
+      "section": {
+        "elapsed": 64.59762849512624,
+        "entry": 157.5262069808378,
+        "minimum": 49.756364417090786,
+        "exit": 163.74601321099868
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 8343,
+      "poses": "982d9c655e9c47257da122ce4dea50c83167321b4cb32e7f5741562105d619ac",
+      "input": "a64846d7fc6c24f15c18b232d993ef88ffcab010353e334af99e9b2049f6f1b0",
+      "section": {
+        "elapsed": 63.113722680486795,
+        "entry": 164.8418141315418,
+        "minimum": 50.9767556266689,
+        "exit": 173.84509067654642
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 8579,
+      "poses": "e87cca34f5dcfa34719c887bfb17b4b9afac5e20f172fad0a66fb35572977edc",
+      "input": "9fd870d6316f6cda155dee002d07e98a3530a9398e88908eaa5a34902fb5cd81",
+      "section": {
+        "elapsed": 64.74313654037182,
+        "entry": 164.2009452672778,
+        "minimum": 50.39505116153509,
+        "exit": 173.09727220601135
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 8550,
+      "poses": "a7b292ecceafb5f298a99a0707055680e64e1df35ce845f599ffb74a657d67a9",
+      "input": "4e825de9fe746645c4a655c996544f3176769529cf47c7e06ca0fc12dddcc7e6",
+      "section": {
+        "elapsed": 64.57974022772699,
+        "entry": 163.54116457153344,
+        "minimum": 50.38502924946628,
+        "exit": 172.82007711752496
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 7191,
+      "poses": "883b82207b07ce50150957ce688081ee3393c69e618b5d499f7fb653b351321b",
+      "input": "fb322886fb5e8cb165aabcdca2af97a46b1399905857dd825b1fb1c155329284",
+      "section": {
+        "elapsed": 54.49746444153396,
+        "entry": 189.3931884486266,
+        "minimum": 54.21076079615113,
+        "exit": 211.6637162685802
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 7386,
+      "poses": "21b6baca7b67e42a984765637455f82d99f6174cc529ae7da9225230adf01eed",
+      "input": "53fefe38b76274ede011b1e4b6b345b8db0ae0d12e52a8ea31f58dfeb72282d7",
+      "section": {
+        "elapsed": 55.82584441528122,
+        "entry": 188.94389303278012,
+        "minimum": 53.63513941018068,
+        "exit": 210.9530889356819
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 7365,
+      "poses": "3e3e311df3632db8864c8519fe710b1a5e2a4c4fe2ead4cffa5f55fd8e5e2b37",
+      "input": "6c4d2b2d5cfecb611980ac820892ffb10abd5423f6e3f06f3442de39a1efbef6",
+      "section": {
+        "elapsed": 55.74103195664793,
+        "entry": 188.55465942867795,
+        "minimum": 54.40047143222956,
+        "exit": 210.46645410841924
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 7987,
+      "poses": "482bfeea75c4664809cb3869b1953040361189bc3ac39628b69859439089efba",
+      "input": "d878425375c822570a0768203dcc9f96c7f42ab43cd32ea6fab6cf0608e9ce33",
+      "section": {
+        "elapsed": 60.2440383588245,
+        "entry": 166.3307009223038,
+        "minimum": 51.63523117035341,
+        "exit": 174.73225276146877
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 8189,
+      "poses": "2febe818e5729e2503e523e3f9ddea41655b3559100a3a9ee4d3bafed3ade2c1",
+      "input": "aea6120c3df4a1d6a6132f8125b16703a6ba33b0a8be3bd662f9a68fea432ca4",
+      "section": {
+        "elapsed": 61.588468557750865,
+        "entry": 165.96811856355535,
+        "minimum": 51.91741107942342,
+        "exit": 174.4815255916245
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 8158,
+      "poses": "0d984a07ea27c27ac867ae582748189f3d7aa3877965a600b41a771c85b909fb",
+      "input": "e5b068a931eedc18434de20619bc0d65542efa6b90addfdc9eefde33b8534840",
+      "section": {
+        "elapsed": 61.45282826127564,
+        "entry": 165.0013318991759,
+        "minimum": 51.98756454084119,
+        "exit": 173.49707018719218
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "analog",
+      "practice": 6,
+      "ticks": 6727,
+      "poses": "46f449cb6f5af72f3256ceafd7b51aca2ab77f136530745a89eaac59b995694b",
+      "input": "574d3e31a895563da5146049805af9ebabf555bd378e10c07f9dc1844296b967",
+      "section": {
+        "elapsed": 50.34522167307642,
+        "entry": 218.31223982760505,
+        "minimum": 60.00821296493647,
+        "exit": 226.71742147127534
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 6,
+      "ticks": 7151,
+      "poses": "aba831352806e9595178139cd54feb2fed08a983616becbf562ccdb7c6c1e77a",
+      "input": "e4ff94c5b764b7c776377a4ec52b914f82c236790fedc7a99cdb97eb56ad1119",
+      "section": {
+        "elapsed": 53.38254711877532,
+        "entry": 212.9316427730866,
+        "minimum": 59.98168598422785,
+        "exit": 223.951070581066
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 6,
+      "ticks": 7102,
+      "poses": "e62ff4ef5649c97de5b1b5c1998278baad6abf7c922f3cf7edac01e554e799ea",
+      "input": "2addea5f0dc40fae2e3285e044740b4bbcaccd7aa787660d9c04a4ff0f80b124",
+      "section": {
+        "elapsed": 53.07684418279226,
+        "entry": 216.81643689841263,
+        "minimum": 59.99885245150044,
+        "exit": 224.90600433063648
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "analog",
+      "practice": 7,
+      "ticks": 7505,
+      "poses": "869a4a3ef75b677ac16de0791477781ec0ef3a167363e26a2990d58d2d9f551d",
+      "input": "e5e90e3ce3b1b584f1c848b17970f2d66a97ef0cac6ea419e9f5ecb40351b004",
+      "section": {
+        "elapsed": 56.13247602551591,
+        "entry": 164.05579520233624,
+        "minimum": 65.81383225147701,
+        "exit": 226.6577751707773
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "keyboard",
+      "practice": 7,
+      "ticks": 7715,
+      "poses": "6d09e924d94f58b750b4843eb60a18634e93cbed87b5813dbbcd41df78ca104a",
+      "input": "09d09689794bced043e60dd3a90b18eaebd2e1d2a8ec06661c8a28e20dcd1bbc",
+      "section": {
+        "elapsed": 57.38333333333333,
+        "entry": 162.96784083720922,
+        "minimum": 65.54639744096364,
+        "exit": 221.8028117787818
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt2",
+      "device": "mouse",
+      "practice": 7,
+      "ticks": 7691,
+      "poses": "69178d6b6602ba3c5ef0a548db8f363c694dda8861a375b00abbd9636868f7c4",
+      "input": "f6515b529e479b39c8a092d51234291f2e51c00f579ec18932e53700b27f5f5a",
+      "section": {
+        "elapsed": 57.21343203163569,
+        "entry": 163.19625057606424,
+        "minimum": 65.61950528173033,
+        "exit": 223.31193644292287
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "analog",
+      "practice": 7,
+      "ticks": 7695,
+      "poses": "a0ccce3cdbc39cc181ddc89616a89aba35a84cdac5ad437fed8940c08e1aa491",
+      "input": "8680a0f43f04c3198949af255a36bc9dc16afc33416efc0aea003b69737f5b04",
+      "section": {
+        "elapsed": 57.30079021991468,
+        "entry": 162.0737485846939,
+        "minimum": 66.9275913635669,
+        "exit": 210.33342728287008
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "keyboard",
+      "practice": 7,
+      "ticks": 7871,
+      "poses": "535d876c046270a41f188a49cca34e3851f6ec08baf22808f122f07fbfdb82ba",
+      "input": "62ce58a0bd8a3ea4c923ccde61036049f5b858691ad95a4ff3b5f02f35b320b1",
+      "section": {
+        "elapsed": 58.40320262776138,
+        "entry": 155.98253252513263,
+        "minimum": 66.57647756065661,
+        "exit": 207.19719755470905
+      }
+    },
+    {
+      "id": "south",
+      "car": "gt3",
+      "device": "mouse",
+      "practice": 7,
+      "ticks": 7846,
+      "poses": "0a9caab1c2005aed8d2d6c2e6ab34c43099df08198c3eb36b824a4c9ecf1e6f5",
+      "input": "f5f33d131cac587c0865d4ead776739e960c316a5bc94acdf3a9da87577efe50",
+      "section": {
+        "elapsed": 58.216445181742834,
+        "entry": 157.9417242960131,
+        "minimum": 66.62633145352976,
+        "exit": 208.3177993368815
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "analog",
+      "practice": 7,
+      "ticks": 6768,
+      "poses": "e9595564e1468237cd4e0269e01735b794ff1494e5b75c39f476989a1445f512",
+      "input": "e969db8639aafff614d487babde90cf98c45023d22574275571a07bfe1353659",
+      "section": {
+        "elapsed": 50.77507451128766,
+        "entry": 203.97026187056287,
+        "minimum": 71.67750903954797,
+        "exit": 253.12867256480985
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "keyboard",
+      "practice": 7,
+      "ticks": 6912,
+      "poses": "1b4c57d195ff8124b8153343ceaae01148e5308a1d47e4d7e6a7f5fa463f0668",
+      "input": "03cc859e26682c79935878a7215cd4ac6412f030f10b84ebbbcdad798829ee92",
+      "section": {
+        "elapsed": 51.70059694737179,
+        "entry": 196.33844848304147,
+        "minimum": 71.59264808340643,
+        "exit": 252.5451674251651
+      }
+    },
+    {
+      "id": "south",
+      "car": "idr",
+      "device": "mouse",
+      "practice": 7,
+      "ticks": 6904,
+      "poses": "975affef07b3f443029a9264d3d973237413e2add31ee48b8bdc852db869b39f",
+      "input": "84701910ecef32a687f98f8dbcd270a1c9a592a84db0d1c368732de3d8911843",
+      "section": {
+        "elapsed": 51.59427949545198,
+        "entry": 197.62873282979217,
+        "minimum": 71.4244052017463,
+        "exit": 252.81455362818946
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "analog",
+      "practice": 7,
+      "ticks": 7201,
+      "poses": "f15b98b24e10260c4a7a0933e2c8f6eab0aed1d48c292aa89438c23b8714b8b7",
+      "input": "77531246d799a038b3a6a30b36da54955e2aaf26f27660d35df0fb2b9fa67990",
+      "section": {
+        "elapsed": 53.33648202461533,
+        "entry": 174.6116359288389,
+        "minimum": 67.76153022910492,
+        "exit": 239.03391305272285
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "keyboard",
+      "practice": 7,
+      "ticks": 7355,
+      "poses": "361871e2bc9a558902e64a992dafe2dec4fbfa0b3d263f62f5173b0bf44e4d0a",
+      "input": "e9ed0d3ba281bd8e3921c8166eeef6586eb0863f016d1a73f6961c0412373425",
+      "section": {
+        "elapsed": 54.34376884241251,
+        "entry": 174.36104799991264,
+        "minimum": 67.64905823940235,
+        "exit": 234.2030641193559
+      }
+    },
+    {
+      "id": "south",
+      "car": "one",
+      "device": "mouse",
+      "practice": 7,
+      "ticks": 7323,
+      "poses": "870002e04d8dae8e51edfd91df1c6926ecf84d7d606d84dccd905836201c4223",
+      "input": "4bf1f4f3f99b1bbe2e68737809858f57c5a0ed76654bdee5a9fb16b6a5fe11bd",
+      "section": {
+        "elapsed": 54.101881672926005,
+        "entry": 173.98328793863448,
+        "minimum": 67.6346618877488,
+        "exit": 236.3802068198142
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "analog",
+      "practice": 7,
+      "ticks": 6150,
+      "poses": "dd620fb650fbda02b43c630b21339e63194a4d2bf818f8ea4dcb268de4755982",
+      "input": "4ba629daa633af67e54d583a794e1a81af00488ab2a77e905ebc8e518548a5be",
+      "section": {
+        "elapsed": 44.992259065773624,
+        "entry": 206.2080636170719,
+        "minimum": 79.04139426995938,
+        "exit": 267.41590490755874
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "keyboard",
+      "practice": 7,
+      "ticks": 6507,
+      "poses": "fb2f5c633a694436d596f142f668589776fa65c1c8d4df4efa01cfad695ea6c7",
+      "input": "28b376571cf141df8e39a33e43fa043e4006b225906dd0e6d01ecb4907f4ff9f",
+      "section": {
+        "elapsed": 47.53518057697868,
+        "entry": 192.6280843187675,
+        "minimum": 77.36593197127988,
+        "exit": 253.34205119521803
+      }
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "device": "mouse",
+      "practice": 7,
+      "ticks": 6469,
+      "poses": "a6c44f37a4b259206e281e5c411b9679ea2c083453ad44df0c0206e1032d51a9",
+      "input": "8e25c709b1cd449e2ea5d023dc8d6f2d945666a818d24c921fb70a45ec092592",
+      "section": {
+        "elapsed": 46.9477129849033,
+        "entry": 194.62927653672952,
+        "minimum": 78.31039649775049,
+        "exit": 260.3219198092439
+      }
+    }
+  ]
+}

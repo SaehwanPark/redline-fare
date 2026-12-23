@@ -1,0 +1,184 @@
+[
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgpu",
+    "ai": "Game AI · 1:49.274",
+    "first": {
+      "calls": 72,
+      "frames": 8494,
+      "seconds": 11.086
+    },
+    "original": {
+      "time": 122.79117045023041,
+      "splits": [
+        42.26344954900512,
+        40.37403462553657,
+        40.15368627568873
+      ],
+      "trace": "2354bc6bb79b2ff227abcfb83134ca22a1f578fc064f5cdace3b35ec60d56e13",
+      "ghost": "db9ed3f885239735c30b94087bf853ad2f510610652aec8f6984641c10a72251",
+      "bytes": 17234
+    },
+    "recovery": [
+      {
+        "problem": "ghost",
+        "label": "Personal ghost unavailable",
+        "clock": "GP-Strecke ·Out lap\n0:00.000\nBest\n2:02.791\nS1\nS2\nS3\nPersonal ghost unavailable"
+      },
+      {
+        "problem": "record",
+        "label": "Personal ghost unavailable",
+        "clock": "GP-Strecke ·Out lap\n0:00.000\nBest\n2:02.791\nS1\nS2\nS3\nPersonal ghost unavailable"
+      },
+      {
+        "problem": "swapped",
+        "label": "After a valid lap",
+        "clock": "GP-Strecke ·Out lap\n0:00.000\nBest\n–:––.–––\nS1\nS2\nS3\nAfter a valid lap"
+      },
+      {
+        "problem": "primary",
+        "label": "Personal ghost",
+        "clock": "GP-Strecke ·Out lap\n0:00.000\nBest\n2:02.791\nS1\nS2\nS3\nPersonal ghost"
+      }
+    ],
+    "quotaResults": [
+      {
+        "mode": "both",
+        "stats": {
+          "calls": 72,
+          "frames": 8037,
+          "seconds": 10.075
+        },
+        "notice": "GP-Strecke ·LAP 02\n0:00.282\nBest\n1:55.832\nS1\nS2\nS3\nΔ +0.005\nPersonal ghost\nLap not saved · session only",
+        "restored": "GP-Strecke ·Out lap\n0:00.000\nBest\n2:02.791\nS1\nS2\nS3\nPersonal ghost",
+        "label": "Personal ghost"
+      },
+      {
+        "mode": "backup",
+        "stats": {
+          "calls": 72,
+          "frames": 8037,
+          "seconds": 10.763
+        },
+        "notice": "GP-Strecke ·LAP 02\n0:00.282\nBest\n1:55.832\nS1\nS2\nS3\nΔ +0.005\nPersonal ghost\nGhost not saved",
+        "restored": "GP-Strecke ·Out lap\n0:00.000\nBest\n1:55.832\nS1\nS2\nS3\nPersonal ghost unavailable",
+        "label": "Personal ghost unavailable"
+      },
+      {
+        "mode": "primary",
+        "stats": {
+          "calls": 72,
+          "frames": 8037,
+          "seconds": 10.758
+        },
+        "notice": "GP-Strecke ·LAP 02\n0:00.282\nBest\n1:55.832\nS1\nS2\nS3\nΔ +0.005\nPersonal ghost\nLap saved to backup",
+        "restored": "GP-Strecke ·Out lap\n0:00.000\nBest\n1:55.832\nS1\nS2\nS3\nPersonal ghost",
+        "label": "Personal ghost"
+      }
+    ],
+    "retained": {
+      "time": 115.83175108867886,
+      "splits": [
+        40.13443379769961,
+        38.09261488270955,
+        37.6047024082697
+      ],
+      "trace": "8d4936f3d3993d76db8f3b92f85f3a376daf44008dcbf87bff1c72dfd3600758",
+      "ghost": "898b08d31bd4d95f0db0de5a0fd5fc635e1a2442e276549303c15b5dfb231a4f",
+      "bytes": 16268
+    },
+    "errors": []
+  },
+  {
+    "revision": "18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8",
+    "chrome": "159.0.8154.113",
+    "backend": "webgl2",
+    "ai": "Game AI · 1:49.274",
+    "first": {
+      "calls": 72,
+      "frames": 8494,
+      "seconds": 9.045
+    },
+    "original": {
+      "time": 122.79117045023041,
+      "splits": [
+        42.26344954900512,
+        40.37403462553657,
+        40.15368627568873
+      ],
+      "trace": "2354bc6bb79b2ff227abcfb83134ca22a1f578fc064f5cdace3b35ec60d56e13",
+      "ghost": "db9ed3f885239735c30b94087bf853ad2f510610652aec8f6984641c10a72251",
+      "bytes": 17234
+    },
+    "recovery": [
+      {
+        "problem": "ghost",
+        "label": "Personal ghost unavailable",
+        "clock": "GP-Strecke ·Out lap\n0:00.000\nBest\n2:02.791\nS1\nS2\nS3\nPersonal ghost unavailable"
+      },
+      {
+        "problem": "record",
+        "label": "Personal ghost unavailable",
+        "clock": "GP-Strecke ·Out lap\n0:00.000\nBest\n2:02.791\nS1\nS2\nS3\nPersonal ghost unavailable"
+      },
+      {
+        "problem": "swapped",
+        "label": "After a valid lap",
+        "clock": "GP-Strecke ·Out lap\n0:00.000\nBest\n–:––.–––\nS1\nS2\nS3\nAfter a valid lap"
+      },
+      {
+        "problem": "primary",
+        "label": "Personal ghost",
+        "clock": "GP-Strecke ·Out lap\n0:00.000\nBest\n2:02.791\nS1\nS2\nS3\nPersonal ghost"
+      }
+    ],
+    "quotaResults": [
+      {
+        "mode": "both",
+        "stats": {
+          "calls": 72,
+          "frames": 8037,
+          "seconds": 8.199
+        },
+        "notice": "GP-Strecke ·LAP 02\n0:00.182\nBest\n1:55.832\nS1\nS2\nS3\nΔ +0.002\nPersonal ghost\nLap not saved · session only",
+        "restored": "GP-Strecke ·Out lap\n0:00.000\nBest\n2:02.791\nS1\nS2\nS3\nPersonal ghost",
+        "label": "Personal ghost"
+      },
+      {
+        "mode": "backup",
+        "stats": {
+          "calls": 72,
+          "frames": 8037,
+          "seconds": 8.649
+        },
+        "notice": "GP-Strecke ·LAP 02\n0:00.182\nBest\n1:55.832\nS1\nS2\nS3\nΔ +0.002\nPersonal ghost\nGhost not saved",
+        "restored": "GP-Strecke ·Out lap\n0:00.000\nBest\n1:55.832\nS1\nS2\nS3\nPersonal ghost unavailable",
+        "label": "Personal ghost unavailable"
+      },
+      {
+        "mode": "primary",
+        "stats": {
+          "calls": 72,
+          "frames": 8037,
+          "seconds": 9.232
+        },
+        "notice": "GP-Strecke ·LAP 02\n0:00.182\nBest\n1:55.832\nS1\nS2\nS3\nΔ +0.002\nPersonal ghost\nLap saved to backup",
+        "restored": "GP-Strecke ·Out lap\n0:00.000\nBest\n1:55.832\nS1\nS2\nS3\nPersonal ghost",
+        "label": "Personal ghost"
+      }
+    ],
+    "retained": {
+      "time": 115.83175108867886,
+      "splits": [
+        40.13443379769961,
+        38.09261488270955,
+        37.6047024082697
+      ],
+      "trace": "8d4936f3d3993d76db8f3b92f85f3a376daf44008dcbf87bff1c72dfd3600758",
+      "ghost": "898b08d31bd4d95f0db0de5a0fd5fc635e1a2442e276549303c15b5dfb231a4f",
+      "bytes": 16268
+    },
+    "errors": []
+  }
+]

@@ -14,7 +14,7 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [Phase 12~17 최종 판정](docs/art-release.md#baseline)에서 다음 비교 기준을 **1.39.0 ZIP**으로 확정했다. [원본과 재현 방법](docs/art-release.md#replay)에서 게임 소스 `298b6f0`과 ZIP의 SHA-256을 대조한다. 1.26.0과 1.38.0은 이전 비교의 재현에 쓴다.
 
-[Legends](docs/legends.md) 작업은 [독립 검증 구간과 시드](docs/legends-reference.md#holdout)를 튜닝에서 제외한다. [1.39.1 물리 검증](docs/legends-physics.md)은 시험 사양의 400km/h와 기존 물리 3의 24개 입력을 대조한다. [1.39.2 만타이 두 대](docs/legends-manthey.md), [1.39.3 전동 프로토타입](docs/legends-electric.md), [1.39.4 V6 하이브리드](docs/legends-hybrid.md)와 [1.39.5 V4 프로토타입](docs/legends-sprint.md)의 구간 기록·외형·접지·음향과 비용은 [차량별 재현 절차](docs/legends-replay.md)에 따라 확인한다.
+[Legends](docs/legends.md) 작업은 [독립 검증 구간과 시드](docs/legends-reference.md#holdout)를 튜닝에서 제외한다. [1.39.1 물리 검증](docs/legends-physics.md)은 시험 사양의 400km/h와 기존 물리 3의 24개 입력을 대조한다. [1.39.2 만타이 두 대](docs/legends-manthey.md), [1.39.3 전동 프로토타입](docs/legends-electric.md), [1.39.4 V6 하이브리드](docs/legends-hybrid.md)와 [1.39.5 V4 프로토타입](docs/legends-sprint.md)의 구간 기록·외형·접지·음향과 비용은 [차량별 재현 절차](docs/legends-replay.md)에 따라 확인한다. [1.40.0 기록 도전](docs/legends-challenge.md)은 고정 사양 1과 물리 4를 사용한다. 일반 차량은 물리 3을 유지한다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
@@ -67,6 +67,7 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 - `npm run test` — Vitest 유닛/계약 테스트 (`tests/**/*.test.ts`)
 - `npm run check:boundaries` — 모듈 경계·개발 전용 패키지/MCP 번들 격리·COOP/COEP·초기 번들 예산(≤20MiB) 검사
 - `npm run licenses:generate` — `assets-manifest.json` → `ASSETS_LICENSE.md` 생성
+- `node --import tsx dev/legends/references.ts --check` · `node --import tsx dev/legends/drills.ts` · `node --import tsx dev/legends/controls.ts` · `node --import tsx dev/legends/storage.ts` — [기록 도전 재현](docs/legends-challenge.md#replay)에서 AI 고스트 15개, 구간 반복과 Chrome 두 경로의 세 입력, 저장 손상·용량 부족·연결 복구를 확인한다.
 - `npm run test:circuit -- --track=north --all --diagnose --record --repeat` — [구간별 하중과 슬립](docs/circuit-tuning.md), 조향과 회전 오차를 수집하고 입력 재생과 재주행을 비교한다. `--device=analog|keyboard|mouse`로 조작을 선택하고 `--laps=5 --seed=14729`로 연속 랩을 확인한다. `npm run test:circuit:diagnostics -- --case=exit`로 세 장치의 별도 기동을 검사한다.
 - `npm run compare:circuits` — 저장소의 계측 자료로 차종별 허용폭과 별도 검증 구간의 개선 폭을 다시 계산한다. [1.25.0의 장치별 주행](docs/circuit-release.md) 432쌍, 연속 5랩 144조건, 브라우저 입력 9개와 화면 갱신 속도 검사 24건도 대조한다.
 - `node --import tsx dev/circuit/versions.ts <1.24.0 폴더> <1.25.0 폴더>` — 두 배포 ZIP을 푼 경로를 지정해 같은 탭의 물리 버전별 기록과 고스트를 대조한다.

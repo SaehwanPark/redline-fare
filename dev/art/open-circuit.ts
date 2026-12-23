@@ -29,7 +29,10 @@ export async function inspect(
       .locator('.ct-routes button')
       .nth(courses.findIndex((c) => c.id === track))
       .click();
-    await page.locator('.ct-selects select').first().selectOption('ff_compact');
+    await page
+      .locator('.ct-selects select')
+      .first()
+      .selectOption(process.env.REDLINE_LEGEND ?? 'ff_compact');
     await page
       .locator('.ct-selects select')
       .last()
