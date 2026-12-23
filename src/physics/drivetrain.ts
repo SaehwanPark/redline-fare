@@ -2,7 +2,7 @@ import { clamp, clamp01, expDamp } from '../shared/math';
 import type { DrivetrainConfig, DrivingModeParams } from '../shared/presets';
 
 export interface DrivetrainState {
-  gear: number; // -1 = R, 0 = N, 1..6
+  gear: number; // -1 = R, 0 = N, forward gears
   engineRpm: number;
   shiftCooldownSec: number;
   tcsFactor: number; // smoothed 0.35..1.0 torque modulation to prevent tick-to-tick chatter
@@ -38,7 +38,7 @@ export function evaluateTorqueCurve(rpm: number, config: Readonly<DrivetrainConf
 
 export function gearRatioFor(gear: number, config: Readonly<DrivetrainConfig>): number {
   if (gear === -1) return -config.reverseRatio;
-  if (gear >= 1 && gear <= 6) {
+  if (gear >= 1 && gear <= config.gearRatios.length) {
     return config.gearRatios[gear - 1] ?? config.gearRatios[0];
   }
   return 0;
@@ -106,13 +106,17 @@ export function stepDrivetrain(
 
   // Automatic or requested shifts for forward gears
   if (state.gear >= 1 && state.shiftCooldownSec <= 0) {
-    if (shiftRequest === 1 && state.gear < 6) {
+    if (shiftRequest === 1 && state.gear < config.gearRatios.length) {
       state.gear += 1;
       state.shiftCooldownSec = 0.22;
     } else if (shiftRequest === -1 && state.gear > 1) {
       state.gear -= 1;
       state.shiftCooldownSec = 0.22;
-    } else if (state.engineRpm >= config.upshiftRpm && state.gear < 6 && throttle > 0.1) {
+    } else if (
+      state.engineRpm >= config.upshiftRpm &&
+      state.gear < config.gearRatios.length &&
+      throttle > 0.1
+    ) {
       state.gear += 1;
       state.shiftCooldownSec = 0.28;
     } else if (state.engineRpm <= config.downshiftRpm && state.gear > 1 && forwardSpeedMs > 1.5) {

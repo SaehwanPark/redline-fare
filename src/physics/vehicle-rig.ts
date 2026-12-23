@@ -1,3 +1,4 @@
+import { TrackDynamics, aerodynamicLoads, bumpForce } from './track-dynamics';
 import { MasonryContact } from './masonry-contact';
 import { CircuitGrip } from './circuit-grip';
 import { CircuitTerrain } from './circuit-terrain';
@@ -154,6 +155,7 @@ function createZeroWheelSnapshot(index: WheelIndex): WheelSnapshot {
  */
 export class VehiclePhysicsRig {
   private readonly masonry?: MasonryContact;
+  private dynamics: TrackDynamics | undefined;
   private readonly terrain?: CircuitTerrain;
   private readonly circuitGrip?: CircuitGrip;
   readonly limits = { speed: 0, vertical: 0, legacySpeed: 0, legacyVertical: 0 };
@@ -300,6 +302,7 @@ export class VehiclePhysicsRig {
   readonly snapshot: VehicleSnapshot;
 
   constructor(layout: WorldLayout, preset: VehiclePreset, eventBus: SimEventBus) {
+    if (preset.track && !layout.circuit) throw new Error('Track specification requires a circuit');
     this.layout = layout;
     this.preset = cloneVehiclePreset(preset);
     this.eventBus = eventBus;
@@ -366,7 +369,10 @@ export class VehiclePhysicsRig {
   }
 
   applyPreset(preset: VehiclePreset, resetPose: boolean): void {
+    if (preset.track && !this.terrain) throw new Error('Track specification requires a circuit');
     this.preset = cloneVehiclePreset(preset);
+    if (!resetPose || !preset.track)
+      this.dynamics = preset.track ? new TrackDynamics(preset.track) : undefined;
     this.drivetrainState = createDrivetrainState(this.preset.drivetrain);
     this.updateWheelAnchorCoords();
     this.applyChassisMassAndCollider();
@@ -756,7 +762,9 @@ export class VehiclePhysicsRig {
     const forwardSpeed = dot3(linvel, this.scratchForward);
     const lateralSpeed = dot3(linvel, this.scratchRight);
     const horizSpeed = Math.hypot(forwardSpeed, lateralSpeed);
-    const grip = rollingGrip(horizSpeed);
+    const race = this.dynamics;
+    // Race tyres transition out of the parking constraint below 40 km/h.
+    const grip = race ? 1 - smoothstep(4, 11, horizSpeed) : rollingGrip(horizSpeed);
     const chassisSlipRad = Math.atan2(lateralSpeed, Math.max(Math.abs(forwardSpeed), 1.5));
 
     this.distanceTraveledM += horizSpeed * dt;
@@ -771,12 +779,14 @@ export class VehiclePhysicsRig {
       chassisSlipRad,
       dt,
     );
-    const support = cornerSupport(
-      forwardSpeed,
-      this.inputAssistState.smoothedSteerNorm,
-      rawInput.handbrake,
-      chassisSlipRad,
-    );
+    const support = race
+      ? 0
+      : cornerSupport(
+          forwardSpeed,
+          this.inputAssistState.smoothedSteerNorm,
+          rawInput.handbrake,
+          chassisSlipRad,
+        );
     const steeringGrip = Math.max(grip, support);
     const stiffness = 1 + 1.85 * support;
     const processed = stepInputAssist(
@@ -825,6 +835,13 @@ export class VehiclePhysicsRig {
       dt,
       this.scratchDriveOut,
     );
+    if (race)
+      race.drive(
+        this.preset,
+        driveOut,
+        forwardSpeed,
+        this.drivetrainState.gear < 0 ? processed.brake : processed.throttle,
+      );
     processed.tcsActive = driveOut.tcsActive;
 
     if (driveOut.shiftedFrom !== driveOut.shiftedTo) {
@@ -922,7 +939,7 @@ export class VehiclePhysicsRig {
       // Analytical dynamic weight transfer keeps suspension springs calm while feeding authentic
       // dive/squat/body-roll grip balance directly into the Wide Slip Plateau tire model.
       const trackWidth = Math.max(this.preset.halfTrackM * 2, 1.2);
-      const cgHeightM = 0.56;
+      const cgHeightM = race?.spec.cgHeightM ?? 0.56;
       const longTransferN =
         ((this.preset.massKg * (this.weightState.longG * GRAVITY) * cgHeightM) / wheelbase) * 0.5;
       const latTransferN =
@@ -1076,7 +1093,19 @@ export class VehiclePhysicsRig {
           : 0;
       const requestLongN = driveForceN + effectiveBrakeForce + rollingRes;
       let demandLongN = rollingDemand(requestLongN, peakAvailableN, grip);
-      if (this.circuitGrip && this.drivetrainState.gear !== -1 && vLong > 0)
+      if (race) {
+        demandLongN = race.limit(
+          i,
+          this.preset,
+          tireNormalLoadN,
+          effSurfaceGrip,
+          slipAngleRad,
+          requestLongN,
+          serviceBrakeN,
+          vLong,
+          dt,
+        );
+      } else if (this.circuitGrip && this.drivetrainState.gear !== -1 && vLong > 0)
         demandLongN = this.circuitGrip.limit(
           demandLongN,
           peakAvailableN,
@@ -1213,15 +1242,20 @@ export class VehiclePhysicsRig {
     // Step 4: Aerodynamic drag + subtle downforce
     const speedSq = linvel.x * linvel.x + linvel.y * linvel.y + linvel.z * linvel.z;
     const speedMag = Math.sqrt(speedSq);
+    if (race) {
+      aerodynamicLoads(race.spec, this.preset.dragAreaCdA, speedSq, race);
+      this.applyAxleLoad(pos, this.preset.frontAxleZM, race.frontDownN * dt);
+      this.applyAxleLoad(pos, -this.preset.rearAxleZM, race.rearDownN * dt);
+    }
     if (speedMag > 0.1) {
-      const dragN = 0.5 * AIR_DENSITY * this.preset.dragAreaCdA * speedSq;
+      const dragN = race?.dragN ?? 0.5 * AIR_DENSITY * this.preset.dragAreaCdA * speedSq;
       const dragScale = (-dragN * dt) / speedMag;
       this.scratchImpulse.x = linvel.x * dragScale;
       this.scratchImpulse.y = linvel.y * dragScale;
       this.scratchImpulse.z = linvel.z * dragScale;
       this.chassisBody.applyImpulse(this.scratchImpulse, true);
     }
-    if (groundedCount >= 2 && horizSpeed > 5) {
+    if (!race && groundedCount >= 2 && horizSpeed > 5) {
       const downforceN = 0.18 * speedSq;
       this.scratchImpulse.x = 0;
       this.scratchImpulse.y = -downforceN * dt;
@@ -1304,7 +1338,7 @@ export class VehiclePhysicsRig {
     let postLinvel = this.chassisBody.linvel();
     let postSpeedMag = Math.hypot(postLinvel.x, postLinvel.y, postLinvel.z);
     // Pileups can launch a chassis vertically at less than the horizontal cap.
-    const cap = this.terrain ? 96 : MAX_PHYSICS_SPEED_MS;
+    const cap = race ? 135 : this.terrain ? 96 : MAX_PHYSICS_SPEED_MS;
     // Protect vertical velocity relative to the local tangent, including a crest launch.
     let slope = 0;
     if (this.terrain) {
@@ -1330,6 +1364,7 @@ export class VehiclePhysicsRig {
     let postAngvel = this.chassisBody.angvel();
     const postAngMag = Math.hypot(postAngvel.x, postAngvel.y, postAngvel.z);
     if (postAngMag > this.preset.maxAngularSpeedRadS) {
+      if (race) race.angularLimits++;
       const s = this.preset.maxAngularSpeedRadS / postAngMag;
       this.scratchVecB.x = postAngvel.x * s;
       this.scratchVecB.y = postAngvel.y * s;
@@ -1444,7 +1479,10 @@ export class VehiclePhysicsRig {
       const idx = i as WheelIndex;
       const lx = this.wheelLocalX[idx] ?? 0;
       const lz = this.wheelLocalZ[idx] ?? 0;
-      const ly = -this.preset.halfHeightM + 0.08;
+      const track = this.preset.track;
+      const ly =
+        -this.preset.halfHeightM +
+        (track ? 0.28 + (i < 2 ? track.frontDropM : track.rearDropM) : 0.08);
 
       const ax =
         pos.x + this.scratchRight.x * lx + this.scratchUp.x * ly + this.scratchForward.x * -lz;
@@ -1518,8 +1556,22 @@ export class VehiclePhysicsRig {
       this.wheelGrounded[idx] = 1;
       this.wheelPrevLengths[idx] = suspLen;
       this.wheelCompressions[idx] = suspOut.compression;
-      this.wheelSpringForces[idx] = suspOut.springForceN;
+      this.wheelSpringForces[idx] =
+        suspOut.springForceN +
+        (track ? bumpForce(suspOut.compression, susp.maxTravelM, track.bumpStopRate) : 0);
     }
+  }
+
+  private applyAxleLoad(pos: Readonly<Vec3>, arm: number, impulse: number) {
+    const at = this.scratchVecA,
+      force = this.scratchImpulse;
+    at.x = pos.x + this.scratchForward.x * arm;
+    at.y = pos.y + this.scratchForward.y * arm;
+    at.z = pos.z + this.scratchForward.z * arm;
+    force.x = -this.scratchUp.x * impulse;
+    force.y = -this.scratchUp.y * impulse;
+    force.z = -this.scratchUp.z * impulse;
+    this.chassisBody.applyImpulseAtPoint(force, at, true);
   }
 
   private applyYawImpulse(impulse: number): void {
@@ -1576,6 +1628,7 @@ export class VehiclePhysicsRig {
     // Hard safety cap prevents numerical angular blow-up after violent wall contacts
     const angSpeed = Math.hypot(angvel.x, angvel.y, angvel.z);
     if (angSpeed > maxAng) {
+      if (this.dynamics) this.dynamics.angularLimits++;
       const s = maxAng / angSpeed;
       this.scratchVecB.x = angvel.x * s;
       this.scratchVecB.y = angvel.y * s;
@@ -1795,6 +1848,8 @@ export class VehiclePhysicsRig {
     }
 
     const snap = this.snapshot;
+    if (this.dynamics) snap.track = this.dynamics;
+    else if (snap.track) delete snap.track;
     this.releasedSinceSnapshot = false;
     snap.tick = this.tick;
     snap.simTimeSec = this.simTimeSec;
@@ -2033,7 +2088,8 @@ export class VehiclePhysicsRig {
       p.suspension.maxTravelM * 0.85,
       (p.massKg * GRAVITY * 0.25) / Math.max(p.suspension.springRateNm, 1),
     );
-    const wheelAttachLocalY = -p.halfHeightM + 0.08;
+    const wheelAttachLocalY =
+      -p.halfHeightM + (p.track ? 0.28 + (p.track.frontDropM + p.track.rearDropM) * 0.5 : 0.08);
     return p.wheelRadiusM + (p.suspension.restLengthM - eqComp) - wheelAttachLocalY;
   }
 
@@ -2048,6 +2104,7 @@ export class VehiclePhysicsRig {
     this.avgDrivenSlipRatio = 0;
     this.maxLockSlipRatio = 0;
     this.circuitGrip?.reset();
+    if (this.preset.track) this.dynamics = new TrackDynamics(this.preset.track);
     const eqComp = Math.min(
       this.preset.suspension.maxTravelM * 0.85,
       (this.preset.massKg * GRAVITY * 0.25) / Math.max(this.preset.suspension.springRateNm, 1),
@@ -2310,6 +2367,9 @@ export class VehiclePhysicsRig {
 
   private applyChassisMassAndCollider(): void {
     const p = this.preset;
+    // The measured drag area and rolling resistance already cover coast-down.
+    this.chassisBody.setLinearDamping(p.track ? 0 : 0.04);
+    this.chassisCollider.setContactSkin(p.track ? 0.005 : 0);
     const m = p.massKg;
     const w = p.halfWidthM * 2;
     const h = p.halfHeightM * 2;

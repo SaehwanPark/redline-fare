@@ -54,7 +54,8 @@ export interface DrivetrainConfig {
   upshiftRpm: number;
   downshiftRpm: number;
   finalDriveRatio: number;
-  gearRatios: readonly [number, number, number, number, number, number];
+  gearRatios:
+    readonly [number] | readonly [number, number, number, number, number, number, number?];
   reverseRatio: number;
   drivetrainEfficiency: number;
   /** Engine braking torque factor when off-throttle (creates RR lift-off oversteer). */
@@ -92,7 +93,19 @@ export interface DrivingModeParams {
   readonly riskBonusMultiplier: number;
 }
 
+/** Circuit-only coefficients. Areas include their dimensionless coefficients. */
+export interface TrackSpec {
+  readonly frontLiftArea: number;
+  readonly rearLiftArea: number;
+  readonly frontDropM: number;
+  readonly rearDropM: number;
+  readonly cgHeightM: number;
+  readonly bumpStopRate: number;
+  readonly powerKW: number;
+}
+
 export interface VehiclePreset {
+  track?: TrackSpec;
   id: VehicleId;
   name: string;
   description: string;
@@ -702,14 +715,7 @@ export function cloneVehiclePreset(preset: VehiclePreset): VehiclePreset {
     suspension: { ...preset.suspension },
     drivetrain: {
       ...preset.drivetrain,
-      gearRatios: [...preset.drivetrain.gearRatios] as [
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-      ],
+      gearRatios: [...preset.drivetrain.gearRatios] as DrivetrainConfig['gearRatios'],
     },
     assist: { ...preset.assist },
   };
@@ -749,6 +755,8 @@ function isDrivetrainType(value: unknown): value is DrivetrainType {
  * Rejects malformed values instead of relying on unsafe type assertions.
  */
 export function parseVehiclePreset(raw: unknown): VehiclePreset | null {
+  // Fixed circuit setups are constructed in code, never loaded as city upgrades.
+  if (isRecord(raw) && 'track' in raw) return null;
   if (!isRecord(raw)) return null;
   if (!isVehicleId(raw.id) || typeof raw.name !== 'string' || typeof raw.description !== 'string') {
     return null;
