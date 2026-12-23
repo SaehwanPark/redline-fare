@@ -8,6 +8,7 @@ export const trackBodyY = 0.351;
 export const archSegments = 20;
 export const rolledLip = 0.014;
 export function wheelOpening(p: VehiclePreset) {
+  if (p.track?.model === 'evo') return { y: -0.17 - trackBodyY, radius: p.wheelRadiusM + 0.103 };
   if (p.track?.model === 'one') return { y: -0.188 - trackBodyY, radius: p.wheelRadiusM + 0.1 };
   if (p.track?.model === 'idr') return { y: -0.168 - trackBodyY, radius: p.wheelRadiusM + 0.102 };
   const sport = p.id.startsWith('fr_') || p.id.startsWith('rr_');

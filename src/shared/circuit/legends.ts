@@ -2,15 +2,17 @@ import { cloneVehiclePreset, VEHICLE_PRESETS, type VehiclePreset } from '../pres
 
 // The ID of the donor selects existing chassis defaults only. Circuit records
 // and the body builder use the independent, fixed specification below.
-export const legends = ['gt2', 'gt3', 'idr', 'one'] as const;
+export const legends = ['gt2', 'gt3', 'idr', 'one', 'evo'] as const;
 export type Legend = (typeof legends)[number];
 export const records: Record<Legend, number> = {
   gt2: 403.3,
   gt3: 405.389,
   idr: 365.336,
   one: 389.09,
+  evo: 319.55,
 };
 export function legendPreset(model: Legend): VehiclePreset {
+  if (model === 'evo') return sprintPrototype();
   if (model === 'one') return sixHybrid();
   if (model === 'idr') return electricPrototype();
   const turbo = model === 'gt2';
@@ -200,6 +202,8 @@ function sixHybrid(): VehiclePreset {
       frontTorqueNm: 145,
       crankNm: 166,
       generatorKW: 90,
+      electricCompressor: true,
+      frontFlapRad: 0.49,
       limiterKmh: 352,
       reserveKWh: 2.25,
     },
@@ -237,6 +241,100 @@ function sixHybrid(): VehiclePreset {
     finalDriveRatio: 4.1,
     drivetrainEfficiency: 0.953,
     liftOffOversteerFactor: 0.14,
+  };
+  return p;
+}
+
+// The Nordschleife sprint power figures are metric horsepower. Axle ratings
+// describe mechanical output, not the electrical energy recovered on overrun.
+function sprintPrototype(): VehiclePreset {
+  const p = cloneVehiclePreset(VEHICLE_PRESETS.awd_rally);
+  p.name = 'V4 Sprint · 2018';
+  p.massKg = 949;
+  p.halfWidthM = 0.95;
+  p.halfHeightM = 0.314;
+  p.halfLengthM = 2.539;
+  p.frontAxleZM = 1.44;
+  p.rearAxleZM = 1.5;
+  p.halfTrackM = 0.798;
+  p.wheelRadiusM = 0.355;
+  p.comOffsetZM = 0.052;
+  p.comOffsetYM = -0.166;
+  p.brakeForceMaxN = 55100;
+  p.frontBrakeBias = 0.564;
+  p.dragAreaCdA = 1.55;
+  p.rollingResistanceN = 138;
+  p.bodyColorHex = 0x4ec69c;
+  const engineKW = 720 * 0.73549875,
+    frontKW = 440 * 0.73549875;
+  p.track = {
+    model: 'evo',
+    powerKW: engineKW + frontKW,
+    frontLiftArea: 1.95,
+    rearLiftArea: 2.28,
+    frontDropM: 0,
+    rearDropM: 0,
+    cgHeightM: 0.181,
+    bumpStopRate: 660000,
+    electric: {
+      // Fixed session allowance. The usable energy of the record car is unknown.
+      initialKWh: 12,
+      capacityKWh: 12,
+      chargeKW: 360,
+      recovery: 0.855,
+      efficiency: 0.965,
+      dragReduction: 0.27,
+      loadReduction: 0.24,
+    },
+    hybrid: {
+      cylinders: 4,
+      engineKW,
+      frontKW,
+      crankKW: 0,
+      crankNm: 0,
+      frontTorqueNm: 218,
+      frontRatio: 14.8,
+      generatorKW: 114,
+      electricCompressor: false,
+      frontFlapRad: 0.105,
+      reserveKWh: 1.9,
+      gearTorque: [0.61, 0.84, 0.97, 1, 1, 1, 1],
+      limiterKmh: 0,
+    },
+  };
+  Object.assign(p.tire, {
+    peakMu: 1.96,
+    loadSensitivity: 0.012,
+    frontGripBias: 0.975,
+    refWheelLoadN: 3000,
+    slipAnglePlateauStartRad: 0.075,
+    lateralStiffness: 1.52,
+  });
+  Object.assign(p.suspension, {
+    restLengthM: 0.159,
+    maxTravelM: 0.139,
+    springRateNm: 248000,
+    bumpDampingNsM: 7350,
+    reboundDampingNsM: 8960,
+    antiRollFrontNm: 24000,
+    antiRollRearNm: 21000,
+    pitchRadPerG: 0.004,
+    rollRadPerG: 0.006,
+  });
+  p.drivetrain = {
+    type: 'AWD',
+    frontTorqueSplit: 0,
+    peakTorqueNm: 710,
+    idleRpm: 1750,
+    maxRpm: 9000,
+    redlineRpm: 8620,
+    upshiftRpm: 8650,
+    downshiftRpm: 5240,
+    gearRatios: [2.779, 1.996, 1.571, 1.28, 1.072, 0.916, 0.808],
+    reverseRatio: 2.82,
+    finalDriveRatio: 3.85,
+    drivetrainEfficiency: 0.965,
+    liftOffOversteerFactor: 0.07,
   };
   return p;
 }
