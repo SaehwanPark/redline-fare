@@ -43,7 +43,7 @@ function capture(dir) {
         }
     restored.push(read(dir, 'v3', backend + '-restored.json'));
   }
-  return { legends, legacy, restored };
+  return { legends, legacy, restored, baseline: read(dir, 'v3', 'roads.json') };
 }
 
 function compare(row, r, backend) {
@@ -86,23 +86,44 @@ function compare(row, r, backend) {
   }
 }
 
-function check({ legends, legacy, restored }) {
+function check({ legends, legacy, restored, baseline }) {
   assert.equal(legends.length, 120);
   assert.equal(legacy.length, 144);
   assert.equal(restored.length, 2);
+  assert.equal(baseline.revision, '298b6f05abce9515a2ca8025327fde7881c6d733');
+  assert.equal(baseline.rows.length, 72);
   for (const [i, r] of runs.entries()) {
     compare(legends[i], r, 'webgpu');
     compare(legends[i + 60], r, 'webgl2');
     assert.deepEqual(legends[i].stored, legends[i + 60].stored);
   }
   const keys = new Map();
-  for (const b of legacy) {
+  for (const [i, b] of legacy.entries()) {
     served(b, ['circuits/' + b.id + '.json']);
     assert(b.key.includes(':' + b.id + ':1:3:' + b.car + ':Sport:0:0:0:0:'));
     assert.equal(b.hz, b.device === 'pad' ? 40 : 60);
     assert(b.inputHz === b.hz && b.frames === Math.round(b.simulated * b.hz));
     assert.equal(b.laps.length, 1);
     assert.equal(b.laps[0], b.best);
+    assert.equal(b.observed.ticks, b.frames * (120 / b.hz));
+    assert.equal(b.observed.poses, b.expectedPoses);
+    assert.match(b.expectedPoses, /^[0-9a-f]{64}$/);
+    assert.equal(b.observed.errors, 0);
+    assert.equal(b.observed.valid, 1);
+    assert.deepEqual(b.observed.times, b.laps);
+    assert.deepEqual(b.observed.sectors, [b.splits]);
+    assert.deepEqual(baseline.rows[i % 72], {
+      id: b.id,
+      car: b.car,
+      device: b.device,
+      key: b.key,
+      ticks: b.observed.ticks,
+      poses: b.observed.poses,
+      input: b.input,
+      lap: b.lapSha256,
+      ghost: b.ghostSha256,
+      best: b.best,
+    });
     assert(b.calls > 0 && b.calls <= 100);
     assert(b.ghostBytes > 0 && b.splits.length === 3);
     keys.set([b.id, b.car, b.device, b.backend].join('/'), b);
@@ -114,6 +135,7 @@ function check({ legends, legacy, restored }) {
         assert(a && b);
         for (const name of [
           'input',
+          'expectedPoses',
           'key',
           'laps',
           'splits',
@@ -147,6 +169,7 @@ function check({ legends, legacy, restored }) {
     races: legends.filter((r) => r.device).length,
     validation: legends.filter((r) => r.seed).length,
     legacy: legacy.length,
+    legacyTicks: baseline.rows.reduce((sum, r) => sum + r.ticks, 0),
     restored: 48,
     calls: Math.max(...legacy.map((r) => r.calls), ...legends.map((r) => r.stats?.calls ?? 0)),
   });

@@ -34,6 +34,7 @@ for (const { id } of courses)
               '--track=' + id,
               '--car=' + car,
               '--device=' + device,
+              '--poses',
               '--' + flag,
               '--out=' + dir,
             ],
@@ -45,6 +46,8 @@ for (const { id } of courses)
         assert.equal(report.candidate.zip, release.manifest.zip);
         assert.equal(report.candidate.revision, release.manifest.revision);
         assert.equal(report.best, report.laps[0]);
+        assert.equal(report.observed.poses, report.expectedPoses);
+        assert.equal(report.observed.errors, 0);
         assert(report.calls > 0 && report.calls <= 100 && report.ghostBytes > 0);
         assert.deepEqual(report.errors, []);
         console.log('Pass', name, report.best, report.calls);

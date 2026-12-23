@@ -17,7 +17,7 @@ import { installDrawCounter } from '../browser/draw-calls';
 import { makeInput } from '../headless/scenarios';
 import { inspectStored } from './best';
 import { hash } from './inputs';
-import { observeLaps } from './lap-observer';
+import { observeLaps } from '../circuit/lap-observer';
 import { withRelease, auditPage } from './release-site';
 
 await withRelease(async (release, browser, url) => {
@@ -91,7 +91,7 @@ await withRelease(async (release, browser, url) => {
             },
             { data: tape.toString('base64'), u: makeInput(0, 0, 0, 0, false) },
           );
-          const observed = await page.evaluate(() => window.finishLegends());
+          const observed = await page.evaluate(() => window.finishLapObservation());
           assert.equal(observed.ticks, expected.ticks);
           assert.equal(observed.valid, 1);
           assert.equal(observed.errors, 0);

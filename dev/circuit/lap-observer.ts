@@ -14,7 +14,7 @@ interface Captured {
 }
 declare global {
   interface Window {
-    finishLegends: () => Promise<Captured>;
+    finishLapObservation: () => Promise<Captured>;
   }
 }
 
@@ -67,7 +67,7 @@ export function observeLaps(ticks: number) {
       sectors.push([...c.lastSplits]);
     }
   };
-  window.finishLegends = async () => {
+  window.finishLapObservation = async () => {
     const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', poses));
     return {
       ticks: count,

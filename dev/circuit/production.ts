@@ -1,4 +1,6 @@
 import { candidateRun } from '../art/served';
+import { zipSite } from '../art/zip-site';
+import { observeLaps } from './lap-observer';
 import { graphicsError } from '../browser/graphics-errors';
 import { recordInputs } from './production-record';
 import { SETTINGS_KEY } from '../../src/settings-store';
@@ -17,6 +19,9 @@ import { sourceRevision } from '../headless/revision';
 import { installPad } from './gamepad';
 
 const args = process.argv.slice(2);
+const candidate = process.env.REDLINE_CANDIDATE;
+const capture = args.includes('--poses');
+assert(!capture || candidate, 'Pose checks require a verified ZIP');
 const option = (k: string) => args.find((a) => a.startsWith('--' + k + '='))?.split('=')[1];
 const car = option('car');
 assert(car === undefined || isVehicleId(car), 'Unknown road car');
@@ -66,6 +71,7 @@ async function check(fallback: boolean, hz: number) {
     const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
     const errors: string[] = [];
     const proof = candidateRun(page, url!);
+    const stop = capture && candidate ? await zipSite(candidate).observe(page, url!, false) : null;
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('crash', () => errors.push('crash'));
     page.on('console', (m) => {
@@ -98,6 +104,10 @@ async function check(fallback: boolean, hz: number) {
       { i: courses.indexOf(route!), car: tape.car },
     );
     await wait('.ct-live');
+    if (stop) {
+      await stop();
+      await page.evaluate(observeLaps, tape.ticks);
+    }
     if (device === 'mouse')
       await page.evaluate(() => {
         document
@@ -176,6 +186,22 @@ async function check(fallback: boolean, hz: number) {
     const wallSeconds = (Date.now() - started) / 1000;
     assert(wallSeconds >= minutes * 60);
     assert.equal(drawn / hz, tape.seconds);
+    const observed = stop ? await page.evaluate(() => window.finishLapObservation()) : undefined;
+    if (observed) {
+      assert.equal(
+        await page.evaluate(() => window.zipSession!.sim.getSnapshot().tick),
+        tape.ticks,
+      );
+      assert.equal(observed.ticks, tape.ticks);
+      assert.equal(observed.poses, tape.poses);
+      assert.equal(observed.errors, 0);
+      assert.equal(observed.valid, tape.laps.length);
+      assert.deepEqual(observed.times, tape.laps);
+      assert.deepEqual(
+        observed.sectors[tape.laps.indexOf(tape.expected.time)],
+        tape.expected.splits,
+      );
+    }
     await page.screenshot({ path: join(folder, prefix + '-finish.png') });
     const best = await page.evaluate(
       (k) => JSON.parse(localStorage.getItem(k) ?? 'null'),
@@ -222,6 +248,8 @@ async function check(fallback: boolean, hz: number) {
       best: best.time,
       splits: best.splits,
       key: tape.key,
+      observed,
+      expectedPoses: observed ? tape.poses : undefined,
       ghostBytes: bytes.length,
       ghostSha256: createHash('sha256').update(tape.ghost).digest('hex'),
       lapSha256: createHash('sha256').update(JSON.stringify(best)).digest('hex'),

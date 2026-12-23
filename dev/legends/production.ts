@@ -13,7 +13,7 @@ import { devices, type Device } from '../circuit/devices';
 import { recordControls } from './inputs';
 import { framePeriod, navigatorFor, play, rest } from './browser-input';
 import { inspectStored } from './best';
-import { observeLaps } from './lap-observer';
+import { observeLaps } from '../circuit/lap-observer';
 import { withRelease, auditPage, type Release } from './release-site';
 
 const args = process.argv.slice(2);
@@ -87,7 +87,7 @@ async function race(
     assert.equal(await page.innerText('.ct-ghost-source'), target);
     await page.evaluate(observeLaps, t.ticks);
     const stats = await play(page, t);
-    const observed = await page.evaluate(() => window.finishLegends());
+    const observed = await page.evaluate(() => window.finishLapObservation());
     assert.equal(observed.errors, 0);
     assert.equal(observed.ticks, t.ticks);
     assert.deepEqual(observed.times, t.times);
