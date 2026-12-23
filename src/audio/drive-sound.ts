@@ -1,3 +1,4 @@
+import type { Legend } from '../shared/circuit/legends';
 import { isSkidding } from '../shared/tire-feedback';
 import { clamp, clamp01 } from '../shared/math';
 import { SURFACES } from '../shared/surfaces';
@@ -75,9 +76,24 @@ export function skidIntensity(grip: number) {
   return clamp01((grip - 0.95) / 0.22);
 }
 
+// Integer rotor orders keep the loop seam continuous. The inverter's
+// braking whistle and air flow have their own envelopes, independent of
+// wheel scrub and of the two drive harmonics. No cylinder voices on an EV.
+function rotor(ctx: BaseAudioContext, out: AudioNode, order: number) {
+  const buffer = ctx.createBuffer(1, sampleRate, sampleRate);
+  const wave = buffer.getChannelData(0);
+  for (let i = 0; i < sampleRate; i++) {
+    const t = (tau * i) / sampleRate;
+    const phase = t * order * 105 + 0.068 * Math.sin(t * 11);
+    wave[i] =
+      0.78 * Math.sin(phase) + 0.14 * Math.sin(2 * phase + 0.47) + 0.08 * Math.cos(phase - t * 26);
+  }
+  return loop(ctx, buffer, out);
+}
 export class DriveSound {
   private readonly motor;
   private readonly cutoff;
+  private readonly electric;
   private readonly scrub;
   private readonly skid;
   private readonly rumble;
@@ -85,17 +101,27 @@ export class DriveSound {
   private phase = 0;
   private time = 0;
 
-  constructor(ctx: BaseAudioContext, drive: AudioNode, road: AudioNode) {
+  constructor(ctx: BaseAudioContext, drive: AudioNode, road: AudioNode, model?: Legend) {
     const motorFilter = ctx.createBiquadFilter();
     motorFilter.type = 'lowpass';
     motorFilter.frequency.value = 380;
     motorFilter.Q.value = 0.61;
     motorFilter.connect(drive);
     this.cutoff = motorFilter.frequency;
-    this.motor = cylinders.map((hz, i) =>
-      loop(ctx, motorSample(ctx, hz, 0.26 + i * 0.35), motorFilter, i * 0.171),
-    );
+    this.motor =
+      model === 'idr'
+        ? []
+        : cylinders.map((hz, i) =>
+            loop(ctx, motorSample(ctx, hz, 0.26 + i * 0.35), motorFilter, i * 0.171),
+          );
     const noise = roadNoise(ctx);
+    if (model === 'idr')
+      this.electric = {
+        field: rotor(ctx, drive, 4),
+        inverter: rotor(ctx, drive, 8),
+        recovery: rotor(ctx, drive, 6),
+        wind: roadBand(ctx, noise, road, 0.67, 0.778),
+      };
     this.scrub = roadBand(ctx, noise, road, 1.2, 0);
     this.skid = roadBand(ctx, noise, road, 11.6, 1.21);
     this.pan = ctx.createStereoPanner();
@@ -103,6 +129,25 @@ export class DriveSound {
     this.rumble = roadBand(ctx, noise, this.pan, 1.31, 1.83);
   }
   update(v: Readonly<VehicleSnapshot>, now: number) {
+    const e = v.track?.electric;
+    if (e && this.electric) {
+      const { field, inverter, recovery, wind } = this.electric;
+      const rate = clamp(e.motorRpm / 6300, 0.025, 3.5);
+      const motion = clamp01((v.speedMs - 0.32) / 4);
+      const load = clamp01(e.motorKW / 500);
+      field.rate.setTargetAtTime(rate, now, 0.025);
+      inverter.rate.setTargetAtTime(rate, now, 0.025);
+      recovery.rate.setTargetAtTime(rate, now, 0.025);
+      field.level.setTargetAtTime(motion * (0.034 + 0.104 * load), now, 0.027);
+      inverter.level.setTargetAtTime(motion * (0.014 + 0.038 * load), now, 0.03);
+      recovery.level.setTargetAtTime(0.113 * clamp01(e.regenKW / 270), now, 0.018);
+      wind.frequency.setTargetAtTime(360 + v.speedMs * 15, now, 0.05);
+      wind.level.setTargetAtTime(
+        0.245 * clamp01(v.speedMs / 75) ** 2 * (1 - 0.12 * e.opening),
+        now,
+        0.04,
+      );
+    }
     const rpm = clamp01((v.engineRpm - 750) / Math.max(v.maxRpm - 750, 1));
     const load = clamp01(v.engineLoad);
     const firing = Math.max(28, (v.engineRpm * (v.track?.cylinders ?? 4)) / 120);

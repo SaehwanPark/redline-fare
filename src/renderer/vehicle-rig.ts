@@ -6,7 +6,7 @@ import type { VehicleSnapshot } from '../shared/types';
 import type { VehiclePreset } from '../shared/presets';
 import { buildWheel, tyreRadius } from './alloy-wheel';
 import { buildCoachwork } from './vehicle-coachwork';
-import type { Disposable } from './mesh-batch';
+import type { MeshBatch, Point, Disposable } from './mesh-batch';
 import { createBlobShadowTexture } from './textures';
 
 function plate() {
@@ -144,7 +144,15 @@ export function buildVehicleMeshes(
     wheelOffsets.push(new THREE.Vector3());
   }
 
-  if (preset.track?.model) {
+  const wing = preset.track?.electric
+    ? new THREE.Mesh(new THREE.BufferGeometry(), trimMat)
+    : undefined;
+  if (wing) {
+    wing.castShadow = true;
+    bodyTiltGroup.add(wing);
+    disposables.push({ dispose: () => wing.geometry.dispose() });
+  }
+  if (preset.track?.model === 'gt2' || preset.track?.model === 'gt3') {
     const cap = new THREE.CylinderGeometry(0.227, 0.227, 0.012, 36).rotateZ(Math.PI / 2);
     const cover = new THREE.MeshStandardMaterial({
       color: 0x293441,
@@ -171,7 +179,14 @@ export function buildVehicleMeshes(
     radius = next.wheelRadiusM;
     restLength = next.suspension.restLengthM;
     footprint.set(next.halfWidthM * 2, next.halfLengthM * 2);
-    const parts = coachwork(next);
+    const parts: ReturnType<typeof buildCoachwork> & { wing?: { panel: MeshBatch; pivot: Point } } =
+      coachwork(next);
+    if (wing && parts.wing) {
+      wing.geometry.dispose();
+      wing.geometry = parts.wing.panel.build();
+      wing.position.set(...parts.wing.pivot);
+      wing.rotation.x = -0.37;
+    }
     for (const [key, mesh] of components) {
       mesh.geometry.dispose();
       mesh.geometry = parts[key].build();
@@ -217,6 +232,7 @@ export function buildVehicleMeshes(
       : 0.075,
     wheelOffsets,
     bodyTiltGroup,
+    wing,
     bodyMat,
     headMat,
     brakeMat,

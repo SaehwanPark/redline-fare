@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { MeshBatch, type Point } from './mesh-batch';
+import type { Point } from './mesh-batch';
+import { panels, strut, type Body } from './race-panels';
+import { prototypeBody } from './track-prototype';
 import { lowerFlank, trackBodyY } from './vehicle-arches';
 import { buildCabin, buildShoulder, bumper } from './vehicle-panels';
 import type { VehiclePreset } from '../shared/presets';
@@ -8,35 +10,6 @@ const carbon = 0x181e26,
   voidBlack = 0x080d11,
   edge = 0x414c59,
   white = 0xffffff;
-
-export function panels() {
-  return {
-    paint: new MeshBatch(),
-    trim: new MeshBatch(),
-    glass: new MeshBatch(),
-    brakes: new MeshBatch(),
-    heads: new MeshBatch(),
-    hazards: new MeshBatch(),
-    reverse: new MeshBatch(),
-  };
-}
-export type Body = ReturnType<typeof panels>;
-export function strut(
-  batch: MeshBatch,
-  color: number,
-  a: Point,
-  b: Point,
-  width: number,
-  depth: number,
-) {
-  const angle = Math.atan2(b[2] - a[2], b[1] - a[1]);
-  batch.add(
-    new THREE.BoxGeometry(width, Math.hypot(b[1] - a[1], b[2] - a[2]), depth)
-      .rotateX(angle)
-      .translate(a[0], (a[1] + b[1]) / 2, (a[2] + b[2]) / 2),
-    color,
-  );
-}
 
 // Carry the bonnet, splitter and light housings around the same curved
 // nose. Leave the lip of both wheel arches and their mounting planes fixed.
@@ -110,6 +83,7 @@ function wing(body: Body, rs: boolean, l: number) {
 }
 
 export function trackBody(p: VehiclePreset) {
+  if (p.track?.model === 'idr') return prototypeBody(p);
   const body = panels(),
     { paint, trim, glass, brakes, heads, reverse, hazards } = body;
   const rs = p.track?.model === 'gt3',

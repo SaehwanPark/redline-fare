@@ -1,3 +1,4 @@
+import type { Legend } from '../shared/circuit/legends';
 import { DEFAULT_MIX, type AudioMix } from '../shared/audio-mix';
 import { clamp01 } from '../shared/math';
 import type { NpcRenderBuffer } from '../shared/phase2-types';
@@ -24,7 +25,7 @@ class Mixer {
   private readonly traffic = bus(this.ctx, this.master);
   private readonly guidance = bus(this.ctx, this.master);
   private readonly radio = bus(this.ctx, this.master);
-  private readonly engine = new DriveSound(this.ctx, this.drive, this.road);
+  private readonly engine: DriveSound;
   private readonly street = new TrafficSound(this.ctx, this.traffic);
   readonly cues = new Cues(this.ctx, this.guidance, this.road);
   private readonly track = new Audio();
@@ -32,7 +33,8 @@ class Mixer {
   private ducked = false;
   private live = false;
 
-  constructor() {
+  constructor(model?: Legend) {
+    this.engine = new DriveSound(this.ctx, this.drive, this.road, model);
     this.ceiling.threshold.value = -2;
     this.ceiling.knee.value = 1;
     this.ceiling.ratio.value = 18;
@@ -115,9 +117,10 @@ export class ProceduralAudioEngine {
   private muted = false;
   private readonly mix = { ...DEFAULT_MIX };
 
+  constructor(private readonly model?: Legend) {}
   unlock() {
     const existing = this.mixer;
-    const mixer = (this.mixer ??= new Mixer());
+    const mixer = (this.mixer ??= new Mixer(this.model));
     if (mixer.ctx.state === 'suspended') void mixer.ctx.resume().catch(() => {});
     if (!existing || (mixer.needsGesture && navigator.userActivation.isActive))
       mixer.apply(this.mix, this.live, true);
