@@ -46,6 +46,7 @@ for (const car of VEHICLE_PRESET_ORDER) {
     rec = new GhostRecorder();
   const pose = new Float64Array((7 * tape.length) / 3);
   let ghost = '';
+  let crossing = 0;
   let bytes: Uint8Array | undefined;
   while (clock.lap < 2 && v.tick < tape.length / 3) {
     const k = v.tick * 3,
@@ -65,6 +66,7 @@ for (const car of VEHICLE_PRESET_ORDER) {
       q = v.rotation;
     pose.set([p.x, p.y, p.z, q.x, q.y, q.z, q.w], (v.tick - 1) * 7);
     clock.tick(v);
+    if (clock.lap === 1 && !crossing) crossing = v.tick;
     const completed = rec.tick(v, clock);
     if (completed) {
       bytes = encodeGhost(completed);
@@ -86,13 +88,24 @@ for (const car of VEHICLE_PRESET_ORDER) {
   };
   if (!replay) writeFileSync(key + '.f64', input);
   if (fixtures) {
-    assert(bytes);
+    assert(bytes && crossing > 0);
+    const approach = input.subarray(0, 3 * crossing);
     const setup = parseSetup({ id, car });
     saved.push({
       ...row,
       key: recordKey(setup, track.version, DEFAULT_SETTINGS),
       record: clock.best,
       data: Buffer.from(bytes).toString('base64'),
+      // Keep the original driver's steering through the flying start.
+      // The northern approach already turns before the timing line.
+      entry: {
+        ticks: crossing,
+        input: hash(approach),
+        poses: hash(pose.subarray(0, 7 * crossing)),
+        axes: Buffer.from(approach.buffer, approach.byteOffset, approach.byteLength).toString(
+          'base64',
+        ),
+      },
     });
   }
   rows.push(row);
