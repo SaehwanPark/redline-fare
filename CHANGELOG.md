@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.39.3] - 2026-12-23
+
+- Add a development-only electric prototype selection with single-speed axle drive, regenerative and friction brake blending, and automatic drag reduction linked to the wing angle.
+- Synthesize motor, recovery and wind sounds separately. Verify energy balance, repeatable braking, 57 laps, wheel clearance and both Chrome rendering paths. Frame the complete plan view of all three track bodies.
+
 ## [1.39.2] - 2026-12-23
 
 - Model two fixed rear-engine track cars with separate turbo and high-revving responses, seven-speed transmissions, axle downforce and six-cylinder audio. Keep the selection in development until the Legends menu is ready.
