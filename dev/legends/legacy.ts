@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { HeadlessSimulation } from '../../src/core/simulation';
+import { parseTrack, circuitLayout } from '../../src/shared/circuit/track';
+import { LapClock, PHYSICS_VERSION } from '../../src/shared/circuit/timing';
+import { GhostRecorder, encodeGhost } from '../../src/shared/circuit/ghost';
+import { VEHICLE_PRESETS, VEHICLE_PRESET_ORDER } from '../../src/shared/presets';
+import { Driver } from '../circuit/driver';
+
+const [id, dir, action] = process.argv.slice(2);
+assert(id && dir && (action === 'capture' || action === 'compare'));
+assert.equal(PHYSICS_VERSION, 3);
+const track = parseTrack(JSON.parse(readFileSync('public/circuits/' + id + '.json', 'utf8')), id);
+const start = track.points.length - 36,
+  seed = 71;
+mkdirSync(dir, { recursive: true });
+const hash = (input: ArrayBufferView) =>
+  createHash('sha256')
+    .update(new Uint8Array(input.buffer, input.byteOffset, input.byteLength))
+    .digest('hex');
+const rows = [];
+for (const car of VEHICLE_PRESET_ORDER) {
+  const key = dir + '/' + id + '-' + car;
+  const replay = action === 'compare';
+  const tape = replay
+    ? new Float64Array(Uint8Array.from(readFileSync(key + '.f64')).buffer)
+    : new Float64Array(3 * 220000);
+  const sim = await HeadlessSimulation.create({
+    layout: circuitLayout(track, start),
+    presetId: car,
+    drivingMode: 'Sport',
+    seed,
+  });
+  const v = sim.getSnapshot(),
+    clock = new LapClock(track, start),
+    driver = new Driver(track, VEHICLE_PRESETS[car], seed),
+    rec = new GhostRecorder();
+  const pose = new Float64Array((7 * tape.length) / 3);
+  let ghost = '';
+  while (clock.lap < 2 && v.tick < tape.length / 3) {
+    const k = v.tick * 3,
+      u = driver.input;
+    if (replay) {
+      u.throttle = tape[k]!;
+      u.brake = tape[k + 1]!;
+      u.steer = tape[k + 2]!;
+    } else {
+      driver.drive(v, clock.loc);
+      tape[k] = u.throttle;
+      tape[k + 1] = u.brake;
+      tape[k + 2] = u.steer;
+    }
+    sim.step(u);
+    const p = v.position,
+      q = v.rotation;
+    pose.set([p.x, p.y, p.z, q.x, q.y, q.z, q.w], (v.tick - 1) * 7);
+    clock.tick(v);
+    const completed = rec.tick(v, clock);
+    if (completed) ghost = hash(encodeGhost(completed));
+  }
+  assert(clock.best && ghost && clock.valid === 1 && !sim.getPoseRevision() && !v.totalCollisions);
+  const input = tape.subarray(0, 3 * v.tick);
+  const row = {
+    id,
+    car,
+    ticks: v.tick,
+    time: clock.best.time,
+    splits: clock.best.splits,
+    inputs: hash(input),
+    poses: hash(pose.subarray(0, v.tick * 7)),
+    trace: hash(Float64Array.from(clock.best.trace)),
+    ghost,
+  };
+  if (!replay) writeFileSync(key + '.f64', input);
+  rows.push(row);
+  console.log(id, car, row.time);
+  sim.dispose();
+}
+if (action === 'capture')
+  writeFileSync(dir + '/' + id + '.json', JSON.stringify(rows, null, 2) + '\n');
+else assert.deepEqual(rows, JSON.parse(readFileSync(dir + '/' + id + '.json', 'utf8')));

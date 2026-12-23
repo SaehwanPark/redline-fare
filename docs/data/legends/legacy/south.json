@@ -1,0 +1,122 @@
+[
+  {
+    "id": "south",
+    "car": "ff_compact",
+    "ticks": 36159,
+    "time": 293.93881376919677,
+    "splits": [
+      95.49166666666666,
+      106.45833333333333,
+      91.98881376919678
+    ],
+    "inputs": "504d764805bf86277228255fbc8833f192b9d6c4379b307419e6f5a8c70383a3",
+    "poses": "382b6a16f2483beb86b604b70895a0d8c2a72c0fee2925987930797da2046889",
+    "trace": "9efbf0615f63b70e2c6704f594c8e89a2c0f740127703f266f1ea6697d7d801e",
+    "ghost": "be9b2c1d07189a78e1953bae7cb4cf227bbde0ee097f0c2dee5aecd59b5af981"
+  },
+  {
+    "id": "south",
+    "car": "ff_exec",
+    "ticks": 36146,
+    "time": 293.8073626778251,
+    "splits": [
+      95.82045531418872,
+      105.05213223710176,
+      92.93477512653462
+    ],
+    "inputs": "2e5d0407b07d44c9bd26a4fe3bc9a8e174a41856b630dc2246cf6c4957eb2fc5",
+    "poses": "0eec3120b8107802a184dfc090b8d0f0e4cc226d1a68b9260c5dcb0824f20434",
+    "trace": "5aa0a0c339780fa4d95f0d86d36976a73ac0e0f694016350f0487575a3ab695e",
+    "ghost": "856dc046216db8bedb266d6630bdede708f889ac7b000ff4a13c8d08c472d364"
+  },
+  {
+    "id": "south",
+    "car": "fr_coupe",
+    "ticks": 34133,
+    "time": 277.9530021113514,
+    "splits": [
+      91.41155490296396,
+      100.77681004286262,
+      85.76463716552482
+    ],
+    "inputs": "3954351018eeabee8d6c229c948a43f55600277f7cf2ef9c6cc4b4e9d3ca406b",
+    "poses": "c1218a5b54df4a12365f8699a79b5df39262a2a9d078987679794b069b1b443a",
+    "trace": "489b484008a33c836386ab0dc99237fb93e90ec3df34bc0187ea289ef310bfd8",
+    "ghost": "f09916e7da6e626a19bbdbc1f5b2b2c080eb2b25dce477c18ca29c7991b5236d"
+  },
+  {
+    "id": "south",
+    "car": "fr_grand",
+    "ticks": 33674,
+    "time": 274.2854316655776,
+    "splits": [
+      90.13920805008938,
+      100.02499999999999,
+      84.12122361548825
+    ],
+    "inputs": "9b3259a23eca4ed84d1fe355d603735c89df21fbb332a53c7bbddfb1448df93c",
+    "poses": "91ffc97ffeffd2215862edaf6acb5b93d023bd032a1088148669d992e31fc21a",
+    "trace": "98a164a48b12e68ce36dc2a966040f8e696c348321750e30028741ff4a045b2a",
+    "ghost": "e900cd71faafb1a8706f2c807662e206498e25dab158aaf29805aa427eecbed7"
+  },
+  {
+    "id": "south",
+    "car": "awd_hatch",
+    "ticks": 34324,
+    "time": 280.1093571657869,
+    "splits": [
+      92.20833333333333,
+      102.16666666666667,
+      85.73435716578689
+    ],
+    "inputs": "e94977abc490c703f5e92be6e65a42c6e8012e59288955ce477d4f7c6fc26809",
+    "poses": "7db9fec51b308d7186e4e30553b4c7542a085f7f875f93d40c28563820cbe614",
+    "trace": "1cf200881af7ee4a4d3634080d18430ea65c152d45b0d7d81389ef72a10431c9",
+    "ghost": "bd4db31f9ebc2f14cb4620e34228f91fefea2551215886c4adbc3e266529e325"
+  },
+  {
+    "id": "south",
+    "car": "awd_rally",
+    "ticks": 32891,
+    "time": 268.72160753797027,
+    "splits": [
+      88.68767606156504,
+      99.11008478259905,
+      80.92384669380618
+    ],
+    "inputs": "0ced33790d93a4a190b407178b261030b0b6ff4afe33383083ebe310e848b4fc",
+    "poses": "d28dba0f0ea0e55be83a3ce22db5065e204f40262cd71690594f4d9fdbbaaad8",
+    "trace": "5434b71164d0c0f3283da0d0dc952c5b396ba24d6ebc7ed4ac01b4ba265c5eb0",
+    "ghost": "45fe4e406e50a31f18cbd50783b130b6dedfaa69c97d1c975e273c318c2804d0"
+  },
+  {
+    "id": "south",
+    "car": "rr_targa",
+    "ticks": 33680,
+    "time": 274.6974446517403,
+    "splits": [
+      90.34973344465615,
+      100.6893778737508,
+      83.65833333333333
+    ],
+    "inputs": "6f378336e608fde36ba37791bc11295bd7e0a21e1a6b0b1c446c43a02f82e982",
+    "poses": "b2ff0e9076c3a62e6366c6c6a6e2f59c5c430cecdc2e352284fa67c11ced46bb",
+    "trace": "196cd3b1633d1c67526f2b86bc20a1cfaf4ffff93872fe0fcf818113b7234240",
+    "ghost": "772c4cdc48b363711a3b05f5b611372f32215d08e3decefe510522d3b4665efa"
+  },
+  {
+    "id": "south",
+    "car": "rr_classic",
+    "ticks": 32974,
+    "time": 268.9577876003157,
+    "splits": [
+      88.91017764012592,
+      98.41312789474442,
+      81.63448206544538
+    ],
+    "inputs": "d5b09ca7351d19e386880eaf1026a803ba63af3150c0d1602d64db251869fdde",
+    "poses": "3cb5d5ad73658a2b08e36db70b87520d8022d381859d61e291c9a6ef4dedef74",
+    "trace": "55d50503f57c3fc919a0e95f9ba6761c91fe7da3783f69095136d503b5957d0e",
+    "ghost": "7dd6a5549e33099f65b8d44b2b925c70b4271f6052651bc6ed9024537a91d5e4"
+  }
+]
