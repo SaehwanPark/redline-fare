@@ -188,3 +188,34 @@ Apple M3 Max, macOS 27.3 arm64, Node 26.15.1, 단일 스레드 Rapier 0.21.0과 
 - 필라델피아와 서킷 도로는 [© OpenStreetMap contributors, ODbL 1.0](https://www.openstreetmap.org/copyright) 표기와 변환한 데이터 파일을 확인했다. [지형 제공처의 표기 예시](https://geoshop.rlp.de/dl-de_by-2-0.html)와 [데이터 라이선스](https://www.govdata.de/dl-de/by-2-0)에 따라 출처와 수정 표시는 **©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]**다. AI 주행 파일 15개에도 생성 주체와 두 데이터 출처를 연결했다.
 - [차량별 자료와 공개 범위](legends-reference.md#참조와-공개-범위)에서 실차 이름과 영상은 자료 식별에 쓴다. 게임에는 차급·연도 별칭과 직접 만든 모델·색·음향을 썼다. 미리보기는 게임의 차량 메시에서 그렸고, AI는 게임의 주행으로 생성했다. 제조사 사진·로고·광고·영상·녹음이나 실제 운전자의 주행 데이터를 동봉하지 않았다.
 - [운영사 안내](https://nuerburgring.de/business/vip-business/licensing?locale=en)는 로고와 코스 윤곽의 상표 보호를 명시한다. 데이터의 출처 표기와 차량·코스의 사용 허락은 각각 확인해야 한다. 이번 작업에서 상표나 디자인의 별도 사용 허락은 받지 않았다. 외부 공개 전에 [서킷의 명칭과 윤곽](circuit-sources.md#상업-출시-검토), 기존 일반 차량을 포함한 차명·외관, 배포 채널별 허락 범위를 검토한다.
+
+<a id="issues"></a>
+
+## 선행 작업과 재검사 기록
+
+| 이슈 | 머지한 변경 | 확인할 근거 |
+| --- | --- | --- |
+| [#135](https://github.com/SaehwanPark/redline-fare/issues/135) | [#143](https://github.com/SaehwanPark/redline-fare/pull/143) · `f38df8f` | [자료·측정 지점·허용폭](legends-reference.md) |
+| [#136](https://github.com/SaehwanPark/redline-fare/issues/136) | [#144](https://github.com/SaehwanPark/redline-fare/pull/144) · `462327d` | [400km/h 시험, 물리 3 격리](legends-physics.md) |
+| [#137](https://github.com/SaehwanPark/redline-fare/issues/137) | [#145](https://github.com/SaehwanPark/redline-fare/pull/145) · `ed27b68` | [두 후륜 차량의 기록 차이](legends-manthey.md) |
+| [#138](https://github.com/SaehwanPark/redline-fare/issues/138) | [#146](https://github.com/SaehwanPark/redline-fare/pull/146) · `656a5e2` | [전동 구동과 회생·마찰 제동](legends-electric.md) |
+| [#139](https://github.com/SaehwanPark/redline-fare/issues/139) | [#147](https://github.com/SaehwanPark/redline-fare/pull/147) · `ccce78e` | [V6 에너지와 가변 공력](legends-hybrid.md) |
+| [#140](https://github.com/SaehwanPark/redline-fare/issues/140) | [#148](https://github.com/SaehwanPark/redline-fare/pull/148) · `d9b4f1d` | [V4 최고속도와 정상부 접지](legends-sprint.md) |
+| [#141](https://github.com/SaehwanPark/redline-fare/issues/141) | [#149](https://github.com/SaehwanPark/redline-fare/pull/149) · `dbb4216` | [기록 도전과 15개 AI 고스트](legends-challenge.md) |
+
+### 검사 중 발견한 문제
+
+아래는 후보를 고정한 뒤 검사기와 재생 조건에서 발견한 문제다. 해당 결과는 통과 건수에서 제외했다. 후보 게임이나 보관한 이전 기록은 수정하지 않았다.
+
+| 처음 발견한 현상 | 원인과 재검사 |
+| --- | --- |
+| 입력을 다시 넣어도 한계 주행의 원자료 해시가 달랐다. | 진단용 목표 속도가 재생에서 빠졌다. 조작은 저장한 값으로 고정하고 매 틱 직전의 목표 속도를 다시 구했다. [재생 검사](../dev/legends/check-inputs.ts)에서 44열을 대조했다. |
+| 첫 실시간 측정의 초기화가 중단됐다. | 브라우저로 보낸 계측 함수에 빌드 도구의 이름 지정 함수가 남아 있었다. [관찰기](../dev/legends/native-observer.ts)를 독립 실행할 수 있게 고치고 52조건을 측정했다. 도심 측정 시간을 통일하기 전의 짧은 실행은 제외했다. |
+| 시작 메뉴에서 나갈 때 취소된 오디오 범위 요청이 오류로 잡혔다. | 같은 파일의 검증된 206 응답과 전체 파일의 해시가 있을 때만 취소를 별도로 기록한다. 그 외 네트워크 오류는 [응답 검사](../dev/legends/release-site.ts)를 통과할 수 없다. |
+| 백업과 면허 검사에서 페이지가 바뀌자 파비콘·캐시 응답 본문을 읽지 못했다. | 페이지 전환 전에 응답을 읽고 탭을 닫기 전에 보류한 검사를 끝냈다. 크레딧의 문자셋 없는 고지문은 실제 파일 해시와 브라우저의 문자 변환을 모두 확인했다. |
+| 차량 교체 후 DOM과 메모리가 계속 늘어났다. | Playwright에서 제거된 HUD를 참조하는 핸들을 남겼다. 핸들이 필요 없는 대기를 사용한 뒤 두 렌더러에서 138회를 다시 확인했다. |
+| 물리 3 복원 중 북쪽 첫 차량이 출발선 전에 코스를 벗어났다. | 가속 키만 누른 채 굽이를 직진했다. [원본 입력](../dev/legends/legacy.ts)으로 계측선 통과까지 매 틱의 자세를 대조하고 첫 통과 틱에 기존 고스트가 활성화되는지 검사했다. |
+| 저장소 입력으로 재촬영한 S3의 해시가 처음 보는 값이었다. | [추가 화면 대조](data/legends/release/stills-published.json.gz)에서 처음 두 원본과 재촬영을 각각 대조했다. 1픽셀의 청색이 1 달랐다. 이전과 같은 허용폭을 적용하고 두 대조 결과를 별도로 보존했다. |
+| 응답 검사기 갱신 뒤 모의 응답 테스트 2개가 실패했다. | 모의 응답에서 Playwright의 요청 객체가 빠졌었다. [응답 테스트](../tests/served-responses.test.ts)를 실제 형식에 맞추고 문자셋 변환과 파일 변조를 구별하는 사례 2개를 추가했다. |
+
+`npm run verify`에서 포맷·린트·두 타입 검사, 83개 파일의 테스트 338개, 프로덕션 빌드와 모듈 경계 검사를 통과했다. 대형 라이브러리 청크에 대한 Vite의 안내는 남는다. 전송·해제·ZIP 예산은 각각 실제 파일로 확인했다.
