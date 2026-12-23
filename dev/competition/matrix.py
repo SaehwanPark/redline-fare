@@ -17,6 +17,8 @@ def run(case):
   args = ["node", "--import", "tsx", "dev/competition/" + runner + ".ts", *case]
   if five:
     args.append("--five")
+  if validation:
+    args.append("--validation")
   if trial:
     args.append("--trial")
   with path.open("w") as log:
@@ -26,13 +28,26 @@ def run(case):
 
 
 if __name__ == "__main__":
+  validation = "--validation" in sys.argv
   trial = "--trial" in sys.argv
   directory = Path(os.environ["REDLINE_VIEWS_DIR"])
   directory.mkdir(parents=True, exist_ok=True)
   five = "--five" in sys.argv
   runner = "battles" if "--battle" in sys.argv else "races" if "--race" in sys.argv or five else "pair"
   seeds = ["71"] if trial else SEEDS
-  if five:
+  if "--limits" in sys.argv:
+    runner = "limits"
+    cases = list(product(CARS, TRACKS))
+  elif "--grid" in sys.argv:
+    runner = "grids"
+    sizes = next((s.split("=")[1].split(",") for s in sys.argv if s.startswith("--size=")), ["2", "4"])
+    cases = [(track, size, level, str(71 + i) if trial else seed, str(i))
+             for track, size, level, (i, seed) in product(
+               TRACKS, sizes, ["Rookie", "Club", "Pro", "Expert"], enumerate(SEEDS))]
+  elif "--solo" in sys.argv:
+    runner = "solo"
+    cases = list(product(["ff_compact", "idr"] if validation else CARS, TRACKS))
+  elif five:
     cases = list(product(["idr", "one", "evo"], TRACKS, ["71"]))
   elif runner == "battles":
     cases = list(product(TRACKS, "0123", "01", seeds))

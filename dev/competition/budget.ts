@@ -61,6 +61,7 @@ await withPreview(
         await page.locator('.ct-routes button').nth(1).click();
         if (grid) {
           await page.click('.ct-race');
+          await page.selectOption('.ct-count', String(grid));
         } else if (battle) {
           await page.click('.ct-battle');
           await page.locator('.ct-battle-route select').first().selectOption('3');

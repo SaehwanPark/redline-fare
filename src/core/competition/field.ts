@@ -1,3 +1,4 @@
+import type { DriverStyle } from '../../shared/circuit/difficulty';
 import type { HeadlessSimulation } from '../simulation';
 import type { DrivingMode, VehiclePreset } from '../../shared/presets';
 import { createNpcRenderBuffer } from '../../shared/phase2-types';
@@ -14,6 +15,7 @@ export interface Entry {
   speed?: number;
   yaw?: number;
   pace?: number;
+  style?: DriverStyle;
 }
 
 export function stationBefore(track: Track, metres: number) {
@@ -38,13 +40,13 @@ export class CircuitField {
     this.physics = sim.createCircuitField(entries);
     this.sound = createNpcRenderBuffer(entries.length - 1);
     this.sound.count = entries.length - 1;
-    this.cars = entries.map(({ preset: spec, start, pace }, i) => ({
+    this.cars = entries.map(({ preset: spec, start, pace, style }, i) => ({
       spec,
       state: this.physics.snapshots[i]!,
       contact: this.physics.contacts[i]!,
       loc: new TrackPosition(track, start),
       distance: 0,
-      driver: new CircuitDriver(track, seed + i, pace),
+      driver: new CircuitDriver(track, seed + i, pace, style),
     }));
     this.inputs = this.cars.map((c) => c.driver.input);
     this.reset(leader);

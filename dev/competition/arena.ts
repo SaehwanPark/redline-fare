@@ -123,7 +123,7 @@ export async function arenaTest(
           await page.addInitScript(installClock, framePeriod);
           await page.addInitScript(installDrawCounter, fallback);
           await page.addInitScript(
-            ({ key, settings, language, i }) => {
+            ({ key, settings, language, i, mode }) => {
               localStorage.setItem(settings, JSON.stringify({ language, muted: false }));
               localStorage.setItem(
                 'redline-fare:circuit:v1',
@@ -131,6 +131,7 @@ export async function arenaTest(
                   id: ['gp', 'north', 'south'][i],
                   time: language === 'en' ? 'late_night' : 'midday',
                   group: language === 'en' ? 'legends' : 'road',
+                  mode,
                   legend: ['one', 'evo', 'idr'][i],
                 }),
               );
@@ -146,7 +147,13 @@ export async function arenaTest(
               if (!localStorage.getItem(key))
                 localStorage.setItem('redline-fare:unrelated', 'retained');
             },
-            { settings: SETTINGS_KEY, key: saveKey, language, i },
+            {
+              settings: SETTINGS_KEY,
+              key: saveKey,
+              language,
+              i,
+              mode: name === 'grid' ? 'Comfort' : 'Sport',
+            },
           );
           await page.goto(url);
           await controls.nav.enter();

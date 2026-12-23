@@ -1,3 +1,4 @@
+import { styles, type DriverStyle } from '../../shared/circuit/difficulty';
 import { computeMaxSteerAngleRad } from '../../physics/input-assist';
 import { clamp, smoothstep, yawFromQuat } from '../../shared/math';
 import type { VehiclePreset } from '../../shared/presets';
@@ -63,8 +64,9 @@ export class CircuitDriver {
     readonly track: Track,
     readonly seed: number,
     readonly pace = 1,
+    readonly style: DriverStyle = styles.Pro,
   ) {
-    this.plan = brakingPlan(track, 5.1 * pace ** 2, 4.5 * pace);
+    this.plan = brakingPlan(track, style.corner * pace ** 2, style.deceleration * pace);
   }
   reset(chaser = false) {
     this.chaser = chaser;
@@ -87,14 +89,61 @@ export class CircuitDriver {
     const speed = v.speedMs;
     const next = (p.index + 1) % this.plan.length;
     this.limit = Math.min(this.plan[p.index]!, this.plan[next]!);
-    const target = this.choose(cars, slot);
+    let target = this.choose(cars, slot);
+    if (cars.length > 2) target = this.room(cars, slot, target);
     const move = 0.014 + speed * 0.0001;
     this.offset += clamp(target - this.offset, -move, move);
-    this.input.steer = this.steer(self, this.offset + 0.08 * Math.sin(p.s * 0.018 + this.seed));
-    this.input.throttle = clamp((this.limit - speed) * 0.48 + 0.11, 0, 1);
+    this.input.steer = this.steer(
+      self,
+      this.offset + this.style.lineError * Math.sin(p.s * 0.018 + this.seed),
+    );
+    this.input.throttle = clamp((this.limit - speed) * 0.48 + 0.11, 0, this.style.throttle);
     this.input.brake = clamp((speed - this.limit) * 0.55, 0, 1);
     return this.input;
   }
+  // The nearest car may be on the other side of the track. Check the
+  // intended lane against the whole queue before accelerating into a gap.
+  private room(cars: readonly RunningCar[], slot: number, target: number) {
+    const car = cars[slot]!,
+      p = car.loc,
+      half = car.spec.halfWidthM;
+    let closest = 8;
+    for (let i = 0; i < cars.length; i++) {
+      if (i === slot) continue;
+      const other = cars[i]!;
+      const d = gap(p.s, other.loc.s, this.track.length);
+      if (d <= -8 || d >= 65) continue;
+      const side = p.lateral - other.loc.lateral,
+        across = Math.abs(side);
+      // Hold separate lines past the nose-to-nose instant until the rear
+      // bumpers are clear. Neither car gets to cut back to the middle early.
+      if (Math.abs(d) < closest && across > 1.05) {
+        closest = Math.abs(d);
+        const sign = Math.sign(side);
+        const station = this.track.points[p.index]!;
+        const edge = (sign > 0 ? station.right : station.left) - half - 0.45;
+        target = sign * Math.min(edge, Math.max(1.65, sign * target));
+        this.tactic = 'alongside';
+      }
+      if (d <= 0) continue;
+      const margin = half + other.spec.halfWidthM + 0.4;
+      if (across >= margin && Math.abs(target - other.loc.lateral) >= margin) continue;
+      const room = d - car.spec.halfLengthM - other.spec.halfLengthM - 1.4;
+      const close = Math.min(room * 0.55, Math.sqrt(10 * Math.max(0, room)));
+      this.limit = Math.min(this.limit, Math.max(0, other.state.speedMs + close));
+    }
+    return target;
+  }
+  private passingRoom(cars: readonly RunningCar[], slot: number, ahead: number, near: number) {
+    const s = cars[slot]!.loc.s;
+    for (let i = 0; i < cars.length; i++) {
+      if (i === slot || i === ahead) continue;
+      const d = gap(s, cars[i]!.loc.s, this.track.length);
+      if (d > -8 && d < near + 16) return false;
+    }
+    return true;
+  }
+
   private clearLane(index: number, side: number, space: number, distance: number) {
     const points = this.track.points,
       start = points[index]!;
@@ -193,10 +242,11 @@ export class CircuitDriver {
               : 0;
       if (
         side &&
-        (delta > 2 || this.following >= 120) &&
+        (delta > this.style.closingSpeed || this.following >= 120) &&
         this.limit > v.speedMs - 1 &&
         near > 8 &&
         near < 34 &&
+        this.passingRoom(cars, slot, ahead, near) &&
         this.clearLane(p.index, side, own + margin + 0.65, Math.max(50, v.speedMs * 3.5))
       ) {
         this.passing = ahead;
