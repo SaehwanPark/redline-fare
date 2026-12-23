@@ -144,7 +144,7 @@ export function navigatorFor(page: Page, device: Device) {
   return { enter, choose, launch, retry, attack, pause, leave, ghost, press };
 }
 
-export async function play(page: Page, tape: Controls) {
+export async function play(page: Page, tape: Pick<Controls, 'device' | 'axes'>) {
   const start = Date.now();
   let calls = 0;
   if (tape.device === 'mouse') {

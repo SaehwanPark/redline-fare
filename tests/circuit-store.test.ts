@@ -38,3 +38,23 @@ it('does not replace a faster lap, rejects corrupt splits and treats quota failu
   expect(writeLap('key', 30, lap)).toBe(false);
   expect(readLap('key', 30)).toBeNull();
 });
+
+it('keeps legacy vehicle choices visible when a filter is missing or inconsistent', () => {
+  const legacy = {
+    car: 'rr_classic',
+    mode: 'Comfort',
+    parts: { turbo: 2, tires: 1, suspension: 0, brakes: 1 },
+    group: 'legends',
+    legend: 'one',
+  };
+  for (const filter of [undefined, 'all', 'road', 'other', false]) {
+    expect(parseSetup({ ...legacy, filter })).toMatchObject({ ...legacy, filter: 'all' });
+  }
+  expect(parseSetup({ ...legacy, filter: 'legends' }).filter).toBe('legends');
+  expect(parseSetup({ ...legacy, filter: 'legends', legend: 'unknown' })).toMatchObject({
+    group: 'road',
+    filter: 'all',
+    car: legacy.car,
+    parts: legacy.parts,
+  });
+});
