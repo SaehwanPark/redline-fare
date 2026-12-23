@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { argv } from 'node:process';
 import { gunzipSync } from 'node:zlib';
-import { read, sha } from './art-camera-views.mjs';
+import { file as digest, read, sha } from './art-camera-views.mjs';
 import { legends, backends, catalog, served, evidence } from './legends-proof.mjs';
 import { rates } from './legends-rates.mjs';
 
@@ -33,7 +33,7 @@ function pack(file) {
     assert(values.every((v, j) => Number.isFinite(v) && v === packed[j]));
     raw[k] = Buffer.from(packed.buffer).toString('base64');
   }
-  return { ...r, sha256: sha(bytes), raw };
+  return { ...r, png: digest(file + '.png'), sha256: sha(bytes), raw };
 }
 
 function unpack(row) {
@@ -103,6 +103,7 @@ function check(rows, expected = cases) {
     assert.equal(r.width, height === 900 ? 1440 : 1920);
     assert.equal(r.seed, city ? 20261219 : 731);
     assert(!r.quick && r.pass);
+    assert.match(r.png, /^[a-f0-9]{64}$/);
     assert.equal(result.stage, stage);
     assert.equal(result.backend, backend === 'webgpu' ? 'WebGPU' : 'WebGPU→WebGL2');
     assert.equal(result.revisions, 0);
