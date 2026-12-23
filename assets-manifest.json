@@ -1122,6 +1122,24 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/race-panels.ts",
+      "purpose": "Original curved panel lofts, wing and support geometry for circuit vehicles",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/track-prototype.ts",
+      "purpose": "Procedural electric prototype body, wheel pods, canopy, lights and aerodynamic surfaces",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/circuit-coachwork.ts",
       "purpose": "Original circuit lamp, wheel and aero detailing",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",

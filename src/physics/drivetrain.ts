@@ -24,6 +24,8 @@ export interface DrivetrainOutput {
  * Gives strong mid-range pull and clean taper near redline.
  */
 export function evaluateTorqueCurve(rpm: number, config: Readonly<DrivetrainConfig>): number {
+  if (config.gearRatios.length === 1 && config.idleRpm === 0)
+    return clamp01((config.maxRpm - rpm) / (config.maxRpm - config.redlineRpm));
   const norm = clamp01((rpm - config.idleRpm) / Math.max(config.maxRpm - config.idleRpm, 1));
   if (rpm >= config.maxRpm) return 0.05;
   // Peak around norm = 0.62 with 0.62 baseline torque off idle
@@ -102,7 +104,10 @@ export function stepDrivetrain(
     config.idleRpm,
     config.maxRpm,
   );
-  state.engineRpm = expDamp(state.engineRpm, targetRpm, 18, dt);
+  state.engineRpm =
+    config.gearRatios.length === 1 && config.idleRpm === 0
+      ? coupledRpm
+      : expDamp(state.engineRpm, targetRpm, 18, dt);
 
   // Automatic or requested shifts for forward gears
   if (state.gear >= 1 && state.shiftCooldownSec <= 0) {

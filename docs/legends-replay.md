@@ -2,7 +2,7 @@
 
 [차량과 통과 기준](legends.md#criteria) · [실차 자료와 검증 전용 구간](legends-reference.md#holdout) · [시험 물리](legends-physics.md)
 
-차량별 문서의 게임 소스에서 실행한다. 검사 도구만 뒤에 추가된 경우 해당 PR의 마지막 커밋으로 실행해도 된다. 메인 루프에서 사용하는 모델, 제동, 계측 방식은 같다. Node 26, 고정된 npm 의존성, 데스크톱 Chrome을 쓴다. `npm ci` 이후 실행하며, 축약본 작성에는 FFmpeg의 libopus와 cwebp도 필요하다. 재검사 결과는 기본적으로 `artifacts/legends`에 남긴다. 배포 파일에는 검사 스크립트와 원시 계측을 넣지 않는다.
+차량별 문서의 게임 소스에서 실행한다. 만타이 두 대는 `models="gt2 gt3"`, 전동 프로토타입은 `models=idr`로 지정한다. `pair.ts`와 `gap.ts`는 만타이 두 대의 비교 전용이다. 검사 도구만 뒤에 추가된 경우 해당 PR의 마지막 커밋으로 실행해도 된다. 메인 루프에서 사용하는 모델, 제동, 계측 방식은 같다. Node 26, 고정된 npm 의존성, 데스크톱 Chrome을 쓴다. `npm ci` 이후 실행하며, 축약본 작성에는 FFmpeg의 libopus와 cwebp도 필요하다. 재검사 결과는 기본적으로 `artifacts/legends`에 남긴다. 배포 파일에는 검사 스크립트와 원시 계측을 넣지 않는다.
 
 ## 120Hz 입력과 대조
 
@@ -48,6 +48,28 @@ node --import tsx dev/legends/gap.ts
 [녹음](../dev/legends/recording.ts)은 별도 평지에서 0~1초 대기, 1~10초 전개, 1초 타력, 11초부터 제동 후 정지다. 60Hz로 같은 물리 스냅샷을 두 Web Audio 그래프에 전달하고 24kHz 스테레오를 21초 기록한다. 한쪽만 5초에 정지 후 재개해 PCM 차이와 생성한 루프 수를 확인한다. 10km/h 초과에서 1/60초 RMS가 0.00001 미만이면 누락, 절댓값이 1 이상이면 클리핑이다. `audio.json`의 각 행은 틱·속도·기어·rpm·부하·두 페달·과급·앞뒤 토크와 RMS를 0.2초마다 남긴다. Opus는 청취용이며 수치는 압축 전 PCM에서 잰다.
 
 [검사 결과 묶음](../dev/legends/evidence.ts)은 파일 간 틱·시드·랩·입력과 고스트 해시를 확인한 뒤 `$root/evidence/차량`에 만든다. 게임 소스가 같아도 GPU·Chrome 버전과 오디오 부동소수점 오차로 화면·녹음 바이트는 달라질 수 있다.
+
+### 전동 프로토타입
+
+`models=idr`로 일반 주행과 검증을 마친 뒤 아래와 같이 연속 주행까지 재검사한다. `views.ts`와 `inspect.ts`도 같은 게임 소스로 실행해 둔다.
+
+```sh
+for track in gp north south; do
+  node --import tsx dev/legends/matrix.ts idr "$track" endurance "$root/long"
+done
+node --import tsx dev/legends/contacts.ts idr "$root/long" --endurance
+node --import tsx dev/legends/brake.ts > "$root/idr-brake.json"
+node --import tsx dev/legends/energy.ts idr
+node --expose-gc --import tsx dev/legends/electric-heap.ts
+node --import tsx dev/legends/evidence.ts idr "$root" "$root/evidence/idr" --long
+node --import tsx dev/legends/electric-chart.ts "$root/evidence/idr"
+```
+
+- [평지 제동](../dev/legends/brake.ts)은 4km 직선에서 같은 페달로 200km/h에 도달한 뒤 같은 자세·속도에서 배터리 초기값만 바꾼다. 실주행과 분리한 시험으로 3개 제동 곡선 전체와 초기화를 대조한다. 고정 속도의 힘은 별도로 구한다.
+- [에너지 검사](../dev/legends/energy.ts)는 저장한 각 입력으로 원래의 계측과 궤적 해시를 확인하고, 매 틱의 kW를 432,000으로 나눠 kWh로 적분한다. 전환 효율과 누적 손실을 따로 넣어 잔량을 두 방법으로 계산한다. T13 에너지는 통과 직후 틱이고, 랩 시각은 여전히 소수 틱이다. 검증 시드의 `episodes`는 첫 통과 후 개방이 시작돼 결승 전에 닫힌 구간이며, `switches`는 준비 주행도 포함한 작동 시작 횟수다.
+- [힙 대조](../dev/legends/electric-heap.ts)는 Node에서 전력 공급과 제동 연산을 분리하고 40회 예열 후 각 표본 직전 GC를 요청한다. 비교 전 소스 ad484a7에는 b91811d의 검사 파일만 복사한다. 힙 증분이 음수인 표본은 GC 개입으로 구분한다. 전후 아홉 표본에 음수는 없었다.
+- [주행 중 윙](../dev/legends/film.ts)은 물리 스냅샷과 메시의 X축 회전을 같은 틱에서 읽는다. 4개 전환과 기존 48시점을 별도 저장한다. 상면 정투영은 1.39.3부터 차의 길이 방향으로 화면 가로축을 맞춘다.
+- 전동차 [녹음](../dev/legends/recording.ts)은 RMS 앞에 모터 rpm, 전달·회생 kW, 개방률과 잔량 kWh를 추가한다. [음향 대조](../dev/legends/tone.ts)는 100ms씩 한 창에서 회전수에 대응하는 차수와 스펙트럼 극대값을 비교한다. [그래프](../dev/legends/electric-chart.ts)는 두 렌더러의 제어 신호 일치와 표본 간 24틱을 검증한 후 그린다.
 
 ## 실시간 측정
 

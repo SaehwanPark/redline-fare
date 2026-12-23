@@ -67,7 +67,7 @@ export async function showroom(model: Legend) {
       [7, 2, -5],
     ] as const) {
       cam.position.set(x, y, z);
-      cam.up.set(0, y === 10 ? 0 : 1, y === 10 ? 1 : 0);
+      cam.up.set(-Number(y === 10), y === 10 ? 0 : 1, 0);
       cam.lookAt(0, 0, 0);
       await renderer.compileAsync(scene, cam);
       renderer.render(scene, cam);

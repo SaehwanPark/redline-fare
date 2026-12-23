@@ -263,6 +263,8 @@ export class RendererController {
       snapshot.track ? 0 : snapshot.weightTransfer.visualRollRad,
     );
     veh.bodyTiltGroup.rotation.copy(this.tiltEuler);
+    if (veh.wing && snapshot.track?.electric)
+      veh.wing.rotation.x = -snapshot.track.electric.wingRad;
 
     this.built.batches?.update(this.interpPos.x, this.interpPos.z);
     this.built.forest?.update(this.interpPos.x, this.interpPos.z);

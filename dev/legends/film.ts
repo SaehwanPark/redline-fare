@@ -25,8 +25,46 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
   const meshes = rig.bodyTiltGroup.children.filter((m) => m.visible);
   const driver = new LimitDriver(c.track, spec, 731, 0.8);
   const boards = boardPositions(c.track).brakes;
+  const wingChecks: {
+    tick: number;
+    state: string;
+    opening: number;
+    angle: number;
+    rendered: number;
+    service: number;
+    drag: number;
+    front: number;
+    rear: number;
+  }[] = [];
   function step() {
     hooks.step(driver.drive(v, c.loc));
+    const aero = v.track,
+      e = aero?.electric;
+    if (aero && e && wingChecks.length < 4) {
+      const state = wingChecks.length;
+      if (
+        state === 0 ||
+        (state === 1 && e.opening >= 0.5) ||
+        (state === 2 && e.opening === 1) ||
+        (state === 3 && e.serviceN > 500)
+      ) {
+        render();
+        const rendered = -rig.wing!.rotation.x;
+        if (e.wingRad !== rendered || (e.serviceN > 0 && e.opening !== 0))
+          throw Error('wing desync');
+        wingChecks.push({
+          tick: v.tick,
+          state: ['start', 'moving', 'open', 'braking'][state]!,
+          opening: e.opening,
+          angle: e.wingRad,
+          rendered,
+          service: e.serviceN,
+          drag: aero.dragN,
+          front: aero.frontDownN,
+          rear: aero.rearDownN,
+        });
+      }
+    }
     if (c.fault || v.totalCollisions || !v.tick) throw Error('fault at ' + c.loc.s);
   }
   function render() {
@@ -104,6 +142,7 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
   }
   const probe = {
     recording: () => recording(spec),
+    wing: () => wingChecks,
     position(s: number) {
       while (c.lap === 0 || c.loc.s < s) {
         if (v.tick > 120000) throw Error('missed mark');
@@ -127,6 +166,7 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
         triangles,
         hood,
         tick: v.tick,
+        wing: rig.wing ? [-rig.wing.rotation.x, v.track!.electric!.wingRad] : undefined,
         s: c.loc.s,
         speed: v.speedKmh,
         ...inspect(),

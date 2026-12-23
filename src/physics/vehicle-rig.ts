@@ -843,6 +843,8 @@ export class VehiclePhysicsRig {
         this.drivetrainState.gear < 0 ? processed.brake : processed.throttle,
         this.drivetrainState.engineRpm,
         dt,
+        processed.brake,
+        this.snapshot.yawRateRadS * forwardSpeed,
       );
     processed.tcsActive = driveOut.tcsActive;
 
@@ -1160,6 +1162,18 @@ export class VehiclePhysicsRig {
         Math.abs(vLong) < 0.25
       ) {
         finalLongN = ((-vLong * (this.preset.massKg * 0.25)) / Math.max(dt, 1e-4)) * 0.5;
+      }
+
+      if (race?.electric && serviceBrakeN > 0) {
+        const service = Math.min(
+          serviceBrakeN,
+          Math.max(0, -sign(vLong) * (finalLongN - rollingRes) - handbrakeN - engineBrakeN),
+        );
+        const motor = this.preset.drivetrain;
+        const split = isFront ? motor.frontTorqueSplit : 1 - motor.frontTorqueSplit;
+        const limit =
+          (motor.peakTorqueNm * motor.finalDriveRatio * split) / (2 * this.preset.wheelRadiusM);
+        race.electric.blend(service, vLong, dt, limit);
       }
 
       // Scale lateral force cleanly near standstill so parked cars don't buzz laterally

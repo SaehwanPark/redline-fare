@@ -55,6 +55,11 @@ try {
                   });
               }
             }
+            const wing = await page.evaluate(() => window.legendProbe.wing());
+            if (car === 'idr') {
+              assert(wing.length === 4 && results.every((s) => s.wing && s.wing[0] === s.wing[1]));
+              writeFileSync(prefix + '.wing.json', JSON.stringify(wing));
+            }
             const boards = results.flatMap((r) => r.inside),
               min = Math.min(...results.map((r) => r.minClearance)),
               max = Math.max(...results.map((r) => r.maxGap));

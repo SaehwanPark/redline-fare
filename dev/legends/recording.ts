@@ -31,7 +31,11 @@ export async function recording(spec: VehiclePreset) {
       const gain = ctx.createGain();
       gain.gain.value = 0.78;
       gain.connect(ctx.destination);
-      return { ctx, sound: new DriveSound(ctx, gain, gain), voices: () => voices };
+      return {
+        ctx,
+        sound: new DriveSound(ctx, gain, gain, spec.track?.model),
+        voices: () => voices,
+      };
     };
     const a = make(),
       b = make();
@@ -58,6 +62,11 @@ export async function recording(spec: VehiclePreset) {
         v.track!.boost,
         v.track!.axleFrontNm,
         v.track!.axleRearNm,
+        v.track!.electric?.motorRpm ?? 0,
+        v.track!.electric?.motorKW ?? 0,
+        v.track!.electric?.regenKW ?? 0,
+        v.track!.electric?.opening ?? 0,
+        v.track!.electric?.energyKWh ?? 0,
       ]);
     }
     if (!stopped || v.speedKmh > 1 || v.totalCollisions) throw Error('failed stop ' + v.speedKmh);

@@ -95,7 +95,18 @@ export interface DrivingModeParams {
 }
 
 /** Circuit-only coefficients. Areas include their dimensionless coefficients. */
+export interface ElectricSpec {
+  readonly capacityKWh: number;
+  readonly initialKWh: number;
+  readonly chargeKW: number;
+  readonly recovery: number;
+  readonly efficiency: number;
+  readonly dragReduction: number;
+  readonly loadReduction: number;
+}
+
 export interface TrackSpec {
+  readonly electric?: ElectricSpec;
   readonly model?: Legend;
   readonly frontLiftArea: number;
   readonly rearLiftArea: number;

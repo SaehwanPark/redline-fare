@@ -42,3 +42,57 @@ export function sixCylinderTones(pcm: Buffer, rate: number, cues: number[][]) {
     return { seconds, rpm, hz, peakHz, harmonic, error };
   });
 }
+
+// Follow a rotating magnetic field through a 100 ms window. The two drive
+// harmonics sweep upwards, the independent recovery whistle sweeps down.
+export function motorTones(pcm: Buffer, rate: number, cues: number[][], levels: number[]) {
+  const frames = rate / 10,
+    window = new Float64Array(frames);
+  const readings = [];
+  for (const seconds of [
+    1.8, 2.5, 3.2, 4, 5, 6, 8, 9.65, 10.5, 11.2, 11.55, 11.9, 12.3, 12.7, 13.15,
+  ]) {
+    const k = Math.round(seconds * 60);
+    const start = Math.round(seconds * rate) - frames / 2;
+    for (let i = 0; i < frames; i++)
+      window[i] =
+        pcm.readFloatLE(8 * (start + i)) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / frames));
+    const rpm = cues[k - 2]![10]!,
+      regen = cues[k]![12]! > 0;
+    const orders = regen ? [6] : [4, 8];
+    for (const order of orders) {
+      const expected = (rpm * order) / 60;
+      const span = Math.max(65, Math.round(expected * 0.1));
+      let peak = 0,
+        hz = 0,
+        total = 0;
+      for (let f = Math.round(expected) - span; f <= Math.round(expected) + span; f++) {
+        const factor = 2 * Math.cos((2 * Math.PI * f) / rate);
+        let prev = 0,
+          before = 0;
+        for (let i = 0; i < frames; i++) {
+          const now = window[i]! + factor * prev - before;
+          before = prev;
+          prev = now;
+        }
+        const energy = prev * prev + before * before - factor * prev * before;
+        total += energy;
+        if (energy > peak) {
+          peak = energy;
+          hz = f;
+        }
+      }
+      const aboveMean = 10 * Math.log10((peak * (2 * span + 1)) / total);
+      const row = { seconds, order, expected, hz, aboveMean };
+      assert(
+        peak > 0 && Math.abs(hz - expected) < Math.max(24, 0.045 * expected) && aboveMean > 3,
+        JSON.stringify(row),
+      );
+      readings.push(row);
+    }
+  }
+  assert(cues.every((c) => c[3] === c[10] && Math.abs(c[2]!) === 1));
+  const idleMax = Math.max(...levels.slice(0, 55), ...levels.slice(-60));
+  assert(idleMax < 1e-5);
+  return { idleMax, readings };
+}
