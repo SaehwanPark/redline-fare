@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { argv } from 'node:process';
@@ -43,7 +44,15 @@ function capture(dir) {
         }
     restored.push(read(dir, 'v3', backend + '-restored.json'));
   }
-  return { legends, legacy, restored, baseline: read(dir, 'v3', 'roads.json') };
+  const starts = courses.flatMap((id) =>
+    read(dir, 'v3', id + '.json').map(({ entry: { ticks, input, axes, poses } }) => {
+      const bytes = Buffer.from(axes, 'base64');
+      assert.equal(sha(bytes), input);
+      assert.equal(bytes.length, ticks * 24);
+      return { ticks, input, poses };
+    }),
+  );
+  return { legends, legacy, restored, starts, baseline: read(dir, 'v3', 'roads.json') };
 }
 
 function compare(row, r, backend) {
@@ -86,10 +95,11 @@ function compare(row, r, backend) {
   }
 }
 
-function check({ legends, legacy, restored, baseline }) {
+function check({ legends, legacy, restored, starts, baseline }) {
   assert.equal(legends.length, 120);
   assert.equal(legacy.length, 144);
   assert.equal(restored.length, 2);
+  assert.equal(starts.length, 24);
   assert.equal(baseline.revision, '298b6f05abce9515a2ca8025327fde7881c6d733');
   assert.equal(baseline.rows.length, 72);
   for (const [i, r] of runs.entries()) {
@@ -147,6 +157,8 @@ function check({ legends, legacy, restored, baseline }) {
           assert.deepEqual(a[name], b[name]);
       }
   const previous = courses.flatMap((id) => read('docs/data/legends/legacy', id + '.json'));
+  const between = runs.find((r) => r.car === 'evo' && r.id === 'gp' && r.device === 'keyboard')
+    .results[0];
   for (const [i, r] of restored.entries()) {
     served(
       r,
@@ -155,16 +167,23 @@ function check({ legends, legacy, restored, baseline }) {
     assert.equal(r.backend, backends[i]);
     assert.equal(r.unchanged, 24);
     assert.equal(r.checked.length, 24);
-    assert.equal(r.back.ghost, r.checked[0].ghost);
+    assert.deepEqual(r.back, r.checked[0]);
+    assert.equal(r.legend.time, between.time);
+    assert.deepEqual(r.legend.splits, between.splits);
     for (const [j, item] of r.checked.entries()) {
       const p = previous[j];
       assert(item.key.includes(':' + p.id + ':1:3:' + p.car + ':Sport:'));
       assert.equal(item.time, p.time);
       assert.equal(item.ghost, p.ghost);
       assert.equal(item.trace, p.trace);
-      assert(item.elapsed >= 0);
+      assert(item.elapsed >= 0 && item.elapsed <= 1 / 120);
+      assert.deepEqual(item.entry, starts[j]);
+      assert(item.entry.ticks > 0 && item.entry.ticks < p.ticks);
+      for (const k of ['input', 'poses']) assert.match(item.entry[k], /^[a-f0-9]{64}$/);
     }
   }
+  assert.deepEqual(restored[0].checked, restored[1].checked);
+  assert.deepEqual(restored[0].legend, restored[1].legend);
   console.log({
     races: legends.filter((r) => r.device).length,
     validation: legends.filter((r) => r.seed).length,

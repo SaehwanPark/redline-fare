@@ -11,6 +11,7 @@ import { VEHICLE_PRESET_ORDER, type VehicleId } from '../../src/shared/presets';
 import { installClock, saveKey } from '../browser/keyboard';
 import { installDrawCounter } from '../browser/draw-calls';
 import { useLicense } from '../browser/licensed';
+import { makeInput } from '../headless/scenarios';
 import { framePeriod, navigatorFor, play, rest } from './browser-input';
 import { inspectStored } from './best';
 import { hash, recordControls } from './inputs';
@@ -27,6 +28,7 @@ interface Original {
   ghost: string;
   trace: string;
   splits: number[];
+  entry: { ticks: number; input: string; poses: string; axes: string };
 }
 
 function origins(root: string) {
@@ -38,12 +40,15 @@ function origins(root: string) {
       rows.map(({ car }) => car),
       VEHICLE_PRESET_ORDER,
     );
-    const archive = rows.map(({ key, record, data, ...row }) => {
+    const archive = rows.map(({ key, record, data, entry, ...row }) => {
       assert(key.includes(':' + id + ':') && key.includes(':3:' + row.car + ':Sport:'));
       assert.deepEqual(record.splits, row.splits);
       assert.equal(record.time, row.time);
       assert.equal(hash(Float64Array.from(record.trace)), row.trace);
       assert.equal(hash(Buffer.from(data, 'base64')), row.ghost);
+      const bytes = Buffer.from(entry.axes, 'base64');
+      assert.equal(bytes.length, entry.ticks * 24);
+      assert.equal(hash(bytes), entry.input);
       return row;
     });
     assert.deepEqual(archive, published);
@@ -111,35 +116,66 @@ async function restore(page: Page, row: Original) {
   );
   await rest(page);
   assert((await page.innerText('.ct-clock')).includes(formatTime(row.time)));
-  const first = await page.evaluate(() => {
-    const replay = window.zipSession!.renderer['playback'] as CircuitReplay;
-    const state: { read: Lap | null } = { read: null };
-    const tick = replay.tick;
-    replay.tick = function (v, clock) {
-      state.read = clock.best;
-      tick.call(this, v, clock);
-    };
-    // Cross the flying start on the game's own inputs so a loaded ghost
-    // must actually become the active playback, not just be listed.
-    for (let i = 0; i < 36 && !replay.lap; i++) window.replayKeys(Array(30).fill('W'));
-    replay.tick = tick;
-    const lap = replay.lap;
-    if (!lap || !state.read) throw new Error('Missing active prior lap ' + replay['key']);
-    return {
-      time: lap.time,
-      samples: Array.from(lap.samples),
-      record: state.read,
-      elapsed: replay.elapsed,
-    };
-  });
+  const first = await page.evaluate(
+    async ({ blank, axes }) => {
+      const session = window.zipSession!;
+      const replay = session.renderer['playback'] as CircuitReplay;
+      const v = session.sim.getSnapshot();
+      const controls = new Float64Array(Uint8Array.from(atob(axes), (c) => c.charCodeAt(0)).buffer);
+      const poses = new Float64Array((controls.length / 3) * 7);
+      if (v.tick) throw new Error('Unexpected initial tick ' + v.tick);
+      const state: { read: Lap | null } = { read: null };
+      const tick = replay.tick;
+      replay.tick = function (v, clock) {
+        state.read = clock.best;
+        tick.call(this, v, clock);
+        if (clock.fault || clock.lap > 1) throw new Error('Invalid prior lap approach');
+      };
+      try {
+        for (let i = 0; i < controls.length; i += 3) {
+          if (replay.lap) throw new Error('Early start at tick ' + v.tick);
+          blank.throttle = controls[i]!;
+          blank.brake = controls[i + 1]!;
+          blank.steer = controls[i + 2]!;
+          session.step(blank);
+          if (v.tick !== i / 3 + 1 || v.totalCollisions || session.sim.getPoseRevision())
+            throw new Error('Unexpected approach step ' + v.tick);
+          const p = v.position,
+            q = v.rotation;
+          poses.set([p.x, p.y, p.z, q.x, q.y, q.z, q.w], (v.tick - 1) * 7);
+        }
+      } finally {
+        replay.tick = tick;
+      }
+      const lap = replay.lap;
+      if (!lap || !state.read) throw new Error('Missing active prior lap ' + replay['key']);
+      return {
+        time: lap.time,
+        samples: Array.from(lap.samples),
+        record: state.read,
+        elapsed: replay.elapsed,
+        poses: Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', poses.buffer))),
+      };
+    },
+    { blank: makeInput(0, 0, 0, 0, false), axes: row.entry.axes },
+  );
+  const poses = Buffer.from(first.poses).toString('hex');
+  assert.equal(poses, row.entry.poses);
   assert.deepEqual(first.record, row.record);
   assert.equal(first.time, row.time);
-  assert(first.elapsed >= 0);
+  assert(first.elapsed >= 0 && first.elapsed <= 1 / 120);
   const ghost = hash(encodeGhost({ time: first.time, samples: Int32Array.from(first.samples) }));
   assert.equal(ghost, row.ghost);
   await nav.pause();
   await nav.leave();
-  return { key: row.key, time: first.time, ghost, trace: row.trace, elapsed: first.elapsed };
+  return {
+    key: row.key,
+    time: first.time,
+    ghost,
+    trace: row.trace,
+    elapsed: first.elapsed,
+    entry: { ticks: row.entry.ticks, input: row.entry.input, poses },
+  };
 }
 
 await withRelease(async (release, browser, url) => {
