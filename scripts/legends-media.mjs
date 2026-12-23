@@ -69,6 +69,8 @@ function camera(r, car, backend, light) {
     assert.equal(f.hood, Boolean(i % 2));
     assert.equal(f.hood, old.hood);
     assert(f.s >= f.marker && f.s < f.marker + 1);
+    assert.equal(f.fov, old.fov);
+    assert.equal(f.drawCalls, old.drawCalls);
     assert(f.maxGap < 0.001 && f.minClearance >= 0 && f.patch === 4);
     assert(f.drawCalls > 0 && f.drawCalls <= 100 && f.triangles > 0);
     assert.deepEqual(
@@ -93,6 +95,12 @@ function camera(r, car, backend, light) {
       assert.equal(f.preview, file(samples, car + '-' + light + '.webp'));
     else assert(!f.preview);
   }
+}
+
+// The two lights and two renderers can change pixels and rendering cost,
+// but must see the same landmark, camera, wheels and moving parts.
+function viewState({ tick, s, speed, eye, fov, hood, inside, wing, vents, maxGap, minClearance }) {
+  return { tick, s, speed, eye, fov, hood, inside, wing, vents, maxGap, minClearance };
 }
 
 function listening(r, car, backend) {
@@ -154,7 +162,9 @@ function retire(r, backend) {
     assert(live.usedSize > menu.usedSize && menu.usedSize > 0);
     if (j === tasks.length - 1) rounds.push(menu);
   }
-  assert.equal(rounds[1].jsEventListeners, rounds[2].jsEventListeners);
+  for (const key of ['nodes', 'jsEventListeners', 'backingStorageSize']) {
+    assert.equal(rounds[1][key], rounds[2][key]);
+  }
   console.log(
     backend,
     r.rows.length,
@@ -177,6 +187,7 @@ function check({ images, sounds, switches }) {
         const r = images[n++];
         camera(r, car, backend, light);
         assert.deepEqual(identify(r), identify(first));
+        assert.deepEqual(r.frames.map(viewState), first.frames.map(viewState));
       }
       const a = sounds[k++];
       listening(a, car, backend);
