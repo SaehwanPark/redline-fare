@@ -41,8 +41,12 @@ function references(control) {
   for (const [key, r] of Object.entries(source('live')))
     if (key.startsWith('pairs/') || key === 'incidents') add(key, r);
   for (const [key, r] of Object.entries(source('passing-after'))) add('passing/' + key, r);
-  for (const r of source('classes'))
-    add('calibration/' + [r.model, r.id, r.level, r.seed].join('-'), r);
+  // The calibration archive predates logging the release point. All solo
+  // trials start at rest at the same station, independently of the car.
+  for (const r of source('classes')) {
+    const launch = rows['levels/ff_compact-' + r.id + '-' + r.level + '-26001'].launch;
+    add('calibration/' + [r.model, r.id, r.level, r.seed].join('-'), { ...r, launch });
+  }
   assert.equal(Object.keys(rows).length, 1092);
   // Changes since the original Phase 30/31 trials include passing logic
   // and zero input after the player finishes. Use the immediately preceding
