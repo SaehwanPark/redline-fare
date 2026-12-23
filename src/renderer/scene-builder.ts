@@ -20,6 +20,7 @@ import {
   createTrolleyRailTexture,
 } from './textures';
 
+import type { buildCoachwork } from './vehicle-coachwork';
 import { buildVehicleMeshes, type BuiltVehicleMeshes } from './vehicle-rig';
 
 export interface BuiltWhiteboxScene {
@@ -44,6 +45,7 @@ export function buildWhiteboxScene(
   layout: WorldLayout,
   initialPreset: VehiclePreset,
   backendName = 'WebGPU',
+  coachwork?: typeof buildCoachwork,
 ): BuiltWhiteboxScene {
   const useNodes = backendName !== 'WebGL2';
   // Flat attributes use the first vertex in WebGPU and the last in WebGL2.
@@ -263,6 +265,7 @@ export function buildWhiteboxScene(
     disposables,
     !!track,
     !!(skyline || (layout.street && useNodes)),
+    coachwork,
   );
   scene.add(vehicle.root);
 

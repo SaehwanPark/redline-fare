@@ -35,6 +35,7 @@ export function buildVehicleMeshes(
   disposables: Disposable[],
   circuit = false,
   reflective = false,
+  coachwork: typeof buildCoachwork = buildCoachwork,
 ) {
   const root = new THREE.Group();
   const footprint = new THREE.Vector2();
@@ -170,7 +171,7 @@ export function buildVehicleMeshes(
     radius = next.wheelRadiusM;
     restLength = next.suspension.restLengthM;
     footprint.set(next.halfWidthM * 2, next.halfLengthM * 2);
-    const parts = buildCoachwork(next);
+    const parts = coachwork(next);
     for (const [key, mesh] of components) {
       mesh.geometry.dispose();
       mesh.geometry = parts[key].build();

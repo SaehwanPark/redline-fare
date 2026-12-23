@@ -1,3 +1,4 @@
+import { trackBody } from '../../src/renderer/track-body';
 import * as THREE from 'three/webgpu';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildVehicleMeshes, updateSignalLights } from '../../src/renderer/vehicle-rig';
@@ -24,7 +25,7 @@ export async function showroom(model: Legend) {
   rim.position.set(4, 3, -3);
   scene.add(key, rim, new THREE.HemisphereLight(0xdaf1ff, 0x536276, 1.08));
   const resources: Disposable[] = [];
-  const car = buildVehicleMeshes(spec, resources, true);
+  const car = buildVehicleMeshes(spec, resources, true, false, trackBody);
   const floor = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   try {
     car.blobShadow.geometry = floor;

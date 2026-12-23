@@ -1,4 +1,3 @@
-import { trackBody } from './track-body';
 import { lowerFlank } from './vehicle-arches';
 import { cornerLights, hatchLenses, raisedLens, tailFinish } from './vehicle-finish';
 import * as THREE from 'three';
@@ -12,7 +11,6 @@ const alloy = 0xc3cbd2;
 const white = 0xffffff;
 
 export function buildCoachwork(p: VehiclePreset) {
-  if (p.track?.model) return trackBody(p);
   const paint = new MeshBatch(),
     glass = new MeshBatch(),
     trim = new MeshBatch();

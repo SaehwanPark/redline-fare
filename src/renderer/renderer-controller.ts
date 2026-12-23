@@ -141,8 +141,13 @@ export class RendererController {
     initialPreset: VehiclePreset,
     roadGraph?: RoadGraph,
   ): Promise<RendererController> {
+    // Load the optional mesh generator before acquiring a GPU context. A
+    // failed circuit request can then return to the menu without a canvas.
+    const coachwork = initialPreset.track?.model
+      ? (await import('./track-body')).trackBody
+      : undefined;
     const renderer = await createActiveRenderer(container);
-    const built = buildWhiteboxScene(layout, initialPreset, renderer.backendName);
+    const built = buildWhiteboxScene(layout, initialPreset, renderer.backendName, coachwork);
     const cityOverlays = roadGraph
       ? new CityOverlays(roadGraph, layout, renderer.backendName !== 'WebGL2', built.fog.color)
       : null;
