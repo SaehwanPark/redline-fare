@@ -4,6 +4,7 @@ export type Difficulty = (typeof levels)[number];
 // These are choices a driver can make using the pedals and steering.
 // No value here goes to the drivetrain, tyre model or contact solver.
 export interface DriverStyle {
+  readonly specialty?: 'brake' | 'corner' | 'defend' | 'speed' | 'steady';
   readonly corner: number;
   readonly deceleration: number;
   readonly throttle: number;
