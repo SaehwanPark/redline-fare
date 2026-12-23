@@ -21,6 +21,7 @@ export class Race {
   readonly progress: GateProgress[];
   countdown = 360;
   ticks = 0;
+  private stalled = 0;
   constructor(sim: HeadlessSimulation, track: Track, entries: Entry[], laps: number, seed: number) {
     this.progress = entries.map(() => new GateProgress(track, 0, track.length, laps));
     this.board = new RaceBoard(this.progress, laps);
@@ -29,7 +30,7 @@ export class Race {
   }
   private place() {
     this.countdown = 360;
-    this.ticks = 0;
+    this.ticks = this.stalled = 0;
     this.align();
   }
   private align() {
@@ -63,6 +64,29 @@ export class Race {
       this.countdown--;
       return;
     }
+    this.drive(input);
+  }
+  // Championship points require a complete result even when the player
+  // retires. Step the same world between UI updates until the field finishes.
+  settle(steps: number) {
+    if (!this.results) throw Error('Player is still racing');
+    const { field, progress, board } = this;
+    if (progress[0]!.fault) field.sidelinePlayer();
+    for (let i = 0; i < steps && board.pending; i++) {
+      let before = 0;
+      for (let j = 1; j < progress.length; j++) before += progress[j]!.gate;
+      this.drive(field.cars[0]!.driver.input);
+      for (let j = 1; j < progress.length; j++) before -= progress[j]!.gate;
+      if (before !== 0) this.stalled = 0;
+      else if (++this.stalled >= 120 * 120) {
+        // A stranded field must not trap the player on the results screen.
+        for (const car of progress) if (car.finish < 0 && !car.fault) car.fault = 'retire';
+        board.update();
+      }
+    }
+    return board.pending;
+  }
+  private drive(input: Readonly<RawInputFrame>) {
     const { field, progress } = this;
     const player = field.cars[0]!;
     // Once across the line, carry on under control to clear the finish.

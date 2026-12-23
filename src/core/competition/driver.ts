@@ -6,6 +6,7 @@ import type { RawInputFrame, VehicleSnapshot } from '../../shared/types';
 import type { Track, TrackPosition } from '../../shared/circuit/track';
 
 export interface RunningCar {
+  readonly withdrawn?: boolean;
   readonly state: Readonly<VehicleSnapshot>;
   readonly spec: Readonly<VehiclePreset>;
   readonly loc: Readonly<TrackPosition>;
@@ -116,7 +117,7 @@ export class CircuitDriver {
       half = car.spec.halfWidthM;
     let closest = 8;
     for (let i = 0; i < cars.length; i++) {
-      if (i === slot) continue;
+      if (i === slot || cars[i]!.withdrawn) continue;
       const other = cars[i]!;
       const d = gap(p.s, other.loc.s, this.track.length);
       if (d <= -8 || d >= 65) continue;
@@ -144,7 +145,7 @@ export class CircuitDriver {
   private passingRoom(cars: readonly RunningCar[], slot: number, ahead: number, near: number) {
     const s = cars[slot]!.loc.s;
     for (let i = 0; i < cars.length; i++) {
-      if (i === slot || i === ahead) continue;
+      if (i === slot || i === ahead || cars[i]!.withdrawn) continue;
       const d = gap(s, cars[i]!.loc.s, this.track.length);
       if (d > -8 && d < near + 16) return false;
     }
@@ -181,7 +182,7 @@ export class CircuitDriver {
       behind = -1,
       rear = Infinity;
     for (let i = 0; i < cars.length; i++) {
-      if (i === slot) continue;
+      if (i === slot || cars[i]!.withdrawn) continue;
       const other = cars[i]!;
       const d = gap(p.s, other.loc.s, this.track.length);
       if (d >= 0 && d < near) {
@@ -195,6 +196,7 @@ export class CircuitDriver {
     }
     const own = self.spec.halfWidthM;
     const headway = 8 + v.speedMs * 0.55;
+    if (this.passing >= 0 && cars[this.passing]!.withdrawn) this.passing = -1;
     if (this.passing >= 0) {
       const rival = cars[this.passing]!;
       const d = gap(p.s, rival.loc.s, this.track.length);
