@@ -41,7 +41,7 @@ export function trackTargets(loc: TrackPosition) {
 // from contrast: the latter needs the actual pixels and both graphics backends.
 export function visibility(
   camera: PerspectiveCamera,
-  v: Readonly<VehicleSnapshot>,
+  v: Pick<VehicleSnapshot, 'presetId' | 'position' | 'rotation' | 'tick' | 'speedKmh'>,
   goals: Target[],
   meshes?: Object3D[],
 ) {
