@@ -41,6 +41,9 @@ await withRelease(async (release, browser, url) => {
       if (/too many active|context lost|uncaptured gpu/i.test(m.text())) errors.push(m.text());
     });
     const cdp = await page.context().newCDPSession(page);
+    // waitForSelector returns an ElementHandle even when the caller ignores
+    // it. Retaining a detached HUD keeps its callbacks and scene alive.
+    const wait = (selector: string) => page.locator(selector).waitFor({ timeout: 12000 });
     const ledger = () => page.evaluate(() => window.resources());
     const footprint = async () => {
       const { usedSize, backingStorageSize } = await cdp.send('Runtime.getHeapUsage');
@@ -67,7 +70,7 @@ await withRelease(async (release, browser, url) => {
       );
       await page.goto(url);
       await page.click('.title-track');
-      await page.waitForSelector('.ct-menu');
+      await wait('.ct-menu');
       const before = await saved();
       assert(before.every(Boolean));
       await page.evaluate(watchResources, !fallback);
@@ -88,7 +91,7 @@ await withRelease(async (release, browser, url) => {
           await selects.last().selectOption(time);
           const prior = await ledger();
           await page.click('.ct-go');
-          await page.waitForSelector('.ct-live');
+          await wait('.ct-live');
           if (fixed)
             await page.locator('.ct-ghost-source').filter({ hasText: 'Game AI ·' }).waitFor();
           await page.keyboard.down('w');
@@ -109,9 +112,9 @@ await withRelease(async (release, browser, url) => {
           assert(playing[fallback ? 'gl' : 'device'].active > 0);
           const live = await footprint();
           await page.keyboard.press('p');
-          await page.waitForSelector('.ct-stop');
+          await wait('.ct-stop');
           await page.click('.ct-stop button:last-child');
-          await page.waitForSelector('.ct-menu');
+          await wait('.ct-menu');
           await page.waitForTimeout(170);
           assert.equal(await page.locator('canvas').count(), 0);
           assert.deepEqual(await saved(), before);
