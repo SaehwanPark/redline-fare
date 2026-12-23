@@ -1,7 +1,7 @@
-import entries from '../../data/generated/legend-references.json';
-import { referenceId } from './challenge';
-import type { Setup } from './setup';
-import { decodeGhost } from './ghost';
+import entries from './generated/legend-references.json';
+import { referenceId } from '../shared/circuit/challenge';
+import type { Setup } from '../shared/circuit/setup';
+import { decodeGhost } from '../shared/circuit/ghost';
 
 export interface ReferenceLap {
   readonly file: string;

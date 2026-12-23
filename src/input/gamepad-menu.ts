@@ -44,7 +44,8 @@ export function watchPad(action: (pressed: number) => void) {
 }
 
 type Field = HTMLButtonElement | HTMLSelectElement | HTMLInputElement;
-const group = (el: Field) => el.closest('.ct-choice,.ct-routes,.ct-driver-options') ?? el;
+const group = (el: Field) =>
+  el.closest('.ct-choice,.ct-roster,.ct-routes,.ct-driver-options') ?? el;
 
 // Group radio-style buttons into one row. A stick edge makes a single change
 // so a held direction never races through a vehicle or upgrade selection.
@@ -84,7 +85,14 @@ export function moveInMenu(root: Element, pressed: number, back: () => void, pri
     target = current[(current.indexOf(active) + dx + current.length) % current.length];
     if (target?.hasAttribute('aria-pressed')) target.click();
   } else {
-    if (row < 0) row = dy < 0 ? rows.length - 1 : root.querySelector('.ct-routes') ? 1 : 0;
+    if (row < 0)
+      row =
+        dy < 0
+          ? rows.length - 1
+          : Math.max(
+              0,
+              rows.findIndex((r) => r[0]?.closest('.ct-routes')),
+            );
     else row = (row + dy + rows.length) % rows.length;
     const current = rows[row]!;
     target = current.find((f) => f.getAttribute('aria-pressed') === 'true') ?? current[0];

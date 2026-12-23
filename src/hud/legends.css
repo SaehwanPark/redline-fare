@@ -1,0 +1,171 @@
+.ct-roster {
+  display: flex;
+  justify-self: end;
+  padding: 3px;
+  border-radius: 9px;
+  background: #071321;
+  border: 1px solid #7992b340;
+}
+.ct-menu .ct-roster button {
+  padding: 0.65em 1.05em;
+  font-size: 0.94em;
+  color: var(--muted);
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.ct-menu .ct-roster button[aria-pressed='true'] {
+  background: #29445e;
+  color: #fff;
+}
+.ct-menu .ct-roster button:last-child[aria-pressed='true'] {
+  background: var(--gold);
+  color: #0b1b2e;
+}
+.ct-art .ct-legend-car {
+  background-image: url('/circuits/legends.webp');
+}
+.ct-fixed {
+  padding: 1.4vh 1em;
+  border: 1px solid #66dcd04d;
+  background: linear-gradient(112deg, #143440, #13263c);
+  border-radius: 9px;
+}
+.ct-fixed > div,
+.ct-reference-heading,
+.ct-podium {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45em;
+}
+.ct-fixed b,
+.ct-reference-heading b,
+.ct-challenge .ct-measures > div:first-child b,
+.ct-live .ct-historic {
+  color: var(--aqua);
+}
+.ct-fixed span,
+.ct-access,
+.ct-reference-heading {
+  color: var(--muted);
+  font-size: 0.91em;
+  font-weight: 650;
+}
+.ct-fixed > div + div {
+  margin-top: 0.5em;
+}
+.ct-fixed strong {
+  font-size: 1.6em;
+  font-weight: 850;
+  line-height: 1.12;
+}
+.ct-fixed small {
+  color: #c2d5e3;
+  font-size: 0.62em;
+  font-weight: 660;
+}
+.ct-reference-heading {
+  margin-bottom: 0.68em;
+}
+.ct-reference-heading kbd {
+  border: 1px solid #91abb665;
+  border-radius: 4px;
+  padding: 0 0.3em;
+}
+.ct-reference .ct-choice button {
+  font-size: 0.91em;
+  white-space: nowrap;
+}
+.ct-reference .ct-choice button:nth-child(2) {
+  flex: 1.42;
+}
+.ct-reference .ct-choice button[aria-pressed='true'] {
+  color: var(--aqua);
+  box-shadow: inset 0 0 0 1px #65e8d177;
+}
+.ct-challenge .ct-measures {
+  margin-bottom: 1.35vh;
+}
+.ct-challenge .ct-measures b {
+  font-size: clamp(17px, 2.08vw, 35px);
+}
+.ct-medals {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin-bottom: 1.7vh;
+  border-radius: 8px;
+  border: 1px solid #86a6c64d;
+  background: #081624b0;
+  overflow: hidden;
+}
+.ct-medals span {
+  font-size: clamp(12px, 1.02vw, 18px);
+  line-height: 1.15;
+  padding: 0.66em 0.1em;
+  font-weight: 780;
+  text-align: center;
+}
+.ct-medals span + span {
+  border-left: 1px solid #86a6c635;
+}
+.ct-medals small {
+  display: block;
+  color: #bfcede;
+  margin-top: 0.4em;
+  font-size: 0.94em;
+  font-weight: 620;
+}
+.ct-medals span[aria-current='true'] {
+  background: var(--gold);
+  color: #0b1b2e;
+}
+.ct-medals span[aria-current='true']::before {
+  content: '✓ ';
+}
+.ct-medals span[aria-current='true'] small {
+  color: inherit;
+}
+.ct-live .ct-award {
+  display: block;
+  font-size: 0.9em;
+  white-space: nowrap;
+  margin-top: 0.28em;
+  color: #fff9ed;
+}
+.ct-live .ct-award b {
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 1em;
+}
+.ct-live .ct-podium {
+  padding: 0.6em 0.75em;
+  background: #152c42;
+  border-radius: 6px;
+  font-size: 0.96em;
+}
+.ct-podium .ct-award {
+  margin: 0;
+}
+.ct-ghost-source {
+  margin-top: 0.5em;
+}
+.ct-live .ct-retry {
+  color: var(--gold);
+}
+@media (max-width: 960px), (max-height: 600px) {
+  .ct-menu .ct-roster button {
+    padding: 0.46em 0.76em;
+  }
+  .ct-fixed {
+    padding: 1.15vh 0.8em;
+  }
+  .ct-fixed strong {
+    font-size: 1.36em;
+  }
+  .ct-reference-heading {
+    margin-bottom: 0.4em;
+  }
+  .ct-live .ct-podium {
+    font-size: 0.9em;
+  }
+}

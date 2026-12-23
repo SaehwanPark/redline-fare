@@ -32,18 +32,12 @@ export async function withPreview(run: (url: string) => Promise<void>, film = fa
                 )
                 .replace('sim.getPreset(), 71', 'sim.getPreset(),731,.8');
             if (legend && id.endsWith('/src/circuit-session.tsx')) {
-              const preset = 'legendPreset(' + JSON.stringify(legend) + ')';
-              code =
-                "import {legendPreset} from '/src/shared/circuit/legends.ts';" +
-                code
-                  .replace(
-                    'applyUpgradeLoadout(VEHICLE_PRESETS[setup.car], setup.parts).preset',
-                    preset,
-                  )
-                  .replace(
-                    'track.points.length - 36',
-                    'track.points.findIndex(point=>point.s>=track.length-600)',
-                  );
+              // Keep the same production preset, run-up and storage key. The
+              // probe requests personal playback to inspect its own lap.
+              code = code.replace(
+                'let setup = readSetup(),',
+                `let setup = Object.assign(readSetup(),{ group:'legends', legend:${JSON.stringify(legend)},legendGhost:'personal' }),`,
+              );
             }
             if (id.endsWith('/src/circuit-session.tsx'))
               return (

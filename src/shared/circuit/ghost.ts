@@ -70,12 +70,14 @@ export class GhostRecorder {
 }
 
 // Only the first position needs 32 bits per axis. At 10 Hz the deltas fit in 16 bits.
-function checksum(bytes: Uint8Array) {
+function checksum(bytes: Uint8Array, binding: string) {
   let value = 2166136261;
+  for (let i = 0; i < binding.length; i++)
+    value = Math.imul(value ^ binding.charCodeAt(i), 16777619);
   for (let i = 4; i < bytes.length; i++) value = Math.imul(value ^ bytes[i]!, 16777619);
   return value >>> 0;
 }
-export function encodeGhost({ time, samples }: GhostLap) {
+export function encodeGhost({ time, samples }: GhostLap, binding = '') {
   const bytes = new Uint8Array(HEADER + samples.length * 2);
   const view = new DataView(bytes.buffer);
   view.setUint32(4, VERSION, true);
@@ -85,10 +87,10 @@ export function encodeGhost({ time, samples }: GhostLap) {
     const n = i % STRIDE < 3 ? (i < 3 ? 0 : samples[i]! - samples[i - STRIDE]!) : samples[i]!;
     view.setInt16(HEADER + i * 2, n, true);
   }
-  view.setUint32(0, checksum(bytes), true);
+  view.setUint32(0, checksum(bytes, binding), true);
   return bytes;
 }
-export function decodeGhost(raw: unknown, time: number): GhostLap | null {
+export function decodeGhost(raw: unknown, time: number, binding = ''): GhostLap | null {
   if (
     !(raw instanceof Uint8Array) ||
     !Number.isFinite(time) ||
@@ -101,7 +103,7 @@ export function decodeGhost(raw: unknown, time: number): GhostLap | null {
   if (
     view.getUint32(4, true) !== VERSION ||
     view.getFloat64(8, true) !== time ||
-    checksum(raw) !== view.getUint32(0, true)
+    checksum(raw, binding) !== view.getUint32(0, true)
   )
     return null;
   const samples = new Int32Array(frameCount(time) * STRIDE);

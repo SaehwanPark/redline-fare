@@ -22,8 +22,21 @@ export function readSetup() {
 export function writeSetup(setup: Setup) {
   return write(key, setup);
 }
+// A moved or partially damaged record must not award a medal. Keep the
+// original road-car JSON byte layout and scope the check to new keys only.
+function stamp(k: string, lap: Lap) {
+  const text = JSON.stringify([k, lap.time, lap.splits, lap.trace]);
+  let value = 2166136261;
+  for (let i = 0; i < text.length; i++) value = Math.imul(value ^ text.charCodeAt(i), 16777619);
+  return value >>> 0;
+}
+export function storedLap(k: string, lap: Lap) {
+  return k.includes(':legends:') ? { ...lap, stamp: stamp(k, lap) } : lap;
+}
 export function readLap(k: string, length: number): Lap | null {
-  const data = read(k);
+  return parseLap(k, length, read(k));
+}
+export function parseLap(k: string, length: number, data: unknown): Lap | null {
   if (
     !data ||
     typeof data !== 'object' ||
@@ -48,9 +61,11 @@ export function readLap(k: string, length: number): Lap | null {
     !trace.every((n, i) => Number.isFinite(n) && (!i || n > trace[i - 1]))
   )
     return null;
-  return { time, trace, splits };
+  const lap = { time, trace, splits };
+  if (k.includes(':legends:') && (!('stamp' in data) || data.stamp !== stamp(k, lap))) return null;
+  return lap;
 }
 export function writeLap(k: string, length: number, lap: Lap) {
   const other = readLap(k, length);
-  return other && other.time <= lap.time ? true : write(k, lap);
+  return other && other.time <= lap.time ? true : write(k, storedLap(k, lap));
 }

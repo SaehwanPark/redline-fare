@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { courses, parseSetup } from '../src/shared/circuit/setup';
 import { legends } from '../src/shared/circuit/legends';
-import { referenceFor, verifiedReference } from '../src/shared/circuit/reference';
+import { referenceFor, verifiedReference } from '../src/data/circuit-references';
 import { encodeGhost } from '../src/shared/circuit/ghost';
 
 it('replays the actual fifteen verified laps and rejects swapped, damaged and mistimed ghosts', async () => {

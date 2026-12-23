@@ -1,9 +1,21 @@
 import { ghostChoices, referenceId, type GhostChoice } from './challenge';
-import { legends, type Legend } from './legends';
+import type { Track } from './track';
+import { legendPreset, legends, type Legend } from './legends';
 import { validSection } from './practice';
 import type { DriverSettings } from '../driver-settings';
-import { isVehicleId, isDrivingMode, type VehicleId, type DrivingMode } from '../presets';
-import { isUpgradeLoadout, DEFAULT_UPGRADE_LOADOUT, type UpgradeLoadout } from '../upgrades';
+import {
+  VEHICLE_PRESETS,
+  isVehicleId,
+  isDrivingMode,
+  type VehicleId,
+  type DrivingMode,
+} from '../presets';
+import {
+  applyUpgradeLoadout,
+  isUpgradeLoadout,
+  DEFAULT_UPGRADE_LOADOUT,
+  type UpgradeLoadout,
+} from '../upgrades';
 import type { TimeOfDay } from '../phase2-types';
 import { PHYSICS_VERSION } from './timing';
 
@@ -83,4 +95,15 @@ export function recordKey(s: Setup, version: number, settings: DriverSettings) {
     settings.keyboard,
     settings.mouse,
   ].join(':');
+}
+
+export function circuitPreset(s: Setup) {
+  return s.group === 'legends'
+    ? legendPreset(s.legend)
+    : applyUpgradeLoadout(VEHICLE_PRESETS[s.car], s.parts).preset;
+}
+export function circuitStart(s: Setup, track: Track) {
+  return s.group === 'legends'
+    ? track.points.findIndex((p) => p.s >= track.length - 600)
+    : track.points.length - 36;
 }
