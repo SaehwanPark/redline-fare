@@ -55,8 +55,10 @@ export async function cityTape(stage: TimeOfDay) {
     autoTroubles: true,
     startingProgression: issued,
   });
+  // Compare the first 180 s in every case and keep all city tapes through
+  // the first settlement, also at night (tick 22673, after 180 s).
   const warmup = 8 * 120,
-    seconds = stage === 'evening_rush' ? 210 : 180;
+    seconds = 210;
   const ticks = warmup + (seconds + 5) * 120;
   try {
     city.spawnCall({ tier: 'standard_vip', autoAccept: false });
@@ -78,6 +80,7 @@ export async function cityTape(stage: TimeOfDay) {
       pack(data, v, input);
     }
     assert.equal(city.sim.getPoseRevision(), 0);
+    assert(settlement > warmup && settlement < warmup + seconds * 120);
     if (stage === 'evening_rush') assert.equal(settlement, 24638);
     return tape(data, seed, warmup, settlement, seconds);
   } finally {
