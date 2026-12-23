@@ -8,13 +8,13 @@
 
 ## Phase 26~33 · 뉘르부르크링 서킷 대회 계획
 
-**Phase 27 통과 · 다음 단계는 28.** [Phase 25 후보](legends-release.md)를 기준으로 세 코스와 차량 13대를 재사용한다. [공통 기준](competition.md#criteria)과 아래 각 단계에 연결한 체크리스트를 모두 충족해야 다음 단계에 진입한다. 피트스탑과 온라인 대전은 범위에서 제외한다.
+**Phase 28 통과 · 다음 단계는 29.** [Phase 25 후보](legends-release.md)를 기준으로 세 코스와 차량 13대를 재사용한다. [공통 기준](competition.md#criteria)과 아래 각 단계에 연결한 체크리스트를 모두 충족해야 다음 단계에 진입한다. 피트스탑과 온라인 대전은 범위에서 제외한다.
 
 | 단계 | 산출물 | Pass Gate 요약 | 이슈 |
 | --- | --- | --- | --- |
 | [Phase 26](competition.md#phase-26) · [1.41.0](competition-selection.md) | 13대 공통 메뉴 | 39조합에서 기존 사양과 기록 보존 | [#152](https://github.com/SaehwanPark/redline-fare/issues/152) |
 | [Phase 27](competition.md#phase-27) · [1.42.0](competition-ghosts.md) | 순정 기준 24개 추가 | 39개 재생 및 실패 복구 | [#153](https://github.com/SaehwanPark/redline-fare/issues/153) |
-| [Phase 28](competition.md#phase-28) | 공유 물리와 경쟁 AI | 117회 대결 주행과 접촉·복구 검증 | [#154](https://github.com/SaehwanPark/redline-fare/issues/154) |
+| [Phase 28](competition.md#phase-28) · [1.43.0](competition-live.md) | 공유 물리와 경쟁 AI | 117회 대결 주행과 접촉·복구 검증 | [#154](https://github.com/SaehwanPark/redline-fare/issues/154) |
 | [Phase 29](competition.md#phase-29) | Classic과 선택형 Breakaway | 교대·유효 추월·무제한 반복 판정 | [#155](https://github.com/SaehwanPark/redline-fare/issues/155) |
 | [Phase 30](competition.md#phase-30) | 정지 출발과 순위·완주 | 기본 대회 117회와 랩 경계 검증 | [#156](https://github.com/SaehwanPark/redline-fare/issues/156) |
 | [Phase 31](competition.md#phase-31) | 2·4·6·8대와 네 난이도 | 대수별 예산과 난이도 순서 검증 | [#157](https://github.com/SaehwanPark/redline-fare/issues/157) |
