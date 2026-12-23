@@ -16,13 +16,15 @@ assert(model);
 const dir = process.argv[3] ?? 'artifacts/legends';
 const spec = legendPreset(model);
 const rows = [];
+const endurance = process.argv.includes('--endurance');
 for (const id of ['gp', 'north', 'south']) {
   const track = readTrack(id);
   const files: string[] = [...devices];
-  if (id === 'north') files.push('14729', '58313', '91009');
+  if (!endurance && id === 'north') files.push('14729', '58313', '91009');
   for (const suffix of files) {
     const key = dir + '/' + model + '-' + id + '-' + suffix;
     const expected = JSON.parse(readFileSync(key + '.json', 'utf8'));
+    assert.equal(expected.valid, endurance ? 5 : 1);
     const tape = new Float64Array(
       Uint8Array.from(gunzipSync(readFileSync(key + '.f64.gz'))).buffer,
     );

@@ -1,0 +1,68 @@
+# 기록 차량별 검사 재현
+
+[차량과 통과 기준](legends.md#criteria) · [실차 자료와 검증 전용 구간](legends-reference.md#holdout) · [시험 물리](legends-physics.md)
+
+차량별 문서의 게임 소스에서 실행한다. 검사 도구만 뒤에 추가된 경우 해당 PR의 마지막 커밋으로 실행해도 된다. 메인 루프에서 사용하는 모델, 제동, 계측 방식은 같다. Node 26, 고정된 npm 의존성, 데스크톱 Chrome을 쓴다. `npm ci` 이후 실행하며, 축약본 작성에는 FFmpeg의 libopus와 cwebp도 필요하다. 재검사 결과는 기본적으로 `artifacts/legends`에 남긴다. 배포 파일에는 검사 스크립트와 원시 계측을 넣지 않는다.
+
+## 120Hz 입력과 대조
+
+```sh
+set -e
+models="gt2 gt3"
+root=artifacts/legends
+mkdir -p "$root"
+npm run verify
+npm run package:qa
+node --import tsx dev/legends/pair.ts > "$root/pair.json"
+for car in $models; do
+  for track in gp north south; do
+    node --import tsx dev/legends/matrix.ts "$car" "$track" inputs
+  done
+  node --import tsx dev/legends/matrix.ts "$car" north validation
+  node --import tsx dev/legends/holdout.ts "$car" "$root" --control
+  node --import tsx dev/legends/contacts.ts "$car"
+done
+```
+
+- [시험 행렬](../dev/legends/matrix.ts)은 각 차와 트랙마다 별도 Rapier 월드에서 시작한다. Sport, 부품 변경 없음, 마른 낮이다. 북쪽 판본 1은 s=20,232.616m에서 정지 출발하므로 T13까지 599.384m다. 코스의 600m 이내 첫 표본이다. 준비 주행을 포함한 입력 모두를 보존하고 첫 통과에서 계측을 시작한다. 통과 틱의 소수 부분을 포함한다.
+- 일반 완주는 시드 731, 계획 계수 0.8이다. 패드 축·키·드래그는 [장치 모사](../dev/circuit/devices.ts)를 60Hz로 갱신하고, 120Hz 페달과 조향 처리 뒤 매 틱의 가속·제동·조향·마우스 위치를 차례대로 Float64로 기록한다. 브라우저 물리 장치 연결은 이 검사에 포함되지 않는다. `validation`은 아날로그, 고정 시드 14729·58313·91009 각각 한 번씩이다. 시드에 따라 최대 5cm 범위에서 목표 경로의 가로 위치가 달라진다. 승차·화면·오디오 난수와 독립적이다.
+- [기록기](../dev/legends/run.ts)는 `.f64.gz`를 재생해 계측값, 섹터, 고장 사유, 매 틱의 위치와 사원수, 10m 기록과 고스트 해시를 대조한다. 성공 판정에는 랩 수, 자세 수정, 충돌, 속도·수직·각속도 보호 개입과 비정상 수치 검사도 포함한다. [판정기](../dev/legends/holdout.ts)는 검증 시드의 `.samples.gz`에서 수평 속도와 구간 시간을 읽는다. 1km 이동창은 거리와 시각을 선형 보간하고, 구역 양 끝과 창의 양 끝 중 한쪽이 표본에 닿을 때를 모두 비교한다. 개발용 운전자는 판정표와 영역 좌표를 읽지 않는다. `--control`은 일반 아날로그 입력의 1km별 표를 별도로 남긴다. 중앙값은 검증 시드에만 적용한다.
+- [접지](../dev/legends/contacts.ts)는 같은 파일을 한 번 더 주행한다. 틱마다 직전·중간·현재 자세에 네 바퀴를 놓고 회전과 조향에 관계없이 메시 전체를 감싸는 구와 다각형 펜더의 최소 반지름으로 간격을 잰다. 노면은 접촉 법선의 접평면을 쓴다. 접지한 바퀴마다 타이어 그림자 하나를 요구하며 바퀴 바로 아래에서 의도적으로 법선 방향 9mm 올린 그림자 중심과 실제 네 모서리 평균을 비교한다. 떠 있는 동안은 그림자가 없어야 한다. 네 바퀴가 모두 뜬 사건은 이륙과 착지 틱, 위치·속도·직립도·바퀴 하중·자세를 남긴다.
+- 연속 주행은 `inputs` 대신 `endurance "$root/long"`을 지정해 같은 시드에서 5랩을 이어 달린다. 세 트랙이 끝난 뒤 `node --import tsx dev/legends/contacts.ts "$car" "$root/long" --endurance`로 확인한다. 북쪽의 독립 세 랩과 별개다.
+
+## 치수와 Chrome
+
+```sh
+node --import tsx dev/legends/views.ts $models
+for car in $models; do
+  node --import tsx dev/legends/inspect.ts "$car"
+  node --import tsx dev/legends/evidence.ts "$car"
+done
+node --import tsx dev/legends/gap.ts
+```
+
+[정투영](../dev/legends/showroom.ts)은 실제 렌더 메시와 정적 평지 압축량으로 전장·전폭·전고와 차축 중심 간 길이를 측정한다. 원본 촬영은 1280×640이다. 거울 장착부를 제외한 폭과 거울을 편 전체 폭을 따로 보고한다. 실제 부품 사진은 문서로 연결하고, 게임 차체는 코드로 만든 독자 디자인이다. 사진·원음·제조사 모델 파일은 배포하지 않는다.
+
+[임시 빌드](../dev/circuit/preview.ts)에서만 `REDLINE_LEGEND`에 지정한 고정 프리셋과 [촬영 도구](../dev/legends/film.ts)를 연결한다. 주간과 심야, WebGPU와 WebGL2 각각 1280×720 DPR 1, 추적·보닛 시점으로 북쪽 4720·4824·4887·11812·11905·19107m 통과 직후를 그린다. 각 시점에서 시야 안의 제동판 중심 주변 1×0.4m에 15개 광선을 보낸다. 차체 메시와 가장 먼저 만나는지, 판 중심이 HUD 판이나 버튼에 덮이는지 대조한다. 이는 자기 차와 HUD가 만드는 가림 검사다. 수목과 지형 모두를 대상으로 한 최초 가시 거리 검사는 [환경 검증](art-circuits.md)을 참조한다. 정지 화면의 비용은 워밍업을 마친 다른 애니메이션 프레임에서 읽는다.
+
+[녹음](../dev/legends/recording.ts)은 별도 평지에서 0~1초 대기, 1~10초 전개, 1초 타력, 11초부터 제동 후 정지다. 60Hz로 같은 물리 스냅샷을 두 Web Audio 그래프에 전달하고 24kHz 스테레오를 21초 기록한다. 한쪽만 5초에 정지 후 재개해 PCM 차이와 생성한 루프 수를 확인한다. 10km/h 초과에서 1/60초 RMS가 0.00001 미만이면 누락, 절댓값이 1 이상이면 클리핑이다. `audio.json`의 각 행은 틱·속도·기어·rpm·부하·두 페달·과급·앞뒤 토크와 RMS를 0.2초마다 남긴다. Opus는 청취용이며 수치는 압축 전 PCM에서 잰다.
+
+[검사 결과 묶음](../dev/legends/evidence.ts)은 파일 간 틱·시드·랩·입력과 고스트 해시를 확인한 뒤 `$root/evidence/차량`에 만든다. 게임 소스가 같아도 GPU·Chrome 버전과 오디오 부동소수점 오차로 화면·녹음 바이트는 달라질 수 있다.
+
+## 실시간 측정
+
+```sh
+for car in $models; do
+  for h in 900 1080; do
+    flag=""
+    if [ "$h" = 1080 ]; then flag="--1080p"; fi
+    REDLINE_LEGEND="$car" REDLINE_VIEWS_DIR="$root/budget/$car-$h" \
+      node --import tsx dev/circuit/budget.ts $flag
+  done
+done
+first=${models%% *}
+REDLINE_VIEWS_DIR="$root/budget/city-$first" node --import tsx dev/browser/budget.ts
+node --import tsx dev/legends/cost.ts $models
+```
+
+위 명령은 POSIX 셸 또는 Bash 기준이다. 북쪽은 두 번째 랩 11km까지 준비한 뒤 [성능 기록기](../dev/circuit/budget.ts)의 감속과 3초 예열을 거쳐 측정한다. 실제 RAF 간격과 렌더러 통계를 읽는다. 개인 고스트와 소리 켬, 적응형 화질, 두 해상도·주야간·두 렌더러 모두 180초씩이다. 도심은 [퇴근길](../dev/browser/budget.ts) 1280×720 두 렌더러에서 첫 180초와 정산까지 포함하는 210초를 확인한다. [집계](../dev/legends/cost.ts)는 소스·Chrome 버전과 종료 자세, 원본 프레임에서 다시 계산한 p95·p99·최대 간격, 드로우·삼각형·힙과 DRS 범위를 확인한다. GC 후 힙 바이트와 최대 힙 MiB는 별개다. 이 단계의 계측용 빌드는 최종 후보 ZIP 검사를 대신하지 않는다.

@@ -2,7 +2,7 @@
 
 [로드맵](roadmap.md#legends) · [현재 서킷 이용법](circuit-driving.md) · [코스 복원 범위](circuit-sources.md) · [1.39.0 기준선](art-release.md#baseline)
 
-**[Phase 18 자료 확정](legends-reference.md).** [Phase 19 물리 검증](legends-physics.md) 후 20부터 순서대로 진행한다. 아래 수치는 개발 목표이며 신규 차량의 실측 결과는 아직 없다. 각 단계의 체크리스트와 해당 [공통 기준](#criteria)을 충족한 뒤 다음 단계에 진입한다. 실패 또는 필수 자료 누락 시 원인과 재검사 조건을 선행 이슈에 남긴다.
+**[Phase 18 자료 확정](legends-reference.md) · [19 물리 검증](legends-physics.md) · [20 두 만타이 차량](legends-manthey.md) 통과.** 아래 목표와 차량별 검증 결과를 구분한다. 각 단계의 체크리스트와 해당 [공통 기준](#criteria)을 충족한 뒤 다음 단계에 진입한다. 실패 또는 필수 자료 누락 시 원인과 재검사 조건을 선행 이슈에 남긴다.
 
 ## 기록 주행 사양
 
@@ -69,9 +69,9 @@
 
 ### 통과 기준
 
-- [ ] GT2 RS는 200km/h에서 전륜 70·후륜 200kgf 각각 ±5%, [GT3 RS](https://newsroom.porsche.com/en/2024/products/porsche-911-gt3-rs-with-manthey-kit-37927.html)는 최대 공력 설정 285km/h에서 합계 1,000kgf 초과를 확인한다.
-- [ ] 같은 진입 속도에서 직선 가속 시간, 고속 코너 최저속과 제동 거리를 비교한다. GT2의 직선 우위와 GT3의 코너 우위 가설을 각각 판정하고 반대 결과는 구간 근거로 설명한다.
-- [ ] 두 차 모두 공통 차량·랩 검사를 통과한다. GT3 − GT2 중앙값 차이를 실차 +2.089초와 대조하고 순위 역전이나 편차가 큰 구간의 원인을 기록한다.
+- [x] GT2 RS는 200km/h에서 전륜 70·후륜 200kgf 각각 ±5%, [GT3 RS](https://newsroom.porsche.com/en/2024/products/porsche-911-gt3-rs-with-manthey-kit-37927.html)는 최대 공력 설정 285km/h에서 합계 1,000kgf 초과를 확인한다.
+- [x] 같은 진입 속도에서 직선 가속 시간, 고속 코너 최저속과 제동 거리를 비교한다. GT2의 직선 우위와 GT3의 코너 우위 가설을 각각 판정하고 반대 결과는 구간 근거로 설명한다.
+- [x] 두 차 모두 공통 차량·랩 검사를 통과한다. GT3 − GT2 중앙값 차이를 실차 +2.089초와 대조하고 순위 역전이나 편차가 큰 구간의 원인을 기록한다.
 
 <a id="phase-21"></a>
 

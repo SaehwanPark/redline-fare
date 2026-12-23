@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.39.2] - 2026-12-23
+
+- Model two fixed rear-engine track cars with separate turbo and high-revving responses, seven-speed transmissions, axle downforce and six-cylinder audio. Keep the selection in development until the Legends menu is ready.
+- Load their original bodywork on demand and fit the fenders and hood camera to the wheel travel and nose. Check the three courses, recorded inputs, independent Nordschleife sectors, sound and frame times.
+
 ## [1.39.1] - 2026-12-23
 
 - Add an isolated circuit test specification with axle aero loads, ride height, progressive bump stops and per-wheel brake pressure control. Preserve the eight standard cars and physics 3 records.
