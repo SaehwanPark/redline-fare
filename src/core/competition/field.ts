@@ -3,6 +3,7 @@ import type { DrivingMode, VehiclePreset } from '../../shared/presets';
 import { createNpcRenderBuffer } from '../../shared/phase2-types';
 import type { RawInputFrame } from '../../shared/types';
 import { TrackPosition, type Track } from '../../shared/circuit/track';
+import { yawFromQuat } from '../../shared/math';
 import { CircuitDriver, gap } from './driver';
 
 export interface Entry {
@@ -81,6 +82,7 @@ export class CircuitField {
       audio.posX[i - 1] = v.position.x;
       audio.posY[i - 1] = v.position.y;
       audio.posZ[i - 1] = v.position.z;
+      audio.yawRad[i - 1] = yawFromQuat(v.rotation);
       audio.speedMs[i - 1] = v.speedMs;
     }
   }

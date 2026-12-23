@@ -136,7 +136,7 @@ async function drive(
   let practice = section ? new PracticeTimer(track, section) : null;
   let previous: PracticeTimer | null = null;
   const live = setup.live && !setup.attack && !practice;
-  const start = live ? stationBefore(track, 125) : practice?.start ?? circuitStart(setup, track);
+  const start = live ? stationBefore(track, 125) : (practice?.start ?? circuitStart(setup, track));
   const key = recordKey(setup, track.version, settings);
   const fixed = setup.group === 'legends';
   const prior = fixed && setup.attack ? await loadLegendBest(key, track.length) : null;

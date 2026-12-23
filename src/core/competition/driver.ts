@@ -134,6 +134,12 @@ export class CircuitDriver {
       if (d < -9 || d > 40 || (d > 10 && rival.state.speedMs > v.speedMs + 1.2)) this.passing = -1;
       else {
         this.tactic = Math.abs(d) < 6 ? 'alongside' : 'attack';
+        // Reserve braking room until both cars are laterally clear.
+        if (
+          d > 0 &&
+          this.side * (p.lateral - rival.loc.lateral) < own + rival.spec.halfWidthM + 0.35
+        )
+          this.limit = Math.min(this.limit, rival.state.speedMs + Math.max(0, d - 6) * 0.45);
         const edge = (this.side > 0 ? station.right : station.left) - own - 0.4;
         return (
           this.side *

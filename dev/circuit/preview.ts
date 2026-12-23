@@ -3,7 +3,11 @@ import { build, preview } from 'vite';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-export async function withPreview(run: (url: string) => Promise<void>, film = false) {
+export async function withPreview(
+  run: (url: string) => Promise<void>,
+  film = false,
+  competition = false,
+) {
   const legend = process.env.REDLINE_LEGEND;
   const outDir = mkdtempSync(join(tmpdir(), 'redline-circuit-'));
   try {
@@ -24,6 +28,8 @@ export async function withPreview(run: (url: string) => Promise<void>, film = fa
                 '  window.circuitHooks=hooks;const { sim, renderer } = hooks;',
               );
             }
+            if (competition && id.endsWith('/src/circuit-session.tsx'))
+              return code.replace('draw(false)', 'window.testField=field;draw(false)');
             if (legend && id.endsWith('/dev/circuit/probe.ts'))
               return code
                 .replace(
