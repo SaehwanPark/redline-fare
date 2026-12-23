@@ -59,6 +59,23 @@ export class HeadlessSimulation {
     this.rig.step(input, dt);
   }
 
+  createCircuitField(entries: readonly { preset: VehiclePreset; mode: DrivingMode }[]) {
+    const rigs = [this.rig];
+    for (let i = 1; i < entries.length; i++) {
+      const entry = entries[i]!;
+      const rig = new VehiclePhysicsRig(this.layout, entry.preset, new SimEventBus(32), this.rig);
+      rig.setDrivingMode(entry.mode);
+      rigs.push(rig);
+    }
+    return {
+      snapshots: rigs.map((r) => r.snapshot as Readonly<VehicleSnapshot>),
+      contacts: rigs.map((r) => r.racingContact),
+      stage: (slot: number, index: number, lateral: number, speed: number, yaw = 0) =>
+        rigs[slot]!.stage(index, lateral, speed, yaw),
+      step: (inputs: readonly Readonly<RawInputFrame>[]) => this.rig.stepField(inputs),
+    };
+  }
+
   reset(seed?: number, presetId?: VehicleId, drivingMode?: DrivingMode): void {
     if (seed !== undefined) this.seed = seed;
     this.rng.reset(this.seed);

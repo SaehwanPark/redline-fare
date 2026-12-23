@@ -4,9 +4,9 @@
 
 첫 화면에서 **서킷 주행**(`C`, 패드 `X`)을 선택하면 면허 없이 차량 8종과 모든 부품을 쓸 수 있습니다. GP-Strecke에서 제동 시점을 익히고 Nordschleife의 20.832km 한 바퀴에 도전하거나 1968년 Südschleife 복원판을 달려 보세요. 놓친 코너는 **구간 연습**으로 돌아가 탈출 속도를 비교하고, 타임 어택에서는 자신의 최고 랩 고스트를 추격할 수 있습니다.
 
-**[Legends 기록 도전](docs/circuit-driving.md#legends)**은 [로컬 1.40.1](#로컬에서-실행하기)에서 이용할 수 있습니다. **서킷 주행 → Legends · 5**에서 고정 사양 차량을 골라 세 코스에서 연습하세요. 북쪽에서는 실차 기록에 도전해 메달을 받을 수 있습니다. 주행 중 `G` 또는 패드 `X`로 게임 AI와 개인 최고 고스트를 전환할 수 있습니다. 공개 사이트에는 이 변경을 배포하지 않았습니다.
+**[Legends 기록 도전](docs/circuit-driving.md#legends)**은 [로컬 빌드](#로컬에서-실행하기)에서 이용할 수 있습니다. **서킷 주행 → Legends · 5**에서 고정 사양 차량을 골라 세 코스에서 연습하세요. 북쪽에서는 실차 기록에 도전해 메달을 받을 수 있습니다. 주행 중 `G` 또는 패드 `X`로 게임 AI와 개인 최고 고스트를 전환할 수 있습니다. 공개 사이트에는 이 변경을 배포하지 않았습니다.
 
-**개발 예정** · [Phase 26~33 서킷 대회](docs/roadmap.md#competition)에서 차량 선택 통합, 일반 차량 AI 고스트, 선후행 배틀과 피트스탑 없는 레이스를 계획하고 있습니다.
+**[서킷 대회](docs/roadmap.md#competition)** · 로컬 빌드에서는 차량 13대와 세 코스를 조합해 게임 AI의 고스트를 불러올 수 있습니다. **자유 주행 → AI와 함께 주행**을 켜면 같은 사양의 차와 [같은 노면에서 달립니다](docs/competition-live.md).
 
 도심 영업에서는 필라델피아를 2×2km로 압축한 네 구역을 달립니다. 승객을 태우고 운임과 팁으로 차고를 채우세요. 서킷에서 어떤 차를 타도 도심의 차고와 잔액, 면허는 그대로입니다.
 
@@ -22,13 +22,14 @@
 
 ## 로컬에서 실행하기
 
-설치 없이 [웹 버전](https://saehwanpark.github.io/redline-fare/)을 열 수 있습니다. 로컬에서 실행하려면 Node.js와 Python 3를 준비하고 저장소 루트에서 아래 명령을 실행한 뒤 [로컬 게임](http://127.0.0.1:8751/)을 여세요. `artifacts/`에 [1.40.1 ZIP](docs/legends-release.md#candidate)이 있다면 압축 해제부터 시작하세요.
+설치 없이 [웹 버전](https://saehwanpark.github.io/redline-fare/)을 열 수 있습니다. 로컬에서 실행하려면 Node.js와 Python 3를 준비하고 저장소 루트에서 아래 명령을 실행한 뒤 [로컬 게임](http://127.0.0.1:8751/)을 여세요. 빌드한 ZIP은 `artifacts/`에 있습니다.
 
 ```bash
 npm ci
 npm run package:release
-python3 -m zipfile -e artifacts/redline-fare-1.40.1.zip artifacts/game-1.40.1
-python3 -m http.server 8751 --bind 127.0.0.1 --directory artifacts/game-1.40.1
+version=$(node -p "require('./package.json').version")
+python3 -m zipfile -e "artifacts/redline-fare-$version.zip" "artifacts/game-$version"
+python3 -m http.server 8751 --bind 127.0.0.1 --directory "artifacts/game-$version"
 ```
 
 서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 영업 기록은 **백업**(영어판 **Backups**)으로 옮길 수 있습니다. 서킷 기록과 고스트는 주행한 사이트에 남습니다. 이전 타이틀의 영어판 [v1.0.0](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)은 도심 주행만 포함합니다.

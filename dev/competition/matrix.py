@@ -1,0 +1,34 @@
+"""Run whole competitions in isolated single-threaded Node processes."""
+import os
+import sys
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
+from itertools import product
+from pathlib import Path
+
+CARS = "ff_compact ff_exec fr_coupe fr_grand awd_hatch awd_rally rr_targa rr_classic gt2 gt3 idr one evo".split()
+TRACKS = ["gp", "north", "south"]
+SEEDS = ["26001", "26002", "26003"]
+
+
+def run(case):
+  name = "-".join(case)
+  path = directory / (name + ".log")
+  args = ["node", "--import", "tsx", "dev/competition/pair.ts", *case]
+  if trial:
+    args.append("--trial")
+  with path.open("w") as log:
+    result = subprocess.run(args, stdout=log, stderr=log)
+  print(name, "failed" if result.returncode else "OK", flush=True)
+  return result.returncode
+
+
+if __name__ == "__main__":
+  trial = "--trial" in sys.argv
+  directory = Path(os.environ["REDLINE_VIEWS_DIR"])
+  directory.mkdir(parents=True, exist_ok=True)
+  cases = list(product(CARS, TRACKS, ["71"] if trial else SEEDS))
+  with ThreadPoolExecutor(int(os.getenv("JOBS", "8"))) as pool:
+    failed = sum(bool(status) for status in pool.map(run, cases))
+  print("cases", len(cases), "failed", failed)
+  sys.exit(bool(failed))

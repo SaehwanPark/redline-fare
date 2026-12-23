@@ -102,6 +102,7 @@ interface ColliderMeta {
   kind: 'ground' | 'wall' | 'curb' | 'cone' | 'chassis' | 'test_box' | 'npc';
   surface: SurfaceTag;
   npcSlot?: number;
+  entrant?: number;
   pole?: PoleContact;
   prop?: WallDef;
 }
@@ -163,7 +164,10 @@ export class VehiclePhysicsRig {
   private readonly eventQueue: RAPIER.EventQueue;
   private readonly layout: WorldLayout;
   private readonly eventBus: SimEventBus;
-  private readonly colliderMeta = new Map<number, ColliderMeta>();
+  private readonly colliderMeta: Map<number, ColliderMeta>;
+  private readonly field: VehiclePhysicsRig[];
+  readonly racingContact = { mask: 0, began: 0, impacts: 0 };
+  private readonly lastContact = new Int32Array(8).fill(-100);
   private readonly cones: ConeBodyEntry[] = [];
   private readonly coneByCollider = new Map<number, ConeBodyEntry>();
   private readonly npcProxies: NpcProxyBody[] = [];
@@ -301,15 +305,28 @@ export class VehiclePhysicsRig {
 
   readonly snapshot: VehicleSnapshot;
 
-  constructor(layout: WorldLayout, preset: VehiclePreset, eventBus: SimEventBus) {
+  constructor(
+    layout: WorldLayout,
+    preset: VehiclePreset,
+    eventBus: SimEventBus,
+    shared?: VehiclePhysicsRig,
+  ) {
     if (preset.track && !layout.circuit) throw new Error('Track specification requires a circuit');
     this.layout = layout;
     this.preset = cloneVehiclePreset(preset);
     this.eventBus = eventBus;
-    this.world = new RAPIER.World({ x: 0, y: -GRAVITY, z: 0 });
+    if (
+      shared &&
+      (!layout.circuit || layout.circuit !== shared.layout.circuit || shared.field.length >= 8)
+    )
+      throw Error('Incompatible circuit grid');
+    this.colliderMeta = shared?.colliderMeta ?? new Map();
+    this.field = shared?.field ?? [];
+    this.field.push(this);
+    this.world = shared?.world ?? new RAPIER.World({ x: 0, y: -GRAVITY, z: 0 });
     this.world.timestep = FIXED_DT;
     if (layout.street) this.masonry = new MasonryContact(layout.walls, this.world);
-    this.eventQueue = new RAPIER.EventQueue(true);
+    this.eventQueue = shared?.eventQueue ?? new RAPIER.EventQueue(true);
     this.scratchRay = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
 
     this.drivetrainState = createDrivetrainState(this.preset.drivetrain);
@@ -328,8 +345,11 @@ export class VehiclePhysicsRig {
     this.potholeCooldowns = new Float64Array(layout.potholes?.length ?? 0);
     if (layout.circuit) {
       this.circuitGrip = new CircuitGrip();
-      this.terrain = new CircuitTerrain(this.world, layout.circuit, (handle, kind) =>
-        this.colliderMeta.set(handle, { kind, surface: 'asphalt' }),
+      this.terrain = new CircuitTerrain(
+        this.world,
+        layout.circuit,
+        (handle, kind) => this.colliderMeta.set(handle, { kind, surface: 'asphalt' }),
+        shared?.terrain,
       );
       this.terrain.center.index = layout.circuit.points.indexOf(layout.spawnPos as Station);
       this.terrain.update(layout.spawnPos.x, layout.spawnPos.z);
@@ -699,6 +719,94 @@ export class VehiclePhysicsRig {
 
   /** Advances one 120 Hz tick. Rapier queries can still allocate JS wrappers. */
   step(rawInput: Readonly<RawInputFrame>, dt = FIXED_DT): void {
+    this.prepare(rawInput, dt);
+    if (this.kinematicOverride) return;
+    stepRigidWorld(this.world, this.eventQueue);
+    this.drainCollisionEvents();
+    this.finish(dt);
+  }
+
+  // Each chassis samples the same pre-step scene. Integrate once for the field.
+  stepField(inputs: readonly Readonly<RawInputFrame>[]) {
+    const cars = this.field;
+    if (cars.length !== inputs.length || !this.terrain) throw Error('Missing grid input');
+    for (let i = 0; i < cars.length; i++) {
+      const car = cars[i]!;
+      car.lastImpulseNs = 0;
+      car.racingContact.mask = car.racingContact.began = 0;
+      car.prepare(inputs[i]!, FIXED_DT);
+    }
+    stepRigidWorld(this.world, this.eventQueue);
+    this.eventQueue.drainContactForceEvents(this.fieldContact);
+    for (let i = 0; i < cars.length; i++) cars[i]!.finish(FIXED_DT);
+  }
+
+  private readonly fieldContact = (ev: RAPIER.TempContactForceEvent) => {
+    const a = this.colliderMeta.get(ev.collider1())?.entrant;
+    const b = this.colliderMeta.get(ev.collider2())?.entrant;
+    if (a !== undefined && b !== undefined) {
+      const impulse = ev.totalForceMagnitude() * FIXED_DT;
+      this.field[a]!.touchCar(b, impulse);
+      this.field[b]!.touchCar(a, impulse);
+    } else if (a !== undefined) this.field[a]!.handleContactForce(ev);
+    else if (b !== undefined) this.field[b]!.handleContactForce(ev);
+  };
+
+  private touchCar(other: number, impulse: number) {
+    const state = this.racingContact;
+    state.mask |= 1 << other;
+    const first = this.tick - this.lastContact[other]! > 8;
+    this.lastContact[other] = this.tick;
+    if (!first) return;
+    state.began |= 1 << other;
+    state.impacts++;
+    this.totalCollisions++;
+    this.lastImpulseNs = Math.max(this.lastImpulseNs, impulse);
+    const p = this.snapshot.position;
+    this.eventBus.emitCollision(
+      this.tick,
+      this.simTimeSec,
+      impulse,
+      p.x,
+      p.y,
+      p.z,
+      'npc',
+      this.lastDominantSurface,
+    );
+  }
+
+  stage(index: number, lateral: number, speed: number, yaw = 0) {
+    const point = this.layout.circuit?.points[index];
+    if (!point || !this.terrain) throw Error('Invalid grid position');
+    this.reset('api_reset');
+    this.racingContact.began = this.racingContact.mask = this.racingContact.impacts = 0;
+    this.lastContact.fill(-100);
+    const x = point.x + point.rx * lateral,
+      z = point.z + point.rz * lateral;
+    this.terrain.center.index = index;
+    this.terrain.update(x, z);
+    this.chassisBody.setTranslation(
+      { x, y: point.y + point.bank * lateral + this.computeEquilibriumChassisY(), z },
+      true,
+    );
+    const c = Math.cos(yaw),
+      s = Math.sin(yaw);
+    const rx = point.rx * c + point.rz * s,
+      rz = point.rz * c - point.rx * s;
+    this.chassisBody.setRotation(trackRotation({ ...point, rx, rz }), true);
+    const m = speed / Math.hypot(1, point.grade);
+    const velocity = { x: rz * m, y: point.grade * m, z: -rx * m };
+    this.chassisBody.setLinvel(velocity, true);
+    Object.assign(this.scratchPrevLinVel, velocity);
+    this.wheelAngularVels.fill(speed / this.preset.wheelRadiusM);
+    this.world.propagateModifiedBodyPositionsToColliders();
+    this.syncRapierQueries();
+    this.syncSnapshot(FIXED_DT);
+    Object.assign(this.snapshot.prevPosition, this.snapshot.position);
+    Object.assign(this.snapshot.prevRotation, this.snapshot.rotation);
+  }
+
+  private prepare(rawInput: Readonly<RawInputFrame>, dt: number): void {
     // Store previous pose for smooth render interpolation
     const prevPos = this.snapshot.prevPosition;
     const currPos = this.snapshot.position;
@@ -1350,10 +1458,10 @@ export class VehiclePhysicsRig {
 
     // Step 6: Anti-flip pitch/roll damping & restoring torque (prevents unfair curb flips)
     this.applyAntiFlipDamping(angvel, dt);
+  }
 
-    // Step 7: Advance single-threaded Rapier WASM world
-    stepRigidWorld(this.world, this.eventQueue);
-    this.drainCollisionEvents();
+  private finish(dt: number) {
+    const race = this.dynamics;
 
     // Post-step hard safety clamps guard against Rapier depenetration spikes from dynamic collisions
     let postLinvel = this.chassisBody.linvel();
@@ -2379,7 +2487,11 @@ export class VehiclePhysicsRig {
         .setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS),
       body,
     );
-    this.colliderMeta.set(collider.handle, { kind: 'chassis', surface: this.layout.baseSurface });
+    this.colliderMeta.set(collider.handle, {
+      kind: 'chassis',
+      surface: this.layout.baseSurface,
+      entrant: this.field.length - 1,
+    });
     this.chassisBody = body;
     this.chassisCollider = collider;
     this.applyChassisMassAndCollider();

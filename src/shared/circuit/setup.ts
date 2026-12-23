@@ -36,6 +36,7 @@ export interface Setup {
   parts: UpgradeLoadout;
   time: TimeOfDay;
   attack: boolean;
+  live: boolean;
   roadGhost: GhostChoice;
   guide: boolean;
   hood: boolean;
@@ -64,6 +65,7 @@ export function parseSetup(value: unknown): Setup {
     mode: isDrivingMode(r.mode) ? r.mode : 'Sport',
     parts: isUpgradeLoadout(r.parts) ? r.parts : DEFAULT_UPGRADE_LOADOUT,
     time: times.find((t) => t === r.time) ?? 'midday',
+    live: r.live === true,
     attack: practice === null && r.attack !== false,
   };
 }

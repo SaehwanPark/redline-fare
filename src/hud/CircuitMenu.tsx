@@ -325,7 +325,18 @@ export function CircuitMenu({
             <CircuitTuning setup={s} spec={spec} en={en} change={change} />
           )}
           <div class="ct-driver-options">
-            {fixed && (
+            {!section && !s.attack && (
+              <label class="ct-ghost-toggle">
+                <input
+                  type="checkbox"
+                  class="ct-live-option"
+                  checked={s.live}
+                  onChange={() => change({ ...s, live: !s.live })}
+                />
+                {t('AI와 함께 주행', 'Drive with AI')}
+              </label>
+            )}
+            {fixed && (section || s.attack) && (
               <span class="ct-access">{t('면허·구매 불필요', 'No license or purchase')}</span>
             )}
             {s.attack && !fixed && (
@@ -364,25 +375,30 @@ export function CircuitMenu({
                     'R로 구간을 반복합니다. 연습 시간은 랩 기록에 포함되지 않습니다.',
                     'Press R to retry. Practice times stay out of your lap records.',
                   )
-                : s.id === 'south'
+                : !section && !s.attack && s.live && s.id !== 'south'
                   ? t(
-                      '1968년 복원판입니다. 옛 피트와 분기, Bocksberg와 Müllenbach 일부는 추정해 만들었습니다.',
-                      '1968 reconstruction. The pits, junctions and parts of Bocksberg and Müllenbach are estimated.',
+                      '같은 사양의 AI와 함께 출발합니다. R로 두 차량을 다시 배치합니다.',
+                      'Start with a matching AI car. Press R to restart both cars.',
                     )
-                  : fixed
-                    ? challenge
-                      ? t(
-                          'T13 통과부터 한 바퀴를 잽니다. 유효 랩만 메달을 받습니다.',
-                          'Cross T13 to start timing. Only valid laps earn medals.',
-                        )
+                  : s.id === 'south'
+                    ? t(
+                        '1968년 복원판입니다. 옛 피트와 분기, Bocksberg와 Müllenbach 일부는 추정해 만들었습니다.',
+                        '1968 reconstruction. The pits, junctions and parts of Bocksberg and Müllenbach are estimated.',
+                      )
+                    : fixed
+                      ? challenge
+                        ? t(
+                            'T13 통과부터 한 바퀴를 잽니다. 유효 랩만 메달을 받습니다.',
+                            'Cross T13 to start timing. Only valid laps earn medals.',
+                          )
+                        : t(
+                            '고정 세팅으로 주행합니다. 차고와 잔액은 그대로 유지됩니다.',
+                            'Drive the fixed setup. Your garage and balance stay unchanged.',
+                          )
                       : t(
-                          '고정 세팅으로 주행합니다. 차고와 잔액은 그대로 유지됩니다.',
-                          'Drive the fixed setup. Your garage and balance stay unchanged.',
-                        )
-                    : t(
-                        '면허 없이 모든 차량과 부품을 사용할 수 있습니다. 차고와 잔액은 그대로 유지됩니다.',
-                        'All cars and parts are available without a license. Your garage and balance stay unchanged.',
-                      )}
+                          '면허 없이 모든 차량과 부품을 사용할 수 있습니다. 차고와 잔액은 그대로 유지됩니다.',
+                          'All cars and parts are available without a license. Your garage and balance stay unchanged.',
+                        )}
           </p>
           <button class="ct-go" onClick={go} aria-keyshortcuts="Enter">
             {loading

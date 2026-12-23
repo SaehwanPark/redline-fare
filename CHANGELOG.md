@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.43.0] - 2026-12-23
+
+- Enable Drive with AI in circuit free drive to share the track with another car on the same setup. Both cars use the same road, barriers and collision solver. Restart both together without affecting personal records.
+
 ## [1.42.0] - 2026-12-23
 
 - Race a stock Comfort ghost on every road car and circuit. Cycle between off, personal best and game AI with G or controller X. Keep road and Legends preferences separate.
