@@ -270,8 +270,8 @@ function sprintPrototype(): VehiclePreset {
   p.track = {
     model: 'evo',
     powerKW: engineKW + frontKW,
-    frontLiftArea: 1.95,
-    rearLiftArea: 2.28,
+    frontLiftArea: 2.16,
+    rearLiftArea: 2.07,
     frontDropM: 0,
     rearDropM: 0,
     cgHeightM: 0.181,
@@ -294,7 +294,7 @@ function sprintPrototype(): VehiclePreset {
       crankNm: 0,
       frontTorqueNm: 218,
       frontRatio: 14.8,
-      generatorKW: 114,
+      generatorKW: 128,
       electricCompressor: false,
       frontFlapRad: 0.105,
       reserveKWh: 1.9,
@@ -303,7 +303,7 @@ function sprintPrototype(): VehiclePreset {
     },
   };
   Object.assign(p.tire, {
-    peakMu: 1.96,
+    peakMu: 2.44,
     loadSensitivity: 0.012,
     frontGripBias: 0.975,
     refWheelLoadN: 3000,

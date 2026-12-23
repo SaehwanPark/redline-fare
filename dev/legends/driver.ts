@@ -35,10 +35,16 @@ function line(track: Track, width: number) {
   return { offsets, x, z };
 }
 
-export function gripAt(spec: VehiclePreset, speed: number) {
+export function gripAt(spec: VehiclePreset, speed: number, entry = false) {
   const { track, tire, massKg } = spec;
   if (!track) throw new Error('Missing track configuration');
-  const load = 9.81 + (0.6125 * (track.frontLiftArea + track.rearLiftArea) * speed ** 2) / massKg;
+  // Allow for a straight with both V4 aero surfaces unloaded before
+  // turn-in. A brake request restores full load on its first tick.
+  const unload =
+    entry && track.model === 'evo' ? track.electric!.loadReduction * smoothstep(35, 50, speed) : 0;
+  const load =
+    9.81 +
+    (0.6125 * (track.frontLiftArea + track.rearLiftArea) * speed ** 2 * (1 - unload)) / massKg;
   return (
     tire.peakMu *
     load *
@@ -86,9 +92,12 @@ export class LimitDriver {
         high = 117;
       for (let j = 0; j < 15; j++) {
         const v = (high + low) * 0.5;
+        // A V4 that arrives below its plan also loses aerodynamic load.
+        // Budget for the lower dynamic pressure at the chosen entry pace.
+        const approach = spec.track?.model === 'evo' ? v * Math.min(1, pace) : v;
         if (
           v * v * (Math.abs(k) + 0.45 * spec.tire.peakMu * crest) <=
-          gripAt(spec, v) * 0.78 * pace ** 2 + bank * 8
+          gripAt(spec, approach, true) * 0.78 * pace ** 2 + bank * 8
         )
           low = v;
         else high = v;
