@@ -28,7 +28,7 @@ export async function withPreview(
                 '  window.circuitHooks=hooks;const { sim, renderer } = hooks;',
               );
             }
-            if (competition && id.endsWith('/src/circuit-session.tsx'))
+            if (competition && id.endsWith('/src/circuit-drive.tsx'))
               return code.replace(
                 'session.input.resetForCircuit();',
                 'window.testField=field;session.input.resetForCircuit();',
@@ -43,12 +43,12 @@ export async function withPreview(
             if (legend && id.endsWith('/src/circuit-session.tsx')) {
               // Keep the same production preset, run-up and storage key. The
               // probe requests personal playback to inspect its own lap.
-              code = code.replace(
+              return code.replace(
                 'let setup = readSetup(),',
                 `let setup = Object.assign(readSetup(),{ group:'legends', legend:${JSON.stringify(legend)},legendGhost:'personal' }),`,
               );
             }
-            if (id.endsWith('/src/circuit-session.tsx'))
+            if (id.endsWith('/src/circuit-drive.tsx'))
               return (
                 "import {attach} from '/dev/circuit/" +
                 (film ? (legend ? '../legends/film' : 'film-probe') : 'probe') +

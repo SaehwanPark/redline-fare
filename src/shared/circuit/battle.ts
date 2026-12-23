@@ -5,6 +5,7 @@ export interface BattleSetup {
   rule: 'classic' | 'breakaway';
   leader: 0 | 1;
   route: number;
+  rival?: number;
 }
 export const defaultBattle: BattleSetup = { rule: 'classic', leader: 1, route: 0 };
 export function battleRoutes(id: CourseId, map: { length: number; sectors: number[] }): Section[] {

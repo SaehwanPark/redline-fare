@@ -3,6 +3,12 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.47.0] - 2026-12-23
+
+- Enter Triple Crown from the circuit menu. Drive the same car in three races, earn 10, 6, 4 or 2 points and share points on ties. The standings show every result.
+- Face five rivals in matched cars and unlock the next opponent with a win. Choose to lead or chase and try again without losing earlier wins.
+- Resume after each event. Competition results have separate saves, recovery after damage and a warning if progress is only available in this tab.
+
 ## [1.46.0] - 2026-12-23
 
 - Set up a two, four, six or eight-car race. Pick your starting position or draw a place, and choose a standing or rolling start.

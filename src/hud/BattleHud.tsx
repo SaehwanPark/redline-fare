@@ -1,3 +1,5 @@
+import type { Crown } from '../shared/circuit/championship';
+import { rivals } from '../shared/circuit/rivals';
 import type { ComponentChildren } from 'preact';
 import type { BattleJudge, BattlePosition, Decision } from '../shared/circuit/battle';
 import type { Section } from '../shared/circuit/practice';
@@ -11,6 +13,10 @@ export interface ContestPanels {
   over: boolean;
 }
 export interface ContestActions {
+  series: Crown | null;
+  pending: boolean;
+  temporary: boolean;
+  unlocked: boolean;
   en: boolean;
   paused: boolean;
   pad: boolean;
@@ -28,7 +34,13 @@ export function battlePanels(
   const { en, paused, pad, resume, retry, retire, leave } = actions;
   const t = (ko: string, eng: string) => (en ? eng : ko);
   const role = judge.leader === 0 ? t('선행', 'Leader') : t('후행', 'Chaser');
-  const mode = judge.setup.rule === 'classic' ? 'Classic' : 'Breakaway';
+  const rival = judge.setup.rival;
+  const mode =
+    rival === undefined
+      ? judge.setup.rule === 'classic'
+        ? 'Classic'
+        : 'Breakaway'
+      : rivals[rival]!.name + ' · Breakaway';
   const total = section.to - section.from;
   const left = Math.max(0, Math.ceil(total - cars[0]!.distance));
   const gap = cars[0]!.distance - cars[1]!.distance;
@@ -94,7 +106,21 @@ export function battlePanels(
             </small>
             <h2>{headline}</h2>
             {judge.over ? (
-              <p class="ct-verdict">{messages[judge.decision]}</p>
+              <>
+                <p class="ct-verdict">{messages[judge.decision]}</p>
+                {rival !== undefined && actions.unlocked && (
+                  <p class="ct-unlocked">
+                    {rivals[rival + 1]
+                      ? rivals[rival + 1]!.name + t(' 해금', ' unlocked')
+                      : t('라이벌 전원 격파', 'All rivals beaten')}
+                  </p>
+                )}
+                {actions.temporary && (
+                  <p class="ct-not-saved" role="alert">
+                    {t('저장 실패 · 이 탭에서만 유지', 'Save failed · Kept in this tab')}
+                  </p>
+                )}
+              </>
             ) : (
               <p>
                 {t(
@@ -119,7 +145,10 @@ export function battlePanels(
             )}
             {judge.over && (
               <button class="ct-leave" onClick={leave}>
-                {t('서킷 선택으로', 'Circuit menu')} {pad ? 'B' : 'Esc'}
+                {rival === undefined
+                  ? t('서킷 선택으로', 'Circuit menu')
+                  : t('라이벌 목록', 'Rivals')}{' '}
+                {pad ? 'B' : 'Esc'}
               </button>
             )}
           </section>

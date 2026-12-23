@@ -6,6 +6,7 @@ import type { RawInputFrame, VehicleSnapshot } from '../../shared/types';
 import type { Track, TrackPosition } from '../../shared/circuit/track';
 
 export interface RunningCar {
+  readonly withdrawn?: boolean;
   readonly state: Readonly<VehicleSnapshot>;
   readonly spec: Readonly<VehiclePreset>;
   readonly loc: Readonly<TrackPosition>;
@@ -18,7 +19,7 @@ export function gap(a: number, b: number, length: number) {
 
 // Reserve braking distance across the start line too. All limits are speed
 // targets for the pedals, never modifications of a vehicle or its tyres.
-export function brakingPlan(track: Track, corner: number, deceleration: number) {
+export function brakingPlan(track: Track, corner: number, deceleration: number, maxSpeed = 78) {
   const p = track.points,
     n = p.length,
     plan = new Float64Array(n);
@@ -26,7 +27,7 @@ export function brakingPlan(track: Track, corner: number, deceleration: number) 
     const a = p[(i + n - 1) % n]!,
       b = p[(i + 1) % n]!;
     const curvature = Math.hypot(b.rx - a.rx, b.rz - a.rz) / Math.hypot(b.x - a.x, b.z - a.z);
-    plan[i] = Math.min(78, Math.sqrt(corner / Math.max(0.0001, curvature)));
+    plan[i] = Math.min(maxSpeed, Math.sqrt(corner / Math.max(0.0001, curvature)));
   }
   for (let i = n * 2 - 1; i >= 0; i--) {
     const j = i % n,
@@ -66,7 +67,12 @@ export class CircuitDriver {
     readonly pace = 1,
     readonly style: DriverStyle = styles.Pro,
   ) {
-    this.plan = brakingPlan(track, style.corner * pace ** 2, style.deceleration * pace);
+    this.plan = brakingPlan(
+      track,
+      style.corner * pace ** 2,
+      style.deceleration * pace,
+      style.specialty === 'speed' ? 85 : 78,
+    );
   }
   reset(chaser = false) {
     this.chaser = chaser;
@@ -97,7 +103,9 @@ export class CircuitDriver {
       self,
       this.offset + this.style.lineError * Math.sin(p.s * 0.018 + this.seed),
     );
-    this.input.throttle = clamp((this.limit - speed) * 0.48 + 0.11, 0, this.style.throttle);
+    const throttle = clamp((this.limit - speed) * 0.48 + 0.11, 0, this.style.throttle);
+    this.input.throttle =
+      this.style.specialty === 'steady' ? Math.min(throttle, this.input.throttle + 0.02) : throttle;
     this.input.brake = clamp((speed - this.limit) * 0.55, 0, 1);
     return this.input;
   }
@@ -109,7 +117,7 @@ export class CircuitDriver {
       half = car.spec.halfWidthM;
     let closest = 8;
     for (let i = 0; i < cars.length; i++) {
-      if (i === slot) continue;
+      if (i === slot || cars[i]!.withdrawn) continue;
       const other = cars[i]!;
       const d = gap(p.s, other.loc.s, this.track.length);
       if (d <= -8 || d >= 65) continue;
@@ -137,7 +145,7 @@ export class CircuitDriver {
   private passingRoom(cars: readonly RunningCar[], slot: number, ahead: number, near: number) {
     const s = cars[slot]!.loc.s;
     for (let i = 0; i < cars.length; i++) {
-      if (i === slot || i === ahead) continue;
+      if (i === slot || i === ahead || cars[i]!.withdrawn) continue;
       const d = gap(s, cars[i]!.loc.s, this.track.length);
       if (d > -8 && d < near + 16) return false;
     }
@@ -174,7 +182,7 @@ export class CircuitDriver {
       behind = -1,
       rear = Infinity;
     for (let i = 0; i < cars.length; i++) {
-      if (i === slot) continue;
+      if (i === slot || cars[i]!.withdrawn) continue;
       const other = cars[i]!;
       const d = gap(p.s, other.loc.s, this.track.length);
       if (d >= 0 && d < near) {
@@ -188,6 +196,7 @@ export class CircuitDriver {
     }
     const own = self.spec.halfWidthM;
     const headway = 8 + v.speedMs * 0.55;
+    if (this.passing >= 0 && cars[this.passing]!.withdrawn) this.passing = -1;
     if (this.passing >= 0) {
       const rival = cars[this.passing]!;
       const d = gap(p.s, rival.loc.s, this.track.length);
@@ -262,6 +271,10 @@ export class CircuitDriver {
         );
         return 0;
       }
+    }
+    if (this.style.specialty === 'defend' && behind >= 0 && rear > 8 && rear < 32 && ahead === -1) {
+      this.tactic = 'defend';
+      return (this.seed % 2 ? 1 : -1) * Math.min(1.1, p.width - own - 0.55);
     }
     if (behind >= 0 && rear < 18 && rear > 7 && cars[behind]!.state.speedMs > v.speedMs + 0.5) {
       this.tactic = 'defend';

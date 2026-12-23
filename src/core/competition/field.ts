@@ -42,6 +42,7 @@ export class CircuitField {
     this.sound.count = entries.length - 1;
     this.cars = entries.map(({ preset: spec, start, pace, style }, i) => ({
       spec,
+      withdrawn: false,
       state: this.physics.snapshots[i]!,
       contact: this.physics.contacts[i]!,
       loc: new TrackPosition(track, start),
@@ -52,6 +53,10 @@ export class CircuitField {
     this.reset(leader);
   }
   reset(leader = -1, resetClock = true) {
+    if (this.cars[0]!.withdrawn) {
+      this.physics.onGrid(0, true);
+      this.cars[0]!.withdrawn = false;
+    }
     const waiting = leader < 0 ? -1 : 1 - leader;
     if (waiting >= 0) this.physics.onGrid(waiting, false);
     if (resetClock) this.sim.loop.reset();
@@ -81,11 +86,16 @@ export class CircuitField {
     }
     this.advance(waiting);
   }
+  sidelinePlayer() {
+    if (this.cars[0]!.withdrawn) return;
+    this.physics.onGrid(0, false);
+    this.cars[0]!.withdrawn = true;
+  }
   step(player: Readonly<RawInputFrame>) {
     this.inputs[0] = player;
     for (let i = 1; i < this.cars.length; i++)
       this.inputs[i] = this.cars[i]!.driver.drive(this.cars, i);
-    this.advance();
+    this.advance(this.cars[0]!.withdrawn ? 0 : -1);
   }
   private advance(waiting = -1) {
     this.physics.step(this.inputs, waiting);

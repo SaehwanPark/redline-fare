@@ -3,6 +3,7 @@ import type { DrivingMode, VehiclePreset } from '../../shared/presets';
 import type { RawInputFrame } from '../../shared/types';
 import type { Track } from '../../shared/circuit/track';
 import type { Section } from '../../shared/circuit/practice';
+import { rivals } from '../../shared/circuit/rivals';
 import { BattleJudge, type BattleSetup } from '../../shared/circuit/battle';
 import { CircuitField, stationBefore } from './field';
 import { GateProgress } from './progress';
@@ -28,11 +29,28 @@ export class Battle {
     seed: number,
   ) {
     const start = battleGrid(track, route);
+    const profile = setup.rival === undefined ? null : rivals[setup.rival]!;
+    if (
+      setup.rival !== undefined &&
+      (!profile ||
+        profile.id !== track.id ||
+        profile.model !== (preset.track?.model ?? preset.id) ||
+        profile.route !== setup.route ||
+        setup.rule !== 'breakaway' ||
+        mode !== 'Sport')
+    )
+      throw RangeError('Invalid rival event');
     this.judge = new BattleJudge(setup, 2 * preset.halfLengthM);
     this.field = new CircuitField(
       sim,
       track,
-      [0, 1].map(() => ({ preset, mode, start, speed: entrySpeed })),
+      [0, 1].map((slot) => ({
+        preset,
+        mode,
+        start,
+        speed: entrySpeed,
+        ...(slot === 1 && profile ? { style: profile.style } : {}),
+      })),
       seed,
       this.judge.leader,
     );

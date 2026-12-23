@@ -138,10 +138,11 @@ export function installClock(frameMs: number) {
             }),
           );
       keys = frame;
-      const callbacks = [...queued.values()];
-      queued.clear();
+      // Respect cancellation from a callback earlier in this same frame.
+      // A menu transition can dispose the session before its render turn.
+      const callbacks = [...queued];
       time += frameMs;
-      for (const cb of callbacks) cb(time);
+      for (const [token, cb] of callbacks) if (queued.delete(token)) cb(time);
     }
   };
 }
