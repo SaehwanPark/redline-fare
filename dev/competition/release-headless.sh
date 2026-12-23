@@ -22,7 +22,7 @@ matrix() {
   REDLINE_VIEWS_DIR="$out/$name" run_check "$name" python3 dev/competition/matrix.py "$@"
 }
 
-case "${1:?Select field, events or legends}" in
+case "${1:?Select field, events, extra or legends}" in
   field)
     matrix grids --grid --size=2,4,6,8
     matrix limits --limits
@@ -48,6 +48,34 @@ case "${1:?Select field, events or legends}" in
       done
       run_check "rivals-$seed" node --import tsx dev/competition/rivals.ts "$seed"
     done
+    ;;
+  extra)
+    export REDLINE_VIEWS_DIR="$out"
+    run_check distance node --import tsx --input-type=module <<'NODE'
+import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { readTrack } from './dev/legends/run.ts';
+import { sourceRevision } from './dev/headless/revision.ts';
+import { runRace } from './dev/competition/race-run.ts';
+import { raceChoice } from './src/shared/circuit/grid.ts';
+import { raceGrid } from './src/core/competition/grid.ts';
+import { parseSetup } from './src/shared/circuit/setup.ts';
+for (const id of ['gp', 'south', 'north']) {
+  const track = readTrack(id);
+  const setup = parseSetup({ id, group: 'legends', legend: 'idr' });
+  const config = {
+    ...raceChoice(id), count: 8, laps: 5, level: 'Expert', format: 'open', start: 'rolling',
+    opponents: ['ff_compact', 'rr_classic', 'fr_grand', 'gt2', 'one', 'awd_rally', 'evo'],
+  };
+  const spec = { track, entries: raceGrid(track, setup, config), laps: 5, seed: 71 };
+  const { report, controls } = await runRace(spec);
+  assert.deepEqual((await runRace(spec, controls)).report, report);
+  writeFileSync(process.env.REDLINE_VIEWS_DIR + '/extra-' + id + '.json',
+    JSON.stringify({ revision: sourceRevision(), config, ...report }));
+  console.log(id, report.ticks);
+}
+NODE
+    matrix passing --grid --trial --size=6
     ;;
   legends)
     for car in gt2 gt3 idr one evo; do

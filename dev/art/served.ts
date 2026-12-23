@@ -57,11 +57,11 @@ export function servedFiles(page: Page, base: string, manifest: Manifest) {
       // navigation probe is active we already have the exact bytes supplied
       // to this specific request, independent of subsequent navigations.
       body = icons.get(r.request()) ?? (await r.body());
-      // For a Markdown response without a charset Chrome's DevTools
+      // For a Markdown or CSS response without a charset Chrome's DevTools
       // transport can expand Windows-1252 code points back into UTF-8.
       // Require both the exact transformation and the raw response hash.
       if (
-        name.endsWith('.md') &&
+        /\.(md|css)$/.test(name) &&
         body.length !== expected.bytes &&
         !/charset/i.test(r.headers()['content-type'] ?? '')
       ) {
@@ -71,7 +71,7 @@ export function servedFiles(page: Page, base: string, manifest: Manifest) {
         assert.equal(direct.status(), 200);
         const bytes = await direct.body();
         const decoded = new TextDecoder('windows-1252').decode(bytes);
-        assert(body.equals(Buffer.from(decoded, 'utf8')), 'Unexpected Markdown bytes ' + name);
+        assert(body.equals(Buffer.from(decoded, 'utf8')), 'Unexpected text bytes ' + name);
         body = bytes;
       }
     }

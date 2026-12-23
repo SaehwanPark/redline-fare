@@ -110,7 +110,7 @@ async function measure(
     width = height === 1080 ? 1920 : 1440;
   const dir = join(
     release.root,
-    sweep ? 'sweep' : quick ? 'quick' : long ? 'endurance' : sizes ? 'sizes' : 'timing',
+    sweep ? 'sweep' : quick ? 'quick' : long ? 'long' : sizes ? 'sizes' : 'timing',
   );
   mkdirSync(dir, { recursive: true });
   const name = [tape.id, tape.kind, tape.initial.length, stage, height, backend].join('-');
