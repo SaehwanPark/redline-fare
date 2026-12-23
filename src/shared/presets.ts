@@ -105,7 +105,22 @@ export interface ElectricSpec {
   readonly loadReduction: number;
 }
 
+export interface HybridSpec {
+  readonly gearTorque: readonly [number, number, number, number, number, number, number];
+  readonly cylinders: number;
+  readonly engineKW: number;
+  readonly crankKW: number;
+  readonly frontKW: number;
+  readonly generatorKW: number;
+  readonly frontRatio: number;
+  readonly frontTorqueNm: number;
+  readonly crankNm: number;
+  readonly limiterKmh: number;
+  readonly reserveKWh: number;
+}
+
 export interface TrackSpec {
+  readonly hybrid?: HybridSpec;
   readonly electric?: ElectricSpec;
   readonly model?: Legend;
   readonly frontLiftArea: number;

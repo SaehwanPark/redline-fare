@@ -263,6 +263,10 @@ export class RendererController {
       snapshot.track ? 0 : snapshot.weightTransfer.visualRollRad,
     );
     veh.bodyTiltGroup.rotation.copy(this.tiltEuler);
+    if (snapshot.track?.hybrid) {
+      for (let i = 0; i < veh.vents.length; i++)
+        veh.vents[i]!.rotation.x = -snapshot.track.hybrid.ventRad;
+    }
     if (veh.wing && snapshot.track?.electric)
       veh.wing.rotation.x = -snapshot.track.electric.wingRad;
 

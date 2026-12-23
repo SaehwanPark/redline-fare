@@ -42,7 +42,8 @@ describe('single reduction electric prototype', () => {
         dt,
         out,
       );
-      d.drive(p, out, speed, 1, state.engineRpm, dt);
+      Object.assign(d.input, { speed, throttle: 1, rpm: state.engineRpm });
+      d.drive(p, out, dt);
       const omega = speed / p.wheelRadiusM;
       const kw =
         ((d.axleFrontNm + d.axleRearNm) * omega) / 1000 / p.drivetrain.drivetrainEfficiency;

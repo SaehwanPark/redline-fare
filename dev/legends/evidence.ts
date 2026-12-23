@@ -1,4 +1,4 @@
-import { sixCylinderTones, motorTones } from './tone';
+import { sixCylinderTones, motorTones, hybridTones } from './tone';
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { gunzipSync } from 'node:zlib';
@@ -101,7 +101,7 @@ if (process.argv.includes('--long')) {
       runs.push(row);
     }
   save('endurance', { runs, wheels });
-  if (car === 'idr') {
+  if (car === 'idr' || car === 'one') {
     const energy = read<{
       results: { hash: string; ticks: number; maxEnergyError: number; maxBrakeError: number }[];
     }>(car + '-energy');
@@ -116,20 +116,40 @@ if (process.argv.includes('--long')) {
       );
     });
     save('energy', energy);
-    const brake = read<{ equal: boolean; brake: { distance: number; regen: number }[] }>(
-      'idr-brake',
-    );
-    assert(
-      brake.equal &&
-        brake.brake.length === 3 &&
-        brake.brake.every((s) => s.distance === brake.brake[0]!.distance),
-    );
-    assert(
-      !brake.brake[0]!.regen &&
-        brake.brake[1]!.regen > 0 &&
-        brake.brake[2]!.regen > brake.brake[1]!.regen,
-    );
-    save('brake', brake);
+    if (car === 'one') {
+      const audit = read<{
+        pull: { peak: number; top: number };
+        mountDelta: number[];
+        boundaries: unknown[];
+      }>('one-hybrid');
+      assert(
+        audit.pull.peak <= 782 &&
+          audit.pull.peak > 781 &&
+          audit.pull.top <= 352 &&
+          audit.pull.top > 351,
+      );
+      assert(
+        audit.mountDelta.length === 4 &&
+          audit.mountDelta.every((d, i) => Math.abs(d - (i < 2 ? 0.037 : 0.03)) < 1e-5) &&
+          audit.boundaries.length === 4,
+      );
+      save('hybrid', audit);
+    } else {
+      const brake = read<{ equal: boolean; brake: { distance: number; regen: number }[] }>(
+        'idr-brake',
+      );
+      assert(
+        brake.equal &&
+          brake.brake.length === 3 &&
+          brake.brake.every((s) => s.distance === brake.brake[0]!.distance),
+      );
+      assert(
+        !brake.brake[0]!.regen &&
+          brake.brake[1]!.regen > 0 &&
+          brake.brake[2]!.regen > brake.brake[1]!.regen,
+      );
+      save('brake', brake);
+    }
   }
 }
 const folder = 'views/' + car;
@@ -177,7 +197,9 @@ for (const backend of ['webgpu', 'webgl2']) {
         ? sixCylinderTones(pcm, info.rate, cues)
         : car === 'idr'
           ? motorTones(pcm, info.rate, cues, levels)
-          : undefined,
+          : car === 'one'
+            ? hybridTones(pcm, info.rate, cues, 6)
+            : undefined,
     samples: cues.filter((_, i) => i % 12 === 0).map((c, i) => [...c, levels[12 * i]]),
   };
   if (backend === 'webgpu')
@@ -217,7 +239,7 @@ for (const backend of ['webgpu', 'webgl2']) {
     const ticks: number[] = shots.map((r) => r.tick);
     if (reference) assert.deepEqual(ticks, reference);
     else reference = ticks;
-    if (car === 'idr') {
+    if (car === 'idr' || car === 'one') {
       const wing = read<ReturnType<Window['legendProbe']['wing']>>(folder + '/' + key + '.wing');
       assert.deepEqual(
         wing.map((w) => w.state),
@@ -230,6 +252,15 @@ for (const backend of ['webgpu', 'webgl2']) {
           wing[3]!.service > 500,
       );
       assert(shots.every((s) => s.wing && s.wing[0] === s.wing[1]));
+      if (car === 'one') {
+        assert(
+          [...shots, ...wing].every(
+            ({ vents }) =>
+              vents?.blades.length === 5 && vents.blades.every((a) => a === vents.angle),
+          ),
+        );
+        assert(wing.every((w) => w.vents!.angle === 0.49 * (1 - w.opening)));
+      }
       save(key + '-wing', wing);
     }
     views[key] = shots;

@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.39.4] - 2026-12-23
+
+- Add an isolated V6 hybrid circuit setup. Drive the rear through a seven-speed gearbox, keep the front motors active through shifts and balance exhaust recovery, braking and boost against a finite charge.
+- Link the front vents and rear wing to aerodynamic loads, and match the engine, front motor and turbo sounds to their own telemetry. Check ride height, governor behavior, 57 laps, both Chrome paths and prior recordings.
+
 ## [1.39.3] - 2026-12-23
 
 - Add a development-only electric prototype selection with single-speed axle drive, regenerative and friction brake blending, and automatic drag reduction linked to the wing angle.

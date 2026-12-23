@@ -8,7 +8,7 @@ const car = legends.find((k) => k === name);
 assert(car && ['gp', 'north', 'south'].includes(id));
 const spec = legendPreset(car),
   track = readTrack(id);
-const limitPace: Record<Legend, number> = { gt2: 1.04, gt3: 1.04, idr: 1.01 };
+const limitPace: Record<Legend, number> = { gt2: 1.04, gt3: 1.04, idr: 1.01, one: 1.04 };
 const prefix = folder + '/' + car + '-' + id;
 if (mode === 'validation') {
   assert.equal(id, 'north');

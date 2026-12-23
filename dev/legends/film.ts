@@ -25,7 +25,15 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
   const meshes = rig.bodyTiltGroup.children.filter((m) => m.visible);
   const driver = new LimitDriver(c.track, spec, 731, 0.8);
   const boards = boardPositions(c.track).brakes;
+  const vents = () => {
+    if (spec.track?.model !== 'one') return;
+    const angle = v.track!.hybrid!.ventRad;
+    const blades = rig.vents.map((m) => -m.rotation.x);
+    if (blades.length !== 5 || blades.some((a) => a !== angle)) throw Error('vent desync');
+    return { angle, blades };
+  };
   const wingChecks: {
+    vents?: ReturnType<typeof vents>;
     tick: number;
     state: string;
     opening: number;
@@ -57,6 +65,7 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
           state: ['start', 'moving', 'open', 'braking'][state]!,
           opening: e.opening,
           angle: e.wingRad,
+          vents: vents(),
           rendered,
           service: e.serviceN,
           drag: aero.dragN,
@@ -166,6 +175,7 @@ export function attach(hooks: SessionHooks, get: () => LapClock) {
         triangles,
         hood,
         tick: v.tick,
+        vents: vents(),
         wing: rig.wing ? [-rig.wing.rotation.x, v.track!.electric!.wingRad] : undefined,
         s: c.loc.s,
         speed: v.speedKmh,

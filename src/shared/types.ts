@@ -138,6 +138,17 @@ export interface PoleSnapshot {
   readonly impulse: number;
 }
 
+export interface HybridTelemetry {
+  engineKW: number;
+  crankKW: number;
+  frontKW: number;
+  generatorKW: number;
+  compressorKW: number;
+  outputKW: number;
+  governor: number;
+  ventRad: number;
+}
+
 export interface ElectricTelemetry {
   motorRpm: number;
   motorKW: number;
@@ -155,6 +166,7 @@ export interface ElectricTelemetry {
 }
 
 export interface TrackTelemetry {
+  readonly hybrid?: Readonly<HybridTelemetry>;
   readonly electric?: Readonly<ElectricTelemetry>;
   boost: number;
   cylinders: number;

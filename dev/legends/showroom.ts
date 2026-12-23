@@ -31,7 +31,9 @@ export async function showroom(model: Legend) {
     car.blobShadow.geometry = floor;
     scene.add(car.root, car.blobShadow, ...car.wheelPivots);
     const compression = (spec.massKg * 9.81 * 0.25) / spec.suspension.springRateNm;
-    const ground = car.wheelOffsets[0]!.y + compression - spec.wheelRadiusM;
+    const ground =
+      (car.wheelOffsets[0]!.y + car.wheelOffsets[2]!.y) / 2 + compression - spec.wheelRadiusM;
+    const drop = (spec.track!.frontDropM + spec.track!.rearDropM) / 2;
     car.blobShadow.position.y = ground;
     car.wheelPivots.forEach((pivot, k) => {
       pivot.position.copy(car.wheelOffsets[k]!);
@@ -78,7 +80,8 @@ export async function showroom(model: Legend) {
       length: bounds.max.z - bounds.min.z,
       width: 2 * halfWidth,
       mirrors: bounds.max.x - bounds.min.x,
-      height: bounds.max.y - ground,
+      height: bounds.max.y - ground + drop,
+      ...(drop ? { trackHeight: bounds.max.y - ground, drop } : {}),
       base: car.wheelPivots[2]!.position.z - car.wheelPivots[0]!.position.z,
     };
   } finally {
