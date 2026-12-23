@@ -1,0 +1,186 @@
+import assert from 'node:assert/strict';
+import { argv } from 'node:process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { read, file, sha } from './art-camera-views.mjs';
+import { evidence, manifest, served, backends, catalog } from './legends-proof.mjs';
+
+const controls = read('docs/data/legends/menu/controls.json');
+const failures = read('docs/data/legends/menu/storage.json');
+const assets = read('assets-manifest.json');
+function capture(dir) {
+  const base = readFileSync('ASSETS_LICENSE.md', 'utf8');
+  const shipped = readFileSync(join(dir, 'site', 'ASSETS_LICENSE.md'), 'utf8');
+  assert(shipped.startsWith(base));
+  const results = { append: shipped.slice(base.length), menus: [], recovery: [], city: [] };
+  for (const { backend, language, id, car, device } of controls) {
+    const key = [backend, language, id, car, device].join('-');
+    results.menus.push(read(dir, 'menu', key + '.json'));
+  }
+  for (const backend of backends) {
+    results.recovery.push(read(dir, 'menu', backend + '-storage.json'));
+    const prefix = backend === 'webgpu' ? 'gpu' : 'gl';
+    const exams = [];
+    for (const group of ['license', 'license-quota'])
+      for (const language of ['ko', 'en'])
+        exams.push(read(dir, group, prefix + '-' + language + '.json'));
+    results.city.push({
+      cold: read(dir, 'cold', 'local-' + backend + '.json'),
+      credits: read(dir, 'credits', backend + '.json'),
+      backup: read(dir, 'backups', backend + '.json'),
+      mouse: read(dir, 'license-mouse', prefix + '.json'),
+      exams,
+    });
+  }
+  return results;
+}
+
+function distribution(append) {
+  const { files } = manifest;
+  assert(manifest.bytes <= 50000000 && manifest.static <= 20 * 1024 * 1024);
+  assert.equal(Object.keys(files).length, 49);
+  assert.equal(
+    Object.values(files).reduce((s, f) => s + f.bytes, 0),
+    manifest.static,
+  );
+  assert.equal(assets.assets.length, 139);
+  for (const row of assets.assets) assert(row.author && row.sourceUrl && row.license);
+  for (const notice of assets.software) assert(files[notice.notice]);
+  for (const path of ['assets-manifest.json', 'LICENSE'])
+    assert.equal(files[path].sha256, file(path));
+  assert.equal(
+    sha(readFileSync('ASSETS_LICENSE.md', 'utf8') + append),
+    files['ASSETS_LICENSE.md'].sha256,
+  );
+  for (const row of [...assets.assets, ...assets.software]) {
+    const target = row.download ?? row.notice;
+    if (!target) continue;
+    assert(files[target] && append.includes('](' + target + ')'));
+    if (row.download) assert.equal(files[target].sha256, file(row.path));
+  }
+  for (const [path, entry] of Object.entries(files)) {
+    assert(!/^(dev|tests?|node_modules)\/|\.map$|\bmcp\b/.test(path));
+    if (!path.startsWith('circuits/')) continue;
+    assert.equal(file('public', path), entry.sha256);
+    assert(
+      assets.assets.some((a) => a.path === 'public/' + path),
+      path,
+    );
+  }
+  assert.equal(Object.keys(catalog).length, 15);
+  for (const { file: name, sha256 } of Object.values(catalog)) {
+    assert.equal(files['circuits/ghosts/' + name].sha256, sha256);
+  }
+}
+
+function city({ cold, credits, backup, exams, mouse }, backend) {
+  served(cold);
+  assert.equal(cold.backend.toLowerCase(), backend);
+  assert(!cold.isolated && cold.wireBytes > 0 && cold.wireBytes <= 20000000);
+  assert.equal(
+    cold.assets.reduce((s, a) => s + a.bytes, 0),
+    cold.wireBytes,
+  );
+  assert(!Object.keys(cold.candidate.files).some((k) => k.startsWith('circuits/')));
+  served(
+    credits,
+    assets.software.map((s) => s.notice),
+  );
+  assert.equal(credits.backend, backend);
+  assert.equal(credits.version, manifest.version);
+  assert.equal(credits.assets, assets.assets.length);
+  assert.equal(credits.downloads.length, 4);
+  assert.equal(credits.notices.length, 6);
+  served(backup);
+  assert.equal(backup.backend, backend);
+  assert.equal(backup.invalidRejected, 5);
+  assert.deepEqual(backup.protected, [
+    'quota',
+    'other tab',
+    'corrupt local save',
+    'device settings',
+  ]);
+  assert.equal(exams.length, 4);
+  for (const [i, e] of exams.entries()) {
+    served(e);
+    assert.equal(e.fallback, backend === 'webgl2');
+    assert(e.full && e.quota === i >= 2 && e.en === (i % 2 === 1));
+    assert(e.peak > 0 && e.peak <= 100);
+    if (e.quota) assert.equal(e.progression, null);
+    else {
+      assert.equal(e.firstFare, 3422);
+      assert.equal(e.progression.license, 'issued');
+      assert.equal(e.progression.completedCalls, 1);
+      assert.deepEqual(e.progression, exams[0].progression);
+    }
+  }
+  served(mouse);
+  assert.equal(mouse.backend.toLowerCase(), backend);
+  assert(
+    mouse.peak > 0 &&
+      mouse.peak <= 100 &&
+      mouse.skills >= 80 &&
+      mouse.road >= 80 &&
+      mouse.payout > 0,
+  );
+}
+
+function check(r) {
+  distribution(r.append);
+  assert.equal(r.city.length, 2);
+  assert.equal(r.menus.length, 12);
+  assert.equal(r.recovery.length, 2);
+  for (const [i, m] of r.menus.entries()) {
+    const old = controls[i];
+    served(m, ['circuits/' + m.id + '.json', 'circuits/ghosts/' + m.id + '-' + m.car + '.bin']);
+    for (const k of [
+      'backend',
+      'language',
+      'licensed',
+      'id',
+      'car',
+      'device',
+      'practice',
+      'section',
+      'sectionInput',
+      'key',
+      'ticks',
+      'input',
+      'poses',
+      'stored',
+      'ref',
+      'award',
+      'requests',
+    ])
+      assert.deepEqual(m[k], old[k], k);
+    assert.equal(m.drills.length, 2);
+    assert(m.stats.calls <= 100);
+  }
+  for (const [i, backend] of backends.entries()) {
+    city(r.city[i], backend);
+    const s = r.recovery[i],
+      old = failures[i];
+    served(s, ['circuits/gp.json', 'circuits/ghosts/gp-evo.bin']);
+    assert.equal(s.backend, backend);
+    assert.equal(s.ai, old.ai);
+    assert.deepEqual(s.original, old.original);
+    assert.deepEqual(s.retained, old.retained);
+    assert.deepEqual(
+      s.recovery.map((p) => [p.problem, p.label]),
+      old.recovery.map((p) => [p.problem, p.label]),
+    );
+    assert.deepEqual(
+      s.quotaResults.map((p) => [p.mode, p.label]),
+      old.quotaResults.map((p) => [p.mode, p.label]),
+    );
+    assert.equal(s.recovery.length, 4);
+    assert.equal(s.quotaResults.length, 3);
+  }
+  console.log({
+    menus: r.menus.length,
+    recovery: r.recovery.length,
+    cold: r.city.map((v) => v.cold.wireBytes),
+    assets: assets.assets.length,
+  });
+}
+evidence(argv[2], 'interface', capture, check);
