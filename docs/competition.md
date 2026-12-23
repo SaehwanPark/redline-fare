@@ -30,7 +30,7 @@
 
 ## Phase 26 · 서킷 차량 선택 통합
 
-선행 조건은 Phase 25 통과다.
+[#152](https://github.com/SaehwanPark/redline-fare/issues/152) · 선행 조건은 Phase 25 통과다.
 
 [서킷 메뉴](../src/hud/CircuitMenu.tsx)에서 그룹 전환을 차량 필터로 바꾼다. 마지막 일반차의 부품·모드·개인 보조와 Legends 선택을 각각 기억한다. 기존 저장 형식을 읽고 전환 실패 시 원래 기록을 보존한다.
 
@@ -44,7 +44,7 @@
 
 ## Phase 27 · 일반 차량 AI 고스트
 
-선행 조건은 Phase 26 통과다.
+[#153](https://github.com/SaehwanPark/redline-fare/issues/153) · 선행 조건은 Phase 26 통과다.
 
 [AI 파일 선택](../src/data/circuit-references.ts)과 [전환 규칙](../src/shared/circuit/challenge.ts)을 공통화한다. 일반차는 순정 부품·Comfort·기본 보조의 실제 유효 랩을 기록한다. 튜닝 차량에도 비교 대상이 순정임을 표시한다.
 
@@ -58,7 +58,7 @@
 
 ## Phase 28 · 실시간 경쟁 차량과 2대 주행
 
-선행 조건은 Phase 27 통과다.
+[#154](https://github.com/SaehwanPark/redline-fare/issues/154) · 선행 조건은 Phase 27 통과다.
 
 [개발용 드라이버](../dev/circuit/driver.ts)의 곡률·제동 계획을 참고해 배포용 제어기를 분리한다. 차량별 관측 → 추종·공격·방어·병렬·복귀 판단 → 조향·페달 입력 순으로 처리한다. 모든 참가자 주변의 노면·방호벽 활성 영역을 합치고, 실시간 상대를 그려 접촉과 방향별 음향을 확인한다.
 
@@ -72,7 +72,7 @@
 
 ## Phase 29 · 1대1 선행·후행 배틀
 
-선행 조건은 Phase 28 통과다.
+[#155](https://github.com/SaehwanPark/redline-fare/issues/155) · 선행 조건은 Phase 28 통과다.
 
 [구간 연습](../src/shared/circuit/practice.ts)의 9개 섹터와 전체 3코스를 쓴다. 같은 사양으로 진입 속도를 맞춰 1초 간격으로 롤링 출발한다. 후행의 시작선 통과부터 판정한다. 승부 없이 선행이 종료선을 넘으면 두 차의 위치·에너지를 초기화하고 역할을 바꾼다. Classic에는 라운드 상한과 격차 승리가 없다.
 
@@ -86,7 +86,7 @@
 
 ## Phase 30 · 4대 원메이크 K랩 레이스
 
-선행 조건은 Phase 29 통과다.
+[#156](https://github.com/SaehwanPark/redline-fare/issues/156) · 선행 조건은 Phase 29 통과다.
 
 플레이어 포함 4대가 같은 차량·부품으로 출발한다. 카운트다운 동안 입력을 잠그고 출발선 첫 통과를 0랩으로 둔다. 순서대로 지난 게이트와 누적 거리로 순위를 계산하고 K번째 완주 시 결승선 통과 시각을 보간한다. HUD는 순위·현재 랩·앞뒤 격차를 우선한다.
 
@@ -100,7 +100,7 @@
 
 ## Phase 31 · 참가 규모·난이도·혼합전 확장
 
-선행 조건은 Phase 30 통과다.
+[#157](https://github.com/SaehwanPark/redline-fare/issues/157) · 선행 조건은 Phase 30 통과다.
 
 2·4대에서 시작해 6대, 8대 순서로 확장한다. 거리별 차량 표현과 음향을 줄이고 물리와 판정은 유지한다. 원메이크 외에 코스별 독립 주행 중앙값이 플레이어 기준 ±5% 안인 동급전과 자유 편성을 제공한다. 상대 부족 시 같은 사양을 중복 배치할 수 있다.
 
@@ -114,7 +114,7 @@
 
 ## Phase 32 · 챔피언십과 라이벌
 
-선행 조건은 Phase 31 통과다.
+[#158](https://github.com/SaehwanPark/redline-fare/issues/158) · 선행 조건은 Phase 31 통과다.
 
 Triple Crown은 동일한 4대 원메이크 명단으로 GP 3랩 → 남쪽 2랩 → 북쪽 1랩을 달린다. 1~4위에 10·6·4·2점, 미완주·실격에 0점을 준다. 공동 순위는 점유한 순위의 포인트를 균등 분배한다. 종합 동점은 우승 횟수, 마지막 경기 순위 순으로 가리고 그래도 같으면 공동 순위다.
 
@@ -128,7 +128,7 @@ Triple Crown은 동일한 4대 원메이크 명단으로 GP 3랩 → 남쪽 2랩
 
 ## Phase 33 · 서킷 대회 통합 검증과 후보 판정
 
-선행 조건은 Phase 32 통과다.
+[#159](https://github.com/SaehwanPark/redline-fare/issues/159) · 선행 조건은 Phase 32 통과다.
 
 게임 소스·환경·파일 목록과 SHA-256을 고정한다. [기존 검증 절차](legends-release-replay.md)에 따라 해제본과 브라우저 응답을 대조한다. 헤드리스는 동일 소스, 브라우저 검증은 같은 ZIP 해제본으로 수행한다. 수정 시 후보를 다시 만들고 재검사한다.
 

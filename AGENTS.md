@@ -18,6 +18,8 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [Phase 25 통합 판정](docs/legends-release.md)에서 **1.40.1 ZIP**을 출시 후보로 채택했다. 게임 소스는 `3de8b73`이다. [검증 절차](docs/legends-release-replay.md)에 따라 ZIP과 해제본이 같은지 먼저 확인한다. [북쪽 구간표](docs/legends-sectors.md)와 [실시간 52조건](docs/legends-performance.md)을 별도로 대조한다. 상업 출시와 외부 배포는 별도 결정이다.
 
+[Phase 26~33 서킷 대회](docs/roadmap.md#competition)는 [공통 기준과 단계별 Pass Gate](docs/competition.md#criteria)를 순서대로 적용한다. 1.40.1 ZIP을 비교 기준으로 삼고 개인 기록·고스트와 대회 결과를 분리한다. 2대부터 참가 규모별 예산을 확인한다. Classic은 유효 추월 없이 라운드 수나 격차만으로 승패를 정하지 않는다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서
