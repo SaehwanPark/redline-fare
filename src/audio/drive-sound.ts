@@ -7,6 +7,7 @@ import type { VehicleSnapshot } from '../shared/types';
 const tau = 2 * Math.PI;
 const sampleRate = 24000;
 const cylinders = [32, 88, 156, 224] as const;
+const hybridBands = [144, 240] as const;
 export const DRIVE_VOICES = cylinders.length + 3;
 
 /** One second of integral firing cycles at each reference RPM. Small
@@ -91,7 +92,9 @@ function rotor(ctx: BaseAudioContext, out: AudioNode, order: number) {
   return loop(ctx, buffer, out);
 }
 export class DriveSound {
+  private readonly bands;
   private readonly motor;
+  private readonly hybrid;
   private readonly cutoff;
   private readonly electric;
   private readonly scrub;
@@ -108,11 +111,18 @@ export class DriveSound {
     motorFilter.Q.value = 0.61;
     motorFilter.connect(drive);
     this.cutoff = motorFilter.frequency;
+    this.bands = model === 'one' ? hybridBands : cylinders;
+    if (model === 'one') this.hybrid = { axle: rotor(ctx, drive, 2), turbo: rotor(ctx, drive, 8) };
     this.motor =
       model === 'idr'
         ? []
-        : cylinders.map((hz, i) =>
-            loop(ctx, motorSample(ctx, hz, 0.26 + i * 0.35), motorFilter, i * 0.171),
+        : this.bands.map((hz, i) =>
+            loop(
+              ctx,
+              motorSample(ctx, hz, this.hybrid ? 0.65 + i * 0.69 : 0.26 + i * 0.35),
+              motorFilter,
+              i * 0.171,
+            ),
           );
     const noise = roadNoise(ctx);
     if (model === 'idr')
@@ -149,14 +159,33 @@ export class DriveSound {
       );
     }
     const rpm = clamp01((v.engineRpm - 750) / Math.max(v.maxRpm - 750, 1));
-    const load = clamp01(v.engineLoad);
+    const h = v.track?.hybrid;
+    const load = h ? clamp01((h.engineKW + h.crankKW) / 542) : clamp01(v.engineLoad);
     const firing = Math.max(28, (v.engineRpm * (v.track?.cylinders ?? 4)) / 120);
     const boost = v.track?.boost ?? 0;
-    const band = rpm * 3;
+    if (h && e && this.hybrid) {
+      // The axle order follows the front motors through gear changes.
+      // The turbine is an estimate from spool and energy flow, not wheel speed.
+      const { axle, turbo } = this.hybrid;
+      const motion = clamp01((v.speedMs - 0.25) / 3);
+      axle.rate.setTargetAtTime(clamp(e.motorRpm / 6300, 0.025, 8), now, 0.025);
+      axle.level.setTargetAtTime(
+        motion * (0.098 * clamp01(h.frontKW / 240) + 0.082 * clamp01(e.regenKW / 200)),
+        now,
+        0.024,
+      );
+      turbo.rate.setTargetAtTime(0.42 + 1.63 * boost, now, 0.023);
+      turbo.level.setTargetAtTime(
+        0.021 * boost + 0.031 * clamp01(h.compressorKW / 32) + 0.014 * clamp01(h.generatorKW / 90),
+        now,
+        0.022,
+      );
+    }
+    const band = rpm * (this.bands.length - 1);
     for (let i = 0; i < this.motor.length; i++) {
       const part = this.motor[i]!;
       const w = Math.cos((Math.min(1, Math.abs(band - i)) * Math.PI) / 2);
-      part.rate.setTargetAtTime(clamp(firing / cylinders[i]!, 0.31, 3.4), now, 0.025);
+      part.rate.setTargetAtTime(clamp(firing / this.bands[i]!, 0.31, 3.4), now, 0.025);
       part.level.setTargetAtTime((0.152 + load * 0.119 + boost * 0.032) * w, now, 0.032);
     }
     this.cutoff.setTargetAtTime(276 + rpm * 1250 + load * 1610 + boost * 1200, now, 0.04);

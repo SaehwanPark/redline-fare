@@ -1,3 +1,4 @@
+import type { TrackDynamics } from './track-dynamics';
 import { clamp01 } from '../shared/math';
 import type { HybridSpec, VehiclePreset } from '../shared/presets';
 import type { HybridTelemetry } from '../shared/types';
@@ -24,14 +25,10 @@ export class HybridDrive implements HybridTelemetry {
   deliver(
     p: VehiclePreset,
     out: DrivetrainOutput,
-    speed: number,
-    throttle: number,
-    rpm: number,
+    input: Readonly<TrackDynamics['input']>,
     dt: number,
-    brake: number,
-    lateral: number,
-    traction: number,
   ) {
+    const { speed, throttle, rpm, brake, lateral, traction } = input;
     const h = this.spec,
       e = this.electric,
       gearbox = p.drivetrain;

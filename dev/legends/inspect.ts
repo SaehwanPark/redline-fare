@@ -56,7 +56,7 @@ try {
               }
             }
             const wing = await page.evaluate(() => window.legendProbe.wing());
-            if (car === 'idr') {
+            if (car === 'idr' || car === 'one') {
               assert(wing.length === 4 && results.every((s) => s.wing && s.wing[0] === s.wing[1]));
               writeFileSync(prefix + '.wing.json', JSON.stringify(wing));
             }

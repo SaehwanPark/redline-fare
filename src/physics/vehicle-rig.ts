@@ -835,18 +835,16 @@ export class VehiclePhysicsRig {
       dt,
       this.scratchDriveOut,
     );
-    if (race)
-      race.drive(
-        this.preset,
-        driveOut,
-        forwardSpeed,
-        this.drivetrainState.gear < 0 ? processed.brake : processed.throttle,
-        this.drivetrainState.engineRpm,
-        dt,
-        processed.brake,
-        this.snapshot.yawRateRadS * forwardSpeed,
-        this.drivetrainState.tcsFactor,
-      );
+    if (race) {
+      const input = race.input;
+      input.speed = forwardSpeed;
+      input.throttle = this.drivetrainState.gear < 0 ? processed.brake : processed.throttle;
+      input.rpm = this.drivetrainState.engineRpm;
+      input.brake = processed.brake;
+      input.lateral = this.snapshot.yawRateRadS * forwardSpeed;
+      input.traction = this.drivetrainState.tcsFactor;
+      race.drive(this.preset, driveOut, dt);
+    }
     processed.tcsActive = driveOut.tcsActive;
 
     if (driveOut.shiftedFrom !== driveOut.shiftedTo) {

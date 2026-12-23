@@ -21,6 +21,15 @@ export function strut(
   width: number,
   depth: number,
 ) {
+  if (a[0] !== b[0]) {
+    const dir = new THREE.Vector3(...b).sub(new THREE.Vector3(...a));
+    const part = new THREE.BoxGeometry(width, dir.length(), depth);
+    part.applyQuaternion(
+      new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()),
+    );
+    batch.add(part.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), color);
+    return;
+  }
   const angle = Math.atan2(b[2] - a[2], b[1] - a[1]);
   batch.add(
     new THREE.BoxGeometry(width, Math.hypot(b[1] - a[1], b[2] - a[2]), depth)

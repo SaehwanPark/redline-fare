@@ -1140,6 +1140,15 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/track-hybrid.ts",
+      "purpose": "Original six-cylinder hybrid body, active louvres, air intake and rear spine",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/circuit-coachwork.ts",
       "purpose": "Original circuit lamp, wheel and aero detailing",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",

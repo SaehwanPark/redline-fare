@@ -47,19 +47,13 @@ export class TrackDynamics implements TrackTelemetry {
       if (spec.hybrid) this.hybrid = new HybridDrive(spec.hybrid, this.electric);
     }
   }
-  drive(
-    p: VehiclePreset,
-    out: DrivetrainOutput,
-    speed: number,
-    throttle: number,
-    rpm: number,
-    dt: number,
-    brake = 0,
-    lateral = 0,
-    traction = 1,
-  ) {
+  // Keep floating inputs in the same numeric slots. Passing them as
+  // individual arguments through the axle and hybrid calls boxed them in V8.
+  readonly input = { speed: 0, throttle: 0, rpm: 0, brake: 0, lateral: 0, traction: 1 };
+  drive(p: VehiclePreset, out: DrivetrainOutput, dt: number) {
+    const { speed, throttle, rpm, brake, lateral } = this.input;
     if (this.hybrid) {
-      this.hybrid.deliver(p, out, speed, throttle, rpm, dt, brake, lateral, traction);
+      this.hybrid.deliver(p, out, this.input, dt);
       this.boost = this.hybrid.boost;
       this.axleFrontNm = 2 * out.frontLeftTorqueNm;
       this.axleRearNm = 2 * out.rearLeftTorqueNm;

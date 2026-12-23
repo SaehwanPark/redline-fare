@@ -67,6 +67,12 @@ export async function recording(spec: VehiclePreset) {
         v.track!.electric?.regenKW ?? 0,
         v.track!.electric?.opening ?? 0,
         v.track!.electric?.energyKWh ?? 0,
+        v.track!.hybrid?.engineKW ?? 0,
+        v.track!.hybrid?.frontKW ?? 0,
+        v.track!.hybrid?.crankKW ?? 0,
+        v.track!.hybrid?.compressorKW ?? 0,
+        v.track!.hybrid?.generatorKW ?? 0,
+        v.track!.hybrid?.ventRad ?? 0,
       ]);
     }
     if (!stopped || v.speedKmh > 1 || v.totalCollisions) throw Error('failed stop ' + v.speedKmh);

@@ -45,7 +45,8 @@ describe('fixed circuit configurations', () => {
       shiftedTo: 3,
     });
     const step = (d: TrackDynamics, p: typeof a, rpm: number, pedal: number) => {
-      d.drive(p, output(), 38, pedal, rpm, 1 / 120);
+      Object.assign(d.input, { speed: 38, throttle: pedal, rpm });
+      d.drive(p, output(), 1 / 120);
       return d.axleRearNm;
     };
     const first = step(turbo, a, 4800, 1);
@@ -66,7 +67,8 @@ describe('fixed circuit configurations', () => {
     ] as const) {
       const shaft = output();
       shaft.rearLeftTorqueNm = shaft.rearRightTorqueNm = 4000;
-      d.drive(p, shaft, 80, 1, 6500, 1 / 120);
+      Object.assign(d.input, { speed: 80, throttle: 1, rpm: 6500 });
+      d.drive(p, shaft, 1 / 120);
       expect(
         (d.axleRearNm * 80) / p.wheelRadiusM / p.drivetrain.drivetrainEfficiency / 1000,
       ).toBeCloseTo(p.track!.powerKW);

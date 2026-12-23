@@ -39,6 +39,13 @@ for (const laps of [1, 5])
         open = 0,
         brake = 0,
         switches = 0;
+      let peakEngine = 0,
+        peakFront = 0,
+        peakCrank = 0,
+        peakSystem = 0,
+        turbine = 0,
+        regeneration = 0,
+        compressor = 0;
       let started = 0,
         peakOpening = 0;
       const episodes: { tick: number; ticks: number; peak: number }[] = [];
@@ -75,6 +82,29 @@ for (const laps of [1, 5])
                 spec.drivetrain.drivetrainEfficiency;
               assert(Math.abs((shaft * e.motorRpm * Math.PI) / 30000 - e.motorKW) < 1e-8);
             }
+            const h = d.hybrid;
+            if (spec.track!.hybrid) {
+              assert(h);
+              const limits = spec.track!.hybrid;
+              assert(h.outputKW <= spec.track!.powerKW && h.engineKW <= limits.engineKW);
+              assert(h.frontKW <= limits.frontKW && h.crankKW <= limits.crankKW);
+              assert(
+                h.generatorKW * h.compressorKW === 0 && h.generatorKW <= limits.generatorKW + 1e-9,
+              );
+              assert(Math.abs(h.frontKW + h.crankKW + h.compressorKW - e.motorKW) < 1e-8);
+              const axleKW =
+                (e.motorRpm * Math.PI) /
+                (30000 * limits.frontRatio * spec.drivetrain.drivetrainEfficiency);
+              assert(Math.abs(d.axleRearNm * axleKW - h.engineKW - h.crankKW) < 1e-8);
+              assert(Math.abs(d.axleFrontNm * axleKW - h.frontKW) < 1e-8);
+              peakEngine = Math.max(peakEngine, h.engineKW);
+              peakCrank = Math.max(peakCrank, h.crankKW);
+              peakFront = Math.max(peakFront, h.frontKW);
+              peakSystem = Math.max(peakSystem, h.outputKW);
+              turbine += h.generatorKW / 432000;
+              regeneration += e.regenKW / 432000;
+              compressor += h.compressorKW / 432000;
+            }
             assert(e.energyKWh >= 0 && e.energyKWh <= cfg.capacityKWh);
             assert(
               e.regenKW >= 0 && e.regenKW <= cfg.chargeKW + 1e-9 && e.regenKW * e.motorKW === 0,
@@ -89,7 +119,9 @@ for (const laps of [1, 5])
               assert.equal(e.opening, 0);
             }
             const expected =
-              last + (e.regenKW * cfg.recovery - e.motorKW / cfg.efficiency) / 432000;
+              last +
+              ((e.regenKW + (h?.generatorKW ?? 0)) * cfg.recovery - e.motorKW / cfg.efficiency) /
+                432000;
             const balance = cfg.initialKWh + e.recoveredKWh - e.deliveredKWh - e.lossesKWh;
             maxEnergyError = Math.max(
               maxEnergyError,
@@ -136,6 +168,16 @@ for (const laps of [1, 5])
                 frontNm: d.axleFrontNm,
                 rearNm: d.axleRearNm,
                 angle: e.wingRad,
+                ...(h
+                  ? {
+                      engineKW: h.engineKW,
+                      crankKW: h.crankKW,
+                      frontKW: h.frontKW,
+                      generatorKW: h.generatorKW,
+                      compressorKW: h.compressorKW,
+                      vent: h.ventRad,
+                    }
+                  : {}),
                 drag: d.dragN,
                 frontDown: d.frontDownN,
                 rearDown: d.rearDownN,
@@ -166,6 +208,9 @@ for (const laps of [1, 5])
         ticks: r.ticks,
         hash: r.input,
         maxPower,
+        ...(spec.track!.hybrid
+          ? { peakSystem, peakEngine, peakFront, peakCrank, turbine, regeneration, compressor }
+          : {}),
         maxRecovery,
         peakRpm,
         maxEnergyError,

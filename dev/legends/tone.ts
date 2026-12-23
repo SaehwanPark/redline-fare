@@ -62,27 +62,7 @@ export function motorTones(pcm: Buffer, rate: number, cues: number[][], levels: 
     const orders = regen ? [6] : [4, 8];
     for (const order of orders) {
       const expected = (rpm * order) / 60;
-      const span = Math.max(65, Math.round(expected * 0.1));
-      let peak = 0,
-        hz = 0,
-        total = 0;
-      for (let f = Math.round(expected) - span; f <= Math.round(expected) + span; f++) {
-        const factor = 2 * Math.cos((2 * Math.PI * f) / rate);
-        let prev = 0,
-          before = 0;
-        for (let i = 0; i < frames; i++) {
-          const now = window[i]! + factor * prev - before;
-          before = prev;
-          prev = now;
-        }
-        const energy = prev * prev + before * before - factor * prev * before;
-        total += energy;
-        if (energy > peak) {
-          peak = energy;
-          hz = f;
-        }
-      }
-      const aboveMean = 10 * Math.log10((peak * (2 * span + 1)) / total);
+      const { peak, hz, aboveMean } = peakNear(window, rate, expected);
       const row = { seconds, order, expected, hz, aboveMean };
       assert(
         peak > 0 && Math.abs(hz - expected) < Math.max(24, 0.045 * expected) && aboveMean > 3,
@@ -95,4 +75,70 @@ export function motorTones(pcm: Buffer, rate: number, cues: number[][], levels: 
   const idleMax = Math.max(...levels.slice(0, 55), ...levels.slice(-60));
   assert(idleMax < 1e-5);
   return { idleMax, readings };
+}
+
+// Search the spectrum rather than measuring only the commanded frequency.
+function peakNear(window: Float64Array, rate: number, expected: number) {
+  const frames = window.length;
+  const span = Math.max(65, Math.round(expected * 0.1));
+  let peak = 0,
+    hz = 0,
+    total = 0;
+  for (let f = Math.round(expected) - span; f <= Math.round(expected) + span; f++) {
+    const factor = 2 * Math.cos((2 * Math.PI * f) / rate);
+    let prev = 0,
+      before = 0;
+    for (let i = 0; i < frames; i++) {
+      const now = window[i]! + factor * prev - before;
+      before = prev;
+      prev = now;
+    }
+    const energy = prev * prev + before * before - factor * prev * before;
+    total += energy;
+    if (energy > peak) {
+      peak = energy;
+      hz = f;
+    }
+  }
+  const aboveMean = 10 * Math.log10((peak * (2 * span + 1)) / total);
+
+  return { peak, hz, aboveMean };
+}
+
+export function hybridTones(pcm: Buffer, rate: number, cues: number[][], cylinders: number) {
+  const frames = rate / 10;
+  const window = new Float64Array(frames);
+  const readings: {
+    seconds: number;
+    source: string;
+    expected: number;
+    hz: number;
+    aboveMean: number;
+  }[] = [];
+  // Separate the front order from the firing harmonics in mid gears.
+  // Include overrun, regenerative braking and the final idle.
+  for (const seconds of [0.6, 4, 5, 6, 7, 8, 9, 10.3, 11.3, 11.55, 12, 16, 20]) {
+    const cue = cues[Math.round(seconds * 60) - 2]!;
+    const start = Math.round(seconds * rate) - frames / 2;
+    for (let i = 0; i < frames; i++)
+      window[i] =
+        pcm.readFloatLE(8 * (start + i)) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / frames));
+    const take = (source: string, expected: number) => {
+      const { peak, hz, aboveMean } = peakNear(window, rate, expected);
+      const row = { seconds, source, expected, hz, aboveMean };
+      assert(
+        peak > 0 && aboveMean > 3 && Math.abs(hz - expected) < Math.max(8, 0.045 * expected),
+        JSON.stringify(row),
+      );
+      readings.push(row);
+    };
+    take('engine', (cue[3]! * cylinders) / 120);
+    if ([5, 6, 7, 11.3, 11.55].includes(seconds)) {
+      assert(seconds < 10 ? cue[16]! > 0 : cue[12]! > 0);
+      take('front', cue[10]! / 30);
+    }
+    if ([5, 6, 8, 9].includes(seconds)) take('turbo', 840 * (0.42 + 1.63 * cue[7]!));
+    assert(Math.abs(cue[16]! + cue[17]! + cue[18]! - cue[11]!) < 1e-8);
+  }
+  return { readings };
 }

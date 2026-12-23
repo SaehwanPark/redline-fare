@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Point } from './mesh-batch';
 import { panels, strut, type Body } from './race-panels';
+import { hybridBody } from './track-hybrid';
 import { prototypeBody } from './track-prototype';
 import { lowerFlank, trackBodyY } from './vehicle-arches';
 import { buildCabin, buildShoulder, bumper } from './vehicle-panels';
@@ -83,6 +84,7 @@ function wing(body: Body, rs: boolean, l: number) {
 }
 
 export function trackBody(p: VehiclePreset) {
+  if (p.track?.model === 'one') return hybridBody(p);
   if (p.track?.model === 'idr') return prototypeBody(p);
   const body = panels(),
     { paint, trim, glass, brakes, heads, reverse, hazards } = body;

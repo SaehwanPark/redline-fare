@@ -144,6 +144,7 @@ export function buildVehicleMeshes(
     wheelOffsets.push(new THREE.Vector3());
   }
 
+  const vents: THREE.Mesh[] = [];
   const wing = preset.track?.electric
     ? new THREE.Mesh(new THREE.BufferGeometry(), trimMat)
     : undefined;
@@ -179,8 +180,26 @@ export function buildVehicleMeshes(
     radius = next.wheelRadiusM;
     restLength = next.suspension.restLengthM;
     footprint.set(next.halfWidthM * 2, next.halfLengthM * 2);
-    const parts: ReturnType<typeof buildCoachwork> & { wing?: { panel: MeshBatch; pivot: Point } } =
+    type Panel = { panel: MeshBatch; pivot: Point };
+    const parts: ReturnType<typeof buildCoachwork> & { wing?: Panel; vents?: Panel[] } =
       coachwork(next);
+    if (parts.vents) {
+      for (let i = 0; i < parts.vents.length; i++) {
+        const { panel, pivot } = parts.vents[i]!;
+        let mesh = vents[i];
+        if (!mesh) {
+          mesh = new THREE.Mesh(new THREE.BufferGeometry(), trimMat);
+          vents.push(mesh);
+          bodyTiltGroup.add(mesh);
+          const blade = mesh;
+          disposables.push({ dispose: () => blade.geometry.dispose() });
+        }
+        mesh.geometry.dispose();
+        mesh.geometry = panel.build();
+        mesh.position.set(...pivot);
+        mesh.rotation.x = -0.49;
+      }
+    }
     if (wing && parts.wing) {
       wing.geometry.dispose();
       wing.geometry = parts.wing.panel.build();
@@ -233,6 +252,7 @@ export function buildVehicleMeshes(
     wheelOffsets,
     bodyTiltGroup,
     wing,
+    vents,
     bodyMat,
     headMat,
     brakeMat,
