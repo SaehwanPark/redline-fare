@@ -58,13 +58,23 @@ export function watchResources(gpu: boolean) {
       pending = pending.filter((item) => {
         if (item.released) return false;
         const c = totals[item.kind];
-        if (!item.ref.deref()) {
+        const object = item.ref.deref();
+        if (!object) {
           c.collected++;
           return false;
         }
-        // A device destroy or audio context close covers its children. A
-        // GL context has no analogous release operation. Count all of its
-        // remaining buffers and textures until deletion or collection.
+        // A detached canvas may still have a reachable wrapper after the
+        // renderer requests WEBGL_lose_context. Never request loss here.
+        if (
+          item.kind === 'gl' &&
+          object instanceof WebGL2RenderingContext &&
+          object.isContextLost()
+        ) {
+          probe.disposed(object);
+          return false;
+        }
+        // Device destruction, context loss and audio close release their
+        // children. A wrapper can survive longer than a native resource.
         if (!item.owner?.released) c.active++;
         return true;
       });

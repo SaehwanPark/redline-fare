@@ -133,7 +133,7 @@ function retire(r, backend) {
   const rounds = [];
   for (const [i, row] of r.rows.entries()) {
     const j = i % tasks.length;
-    const { round, id, car, time, playing, live, menu, retired } = row;
+    const { round, id, car, time, playing, live, menu, afterExit, retired } = row;
     assert.equal(round, Math.floor(i / tasks.length) + 1);
     assert.deepEqual({ id, car }, tasks[j]);
     assert.equal(time, j % 2 ? 'late_night' : 'midday');
@@ -144,7 +144,13 @@ function retire(r, backend) {
     for (const kind of ['buffer', 'texture'])
       assert(playing[kind].created > (r.rows[i - 1]?.retired[kind].created ?? 0));
     assert.equal(retired.audio.disposed, i + 1);
-    assert(Object.values(retired).every((c) => !c.active));
+    for (const [kind, c] of Object.entries(retired)) {
+      const exit = afterExit[kind];
+      assert.equal(c.created, exit.created);
+      assert(c.disposed >= exit.disposed && c.collected >= exit.collected);
+      assert(c.collected + c.disposed <= c.created);
+      assert.equal(c.active, 0, kind + ' still live after ' + car);
+    }
     assert(live.usedSize > menu.usedSize && menu.usedSize > 0);
     if (j === tasks.length - 1) rounds.push(menu);
   }

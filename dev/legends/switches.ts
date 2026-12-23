@@ -115,12 +115,13 @@ await withRelease(async (release, browser, url) => {
           await page.waitForTimeout(170);
           assert.equal(await page.locator('canvas').count(), 0);
           assert.deepEqual(await saved(), before);
+          const afterExit = await ledger();
           await cdp.send('HeapProfiler.collectGarbage');
           await page.waitForTimeout(75);
           await cdp.send('HeapProfiler.collectGarbage');
           const menu = await footprint(),
             retired = await ledger();
-          const row = { round, id, car, time, playing, retired, live, menu };
+          const row = { round, id, car, time, playing, afterExit, retired, live, menu };
           rows.push(row);
           console.log(
             backend,
