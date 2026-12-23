@@ -30,6 +30,9 @@ export class Race {
   private place() {
     this.countdown = 360;
     this.ticks = 0;
+    this.align();
+  }
+  private align() {
     for (let i = 0; i < this.progress.length; i++)
       this.progress[i]!.reset(this.field.cars[i]!.loc.s);
     this.board.update();
@@ -52,6 +55,11 @@ export class Race {
   step(input: Readonly<RawInputFrame>) {
     if (this.over) return;
     if (this.countdown > 0) {
+      const speed = this.field.entries[0]!.speed;
+      if (speed) {
+        this.field.roll(speed);
+        this.align();
+      }
       this.countdown--;
       return;
     }

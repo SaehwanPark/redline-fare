@@ -27,7 +27,7 @@ const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/31/solo';
 const revision = sourceRevision();
 mkdirSync(dir, { recursive: true });
 const entries = [{ preset, mode: setup.mode, start: stationBefore(track, 125), style: styles.Pro }];
-const times = [];
+const times: number[] = [];
 for (const level of levels) {
   entries[0]!.style = styles[level];
   const laps = [];

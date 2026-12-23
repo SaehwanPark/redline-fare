@@ -1,4 +1,5 @@
-import { Race, oneMake } from './core/competition/race';
+import { Race } from './core/competition/race';
+import { raceGrid } from './core/competition/grid';
 import { racePanels } from './hud/RaceHud';
 import { Battle, battleGrid } from './core/competition/battle';
 import { battleRoutes } from './shared/circuit/battle';
@@ -49,7 +50,8 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       else moveInMenu(root, pressed, back, go);
     }
     function change(s: Setup) {
-      if (s.id !== setup.id && contest?.kind === 'race') contest = raceChoice(s.id);
+      if (s.id !== setup.id && contest?.kind === 'race')
+        contest = { ...contest, laps: raceChoice(s.id).laps };
       setup = s;
       failed = false;
       menu();
@@ -162,9 +164,10 @@ async function drive(
   let practice = section ? new PracticeTimer(track, section) : null;
   let previous: PracticeTimer | null = null;
   const live = setup.live && !setup.attack && !practice;
-  const spec = circuitPreset(setup);
+  const grid = contest?.kind === 'race' ? raceGrid(track, setup, contest) : null;
+  const spec = grid?.[0]?.preset ?? circuitPreset(setup);
   const fixed = setup.group === 'legends';
-  const grid = contest?.kind === 'race' ? oneMake(track, spec, fixed ? 'Sport' : setup.mode) : null;
+  const seed = contest?.kind === 'race' ? contest.seed : 71;
   const start = grid
     ? grid[0]!.start
     : route
@@ -178,14 +181,14 @@ async function drive(
   const sim = await HeadlessSimulation.create({
     layout,
     presetId: spec.id,
-    drivingMode: fixed ? 'Sport' : setup.mode,
-    seed: 71,
+    drivingMode: grid?.[0]?.mode ?? (fixed ? 'Sport' : setup.mode),
+    seed,
   });
   sim.loadPreset(spec, true);
   if (practice) sim.reset();
   const game =
     contest?.kind === 'race' && grid
-      ? new Race(sim, track, grid, contest.laps, 71)
+      ? new Race(sim, track, grid, contest.laps, seed)
       : contest?.kind === 'battle' && route
         ? new Battle(sim, track, route, spec, sim.getDrivingMode(), contest, 71)
         : null;

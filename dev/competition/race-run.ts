@@ -41,9 +41,21 @@ export async function runRace({ track, entries, laps, seed }: RaceCase, tape?: F
     assert(clearance > 0);
     const input = player.driver.input;
     input.throttle = input.steer = 1;
-    for (let i = 0; i < 360; i++) race.step(input);
+    const rolling = !!grid.speed;
+    for (let i = 0; i < 360; i++) {
+      race.step(input);
+      if (rolling)
+        for (const c of field.cars) {
+          assert(c.loc.s > track.length - 250);
+          assert.equal(c.contact.mask, 0);
+        }
+    }
     assert.equal(race.countdown, 0);
-    for (const c of field.cars) assert.equal(c.state.tick, 0);
+    for (const c of field.cars) {
+      assert.equal(c.state.tick, rolling ? 360 : 0);
+      if (rolling) assert(Math.abs(c.state.speedMs - grid.speed!) < 1);
+    }
+    const launch = field.cars.map((c) => [c.loc.s, c.state.speedMs]);
     const axes = tape ?? new Float64Array(3 * 120 * Math.ceil((laps * track.length) / 8 + 90));
     const gates: number[][] = [],
       ranks: number[][] = [],
@@ -185,6 +197,7 @@ export async function runRace({ track, entries, laps, seed }: RaceCase, tape?: F
         seed,
         laps,
         clearance,
+        launch,
         ticks: race.ticks,
         lines,
         finish: progress.map((p) => p.finish),

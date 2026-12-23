@@ -1,4 +1,4 @@
-import { RaceMenu } from './RaceMenu';
+import { RaceLineup, RaceMenu } from './RaceMenu';
 import { BattleMenu } from './BattleMenu';
 import { battleChoice, raceChoice, type Contest } from '../shared/circuit/contest';
 import { battleRoutes } from '../shared/circuit/battle';
@@ -176,7 +176,17 @@ export function CircuitMenu({
     </div>
   );
   return (
-    <main class={contest ? 'ct-menu ct-match' : section ? 'ct-menu ct-drills' : 'ct-menu'}>
+    <main
+      class={
+        contest?.kind === 'race'
+          ? 'ct-menu ct-match ct-racing'
+          : contest
+            ? 'ct-menu ct-match'
+            : section
+              ? 'ct-menu ct-drills'
+              : 'ct-menu'
+      }
+    >
       <header>
         <button class="ct-back" onClick={back} disabled={loading}>
           ← {t('메인 메뉴', 'Main menu')}
@@ -234,41 +244,47 @@ export function CircuitMenu({
               </button>
             ))}
           </div>
-          <div class="ct-art">
-            <div class="ct-stamp">EIFEL / DE</div>
-            <CourseMap id={s.id} section={section} />
-            <div
-              class={fixed ? 'ct-showroom ct-legend-car' : 'ct-showroom'}
-              aria-hidden="true"
-              style={{
-                backgroundPositionY:
-                  (fixed
-                    ? (100 * legends.indexOf(s.legend)) / (legends.length - 1)
-                    : (100 * VEHICLE_PRESET_ORDER.indexOf(s.car)) /
-                      (VEHICLE_PRESET_ORDER.length - 1)) + '%',
-              }}
-            />
-            <div class="ct-track-name">
-              <small>
-                {course.year}
-                {challenge ? ' · ' + (map.length / 1000).toFixed(3) + ' km' : ''}
-              </small>
-              <h1>{course.name}</h1>
-            </div>
-          </div>
-          <svg
-            class="ct-profile"
-            viewBox="0 0 600 54"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              d={drawings.get(s.id)!.profile}
-              stroke="#66dbcd"
-              stroke-width="2"
-              fill="#54dbd32e"
-            />
-          </svg>
+          {contest?.kind === 'race' && contest.format !== 'oneMake' ? (
+            <RaceLineup contest={contest} en={en} change={selectContest} setup={s} />
+          ) : (
+            <>
+              <div class="ct-art">
+                <div class="ct-stamp">EIFEL / DE</div>
+                <CourseMap id={s.id} section={section} />
+                <div
+                  class={fixed ? 'ct-showroom ct-legend-car' : 'ct-showroom'}
+                  aria-hidden="true"
+                  style={{
+                    backgroundPositionY:
+                      (fixed
+                        ? (100 * legends.indexOf(s.legend)) / (legends.length - 1)
+                        : (100 * VEHICLE_PRESET_ORDER.indexOf(s.car)) /
+                          (VEHICLE_PRESET_ORDER.length - 1)) + '%',
+                  }}
+                />
+                <div class="ct-track-name">
+                  <small>
+                    {course.year}
+                    {challenge ? ' · ' + (map.length / 1000).toFixed(3) + ' km' : ''}
+                  </small>
+                  <h1>{course.name}</h1>
+                </div>
+              </div>
+              <svg
+                class="ct-profile"
+                viewBox="0 0 600 54"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d={drawings.get(s.id)!.profile}
+                  stroke="#66dbcd"
+                  stroke-width="2"
+                  fill="#54dbd32e"
+                />
+              </svg>
+            </>
+          )}
           {challenge ? (
             <RecordSummary car={challenge} best={best} en={en} />
           ) : (
