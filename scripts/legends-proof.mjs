@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { argv } from 'node:process';
 import { read, file } from './art-camera-views.mjs';
 import { packed, save } from './art-water-strikes.mjs';
 
@@ -52,11 +54,20 @@ export function served(row, expected = []) {
   for (const p of discarded) assert(c.ranges.some((range) => range.startsWith(p + ' ')));
 }
 
+// Keep fresh captures next to their raw inputs. A local re-run should
+// never replace the reference for future comparisons by default.
+export function output(dir) {
+  return dir && !argv.includes('--archive') ? join(dir, 'checked') : archive;
+}
+
 export function evidence(dir, basename, collect, check) {
-  const path = join(archive, basename + '.json.gz');
+  const path = join(output(dir), basename + '.json.gz');
   if (dir) site(dir);
   const data = dir ? { zip: manifest.zip, results: collect(dir) } : packed(path);
   assert.equal(data.zip, manifest.zip);
   check(data.results);
-  if (dir) save(path, data);
+  if (dir) {
+    mkdirSync(output(dir), { recursive: true });
+    save(path, data);
+  }
 }
