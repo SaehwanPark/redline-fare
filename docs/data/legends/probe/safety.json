@@ -1,0 +1,102 @@
+[
+  {
+    "kind": "straight",
+    "peak": 435.35823366165187,
+    "maxSide": 0.01039886474609375,
+    "wallOverlap": 0,
+    "maxHeight": 0.6493416428565979,
+    "minHeight": 0.6030474901199341,
+    "minUpright": 0.9999879535601723,
+    "brakeAt": 2100.2628326416016,
+    "stop": 264.5214080810547,
+    "contact": 0,
+    "impactSpeed": 0,
+    "after": 0,
+    "final": 4.602893720203135,
+    "abs": 555,
+    "crest": 38847.04438621446,
+    "compression": 39370.089286710325,
+    "limits": {
+      "speed": 0,
+      "vertical": 0,
+      "legacySpeed": 2338,
+      "legacyVertical": 0
+    },
+    "angular": 0
+  },
+  {
+    "kind": "crest",
+    "peak": 435.80586516541376,
+    "maxSide": 0.00286865234375,
+    "wallOverlap": 0,
+    "maxHeight": 0.6493416428565979,
+    "minHeight": 0.5802429585195275,
+    "minUpright": 0.9988849389836234,
+    "brakeAt": 2100.117832952753,
+    "stop": 264.7720718383789,
+    "contact": 0,
+    "impactSpeed": 0,
+    "after": 0,
+    "final": 4.735015827816885,
+    "abs": 557,
+    "crest": 24389.57979808967,
+    "compression": 57577.7104583084,
+    "limits": {
+      "speed": 0,
+      "vertical": 0,
+      "legacySpeed": 2338,
+      "legacyVertical": 0
+    },
+    "angular": 0
+  },
+  {
+    "kind": "skim",
+    "peak": 306.8940615746972,
+    "maxSide": 9.049591064453125,
+    "wallOverlap": 0,
+    "maxHeight": 0.64946049451828,
+    "minHeight": 0.6259381771087646,
+    "minUpright": 0.9995835772930898,
+    "brakeAt": 0,
+    "stop": 0,
+    "contact": 781,
+    "impactSpeed": 292.93273804066075,
+    "after": 902,
+    "final": 176.64385173081604,
+    "abs": 0,
+    "crest": null,
+    "compression": 0,
+    "limits": {
+      "speed": 0,
+      "vertical": 0,
+      "legacySpeed": 343,
+      "legacyVertical": 0
+    },
+    "angular": 0
+  },
+  {
+    "kind": "crash",
+    "peak": 230.60283403569423,
+    "maxSide": 9.054779052734375,
+    "wallOverlap": 0,
+    "maxHeight": 0.64946049451828,
+    "minHeight": 0.6354820728302002,
+    "minUpright": 0.9993029528219765,
+    "brakeAt": 0,
+    "stop": 0,
+    "contact": 603,
+    "impactSpeed": 218.1341126816381,
+    "after": 724,
+    "final": 176.64385173081604,
+    "abs": 0,
+    "crest": null,
+    "compression": 0,
+    "limits": {
+      "speed": 0,
+      "vertical": 0,
+      "legacySpeed": 0,
+      "legacyVertical": 0
+    },
+    "angular": 0
+  }
+]

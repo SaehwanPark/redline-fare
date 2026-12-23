@@ -1,0 +1,39 @@
+{
+  "id": "gp",
+  "device": "mouse",
+  "seed": 731,
+  "pace": 0.88,
+  "start": 4550.241,
+  "ticks": 17245,
+  "valid": 1,
+  "results": [
+    {
+      "time": 125.64588025348762,
+      "splits": [
+        43.37559383376876,
+        41.58497694988961,
+        40.68530946982925
+      ],
+      "fault": null
+    }
+  ],
+  "peak": 302.8104656226412,
+  "maxSide": 5.507481983035628,
+  "minHeight": 0.6112917202325959,
+  "maxHeight": 0.6690678919964357,
+  "maxAir": 0,
+  "brakes": 584,
+  "abs": 3406,
+  "firstBrake": 4611.366250675865,
+  "fault": null,
+  "at": 0.15823075464108255,
+  "collisions": 0,
+  "revisions": 0,
+  "speed": 0,
+  "vertical": 0,
+  "angular": 0,
+  "input": "d1d675583dd37a754e515564a45b472d3bb44d12fc8e49e3e98f5aa5c1a284b9",
+  "poses": "d2f81a1d06fd7e2e1aef1ff07129a95e2d9a458fc1c6c532005eb5f238dbf3cc",
+  "ghost": "1fa6eced4297b102fb6b88a04b6b0b8ecf1ca2fa9fcc42b4da15556bee9012e9",
+  "trace": "5b44d3f191f5622059f000e4b38f58a7669b102249b57b56b82f1eee7c30f48e"
+}

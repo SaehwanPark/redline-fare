@@ -138,7 +138,18 @@ export interface PoleSnapshot {
   readonly impulse: number;
 }
 
+export interface TrackTelemetry {
+  frontDownN: number;
+  rearDownN: number;
+  dragN: number;
+  axleFrontNm: number;
+  axleRearNm: number;
+  absMask: number;
+  angularLimits: number;
+}
+
 export interface VehicleSnapshot {
+  track?: Readonly<TrackTelemetry>;
   readonly poles?: PoleSnapshot;
   tick: number;
   simTimeSec: number;
@@ -154,7 +165,7 @@ export interface VehicleSnapshot {
   lateralSpeedMs: number;
   slipAngleDeg: number;
   yawRateRadS: number;
-  gear: number; // -1 = R, 0 = N, 1..6 = forward
+  gear: number; // -1 = R, 0 = N, positive = forward
   engineRpm: number;
   engineLoad: number; // 0..1
   /** Available forward pedal at the current torque, gearing and wheel loads. */

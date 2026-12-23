@@ -14,6 +14,8 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [Phase 12~17 최종 판정](docs/art-release.md#baseline)에서 다음 비교 기준을 **1.39.0 ZIP**으로 확정했다. [원본과 재현 방법](docs/art-release.md#replay)에서 게임 소스 `298b6f0`과 ZIP의 SHA-256을 대조한다. 1.26.0과 1.38.0은 이전 비교의 재현에 쓴다.
 
+[Legends](docs/legends.md) 작업은 [독립 검증 구간과 시드](docs/legends-reference.md#holdout)를 튜닝에서 제외한다. [1.39.1 물리 검증](docs/legends-physics.md)은 시험 사양의 400km/h와 기존 물리 3의 24개 입력을 대조한다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서

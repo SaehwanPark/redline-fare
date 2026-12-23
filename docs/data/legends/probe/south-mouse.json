@@ -1,0 +1,39 @@
+{
+  "id": "south",
+  "device": "mouse",
+  "seed": 731,
+  "pace": 0.88,
+  "start": 7150.126,
+  "ticks": 21512,
+  "valid": 1,
+  "results": [
+    {
+      "time": 161.82335873446667,
+      "splits": [
+        53.547085105130215,
+        57.316607174515745,
+        50.959666454820706
+      ],
+      "fault": null
+    }
+  ],
+  "peak": 334.2730118049002,
+  "maxSide": 2.8381967889709045,
+  "minHeight": 0.5914569590190679,
+  "maxHeight": 0.6797377710517157,
+  "maxAir": 10,
+  "brakes": 709,
+  "abs": 3878,
+  "firstBrake": 7233.329514529715,
+  "fault": null,
+  "at": 0.02724567833035977,
+  "collisions": 0,
+  "revisions": 0,
+  "speed": 0,
+  "vertical": 0,
+  "angular": 0,
+  "input": "6d6c26c32b14e99dfb6b04c79ff70b98a7719005cd7d7b6a763841700ad3a419",
+  "poses": "27b34001a4e523f528e74dc7414ee6c92b27216a8a4fe9caa0e4bb9b485dad73",
+  "ghost": "2163c3e61e1c50ac4c4b546e4060b7c9b48ceed440dd92b1b4e7a8599c0fe5eb",
+  "trace": "e1970234391b3ea02a91524ec851e5a13a6ea032421405a9df47b3aefa34f714"
+}

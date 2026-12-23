@@ -1,0 +1,39 @@
+{
+  "id": "north",
+  "device": "keyboard",
+  "seed": 731,
+  "pace": 0.88,
+  "start": 20232.616,
+  "ticks": 53601,
+  "valid": 1,
+  "results": [
+    {
+      "time": 427.1295476023745,
+      "splits": [
+        144.4045476023745,
+        150.86666666666665,
+        131.85833333333335
+      ],
+      "fault": null
+    }
+  ],
+  "peak": 362.9911953865368,
+  "maxSide": 4.074366909471401,
+  "minHeight": 0.5737282264649232,
+  "maxHeight": 0.692268980583466,
+  "maxAir": 0,
+  "brakes": 1646,
+  "abs": 10200,
+  "firstBrake": 20467.28792127954,
+  "fault": null,
+  "at": 0,
+  "collisions": 0,
+  "revisions": 0,
+  "speed": 0,
+  "vertical": 0,
+  "angular": 0,
+  "input": "5cbefbf2b6d14652e20f3146cce822b5a774bb877887ce688c28bac061b5ba67",
+  "poses": "fe9dd2676184edc77d4eb4802ffc6d61b2cd6987e242b709a549c9e0a10f8db0",
+  "ghost": "39f14c786741f50cd23980af9b357c196518f18248fb7e2caf19cbfed40dc8d0",
+  "trace": "d4c498338283324f5354a7912aad8a57f5a1bbe15d0e115ddf65fd2f3d1a5364"
+}

@@ -1,0 +1,75 @@
+import { clamp } from '../shared/math';
+import type { TrackSpec, VehiclePreset } from '../shared/presets';
+import type { TrackTelemetry } from '../shared/types';
+import type { DrivetrainOutput } from './drivetrain';
+import { computeEffectiveMu } from './tire-model';
+
+export function aerodynamicLoads(
+  spec: TrackSpec,
+  dragArea: number,
+  speedSq: number,
+  out: TrackTelemetry,
+) {
+  const pressure = 0.5 * 1.225 * speedSq;
+  out.frontDownN = pressure * spec.frontLiftArea;
+  out.rearDownN = pressure * spec.rearLiftArea;
+  out.dragN = pressure * dragArea;
+}
+
+export function bumpForce(compression: number, travel: number, rate: number) {
+  const excess = Math.max(0, compression - 0.78);
+  return (rate * travel * excess * excess) / 0.22;
+}
+
+// Reserve lateral headroom before lockup. Each valve releases independently
+// and restores pressure over ~80 ms so a landing can't lock the light wheel.
+export class TrackDynamics implements TrackTelemetry {
+  frontDownN = 0;
+  rearDownN = 0;
+  dragN = 0;
+  axleFrontNm = 0;
+  axleRearNm = 0;
+  absMask = 0;
+  angularLimits = 0;
+  private readonly pressure = new Float64Array(4).fill(1);
+  constructor(readonly spec: TrackSpec) {}
+  drive(p: VehiclePreset, out: DrivetrainOutput, speed: number, throttle: number) {
+    const omega = Math.abs(speed) / p.wheelRadiusM;
+    const demand = 2 * Math.abs(out.frontLeftTorqueNm + out.rearLeftTorqueNm);
+    const ratio = Math.min(
+      1,
+      (throttle * 1000 * this.spec.powerKW * p.drivetrain.drivetrainEfficiency) /
+        Math.max(1, demand * omega),
+    );
+    out.frontRightTorqueNm = out.frontLeftTorqueNm *= ratio;
+    out.rearRightTorqueNm = out.rearLeftTorqueNm *= ratio;
+    this.axleFrontNm = 2 * out.frontLeftTorqueNm;
+    this.axleRearNm = 2 * out.rearLeftTorqueNm;
+    this.absMask = 0;
+  }
+  limit(
+    i: number,
+    p: VehiclePreset,
+    load: number,
+    surface: number,
+    slip: number,
+    request: number,
+    service: number,
+    speed: number,
+    dt: number,
+  ) {
+    const mu = computeEffectiveMu(p.tire, surface, load, i < 2);
+    const lateral = Math.min(
+      1,
+      (Math.abs(slip) * p.tire.lateralStiffness) / p.tire.slipAnglePlateauStartRad,
+    );
+    const budget = mu * load * Math.cos(lateral * 1.48);
+    let pressure = 1;
+    if (speed > 3 && service > 0) {
+      pressure = Math.min(1, this.pressure[i]! + dt * 12, (0.94 * budget) / service);
+      if (pressure < 0.99) this.absMask |= 1 << i;
+    }
+    this.pressure[i] = pressure;
+    return clamp(request + (speed > 3 ? service * (1 - pressure) : 0), -budget, budget);
+  }
+}
