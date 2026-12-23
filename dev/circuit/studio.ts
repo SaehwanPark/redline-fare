@@ -1,3 +1,5 @@
+import { legendPreset, legends } from '../../src/shared/circuit/legends';
+import { trackBody } from '../../src/renderer/track-body';
 import * as THREE from 'three/webgpu';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildVehicleMeshes, updateSignalLights } from '../../src/renderer/vehicle-rig';
@@ -6,12 +8,15 @@ import { VEHICLE_PRESETS, VEHICLE_PRESET_ORDER } from '../../src/shared/presets'
 
 // Render one transparent UI atlas from the same coachwork and articulated
 // wheels as the game. The selection screen never needs a second GPU context.
-export async function studio() {
+export async function studio(recordCars = false) {
+  const presets = recordCars
+    ? legends.map(legendPreset)
+    : VEHICLE_PRESET_ORDER.map((id) => VEHICLE_PRESETS[id]);
   const width = 720,
     height = 320;
   const sheet = document.createElement('canvas');
   sheet.width = width;
-  sheet.height = height * VEHICLE_PRESET_ORDER.length;
+  sheet.height = height * presets.length;
   const ctx = sheet.getContext('2d')!;
   ctx.imageSmoothingQuality = 'high';
   const renderer = new THREE.WebGPURenderer({ antialias: true, alpha: true, forceWebGL: true });
@@ -36,18 +41,26 @@ export async function studio() {
   // circuit rig's projected shadow, but its paint and shadow map still apply.
   const floor = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   try {
-    for (const [i, id] of VEHICLE_PRESET_ORDER.entries()) {
-      const spec = VEHICLE_PRESETS[id];
+    for (const [i, spec] of presets.entries()) {
+      const id = spec.track?.model ?? spec.id;
       const resources: Disposable[] = [];
-      const car = buildVehicleMeshes(spec, resources, true);
+      const car = buildVehicleMeshes(
+        spec,
+        resources,
+        true,
+        false,
+        recordCars ? trackBody : undefined,
+      );
       car.blobShadow.geometry = floor;
       scene.add(car.root, car.blobShadow, ...car.wheelPivots);
-      const y = -spec.halfHeightM + 0.08 - spec.suspension.restLengthM + 0.09;
+      const y = recordCars
+        ? (car.wheelOffsets[0]!.y + car.wheelOffsets[2]!.y) / 2 + car.ghostCompression
+        : -spec.halfHeightM + 0.08 - spec.suspension.restLengthM + 0.09;
       car.blobShadow.position.y = y - spec.wheelRadiusM;
       car.wheelPivots.forEach((pivot, k) => {
         pivot.position.copy(car.wheelOffsets[k]!);
         pivot.position.y = y;
-        if (k < 2) pivot.rotation.y = 0.14;
+        if (k < 2 && !recordCars) pivot.rotation.y = 0.14;
       });
       updateSignalLights(car, {
         brakingLightsOn: false,
@@ -56,8 +69,13 @@ export async function studio() {
         simTimeSec: 0,
       });
       const d = spec.halfLengthM / 2.15;
-      camera.position.set(-7.9 * d, 1.36 * d, 4.56 * d);
-      camera.lookAt(0, -0.315, 0);
+      if (recordCars) {
+        camera.position.set(-7.35 * d, 1.76 * d, 5.22 * d);
+        camera.lookAt(0, 0, 0);
+      } else {
+        camera.position.set(-7.9 * d, 1.36 * d, 4.56 * d);
+        camera.lookAt(0, -0.315, 0);
+      }
       await renderer.compileAsync(scene, camera);
       renderer.render(scene, camera);
       ctx.drawImage(renderer.domElement, 0, i * height, width, height);

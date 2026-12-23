@@ -1,0 +1,92 @@
+{
+  "gp:1:4:legends:gt2:1": {
+    "file": "gp-gt2.bin",
+    "time": 135.46942160747608,
+    "sha256": "c9aac78a99d7ef44c8770989056dd4ec0863d14d0a1751df684024e60c261383",
+    "seed": 731
+  },
+  "north:1:4:legends:gt2:1": {
+    "file": "north-gt2.bin",
+    "time": 405.04316548385464,
+    "sha256": "0bb4f0b1837d3116a7d0755bece6510d37b6cf0cdb6c80784696234af513426b",
+    "seed": 91009
+  },
+  "south:1:4:legends:gt2:1": {
+    "file": "south-gt2.bin",
+    "time": 178.55946835677673,
+    "sha256": "f1741da599454742295b70112c42c6f86acf7b45ab67c592274c293ec75a5e61",
+    "seed": 731
+  },
+  "gp:1:4:legends:gt3:1": {
+    "file": "gp-gt3.bin",
+    "time": 136.4382880093499,
+    "sha256": "4fbc8a85f620638c13972ee5ad39e70bd73139844688eb83a6bd16702d05b7bb",
+    "seed": 731
+  },
+  "north:1:4:legends:gt3:1": {
+    "file": "north-gt3.bin",
+    "time": 406.26683082312246,
+    "sha256": "4a1992c79ecdf5739cce7fe6f65ec236e044b518e282df913fadcc9054cfeff2",
+    "seed": 91009
+  },
+  "south:1:4:legends:gt3:1": {
+    "file": "south-gt3.bin",
+    "time": 179.67547117708492,
+    "sha256": "3fad08ea1d9f153a2e6395afcd97890fd088efd6ea721704fe743b77a6fb48f3",
+    "seed": 731
+  },
+  "gp:1:4:legends:idr:1": {
+    "file": "gp-idr.bin",
+    "time": 118.8543392659649,
+    "sha256": "802f649b1cc238724cfa17d165d50ec71c96f27d76f5fc56e359f2512c7f12f4",
+    "seed": 731
+  },
+  "north:1:4:legends:idr:1": {
+    "file": "north-idr.bin",
+    "time": 365.23784641909697,
+    "sha256": "0635f902fef731056395276f3e7721361bcb3e1468fbd9cebb674eeafa4f8e1f",
+    "seed": 91009
+  },
+  "south:1:4:legends:idr:1": {
+    "file": "south-idr.bin",
+    "time": 156.94075455129732,
+    "sha256": "d6d8c3d822dbeafc8538ebb27c1de656083f4c448bbe979128352622337947de",
+    "seed": 731
+  },
+  "gp:1:4:legends:one:1": {
+    "file": "gp-one.bin",
+    "time": 130.03596040080657,
+    "sha256": "cc471f43522eda66e53bbbbd97f51b2791ba9a00a8b677b90f86b659fe1102fa",
+    "seed": 731
+  },
+  "north:1:4:legends:one:1": {
+    "file": "north-one.bin",
+    "time": 388.9300005759897,
+    "sha256": "a7a1fc07c26d4346f635fc06d502d8be25ad1245e12aa0960a5fe4822b12df78",
+    "seed": 14729
+  },
+  "south:1:4:legends:one:1": {
+    "file": "south-one.bin",
+    "time": 169.94998597984318,
+    "sha256": "c5f61fbba63d8fcdf3047593bf9b4727051a8a16781546cf05c33c0840742f07",
+    "seed": 731
+  },
+  "gp:1:4:legends:evo:1": {
+    "file": "gp-evo.bin",
+    "time": 109.27355030885103,
+    "sha256": "c71caedd9177a7b61de2c1c9850faee0c92cf3fa5d317494ce1a30cd6ff443b4",
+    "seed": 731
+  },
+  "north:1:4:legends:evo:1": {
+    "file": "north-evo.bin",
+    "time": 319.6522610288747,
+    "sha256": "934201341163a998f09b6649e006b379eeafb3e73498b14d6d916ae93b018272",
+    "seed": 58313
+  },
+  "south:1:4:legends:evo:1": {
+    "file": "south-evo.bin",
+    "time": 141.79203206000483,
+    "sha256": "523994bf15c587d97767fc8165261ac8592e1b06ff8f5479c3975b7d90a6ef9b",
+    "seed": 731
+  }
+}
