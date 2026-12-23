@@ -40,6 +40,8 @@ await arenaTest(
       new RegExp('P' + place + '\\s*/\\s*' + count),
     );
     await throttle(55);
+    const mode = en || format === 1 ? 'Sport' : 'Comfort';
+    assert((await page.innerText('.ct-speed')).includes(mode));
     const kmh = Number(await page.innerText('.ct-speed strong'));
     assert(start ? kmh > 38 && kmh < 49 : kmh === 0);
     assert.equal(await page.locator('.ct-clock [role=alert]').count(), i === 2 ? 1 : 0);
@@ -69,7 +71,13 @@ await arenaTest(
     assert.equal(await page.inputValue('.ct-format'), formats[format]);
     assert.equal(await page.inputValue('.ct-count'), String(count));
     if (format === 2) assert.equal(await page.inputValue('#entry-1'), models[en ? 1 : 12]);
+    const original = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('redline-fare:circuit:v1')!).mode,
+    );
+    assert.equal(original, 'Comfort');
     return {
+      mode,
+      original,
       count,
       level: levels[level],
       format: formats[format],

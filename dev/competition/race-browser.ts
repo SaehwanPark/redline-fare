@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { HeadlessSimulation } from '../../src/core';
+import { CircuitDriver } from '../../src/core/competition/driver';
 import { Race, oneMake } from '../../src/core/competition/race';
 import { raceGrid } from '../../src/core/competition/grid';
 import { raceChoice } from '../../src/shared/circuit/grid';
@@ -41,16 +42,17 @@ async function record() {
     sim.loadPreset(spec, true);
     const race = new Race(sim, track, entries, 1, 71);
     const { field, board } = race;
-    const driver = field.cars[0]!.driver;
+    const { pace, style } = entries[0]!;
+    const driver = new CircuitDriver(track, 71, pace, style);
     const axes: number[] = [];
     // Keep device flags on the simulated gamepad. The automatic rolling
     // start and post-finish pilot have their own analog steering state.
     const u = { ...driver.input };
     let digital = true;
     while (!race.over) {
-      if (!race.countdown) Object.assign(u, driver.drive(field.cars, 0));
-      if (race.countdown) {
-        u.throttle = 1;
+      if (!race.countdown && !race.results) Object.assign(u, driver.drive(field.cars, 0));
+      else {
+        u.throttle = race.countdown ? 1 : 0;
         u.steer = u.brake = 0;
       }
       const axis = u.steer ? -Math.sign(u.steer) * (0.12 + 0.88 * Math.abs(u.steer)) : 0;

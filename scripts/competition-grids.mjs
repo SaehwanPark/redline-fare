@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { evidence, controls } from './competition-evidence.mjs';
-import { models, tracks, laps, raceLog, seeds } from './competition-results.mjs';
+import { models, tracks, laps, raceLog, seeds, oneMakeChecks } from './competition-results.mjs';
 
 const table = JSON.parse(readFileSync('src/data/generated/circuit-classes.json'));
 const levels = ['Rookie', 'Club', 'Pro', 'Expert'];
@@ -195,14 +195,43 @@ evidence('grids', (data) => {
     );
   validateGrids(data);
   validateLimits(data);
+  oneMakeChecks(
+    Object.fromEntries(
+      Object.entries(data)
+        .filter(([key]) => key.startsWith('adjacent/races/'))
+        .map(([key, value]) => [key.slice('adjacent/'.length), value]),
+    ),
+  );
+  let swaps = 0;
+  for (const id of tracks)
+    for (const section of [0, 1, 2, 3])
+      for (const leader of [0, 1])
+        for (const seed of seeds) {
+          const b = data['adjacent/battles/' + [id, section, leader, seed].join('-')];
+          same(
+            [b.id, b.section, b.leader, b.seed, b.rounds.length],
+            [id, section, leader, seed, 1],
+          );
+          const r = b.rounds[0];
+          same(
+            [r.result, r.times[1 - leader] - r.times[leader], r.leader, r.ticks],
+            ['swap', 120, leader, Math.ceil(r.finish[leader])],
+          );
+          assert(r.maxStop < 1200);
+          swaps++;
+        }
+  console.log('battle rounds', swaps);
   for (const backend of ['webgpu', 'webgl2']) {
     const rows = data[backend + '-grid'].rows;
     controls(rows);
     for (const r of rows) {
       same(r.count, 8);
+      same(r.original, 'Comfort');
+      same(r.mode, r.language === 'en' || r.format === 'class' ? 'Sport' : 'Comfort');
       assert(r.start === 'standing' ? r.kmh === 0 : r.kmh > 38 && r.kmh < 49);
     }
     controls(data[backend + '-race'].rows);
+    controls(data['adjacent/' + backend + '-battle'].rows);
     for (const count of [4, 8]) {
       const finish = data[backend + (count === 4 ? '-finish' : '-mixed-finish')];
       same(finish.errors, []);

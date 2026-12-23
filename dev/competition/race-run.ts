@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { HeadlessSimulation } from '../../src/core';
+import { CircuitDriver } from '../../src/core/competition/driver';
 import { Race } from '../../src/core/competition/race';
 import type { Entry } from '../../src/core/competition/field';
 import { circuitLayout, type Track } from '../../src/shared/circuit/track';
@@ -24,7 +25,9 @@ export async function runRace({ track, entries, laps, seed }: RaceCase, tape?: F
     sim.loadPreset(grid.preset, true);
     const race = new Race(sim, track, entries, laps, seed);
     const { field, progress, board } = race;
-    const player = field.cars[0]!;
+    // Treat the recording pilot as an external input device. The game's
+    // driver must take over on the same first tick during replay.
+    const pilot = new CircuitDriver(track, seed, grid.pace, grid.style);
     const size = entries.length;
     let clearance = Infinity;
     for (const [i, c] of field.cars.entries())
@@ -39,7 +42,7 @@ export async function runRace({ track, entries, laps, seed }: RaceCase, tape?: F
         clearance = Math.min(clearance, room);
       }
     assert(clearance > 0);
-    const input = player.driver.input;
+    const input = pilot.input;
     input.throttle = input.steer = 1;
     const rolling = !!grid.speed;
     for (let i = 0; i < 360; i++) {
@@ -72,7 +75,8 @@ export async function runRace({ track, entries, laps, seed }: RaceCase, tape?: F
       i = 0;
     while (!race.over && i < axes.length) {
       if (!tape) {
-        player.driver.drive(field.cars, 0);
+        if (!race.results) pilot.drive(field.cars, 0);
+        else input.throttle = input.brake = input.steer = 0;
         axes[i] = input.throttle;
         axes[i + 1] = input.brake;
         axes[i + 2] = input.steer;

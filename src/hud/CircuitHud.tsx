@@ -100,7 +100,7 @@ export function CircuitHud({
   const live = setup.live && !attack && !practice;
   const fixed = setup.group === 'legends',
     target = targetCar(setup);
-  const mode = fixed ? 'Sport' : setup.mode;
+  const mode = v.drivingMode;
   const source = ghostChoice(setup);
   const ghostLabel =
     source === 'ai'
