@@ -11,6 +11,7 @@ import { SETTINGS_KEY } from '../../src/settings-store';
 import { SAVE_KEY } from '../../src/progression-store';
 import { asset, build, folder, verifiedSite, viewport } from './site';
 import { drive } from './measure';
+import { checkRound } from './budget';
 import { restore } from './restore';
 
 const { manifest, serve } = verifiedSite();
@@ -110,7 +111,9 @@ async function run(gl: boolean) {
     const result = await page.evaluate(drive, seconds);
     save('-drive', result);
     const verdict = page.locator(result.decision === 'swap' ? '.ct-banner' : '.ct-verdict');
-    await verdict.waitFor({ timeout: 1000 });
+    if (result.decision === 'swap')
+      await verdict.filter({ hasText: '역할 교대' }).waitFor({ timeout: 1000 });
+    else await verdict.waitFor({ timeout: 1000 });
     const label = await verdict.innerText();
     const margin = await page.locator('.ct-duel-clock span').innerText();
     await page.screenshot({ path: join(folder, name + '-result.png') });
@@ -138,6 +141,8 @@ async function run(gl: boolean) {
       result,
     };
     save('', data);
+    const timing = checkRound(result, gl);
+    console.log('time sample', timing);
     console.log(
       name,
       label,
@@ -147,6 +152,7 @@ async function run(gl: boolean) {
       result.peak,
       citySpeed,
     );
+    return data;
   } catch (error) {
     console.error(
       name,
@@ -165,6 +171,7 @@ async function run(gl: boolean) {
     await page.close();
   }
 }
+export type RunReport = Awaited<ReturnType<typeof run>>;
 try {
   if (!process.argv.includes('--gl')) await run(false);
   if (!process.argv.includes('--gpu')) await run(true);
