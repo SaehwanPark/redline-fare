@@ -44,6 +44,8 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [1.55.0 도심 감속](docs/project-proposal.md)은 `tests/city-penalty.test.ts`에서 필라델피아의 비주행 구역, 건물, 승하차 위치와 후방 추돌을 확인한다. `npm run test:contacts`의 기둥 전용 활주로에는 도심 경계가 없다.
 
+[Phase 41~50 하루나산 배틀](docs/roadmap.md#mountain-pass)은 [단계별 계획과 공통 Pass Gate](docs/mountain-pass.md#criteria)를 따른다. 1.55.0을 기준으로 일반차 8대를 지원하고 대표 차량으로 양방향 배틀을 먼저 검증한다. 해당 슬라이스의 필수 검사만 실행하고 [추가 검사](docs/mountain-pass.md#expand)는 변경 범위와 실패에 따라 선택한다. 성공 결과는 한 줄로 요약한다. 일본차 5대에는 [차량별 기준](docs/mountain-pass.md#cars)을 적용한다. 검증 시드 41001~41003과 방향별 지정 헤어핀은 튜닝에서 제외한다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서
