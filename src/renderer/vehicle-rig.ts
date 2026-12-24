@@ -9,7 +9,7 @@ import { buildCoachwork } from './vehicle-coachwork';
 import type { MeshBatch, Point, Disposable } from './mesh-batch';
 import { createBlobShadowTexture } from './textures';
 
-function plate() {
+function plate(label: string) {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 88;
@@ -24,7 +24,7 @@ function plate() {
   ctx.fillStyle = '#102246';
   ctx.font = '900 65px system-ui';
   ctx.textAlign = 'center';
-  ctx.fillText('PHL  215', 128, 69, 225);
+  ctx.fillText(label, 128, 69, 225);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   return map;
@@ -99,7 +99,7 @@ export function buildVehicleMeshes(
   addPart('brakes', brakeMat);
   addPart('reverse', reverseMat);
   addPart('hazards', hazardMat);
-  const map = plate();
+  const map = plate(preset.mountain?.id.toUpperCase() ?? 'PHL  215');
   const plateMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(0.474, 0.165),
     new THREE.MeshBasicMaterial({ map }),
@@ -214,7 +214,11 @@ export function buildVehicleMeshes(
     plateMesh.position.set(0, -0.477, next.halfLengthM + 0.042);
     blobShadow.scale.set(next.halfWidthM * 2.8, 1, next.halfLengthM * 2.48);
     for (let i = 0; i < 4; i++) {
-      wheelPivots[i]!.scale.set(1, next.wheelRadiusM / tyreRadius, next.wheelRadiusM / tyreRadius);
+      wheelPivots[i]!.scale.set(
+        next.mountain ? next.mountain.tyreWidthM / 0.21 : 1,
+        next.wheelRadiusM / tyreRadius,
+        next.wheelRadiusM / tyreRadius,
+      );
       wheelOffsets[i]!.set(
         i % 2 === 0 ? -next.halfTrackM : next.halfTrackM,
         -next.halfHeightM +

@@ -157,7 +157,8 @@ export class CircuitField {
       audio.posZ[i - 1] = v.position.z;
       audio.yawRad[i - 1] = yawFromQuat(v.rotation);
       audio.speedMs[i - 1] = v.speedMs;
-      audio.firingHz[i - 1] = (v.engineRpm * (v.track?.cylinders ?? 4)) / 120;
+      audio.firingHz[i - 1] =
+        (v.engineRpm * (v.mountain?.cylinders ?? v.track?.cylinders ?? 4)) / 120;
     }
   }
 }

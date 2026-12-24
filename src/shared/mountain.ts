@@ -1,19 +1,19 @@
 import { STOCK_ASSISTS, type DriverSettings } from './driver-settings';
 import { PHYSICS_VERSION } from './circuit/timing';
-import type { VehicleId } from './presets';
+import { mountainPreset, type MountainCar } from './mountain-cars';
 import type { Track } from './circuit/track';
 import type { TimeOfDay } from './phase2-types';
 
 export interface MountainDuel {
   rule: 'classic' | 'breakaway';
   leader: 0 | 1;
-  opponent: VehicleId | null;
+  opponent: MountainCar | null;
 }
 export interface MountainSetup {
   duel?: MountainDuel | null;
   drill: Drill | null;
   uphill: boolean;
-  car: VehicleId;
+  car: MountainCar;
   time: TimeOfDay;
 }
 
@@ -47,7 +47,8 @@ export function mountainSection(track: Track, drill: Drill | null) {
       return { name: 'Full', from: 0, to: L };
   }
 }
-export function mountainKey(track: Track, car: VehicleId, settings: DriverSettings) {
+export function mountainKey(track: Track, car: MountainCar, settings: DriverSettings) {
+  const spec = mountainPreset(car).mountain;
   return [
     'redline-fare',
     'mountain',
@@ -57,9 +58,9 @@ export function mountainKey(track: Track, car: VehicleId, settings: DriverSettin
     'full',
     car,
     'stock',
-    1,
+    spec?.version ?? 1,
     'Sport',
-    PHYSICS_VERSION,
+    spec?.physics ?? PHYSICS_VERSION,
     STOCK_ASSISTS.response,
     STOCK_ASSISTS.countersteer,
     STOCK_ASSISTS.stability,

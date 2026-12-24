@@ -23,7 +23,14 @@ export function buildCoachwork(p: VehiclePreset) {
   const hatch = p.id === 'ff_compact' || p.id === 'awd_hatch';
   const rally = p.id === 'awd_rally';
   const sport = p.id.startsWith('rr_') || p.id.startsWith('fr_');
-  const roof = p.halfHeightM + (sport ? -0.09 : 0.056);
+  const stock = p.mountain;
+  const ride =
+    p.wheelRadiusM +
+    p.halfHeightM -
+    0.08 +
+    p.suspension.restLengthM -
+    (p.massKg * 9.81) / (4 * p.suspension.springRateNm);
+  const roof = stock ? stock.heightM - ride : p.halfHeightM + (sport ? -0.09 : 0.056);
   const baseFront = -l * (sport ? 0.4 : 0.48);
   const baseRear = l * (hatch ? 0.935 : sport ? 0.72 : 0.68);
   const topFront = baseFront + 0.61,
@@ -115,7 +122,22 @@ export function buildCoachwork(p: VehiclePreset) {
     trim.box(0x626a76, [w * 0.84, 0.013, 0.032], [0, -0.613 + i * 0.065, -l - 0.026]);
   raisedLens(trim, rubber, [0, -0.477, l + 0.04], 0.57, 0.195, 0.064);
   tailFinish(p, trim, paint, hatch, roof, lip);
-  if (hatch) {
+  if (stock?.id === 'gc8') {
+    // Tall body-colour rear aerofoil and paired bonnet extractors.
+    for (const sign of [-1, 1]) {
+      paint.box(white, [0.08, 0.308, 0.22], [sign * w * 0.816, 0.055, l - 0.21], 0.024);
+      for (let i = 0; i < 3; i++)
+        trim.box(0x202934, [0.19, 0.025, 0.038], [sign * w * 0.51, 0.02, -l + 0.56 + i * 0.07]);
+      trim.add(
+        new THREE.CylinderGeometry(0.104, 0.104, 0.036, 24)
+          .rotateX(Math.PI / 2)
+          .translate(sign * w * 0.68, -0.528, -l - 0.074),
+        0xc5d2d6,
+      );
+    }
+    paint.box(white, [w * 1.79, 0.065, 0.24], [0, 0.204, l - 0.202], 0.025);
+    brakes.box(white, [0.39, 0.034, 0.04], [0, 0.192, l - 0.087]);
+  } else if (hatch) {
     trim.box(0x202733, [0.49, 0.047, 0.028], [0, roof - 0.03, lip - 0.009]);
     brakes.box(white, [0.42, 0.029, 0.039], [0, roof - 0.026, lip - 0.005]);
   } else if (rally || p.id === 'rr_targa') {

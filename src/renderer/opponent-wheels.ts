@@ -20,7 +20,7 @@ export class OpponentWheels {
       const { spec } = rival.car;
       const scale = spec.wheelRadiusM / tyreRadius;
       const group = (shape: THREE.BufferGeometry) => {
-        shape.scale(1, scale, scale);
+        shape.scale(spec.mountain ? spec.mountain.tyreWidthM / 0.21 : 1, scale, scale);
         const size = shape.getAttribute('position').count * rival.wheels.length;
         const first = offset;
         for (let i = 0; i < rival.wheels.length; i++) {

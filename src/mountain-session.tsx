@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import { parseTrack, reverseRoute, type Track } from './shared/circuit/track';
-import { VEHICLE_PRESET_ORDER, VEHICLE_PRESETS } from './shared/presets';
+import { mountainOrder, mountainPreset } from './shared/mountain-cars';
 import type { DriverSettings } from './shared/driver-settings';
 import { drillLabel, drills, type MountainSetup } from './shared/mountain';
 import { driveBattle } from './mountain-match';
@@ -140,12 +140,12 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                   class="mp-car"
                   value={setup.car}
                   onChange={(e) => {
-                    setup.car = VEHICLE_PRESET_ORDER[e.currentTarget.selectedIndex]!;
+                    setup.car = mountainOrder[e.currentTarget.selectedIndex]!;
                     draw();
                   }}
                 >
-                  {VEHICLE_PRESET_ORDER.map((id) => (
-                    <option value={id}>{VEHICLE_PRESETS[id].name}</option>
+                  {mountainOrder.map((id) => (
+                    <option value={id}>{mountainPreset(id).name}</option>
                   ))}
                 </select>
               </label>
@@ -157,14 +157,13 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                       class="mp-opponent"
                       value={duel.opponent ?? 'same'}
                       onChange={(e) => {
-                        duel.opponent =
-                          VEHICLE_PRESET_ORDER[e.currentTarget.selectedIndex - 1] ?? null;
+                        duel.opponent = mountainOrder[e.currentTarget.selectedIndex - 1] ?? null;
                         draw();
                       }}
                     >
                       <option value="same">{en ? 'Same car' : '동일 차량'}</option>
-                      {VEHICLE_PRESET_ORDER.map((id) => (
-                        <option value={id}>{VEHICLE_PRESETS[id].name}</option>
+                      {mountainOrder.map((id) => (
+                        <option value={id}>{mountainPreset(id).name}</option>
                       ))}
                     </select>
                   </label>

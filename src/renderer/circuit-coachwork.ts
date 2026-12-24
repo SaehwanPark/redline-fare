@@ -59,7 +59,7 @@ export function circuitTrim(
           [side * w, -0.162 - i * 0.041, -p.frontAxleZM + 0.32],
         );
     }
-    if (p.id === 'awd_rally') {
+    if (!p.mountain && p.id === 'awd_rally') {
       paint.box(lens, [0.065, 0.22, 0.265], [side * w * 0.93, 0.055, l - 0.15], 0.022);
       trim.box(graphite, [0.014, 0.064, 0.18], [side * (w * 0.93 + 0.032), 0.082, l - 0.16]);
     }

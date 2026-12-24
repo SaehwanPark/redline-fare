@@ -1,9 +1,9 @@
 import { mountainDash } from './hud/MountainDash';
 import { render } from 'preact';
-import { HeadlessSimulation } from './core';
+import { mountainSimulation } from './mountain-simulation';
 import { RendererController } from './renderer';
 import { runCenter } from './center-session';
-import { circuitLayout, type Track } from './shared/circuit/track';
+import type { Track } from './shared/circuit/track';
 import { mountainRun } from './mountain-run';
 import { CornerGuide } from './shared/circuit/guide';
 import { guideProfile } from './data/guide-profile';
@@ -22,12 +22,7 @@ export async function driveMountain(
   const en = settings.language === 'en',
     run = await mountainRun(track, setup, settings),
     start = run.start;
-  const sim = await HeadlessSimulation.create({
-    layout: circuitLayout(track, start),
-    presetId: setup.car,
-    drivingMode: 'Sport',
-    seed: 71,
-  });
+  const sim = await mountainSimulation(track, start, setup.car, 71);
   let renderer: RendererController;
   try {
     renderer = await RendererController.create(canvas, sim.layout, sim.getPreset());
