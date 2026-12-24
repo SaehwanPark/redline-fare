@@ -72,13 +72,13 @@ export class CircuitDriver {
     readonly style: DriverStyle = styles.Pro,
     spec?: VehiclePreset,
   ) {
-    // Legends have measured speed-dependent downforce and braking curves.
+    // Mountain passes and Legends share measured brake and corner limits.
     // Keep scripted rivals on their authored plans.
-    if (spec?.track && !style.specialty) {
+    if (spec && (!track.closed || (spec.track && !style.specialty))) {
       const profile = guideProfile(spec, 'Sport', STOCK_ASSISTS);
       const { limits } = guidePlan(track, profile, 'safe');
       const scale = pace * Math.sqrt(style.corner / styles.Pro.corner);
-      this.plan = Float64Array.from(limits, (v) => Math.min(85, v * scale));
+      this.plan = Float64Array.from(limits, (v) => Math.min(track.closed ? 85 : 62, v * scale));
       return;
     }
     this.plan = brakingPlan(
