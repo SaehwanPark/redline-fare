@@ -23,3 +23,7 @@
 ## 44B · 1.59.0 · [#178](https://github.com/SaehwanPark/redline-fare/pull/193)
 
 `npx vitest run tests/{battle,circuit-field,mountain-pass}.test.ts` · 36건 통과. `node --import tsx dev/mountain/round.ts` · 41001 양쪽 완주·교대 2/2, 다운힐 전체 Civic 동차 후행 60,029틱과 업힐 복합 코너 Civic 선행 대 Fairmount Turbo 9,728틱. 업힐 출발선 간격 117.144틱을 확인해 두 차 투입 간격 120틱과 물리적 통과 시차를 분리해 검사했다. `npm run build` 후 `node --import tsx dev/mountain/duel.ts` · Chrome 한국어 기본·영어 WebGL2 800×500 선택·조작·기권·재대결·실격·저장 격리 2/2.
+
+## 45A · 1.60.0 · [#179](https://github.com/SaehwanPark/redline-fare/pull/194)
+
+[GC8 사양과 비교](haruna-cars.md) · `node --import tsx dev/mountain/gc8.ts`, `limits.ts`, `pair.ts gc8`, `vehicle.ts gc8` · 41001 Pro 대 Schuylkill AWD 양쪽 완주 2/2(56,803·56,955틱), 좌우 반전 각 11틱, Chrome 가감속·접지·복귀 1/1. `npx vitest run tests/{mountain-cars,mountain-record,drivetrain,vehicle-rig,vehicle-visuals,corner-guide,presets,audio,circuit-field}.test.ts` · 26건 통과.

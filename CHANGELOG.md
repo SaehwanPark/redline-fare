@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.60.0] - 2026-12-24
+
+- Add the fixed-spec GC8 WRX STi Version VI to Haruna with its own five-speed drivetrain, body, engine mix, measured guide and versioned records.
+
 ## [1.59.0] - 2026-12-24
 
 - Race a matching or selected Pro opponent on Haruna in Classic and Breakaway, with rolling starts, role swaps and separate solo records.
