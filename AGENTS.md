@@ -34,6 +34,8 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [1.47.0 챔피언십과 라이벌](docs/competition-events.md)은 `node --import tsx dev/competition/score.ts`로 세 경기의 순위 조합 3,375,000개를 확인한다. `node scripts/competition-events.mjs`로 시리즈 6개와 라이벌 90경기, 별도 저장과 접속 복구, 인접 회귀 333건을 대조한다.
 
+[Phase 33 통합 판정](docs/competition-release.md)에서 게임 소스 `b5b31c9`의 **1.47.1 ZIP**을 대회 후보로 채택했다. [재현 절차](docs/competition-release-replay.md)에서 해제본과 Chrome 응답부터 대조한다. `node scripts/competition-headless.mjs`와 `node scripts/competition-solo.mjs`로 대회·솔로 주행과 1.40.1 기록 이전을 확인한다. `node --import tsx scripts/competition-performance.mjs`로 [실시간 48조건, 대수별 14조건, 30분 연속 경기와 복귀](docs/competition-performance.md)를 검산한다. 외부 배포는 별도 결정이다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서

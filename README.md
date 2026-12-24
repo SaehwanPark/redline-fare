@@ -6,7 +6,7 @@
 
 **[Legends 기록 도전](docs/circuit-driving.md#legends)**은 [로컬 빌드](#로컬에서-실행하기)에서 이용할 수 있습니다. **서킷 주행 → Legends · 5**에서 고정 사양 차량을 골라 세 코스에서 연습하세요. 북쪽에서는 실차 기록에 도전해 메달을 받을 수 있습니다. 주행 중 `G` 또는 패드 `X`로 게임 AI와 개인 최고 고스트를 전환할 수 있습니다. 공개 사이트에는 이 변경을 배포하지 않았습니다.
 
-**[서킷 대회](docs/roadmap.md#competition)** · 로컬 빌드에서는 차량 13대와 세 코스를 조합해 게임 AI의 고스트를 불러올 수 있습니다. **자유 주행 → AI와 함께 주행**을 켜면 같은 사양의 차와 [같은 노면에서 달립니다](docs/competition-live.md). [배틀](docs/circuit-driving.md#배틀)에서는 한 차씩 번갈아 앞에서 출발합니다. 후행은 추월한 뒤 1초간 차체 전체가 앞에 있어야 이깁니다. [레이스](docs/circuit-driving.md#레이스)에서는 2·4·6·8대가 1~5랩을 달립니다. 같은 차로 겨루거나, 단독 랩 기록이 비슷한 차를 자동 배정받거나, 상대마다 차를 고를 수 있습니다. 네 단계의 난이도와 정지·롤링 출발을 지원합니다.
+**[서킷 대회](docs/roadmap.md#competition)** · [1.47.1 로컬 빌드](#로컬에서-실행하기)에서는 차량 13대와 세 코스를 조합해 게임 AI의 고스트를 불러올 수 있습니다. **자유 주행 → AI와 함께 주행**을 켜면 같은 사양의 차와 [같은 노면에서 달립니다](docs/competition-live.md). [배틀](docs/circuit-driving.md#배틀)에서는 한 차씩 번갈아 앞에서 출발합니다. 후행은 추월한 뒤 1초간 차체 전체가 앞에 있어야 이깁니다. [레이스](docs/circuit-driving.md#레이스)에서는 2·4·6·8대가 1~5랩을 달립니다. 같은 차로 겨루거나, 단독 랩 기록이 비슷한 차를 자동 배정받거나, 상대마다 차를 고를 수 있습니다. 네 단계의 난이도와 정지·롤링 출발을 지원합니다.
 
 **[챔피언십 · 라이벌](docs/circuit-driving.md#events)**에서 한 차로 GP, 남쪽, 북쪽을 차례로 달리며 종합 우승에 도전하세요. 라이벌전에서는 서로 다른 구간을 공략하는 다섯 상대가 기다립니다. 한 명을 이길 때마다 다음 상대가 열립니다. 경기마다 대회 진행이 따로 저장됩니다.
 
@@ -145,6 +145,7 @@ npm run dev
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
 - [드라이빙 센터와 면허](docs/driving-center.md) — 접지 측정, 연습, 기능 시험과 도로주행, 저장 호환과 첫 영업
+- [1.47.1 대회 후보](docs/competition-release.md) · [48조건과 장시간 경기](docs/competition-performance.md) · [동일 ZIP 검증 절차](docs/competition-release-replay.md) · [미해결 목록과 배포 범위](docs/competition-release.md#open)
 - [1.40.1 통합 검증](docs/legends-release.md) · [Legends 단계별 근거](docs/legends.md) · [차량별 주행 재현](docs/legends-replay.md) · [같은 ZIP으로 전체 검사](docs/legends-release-replay.md)
 - [1.39.0 최종 판정](docs/art-release.md) · [이슈 20건과 검증 근거](docs/art-release.md#issues) · [주행 재현](docs/art-candidate-replay.md) · [영상 촬영](docs/art-motion-replay.md)
 - [1.25.0 통합 검증](docs/circuit-release.md) · [서킷 계측과 판정](docs/circuit-validation.md) · [차종별 물리 조정](docs/circuit-tuning.md) · [코스 원자료와 역사 복원](docs/circuit-sources.md)
