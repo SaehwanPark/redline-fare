@@ -90,7 +90,7 @@ export interface ProcessedInputFrame {
   freelookPitch: number;
 }
 
-export type MountainModel = 'gc8' | 'evo6' | 'r32';
+export type MountainModel = 'gc8' | 'evo6' | 'r32' | 'ae86';
 export interface MountainSpec {
   readonly id: MountainModel;
   readonly version: number;

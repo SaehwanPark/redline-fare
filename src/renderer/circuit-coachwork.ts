@@ -95,6 +95,13 @@ export function tailLamps(
   const w = p.halfWidthM,
     z = p.halfLengthM + 0.019;
   const x = side * w;
+  if (p.mountain?.id === 'ae86') {
+    raisedLens(trim, 0x721726, [x * 0.563, -0.201, z + 0.016], w * 0.49, 0.146, 0.035);
+    raisedLens(brakes, lens, [x * 0.594, -0.17, z + 0.035], w * 0.407, 0.052, 0.021);
+    raisedLens(reverse, lens, [x * 0.436, -0.239, z + 0.035], w * 0.146, 0.044, 0.021);
+    raisedLens(brakes, lens, [x * 0.671, -0.239, z + 0.035], w * 0.247, 0.044, 0.021);
+    return;
+  }
   if (p.mountain?.id === 'evo6') {
     // Wide two-tier lenses follow the trunk seam toward each corner.
     raisedLens(trim, 0x851627, [x * 0.568, -0.209, z + 0.013], w * 0.462, 0.168, 0.035);

@@ -32,7 +32,7 @@ export function buildCoachwork(p: VehiclePreset) {
     (p.massKg * 9.81) / (4 * p.suspension.springRateNm);
   const roof = stock ? stock.heightM - ride : p.halfHeightM + (sport ? -0.09 : 0.056);
   const baseFront = -l * (sport ? 0.4 : 0.48);
-  const baseRear = l * (hatch ? 0.935 : sport ? 0.72 : 0.68);
+  const baseRear = l * (stock?.id === 'ae86' ? 0.925 : hatch ? 0.935 : sport ? 0.72 : 0.68);
   const topFront = baseFront + 0.61,
     topRear = baseRear - (hatch ? 0.32 : sport ? 0.7 : 0.5);
   const lip = topRear + (hatch ? 0.19 : 0.036);
@@ -122,7 +122,18 @@ export function buildCoachwork(p: VehiclePreset) {
     trim.box(0x626a76, [w * 0.84, 0.013, 0.032], [0, -0.613 + i * 0.065, -l - 0.026]);
   raisedLens(trim, rubber, [0, -0.477, l + 0.04], 0.57, 0.195, 0.064);
   tailFinish(p, trim, paint, hatch, roof, lip);
-  if (stock?.id === 'r32') {
+  if (stock?.id === 'ae86') {
+    // Three-door liftback, raised light housings and dark side moulding.
+    for (const sign of [-1, 1]) {
+      trim.box(0x151f29, [0.023, 0.084, 1.48], [sign * w, -0.328, 0]);
+      trim.box(0x151b21, [0.35, 0.138, 0.305], [sign * w * 0.633, 0.079, -l + 0.326], 0.016);
+      paint.box(white, [0.359, 0.024, 0.306], [sign * w * 0.633, 0.15, -l + 0.326], 0.01);
+      raisedLens(heads, white, [sign * w * 0.633, 0.083, -l + 0.162], 0.251, 0.089, -0.018);
+    }
+    trim.box(rubber, [w * 1.82, 0.046, 0.152], [0, -0.018, l - 0.066], 0.016);
+    trim.box(0x161e26, [w * 1.82, 0.14, 0.082], [0, -0.635, l - 0.02], 0.023);
+    brakes.box(white, [0.325, 0.029, 0.051], [0, 0.003, l - 0.019]);
+  } else if (stock?.id === 'r32') {
     for (const sign of [-1, 1]) {
       paint.box(white, [0.09, 0.205, 0.27], [sign * w * 0.68, 0.03, l - 0.247], 0.03);
       trim.box(0x181f27, [0.34, 0.084, 0.04], [sign * w * 0.59, -0.384, -l - 0.033]);

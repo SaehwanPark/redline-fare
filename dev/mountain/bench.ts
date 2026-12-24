@@ -38,6 +38,7 @@ export async function bench(id: MountainCar, track = straight(), wide = true) {
       d.finalDriveRatio *
       d.drivetrainEfficiency;
     if (v.gear > 0) assert(total >= -1e-6 && total <= limit + 1e-6);
+    if (p.mountain?.driven === 'rear') assert.equal(front, 0);
     if (total > 1 && p.mountain?.id === 'gc8')
       assert(
         Math.abs(front / total - 0.5) < 1e-6,
