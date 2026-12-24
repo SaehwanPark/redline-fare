@@ -1,12 +1,16 @@
 # Redline Fare (`redline-fare`)
 
-**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [서킷 조작과 첫 바퀴](docs/circuit-driving.md) · [첫 운행과 저장](#첫-운행과-저장)
+**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [하루나산 주행](docs/haruna.md#주행-방법) · [서킷 조작과 첫 바퀴](docs/circuit-driving.md) · [첫 운행과 저장](#첫-운행과-저장)
+
+**산길 주행**(`H`)에서 [일본 군마현 하루나산](docs/haruna.md) 정상과 이카호 사이 9.307km를 달려 보세요. 순정 일반차 8대와 [산길 전용 일본차 5대](docs/haruna-cars.md)를 면허 없이 선택할 수 있습니다. 처음이라면 **솔로 → 연습 · 연속 헤어핀**에서 `N`으로 코너 안내를 켜고 제동 시점을 익혀 보세요. 타임 어택에서는 `G`로 개인 고스트를 켜고 끌 수 있습니다.
+
+**배틀**에서는 심야 다운힐 Classic을 골라 GC8으로 Evo VI를 추격해 보세요. 후행이 유효하게 추월하고 먼저 도착해야 이깁니다. 승부가 나지 않으면 선행과 후행을 바꿉니다. Breakaway는 선행이 3초 이상 앞서도 이깁니다. [라이벌 종합전](docs/haruna.md#라이벌-종합전)은 두 방향에서 역할을 바꿔 총 네 구간을 달리고 구간 사이에 이어 할 수 있습니다.
 
 첫 화면에서 **서킷 주행**(`C`, 패드 `X`)을 선택하면 면허 없이 차량 8종과 모든 부품을 쓸 수 있습니다. GP-Strecke에서 제동 시점을 익히고 Nordschleife의 20.832km 한 바퀴에 도전하거나 1968년 Südschleife 복원판을 달려 보세요. 놓친 코너는 **구간 연습**으로 돌아가 탈출 속도를 비교하고, 타임 어택에서는 자신의 최고 랩 고스트를 추격할 수 있습니다.
 
-**[Legends 기록 도전](docs/circuit-driving.md#legends)**은 [로컬 빌드](#로컬에서-실행하기)에서 이용할 수 있습니다. **서킷 주행 → Legends · 5**에서 고정 사양 차량을 골라 세 코스에서 연습하세요. 북쪽에서는 실차 기록에 도전해 메달을 받을 수 있습니다. 주행 중 `G` 또는 패드 `X`로 게임 AI와 개인 최고 고스트를 전환할 수 있습니다. 공개 사이트에는 이 변경을 배포하지 않았습니다.
+**[Legends 기록 도전](docs/circuit-driving.md#legends)**은 **서킷 주행 → Legends · 5**에서 시작합니다. 고정 사양 차량을 골라 세 코스에서 연습하세요. 북쪽에서는 실차 기록에 도전해 메달을 받을 수 있습니다. 주행 중 `G` 또는 패드 `X`로 게임 AI와 개인 최고 고스트를 전환할 수 있습니다.
 
-**[서킷 대회](docs/roadmap.md#competition)** · [1.52.1 로컬 빌드](#로컬에서-실행하기)에서는 차량 13대와 세 코스를 조합해 게임 AI의 고스트를 불러올 수 있습니다. **자유 주행 → AI와 함께 주행**을 켜면 같은 사양의 차와 [같은 노면에서 달립니다](docs/competition-live.md). [배틀](docs/circuit-driving.md#배틀)에서는 같은 사양, 동급, 직접 선택, 무작위 중 상대를 정하고 한 차씩 번갈아 앞에서 출발합니다. 후행은 깨끗하게 추월한 뒤 먼저 완주해야 이깁니다. 두 차가 모두 결승선을 넘으면 판정합니다. [레이스](docs/circuit-driving.md#레이스)에서는 2·4·6·8대가 1~5랩을 달립니다. 같은 차로 겨루거나, 단독 랩 기록이 비슷한 차를 자동 배정받거나, 상대마다 차를 고를 수 있습니다. 네 단계의 난이도와 정지·롤링 출발을 지원합니다.
+**[서킷 대회](docs/roadmap.md#competition)**에서는 차량 13대와 세 코스를 조합해 게임 AI의 고스트를 불러올 수 있습니다. **자유 주행 → AI와 함께 주행**을 켜면 같은 사양의 차와 [같은 노면에서 달립니다](docs/competition-live.md). [배틀](docs/circuit-driving.md#배틀)에서는 같은 사양, 동급, 직접 선택, 무작위 중 상대를 정하고 한 차씩 번갈아 앞에서 출발합니다. 후행은 깨끗하게 추월한 뒤 먼저 완주해야 이깁니다. 두 차가 모두 결승선을 넘으면 판정합니다. [레이스](docs/circuit-driving.md#레이스)에서는 2·4·6·8대가 1~5랩을 달립니다. 같은 차로 겨루거나, 단독 랩 기록이 비슷한 차를 자동 배정받거나, 상대마다 차를 고를 수 있습니다. 네 단계의 난이도와 정지·롤링 출발을 지원합니다.
 
 **[챔피언십 · 라이벌](docs/circuit-driving.md#events)**에서 한 차로 GP, 남쪽, 북쪽을 차례로 달리며 종합 우승에 도전하세요. 라이벌전에서는 서로 다른 구간을 공략하는 다섯 상대가 기다립니다. 한 명을 이길 때마다 다음 상대가 열립니다. 경기마다 대회 진행이 따로 저장됩니다.
 
@@ -36,7 +40,7 @@ python3 -m zipfile -e "artifacts/redline-fare-$version.zip" "artifacts/game-$ver
 python3 -m http.server 8751 --bind 127.0.0.1 --directory "artifacts/game-$version"
 ```
 
-서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 영업 기록은 **백업**(영어판 **Backups**)으로 옮길 수 있습니다. 서킷 기록과 고스트, 챔피언십과 라이벌 진행은 주행한 사이트에 남습니다. 이전 타이틀의 영어판 [v1.0.0](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)은 도심 주행만 포함합니다.
+서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 영업 기록은 **백업**(영어판 **Backups**)으로 옮길 수 있습니다. 산길과 서킷의 기록·고스트, 챔피언십과 라이벌 진행은 주행한 사이트에 남습니다. 이전 타이틀의 영어판 [v1.0.0](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)은 도심 주행만 포함합니다.
 
 **필라델피아 거리** · [네 구역의 주행 화면](docs/art-city.md)에서 브로드의 시청과 올드 시티의 쇼윈도, 강 건너 스카이라인을 확인하세요. 기둥을 쓰러뜨리면 불빛과 거리명도 함께 사라집니다.
 
@@ -92,6 +96,7 @@ npm run dev
 
 | 조작 | 키 |
 | --- | --- |
+| 첫 화면에서 산길 주행, 서킷 주행 | H, C |
 | 시험·운행 시작, 호출 수락 | Enter, F |
 | 가속·제동·조향, 핸드브레이크 | WASD 또는 방향키, Space |
 | 호출 수락·요청, 3D 안내, 차고, 시간대 | F, N, G, L |
@@ -142,11 +147,14 @@ npm run dev
 9. **Phase 14~16** · [세 서킷의 노면과 숲](docs/art-circuits.md), [필라델피아 거리](docs/art-city.md), [조명과 추적 카메라](docs/art-light.md)를 바꾸고 제동판과 승차 지점이 보이는 거리를 비교했습니다.
 10. **Phase 17** · 주행 영상에서 발견한 [가로등과 경사면 그림자 문제](docs/art-motion.md#영상으로-발견한-문제)를 고쳤습니다. [여섯 단계의 기준](docs/roadmap.md#post-launch)을 통과한 [1.39.0](docs/art-release.md)을 Legends 비교에 사용했습니다.
 11. **Phase 18~25** · [자료와 계측 기준](docs/legends-reference.md)을 정하고, [고정 사양 5대와 기록 도전](docs/legends-challenge.md)을 추가했습니다. [북쪽 15랩의 구간별 기록](docs/legends-sectors.md)과 [두 렌더러의 주행 성능](docs/legends-performance.md)을 확인할 수 있습니다.
+12. **Phase 26~40** · [서킷 대회](docs/competition-release.md)에 고스트, 배틀, 레이스와 챔피언십을 추가하고 [심야 추격전](docs/track-duel-results.md#night)에서 판정과 코너 안내를 확인했습니다.
+13. **Phase 41~50** · [하루나산](docs/haruna.md)에서 양방향 타임 어택과 배틀, 왕복, 라이벌 종합전을 추가했습니다. [일본차 5대](docs/haruna-cars.md)의 사양과 [단계별 검사](docs/mountain-results.md)를 기록했습니다.
 
 ## 문서 안내
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
 - [드라이빙 센터와 면허](docs/driving-center.md) — 접지 측정, 연습, 기능 시험과 도로주행, 저장 호환과 첫 영업
+- [하루나산 1.67.1 통합 검증](docs/haruna-candidate.md) · [노선과 기록](docs/haruna.md) · [차량별 제원과 주행](docs/haruna-cars.md) · [단계별 결과](docs/mountain-results.md)
 - [1.52.1 심야 배틀](docs/track-duel-results.md#night) · [추월 판정과 상대 편성](docs/track-duel.md) · [차량별 안내 검증](docs/track-duel-results.md#guide) · [효과음과 대회 음악](docs/track-duel-results.md#effects)
 - [1.47.1 대회 후보](docs/competition-release.md) · [48조건과 장시간 경기](docs/competition-performance.md) · [동일 ZIP 검증 절차](docs/competition-release-replay.md) · [미해결 목록과 배포 범위](docs/competition-release.md#open)
 - [1.40.1 통합 검증](docs/legends-release.md) · [Legends 단계별 근거](docs/legends.md) · [차량별 주행 재현](docs/legends-replay.md) · [같은 ZIP으로 전체 검사](docs/legends-release-replay.md)
@@ -175,6 +183,7 @@ npm run check:pages          # 배포 후 공개 주소와 로컬 빌드의 파�
 npm run test:circuit -- --track=gp --all --diagnose --record --repeat
 npm run test:circuit:practice -- --all   # 24개 구간 재시작
 npm run compare:circuits     # 저장한 원본 수치로 채택 기준 재확인
+node --import tsx dev/mountain/audit.ts  # 하루나산 두 경기의 결과·실시간 표본과 저장 호환성 대조
 npm run package:qa           # Python 3로 라이선스를 동봉한 빌드와 ZIP 대조
 npm run headless:smoke
 npm run playtest -- 20261219 # 트랙과 미니 시티 시나리오

@@ -24,21 +24,17 @@ declare global {
 
 // Observe the locally served application with short-lived CDP probes.
 // No built files, simulation state or game options are patched.
-export async function watch(
-  page: Page,
-  url: string,
-  dir: string,
-  fallback: boolean,
-  radio: number,
-  muted = false,
-) {
+export async function observeContest(page: Page, url: string, dir: string, battleOnly = false) {
   assert.equal(new URL(url).hostname, '127.0.0.1');
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Debugger.enable');
   const assets = join(dir, 'assets');
-  const entry = (prefix: string) => {
+  const entry = (prefix: string, marker = '') => {
     const found = readdirSync(assets).filter(
-      (f) => f.startsWith(prefix + '-') && f.endsWith('.js'),
+      (f) =>
+        f.startsWith(prefix + '-') &&
+        f.endsWith('.js') &&
+        (!marker || readFileSync(join(assets, f), 'utf8').includes(marker)),
     );
     assert.equal(found.length, 1);
     const file = found[0]!;
@@ -48,7 +44,7 @@ export async function watch(
     };
   };
   const main = entry('index'),
-    circuit = entry('circuit-session');
+    battle = entry('circuit', '.judge=new ');
   async function bind({ url, source }: ReturnType<typeof entry>, pattern: RegExp, name: string) {
     const matches = [...source.matchAll(pattern)];
     assert.equal(matches.length, 1, String(pattern));
@@ -69,8 +65,24 @@ export async function watch(
   }
   await bind(main, /(?=let\{sim:[\w$]+,renderer:[\w$]+\}=([\w$]+),)/g, 'zipSession');
   await bind(main, /setMix\([\w$]+\)\{(?=this\.mix\.master=)/g, 'duelEngine');
-  await bind(circuit, /(?=this\.judge=new [\w$]+\()/g, 'duelBattle');
-  await bind(circuit, /(?=this\.board=new [\w$]+\()/g, 'duelRace');
+  await bind(battle, /(?=this\.judge=new [\w$]+\()/g, 'duelBattle');
+  if (!battleOnly)
+    await bind(entry('circuit-session'), /(?=this\.board=new [\w$]+\()/g, 'duelRace');
+  return async () => {
+    await cdp.send('Debugger.disable');
+    await cdp.detach();
+  };
+}
+
+export async function watch(
+  page: Page,
+  url: string,
+  dir: string,
+  fallback: boolean,
+  radio: number,
+  muted = false,
+) {
+  const detach = await observeContest(page, url, dir);
   await installPad(page);
   await page.addInitScript(installClock, framePeriod);
   await page.addInitScript(installDrawCounter, fallback);
@@ -83,10 +95,7 @@ export async function watch(
     },
     { key: SETTINGS_KEY, radio, muted },
   );
-  return async () => {
-    await cdp.send('Debugger.disable');
-    await cdp.detach();
-  };
+  return detach;
 }
 
 export const click = (page: Page, selector: string) =>

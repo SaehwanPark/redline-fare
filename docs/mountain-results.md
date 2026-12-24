@@ -55,3 +55,7 @@
 ## 49A · 1.67.0 · [#186](https://github.com/SaehwanPark/redline-fare/pull/201)
 
 [경관과 등화](haruna.md) · `node --import tsx dev/mountain/scenery.ts` 42A 양방향 일치, `node --import tsx dev/mountain/forest.ts` 주간 정상·심야 헤어핀 2/2, 구역 전환·제동·상대 위치와 재시작 통과. `--gl` 심야 전환 차이 0픽셀. `npx vitest run tests/{audio,circuit-camera,circuit-reflection,circuit-regions,circuit-terrain,vehicle-visuals,mountain-pass}.test.ts` 15건 통과. 첫 CI의 절차 생성 출처 검사에서 도로변과 건물 2개가 누락됐다. 등화까지 3개를 등록하고 `npm run licenses:generate`와 `npx vitest run tests/procedural-credits.test.ts` 2건으로 확인했다.
+
+## 50A · 1.67.1 · [#187](https://github.com/SaehwanPark/redline-fare/pull/202)
+
+[통합 후보와 재현 절차](haruna-candidate.md) · 게임 소스 `7b4e69c` · `node --import tsx dev/mountain/audit.ts` · 필수 4/4 통과. 양쪽 2대씩 완주, 고스트 복원·GP 기록·도심 진입 일치. 1440×900 각 60초의 p95/p99는 WebGPU 16.8/16.8ms, WebGL2 16.7/16.8ms, 출발선 이후 최대 82·81콜. ZIP 9,140,974바이트.
