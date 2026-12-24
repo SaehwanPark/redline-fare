@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.58.1] - 2026-12-24
+
+- Check both vehicle widths, closing speed, guardrail clearance and upcoming bends before overtaking. Track contact-driven departures separately.
+
 ## [1.58.0] - 2026-12-24
 
 - Show directional braking advice and corner speeds. Use measured stock-car limits for Pro reference runs and compare hairpin entries and exits in the development build.
