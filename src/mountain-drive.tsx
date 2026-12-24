@@ -87,6 +87,16 @@ export async function driveMountain(
           )}
           {clock.fault && <strong>{en ? 'Invalid run' : '기록 무효'}</strong>}
         </aside>
+        {!idle && !done && guide.direction !== 0 && guide.distance <= length - s + 5 && (
+          <aside class="mp-turn" data-brake={guide.brake}>
+            <small>
+              {guide.brake ? (en ? 'Brake' : '감속') : en ? 'Target' : '권장'} · {guide.distance} m
+            </small>
+            <b>
+              {guide.direction > 0 ? '↱' : '↰'} {guide.targetKmh} <small>km/h</small>
+            </b>
+          </aside>
+        )}
         <aside class="mp-speed">
           {v.penalty && <strong>{en ? 'Power limited' : '출력 제한'}</strong>}
           <b>

@@ -1,29 +1,36 @@
-import { build, preview } from 'vite';
+import { build, preview, createServer, type Plugin } from 'vite';
 import { chromium } from 'playwright';
 import { resolve } from 'node:path';
 
-export async function lab() {
+function bridge(comparison: boolean): Plugin {
+  return {
+    name: 'mountain-check',
+    enforce: 'pre',
+    transform(src, id) {
+      if (!id.endsWith('/src/mountain-drive.tsx')) return;
+      const code = src
+        .replace(/(const session = runCenter\([\s\S]*?)(\{\s*sim,\s*renderer,)/, '$1observe(run,$2')
+        .replace(/\},\s*\);\s*function recover/, '})); function recover');
+      if (!code.includes('observe(run,')) throw Error('Missing probe');
+      if (comparison)
+        return "import {compare as observe} from '../dev/mountain/comparison';\n" + code;
+      return "import {observe} from '../dev/mountain/probe';\n" + code;
+    },
+  };
+}
+
+if (process.argv.includes('--compare')) {
+  const server = await createServer({ plugins: [bridge(true)], server: { host: '127.0.0.1' } });
+  await server.listen();
+  server.printUrls();
+}
+
+export async function lab(comparison = false) {
   const outDir = resolve('artifacts/mountain/lab');
   await build({
     logLevel: 'error',
     build: { outDir },
-    plugins: [
-      {
-        name: 'mountain-check',
-        enforce: 'pre',
-        transform(src, id) {
-          if (!id.endsWith('/src/mountain-drive.tsx')) return;
-          const code = src
-            .replace(
-              /(const session = runCenter\([\s\S]*?)(\{\s*sim,\s*renderer,)/,
-              '$1observe(run,$2',
-            )
-            .replace(/\},\s*\);\s*function recover/, '})); function recover');
-          if (!code.includes('observe(run,')) throw Error('Missing probe');
-          return "import {observe} from '../dev/mountain/probe';\n" + code;
-        },
-      },
-    ],
+    plugins: [bridge(comparison)],
   });
   const server = await preview({ build: { outDir }, preview: { host: '127.0.0.1', port: 4195 } });
   const browser = await chromium.launch({ channel: 'chrome' });

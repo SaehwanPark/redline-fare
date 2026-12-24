@@ -11,3 +11,7 @@
 ## 42B · 1.57.0 · [#175](https://github.com/SaehwanPark/redline-fare/pull/190)
 
 `node --import tsx dev/mountain/practice.ts` · Chrome Civic 41001, 다운힐 고속 진입 106.227km/h·업힐 연속 헤어핀 94.931km/h, 재시작 후 네 바퀴와 첫 안내 일치. 60,592틱 직후 재접속 시 고스트 누락을 임시 사본으로 수정하고 496.205초 고스트를 두 번 복원. `npx vitest run tests/{mountain-record,circuit-ghost,circuit-practice,legend-storage}.test.ts` · 저장·재생 10건 통과.
+
+## 43A · 1.58.0 · [#176](https://github.com/SaehwanPark/redline-fare/pull/191)
+
+`node --import tsx dev/mountain/pace.ts` · 41001 Pro 4/4 유효 완주, 이탈·접촉 0, [지정 헤어핀](haruna.md) 안내 대비 최저 속도 차 0.70km/h 미만. `node --import tsx dev/mountain/advice.ts` 및 `npx vitest run tests/{mountain-pace,corner-guide,open-track}.test.ts` · Chrome N 전환과 계약 9건 통과.
