@@ -43,3 +43,7 @@
 ## 47C · 1.64.0 · [#183](https://github.com/SaehwanPark/redline-fare/pull/198)
 
 [NSX 비교](haruna-cars.md) · `node --import tsx dev/mountain/nsx.ts` 정지·가감속·좌우 복귀와 기존 3대 일치, `pair.ts nsx` Pro AE86 대결 2/2(60,682·61,014틱), `vehicle.ts nsx` Chrome 선택 13/13, `npx vitest run tests/{mountain-cars,vehicle-rig,vehicle-visuals,drivetrain,suspension,upgrades-progression}.test.ts` 36건 통과.
+
+## 48A · 1.65.0 · [#184](https://github.com/SaehwanPark/redline-fare/pull/199)
+
+[왕복 절차](haruna.md) · `npx vitest run tests/{mountain-trip,mountain-record}.test.ts` 10건, `node --import tsx dev/mountain/trip.ts` Chrome Civic 1회와 `--en` 인계 통과. 59,141.72924 + 59,884.37662 = 119,026.10586틱, 표시 16:31.884 일치.
