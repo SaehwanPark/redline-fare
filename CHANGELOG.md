@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.49.1] - 2026-12-24
+
+- Measure cornering, braking and launches at 120 Hz for all 13 cars. Archive the effective setups, independent repeat checks and speed curves for the circuit guide.
+
 ## [1.49.0] - 2026-12-24
 
 - Choose a matching, class, custom or random opponent and a Rookie to Expert AI for battles. Tune the other road car separately and keep both setups through role changes and rematches.
