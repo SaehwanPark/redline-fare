@@ -960,6 +960,9 @@ export class VehiclePhysicsRig {
       rawInput.gearShiftRequest,
       dt,
       this.scratchDriveOut,
+      this.preset.drivetrain.activeCenter
+        ? Math.max(this.wheelSlipRatios[2]!, this.wheelSlipRatios[3]!)
+        : 0,
     );
     if (race) {
       const input = race.input;
@@ -1351,8 +1354,8 @@ export class VehiclePhysicsRig {
 
       // Track TCS & ABS feedback ratios
       const isDriven =
-        (this.preset.drivetrain.frontTorqueSplit > 0.05 && isFront) ||
-        (this.preset.drivetrain.frontTorqueSplit < 0.95 && !isFront);
+        (this.drivetrainState.frontShare > 0.05 && isFront) ||
+        (this.drivetrainState.frontShare < 0.95 && !isFront);
       if (isDriven && slipRatio > 0) {
         drivenSlipAccum += slipRatio;
         drivenCount += 1;
@@ -2072,6 +2075,7 @@ export class VehiclePhysicsRig {
     }
     snap.maxRpm = this.preset.drivetrain.maxRpm;
     snap.mountain = this.preset.mountain;
+    snap.frontTorqueShare = this.drivetrainState.frontShare;
     snap.drivetrain = this.preset.drivetrain.type;
     snap.drivingMode = this.drivingMode;
     snap.presetId = this.preset.id;
@@ -2102,7 +2106,7 @@ export class VehiclePhysicsRig {
     snap.groundedWheels = groundedCount;
     snap.tireCue = tireCue(
       snap,
-      this.preset.drivetrain.frontTorqueSplit,
+      this.drivetrainState.frontShare,
       this.preset.tire.slipRatioPlateauStart,
     );
     snap.uprightDot = this.scratchUp.y;

@@ -122,7 +122,15 @@ export function buildCoachwork(p: VehiclePreset) {
     trim.box(0x626a76, [w * 0.84, 0.013, 0.032], [0, -0.613 + i * 0.065, -l - 0.026]);
   raisedLens(trim, rubber, [0, -0.477, l + 0.04], 0.57, 0.195, 0.064);
   tailFinish(p, trim, paint, hatch, roof, lip);
-  if (stock?.id === 'evo6') {
+  if (stock?.id === 'r32') {
+    for (const sign of [-1, 1]) {
+      paint.box(white, [0.09, 0.205, 0.27], [sign * w * 0.68, 0.03, l - 0.247], 0.03);
+      trim.box(0x181f27, [0.34, 0.084, 0.04], [sign * w * 0.59, -0.384, -l - 0.033]);
+      paint.box(white, [0.082, 0.13, 1.6], [sign * w, -0.689, 0], 0.021);
+    }
+    paint.box(white, [1.75 * w, 0.061, 0.238], [0, 0.119, l - 0.223], 0.025);
+    brakes.box(white, [0.3, 0.036, 0.038], [0, 0.101, l - 0.115]);
+  } else if (stock?.id === 'evo6') {
     // Twin rear blades with tall triangular end supports and inset cooling slots.
     for (const sign of [-1, 1]) {
       paint.box(white, [0.083, 0.347, 0.29], [sign * w * 0.845, 0.091, l - 0.217], 0.028);

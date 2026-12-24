@@ -48,6 +48,7 @@ export interface DrivetrainConfig {
   type: DrivetrainType;
   /** Front axle torque split (0 = pure RWD, 1 = pure FWD, 0.4-0.55 = AWD). */
   frontTorqueSplit: number;
+  activeCenter?: boolean;
   torqueCurve?: readonly (readonly [number, number])[];
   peakTorqueNm: number;
   idleRpm: number;

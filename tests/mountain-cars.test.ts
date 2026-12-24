@@ -35,6 +35,19 @@ const ratings = {
     kw: 206,
     peak: 6500,
   },
+  r32: {
+    mass: 1430,
+    wheelbase: 2615,
+    tracks: [1480, 1480],
+    radius: 315.7,
+    gears: [3.214, 1.925, 1.302, 1, 0.752],
+    final: 4.111,
+    reverse: 3.369,
+    nm: 353,
+    rpm: 4400,
+    kw: 206,
+    peak: 6800,
+  },
 };
 
 it.each(mountainModels)(
