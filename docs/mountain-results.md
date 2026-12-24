@@ -27,3 +27,7 @@
 ## 45A · 1.60.0 · [#179](https://github.com/SaehwanPark/redline-fare/pull/194)
 
 [GC8 사양과 비교](haruna-cars.md) · `node --import tsx dev/mountain/gc8.ts`, `limits.ts`, `pair.ts gc8`, `vehicle.ts gc8` · 41001 Pro 대 Schuylkill AWD 양쪽 완주 2/2(56,803·56,955틱), 좌우 반전 각 11틱, Chrome 가감속·접지·복귀 1/1. `npx vitest run tests/{mountain-cars,mountain-record,drivetrain,vehicle-rig,vehicle-visuals,corner-guide,presets,audio,circuit-field}.test.ts` · 26건 통과.
+
+## 46A · 1.61.0 · [#180](https://github.com/SaehwanPark/redline-fare/pull/195)
+
+[Evolution VI 결과](haruna-cars.md) · `node --import tsx dev/mountain/evo6.ts` 직진과 헤어핀 8회, `limits.ts`·`pair.ts evo6` Pro GC8 대결 2/2(56,122·55,683틱), `vehicle.ts evo6 gc8 evo6` Chrome 3/3, `npx vitest run tests/{mountain-cars,mountain-ayc,mountain-record,drivetrain}.test.ts` 12건 통과.

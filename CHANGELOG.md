@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.61.0] - 2026-12-24
+
+- Add the Lancer Evolution VI GSR and a torque-conserving approximation of rear Active Yaw Control on Haruna.
+
 ## [1.60.0] - 2026-12-24
 
 - Add the fixed-spec GC8 WRX STi Version VI to Haruna with its own five-speed drivetrain, body, engine mix, measured guide and versioned records.
