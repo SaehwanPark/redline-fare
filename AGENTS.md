@@ -38,6 +38,8 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [Phase 34~40 추격전](docs/track-duel.md)의 [단계별 기록](docs/track-duel-results.md)은 1.47.1을 기준으로 판정·상대 편성, 사양별 코너 안내, 주행음과 대회 음악을 검증한다. 일반차 물리 3과 Legends 물리 4·고정 사양 1을 유지한다. [1.52.1 통합 확인](docs/track-duel-results.md#night)은 같은 ZIP의 S1 Classic, GP S2 Breakaway와 2대 레이스다. `node scripts/duel-night.mjs`로 보관한 계측을 대조한다. [촬영과 재현](docs/track-duel-results.md#night-replay)에서 S1은 심야, 대회 음악 끄기, 게임 주행음만 사용한다. 외부 공개는 별도 결정이다.
 
+[1.53.0 서킷 대회](docs/circuit-driving.md)의 이탈 감속과 복귀는 `tests/race.test.ts`에서 확인한다. `node --import tsx dev/duel/legends-pace.ts`로 세 코스 S1에서 Pro ID.R과 GT3 RS의 양쪽 역할을 비교한다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서

@@ -1,3 +1,6 @@
+import { guideProfile } from '../../data/guide-profile';
+import { STOCK_ASSISTS } from '../../shared/driver-settings';
+import { guidePlan } from '../../shared/circuit/guide';
 import { styles, type DriverStyle } from '../../shared/circuit/difficulty';
 import { computeMaxSteerAngleRad } from '../../physics/input-assist';
 import { clamp, smoothstep, yawFromQuat } from '../../shared/math';
@@ -67,7 +70,17 @@ export class CircuitDriver {
     readonly seed: number,
     readonly pace = 1,
     readonly style: DriverStyle = styles.Pro,
+    spec?: VehiclePreset,
   ) {
+    // Legends have measured speed-dependent downforce and braking curves.
+    // Keep scripted rivals on their authored plans.
+    if (spec?.track && !style.specialty) {
+      const profile = guideProfile(spec, 'Sport', STOCK_ASSISTS);
+      const { limits } = guidePlan(track, profile, 'safe');
+      const scale = pace * Math.sqrt(style.corner / styles.Pro.corner);
+      this.plan = Float64Array.from(limits, (v) => Math.min(85, v * scale));
+      return;
+    }
     this.plan = brakingPlan(
       track,
       style.corner * pace ** 2,
@@ -196,7 +209,10 @@ export class CircuitDriver {
       }
     }
     const own = self.spec.halfWidthM;
-    const headway = 8 + v.speedMs * 0.55;
+    // At 50 m/s the usual gap exceeds the 34 m attack window. Keep
+    // Legends close enough to try a pass, including after losing the lead.
+    const legendsDuel = !!self.duelClearance && !!self.spec.track && !this.style.specialty;
+    const headway = 8 + v.speedMs * (legendsDuel ? 0.32 : 0.55);
     if (this.passing >= 0 && cars[this.passing]!.withdrawn) this.passing = -1;
     if (this.passing >= 0) {
       const rival = cars[this.passing]!;
@@ -238,7 +254,11 @@ export class CircuitDriver {
         delta = v.speedMs - rival.state.speedMs;
       // A battle chaser can be speed matched to a slower leader by the
       // headway controller. Wait for a sustained gap in pace before attacking.
-      if (this.chaser && Math.abs(delta) < 0.5 && this.limit > rival.state.speedMs + 5)
+      if (
+        (this.chaser || legendsDuel) &&
+        Math.abs(delta) < 0.5 &&
+        this.limit > rival.state.speedMs + 5
+      )
         this.following++;
       else this.following = 0;
       const margin = own + rival.spec.halfWidthM + 0.65;

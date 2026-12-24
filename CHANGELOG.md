@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.53.0] - 2026-12-24
+
+- Allow excursions through intermediate gates in battles and races. After one second off track, slow the car toward 36 km/h until it rejoins. Start, lap and finish lines still require a wheel on track.
+- Give Legends opponents car-specific cornering and braking targets and leave less space when chasing in battles. Keep scripted rival challenges and solo timing unchanged.
+
 ## [1.52.1] - 2026-12-24
 
 - Pin the circuit duel candidate and capture a night Classic sector from the packaged game with music off. Check the finish, role change, and race exit against the same archive.
