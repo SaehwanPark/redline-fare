@@ -1,5 +1,7 @@
 # 군마현 33번 지방도 · 판본 1
 
+[주행 방법](#주행-방법) · [일본차 5대](haruna-cars.md) · [단계별 검증](mountain-results.md) · [통합 후보와 재현 절차](haruna-candidate.md)
+
 ## 변환 전 기준
 
 - [OpenStreetMap](https://www.openstreetmap.org/copyright) © OpenStreetMap contributors, ODbL 1.0. Overpass 2026-12-24 06:18:21 UTC의 33번 지방도 노드 2075596577에서 1034113279까지를 다운힐 원본으로 고정한다. 양 끝 약 180m는 진입·감속용이다. 노드 간격은 가변이다. 약 3m마다 단면을 두고 원본 노드에서 보간선까지 수평 4m 이내, [국토지리원 표고](https://maps.gsi.go.jp/help/use.html) DEM5A(5m 격자)의 같은 위치 높이에서 5m 이내를 요구한다. 사면·수림·노면 턱은 저역 통과 평활화로 줄인다.

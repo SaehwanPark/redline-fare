@@ -6,10 +6,11 @@ import { mountainOrder } from '../../src/shared/mountain-cars';
 import { formatTime } from '../../src/shared/circuit/timing';
 import type { RunReport } from './candidate';
 import { checkRound } from './budget';
-import { folder, hash, verifiedSite } from './site';
+import { build, folder, hash, verifiedSite } from './site';
 
 type Evidence = {
   manifest: ReturnType<typeof verifiedSite>['manifest'];
+  notices: string;
   down: RunReport;
   up: RunReport;
   selection: {
@@ -26,11 +27,20 @@ function saved(): Evidence {
 }
 function fresh(): Evidence {
   const { manifest } = verifiedSite();
+  // generate-licenses --dist appends the downloadable maps and software
+  // notices to the source attribution. Verify both parts of the shipped file.
+  const notices = readFileSync(join(build, 'ASSETS_LICENSE.md'), 'utf8');
+  const source = readFileSync('ASSETS_LICENSE.md', 'utf8').replaceAll('\r\n', '\n');
+  assert(notices.startsWith(source));
+  assert.equal(
+    manifest.files['assets-manifest.json']!.sha256,
+    hash(readFileSync('assets-manifest.json')),
+  );
   const read = <T>(name: string): T =>
     JSON.parse(readFileSync(join(folder, name + '.json'), 'utf8'));
-  return { manifest, down: read('down'), up: read('up'), selection: read('selection') };
+  return { manifest, notices, down: read('down'), up: read('up'), selection: read('selection') };
 }
-function audit({ manifest: m, down, up, selection }: Evidence) {
+function audit({ manifest: m, notices, down, up, selection }: Evidence) {
   assert.equal(m.version, '1.67.1');
   assert.match(m.revision, /^[0-9a-f]{40}$/);
   assert.match(m.zip, /^[0-9a-f]{64}$/);
@@ -43,9 +53,11 @@ function audit({ manifest: m, down, up, selection }: Evidence) {
   const road = hash(readFileSync('public/circuits/haruna.json'));
   assert.equal(m.files['circuits/haruna.json']!.sha256, road);
   assert.equal(m.files['licenses/haruna.json']!.sha256, road);
-  assert.match(m.files['ASSETS_LICENSE.md']!.sha256, /^[0-9a-f]{64}$/);
-  if (pack || process.argv.includes('--local'))
-    assert.equal(m.files['ASSETS_LICENSE.md']!.sha256, hash(readFileSync('ASSETS_LICENSE.md')));
+  assert.equal(m.files['ASSETS_LICENSE.md']!.sha256, hash(notices));
+  assert(notices.includes('© OpenStreetMap contributors') && notices.includes('国土地理院'));
+  assert(notices.includes('[Mount Haruna · Circuit Data Pack](licenses/haruna.json)'));
+  for (const [, path] of notices.matchAll(/\]\((LICENSE|licenses\/[^)]+)\)/g))
+    assert(m.files[path!], path);
   assert.equal(down.browser, up.browser);
   assert.deepEqual(selection.errors, []);
   assert.deepEqual(selection.roster, mountainOrder);
