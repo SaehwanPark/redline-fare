@@ -55,7 +55,7 @@ export function grassRoots(track: Track, tiles: readonly { floor: Strip }[]) {
       if (width < reach * 2 || a.kerb || b.kerb) continue;
       const margin = reach / width;
       const historic = track.id === 'south';
-      const length = (b.s || track.length) - a.s;
+      const length = (track.closed ? b.s || track.length : b.s) - a.s;
       const hill = 0.5 + 0.5 * Math.cos(a.x * 0.125 + a.z * 0.152);
       const count = Math.floor(length * (0.81 + hill * 1.33 + (historic ? 0.91 : 0)) + rng.next());
       for (const side of [-1, 1]) {

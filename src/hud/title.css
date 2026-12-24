@@ -218,3 +218,13 @@
     padding-inline: 10px;
   }
 }
+.title-menu .title-pass {
+  color: #ffdc8c;
+  border-color: #ffca5c;
+}
+@media (max-width: 900px) {
+  .title-secondary .title-link {
+    font-size: 15px;
+    gap: 6px;
+  }
+}

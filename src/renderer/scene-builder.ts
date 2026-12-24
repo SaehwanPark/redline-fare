@@ -274,7 +274,7 @@ export function buildWhiteboxScene(
       ? landscape(track, scene, disposables, batches!, useNodes, skyline, groundCorner)
       : undefined;
   const clearance = new ChaseClearance(layout);
-  if (track && track.id !== 'lab')
+  if (track?.closed && track.id !== 'lab')
     trackSide(track, scene, disposables, batches!, skyline, clearance);
   return {
     quayBeam,

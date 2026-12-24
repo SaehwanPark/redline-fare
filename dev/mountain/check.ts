@@ -1,7 +1,13 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { HeadlessSimulation } from '../../src/core';
 import { CircuitDriver } from '../../src/core/competition/driver';
-import { circuitLayout, reverseRoute, type Track } from '../../src/shared/circuit/track';
+import {
+  circuitLayout,
+  parseTrack,
+  reverseRoute,
+  type Track,
+} from '../../src/shared/circuit/track';
 import { LapClock } from '../../src/shared/circuit/timing';
 import { GhostRecorder } from '../../src/shared/circuit/ghost';
 import { slope } from './slope';
@@ -22,7 +28,7 @@ async function run(track: Track) {
     const state = sim.getSnapshot();
     const cars = [{ spec: sim.getPreset(), state, loc: clock.loc }];
     let ghosts = 0;
-    for (let i = 0; i < 120 * 120; i++) {
+    for (let i = 0; i < 120 * 1200; i++) {
       const input = driver.drive(cars, 0);
       if (clock.finished) {
         input.throttle = 0;
@@ -56,6 +62,8 @@ async function run(track: Track) {
     sim.dispose();
   }
 }
-const track = slope();
+const track = process.argv.includes('--haruna')
+  ? parseTrack(JSON.parse(readFileSync('public/circuits/haruna.json', 'utf8')), 'haruna')
+  : slope();
 await run(track);
 await run(reverseRoute(track));

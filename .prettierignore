@@ -14,3 +14,4 @@ tools/osm-pipeline/.venv
 tools/osm-pipeline/philly_source.geojson
 dev/circuit/*.json
 public/circuits/*.json
+tools/haruna/samples.json

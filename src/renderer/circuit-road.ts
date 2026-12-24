@@ -77,7 +77,7 @@ export function roadGeometry(track: Track, tiles: ReturnType<typeof circuitTiles
               upstream,
               p.runoff,
             );
-            uv.push(edge(p, band), p === a ? a.s : b.s || track.length);
+            uv.push(edge(p, band), p === a ? a.s : track.closed ? b.s || track.length : b.s);
           } else {
             // UV seams for the non-node atlas must not interpolate across
             // neighbouring materials. Expand only this legacy path.

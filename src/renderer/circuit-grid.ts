@@ -163,6 +163,17 @@ function alternation(t: Node<'float'>) {
 export function gridPaint(track: Track, resources: Disposable[]) {
   const lateral = uv().x,
     s = uv().y;
+  if (!track.closed) {
+    const edge = fwidth(lateral).mul(0.5).clamp(0.002, 0.08);
+    const yellow = smoothstep(float(0.075).sub(edge), edge.add(0.075), lateral.abs()).oneMinus();
+    const line = s.abs().min(s.sub(track.length).abs());
+    return {
+      white: smoothstep(0.14, 0.22, line).oneMinus(),
+      yellow,
+      black: float(0),
+      stain: float(0),
+    };
+  }
   const half = track.points[0]!.left;
   const x = lateral.add(half).mul(20 / half);
   const y = s.min(1).div(0.32);

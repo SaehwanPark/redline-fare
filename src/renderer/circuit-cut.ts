@@ -16,7 +16,7 @@ export function cuttings(track: Track, field: ReturnType<typeof relief>) {
   const c = new THREE.Color();
   const { points } = track;
   for (const side of [-1, 1]) {
-    for (let i = 0; i <= points.length; i++) {
+    for (let i = 0; i < points.length + Number(track.closed); i++) {
       const p = points[i % points.length]!;
       const r = edge(p, 4 * side),
         x = p.x + p.rx * r,

@@ -66,6 +66,14 @@ export function TitleScreen({
               {snapshot.settings.language === 'ko' ? '서킷 주행' : 'Circuit driving'}{' '}
               <kbd aria-hidden="true">{connectedPad() ? 'X' : 'C'}</kbd>
             </button>
+            <button
+              class="title-link title-pass"
+              type="button"
+              aria-keyshortcuts="H"
+              onClick={actions.onMountain}
+            >
+              {snapshot.settings.language === 'ko' ? '산길 주행' : 'Mountain Pass'} <kbd>H</kbd>
+            </button>
           </div>
           <div class="title-links">
             <button

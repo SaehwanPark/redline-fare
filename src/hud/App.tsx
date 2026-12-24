@@ -22,6 +22,7 @@ import { Icon } from './Icons';
 export interface HudActions {
   onStart(): void;
   onPractice(): void;
+  onMountain(): void;
   onCircuit(): void;
   onOpenSettings(): void;
   onOpenBackup(): void;

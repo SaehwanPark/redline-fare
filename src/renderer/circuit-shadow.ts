@@ -42,7 +42,9 @@ export class CircuitShadow {
   update(mesh: THREE.Mesh, chassis: THREE.Object3D, loc: TrackPosition) {
     const origin = chassis.position;
     const { points } = loc.track;
-    const start = loc.index + points.length - side;
+    const start = loc.track.closed
+      ? loc.index + points.length - side
+      : Math.max(0, Math.min(loc.index - side, points.length - strips - 1));
     const vertices = this.surface;
     for (let j = 0; j <= strips; j++) {
       const p = points[(start + j) % points.length]!;
