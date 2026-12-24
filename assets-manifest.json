@@ -1666,6 +1666,29 @@
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
       "lazy": true
+    },
+    {
+      "path": "tools/haruna/samples.json",
+      "name": "Haruna · road and elevation samples",
+      "purpose": "Gunma 33 · two-lane road profile for downhill and uphill runs",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "author": "© OpenStreetMap contributors · 出典：国土地理院 地理院タイル（標高タイル（基盤地図情報数値標高モデル））・道路中心線を加工して作成 https://maps.gsi.go.jp/help/use.html",
+      "license": "ODbL-1.0 (roads) + PDL-1.0 (GSI)",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/circuits/haruna.json",
+      "name": "Mount Haruna · Circuit Data Pack",
+      "purpose": "Gunma 33 · two-lane road profile for downhill and uphill runs",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "author": "© OpenStreetMap contributors · 出典：国土地理院 地理院タイル（標高タイル（基盤地図情報数値標高モデル））・道路中心線を加工して作成 https://maps.gsi.go.jp/help/use.html",
+      "license": "ODbL-1.0 (roads) + PDL-1.0 (GSI)",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "modified": true,
+      "lazy": true,
+      "download": "licenses/haruna.json"
     }
   ]
 }
