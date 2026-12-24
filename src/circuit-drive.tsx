@@ -44,6 +44,7 @@ export async function drive(
     if (event) return true;
     solo.hood = setup.hood;
     solo.guide = setup.guide;
+    if (contest?.kind === 'battle') return true;
     return writeSetup(solo);
   }
   const route =
@@ -56,7 +57,12 @@ export async function drive(
   const grid = contest?.kind === 'race' ? raceGrid(track, setup, contest) : null;
   const spec = grid?.[0]?.preset ?? circuitPreset(setup);
   const fixed = setup.group === 'legends';
-  const seed = contest?.kind === 'race' ? contest.seed : 71;
+  const seed =
+    contest?.kind === 'race'
+      ? contest.seed
+      : contest?.opponent?.kind === 'random'
+        ? contest.opponent.seed
+        : 71;
   const start = grid
     ? grid[0]!.start
     : route
@@ -79,7 +85,7 @@ export async function drive(
     contest?.kind === 'race' && grid
       ? new Race(sim, track, grid, contest.laps, seed)
       : contest?.kind === 'battle' && route
-        ? new Battle(sim, track, route, spec, sim.getDrivingMode(), contest, 71)
+        ? new Battle(sim, track, route, spec, sim.getDrivingMode(), contest, seed)
         : null;
   const field =
     game?.field ??
@@ -95,7 +101,7 @@ export async function drive(
           71,
         )
       : null);
-  const names = grid?.map((e) => e.preset.name.split(' · ')[0]!) ?? [];
+  const names = game?.field.entries.map((e) => e.preset.name.split(' · ')[0]!) ?? [];
   let renderer: RendererController;
   try {
     renderer = await RendererController.create(canvas, layout, sim.getPreset());
@@ -188,7 +194,7 @@ export async function drive(
     };
     const panels =
       game instanceof Battle
-        ? battlePanels(game.judge, game.progress, game.route, actions)
+        ? battlePanels(game.judge, game.progress, game.route, actions, names[1]!)
         : game
           ? racePanels(game.board, game.countdown, game.ticks, names, actions)
           : undefined;

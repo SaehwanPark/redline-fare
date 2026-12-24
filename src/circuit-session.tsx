@@ -20,6 +20,11 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       failed = false;
     let contest: Contest | null = null;
     let lobby: CompetitionLobby | null = null;
+    let duel = battleChoice;
+    let duelSetup: Setup | null = null;
+    function selected() {
+      return contest?.kind === 'battle' && !lobby ? (duelSetup ?? setup) : setup;
+    }
     let menuId = 0;
     function events() {
       lobby = new CompetitionLobby(setup);
@@ -27,6 +32,11 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       menu();
     }
     function selectContest(next: Contest | null) {
+      if (next?.kind === 'battle') {
+        if (next === battleChoice) next = duel;
+        else duel = next;
+        duelSetup ??= { ...setup };
+      }
       contest = next;
       failed = false;
       menu();
@@ -45,7 +55,11 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
     function change(s: Setup) {
       if (s.id !== setup.id && contest?.kind === 'race')
         contest = { ...contest, laps: raceChoice(s.id).laps };
-      setup = s;
+      if (contest?.kind === 'battle') duelSetup = s;
+      else {
+        setup = s;
+        duelSetup = null;
+      }
       failed = false;
       menu();
     }
@@ -82,14 +96,14 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       else if (lobby) {
         if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) void go();
       } else if (e.code === 'KeyB') selectContest(battleChoice);
-      else if (e.code === 'KeyN') change({ ...setup, guide: !setup.guide });
+      else if (e.code === 'KeyN') change({ ...selected(), guide: !selected().guide });
       else if (!contest && setup.attack && e.code === 'KeyG') change(nextGhost(setup));
       else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) void go();
     }
     function menu() {
       onPad = setupPad;
       window.addEventListener('keydown', key);
-      const map = index[setup.id];
+      const map = index[selected().id];
       const token = ++menuId;
       if (lobby) {
         const { book, page } = lobby;
@@ -130,7 +144,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
         );
         return;
       }
-      const k = recordKey(setup, map.version, settings);
+      const k = recordKey(selected(), map.version, settings);
       const best = contest ? null : readLap(k, map.length);
       const show = (seconds: number) =>
         render(
@@ -139,7 +153,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
             events={events}
             selectContest={selectContest}
             language={settings.language}
-            setup={setup}
+            setup={selected()}
             best={seconds}
             loading={loading}
             failed={failed}
@@ -159,7 +173,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       if (loading) return;
       const event = lobby?.enter(setup) ?? null;
       if (lobby && !event) return;
-      const id = event?.setup.id ?? setup.id;
+      const id = event?.setup.id ?? selected().id;
       loading = true;
       failed = false;
       menu();
@@ -175,7 +189,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
           canvas,
           hud,
           settings,
-          setup,
+          selected(),
           track,
           event?.contest ?? contest,
           event,

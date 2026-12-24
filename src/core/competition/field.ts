@@ -40,8 +40,11 @@ export class CircuitField {
     this.physics = sim.createCircuitField(entries);
     this.sound = createNpcRenderBuffer(entries.length - 1);
     this.sound.count = entries.length - 1;
+    const duelClearance =
+      leader < 0 ? 0 : entries[0]!.preset.halfLengthM + entries[1]!.preset.halfLengthM;
     this.cars = entries.map(({ preset: spec, start, pace, style }, i) => ({
       spec,
+      duelClearance,
       withdrawn: false,
       state: this.physics.snapshots[i]!,
       contact: this.physics.contacts[i]!,

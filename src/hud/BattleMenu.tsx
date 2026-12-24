@@ -1,3 +1,6 @@
+import { levels } from '../shared/circuit/difficulty';
+import { sessionSeed } from '../session-seed';
+import { customCar } from './BattlePair';
 import type { ComponentChildren } from 'preact';
 import type { Duel } from '../shared/circuit/contest';
 import type { Section } from '../shared/circuit/practice';
@@ -14,6 +17,11 @@ interface Props {
 }
 export function BattleMenu({ en, contest: c, change, routes, children, setup }: Props) {
   const t = (ko: string, eng: string) => (en ? eng : ko);
+  const formats = ['oneMake', 'class', 'open', 'random'] as const;
+  const type = c.opponent?.kind ?? 'oneMake';
+  const labels = en
+    ? ['Same setup', 'Class · ±5%', 'Custom', 'Random']
+    : ['동일 사양', '동급 · ±5%', '직접 선택', '무작위'];
   return (
     <>
       <div class="ct-choice ct-rule" role="group" aria-label={t('승리 조건', 'Win condition')}>
@@ -50,10 +58,49 @@ export function BattleMenu({ en, contest: c, change, routes, children, setup }: 
           </select>
         </label>
       </div>
+      <div class="ct-selects ct-opponent-policy">
+        <label>
+          {t('상대 편성', 'Opponent')}
+          <select
+            class="ct-format"
+            value={type}
+            onChange={(e) => {
+              const kind = formats[e.currentTarget.selectedIndex]!;
+              const opponent =
+                kind === 'open'
+                  ? customCar(setup.group === 'legends' && setup.legend === 'idr' ? 'evo' : 'idr')
+                  : kind === 'random'
+                    ? { kind, seed: sessionSeed(null) }
+                    : { kind };
+              change({ ...c, opponent });
+            }}
+          >
+            {formats.map((f, i) => (
+              <option value={f}>{labels[i]}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t('AI 난이도', 'AI level')}
+          <select
+            class="ct-level"
+            value={c.level ?? 'Pro'}
+            onChange={(e) => change({ ...c, level: levels[e.currentTarget.selectedIndex]! })}
+          >
+            {levels.map((l) => (
+              <option value={l}>{l}</option>
+            ))}
+          </select>
+        </label>
+      </div>
       <div class="ct-rules">
         <b>
-          {t('동일 사양', 'Equal cars')} · {setup.group === 'legends' ? 'Sport' : setup.mode} ·{' '}
-          {t('1초 간격', '1 s stagger')}
+          {type === 'class'
+            ? t('양쪽 순정 Sport', 'Both stock Sport')
+            : type === 'random'
+              ? t('상대 순정 Sport', 'AI stock Sport')
+              : labels[formats.indexOf(type)]}{' '}
+          · {t('1초 간격', '1 s stagger')}
         </b>
         <p>
           {t(

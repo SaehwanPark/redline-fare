@@ -1,13 +1,31 @@
+import type { DrivingMode } from '../presets';
+import type { UpgradeLoadout } from '../upgrades';
+import type { Difficulty } from './difficulty';
+import type { Model } from './grid';
 import { sections, type Section } from './practice';
 import type { CourseId } from './setup';
+
+export type Opponent =
+  | { kind: 'oneMake' }
+  | { kind: 'class' }
+  | { kind: 'random'; seed: number }
+  | { kind: 'open'; model: Model; mode: DrivingMode; parts: UpgradeLoadout };
 
 export interface BattleSetup {
   rule: 'classic' | 'breakaway';
   leader: 0 | 1;
   route: number;
   rival?: number;
+  level?: Difficulty;
+  opponent?: Opponent;
 }
-export const defaultBattle: BattleSetup = { rule: 'classic', leader: 1, route: 0 };
+export const defaultBattle: BattleSetup = {
+  rule: 'classic',
+  leader: 1,
+  route: 0,
+  level: 'Pro',
+  opponent: { kind: 'oneMake' },
+};
 export function battleRoutes(id: CourseId, map: { length: number; sectors: number[] }): Section[] {
   return [...sections(id, map).slice(-3), { name: 'Full', from: 0, to: map.length }];
 }

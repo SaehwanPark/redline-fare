@@ -45,7 +45,16 @@ export function arenaControls(page: Page, device: Device, prefix: string) {
           .locator(selector + ' option')
           .nth(index)
           .innerText();
-        await page.keyboard.type(label.split(' · ')[0]!);
+        if (/^[가-힣]/.test(label)) {
+          // Playwright's insertText cannot drive native select typeahead.
+          const cdp = await page.context().newCDPSession(page);
+          try {
+            for (const key of label.split(' · ')[0]!)
+              await cdp.send('Input.dispatchKeyEvent', { type: 'char', text: key, key });
+          } finally {
+            await cdp.detach();
+          }
+        } else await page.keyboard.type(label.split(' · ')[0]!);
       }
     }
     assert.equal(

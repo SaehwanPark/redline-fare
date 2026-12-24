@@ -3,6 +3,8 @@ import type { DrivingMode, VehiclePreset } from '../../shared/presets';
 import type { RawInputFrame } from '../../shared/types';
 import type { Track } from '../../shared/circuit/track';
 import type { Section } from '../../shared/circuit/practice';
+import { battleCars } from '../../data/duel';
+import { styles } from '../../shared/circuit/difficulty';
 import { rivals } from '../../shared/circuit/rivals';
 import { BattleJudge, type BattleSetup } from '../../shared/circuit/battle';
 import { CircuitField, stationBefore } from './field';
@@ -40,20 +42,25 @@ export class Battle {
         mode !== 'Sport')
     )
       throw RangeError('Invalid rival event');
-    this.judge = new BattleJudge(setup, 2 * preset.halfLengthM);
+    const [player, opponent] = battleCars(track.id, preset, mode, setup);
+    if (player.preset !== preset) sim.loadPreset(player.preset, true);
+    if (player.mode !== mode) sim.setDrivingMode(player.mode);
     this.field = new CircuitField(
       sim,
       track,
-      [0, 1].map((slot) => ({
-        preset,
-        mode,
-        start,
-        speed: entrySpeed,
-        ...(slot === 1 && profile ? { style: profile.style } : {}),
-      })),
+      [
+        { ...player, start, speed: entrySpeed },
+        {
+          ...opponent,
+          start,
+          speed: entrySpeed,
+          style: profile?.style ?? styles[setup.level ?? 'Pro'],
+        },
+      ],
       seed,
-      this.judge.leader,
+      setup.leader,
     );
+    this.judge = new BattleJudge(setup, this.field.cars[0]!.duelClearance);
     this.progress = this.field.cars.map(
       () => new GateProgress(track, route.from, route.to - route.from),
     );

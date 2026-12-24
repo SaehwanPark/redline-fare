@@ -30,6 +30,7 @@ export function battlePanels(
   cars: readonly BattlePosition[],
   section: Section,
   actions: ContestActions,
+  opponent: string,
 ): ContestPanels {
   const { en, paused, pad, resume, retry, retire, leave } = actions;
   const t = (ko: string, eng: string) => (en ? eng : ko);
@@ -81,6 +82,11 @@ export function battlePanels(
           {mode} · {section.name === 'Full' ? t('전체', 'Full') : section.name}
         </small>
         <b>{label}</b>
+        {rival === undefined && (
+          <small>
+            {opponent} · {judge.setup.level ?? 'Pro'}
+          </small>
+        )}
         <span>
           {both
             ? margin === 0

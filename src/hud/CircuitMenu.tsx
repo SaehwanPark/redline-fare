@@ -1,3 +1,5 @@
+import { BattlePair } from './BattlePair';
+import { Showroom } from './CircuitCar';
 import { RaceLineup, RaceMenu } from './RaceMenu';
 import { BattleMenu } from './BattleMenu';
 import { battleChoice, raceChoice, type Contest } from '../shared/circuit/contest';
@@ -190,7 +192,7 @@ export function CircuitMenu({
         contest?.kind === 'race'
           ? 'ct-menu ct-match ct-racing'
           : contest
-            ? 'ct-menu ct-match'
+            ? 'ct-menu ct-match ct-dueling'
             : section
               ? 'ct-menu ct-drills'
               : 'ct-menu'
@@ -258,7 +260,17 @@ export function CircuitMenu({
               </button>
             ))}
           </div>
-          {contest?.kind === 'race' && contest.format !== 'oneMake' ? (
+          {contest?.kind === 'battle' ? (
+            <BattlePair
+              setup={s}
+              contest={contest}
+              en={en}
+              loading={loading}
+              change={selectContest}
+            >
+              <CourseMap id={s.id} section={section} />
+            </BattlePair>
+          ) : contest?.kind === 'race' && contest.format !== 'oneMake' ? (
             <RaceLineup
               loading={loading}
               contest={contest}
@@ -271,17 +283,7 @@ export function CircuitMenu({
               <div class="ct-art">
                 <div class="ct-stamp">EIFEL / DE</div>
                 <CourseMap id={s.id} section={section} />
-                <div
-                  class={fixed ? 'ct-showroom ct-legend-car' : 'ct-showroom'}
-                  aria-hidden="true"
-                  style={{
-                    backgroundPositionY:
-                      (fixed
-                        ? (100 * legends.indexOf(s.legend)) / (legends.length - 1)
-                        : (100 * VEHICLE_PRESET_ORDER.indexOf(s.car)) /
-                          (VEHICLE_PRESET_ORDER.length - 1)) + '%',
-                  }}
-                />
+                <Showroom model={fixed ? s.legend : s.car} />
                 <div class="ct-track-name">
                   <small>
                     {course.year}
