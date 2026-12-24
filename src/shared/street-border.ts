@@ -14,9 +14,10 @@ export function streets(graph: RoadGraph) {
   return graph.edges.filter((e) => e.oppositeEdgeIndex < 0 || e.index < e.oppositeEdgeIndex);
 }
 
-/** Construction-time check for street furniture near diagonal ramps and junctions. */
+/** Shared road footprint for driving and street furniture, including junction setbacks. */
 export function inRoad(edges: readonly RoadEdge[], x: number, z: number, clearance: number) {
-  for (const edge of edges) {
+  for (let i = 0; i < edges.length; i++) {
+    const edge = edges[i]!;
     const dx = x - edge.startX,
       dz = z - edge.startZ;
     if (Math.abs(dx * edge.rightX + dz * edge.rightZ) > edge.roadHalfWidthM + clearance) continue;

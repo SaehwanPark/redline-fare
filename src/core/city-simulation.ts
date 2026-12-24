@@ -49,6 +49,7 @@ import {
   type UpgradeSlot,
 } from '../shared/upgrades';
 import { overlapsNpc } from '../shared/vehicle-clearance';
+import { streets } from '../shared/street-border';
 import type { WorldLayout } from '../shared/world-layout';
 import { TrafficManager } from '../traffic';
 import { HeadlessSimulation } from './simulation';
@@ -260,7 +261,10 @@ export class CitySimulation {
 
   static async create(options: CitySimulationOptions): Promise<CitySimulation> {
     const sim = await HeadlessSimulation.create({
-      layout: options.layout,
+      layout:
+        options.layout.street && !options.examination
+          ? { ...options.layout, drivingRoads: streets(options.roadGraph) }
+          : options.layout,
       seed: options.seed ?? 20261219,
       presetId: options.presetId ?? options.startingProgression?.activeVehicleId ?? 'fr_coupe',
       drivingMode: options.drivingMode ?? 'Comfort',

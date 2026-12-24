@@ -1,3 +1,4 @@
+import { penaltyText } from './penalty';
 import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
 import { useText } from './messages';
@@ -172,6 +173,11 @@ function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
 
   return (
     <section class="hud-tacho" aria-label={`${snapshot.presetName} ${t('instruments')}`}>
+      {snapshot.penalty && (
+        <div class="hud-status-row">
+          <b class="is-red">{penaltyText(snapshot, snapshot.settings.language === 'en', true)}</b>
+        </div>
+      )}
       <div class="hud-status-row">
         {snapshot.absActive && <b>ABS</b>}
         {snapshot.tcsActive && <b>TCS</b>}
