@@ -72,7 +72,7 @@ export class PracticeTimer {
       : section.from - 180;
     let start = track.points.length - 1;
     while (start > 0 && track.points[start]!.s > target) start--;
-    this.start = track.closed ? start : Math.max(1, start);
+    this.start = track.closed ? start : Math.max(10, start);
     this.previous = track.points[this.start]!.s;
     this.distance = track.closed
       ? -((section.from - this.previous + track.length) % track.length)

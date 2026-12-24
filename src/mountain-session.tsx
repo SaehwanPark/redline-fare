@@ -9,7 +9,7 @@ import './hud/mountain.css';
 
 export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: DriverSettings) {
   const en = settings.language === 'en';
-  const setup: MountainSetup = { uphill: false, car: 'ff_compact', time: 'midday' };
+  const setup: MountainSetup = { drill: null, uphill: false, car: 'ff_compact', time: 'midday' };
   return new Promise<void>((resolve) => {
     let track: Track | undefined,
       loading = false,

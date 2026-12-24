@@ -66,19 +66,14 @@ function backup(key: string, length: number, data: unknown) {
   const ghost = 'ghost' in data ? decodeGhost(data.ghost, lap.time, key) : null;
   return { lap, ghost };
 }
-export async function loadLegendBest(key: string, length: number) {
+export async function loadBoundBest(key: string, length: number) {
   const saved = backup(key, length, await access(key).catch(() => null));
   const local = readLap(key, length);
   if (!saved || (local && local.time < saved.lap.time)) return { lap: local, ghost: null };
   if (!local || local.time > saved.lap.time) writeLap(key, length, saved.lap);
   return saved;
 }
-export async function saveLegendBest(
-  key: string,
-  length: number,
-  lap: Lap,
-  ghost: GhostLap | null,
-) {
+export async function saveBoundBest(key: string, length: number, lap: Lap, ghost: GhostLap | null) {
   if (ghost && ghost.time !== lap.time) return false;
   try {
     const copy = { record: storedLap(key, lap), ghost: ghost ? encodeGhost(ghost, key) : null };
