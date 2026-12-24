@@ -38,7 +38,10 @@ export class CircuitField {
     leader = -1,
   ) {
     this.physics = sim.createCircuitField(entries);
-    this.sound = createNpcRenderBuffer(entries.length - 1);
+    this.sound = {
+      ...createNpcRenderBuffer(entries.length - 1),
+      firingHz: new Float32Array(entries.length - 1),
+    };
     this.sound.count = entries.length - 1;
     const duelClearance =
       leader < 0 ? 0 : entries[0]!.preset.halfLengthM + entries[1]!.preset.halfLengthM;
@@ -120,6 +123,7 @@ export class CircuitField {
       audio.posZ[i - 1] = v.position.z;
       audio.yawRad[i - 1] = yawFromQuat(v.rotation);
       audio.speedMs[i - 1] = v.speedMs;
+      audio.firingHz[i - 1] = (v.engineRpm * (v.track?.cylinders ?? 4)) / 120;
     }
   }
 }

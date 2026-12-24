@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.51.0] - 2026-12-24
+
+- Add gearbox, rubber, kerb and passing-air recordings to circuit audio. The mix follows wheel contact, slip and rival motion while staying within 16 voices.
+
 ## [1.50.0] - 2026-12-24
 
 - Choose Safe, Sport or Limit corner advice for solo driving, practice and competition. Speed and braking cues follow the car on track, including its parts, assists, banked roads and linked turns. Race setup stays separate from solo saves.

@@ -20,7 +20,7 @@ export interface SessionHooks {
 
 export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   const { sim, renderer } = hooks;
-  const audio = new ProceduralAudioEngine(sim.getPreset().track?.model);
+  const audio = new ProceduralAudioEngine(sim.getPreset().track?.model, !!sim.layout.circuit);
   audio.setMuted(settings.muted);
   audio.setMix(settings.mix);
   sim.eventBus.subscribe((event) => audio.handleSimEvent(event));

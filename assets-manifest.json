@@ -719,6 +719,42 @@
       "lazy": true
     },
     {
+      "path": "public/audio/circuit-shift.ogg",
+      "purpose": "Sequential gearbox engagement, trimmed transient with a short decay, filtered mono Opus",
+      "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
+      "author": "Redline Fare contributors using OpenAI Sound",
+      "license": "MIT (first-party game sound effects)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/audio/circuit-tyre.ogg",
+      "purpose": "Sustained rubber slip above the grip threshold, filtered and crossfaded mono Opus loop",
+      "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
+      "author": "Redline Fare contributors using OpenAI Sound",
+      "license": "MIT (first-party game sound effects)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/audio/circuit-kerb.ogg",
+      "purpose": "Wheel-well perspective on a ribbed track kerb, filtered and crossfaded mono Opus loop",
+      "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
+      "author": "Redline Fare contributors using OpenAI Sound",
+      "license": "MIT (first-party game sound effects)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/audio/circuit-wake.ogg",
+      "purpose": "Passing car air turbulence at the side window, filtered and crossfaded mono Opus loop",
+      "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
+      "author": "Redline Fare contributors using OpenAI Sound",
+      "license": "MIT (first-party game sound effects)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "public/fonts/figtree-latin-wght-normal.woff2",
       "purpose": "Figtree variable Latin type for menus and the driving HUD, Fontsource 5.3.1",
       "sourceUrl": "https://fontsource.org/fonts/figtree",

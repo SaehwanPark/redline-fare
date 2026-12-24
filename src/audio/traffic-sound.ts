@@ -11,7 +11,7 @@ export class TrafficSound {
   private readonly voices;
   private readonly bed;
 
-  constructor(ctx: AudioContext, out: AudioNode) {
+  constructor(ctx: AudioContext, out: AudioNode, circuit = false) {
     const motor = motorSample(ctx, 64, 0.62);
     this.voices = Array.from({ length: LOCAL_VOICES }, (_, i) => {
       const panner = ctx.createPanner();
@@ -23,6 +23,7 @@ export class TrafficSound {
       panner.connect(out);
       return { ...loop(ctx, motor, panner, i * 0.279), panner };
     });
+    if (circuit) return;
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.frequency.value = 714;
@@ -36,7 +37,7 @@ export class TrafficSound {
     const sin = Math.sin(yaw),
       cos = Math.cos(yaw);
     this.selection.update(v.position.x, v.position.z, cars);
-    this.bed.level.setTargetAtTime(this.selection.crowd * 0.124, now, 0.32);
+    this.bed?.level.setTargetAtTime(this.selection.crowd * 0.124, now, 0.32);
     for (let k = 0; k < this.voices.length; k++) {
       const voice = this.voices[k]!;
       const i = this.selection.indices[k]!;
@@ -57,10 +58,14 @@ export class TrafficSound {
           (v.linearVelocity.z + speed * Math.cos(yawOther)) * dz) /
         dist;
       const bus = cars.archetypeCode[i] === 1;
-      const pitch = (bus ? 0.51 : 0.69) + speed * (bus ? 0.024 : 0.046);
+      const hz = cars.firingHz?.[i];
+      const pitch =
+        hz === undefined
+          ? (bus ? 0.51 : 0.69) + speed * (bus ? 0.024 : 0.046)
+          : clamp(hz / 64, 0.42, 5);
       voice.rate.setTargetAtTime(pitch * clamp(1 + closing / 343, 0.82, 1.23), now, 0.045);
       const fade = clamp((66 - dist) / 22, 0, 1);
-      voice.level.setTargetAtTime((bus ? 0.168 : 0.119) * fade, now, 0.045);
+      voice.level.setTargetAtTime((hz === 0 ? 0 : bus ? 0.168 : 0.119) * fade, now, 0.045);
     }
   }
 }

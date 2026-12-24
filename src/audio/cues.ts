@@ -46,17 +46,20 @@ export class Cues {
   private nextClick = 0;
   quietUntil = 0;
 
-  constructor(ctx: AudioContext, guidance: AudioNode, road: AudioNode) {
+  constructor(ctx: AudioContext, guidance: AudioNode, road: AudioNode, circuit = false) {
     const panner = ctx.createStereoPanner();
     panner.connect(guidance);
     this.pan = panner.pan;
-    this.nav = new Tone(ctx, panner, 'sine');
-    this.fare = new Tone(ctx, guidance, 'triangle');
     this.impact = new Tone(ctx, road, 'triangle');
-    this.relay = new Tone(ctx, road, 'sine');
+    if (!circuit) {
+      this.nav = new Tone(ctx, panner, 'sine');
+      this.fare = new Tone(ctx, guidance, 'triangle');
+      this.relay = new Tone(ctx, road, 'sine');
+    }
   }
 
   private turn(maneuver: TurnManeuver, now: number) {
+    if (!this.nav) return;
     this.nav.cut(now);
     const t = now + 0.01;
     const left = maneuver === 'left';
@@ -78,6 +81,7 @@ export class Cues {
   }
 
   hazard(active: boolean, time: number, now: number) {
+    if (!this.relay) return;
     const on = active && Math.floor(time * 4.8) % 2 === 0;
     if (active && on !== this.blink && now >= this.nextClick) {
       this.relay.cut(now);
@@ -93,13 +97,13 @@ export class Cues {
         this.turn(e.maneuver, now);
         break;
       case 'nav_reroute':
-        if (e.reason === 'target_changed' || now < this.quietUntil) return;
+        if (!this.nav || e.reason === 'target_changed' || now < this.quietUntil) return;
         this.nav.cut(now);
         this.pan.setTargetAtTime(0, now, 0.005);
         this.nav.note(t, 392, 0.24, 0.2, 659);
         break;
       case 'curb_stop':
-        if (e.phase !== 'waiting') return;
+        if (!this.fare || e.phase !== 'waiting') return;
         this.fare.cut(now);
         this.fare.note(t, 980, 0.14, 0.05, 450);
         this.fare.note(t + 0.068, 157, 0.54, 0.24, 47);
@@ -107,6 +111,7 @@ export class Cues {
         this.quietUntil = now + 0.56;
         break;
       case 'settlement':
+        if (!this.fare) return;
         this.fare.cut(now);
         this.fare.note(t, 523, 0.32, 0.15);
         this.fare.note(t + 0.16, 659, 0.34, 0.15);
@@ -132,23 +137,26 @@ export class Cues {
         this.nextImpact = now + 0.09;
         break;
       case 'near_miss':
+        if (!this.relay) return;
         this.relay.cut(now);
         this.relay.note(t, 724, 0.14, 0.31, 220);
         this.nextClick = now + 0.22;
         break;
-      case 'shift':
-        if (now < this.nextClick) return;
-        this.relay.cut(now);
-        this.relay.note(t, e.currentGear > e.previousGear ? 146 : 218, 0.19, 0.121, 72);
+      case 'shift': {
+        if (now < this.nextClick || (!this.relay && now < this.nextImpact)) return;
+        const voice = this.relay ?? this.impact;
+        voice.cut(now);
+        voice.note(t, e.currentGear > e.previousGear ? 146 : 218, 0.19, 0.121, 72);
         this.nextClick = now + 0.087;
+      }
     }
   }
 
   silence(now: number) {
-    this.nav.cut(now);
-    this.fare.cut(now);
+    this.nav?.cut(now);
+    this.fare?.cut(now);
     this.impact.cut(now);
-    this.relay.cut(now);
+    this.relay?.cut(now);
     this.quietUntil = 0;
   }
 }

@@ -1,3 +1,4 @@
+import { CircuitEffects, CIRCUIT_EFFECT_VOICES } from './circuit-effects';
 import type { Legend } from '../shared/circuit/legends';
 import { DEFAULT_MIX, type AudioMix } from '../shared/audio-mix';
 import { clamp01 } from '../shared/math';
@@ -7,7 +8,9 @@ import { CUE_VOICES, Cues } from './cues';
 import { DRIVE_VOICES, DriveSound } from './drive-sound';
 import { TRAFFIC_VOICES, TrafficSound } from './traffic-sound';
 
-export const VOICE_LIMIT = DRIVE_VOICES + TRAFFIC_VOICES + CUE_VOICES + 1;
+const circuitVoices = DRIVE_VOICES + (TRAFFIC_VOICES - 1) + 1;
+export const VOICE_LIMIT =
+  Math.max(DRIVE_VOICES + TRAFFIC_VOICES + CUE_VOICES, circuitVoices + CIRCUIT_EFFECT_VOICES) + 1;
 
 function bus(ctx: AudioContext, dest: AudioNode) {
   const node = ctx.createGain();
@@ -26,14 +29,20 @@ class Mixer {
   private readonly guidance = bus(this.ctx, this.master);
   private readonly radio = bus(this.ctx, this.master);
   private readonly engine: DriveSound;
-  private readonly street = new TrafficSound(this.ctx, this.traffic);
-  readonly cues = new Cues(this.ctx, this.guidance, this.road);
+  private readonly street: TrafficSound;
+  readonly cues: Cues;
+  private effects?: CircuitEffects;
   private readonly track = new Audio();
   private requested = false;
   private ducked = false;
   private live = false;
 
-  constructor(model?: Legend) {
+  constructor(
+    model?: Legend,
+    private readonly circuit = false,
+  ) {
+    this.street = new TrafficSound(this.ctx, this.traffic, circuit);
+    this.cues = new Cues(this.ctx, this.guidance, this.road, circuit);
     this.engine = new DriveSound(this.ctx, this.drive, this.road, model);
     this.ceiling.threshold.value = -2;
     this.ceiling.knee.value = 1;
@@ -53,7 +62,12 @@ class Mixer {
   apply(mix: Readonly<AudioMix>, live: boolean, retry = false) {
     const now = this.ctx.currentTime;
     this.master.gain.setTargetAtTime(live ? mix.master : 0, now, 0.016);
-    if (!live && this.live) this.cues.silence(now);
+    if (this.circuit && live)
+      this.effects ??= new CircuitEffects(this.ctx, this.road, this.traffic);
+    if (!live && this.live) {
+      this.cues.silence(now);
+      this.effects?.silence(now);
+    }
     this.live = live;
     this.road.gain.setTargetAtTime(mix.drive, now, 0.021);
     this.guidance.gain.setTargetAtTime(mix.guidance, now, 0.021);
@@ -98,12 +112,27 @@ class Mixer {
       this.ducked = duck;
       this.balance(mix, now, duck ? 0.016 : 0.24);
     }
-    this.engine.update(v, now);
+    this.engine.update(v, now, this.effects?.hasTyre);
     this.street.update(v, now, cars);
+    this.effects?.update(v, now, cars);
     this.cues.hazard(v.hazardLightsOn, v.simTimeSec, now);
   }
 
+  event(e: Readonly<SimEvent>) {
+    const now = this.ctx.currentTime;
+    if (e.type === 'shift' && this.effects?.shift(e.currentGear > e.previousGear, now)) return;
+    this.cues.event(e, now);
+  }
+
+  get voices() {
+    const sounds = this.circuit
+      ? circuitVoices + (this.effects?.voices ?? 0)
+      : DRIVE_VOICES + TRAFFIC_VOICES + CUE_VOICES;
+    return sounds + Number(this.requested && !this.track.error);
+  }
+
   dispose() {
+    this.effects?.dispose();
     this.track.pause();
     this.track.removeAttribute('src');
     this.track.load();
@@ -117,10 +146,13 @@ export class ProceduralAudioEngine {
   private muted = false;
   private readonly mix = { ...DEFAULT_MIX };
 
-  constructor(private readonly model?: Legend) {}
+  constructor(
+    private readonly model?: Legend,
+    private readonly circuit = false,
+  ) {}
   unlock() {
     const existing = this.mixer;
-    const mixer = (this.mixer ??= new Mixer(this.model));
+    const mixer = (this.mixer ??= new Mixer(this.model, this.circuit));
     if (mixer.ctx.state === 'suspended') void mixer.ctx.resume().catch(() => {});
     if (!existing || (mixer.needsGesture && navigator.userActivation.isActive))
       mixer.apply(this.mix, this.live, true);
@@ -157,7 +189,7 @@ export class ProceduralAudioEngine {
   }
 
   getActiveVoiceCount() {
-    return this.mixer && this.live ? VOICE_LIMIT - Number(this.mix.radio === 0) : 0;
+    return this.mixer && this.live ? this.mixer.voices : 0;
   }
 
   setPaused(paused: boolean) {
@@ -173,8 +205,7 @@ export class ProceduralAudioEngine {
 
   handleSimEvent(event: Readonly<SimEvent>) {
     const mixer = this.mixer;
-    if (mixer && this.live && mixer.ctx.state === 'running')
-      mixer.cues.event(event, mixer.ctx.currentTime);
+    if (mixer && this.live && mixer.ctx.state === 'running') mixer.event(event);
   }
 
   dispose() {

@@ -173,6 +173,8 @@ export interface TrafficSummarySnapshot {
 
 /** Packed render buffer updated in place per tick (zero allocation in render loop). */
 export interface NpcRenderBuffer {
+  /** Circuit opponents have individual engines. Zero for a pure EV. */
+  readonly firingHz?: Float32Array;
   readonly capacity: number;
   count: number;
   readonly id: Uint16Array;
