@@ -1,3 +1,4 @@
+import { DepartureLog } from './departure';
 import type { DriverStyle } from '../../shared/circuit/difficulty';
 import type { HeadlessSimulation } from '../simulation';
 import type { DrivingMode, VehiclePreset } from '../../shared/presets';
@@ -50,6 +51,7 @@ export class CircuitField {
       spec,
       duelClearance,
       withdrawn: false,
+      departures: track.closed ? null : new DepartureLog(),
       state: this.physics.snapshots[i]!,
       contact: this.physics.contacts[i]!,
       loc: new TrackPosition(track, start),
@@ -83,7 +85,8 @@ export class CircuitField {
       e = this.entries[i]!;
     this.physics.stage(i, e.start, e.lateral ?? 0, e.speed ?? 0, e.yaw);
     c.loc.update(c.state.position, e.start);
-    c.distance = c.loc.s - this.track.length;
+    c.distance = this.track.closed ? c.loc.s - this.track.length : c.loc.s;
+    c.departures?.reset();
     c.driver.reset(chaser);
   }
   roll(speed: number, waiting = -1) {
@@ -106,12 +109,22 @@ export class CircuitField {
     this.advance(this.cars[0]!.withdrawn ? 0 : -1);
   }
   private advance(waiting = -1) {
+    const a = this.cars[0]!,
+      b = this.cars[1];
+    if (b && waiting === -1) {
+      a.departures?.prepare(a, b);
+      b.departures?.prepare(b, a);
+    }
     this.physics.step(this.inputs, waiting);
     for (let i = 0; i < this.cars.length; i++) {
       const c = this.cars[i]!,
         s = c.loc.s;
       c.loc.update(c.state.position);
-      c.distance += gap(s, c.loc.s, this.track.length);
+      if (this.track.closed) c.distance += gap(s, c.loc.s, this.track.length);
+      else {
+        c.distance = c.loc.s;
+        if (b && waiting === -1) c.departures?.update(c, !!c.contact.mask);
+      }
     }
     this.refresh();
   }

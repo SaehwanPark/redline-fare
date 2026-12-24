@@ -1,3 +1,4 @@
+import { MountainLine } from './mountain-line';
 import { guideProfile } from '../../data/guide-profile';
 import { STOCK_ASSISTS } from '../../shared/driver-settings';
 import { guidePlan } from '../../shared/circuit/guide';
@@ -58,6 +59,7 @@ export class CircuitDriver {
     gearShiftRequest: 0,
   };
   tactic: Tactic = 'line';
+  private readonly mountain?: MountainLine;
   private chaser = false;
   private following = 0;
   private side = 0;
@@ -72,6 +74,7 @@ export class CircuitDriver {
     readonly style: DriverStyle = styles.Pro,
     spec?: VehiclePreset,
   ) {
+    if (!track.closed) this.mountain = new MountainLine();
     // Mountain passes and Legends share measured brake and corner limits.
     // Keep scripted rivals on their authored plans.
     if (spec && (!track.closed || (spec.track && !style.specialty))) {
@@ -89,6 +92,7 @@ export class CircuitDriver {
     );
   }
   reset(chaser = false) {
+    this.mountain?.reset();
     this.chaser = chaser;
     this.following = 0;
     this.side = this.offset = 0;
@@ -194,6 +198,20 @@ export class CircuitDriver {
       this.passing = -1;
       this.limit = Math.min(this.limit, heading < 0.63 ? 4 : 10);
       return 0;
+    }
+    if (this.mountain && cars.length === 2) {
+      const other = cars[1 - slot]!;
+      if (other.withdrawn) return 0;
+      const line = this.mountain.choose(
+        this.track,
+        self,
+        other,
+        this.limit,
+        this.style.closingSpeed,
+      );
+      this.limit = this.mountain.limit;
+      this.tactic = this.mountain.tactic;
+      return line;
     }
     let ahead = -1,
       near = Infinity,

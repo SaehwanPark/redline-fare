@@ -15,3 +15,7 @@
 ## 43A · 1.58.0 · [#176](https://github.com/SaehwanPark/redline-fare/pull/191)
 
 `node --import tsx dev/mountain/pace.ts` · 41001 Pro 4/4 유효 완주, 이탈·접촉 0, [지정 헤어핀](haruna.md) 안내 대비 최저 속도 차 0.70km/h 미만. `node --import tsx dev/mountain/advice.ts` 및 `npx vitest run tests/{mountain-pace,corner-guide,open-track}.test.ts` · Chrome N 전환과 계약 9건 통과.
+
+## 44A · 1.58.1 · [#177](https://github.com/SaehwanPark/redline-fare/pull/192)
+
+`node --import tsx dev/mountain/passing.ts` · 41001 양방향 4/4, 좁은 진입은 8.95·10.52m 뒤에서 대기, 직선은 11.84·12.03m 앞에서 유효 추월, 접촉·관통·교착 0. `npx vitest run tests/{mountain-pass,circuit-field,battle}.test.ts` · 33건 통과.
