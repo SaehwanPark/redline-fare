@@ -24,6 +24,9 @@ export function writeSetup(setup: Setup) {
 }
 // A moved or partially damaged record must not award a medal. Keep the
 // original road-car JSON byte layout and scope the check to new keys only.
+export function boundRecord(key: string) {
+  return key.includes(':legends:') || key.startsWith('redline-fare:mountain:');
+}
 function stamp(k: string, lap: Lap) {
   const text = JSON.stringify([k, lap.time, lap.splits, lap.trace]);
   let value = 2166136261;
@@ -31,7 +34,7 @@ function stamp(k: string, lap: Lap) {
   return value >>> 0;
 }
 export function storedLap(k: string, lap: Lap) {
-  return k.includes(':legends:') ? { ...lap, stamp: stamp(k, lap) } : lap;
+  return boundRecord(k) ? { ...lap, stamp: stamp(k, lap) } : lap;
 }
 export function readLap(k: string, length: number): Lap | null {
   return parseLap(k, length, read(k));
@@ -62,7 +65,7 @@ export function parseLap(k: string, length: number, data: unknown): Lap | null {
   )
     return null;
   const lap = { time, trace, splits };
-  if (k.includes(':legends:') && (!('stamp' in data) || data.stamp !== stamp(k, lap))) return null;
+  if (boundRecord(k) && (!('stamp' in data) || data.stamp !== stamp(k, lap))) return null;
   return lap;
 }
 export function writeLap(k: string, length: number, lap: Lap) {

@@ -66,26 +66,61 @@ function backup(key: string, length: number, data: unknown) {
   const ghost = 'ghost' in data ? decodeGhost(data.ghost, lap.time, key) : null;
   return { lap, ghost };
 }
-export async function loadLegendBest(key: string, length: number) {
-  const saved = backup(key, length, await access(key).catch(() => null));
+// A reload can interrupt indexedDB.open after the finishing tick. Keep only
+// the outstanding mountain write in this tab. Never consume career quota.
+function pendingCopy(key: string, length: number) {
+  if (!key.startsWith('redline-fare:mountain:')) return null;
+  try {
+    const value = JSON.parse(sessionStorage.getItem(key) ?? 'null');
+    if (typeof value?.data !== 'string' || value.data.length > 700000) return null;
+    const bytes = Uint8Array.from(value.data, (c: string) => c.charCodeAt(0));
+    const saved = backup(key, length, { record: value.record, ghost: bytes });
+    return saved?.ghost ? saved : null;
+  } catch {
+    return null;
+  }
+}
+function stageCopy(key: string, record: Lap, bytes: Uint8Array | null) {
+  if (!bytes || !key.startsWith('redline-fare:mountain:')) return null;
+  try {
+    let data = '';
+    for (let i = 0; i < bytes.length; i += 8192)
+      data += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    const value = JSON.stringify({ record, data });
+    sessionStorage.setItem(key, value);
+    return value;
+  } catch {
+    return null;
+  }
+}
+export async function loadBoundBest(key: string, length: number) {
+  let saved = backup(key, length, await access(key).catch(() => null));
   const local = readLap(key, length);
+  const pending = pendingCopy(key, length);
+  if (
+    pending &&
+    (!local || pending.lap.time <= local.time) &&
+    (!saved ||
+      pending.lap.time < saved.lap.time ||
+      (!saved.ghost && pending.lap.time === saved.lap.time))
+  ) {
+    saved = pending;
+    await saveBoundBest(key, length, pending.lap, pending.ghost);
+  }
   if (!saved || (local && local.time < saved.lap.time)) return { lap: local, ghost: null };
   if (!local || local.time > saved.lap.time) writeLap(key, length, saved.lap);
   return saved;
 }
-export async function saveLegendBest(
-  key: string,
-  length: number,
-  lap: Lap,
-  ghost: GhostLap | null,
-) {
+export async function saveBoundBest(key: string, length: number, lap: Lap, ghost: GhostLap | null) {
   if (ghost && ghost.time !== lap.time) return false;
   try {
     const copy = { record: storedLap(key, lap), ghost: ghost ? encodeGhost(ghost, key) : null };
+    const staged = stageCopy(key, copy.record, copy.ghost);
     await access(key, copy, (data) => {
       const prior = backup(key, length, data);
       return !prior || prior.lap.time > lap.time || (prior.lap.time === lap.time && !prior.ghost);
     });
+    if (staged && sessionStorage.getItem(key) === staged) sessionStorage.removeItem(key);
     return true;
   } catch {
     return false;

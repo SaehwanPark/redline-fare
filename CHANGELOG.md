@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.57.0] - 2026-12-24
+
+- Practice three sections each way and race a personal ghost on valid full runs. Recover interrupted ghost writes on reload.
+
 ## [1.56.0] - 2026-12-24
 
 - Open Mountain Pass with H. Drive either direction of Mount Haruna in eight stock vehicles, with independent recovery and timing.

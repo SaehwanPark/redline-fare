@@ -6,7 +6,7 @@ import { CircuitMenu } from './hud/CircuitMenu';
 import { moveInMenu, watchPad } from './input/gamepad-menu';
 import { battleChoice, raceChoice, type Contest } from './shared/circuit/contest';
 import { readLap, readSetup } from './circuit-store';
-import { loadLegendBest } from './ghost-store';
+import { loadBoundBest } from './ghost-store';
 import type { DriverSettings } from './shared/driver-settings';
 import { nextGhost } from './shared/circuit/challenge';
 import { recordKey, type Setup } from './shared/circuit/setup';
@@ -182,7 +182,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
         );
       show(best?.time ?? Infinity);
       if (!loading && !contest && setup.group === 'legends' && setup.attack)
-        void loadLegendBest(k, map.length).then(({ lap }) => {
+        void loadBoundBest(k, map.length).then(({ lap }) => {
           if (menuId === token && lap && lap.time !== (best?.time ?? Infinity)) show(lap.time);
         });
     }

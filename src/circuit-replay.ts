@@ -3,8 +3,8 @@ import type { GhostChoice } from './shared/circuit/challenge';
 import { verifiedReference, type ReferenceLap } from './data/circuit-references';
 import type { LapClock } from './shared/circuit/timing';
 import type { VehicleSnapshot } from './shared/types';
-import { readLap } from './circuit-store';
-import { loadGhost, saveGhost, saveLegendBest } from './ghost-store';
+import { readLap, boundRecord } from './circuit-store';
+import { loadGhost, saveGhost, saveBoundBest } from './ghost-store';
 
 export class CircuitReplay implements GhostPlayback {
   private readonly recorder = new GhostRecorder();
@@ -16,6 +16,7 @@ export class CircuitReplay implements GhostPlayback {
   enabled = false;
   elapsed = -1;
   unsaved = false;
+  onStored?: () => void;
   backedUp: boolean | null = null;
   failed = false;
   constructor(
@@ -82,7 +83,7 @@ export class CircuitReplay implements GhostPlayback {
   }
   tick(v: Readonly<VehicleSnapshot>, c: Readonly<LapClock>) {
     const lap = this.recorder.tick(v, c);
-    this.active = c.lap > 0 && !c.fault;
+    this.active = c.lap > 0 && !c.fault && !c.finished;
     this.elapsed = c.elapsed;
     if (c.lastTick !== v.tick || !c.personal || !c.best) return;
     this.best = lap;
@@ -95,11 +96,12 @@ export class CircuitReplay implements GhostPlayback {
       this.unsaved = true;
       return;
     }
-    if (this.key.includes(':legends:')) {
-      void saveLegendBest(this.key, c.track.length, c.best, lap).then((ok) => {
+    if (boundRecord(this.key)) {
+      void saveBoundBest(this.key, c.track.length, c.best, lap).then((ok) => {
         if (this.best !== lap) return;
         this.backedUp = ok;
         this.unsaved = !ok || !lap;
+        this.onStored?.();
       });
     } else if (lap && local?.time === lap.time) {
       void saveGhost(this.key, lap).then((ok) => {

@@ -18,7 +18,7 @@ import { RendererController } from './renderer';
 import { CompetitionMusic, type MusicLevel } from './hud/CompetitionMusic';
 import { CircuitHud } from './hud/CircuitHud';
 import { readLap, writeLap, writeSetup } from './circuit-store';
-import { loadLegendBest } from './ghost-store';
+import { loadBoundBest } from './ghost-store';
 import { STOCK_ASSISTS, type DriverSettings } from './shared/driver-settings';
 import { ghostChoice, nextGhost } from './shared/circuit/challenge';
 import { referenceFor } from './data/circuit-references';
@@ -74,7 +74,7 @@ export async function drive(
         ? stationBefore(track, 125)
         : (practice?.start ?? circuitStart(setup, track));
   const key = recordKey(setup, track.version, settings);
-  const prior = fixed && setup.attack ? await loadLegendBest(key, track.length) : null;
+  const prior = fixed && setup.attack ? await loadBoundBest(key, track.length) : null;
   const layout = circuitLayout(track, start);
   const sim = await HeadlessSimulation.create({
     layout,
