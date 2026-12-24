@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.65.0] - 2026-12-24
+
+- Link downhill and uphill solo runs at a confirmed stop and keep a separate Haruna round-trip best.
+
 ## [1.64.0] - 2026-12-24
 
 - Add the mid-engine NSX NA1 to Haruna with separate front and rear tyre sizes and measured axle loads.

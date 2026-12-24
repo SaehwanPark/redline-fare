@@ -3,6 +3,7 @@ import { parseTrack, reverseRoute, type Track } from './shared/circuit/track';
 import { mountainOrder, mountainPreset } from './shared/mountain-cars';
 import type { DriverSettings } from './shared/driver-settings';
 import { drillLabel, drills, type MountainSetup } from './shared/mountain';
+import { TimedTrip } from './mountain-trip';
 import { driveBattle } from './mountain-match';
 import { driveMountain } from './mountain-drive';
 import { times } from './shared/circuit/setup';
@@ -14,6 +15,7 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
   return new Promise<void>((resolve) => {
     let track: Track | undefined,
       loading = false,
+      roundTrip = false,
       failed = false;
     function close() {
       if (loading) return;
@@ -29,7 +31,7 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
         !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLSelectElement)
       ) {
         e.preventDefault();
-        void start();
+        start();
       }
     }
     function menu() {
@@ -37,9 +39,12 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
       window.addEventListener('keydown', key);
       draw();
     }
-    async function start() {
+    function start() {
       if (loading) return;
       loading = true;
+      void open();
+    }
+    async function open(prior?: TimedTrip) {
       failed = false;
       draw();
       try {
@@ -49,6 +54,23 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
           track = parseTrack(await response.json(), 'haruna');
         }
         window.removeEventListener('keydown', key);
+        if (roundTrip) {
+          const trip = prior ?? new TimedTrip(track, setup.car, settings);
+          const uphill = trip.stage === 'up';
+          await driveMountain(
+            canvas,
+            hud,
+            settings,
+            { ...setup, uphill },
+            uphill ? reverseRoute(track) : track,
+            menu,
+            {
+              trip,
+              change: (restart) => void open(restart ? undefined : trip),
+            },
+          );
+          return;
+        }
         const way = setup.uphill ? reverseRoute(track) : track;
         if (setup.duel) await driveBattle(canvas, hud, settings, setup, setup.duel, way, menu);
         else await driveMountain(canvas, hud, settings, setup, way, menu);
@@ -66,31 +88,48 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
             <small>33 / GUNMA · JAPAN</small>
             <h1>{en ? 'Mount Haruna' : '하루나산'}</h1>
             <p>
-              9.31 km · {setup.uphill ? '+' : '−'}385 m · {en ? 'Closed road' : '통제 도로'}
+              {roundTrip ? (
+                en ? (
+                  '18.61 km · Downhill → Uphill'
+                ) : (
+                  '18.61 km · 다운힐 → 업힐'
+                )
+              ) : (
+                <>
+                  9.31 km · {setup.uphill ? '+' : '−'}385 m · {en ? 'Closed road' : '통제 도로'}
+                </>
+              )}
             </p>
             <fieldset disabled={loading}>
-              <div class="mp-tabs">
-                {[false, true].map((up) => (
-                  <button
-                    aria-pressed={up === setup.uphill}
-                    onClick={() => {
-                      setup.uphill = up;
-                      draw();
-                    }}
-                  >
-                    {up ? (en ? 'Uphill' : '업힐') : en ? 'Downhill' : '다운힐'}
-                  </button>
-                ))}
-              </div>
+              {!roundTrip && (
+                <div class="mp-tabs">
+                  {[false, true].map((up) => (
+                    <button
+                      aria-pressed={up === setup.uphill}
+                      onClick={() => {
+                        setup.uphill = up;
+                        draw();
+                      }}
+                    >
+                      {up ? (en ? 'Uphill' : '업힐') : en ? 'Downhill' : '다운힐'}
+                    </button>
+                  ))}
+                </div>
+              )}
               <label>
                 {en ? 'Mode' : '주행 모드'}
                 <select
                   class="mp-rule"
-                  value={duel?.rule ?? 'solo'}
+                  value={roundTrip ? 'trip' : (duel?.rule ?? 'solo')}
                   onChange={(e) => {
                     const rule = e.currentTarget.value;
+                    roundTrip = rule === 'trip';
+                    if (roundTrip) {
+                      setup.uphill = false;
+                      setup.drill = null;
+                    }
                     setup.duel =
-                      rule === 'solo'
+                      rule === 'solo' || roundTrip
                         ? null
                         : {
                             leader: duel?.leader ?? 1,
@@ -101,39 +140,42 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                   }}
                 >
                   <option value="solo">{en ? 'Solo' : '솔로'}</option>
+                  <option value="trip">{en ? 'Solo · Round trip' : '솔로 · 왕복'}</option>
                   <option value="classic">Classic · {en ? 'Pass to win' : '추월 승부'}</option>
                   <option value="breakaway">
                     Breakaway · {en ? 'Pass or lead by 3 s' : '추월 또는 3초 격차'}
                   </option>
                 </select>
               </label>
-              <label>
-                {en ? 'Section' : '구간'}
-                <select
-                  class="mp-mode"
-                  value={setup.drill ?? 'full'}
-                  onChange={(e) => {
-                    setup.drill = drills[e.currentTarget.selectedIndex - 1] ?? null;
-                    draw();
-                  }}
-                >
-                  <option value="full">
-                    {duel
-                      ? en
-                        ? 'Full'
-                        : '전 구간'
-                      : en
-                        ? 'Time attack · Full'
-                        : '타임 어택 · 전 구간'}
-                  </option>
-                  {drills.map((id) => (
-                    <option value={id}>
-                      {!duel && (en ? 'Practice · ' : '연습 · ')}
-                      {drillLabel(id, en)}
+              {!roundTrip && (
+                <label>
+                  {en ? 'Section' : '구간'}
+                  <select
+                    class="mp-mode"
+                    value={setup.drill ?? 'full'}
+                    onChange={(e) => {
+                      setup.drill = drills[e.currentTarget.selectedIndex - 1] ?? null;
+                      draw();
+                    }}
+                  >
+                    <option value="full">
+                      {duel
+                        ? en
+                          ? 'Full'
+                          : '전 구간'
+                        : en
+                          ? 'Time attack · Full'
+                          : '타임 어택 · 전 구간'}
                     </option>
-                  ))}
-                </select>
-              </label>
+                    {drills.map((id) => (
+                      <option value={id}>
+                        {!duel && (en ? 'Practice · ' : '연습 · ')}
+                        {drillLabel(id, en)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <label>
                 {en ? 'Car' : '차량'}
                 <select

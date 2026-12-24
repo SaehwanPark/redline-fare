@@ -200,3 +200,14 @@
 .mp-duel .mp-hud b small {
   display: inline;
 }
+.mp-times {
+  margin: 20px 0;
+}
+.mp-times p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.mp-times .mp-total {
+  color: #79f7d7;
+}

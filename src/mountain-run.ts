@@ -1,3 +1,4 @@
+import type { TimedTrip } from './mountain-trip';
 import { CircuitReplay } from './circuit-replay';
 import { loadBoundBest } from './ghost-store';
 import { writeLap } from './circuit-store';
@@ -8,10 +9,15 @@ import type { VehicleSnapshot } from './shared/types';
 import type { DriverSettings } from './shared/driver-settings';
 import { mountainKey, mountainSection, type MountainSetup } from './shared/mountain';
 
-export async function mountainRun(track: Track, setup: MountainSetup, settings: DriverSettings) {
+export async function mountainRun(
+  track: Track,
+  setup: MountainSetup,
+  settings: DriverSettings,
+  trip?: TimedTrip,
+) {
   const section = mountainSection(track, setup.drill);
   const key = mountainKey(track, setup.car, settings);
-  const prior = setup.drill ? null : await loadBoundBest(key, track.length);
+  const prior = setup.drill || trip ? null : await loadBoundBest(key, track.length);
   const replay = prior
     ? new CircuitReplay(key, 'personal', prior.lap?.time, undefined, prior.ghost)
     : null;
@@ -26,6 +32,7 @@ export async function mountainRun(track: Track, setup: MountainSetup, settings: 
   let clock = fresh();
   clock.best = prior?.lap ?? null;
   return {
+    trip,
     section,
     start,
     replay,
@@ -36,12 +43,14 @@ export async function mountainRun(track: Track, setup: MountainSetup, settings: 
       return timer;
     },
     get done() {
+      if (trip) return trip.stage === 'turn' || trip.stage === 'complete';
       return timer?.done ?? clock.finished;
     },
     get time() {
       return timer?.elapsed ?? (clock.finished ? clock.last : clock.elapsed);
     },
     get unsaved() {
+      if (trip) return trip.unsaved;
       return !!replay && (replay.unsaved || (unsaved && !replay.backedUp));
     },
     restart() {
@@ -53,7 +62,11 @@ export async function mountainRun(track: Track, setup: MountainSetup, settings: 
     },
     tick(v: Readonly<VehicleSnapshot>) {
       clock.tick(v);
-      if (timer) timer.advance(v.tick, clock.loc.s, v.speedKmh, clock.fault);
+      if (trip && clock.finished) {
+        if (trip.stage === 'down' || trip.stage === 'up')
+          trip.finish(setup.uphill, clock.last, clock.valid === 1);
+        trip.stop(v.speedMs, v.groundedWheels);
+      } else if (timer) timer.advance(v.tick, clock.loc.s, v.speedKmh, clock.fault);
       else replay?.tick(v, clock);
     },
   };
