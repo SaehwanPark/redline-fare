@@ -143,7 +143,7 @@ export class DriveSound {
     this.pan.connect(road);
     this.rumble = roadBand(ctx, noise, this.pan, 1.31, 1.83);
   }
-  update(v: Readonly<VehicleSnapshot>, now: number) {
+  update(v: Readonly<VehicleSnapshot>, now: number, sampledTyre = false) {
     const e = v.track?.electric;
     if (e && this.electric) {
       const { field, inverter, recovery, wind } = this.electric;
@@ -210,7 +210,7 @@ export class DriveSound {
     this.scrub.frequency.setTargetAtTime(420 + surface.skidPitchScale * 245, now, 0.032);
     this.scrub.level.setTargetAtTime(
       v.tireCue === 'scrub'
-        ? 0.64 * speed * scrubIntensity(Math.min(0.95, Math.max(0.77, grip)))
+        ? (sampledTyre ? 0.36 : 0.64) * speed * scrubIntensity(Math.min(0.95, Math.max(0.77, grip)))
         : 0,
       now,
       0.027,
@@ -219,7 +219,9 @@ export class DriveSound {
       (1220 + Math.min(530, v.speedMs * 14) + Math.sin(now * 39) * 42) * surface.skidPitchScale;
     this.skid.frequency.setTargetAtTime(clamp(squeal, 600, 2900), now, 0.025);
     this.skid.level.setTargetAtTime(
-      isSkidding(v.tireCue) ? 0.88 * speed * skidIntensity(Math.max(1.05, grip)) : 0,
+      isSkidding(v.tireCue)
+        ? (sampledTyre ? 0.54 : 0.88) * speed * skidIntensity(Math.max(1.05, grip))
+        : 0,
       now,
       0.021,
     );

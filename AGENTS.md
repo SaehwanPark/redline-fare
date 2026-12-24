@@ -36,6 +36,8 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [Phase 33 통합 판정](docs/competition-release.md)에서 게임 소스 `b5b31c9`의 **1.47.1 ZIP**을 대회 후보로 채택했다. [재현 절차](docs/competition-release-replay.md)에서 해제본과 Chrome 응답부터 대조한다. `node scripts/competition-headless.mjs`와 `node scripts/competition-solo.mjs`로 대회·솔로 주행과 1.40.1 기록 이전을 확인한다. `node --import tsx scripts/competition-performance.mjs`로 [실시간 48조건, 대수별 14조건, 30분 연속 경기와 복귀](docs/competition-performance.md)를 검산한다. 외부 배포는 별도 결정이다.
 
+[Phase 34~40 추격전](docs/track-duel.md)의 [단계별 기록](docs/track-duel-results.md)은 1.47.1을 기준으로 판정·상대 편성, 사양별 코너 안내, 주행음과 대회 음악을 검증한다. 일반차 물리 3과 Legends 물리 4·고정 사양 1을 유지한다. [1.52.1 통합 확인](docs/track-duel-results.md#night)은 같은 ZIP의 S1 Classic, GP S2 Breakaway와 2대 레이스다. `node scripts/duel-night.mjs`로 보관한 계측을 대조한다. [촬영과 재현](docs/track-duel-results.md#night-replay)에서 S1은 심야, 대회 음악 끄기, 게임 주행음만 사용한다. 외부 공개는 별도 결정이다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서

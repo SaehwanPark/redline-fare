@@ -18,7 +18,7 @@ export type EventKind = 'race' | 'battle' | 'live';
 const seed = 71;
 const model = 'rr_classic';
 
-// Run the full layout. A completed pass ends the tape so the tab can
+// Run the full layout. A decided battle ends the tape so the tab can
 // immediately start a fresh match and omit the next rolling entry.
 export async function competitionTape(
   site: string,
@@ -109,7 +109,7 @@ export async function competitionTape(
       n++;
       if (game instanceof Battle && game.results) {
         assert.equal(game.judge.decision, 'pass');
-        assert.equal(game.judge.held, 120);
+        assert(game.judge.validPass && game.progress.every((p) => p.finish >= 0));
         break;
       }
       if (!(game instanceof CircuitField))

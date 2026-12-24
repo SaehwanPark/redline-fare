@@ -3,6 +3,34 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.52.1] - 2026-12-24
+
+- Pin the circuit duel candidate and capture a night Classic sector from the packaged game with music off. Check the finish, role change, and race exit against the same archive.
+
+## [1.52.0] - 2026-12-24
+
+- Stream Last Apex, an original instrumental Eurobeat loop, for battles and races. Adjust music in the lobby or pause screen while keeping the city's radio level and uninterrupted round changes.
+
+## [1.51.0] - 2026-12-24
+
+- Add gearbox, rubber, kerb and passing-air recordings to circuit audio. The mix follows wheel contact, slip and rival motion while staying within 16 voices.
+
+## [1.50.0] - 2026-12-24
+
+- Choose Safe, Sport or Limit corner advice for solo driving, practice and competition. Speed and braking cues follow the car on track, including its parts, assists, banked roads and linked turns. Race setup stays separate from solo saves.
+
+## [1.49.1] - 2026-12-24
+
+- Measure cornering, braking and launches at 120 Hz for all 13 cars. Archive the effective setups, independent repeat checks and speed curves for the circuit guide.
+
+## [1.49.0] - 2026-12-24
+
+- Choose a matching, class, custom or random opponent and a Rookie to Expert AI for battles. Tune the other road car separately and keep both setups through role changes and rematches.
+
+## [1.48.0] - 2026-12-24
+
+- Finish the entire battle route. A clean pass can be lost and won back. Both cars cross the line before Classic swaps roles or Breakaway tests the three-second gap.
+
 ## [1.47.1] - 2026-12-23
 
 - Draw the wheels of up to seven circuit opponents together. Each car keeps its wheel design, steering, suspension and rotation. This reduces rendering work at crowded race starts.

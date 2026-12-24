@@ -9,16 +9,13 @@ import {
   sharedLimit,
   startPlace,
   type RaceSetup,
-  type Model,
 } from '../shared/circuit/grid';
 import type { Setup } from '../shared/circuit/setup';
 import { standardLaps } from '../shared/circuit/race';
 import { levels } from '../shared/circuit/difficulty';
-import { legends } from '../shared/circuit/legends';
+import { modelName } from './CircuitCar';
 import { formatTime } from '../shared/circuit/timing';
-import { VEHICLE_PRESETS, isVehicleId } from '../shared/presets';
 import { sessionSeed } from '../session-seed';
-import { legendNames } from './LegendChallenge';
 import './race.css';
 
 interface Props {
@@ -27,12 +24,6 @@ interface Props {
   setup: Setup;
   en: boolean;
 }
-function name(id: Model) {
-  return (isVehicleId(id) ? VEHICLE_PRESETS[id].name : legendNames[legends.indexOf(id)]!).split(
-    ' · ',
-  )[0]!;
-}
-
 export function RaceLineup({
   contest: r,
   change,
@@ -72,12 +63,12 @@ export function RaceLineup({
               >
                 {models.map((m) => (
                   <option key={m} value={m}>
-                    {name(m)}
+                    {modelName(m)}
                   </option>
                 ))}
               </select>
             ) : (
-              <strong>{name(model)}</strong>
+              <strong>{modelName(model)}</strong>
             )}
             {!open && <span>{formatTime(median)}</span>}
           </div>

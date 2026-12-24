@@ -1,3 +1,4 @@
+import { guidePaces, type GuidePace } from './guide';
 import { ghostChoices, referenceId, type GhostChoice } from './challenge';
 import type { Track } from './track';
 import { legendPreset, legends, type Legend } from './legends';
@@ -39,6 +40,7 @@ export interface Setup {
   live: boolean;
   roadGhost: GhostChoice;
   guide: boolean;
+  guidePace: GuidePace;
   hood: boolean;
   practice: number | null;
 }
@@ -60,6 +62,7 @@ export function parseSetup(value: unknown): Setup {
     roadGhost:
       ghostChoices.find((c) => c === r.roadGhost) ?? (r.ghost === false ? 'off' : 'personal'),
     guide: r.guide !== false,
+    guidePace: guidePaces.find((pace) => pace === r.guidePace) ?? 'sport',
     hood: r.hood === true,
     car: isVehicleId(r.car) ? r.car : 'ff_compact',
     mode: isDrivingMode(r.mode) ? r.mode : 'Sport',

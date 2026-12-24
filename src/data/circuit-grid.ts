@@ -1,5 +1,6 @@
 import classes from './generated/circuit-classes.json';
-import type { Setup } from '../shared/circuit/setup';
+import type { Difficulty } from '../shared/circuit/difficulty';
+import type { CourseId, Setup } from '../shared/circuit/setup';
 import {
   models,
   startPlace,
@@ -9,14 +10,19 @@ import {
   type RaceSetup,
 } from '../shared/circuit/grid';
 
+export function classPool(id: CourseId, level: Difficulty, target: Model) {
+  const table = classes[id][level];
+  const time = table[target];
+  return models
+    .filter((m) => m !== target && sameClass(table[m], time))
+    .sort((a, b) => Math.abs(table[a] - time) - Math.abs(table[b] - time));
+}
+
 // Slot zero is always the player. Place is the physical position on the grid.
 export function lineUp(s: Setup, r: RaceSetup) {
   const target: Model = s.group === 'legends' ? s.legend : s.car;
   const table = classes[s.id][r.level];
-  const time = table[target];
-  const pool = models
-    .filter((m) => m !== target && sameClass(table[m], time))
-    .sort((a, b) => Math.abs(table[a] - time) - Math.abs(table[b] - time));
+  const pool = classPool(s.id, r.level, target);
   const place = startPlace(r);
   const drivers: Entrant[] = [];
   for (let slot = 0; slot < r.count; slot++) {

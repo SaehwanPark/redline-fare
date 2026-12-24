@@ -1,3 +1,4 @@
+import { guideProfile } from './data/guide-profile';
 import type { EventSession } from './competition-session';
 import { Race } from './core/competition/race';
 import { raceGrid } from './core/competition/grid';
@@ -14,6 +15,7 @@ import { render } from 'preact';
 import { runCenter } from './center-session';
 import { HeadlessSimulation } from './core';
 import { RendererController } from './renderer';
+import { CompetitionMusic, type MusicLevel } from './hud/CompetitionMusic';
 import { CircuitHud } from './hud/CircuitHud';
 import { readLap, writeLap, writeSetup } from './circuit-store';
 import { loadLegendBest } from './ghost-store';
@@ -31,6 +33,7 @@ export async function drive(
   hud: HTMLElement,
   settings: DriverSettings,
   setup: Setup,
+  music: MusicLevel,
   track: Track,
   contest: Contest | null,
   event: EventSession | null,
@@ -44,6 +47,7 @@ export async function drive(
     if (event) return true;
     solo.hood = setup.hood;
     solo.guide = setup.guide;
+    if (contest) return true;
     return writeSetup(solo);
   }
   const route =
@@ -56,7 +60,12 @@ export async function drive(
   const grid = contest?.kind === 'race' ? raceGrid(track, setup, contest) : null;
   const spec = grid?.[0]?.preset ?? circuitPreset(setup);
   const fixed = setup.group === 'legends';
-  const seed = contest?.kind === 'race' ? contest.seed : 71;
+  const seed =
+    contest?.kind === 'race'
+      ? contest.seed
+      : contest?.opponent?.kind === 'random'
+        ? contest.opponent.seed
+        : 71;
   const start = grid
     ? grid[0]!.start
     : route
@@ -79,7 +88,7 @@ export async function drive(
     contest?.kind === 'race' && grid
       ? new Race(sim, track, grid, contest.laps, seed)
       : contest?.kind === 'battle' && route
-        ? new Battle(sim, track, route, spec, sim.getDrivingMode(), contest, 71)
+        ? new Battle(sim, track, route, spec, sim.getDrivingMode(), contest, seed)
         : null;
   const field =
     game?.field ??
@@ -95,7 +104,7 @@ export async function drive(
           71,
         )
       : null);
-  const names = grid?.map((e) => e.preset.name.split(' · ')[0]!) ?? [];
+  const names = game?.field.entries.map((e) => e.preset.name.split(' · ')[0]!) ?? [];
   let renderer: RendererController;
   try {
     renderer = await RendererController.create(canvas, layout, sim.getPreset());
@@ -120,7 +129,9 @@ export async function drive(
     renderer.hoodView = setup.hood = !setup.hood;
     if (!remember()) unsaved = true;
   }
-  const guide = new CornerGuide(track, setup.guide);
+  const controls = fixed || event ? { ...settings, assists: STOCK_ASSISTS } : settings;
+  const profile = guideProfile(sim.getPreset(), sim.getDrivingMode(), controls.assists);
+  const guide = new CornerGuide(track, setup.guide, profile, setup.guidePace);
   renderer.guide = guide;
   function toggleGuide() {
     guide.enabled = setup.guide = !setup.guide;
@@ -176,6 +187,20 @@ export async function drive(
     const actions = {
       en: settings.language === 'en',
       paused,
+      music:
+        game && paused ? (
+          <CompetitionMusic
+            en={settings.language === 'en'}
+            music={music}
+            failed={session.musicFailed()}
+            resume={session.toggle}
+            change={(value) => {
+              music.level = value;
+              session.setMusicVolume(value / 100);
+              draw(true);
+            }}
+          />
+        ) : null,
       series: event?.series ? (event.book.results.crown ?? event.series) : null,
       pending: event?.pending ?? false,
       temporary: event?.book.temporary ?? false,
@@ -188,7 +213,7 @@ export async function drive(
     };
     const panels =
       game instanceof Battle
-        ? battlePanels(game.judge, game.progress, game.route, actions)
+        ? battlePanels(game.judge, game.progress, game.route, actions, names[1]!)
         : game
           ? racePanels(game.board, game.countdown, game.ticks, names, actions)
           : undefined;
@@ -231,10 +256,11 @@ export async function drive(
       hud,
     );
   }
-  const session = runCenter(fixed || event ? { ...settings, assists: STOCK_ASSISTS } : settings, {
+  const session = runCenter(controls, {
     renderer,
     sim,
     competitors: field?.sound,
+    competitionVolume: game ? music.level / 100 : undefined,
     draw,
     blocked: () => (event ? game?.results : game?.over) ?? practice?.done ?? false,
     controls: { onToggleNav3d: toggleGuide },

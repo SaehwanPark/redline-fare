@@ -160,6 +160,7 @@ export function racePanels(
             </>
           ) : (
             <>
+              {actions.music}
               <button class="ct-go" ref={focusPrimary} onClick={resume}>
                 {t('계속 주행', 'Resume')} <span>{pad ? 'B' : 'Esc'}</span>
               </button>

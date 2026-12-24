@@ -22,69 +22,134 @@ function start(rule: 'classic' | 'breakaway' = 'classic') {
     for (let i = 0; i < n; i++) judge.advance(++tick, cars, contact);
   }
   run(1);
-  return { judge, cars, run };
+  function finish(slot: 0 | 1, fraction = 1, contact = false) {
+    cars[slot].finish = tick + fraction;
+    run(1, contact);
+  }
+  return { judge, cars, run, finish };
 }
 
-describe('full body passes', () => {
-  it('only counts ticks from the chasing start, requires daylight and gives the 120th tick priority', () => {
+describe.each(['classic', 'breakaway'] as const)('%s finish order', (rule) => {
+  it('keeps a clean pass live until both cross, including a close sprint', () => {
     const {
       judge,
-      cars: [lead, chase],
+      cars: [, chase],
       run,
-    } = start();
+      finish,
+    } = start(rule);
     chase.distance = 19;
     run(10);
     expect(judge.held).toBe(0);
     chase.distance += 0.001;
     run(119);
     expect(judge.held).toBe(119);
-    expect(judge.over).toBe(false);
-    lead.finish = chase.finish = 130.5;
+    expect(judge.validPass).toBe(false);
     run(1);
+    expect(judge.validPass).toBe(true);
+    run(300);
+    expect(judge.decision).toBe('running');
+    chase.distance = 15.1;
+    finish(1);
+    run(40, true);
+    expect(judge.decision).toBe('running');
+    finish(0);
+    expect(judge.decision).toBe('pass');
     expect(judge.winner).toBe(1);
-    run(1);
     expect(judge.held).toBe(120);
   });
-  it('cancels on a repass and never counts the road after the finish', () => {
-    const {
-      judge,
-      cars: [lead, chase],
-      run,
-    } = start();
-    chase.distance = 20;
-    run(119);
-    chase.distance = 10;
-    run(1);
-    expect(judge.held).toBe(0);
-    chase.distance = 20;
-    chase.finish = 121.7;
-    run(121);
-    lead.finish = 242.5;
-    run(1);
-    expect(judge.decision).toBe('swap');
-  });
-  it.each(['contact', 'outside'])('requires a fresh approach after %s', (event) => {
+  it.each([true, false])('resets on a repass and requires a new attempt (retake %s)', (retake) => {
     const {
       judge,
       cars: [, chase],
       run,
-    } = start();
-    chase.distance = 20;
-    run(119);
-    chase.inside = event !== 'outside';
-    run(1, event === 'contact');
-    chase.inside = true;
-    chase.distance = 14;
-    run(1);
+      finish,
+    } = start(rule);
     chase.distance = 20;
     run(121);
-    expect(judge.held).toBe(0);
-    chase.distance = 10;
+    chase.distance = 14;
     run(1);
-    chase.distance = 20;
-    run(120);
-    expect(judge.decision).toBe('pass');
+    expect(judge.validPass).toBe(false);
+    expect(judge.held).toBe(0);
+    if (retake) {
+      chase.distance = 20;
+      run(120);
+      finish(1);
+      finish(0);
+      expect(judge.decision).toBe('pass');
+    } else {
+      finish(0);
+      finish(1);
+      expect(judge.decision).toBe('swap');
+    }
   });
+  it.each([0.25, 0.5, 0.75])('checks full separation at fraction %f on a late pass', (fraction) => {
+    const {
+      judge,
+      cars: [, chase],
+      run,
+      finish,
+    } = start(rule);
+    chase.distance = 18.75;
+    run(1);
+    chase.distance = 19.25;
+    finish(1, fraction);
+    run(125);
+    finish(0);
+    expect(judge.decision).toBe(fraction > 0.5 ? 'pass' : 'swap');
+  });
+  it.each(['contact', 'outside'])('requires a fresh approach after %s', (event) => {
+    for (const retry of [true, false]) {
+      const {
+        judge,
+        cars: [, chase],
+        run,
+        finish,
+      } = start(rule);
+      chase.distance = 20;
+      run(120);
+      chase.inside = event !== 'outside';
+      run(1, event === 'contact');
+      chase.inside = true;
+      chase.distance = 14;
+      run(1);
+      chase.distance = 20;
+      run(121);
+      expect(judge.held).toBe(0);
+      if (retry) {
+        chase.distance = 10;
+        run(1);
+        chase.distance = 20;
+        run(120);
+      }
+      finish(1);
+      finish(0);
+      expect(judge.decision).toBe(retry ? 'pass' : 'swap');
+    }
+  });
+  it('rejects a last-tick contact and a simultaneous finish', () => {
+    for (const tie of [true, false]) {
+      const {
+        judge,
+        cars: [lead, chase],
+        run,
+        finish,
+      } = start(rule);
+      chase.distance = 20;
+      run(120);
+      if (tie) {
+        chase.distance = lead.distance;
+        lead.finish = chase.finish = 122;
+        run(1);
+      } else {
+        finish(1, 1, true);
+        finish(0);
+      }
+      expect(judge.decision).toBe('swap');
+    }
+  });
+});
+
+describe('progress', () => {
   it('uses the local sector distance across the lap line, not a crossing in world space', () => {
     const track = readTrack('north');
     const p = new GateProgress(track, 0, track.length);
@@ -108,25 +173,41 @@ describe('rounds and violations', () => {
       } = start(rule);
       lead.finish = 10.5;
       run(10);
-      if (rule === 'classic') expect(judge.decision).toBe('swap');
-      else expect(judge.decision).toBe('running');
+      expect(judge.decision).toBe('running');
       run(359);
       chase.finish = lead.finish + gap;
       run(1);
       expect(judge.decision).toBe(rule === 'breakaway' && gap >= 360 ? 'breakaway' : 'swap');
     }
   });
-  it('rejects a stalled chaser at 3 s in Breakaway', () => {
+  it('keeps a slow or temporarily stopped driver eligible after the other finish', () => {
     const {
       judge,
-      cars: [lead],
+      cars: [, chase],
       run,
+      finish,
     } = start('breakaway');
-    lead.finish = 2;
-    run(360);
-    expect(judge.over).toBe(false);
+    finish(0);
+    for (let i = 0; i < 5; i++) {
+      run(3599);
+      expect(judge.decision).toBe('running');
+      chase.distance += 0.5;
+      run(1);
+    }
+    finish(1);
+    expect(judge.decision).toBe('breakaway');
+  });
+  it.each([0, 1] as const)('retires only the immobile car once %i finishes', (slot) => {
+    const { judge, run, finish } = start();
+    finish(slot);
+    run(3599);
+    expect(judge.decision).toBe('running');
     run(1);
-    expect(judge.winner).toBe(0);
+    expect(judge.stalled).toBe(true);
+    expect(judge.decision).toBe('retire');
+    expect(judge.winner).toBe(slot);
+    judge.reset();
+    expect(judge.waitingTicks).toBe(0);
   });
   it('exchanges only between undecided rounds and retries simultaneous violations', () => {
     const { judge, cars, run } = start();

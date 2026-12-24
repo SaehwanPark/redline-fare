@@ -1,3 +1,7 @@
+import { guidePaces } from '../shared/circuit/guide';
+import { CompetitionMusic, type MusicLevel } from './CompetitionMusic';
+import { BattlePair } from './BattlePair';
+import { Showroom } from './CircuitCar';
 import { RaceLineup, RaceMenu } from './RaceMenu';
 import { BattleMenu } from './BattleMenu';
 import { battleChoice, raceChoice, type Contest } from '../shared/circuit/contest';
@@ -103,6 +107,8 @@ export function CourseMap({
 }
 interface Props {
   contest: Contest | null;
+  music: MusicLevel;
+  setMusic: (value: number) => void;
   events: () => void;
   selectContest: (next: Contest | null) => void;
   language: Language;
@@ -116,6 +122,8 @@ interface Props {
 }
 export function CircuitMenu({
   contest,
+  music,
+  setMusic,
   events,
   selectContest,
   language,
@@ -142,6 +150,32 @@ export function CircuitMenu({
   const fixed = s.group === 'legends',
     challenge = contest ? null : targetCar(s);
   const light = [t('아침', 'Morning'), t('낮', 'Midday'), t('노을', 'Sunset'), t('심야', 'Night')];
+  const paceNames = en ? ['Safe', 'Sport', 'Limit'] : ['안전 주행', '스포츠', '한계 주행'];
+  const guide = (
+    <div class="ct-guidance">
+      <label class="ct-ghost-toggle">
+        <input
+          class="ct-guide-enabled"
+          type="checkbox"
+          checked={s.guide}
+          aria-keyshortcuts="N"
+          onChange={() => change({ ...s, guide: !s.guide })}
+        />
+        {t('코너 안내', 'Corner guide')} <kbd>N</kbd>
+      </label>
+      <select
+        class="ct-guide-pace"
+        value={s.guidePace}
+        disabled={!s.guide}
+        aria-label={t('코너 안내 속도', 'Corner guide pace')}
+        onChange={(e) => change({ ...s, guidePace: guidePaces[e.currentTarget.selectedIndex]! })}
+      >
+        {guidePaces.map((pace, i) => (
+          <option value={pace}>{paceNames[i]}</option>
+        ))}
+      </select>
+    </div>
+  );
   const vehicle = (
     <div class="ct-selects">
       <label>
@@ -190,7 +224,7 @@ export function CircuitMenu({
         contest?.kind === 'race'
           ? 'ct-menu ct-match ct-racing'
           : contest
-            ? 'ct-menu ct-match'
+            ? 'ct-menu ct-match ct-dueling'
             : section
               ? 'ct-menu ct-drills'
               : 'ct-menu'
@@ -258,7 +292,17 @@ export function CircuitMenu({
               </button>
             ))}
           </div>
-          {contest?.kind === 'race' && contest.format !== 'oneMake' ? (
+          {contest?.kind === 'battle' ? (
+            <BattlePair
+              setup={s}
+              contest={contest}
+              en={en}
+              loading={loading}
+              change={selectContest}
+            >
+              <CourseMap id={s.id} section={section} />
+            </BattlePair>
+          ) : contest?.kind === 'race' && contest.format !== 'oneMake' ? (
             <RaceLineup
               loading={loading}
               contest={contest}
@@ -271,17 +315,7 @@ export function CircuitMenu({
               <div class="ct-art">
                 <div class="ct-stamp">EIFEL / DE</div>
                 <CourseMap id={s.id} section={section} />
-                <div
-                  class={fixed ? 'ct-showroom ct-legend-car' : 'ct-showroom'}
-                  aria-hidden="true"
-                  style={{
-                    backgroundPositionY:
-                      (fixed
-                        ? (100 * legends.indexOf(s.legend)) / (legends.length - 1)
-                        : (100 * VEHICLE_PRESET_ORDER.indexOf(s.car)) /
-                          (VEHICLE_PRESET_ORDER.length - 1)) + '%',
-                  }}
-                />
+                <Showroom model={fixed ? s.legend : s.car} />
                 <div class="ct-track-name">
                   <small>
                     {course.year}
@@ -448,14 +482,7 @@ export function CircuitMenu({
                     <kbd>G</kbd>
                   </button>
                 )}
-                <label class="ct-ghost-toggle">
-                  <input
-                    type="checkbox"
-                    checked={s.guide}
-                    onChange={() => change({ ...s, guide: !s.guide })}
-                  />
-                  {t('코너 안내', 'Corner guide')} <kbd>N</kbd>
-                </label>
+                {guide}
               </div>
               <p role="status" class={failed ? 'ct-error' : ''}>
                 {failed
@@ -494,6 +521,12 @@ export function CircuitMenu({
                             )}
               </p>
             </>
+          )}
+          {contest && (
+            <div class="ct-driver-options">
+              {guide}
+              <CompetitionMusic en={en} music={music} change={setMusic} />
+            </div>
           )}
           {contest && failed && (
             <p class="ct-error" role="alert">

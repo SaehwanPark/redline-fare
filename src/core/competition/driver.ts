@@ -7,6 +7,7 @@ import type { Track, TrackPosition } from '../../shared/circuit/track';
 
 export interface RunningCar {
   readonly withdrawn?: boolean;
+  readonly duelClearance?: number;
   readonly state: Readonly<VehicleSnapshot>;
   readonly spec: Readonly<VehiclePreset>;
   readonly loc: Readonly<TrackPosition>;
@@ -219,8 +220,12 @@ export class CircuitDriver {
         );
       }
     }
-    if (behind >= 0 && rear < 7) {
-      const rival = cars[behind]!;
+    // A pass changes the sign of the centre gap before either bumper is
+    // clear. Keep the outside line through that change in a two-car duel.
+    const beside =
+      self.duelClearance && near < self.duelClearance + 1.5 ? ahead : rear < 7 ? behind : -1;
+    if (beside >= 0) {
+      const rival = cars[beside]!;
       const diff = p.lateral - rival.loc.lateral;
       if (Math.abs(diff) > 1.1) {
         this.tactic = 'alongside';

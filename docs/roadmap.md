@@ -4,6 +4,22 @@
 
 ---
 
+<a id="track-duel"></a>
+
+## Phase 34~40 · 서킷 추격전과 주행 안내, 사운드
+
+**Phase 40 통과.** [1.47.1 대회 후보](competition-release.md)를 기준으로 Phase 34~39의 변경을 순서대로 검증했다. [1.52.1 ZIP](track-duel-results.md#night)에서 S1 심야 추격전, GP 교대와 2대 레이스를 확인했다. [세부 판정과 촬영 조건](track-duel.md)에 따라 첫 주행을 녹화하고 배경음악 없이 원본과 45초 공유본, 모바일용 축소본을 만들었다. 외부 공개는 별도 결정이다.
+
+| 단계 | 산출물 | 통과 기준 |
+| --- | --- | --- |
+| [34](track-duel-results.md#finish) | 1.48.0 완주 후 판정 | 추월·재추월 후 결승 순서와 Breakaway 3초 경계를 확인한다. |
+| [35](track-duel-results.md#roster) | 1.49.0 상대 차량과 AI 난이도 | 같은 차와 다른 차의 선후행을 바꿔도 설정과 추월 여유가 맞는다. |
+| [36](track-duel-results.md#limits) | 1.49.1 차량과 세팅별 한계 측정 | 같은 물리와 사양으로 횡가속·제동 측정을 재현한다. |
+| [37](track-duel-results.md#guide) | 1.50.0 맞춤 코너 안내 | 별도 코너에서 안내 속도와 제동 시점을 대조하고 운전 입력과 기록을 보존한다. |
+| [38](track-duel-results.md#effects) | 1.51.0 주행 효과음 | 화면과 소리의 시점, 반복 경계, 음량과 보이스 예산을 확인한다. |
+| [39](track-duel-results.md#music) | 1.52.0 대회용 오리지널 유로비트 | 교대 중 연속 재생, 음소거와 복귀, 지연 로딩을 확인한다. |
+| [40](track-duel-results.md#night) | 1.52.1 통합 확인과 심야 S1 영상 | [짧은 확인 세 건](track-duel.md#phase-40)과 원본·공유본·축소본의 화면, 주행음과 재생을 확인한다. |
+
 <a id="competition"></a>
 
 ## Phase 26~33 · 뉘르부르크링 서킷 대회 계획

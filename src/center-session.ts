@@ -15,14 +15,20 @@ export interface SessionHooks {
   menu?(event: KeyboardEvent): boolean;
   controls?: InputAdapterCallbacks;
   city?(): CityRenderInput;
+  competitionVolume?: number | undefined;
   competitors?: CityRenderInput['npcs'] | undefined;
 }
 
 export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   const { sim, renderer } = hooks;
-  const audio = new ProceduralAudioEngine(sim.getPreset().track?.model);
+  const scene =
+    hooks.competitionVolume !== undefined ? 'contest' : sim.layout.circuit ? 'circuit' : 'city';
+  const audio = new ProceduralAudioEngine(sim.getPreset().track?.model, scene);
+  function setMusicVolume(radio: number) {
+    audio.setMix({ ...settings.mix, radio });
+  }
   audio.setMuted(settings.muted);
-  audio.setMix(settings.mix);
+  setMusicVolume(hooks.competitionVolume ?? settings.mix.radio);
   sim.eventBus.subscribe((event) => audio.handleSimEvent(event));
   const raw: RawInputFrame = {
     throttle: 0,
@@ -65,6 +71,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   function toggle() {
     if (hooks.blocked()) return;
     paused = !paused;
+    audio.setPaused(paused);
     input.suspend();
     if (!paused) {
       audio.unlock();
@@ -155,6 +162,8 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     input,
     dispose,
     toggleMute,
+    setMusicVolume,
+    musicFailed: () => audio.musicFailed,
     isMuted: () => audio.isMuted(),
     startForController: () => audio.startForController(),
     enableAudio: () => audio.unlock(),
