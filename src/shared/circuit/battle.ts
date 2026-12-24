@@ -28,6 +28,11 @@ export class BattleJudge {
   held = 0;
   started = false;
   private armed = false;
+  private previousGain = 0;
+  private firstAcross = false;
+  private lastAdvance = 0;
+  waitingTicks = 0;
+  validPass = false;
   leader: number;
   round = 1;
   constructor(
@@ -35,6 +40,12 @@ export class BattleJudge {
     readonly clearance: number,
   ) {
     this.leader = setup.leader;
+  }
+  get secondsToRetire() {
+    return 30 - Math.floor(this.waitingTicks / 120);
+  }
+  get stalled() {
+    return this.secondsToRetire <= 0;
   }
   get over() {
     return this.winner >= 0;
@@ -57,7 +68,8 @@ export class BattleJudge {
   private begin() {
     this.decision = 'running';
     this.winner = -1;
-    this.started = this.armed = false;
+    this.started = this.armed = this.firstAcross = this.validPass = false;
+    this.previousGain = this.waitingTicks = this.lastAdvance = 0;
     this.held = 0;
   }
   private award(slot: number, reason: Decision) {
@@ -76,22 +88,51 @@ export class BattleJudge {
     if (a.fault && b.fault) return this.award(-1, 'both');
     if (a.fault) return this.award(this.chaser, a.fault);
     if (b.fault) return this.award(this.leader, b.fault);
-    const gain = b.distance - a.distance;
-    if (contact || !a.inside || !b.inside) {
-      this.held = 0;
-      this.armed = false;
-    } else if (gain <= this.clearance) {
-      this.held = 0;
-      if (gain < -this.clearance) this.armed = true;
-    } else if (this.armed && (b.finish < 0 || Math.ceil(b.finish) === tick)) {
-      if (++this.held >= 120) return this.award(this.chaser, 'pass');
-    } else this.held = 0;
-    if (a.finish < 0) return;
-    if (this.setup.rule === 'breakaway') {
-      const separation = (b.finish < 0 ? tick : b.finish) - a.finish;
-      if (separation >= 360) return this.award(this.leader, 'breakaway');
-      if (b.finish < 0) return;
+    if (!this.firstAcross) {
+      const gain = b.distance - a.distance;
+      const finish = b.finish >= 0 && (a.finish < 0 || b.finish < a.finish);
+      // Sample the separation at the line, before the remainder of this
+      // physics step can turn an overlapping sprint into a clean pass.
+      const atLine = finish ? gain + (this.previousGain - gain) * (tick - b.finish) : gain;
+      this.checkPass(atLine, contact || !a.inside || !b.inside, finish);
+      this.previousGain = gain;
+      if (a.finish < 0 && b.finish < 0) return;
+      this.firstAcross = true;
+      this.lastAdvance = a.finish < 0 ? a.distance : b.distance;
+      if (a.finish < 0 || b.finish < 0) return;
     }
+    if (a.finish < 0 || b.finish < 0) {
+      // A slow finisher has no time limit. Only retire a stranded car
+      // after the other finishes and it fails to advance half a metre.
+      const slot = a.finish < 0 ? this.leader : this.chaser;
+      const distance = cars[slot]!.distance;
+      if (distance >= this.lastAdvance + 0.5) {
+        this.lastAdvance = distance;
+        this.waitingTicks = 0;
+      } else {
+        this.waitingTicks++;
+        if (this.stalled) this.concede(slot, 'retire');
+      }
+      return;
+    }
+    if (b.finish < a.finish && this.validPass) return this.award(this.chaser, 'pass');
+    if (this.setup.rule === 'breakaway' && b.finish - a.finish >= 360)
+      return this.award(this.leader, 'breakaway');
     this.award(-1, 'swap');
+  }
+  private checkPass(gain: number, invalid: boolean, finish: boolean) {
+    if (invalid) {
+      this.armed = this.validPass = false;
+      this.held = 0;
+      return;
+    }
+    if (gain < -this.clearance) this.armed = true;
+    if (gain < 0) this.validPass = false;
+    if (this.validPass) return;
+    if (!this.armed || gain <= this.clearance) {
+      this.held = 0;
+      return;
+    }
+    this.validPass = ++this.held >= 120 || finish;
   }
 }

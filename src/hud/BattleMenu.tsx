@@ -57,8 +57,8 @@ export function BattleMenu({ en, contest: c, change, routes, children, setup }: 
         </b>
         <p>
           {t(
-            '후행이 접촉이나 이탈 없이 차체 전체를 1초간 앞세우면 승리합니다.',
-            'As chaser, stay fully ahead for 1 s without contact or leaving the track.',
+            '후행은 깨끗하게 추월한 뒤 먼저 완주해야 합니다. 차체 전체가 1초간 또는 결승에서 앞서야 합니다.',
+            'Pass cleanly and finish first. Stay fully ahead for 1 s or be fully clear at the line.',
           )}
         </p>
         <p>

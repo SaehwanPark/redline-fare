@@ -148,7 +148,7 @@ async function run(tape?: Float64Array) {
           Math.ceil(times[judge.chaser]!) - Math.ceil(times[judge.leader]!) === 120,
       );
       assert(Math.abs(speeds[0]! - speeds[1]!) < 0.01);
-      assert(progress[judge.leader]!.finish > 0 && maxStop < 1200);
+      assert(progress.every((p) => p.finish > 0) && maxStop < 1200);
       assert.equal(sim.getPoseRevision(), 0);
       rounds.push({
         round,

@@ -40,7 +40,8 @@ async function drive(
     driver.reset(true);
     const axes = tape ?? new Float64Array(3 * 120 * 650);
     let i = 0,
-      clear = 0;
+      clear = 0,
+      firstPass = -1;
     const contacts: number[] = [],
       log: number[][] = [],
       changes: number[][] = [];
@@ -78,7 +79,12 @@ async function drive(
       )
         clear++;
       else clear = 0;
-      if (clear < 120) assert(!judge.over || (slow && leader === 1 && rule === 'breakaway'));
+      if (judge.validPass && firstPass < 0) {
+        firstPass = game.ticks;
+        assert.equal(clear, 120);
+        assert(!judge.over && progress.every((p) => p.finish < 0));
+      }
+      if (progress.some((p) => p.finish < 0)) assert.equal(judge.decision, 'running');
       assert(
         Number.isFinite(
           a.state.speedMs + b.state.speedMs + progress[0]!.distance + progress[1]!.distance,
@@ -87,16 +93,17 @@ async function drive(
     }
     assert.equal(sim.getPoseRevision(), 0);
     assert.deepEqual(contacts, []);
+    assert(progress.every((p) => p.finish > 0));
+    assert.equal(game.ticks, Math.ceil(Math.max(progress[0]!.finish, progress[1]!.finish)));
     if (slow && leader === 1) {
       assert.equal(judge.decision, rule === 'classic' ? 'swap' : 'breakaway');
-      const margin = game.ticks - progress[leader]!.finish;
-      assert(rule === 'classic' ? margin >= 0 && margin < 1 : margin >= 360 && margin < 361);
+      assert(progress[0]!.finish - progress[1]!.finish >= 360);
     } else {
       assert.equal(judge.winner, 1 - leader);
       assert.equal(judge.decision, 'pass');
-      assert.equal(clear, 120);
+      assert(firstPass > 0 && firstPass < progress[1 - leader]!.finish);
+      assert(progress[1 - leader]!.finish < progress[leader]!.finish);
       assert.equal(judge.held, 120);
-      assert(progress.every((p) => p.finish < 0));
     }
     const controls = axes.subarray(0, i);
     return {
@@ -110,7 +117,7 @@ async function drive(
         contacts,
         log,
         changes,
-        clear,
+        firstPass,
         finish: progress.map((p) => p.finish),
         ticks: game.ticks,
         decision: judge.decision,
@@ -127,6 +134,8 @@ for (const { id } of courses) {
   for (const [leader, slow, rule] of [
     [0, true, 'classic'],
     [1, false, 'classic'],
+    [0, true, 'breakaway'],
+    [1, false, 'breakaway'],
     [1, true, 'classic'],
     [1, true, 'breakaway'],
   ] as const) {
@@ -137,7 +146,7 @@ for (const { id } of courses) {
   }
   const a = reports.at(-2)!,
     b = reports.at(-1)!;
-  assert.equal(b.ticks - a.ticks, 360);
+  assert.equal(b.ticks, a.ticks);
   assert.deepEqual(a.finish, b.finish);
 }
 writeFileSync(out + '/moves.json', JSON.stringify({ revision: sourceRevision(), reports }));

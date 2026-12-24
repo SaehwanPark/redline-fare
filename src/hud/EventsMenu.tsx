@@ -241,8 +241,8 @@ function Challenges({ en, progress, page, change, go, loading }: Props) {
         </div>
         <p class="ct-race-info">
           {t(
-            '후행은 추월 후 접촉·이탈 없이 1초간 차체 전체가 앞서면 승리합니다. 선행은 결승에서 3초 이상 앞서야 합니다. 그 외에는 교대합니다.',
-            'Pass cleanly and keep the whole car ahead for 1 s, or lead by 3 s at the finish. Otherwise swap roles.',
+            '후행은 유효 추월 후 먼저 완주해야 합니다. 선행은 결승에서 3초 이상 앞서야 합니다. 그 외에는 교대합니다.',
+            'Pass cleanly and finish first, or lead by 3 s at the finish. Otherwise swap roles.',
           )}
         </p>
         <button class="ct-go" onClick={go}>

@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.48.0] - 2026-12-24
+
+- Finish the entire battle route. A clean pass can be lost and won back. Both cars cross the line before Classic swaps roles or Breakaway tests the three-second gap.
+
 ## [1.47.1] - 2026-12-23
 
 - Draw the wheels of up to seven circuit opponents together. Each car keeps its wheel design, steering, suspension and rotation. This reduces rendering work at crowded race starts.

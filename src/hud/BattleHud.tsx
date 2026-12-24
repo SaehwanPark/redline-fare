@@ -42,17 +42,26 @@ export function battlePanels(
         : 'Breakaway'
       : rivals[rival]!.name + ' · Breakaway';
   const total = section.to - section.from;
-  const left = Math.max(0, Math.ceil(total - cars[0]!.distance));
+  const mine = cars[0]!,
+    other = cars[1]!;
+  const finished = mine.finish >= 0;
+  const both = finished && other.finish >= 0;
+  const left = Math.max(0, Math.ceil(total - (finished ? other : mine).distance));
+  const margin = Math.abs(mine.finish - other.finish) / 120;
+  const first = finished
+    ? other.finish < 0 || mine.finish < other.finish
+    : mine.distance > other.distance;
+  const ahead = first ? t('내가 선두', 'You lead') : t('상대 선두', 'Rival leads');
   const gap = cars[0]!.distance - cars[1]!.distance;
   const next = judge.decision === 'swap' || judge.decision === 'both';
   const label = t('라운드', 'Round') + ' ' + judge.round + ' · ' + role;
   const messages: Record<Decision, string> = {
-    pass: t('유효 추월', 'Clean pass'),
+    pass: t('유효 추월 · 선착', 'Clean pass · First home'),
     breakaway: t('3초 격차', '3 s lead'),
     both: t('동시 실격 · 재경기', 'Both disqualified · Replay'),
     swap: t('승부 미정 · 역할 교대', 'No winner · Swap roles'),
     recovery: t('차량 복구로 실격', 'Recovery · Disqualified'),
-    retire: t('기권', 'Retired'),
+    retire: judge.stalled ? t('주행 불능으로 기권', 'Retired · No progress') : t('기권', 'Retired'),
     reverse: t('역주행', 'Wrong way'),
     shortcut: t('경로 이탈 · 게이트 누락', 'Shortcut or missed gate'),
     running: t('롤링 출발', 'Rolling start'),
@@ -73,10 +82,17 @@ export function battlePanels(
         </small>
         <b>{label}</b>
         <span>
-          {gap >= 0 ? t('앞섬', 'Ahead') : t('뒤짐', 'Behind')} {Math.abs(gap).toFixed(1)} m
+          {both
+            ? margin === 0
+              ? t('동시 완주', 'Tie')
+              : ahead + ' · ' + margin.toFixed(3) + ' s'
+            : gap === 0
+              ? t('나란히', 'Level')
+              : ahead + ' · ' + Math.abs(gap).toFixed(1) + ' m'}
         </span>
         <small>
-          {t('남은 거리', 'To finish')} {left} m
+          {finished && !both ? t('상대 남은 거리', 'Rival to finish') : t('남은 거리', 'To finish')}{' '}
+          {left} m{judge.validPass && !both && t(' · 유효 추월', ' · Clean pass')}
         </small>
       </div>
     ),
@@ -89,7 +105,18 @@ export function battlePanels(
           {t('자동 진입 · 후행 통과 후 조작', 'Auto roll · Drive after chaser crosses')}
         </small>
       </div>
-    ) : judge.held > 0 ? (
+    ) : judge.over ? null : finished || other.finish >= 0 ? (
+      <div>
+        {finished
+          ? t('완주 · 상대 대기 중', 'Finished · Waiting for rival')
+          : t('상대 완주 · 결승까지 계속 주행', 'Rival finished · Keep driving')}
+        {judge.secondsToRetire <= 10 && (
+          <small>
+            {t('정차 기권까지', 'Retirement in')} {judge.secondsToRetire} s
+          </small>
+        )}
+      </div>
+    ) : judge.held > 0 && !judge.validPass ? (
       <div>
         {t('추월 유지', 'Hold pass')} {(judge.held / 120).toFixed(2)} / 1 s
       </div>
@@ -107,7 +134,10 @@ export function battlePanels(
             <h2>{headline}</h2>
             {judge.over ? (
               <>
-                <p class="ct-verdict">{messages[judge.decision]}</p>
+                <p class="ct-verdict">
+                  {messages[judge.decision]}
+                  {both && ' · ' + margin.toFixed(3) + ' s'}
+                </p>
                 {rival !== undefined && actions.unlocked && (
                   <p class="ct-unlocked">
                     {rivals[rival + 1]
