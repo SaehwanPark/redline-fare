@@ -180,6 +180,8 @@ export interface TrackTelemetry {
 }
 
 export interface VehicleSnapshot {
+  penalty?: 'outside' | 'wall' | 'rejoin' | undefined;
+  penaltyTicks?: number;
   track?: Readonly<TrackTelemetry>;
   readonly poles?: PoleSnapshot;
   tick: number;

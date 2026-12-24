@@ -10,10 +10,6 @@ export class GateProgress {
   private previous = 0;
   private backwards = 0;
   private air = 0;
-  private outsideTicks = 0;
-  get slowing() {
-    return this.outsideTicks >= 120 && !this.fault && this.finish < 0;
-  }
   private readonly gates: number[];
   private readonly perLap: number;
   completed = 0;
@@ -45,7 +41,7 @@ export class GateProgress {
   reset(s: number) {
     this.previous = s;
     this.distance = gap(this.from, s, this.track.length);
-    this.backwards = this.air = this.outsideTicks = this.gate = 0;
+    this.backwards = this.air = this.gate = 0;
     this.completed = 0;
     this.start = this.finish = this.lastLine = -1;
     this.fault = null;
@@ -68,7 +64,7 @@ export class GateProgress {
     const ds = gap(this.previous, s, this.track.length);
     this.previous = s;
     this.inside = inside && height > 0.25 && height < 3;
-    this.outsideTicks = this.inside ? 0 : this.outsideTicks + 1;
+
     this.backwards = Math.max(0, this.backwards - ds);
     if (!Number.isFinite(ds + height) || Math.abs(ds) >= 2.5 || height <= 0.25 || height >= 3) {
       this.fault = 'shortcut';

@@ -32,16 +32,19 @@ export class DrivingPenalty {
     this.impact = Math.max(this.impact, deltaSpeed);
   }
 
-  advance(inside: number, speed: number) {
+  advance(inside: number, speed: number, pushing = true) {
     if (this.wall) this.wall--;
     if (this.recovery) this.recovery--;
     if (this.slowing) {
-      if (inside >= 3) {
+      if (inside >= 3 && speed <= 10.5) {
+        const extra = Math.min(240, this.outside - 120);
         this.outside = 0;
-        this.recovery = 180 + ramp;
-      }
+        this.recovery = Math.max(this.recovery, 180 + extra + ramp);
+      } else this.outside++;
     } else if (!inside) {
-      this.outside = this.recovery ? 120 : this.outside + 1;
+      if (this.recovery) {
+        this.outside = 120;
+      } else this.outside++;
     } else this.outside = 0;
 
     const hit = this.impact;
@@ -54,7 +57,7 @@ export class DrivingPenalty {
       return 1;
     }
     this.gap = 0;
-    this.riding = speed > 4 ? this.riding + 1 : 0;
+    this.riding = speed > 4 && (pushing || this.riding >= 36) ? this.riding + 1 : 0;
     if (this.riding >= 36) this.wall = Math.max(this.wall, 120 + ramp);
     if (this.charged || hit < 2) return 1;
     this.charged = true;

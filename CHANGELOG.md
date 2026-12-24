@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.54.0] - 2026-12-24
+
+- Apply runoff braking and a timed throttle cut to solo and competitive circuit driving, including AI cars. Require three wheels back and a speed near 36 km/h before starting the recovery timer.
+- Slow cars on significant rail impacts and sustained wall riding. Show the active restriction and power recovery in the HUD. Keep lap validity, existing records and ghost playback unchanged.
+
 ## [1.53.0] - 2026-12-24
 
 - Allow excursions through intermediate gates in battles and races. After one second off track, slow the car toward 36 km/h until it rejoins. Start, lap and finish lines still require a wheel on track.

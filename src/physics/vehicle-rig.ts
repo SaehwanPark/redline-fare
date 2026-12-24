@@ -1,4 +1,5 @@
 import { TrackDynamics, aerodynamicLoads, bumpForce } from './track-dynamics';
+import { DrivingPenalty } from './driving-penalty';
 import { MasonryContact } from './masonry-contact';
 import { CircuitGrip } from './circuit-grip';
 import { CircuitTerrain } from './circuit-terrain';
@@ -158,6 +159,7 @@ export class VehiclePhysicsRig {
   private readonly masonry?: MasonryContact;
   private dynamics: TrackDynamics | undefined;
   private readonly terrain?: CircuitTerrain;
+  private readonly penalty?: DrivingPenalty;
   private readonly circuitGrip?: CircuitGrip;
   readonly limits = { speed: 0, vertical: 0, legacySpeed: 0, legacyVertical: 0 };
   private readonly world: RAPIER.World;
@@ -345,6 +347,7 @@ export class VehiclePhysicsRig {
     this.potholeCooldowns = new Float64Array(layout.potholes?.length ?? 0);
     if (layout.circuit) {
       this.circuitGrip = new CircuitGrip();
+      this.penalty = new DrivingPenalty();
       this.terrain = new CircuitTerrain(
         this.world,
         layout.circuit,
@@ -922,6 +925,7 @@ export class VehiclePhysicsRig {
       this.snapshot.yawRateRadS,
     );
 
+    this.penalty?.apply(processed, horizSpeed, forwardSpeed);
     const wheelbase = Math.max(this.preset.frontAxleZM + this.preset.rearAxleZM, 1.8);
     if (forwardSpeed < -0.1 && grip > 0) {
       const mu = this.surfaceGrip(this.lastDominantSurface) * this.preset.tire.peakMu;
@@ -1472,6 +1476,22 @@ export class VehiclePhysicsRig {
 
     // Post-step hard safety clamps guard against Rapier depenetration spikes from dynamic collisions
     let postLinvel = this.chassisBody.linvel();
+    if (this.penalty) {
+      let inside = 0;
+      for (const w of this.snapshot.wheels)
+        if (w.grounded && (w.surface === 'asphalt' || w.surface === 'concrete')) inside++;
+      const retained = this.penalty.advance(
+        inside,
+        this.snapshot.speedMs,
+        this.scratchProcessedInput.throttle > 0 ||
+          Math.abs(this.scratchProcessedInput.steerNorm) > 0.05,
+      );
+      if (retained < 1) {
+        postLinvel.x *= retained;
+        postLinvel.z *= retained;
+        this.chassisBody.setLinvel(postLinvel, true);
+      }
+    }
     let postSpeedMag = Math.hypot(postLinvel.x, postLinvel.y, postLinvel.z);
     // Pileups can launch a chassis vertically at less than the horizontal cap.
     const cap = race ? 135 : this.terrain ? 96 : MAX_PHYSICS_SPEED_MS;
@@ -1810,6 +1830,11 @@ export class VehiclePhysicsRig {
       (meta.kind === 'wall' || meta.kind === 'npc' || meta.kind === 'test_box')
     )
       this.solidImpact = true;
+    if (this.penalty && meta.kind === 'wall' && !meta.pole && !meta.prop) {
+      const normal = ev.maxForceDirection();
+      const speed = Math.abs(dot3(this.snapshot.linearVelocity, normal));
+      this.penalty.contact(Math.min(impulse / this.preset.massKg, speed + 0.01));
+    }
     if (meta.pole) {
       const p = meta.pole;
       if (p.at >= 0 || this.kinematicOverride) return;
@@ -2035,6 +2060,17 @@ export class VehiclePhysicsRig {
       : this.drivetrainState.gear === -1;
     snap.hazardLightsOn = this.hazardLightsOn;
     snap.autoStopActive = this.autoStopActive;
+    if (this.penalty) {
+      const p = this.penalty;
+      snap.penalty = p.slowing
+        ? 'outside'
+        : p.wallLimited
+          ? 'wall'
+          : p.remaining
+            ? 'rejoin'
+            : undefined;
+      snap.penaltyTicks = p.remaining;
+    }
     snap.groundedWheels = groundedCount;
     snap.tireCue = tireCue(
       snap,
@@ -2240,6 +2276,7 @@ export class VehiclePhysicsRig {
     this.avgDrivenSlipRatio = 0;
     this.maxLockSlipRatio = 0;
     this.circuitGrip?.reset();
+    this.penalty?.reset();
     if (this.preset.track) this.dynamics = new TrackDynamics(this.preset.track);
     const eqComp = Math.min(
       this.preset.suspension.maxTravelM * 0.85,

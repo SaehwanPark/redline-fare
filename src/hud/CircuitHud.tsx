@@ -1,3 +1,4 @@
+import { penaltyText } from './penalty';
 import type { ContestPanels } from './BattleHud';
 import { focusPrimary } from './circuit-focus';
 import { LapAward, legendNames } from './LegendChallenge';
@@ -206,6 +207,7 @@ export function CircuitHud({
             )}
           </>
         )}
+        {v.penalty && <b class="ct-loss">{penaltyText(v, en)}</b>}
         {unsaved && (
           <small role="alert">
             {fixed
