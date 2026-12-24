@@ -117,7 +117,7 @@ AI 에이전트가 브라우저 기동 비용 없이 반복 주행·회귀·밸�
 
 ### 4.3 배포 에셋 검사
 
-현재 차량·도로·건물은 [고정 지오메트리 묶음](../src/renderer/mesh-batch.ts)과 [주변 인스턴스](../src/renderer/nearby-instances.ts)를 쓴다. 텍스처와 하늘은 실행 중에 생성하므로 배포용 GLB와 이미지 텍스처가 없다. 주행 음향은 도심 라디오와 서킷 효과음 네 개를 Opus로 싣는다. 차량 선택 화면과 고스트에는 별도 지연 로딩 자료를 쓴다.
+현재 차량·도로·건물은 [고정 지오메트리 묶음](../src/renderer/mesh-batch.ts)과 [주변 인스턴스](../src/renderer/nearby-instances.ts)를 쓴다. 텍스처와 하늘은 실행 중에 생성하므로 배포용 GLB와 이미지 텍스처가 없다. 주행 음향은 도심 라디오, 대회 연주곡과 서킷 효과음 네 개를 Opus로 싣는다. 배틀과 레이스는 [대회용 연주곡](track-duel-results.md#music)을 하나의 미디어 요소에서 반복하고, 경기 도중 역할 교대 시 재생 위치를 보존한다. 차량 선택 화면과 고스트에는 별도 지연 로딩 자료를 쓴다.
 
 * [일괄 압축](../scripts/pack-assets.mjs)은 `assets-manifest.json`에 등록한 `public/` 아래의 GLB와 KTX2를 처리한다. 대응하는 원본은 `assets/normalized/` 밑에 같은 상대 경로로 둔다. GLB는 확장자를 유지하며 KTX2 원본은 PNG다. 텍스처 항목마다 `colorSpace`에 색상은 `srgb`, 노멀·거칠기 데이터는 `linear`를 기록한다.
 * 원본이 있을 때만 `gltfpack`과 Basis Universal의 `basisu`를 PATH에 두고 `npm run assets:pack`을 실행한다. 바퀴 피벗·재질의 이름을 보존하며 압축 결과를 검사한 뒤 교체한다. 라디오는 `npm run radio:render`로 별도 합성한다.
