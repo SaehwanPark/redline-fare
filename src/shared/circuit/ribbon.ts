@@ -43,9 +43,9 @@ function connect(out: Strip, a: Station, b: Station, i: number, first: number, l
     out.indices.push(k - 2, k, k + 1, k - 2, k + 1, k - 1);
   }
 }
-export function circuitTiles({ points }: Track) {
+export function circuitTiles({ points, closed }: Track) {
   const tiles = new Map<number, { x: number; z: number; floor: Strip; wall: Strip }>();
-  for (let i = 0; i < points.length; i++) {
+  for (let i = 0; i < points.length - (closed ? 0 : 1); i++) {
     const a = points[i]!,
       b = points[(i + 1) % points.length]!;
     const x = Math.floor(a.x / 200),

@@ -14,6 +14,8 @@ export interface Station extends Vec3 {
   grade: number;
 }
 export interface Track {
+  closed: boolean;
+  direction: 'forward' | 'reverse';
   id: string;
   version: number;
   points: Station[];
@@ -45,6 +47,8 @@ export function parseTrack(raw: unknown, id: string): Track {
     !('recovery' in raw)
   )
     invalid();
+  const closed = 'closed' in raw ? raw.closed : true;
+  if (typeof closed !== 'boolean') invalid();
   const points: Station[] = [];
   for (const row of raw.points) {
     if (!Array.isArray(row) || row.length !== 10 || !row.every(Number.isFinite)) invalid();
@@ -82,13 +86,13 @@ export function parseTrack(raw: unknown, id: string): Track {
       grade: 0,
     });
   }
-  const end = points.pop()!;
+  const end = closed ? points.pop()! : points.at(-1)!;
   const n = points.length;
   const seam = raw.points[n];
-  if (raw.points[0].slice(1).some((v: number, i: number) => v !== seam[i + 1])) invalid();
+  if (closed && raw.points[0].slice(1).some((v: number, i: number) => v !== seam[i + 1])) invalid();
   for (let i = 0; i < n; i++) {
-    const a = points[(i + n - 1) % n]!,
-      b = points[(i + 1) % n]!,
+    const a = points[closed ? (i + n - 1) % n : Math.max(0, i - 1)]!,
+      b = points[closed ? (i + 1) % n : Math.min(n - 1, i + 1)]!,
       p = points[i]!;
     const d = Math.hypot(b.x - a.x, b.z - a.z);
     if (d < 0.5) invalid();
@@ -106,7 +110,13 @@ export function parseTrack(raw: unknown, id: string): Track {
     recovery = indices(raw.recovery),
     sectors = indices(raw.sectors);
   if (
-    gates[0] !== 0 ||
+    (closed
+      ? gates[0] !== 0
+      : !gates[0] ||
+        gates.at(-1)! >= n - 1 ||
+        recovery.at(-1)! !== n - 1 ||
+        sectors[0]! <= gates[0] ||
+        sectors[1]! >= gates.at(-1)!) ||
     recovery[0] !== 0 ||
     sectors.length !== 2 ||
     !sectors[0] ||
@@ -116,15 +126,48 @@ export function parseTrack(raw: unknown, id: string): Track {
     )
   )
     invalid();
+  // Approach and deceleration are real road outside the measured interval.
+  if (!closed) {
+    const origin = points[gates[0]!]!.s;
+    for (const p of points) p.s -= origin;
+  }
   return {
+    closed,
+    direction: 'forward',
     id,
     version: raw.version,
     points,
-    length: end.s,
+    length: closed ? end.s : points[gates.at(-1)!]!.s,
     gates,
     recovery,
     sectors,
     landmarks: raw.landmarks,
+  };
+}
+
+export function reverseRoute(track: Track): Track {
+  if (track.closed) throw Error('Expected a point-to-point route');
+  const last = track.points.length - 1;
+  const flip = (indices: number[]) => indices.map((i) => last - i).reverse();
+  return {
+    ...track,
+    direction: track.direction === 'forward' ? 'reverse' : 'forward',
+    points: track.points
+      .map((p) => ({
+        ...p,
+        s: track.length - p.s,
+        left: p.right,
+        right: p.left,
+        rx: -p.rx,
+        rz: -p.rz,
+        grade: -p.grade,
+        bank: -p.bank,
+      }))
+      .reverse(),
+    gates: flip(track.gates),
+    recovery: flip(track.recovery),
+    sectors: flip(track.sectors),
+    landmarks: track.landmarks.map(([name, i]): [string, number] => [name, last - i]).reverse(),
   };
 }
 
@@ -175,10 +218,11 @@ export class TrackPosition {
     public index: number,
   ) {}
   update(pos: Readonly<Vec3>, hint = this.index) {
-    const { points, length } = this.track,
+    const { points, length, closed } = this.track,
       n = points.length;
     let best = Infinity;
     for (let j = -4; j <= 4; j++) {
+      if (!closed && (hint + j < 0 || hint + j >= n - 1)) continue;
       const i = (hint + j + n) % n,
         a = points[i]!,
         b = points[(i + 1) % n]!;
@@ -197,14 +241,14 @@ export class TrackPosition {
       if (dist >= best) continue;
       best = dist;
       this.index = i;
-      this.s = a.s + t * ((b.s || length) - a.s);
+      this.s = a.s + t * ((closed ? b.s || length : b.s) - a.s);
       this.lateral = side;
       this.height = h;
       this.width = side < 0 ? a.left + t * (b.left - a.left) : a.right + t * (b.right - a.right);
     }
     // Both faces can share the nearest endpoint. The clock, HUD and the next
     // turn lookup must agree on the first metre of the new lap.
-    if (this.s === length) {
+    if (closed && this.s === length) {
       this.s = 0;
       this.index = 0;
     }
