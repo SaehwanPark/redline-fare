@@ -7,6 +7,12 @@ function bridge(comparison: boolean, vehicle = false, battle?: 'rival' | 'forest
     name: 'mountain-check',
     enforce: 'pre',
     transform(src, id) {
+      if (battle === 'forest' && id.endsWith('/src/center-session.ts')) {
+        return src.replace(
+          '  function setMusicVolume(',
+          '  window.forestAudio=audio; function setMusicVolume(',
+        );
+      }
       if (battle) {
         if (!id.endsWith('/src/mountain-match.tsx')) return;
         const code = src

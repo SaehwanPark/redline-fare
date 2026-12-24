@@ -183,7 +183,9 @@ export function trackFinish(track: Track, resources: Disposable[]) {
   mat.normalNode = transformNormalToView(normalWorldGeometry.add(grainSlope).normalize());
   mat.receivedShadowPositionNode = point;
   const rear = new RearReflection();
-  mat.emissiveNode = rear.energy.mul(grainSlope.x.add(1)).mul(mix(1, 0.47, fade));
+  if (track.id === 'haruna') rear.opponent = new RearReflection();
+  const lights = rear.opponent ? rear.energy.add(rear.opponent.energy) : rear.energy;
+  mat.emissiveNode = lights.mul(grainSlope.x.add(1)).mul(mix(1, 0.47, fade));
   return { mat, rear };
 }
 
@@ -191,6 +193,10 @@ export function trackFinish(track: Track, resources: Disposable[]) {
 // triangles, including banks and crests. The vertical gate rejects a deck
 // passing above or below the car. No extra light or projected plane.
 export class RearReflection {
+  opponent?: RearReflection;
+  clear() {
+    this.lamps.value.z = 0;
+  }
   private readonly local = uniform(new Matrix4());
   private readonly lamps = uniform(new Vector3());
   readonly energy = (() => {

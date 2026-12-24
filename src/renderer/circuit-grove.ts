@@ -106,7 +106,9 @@ export function grove(track: Track, field: ReturnType<typeof relief>) {
     plant(
       large ? 'beech' : 'fir',
       fine ? xx : x,
-      (fine ? y : v.getY(i)) - 1.2,
+      // Mipmaps drop thin trunks on distant peaks. Seat the first opaque
+      // branches of the coarse Haruna forest against the ridge.
+      (fine ? y : v.getY(i)) - (id === 'haruna' && !fine ? height * (large ? 0.31 : 0.19) : 1.2),
       fine ? zz : z,
       height,
       height * rng.range(0.75, 1.13),

@@ -180,8 +180,19 @@ export class RendererController {
   private readonly rivals: CircuitOpponent[] = [];
   async showField(cars: readonly RivalView[]) {
     this.rivalShadows = new OpponentShadows(this.built.scene, cars.length - 1);
-    for (let i = 1; i < cars.length; i++)
-      this.rivals.push(await createOpponent(this.built.scene, cars[i]!, i - 1));
+    const pass = this.road?.track.id === 'haruna';
+    for (let i = 1; i < cars.length; i++) {
+      const other = cars[i]!;
+      this.rivals.push(
+        await createOpponent(
+          this.built.scene,
+          other,
+          i - 1,
+          pass && this.circuitTime !== 'midday',
+          pass && other.spec.name !== cars[0]!.spec.name,
+        ),
+      );
+    }
     this.rivalWheels = new OpponentWheels(this.built.scene, this.rivals);
   }
   private ghostCar: GhostCar | null = null;
@@ -467,7 +478,14 @@ export class RendererController {
     if (this.rivalShadows) {
       this.rivalShadows.start();
       for (let i = 0; i < this.rivals.length; i++)
-        this.rivals[i]!.update(this.interpPos, alpha, this.rivalShadows);
+        this.rivals[i]!.update(
+          this.interpPos,
+          alpha,
+          this.rivalShadows,
+          road?.s,
+          this.glow,
+          this.built.rear?.opponent,
+        );
       this.rivalShadows.finish();
       this.rivalWheels?.update();
     }

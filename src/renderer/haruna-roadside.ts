@@ -233,7 +233,7 @@ export function harunaRoadside(
     other?: Readonly<{ x: number; y: number; z: number }>,
   ) => {
     night.value = light;
-    rooms.color.setScalar(0.08 + light * 1.38);
+    rooms.color.setScalar(0.08 + light * 0.85);
     player.value.copy(position);
     if (other) rival.value.copy(other);
     else rival.value.set(0, -1000, 0);
