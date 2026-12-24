@@ -1,0 +1,50 @@
+[
+  {
+    "presetId": "ff_compact",
+    "direction": "forward",
+    "time": 492.8477436710379,
+    "max": 0.9361562520336965,
+    "advised": 29,
+    "brakingHints": 709,
+    "apex": 7095.4664999999995,
+    "brake": 89.21252915389505,
+    "minimum": 28.923159290285266,
+    "exit": -0.08258399278642671
+  },
+  {
+    "presetId": "awd_rally",
+    "direction": "forward",
+    "time": 445.30966946217757,
+    "max": 1.0518059387381624,
+    "advised": 30,
+    "brakingHints": 662,
+    "apex": 7095.4664999999995,
+    "brake": 86.2869363273312,
+    "minimum": 30.691700695332493,
+    "exit": -0.12022949113997106
+  },
+  {
+    "presetId": "ff_compact",
+    "direction": "reverse",
+    "time": 499.0364718701804,
+    "max": 0.9037066424761482,
+    "advised": 29,
+    "brakingHints": 366,
+    "apex": 2211.9885000000004,
+    "brake": 44.347499999999854,
+    "minimum": 28.390923227356424,
+    "exit": -0.0024434614781908585
+  },
+  {
+    "presetId": "awd_rally",
+    "direction": "reverse",
+    "time": 447.0980486252733,
+    "max": 1.0000652117594027,
+    "advised": 30,
+    "brakingHints": 383,
+    "apex": 2211.9885000000004,
+    "brake": 50.32850857524227,
+    "minimum": 30.404564943907197,
+    "exit": 0.03138447025949001
+  }
+]

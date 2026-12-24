@@ -103,7 +103,8 @@ export function guidePlan(track: Track, profile: GuideProfile, pace: GuidePace) 
       const d = closed ? (p[j]!.s - p[i]!.s + length) % length : p[j]!.s - p[i]!.s;
       if (d > 50) break;
       const coast = Math.max(0, (d - 12) / 38);
-      const unwind = Math.sqrt(v * v + 2 * profile.launch * d) + 120 * coast * coast;
+      const launch = closed ? profile.launch : Math.max(0.25, profile.launch - 9.81 * p[i]!.grade);
+      const unwind = Math.sqrt(v * v + 2 * launch * d) + 120 * coast * coast;
       exit[j] = Math.min(exit[j]!, unwind);
     }
   }
