@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.52.1] - 2026-12-24
+
+- Pin the circuit duel candidate and capture a night Classic sector from the packaged game with music off. Check the finish, role change, and race exit against the same archive.
+
 ## [1.52.0] - 2026-12-24
 
 - Stream Last Apex, an original instrumental Eurobeat loop, for battles and races. Adjust music in the lobby or pause screen while keeping the city's radio level and uninterrupted round changes.
