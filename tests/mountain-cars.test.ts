@@ -48,6 +48,19 @@ const ratings = {
     kw: 206,
     peak: 6800,
   },
+  ae86: {
+    mass: 940,
+    wheelbase: 2400,
+    tracks: [1355, 1345],
+    radius: 294.6,
+    gears: [3.587, 2.022, 1.384, 1, 0.861],
+    final: 4.3,
+    reverse: 3.484,
+    nm: 149.06,
+    rpm: 5200,
+    kw: 95.6,
+    peak: 6600,
+  },
 };
 
 it.each(mountainModels)(

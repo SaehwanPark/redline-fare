@@ -35,3 +35,7 @@
 ## 47A · 1.62.0 · [#181](https://github.com/SaehwanPark/redline-fare/pull/196)
 
 [R32 결과](haruna-cars.md) · `node --import tsx dev/mountain/r32.ts` 저접지·제동·차폭 통과, `pair.ts r32` Evo VI와 양방향 2/2(57,310·57,013틱), `vehicle.ts r32` Chrome 1/1, `limits.ts` 3대. `npx vitest run tests/{mountain-cars,mountain-center,mountain-ayc,mountain-pass,drivetrain,vehicle-rig}.test.ts` 18건, `node --import tsx dev/competition/references.ts --gp-civic` 기존 GP Civic 27,498틱 일치.
+
+## 47B · 1.63.0 · [#182](https://github.com/SaehwanPark/redline-fare/pull/197)
+
+[AE86 비교](haruna-cars.md) · `node --import tsx dev/mountain/ae86.ts` 헤어핀 6회·경사 2회, `pair.ts ae86` Pro R32 대결 2/2(60,637·60,958틱), `vehicle.ts ae86` Chrome 1/1, `npx vitest run tests/{mountain-cars,drivetrain,battle}.test.ts` 44건 통과.
