@@ -18,6 +18,7 @@ export async function candidate(
   name: Check,
   count: number,
   run: (page: Page, launch: () => Promise<void>) => Promise<object>,
+  beforeMenu?: (page: Page) => Promise<void>,
 ) {
   const manifest: Manifest = JSON.parse(readFileSync(join(dir, 'candidate.json'), 'utf8'));
   const build = join(dir, 'site');
@@ -55,6 +56,7 @@ export async function candidate(
     else await page.addInitScript(monitorMusic, false);
     if (name === 'race') await useLicense(page);
     await page.goto(server.url);
+    await beforeMenu?.(page);
     await navigatorFor(page, 'analog').enter();
     const launch = async () => {
       assert.deepEqual(requests, []);

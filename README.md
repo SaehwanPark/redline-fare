@@ -10,6 +10,8 @@
 
 **[챔피언십 · 라이벌](docs/circuit-driving.md#events)**에서 한 차로 GP, 남쪽, 북쪽을 차례로 달리며 종합 우승에 도전하세요. 라이벌전에서는 서로 다른 구간을 공략하는 다섯 상대가 기다립니다. 한 명을 이길 때마다 다음 상대가 열립니다. 경기마다 대회 진행이 따로 저장됩니다.
 
+**[심야 S1 추격전](docs/circuit-driving.md#심야-s1-추격전)**에서 V4 Sprint로 Electric Prototype을 뒤쫓아 보세요. [코너 안내](docs/circuit-driving.md#코너-안내-속도)는 차량과 부품에 맞춰 진입 속도와 감속 시점을 표시합니다. [대회 음악](docs/circuit-driving.md#주행음과-대회-음악)을 끄면 엔진과 변속, 바퀴와 상대 차량의 소리만 들을 수 있습니다.
+
 도심 영업에서는 필라델피아를 2×2km로 압축한 네 구역을 달립니다. 승객을 태우고 운임과 팁으로 차고를 채우세요. 서킷에서 어떤 차를 타도 도심의 차고와 잔액, 면허는 그대로입니다.
 
 | 필라델피아 · 올드 시티 야간 승차 | 노르트슐라이페 · 카루셀 진입 |
@@ -145,6 +147,7 @@ npm run dev
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
 - [드라이빙 센터와 면허](docs/driving-center.md) — 접지 측정, 연습, 기능 시험과 도로주행, 저장 호환과 첫 영업
+- [1.52.1 심야 배틀](docs/track-duel-results.md#night) · [추월 판정과 상대 편성](docs/track-duel.md) · [차량별 안내 검증](docs/track-duel-results.md#guide) · [효과음과 대회 음악](docs/track-duel-results.md#effects)
 - [1.47.1 대회 후보](docs/competition-release.md) · [48조건과 장시간 경기](docs/competition-performance.md) · [동일 ZIP 검증 절차](docs/competition-release-replay.md) · [미해결 목록과 배포 범위](docs/competition-release.md#open)
 - [1.40.1 통합 검증](docs/legends-release.md) · [Legends 단계별 근거](docs/legends.md) · [차량별 주행 재현](docs/legends-replay.md) · [같은 ZIP으로 전체 검사](docs/legends-release-replay.md)
 - [1.39.0 최종 판정](docs/art-release.md) · [이슈 20건과 검증 근거](docs/art-release.md#issues) · [주행 재현](docs/art-candidate-replay.md) · [영상 촬영](docs/art-motion-replay.md)
