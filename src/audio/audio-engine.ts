@@ -19,6 +19,8 @@ function bus(ctx: AudioContext, dest: AudioNode) {
   return node;
 }
 
+type Scene = 'city' | 'circuit' | 'contest';
+
 class Mixer {
   readonly ctx = new AudioContext();
   private readonly ceiling = this.ctx.createDynamicsCompressor();
@@ -39,8 +41,9 @@ class Mixer {
 
   constructor(
     model?: Legend,
-    private readonly circuit = false,
+    private readonly scene: Scene = 'city',
   ) {
+    const circuit = this.scene !== 'city';
     this.street = new TrafficSound(this.ctx, this.traffic, circuit);
     this.cues = new Cues(this.ctx, this.guidance, this.road, circuit);
     this.engine = new DriveSound(this.ctx, this.drive, this.road, model);
@@ -55,6 +58,9 @@ class Mixer {
     this.ctx.createMediaElementSource(this.track).connect(this.radio);
   }
 
+  get musicFailed() {
+    return !!this.track.error;
+  }
   get needsGesture() {
     return this.requested && this.track.paused && !this.track.error;
   }
@@ -62,7 +68,7 @@ class Mixer {
   apply(mix: Readonly<AudioMix>, live: boolean, retry = false) {
     const now = this.ctx.currentTime;
     this.master.gain.setTargetAtTime(live ? mix.master : 0, now, 0.016);
-    if (this.circuit && live)
+    if (this.scene !== 'city' && live)
       this.effects ??= new CircuitEffects(this.ctx, this.road, this.traffic);
     if (!live && this.live) {
       this.cues.silence(now);
@@ -72,12 +78,15 @@ class Mixer {
     this.road.gain.setTargetAtTime(mix.drive, now, 0.021);
     this.guidance.gain.setTargetAtTime(mix.guidance, now, 0.021);
     this.balance(mix, now, 0.025);
-    if (!live || mix.radio === 0) {
+    if (!live || mix.radio === 0 || this.track.error) {
       if (this.requested) this.track.pause();
       this.requested = false;
-    } else if (!this.requested || (retry && this.track.paused && !this.track.error)) {
+    } else if (!this.requested || (retry && this.track.paused)) {
       this.requested = true;
-      if (!this.track.src) this.track.src = new URL('audio/after-hours.ogg', document.baseURI).href;
+      if (!this.track.src) {
+        const source = this.scene === 'contest' ? 'audio/last-apex.ogg' : 'audio/after-hours.ogg';
+        this.track.src = new URL(source, document.baseURI).href;
+      }
       // An embed may deny autoplay. The next gesture can retry without
       // blocking effects, dispatch or the frame loop.
       void this.track.play().catch(() => {});
@@ -125,9 +134,10 @@ class Mixer {
   }
 
   get voices() {
-    const sounds = this.circuit
-      ? circuitVoices + (this.effects?.voices ?? 0)
-      : DRIVE_VOICES + TRAFFIC_VOICES + CUE_VOICES;
+    const sounds =
+      this.scene !== 'city'
+        ? circuitVoices + (this.effects?.voices ?? 0)
+        : DRIVE_VOICES + TRAFFIC_VOICES + CUE_VOICES;
     return sounds + Number(this.requested && !this.track.error);
   }
 
@@ -148,11 +158,11 @@ export class ProceduralAudioEngine {
 
   constructor(
     private readonly model?: Legend,
-    private readonly circuit = false,
+    private readonly scene: Scene = 'city',
   ) {}
   unlock() {
     const existing = this.mixer;
-    const mixer = (this.mixer ??= new Mixer(this.model, this.circuit));
+    const mixer = (this.mixer ??= new Mixer(this.model, this.scene));
     if (mixer.ctx.state === 'suspended') void mixer.ctx.resume().catch(() => {});
     if (!existing || (mixer.needsGesture && navigator.userActivation.isActive))
       mixer.apply(this.mix, this.live, true);
@@ -186,6 +196,10 @@ export class ProceduralAudioEngine {
     this.mix.guidance = clamp01(mix.guidance);
     this.mix.radio = clamp01(mix.radio);
     this.mixer?.apply(this.mix, this.live);
+  }
+
+  get musicFailed() {
+    return this.mixer?.musicFailed ?? false;
   }
 
   getActiveVoiceCount() {

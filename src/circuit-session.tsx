@@ -19,6 +19,11 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       loading = false,
       failed = false;
     let contest: Contest | null = null;
+    // All competitions in this visit share a level. Never write the city's
+    // volume or a music preference into a solo setup or event result.
+    const preset = Math.round(settings.mix.radio * 100);
+    const music = { initial: preset, level: preset };
+
     let lobby: CompetitionLobby | null = null;
     let duel = battleChoice;
     let duelSetup: Setup | null = null;
@@ -157,6 +162,11 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
         render(
           <CircuitMenu
             contest={contest}
+            music={music}
+            setMusic={(value) => {
+              music.level = value;
+              menu();
+            }}
             events={events}
             selectContest={selectContest}
             language={settings.language}
@@ -197,6 +207,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
           hud,
           settings,
           selected(),
+          music,
           track,
           event?.contest ?? contest,
           event,

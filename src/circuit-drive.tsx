@@ -15,6 +15,7 @@ import { render } from 'preact';
 import { runCenter } from './center-session';
 import { HeadlessSimulation } from './core';
 import { RendererController } from './renderer';
+import { CompetitionMusic, type MusicLevel } from './hud/CompetitionMusic';
 import { CircuitHud } from './hud/CircuitHud';
 import { readLap, writeLap, writeSetup } from './circuit-store';
 import { loadLegendBest } from './ghost-store';
@@ -32,6 +33,7 @@ export async function drive(
   hud: HTMLElement,
   settings: DriverSettings,
   setup: Setup,
+  music: MusicLevel,
   track: Track,
   contest: Contest | null,
   event: EventSession | null,
@@ -185,6 +187,20 @@ export async function drive(
     const actions = {
       en: settings.language === 'en',
       paused,
+      music:
+        game && paused ? (
+          <CompetitionMusic
+            en={settings.language === 'en'}
+            music={music}
+            failed={session.musicFailed()}
+            resume={session.toggle}
+            change={(value) => {
+              music.level = value;
+              session.setMusicVolume(value / 100);
+              draw(true);
+            }}
+          />
+        ) : null,
       series: event?.series ? (event.book.results.crown ?? event.series) : null,
       pending: event?.pending ?? false,
       temporary: event?.book.temporary ?? false,
@@ -244,6 +260,7 @@ export async function drive(
     renderer,
     sim,
     competitors: field?.sound,
+    competitionVolume: game ? music.level / 100 : undefined,
     draw,
     blocked: () => (event ? game?.results : game?.over) ?? practice?.done ?? false,
     controls: { onToggleNav3d: toggleGuide },

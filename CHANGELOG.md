@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.52.0] - 2026-12-24
+
+- Stream Last Apex, an original instrumental Eurobeat loop, for battles and races. Adjust music in the lobby or pause screen while keeping the city's radio level and uninterrupted round changes.
+
 ## [1.51.0] - 2026-12-24
 
 - Add gearbox, rubber, kerb and passing-air recordings to circuit audio. The mix follows wheel contact, slip and rival motion while staying within 16 voices.

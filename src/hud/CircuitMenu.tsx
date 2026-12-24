@@ -1,4 +1,5 @@
 import { guidePaces } from '../shared/circuit/guide';
+import { CompetitionMusic, type MusicLevel } from './CompetitionMusic';
 import { BattlePair } from './BattlePair';
 import { Showroom } from './CircuitCar';
 import { RaceLineup, RaceMenu } from './RaceMenu';
@@ -106,6 +107,8 @@ export function CourseMap({
 }
 interface Props {
   contest: Contest | null;
+  music: MusicLevel;
+  setMusic: (value: number) => void;
   events: () => void;
   selectContest: (next: Contest | null) => void;
   language: Language;
@@ -119,6 +122,8 @@ interface Props {
 }
 export function CircuitMenu({
   contest,
+  music,
+  setMusic,
   events,
   selectContest,
   language,
@@ -517,7 +522,12 @@ export function CircuitMenu({
               </p>
             </>
           )}
-          {contest && <div class="ct-driver-options">{guide}</div>}
+          {contest && (
+            <div class="ct-driver-options">
+              {guide}
+              <CompetitionMusic en={en} music={music} change={setMusic} />
+            </div>
+          )}
           {contest && failed && (
             <p class="ct-error" role="alert">
               {t('코스 로드 실패', 'Could not load track')}

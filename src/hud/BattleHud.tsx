@@ -13,6 +13,7 @@ export interface ContestPanels {
   over: boolean;
 }
 export interface ContestActions {
+  music: ComponentChildren;
   series: Crown | null;
   pending: boolean;
   temporary: boolean;
@@ -171,6 +172,7 @@ export function battlePanels(
               </button>
             ) : (
               <>
+                {actions.music}
                 <button class="ct-go" ref={focusPrimary} onClick={resume}>
                   {t('계속 주행', 'Resume')} <span>{pad ? 'B' : 'Esc'}</span>
                 </button>

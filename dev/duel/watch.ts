@@ -18,6 +18,7 @@ declare global {
     duelBattle: Battle;
     duelRace: Race;
     duelEngine: ProceduralAudioEngine;
+    duelCity: ProceduralAudioEngine;
   }
 }
 
@@ -29,6 +30,7 @@ export async function watch(
   dir: string,
   fallback: boolean,
   radio: number,
+  muted = false,
 ) {
   assert.equal(new URL(url).hostname, '127.0.0.1');
   const cdp = await page.context().newCDPSession(page);
@@ -56,7 +58,13 @@ export async function watch(
       url,
       lineNumber: prefix.split('\n').length - 1,
       columnNumber: prefix.length - prefix.lastIndexOf('\n') - 1,
-      condition: '(window.' + name + '=' + (match[1] ?? 'this') + ',false)',
+      condition:
+        '(window.' +
+        name +
+        '=' +
+        (match[1] ?? 'this') +
+        (name === 'duelEngine' ? ',window.duelCity??=this' : '') +
+        ',false)',
     });
   }
   await bind(main, /(?=let\{sim:[\w$]+,renderer:[\w$]+\}=([\w$]+),)/g, 'zipSession');
@@ -67,13 +75,13 @@ export async function watch(
   await page.addInitScript(installClock, framePeriod);
   await page.addInitScript(installDrawCounter, fallback);
   await page.addInitScript(
-    ({ key, radio }) => {
+    ({ key, radio, muted }) => {
       localStorage.setItem(
         key,
-        JSON.stringify({ language: 'ko', muted: false, mix: { radio }, graphics: 'quality' }),
+        JSON.stringify({ language: 'ko', muted, mix: { radio }, graphics: 'quality' }),
       );
     },
-    { key: SETTINGS_KEY, radio },
+    { key: SETTINGS_KEY, radio, muted },
   );
   return async () => {
     await cdp.send('Debugger.disable');

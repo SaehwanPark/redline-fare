@@ -719,6 +719,15 @@
       "lazy": true
     },
     {
+      "path": "public/audio/last-apex.ogg",
+      "purpose": "Last Apex, original instrumental Eurobeat for battles and races, trimmed and crossfaded as a stereo Opus loop",
+      "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
+      "author": "Redline Fare contributors using OpenAI Sound",
+      "license": "MIT (first-party game soundtrack)",
+      "modified": true,
+      "lazy": true
+    },
+    {
       "path": "public/audio/circuit-shift.ogg",
       "purpose": "Sequential gearbox engagement, trimmed transient with a short decay, filtered mono Opus",
       "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",

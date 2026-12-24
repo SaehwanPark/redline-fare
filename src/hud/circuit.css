@@ -632,7 +632,23 @@
   gap: 0.62em;
   white-space: nowrap;
 }
-.ct-menu .ct-guide-pace {
+.ct-music {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: 0.93em;
+}
+.ct-stop .ct-music {
+  padding: 0.35em 0 0.6em;
+}
+.ct-menu .ct-guide-pace,
+.ct-music .ct-music-level {
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
   background: #1b3046;
   border-radius: 6px;
   color: var(--aqua);
@@ -652,7 +668,8 @@
   .ct-guidance kbd {
     display: none;
   }
-  .ct-menu .ct-guide-pace {
+  .ct-menu .ct-guide-pace,
+  .ct-music .ct-music-level {
     padding: 0.32em 0.2em;
   }
 }

@@ -52,7 +52,7 @@ export function watchPad(action: (pressed: number) => void) {
 
 type Field = HTMLButtonElement | HTMLSelectElement | HTMLInputElement;
 const group = (el: Field) =>
-  el.closest('.ct-choice,.ct-disciplines,.ct-roster,.ct-routes,.ct-driver-options') ?? el;
+  el.closest('.ct-music,.ct-choice,.ct-disciplines,.ct-roster,.ct-routes,.ct-driver-options') ?? el;
 
 // Group radio-style buttons into one row. A stick edge makes a single change
 // so a held direction never races through a vehicle or upgrade selection.
