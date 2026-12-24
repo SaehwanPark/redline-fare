@@ -2,11 +2,22 @@ import { build, preview, createServer, type Plugin } from 'vite';
 import { chromium } from 'playwright';
 import { resolve } from 'node:path';
 
-function bridge(comparison: boolean, vehicle = false): Plugin {
+function bridge(comparison: boolean, vehicle = false, battle?: 'rival' | 'forest'): Plugin {
   return {
     name: 'mountain-check',
     enforce: 'pre',
     transform(src, id) {
+      if (battle) {
+        if (!id.endsWith('/src/mountain-match.tsx')) return;
+        const code = src
+          .replace(
+            /(const session = runCenter\([\s\S]*?)(\{\s*sim,\s*renderer,)/,
+            '$1observe(game,$2',
+          )
+          .replace(/\},\s*\);\s*session\.input/, '})); session.input');
+        if (!code.includes('observe(game,')) throw Error('Missing battle probe');
+        return "import {observe} from '../dev/mountain/" + battle + "-probe';\n" + code;
+      }
       if (!id.endsWith('/src/mountain-drive.tsx')) return;
       const code = src
         .replace(/(const session = runCenter\([\s\S]*?)(\{\s*sim,\s*renderer,)/, '$1observe(run,$2')
@@ -27,12 +38,12 @@ if (process.argv.includes('--compare')) {
   server.printUrls();
 }
 
-export async function lab(comparison = false, vehicle = false) {
+export async function lab(comparison = false, vehicle = false, battle?: 'rival' | 'forest') {
   const outDir = resolve('artifacts/mountain/lab');
   await build({
     logLevel: 'error',
     build: { outDir },
-    plugins: [bridge(comparison, vehicle)],
+    plugins: [bridge(comparison, vehicle, battle)],
   });
   const server = await preview({ build: { outDir }, preview: { host: '127.0.0.1', port: 4195 } });
   const browser = await chromium.launch({ channel: 'chrome' });

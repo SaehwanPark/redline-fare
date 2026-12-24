@@ -11,7 +11,8 @@ const browser = await chromium.launch({ channel: 'chrome' });
 const dir = 'artifacts/mountain';
 mkdirSync(dir, { recursive: true });
 try {
-  for (const en of [false, true]) {
+  const rival = process.argv.includes('--rival');
+  for (const en of rival ? [true] : [false, true]) {
     const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
     page.setDefaultTimeout(12000);
     const errors: string[] = [];
@@ -30,6 +31,39 @@ try {
     await page.goto(server.resolvedUrls!.local[0]!);
     await page.locator('.title-pass').waitFor();
     await page.keyboard.press('h');
+    if (rival) {
+      await page.locator('.mp-rule').selectOption('rival');
+      await page.locator('.mp-car').selectOption('gc8');
+      await page.locator('.mp-opponent').selectOption('evo6');
+      await page.evaluate(() => {
+        const set = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) {
+          if (k === 'redline-fare:mountain-rivals:v1')
+            throw new DOMException('quota', 'QuotaExceededError');
+          set.call(this, k, v);
+        };
+      });
+      await page.locator('.mp-go').press('Enter');
+      await page.locator('.mp-tip').waitFor();
+      await page.keyboard.press('r');
+      await page.locator('.mp-verdict [role="alert"]').waitFor();
+      assert.equal(await page.locator('.mp-tally b').innerText(), '0 – 1');
+      await shot('dq');
+      await page.keyboard.press('Escape');
+      assert.match(await page.locator('.mp-go').innerText(), /Continue.*2[/]4/);
+      await page.locator('.mp-go').press('Enter');
+      await page.locator('.mp-tip').waitFor();
+      await page.keyboard.press('Escape');
+      await page.locator('.ct-retire').press('Enter');
+      await page.locator('.mp-verdict').waitFor();
+      assert.equal(await page.locator('.mp-verdict h1').innerText(), 'Series defeat');
+      assert.equal(await page.locator('.mp-next').count(), 0);
+      await shot('retire');
+      assert.deepEqual(errors, []);
+      await page.close();
+      console.log('WebGL2 EN DQ + temporary resume + series retirement');
+      continue;
+    }
     await page.locator('.mp-rule').press(en ? 'b' : 'c');
     console.log('choice', await page.locator('.mp-rule').inputValue());
     if (en) {

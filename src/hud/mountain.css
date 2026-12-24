@@ -211,3 +211,29 @@
 .mp-times .mp-total {
   color: #79f7d7;
 }
+.mp-series {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 4px;
+  color: #cddae6;
+  font-size: 14px;
+}
+.mp-series b {
+  color: #79f7d7;
+}
+.mp-tally {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  border-block: 1px solid #7c92ab63;
+  padding: 12px 0;
+  margin: 16px 0;
+}
+.mp-tally b {
+  font-size: 32px;
+  color: #79f7d7;
+}
+.mp-series strong,
+.mp-verdict [role='alert'] {
+  color: #ffc262;
+}

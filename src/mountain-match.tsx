@@ -1,4 +1,6 @@
 import { render } from 'preact';
+import type { RivalMatch } from './mountain-rival-store';
+import { rivalResult } from './hud/MountainRival';
 import { mountainBattle } from './mountain-battle';
 import { runCenter } from './center-session';
 import { guideProfile } from './data/guide-profile';
@@ -20,6 +22,7 @@ export async function driveBattle(
   duel: MountainDuel,
   track: Track,
   menu: () => void,
+  match?: RivalMatch,
 ) {
   const en = settings.language === 'en';
   const { game, sim } = await mountainBattle(track, setup, duel, 71);
@@ -45,14 +48,31 @@ export async function driveBattle(
   const v = sim.getSnapshot(),
     car = field.cars[0]!;
   const label = setup.drill ? { ...route, name: drillLabel(setup.drill, en) } : route;
-  let idle = true;
+  let idle = true,
+    settled = false,
+    leaving = false;
+  function settle() {
+    if (!match || settled || judge.decision === 'running') return;
+    if (!match.series.settle(match.leg, judge)) throw Error('Invalid rival verdict');
+    settled = true;
+    match.store.save(match.series);
+  }
+  function next() {
+    if (!match || leaving || !settled || match.series.result) return;
+    leaving = true;
+    session.dispose();
+    match.next();
+  }
   function leave() {
+    if (leaving) return;
+    leaving = true;
     session.dispose();
     menu();
   }
   function retire() {
     session.toggle();
     game.withdraw('retire');
+    settle();
     draw(false);
   }
   function draw(paused: boolean) {
@@ -60,7 +80,17 @@ export async function driveBattle(
     const panels = battlePanels(
       judge,
       progress,
-      label,
+      match
+        ? {
+            ...label,
+            name:
+              (setup.uphill ? (en ? 'Up' : '업힐') : en ? 'Down' : '다운힐') +
+              ' ' +
+              (match.leg.index + 1) +
+              '/4 · ' +
+              match.series.score.join('–'),
+          }
+        : label,
       {
         en,
         paused,
@@ -81,9 +111,11 @@ export async function driveBattle(
     return render(
       <div class="ct-live mp-duel">
         <div class="ct-hud ct-clock">{panels.status}</div>
-        <div class="ct-banner" role="status">
-          {panels.banner}
-        </div>
+        {!settled && (
+          <div class="ct-banner" role="status">
+            {panels.banner}
+          </div>
+        )}
         <div class="mp-hud">
           {mountainDash(
             v,
@@ -96,7 +128,9 @@ export async function driveBattle(
             <p class="mp-tip">{en ? 'W Start · Esc Pause' : 'W 출발 · Esc 일시정지'}</p>
           )}
         </div>
-        {panels.dialog}
+        {match && settled
+          ? rivalResult(match.series, match.leg, judge, match.store.temporary, en, next, leave)
+          : panels.dialog}
       </div>,
       hud,
     );
@@ -108,13 +142,18 @@ export async function driveBattle(
       renderer,
       draw,
       competitors: field.sound,
-      blocked: () => game.over,
+      blocked: () => game.over || settled,
       controls: {
         onToggleNav3d: () => {
           guide.enabled = !guide.enabled;
         },
       },
       menu(e) {
+        if (settled) {
+          if (e.code === 'Escape' && !e.repeat) leave();
+          if (e.code === 'Enter' && !e.repeat && !(e.target instanceof HTMLButtonElement)) next();
+          return true;
+        }
         if (game.over && e.code === 'Escape' && !e.repeat) {
           leave();
           return true;
@@ -125,11 +164,14 @@ export async function driveBattle(
         if (idle && !input.throttle && !input.brake) return;
         idle = false;
         game.step(input);
+        settle();
         if (!game.ticks) renderer.resetVisuals(v);
       },
       restart() {
-        if (!game.over) game.withdraw('recovery');
-        else {
+        if (!game.over) {
+          game.withdraw('recovery');
+          settle();
+        } else {
           game.restart();
           idle = true;
         }

@@ -1,4 +1,7 @@
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import { RivalStore } from '../src/mountain-rival-store';
+import { DEFAULT_SETTINGS } from '../src/shared/driver-settings';
+import { slope } from '../dev/mountain/slope';
 import { RivalSeries, type RivalLeg, type RivalResult } from '../src/shared/mountain-rivals';
 
 function series() {
@@ -57,4 +60,54 @@ it('replays a simultaneous DQ once without awarding a stale point and stops on r
   expect(s.score).toEqual([3, 0]);
   expect(s.result).toBe('loss');
   expect(() => s.begin()).toThrow();
+});
+
+afterEach(() => vi.unstubAllGlobals());
+it('checks both cars, course version and past decisions before resuming, and survives quota failures', () => {
+  const track = slope(),
+    s = series();
+  let raw = '',
+    fail = false;
+  vi.stubGlobal('localStorage', {
+    getItem: () => raw,
+    setItem: (key: string, v: string) => {
+      if (fail) throw new DOMException('full', 'QuotaExceededError');
+      expect(key).toBe('redline-fare:mountain-rivals:v1');
+      raw = v;
+    },
+  });
+  const store = new RivalStore(track, DEFAULT_SETTINGS);
+  expect(store.last).toBeNull();
+  s.settle(s.begin(), { decision: 'pass', winner: 0 });
+  s.settle(s.begin(), { decision: 'swap', winner: -1 });
+  store.save(s);
+  const copy = raw;
+  const resumed = new RivalStore(track, DEFAULT_SETTINGS).last!;
+  expect(resumed.score).toEqual([1, 0]);
+  const up = resumed.begin();
+  expect(up).toMatchObject({ uphill: true, car: 'gc8', duel: { opponent: 'evo6', leader: 1 } });
+  expect(new RivalStore({ ...track, version: 7 }, DEFAULT_SETTINGS).last).toBeNull();
+  for (const damaged of [
+    '{',
+    copy.replace('gc8', 'r32'),
+    copy.replace('evo6', 'nsx'),
+    copy.replace('pass', 'reverse'),
+    copy.replace('swap', 'both'),
+    copy.replace('late_night', 'midday'),
+  ]) {
+    raw = damaged;
+    expect(new RivalStore(track, DEFAULT_SETTINGS).last).toBeNull();
+  }
+  raw = copy;
+  fail = true;
+  resumed.settle(up, { decision: 'breakaway', winner: 1 });
+  store.save(resumed);
+  expect(store.temporary).toBe(true);
+  expect(store.last!.score).toEqual([1, 1]);
+  expect(raw).toBe(copy);
+  fail = false;
+  resumed.settle(resumed.begin(), { decision: 'swap', winner: -1 });
+  store.save(resumed);
+  expect(store.temporary).toBe(false);
+  expect(new RivalStore(track, DEFAULT_SETTINGS).last!.result).toBe('draw');
 });
