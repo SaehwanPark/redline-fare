@@ -47,3 +47,44 @@ it('limits off-road driving and building impacts while leaving streets and curb 
     city.dispose();
   }
 });
+
+it('leaves all pickup positions and a rear-end NPC impact free of acceleration penalties', async () => {
+  const city = await CitySimulation.create({ layout, roadGraph, seed: 71, presetId: 'ff_compact' });
+  const sim = city.sim,
+    v = sim.getSnapshot(),
+    idle = makeInput();
+  try {
+    for (const a of roadGraph.anchorById.values()) {
+      sim.teleportToPose(a.pos.x, a.pos.z, a.yawRad);
+      for (let i = 0; i < 150; i++) sim.step(idle);
+      expect(v.penalty, a.id).toBeUndefined();
+    }
+    sim.reset(71);
+    sim.teleportToPose(4, 286, 0);
+    const car = {
+      id: 0,
+      mode: 'kinematic' as const,
+      active: true,
+      x: 4,
+      y: 0.75,
+      z: 297,
+      yawRad: 0,
+      halfWidthM: 0.94,
+      halfHeightM: 0.75,
+      halfLengthM: 2.15,
+    };
+    let hit = false;
+    sim.setNpcCollisionHandler(() => {
+      hit = true;
+    });
+    for (let i = 0; i < 240; i++) {
+      car.z -= 0.08;
+      if (!hit) sim.syncNpcProxies([car]);
+      sim.step(idle);
+      expect(v.penalty).toBeUndefined();
+    }
+    expect(hit).toBe(true);
+  } finally {
+    city.dispose();
+  }
+});

@@ -42,6 +42,8 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [1.54.0 서킷 감속](docs/circuit-driving.md)은 `node --import tsx dev/duel/penalties.ts`로 GP 아레나 진입과 탈출 200m 뒤까지 비교한다. 시드 71, Sport, 129.6km/h 진입에서 정상 21.70초, 이탈·접촉 10건 22.02~24.93초다. `tests/driving-penalty.test.ts`는 중첩·밀착·출력 복구를 확인한다.
 
+[1.55.0 도심 감속](docs/project-proposal.md)은 `tests/city-penalty.test.ts`에서 필라델피아의 비주행 구역, 건물, 승하차 위치와 후방 추돌을 확인한다. `npm run test:contacts`의 기둥 전용 활주로에는 도심 경계가 없다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서

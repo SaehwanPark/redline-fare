@@ -1491,6 +1491,7 @@ export class VehiclePhysicsRig {
             : w.surface === 'asphalt' || w.surface === 'concrete'
         )
           inside++;
+        if (inside >= (this.penalty.slowing ? 3 : 1)) break;
       }
       const retained = this.penalty.advance(
         inside,
@@ -2074,13 +2075,14 @@ export class VehiclePhysicsRig {
     snap.autoStopActive = this.autoStopActive;
     if (this.penalty) {
       const p = this.penalty;
-      snap.penalty = p.wallLimited
-        ? 'wall'
-        : p.slowing
-          ? 'outside'
-          : p.remaining
-            ? 'rejoin'
-            : undefined;
+      snap.penalty =
+        p.wallLimited && (!p.slowing || p.remaining > 60)
+          ? 'wall'
+          : p.slowing
+            ? 'outside'
+            : p.remaining
+              ? 'rejoin'
+              : undefined;
       snap.penaltyTicks = p.remaining;
     }
     snap.groundedWheels = groundedCount;

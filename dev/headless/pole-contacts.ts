@@ -248,8 +248,11 @@ export async function poles() {
     })),
   );
   const chunks = buildSpatialChunks(1000, 200, PHILLY_GRAPH, [], walls, [], [], [], []);
+  // These isolated runways have no Philadelphia streets or lane boundaries.
+  const { street: cityStreets, ...runway } = city;
+  assert(cityStreets);
   const test = await passenger({
-    ...city,
+    ...runway,
     ...chunks,
     buildings: [],
     landmarks: [],

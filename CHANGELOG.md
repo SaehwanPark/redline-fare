@@ -3,6 +3,11 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.55.0] - 2026-12-24
+
+- Slow drivers toward 25 km/h after one second off Philadelphia streets. Hold forward power for one second after returning. Add brief throttle cuts for building and wall impacts, with separate timers and a bilingual HUD.
+- Preserve automatic curb alignment, driving exams and existing passenger scoring. Exclude street props and NPC collisions from wall penalties.
+
 ## [1.54.0] - 2026-12-24
 
 - Apply runoff braking and a timed throttle cut to solo and competitive circuit driving, including AI cars. Require three wheels back and a speed near 36 km/h before starting the recovery timer.
