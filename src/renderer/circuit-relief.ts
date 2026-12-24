@@ -56,6 +56,14 @@ function uplands({ points, id }: Track) {
       Math.sin(0.022 * x + 0.018 * z) * 0.014;
     const extent = 332 * Math.tanh(h.d / 332);
     h.y += extent * ridge * (id === 'gp' ? 0.49 : id === 'south' ? 1.1 : 0.91);
+    if (id === 'haruna') {
+      // A distant game silhouette beyond the measured strip. Keep the near
+      // lattice and the surveyed profile unchanged under the wheel path.
+      const ridgeLine =
+        Math.cos(x * 0.024 - z * 0.013) * 0.084 + Math.sin(z * 0.045 + x * 0.016) * 0.049;
+      const cone = Math.max(0, 1 - Math.hypot(x + 1360, z - 1700) / 292);
+      h.y += clamp((h.d - 76) / 220, 0, 1) * (extent * (0.14 + ridgeLine) + cone ** 1.28 * 183);
+    }
   }
   return land;
 }

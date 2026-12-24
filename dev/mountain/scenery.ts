@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseTrack, reverseRoute } from '../../src/shared/circuit/track';
 import { circuitTiles, edge } from '../../src/shared/circuit/ribbon';
+import { roadsideGeometry } from '../../src/renderer/haruna-roadside';
 import { grove, woodland } from '../../src/renderer/circuit-grove';
 import { relief } from '../../src/renderer/circuit-relief';
 import { treeForm } from '../../src/renderer/circuit-tree';
@@ -80,5 +81,20 @@ for (const species of woodland) {
   }
   form.dispose();
 }
-field.geometry.dispose();
+
 console.log('42A geometry identical, plant count / minimum rail gap', count, min.toFixed(3));
+const fixtures = roadsideGeometry(track, field);
+field.geometry.dispose();
+console.log('valley houses', fixtures.houses);
+assert(fixtures.houses >= 18);
+let margin = Infinity;
+for (const shape of [fixtures.metal, fixtures.glass, fixtures.film, fixtures.windows]) {
+  const v = shape.getAttribute('position');
+  for (let i = 0; i < v.count; i++) {
+    const gap = clearance(v.getX(i), v.getZ(i), 0);
+    margin = Math.min(margin, gap);
+  }
+  shape.dispose();
+}
+console.log('posts / mirrors / nearest edge', fixtures.posts, fixtures.mirrors, margin.toFixed(3));
+assert(fixtures.posts > 800 && fixtures.mirrors >= 6 && margin > 0.045);

@@ -341,6 +341,7 @@ export class RendererController {
     this.glow += (stageLighting.nightGlowFactor - this.glow) * blend;
 
     updateSignalLights(veh, snapshot, this.glow);
+    this.built.batches?.roadside?.(this.glow, this.interpPos, this.rivals[0]?.car.state.position);
 
     // Convert the palette and sun angles only on stage changes. Keep interpolating from the current light even
     // when a new time stage interrupts an earlier transition.

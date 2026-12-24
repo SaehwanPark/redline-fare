@@ -1,3 +1,4 @@
+import type { harunaRoadside } from './haruna-roadside';
 import { CircuitRegions } from './circuit-regions';
 import { cellCapacity } from './cell-budget';
 import * as THREE from 'three';
@@ -17,6 +18,7 @@ export const circuitCellSize = 160;
 const radius = 6;
 const SIZE = circuitCellSize;
 export class CircuitBatches {
+  roadside?: ReturnType<typeof harunaRoadside>;
   readonly surfaces = new CircuitRegions(SIZE, radius, radius + 1);
   readonly grass = new CircuitRegions(64, 2, 5);
   private x = Infinity;
