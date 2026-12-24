@@ -20,14 +20,14 @@ import {
 describe('8-vehicle catalog, tuning tradeoffs, and progression', () => {
   it('exposes 8 valid FF/FR/AWD/RR presets passing schema validation', () => {
     expect(VEHICLE_PRESET_ORDER.length).toBe(8);
-    const byDt = { FF: 0, FR: 0, AWD: 0, RR: 0 };
+    const byDt = { FF: 0, FR: 0, AWD: 0, RR: 0, MR: 0 };
     for (const id of VEHICLE_PRESET_ORDER) {
       const p = VEHICLE_PRESETS[id];
       expect(parseVehiclePreset(p)).not.toBeNull();
       byDt[p.drivetrain.type] += 1;
       expect(VEHICLE_ECONOMY_CATALOG[id].farePrestigeMultiplier).toBeGreaterThanOrEqual(1);
     }
-    expect(byDt).toEqual({ FF: 2, FR: 2, AWD: 2, RR: 2 });
+    expect(byDt).toEqual({ FF: 2, FR: 2, AWD: 2, RR: 2, MR: 0 });
   });
 
   it('enforces explicit performance-vs-comfort tradeoffs on upgrades', () => {

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { VehicleSnapshot } from '../shared/types';
-import type { VehiclePreset } from '../shared/presets';
+import { wheelMount, wheelHalfTrack, type VehiclePreset } from '../shared/presets';
 import type { TrackPosition } from '../shared/circuit/track';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { uniform, attribute, vec3 } from 'three/tsl';
@@ -101,12 +101,10 @@ export class CircuitOpponent {
       const w = v.wheels[i]!,
         front = i < 2,
         left = i % 2 === 0;
-      const y =
-        -spec.halfHeightM +
-        (spec.track?.model ? 0.28 + (front ? spec.track.frontDropM : spec.track.rearDropM) : 0.08);
+      const y = wheelMount(spec, i);
       const part = this.wheels[i]!;
       part.position.set(
-        (left ? -1 : 1) * spec.halfTrackM,
+        (left ? -1 : 1) * wheelHalfTrack(spec, i),
         y - (w.grounded ? w.suspensionLength : spec.suspension.restLengthM),
         front ? -spec.frontAxleZM : spec.rearAxleZM,
       );

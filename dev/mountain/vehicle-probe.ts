@@ -1,3 +1,4 @@
+import { wheelRadius, wheelHalfTrack } from '../../src/shared/presets';
 import { Vector3 } from 'three';
 import type { SessionHooks } from '../../src/center-session';
 import type { mountainRun } from '../../src/mountain-run';
@@ -11,7 +12,7 @@ export function inspectCar(run: Awaited<ReturnType<typeof mountainRun>>, hooks: 
     const guide = renderer.guide;
     const mounts = rig.wheelPivots.map((pivot, i) => {
       const w = v.wheels[i]!,
-        radius = p.wheelRadiusM;
+        radius = wheelRadius(p, i);
       const delta = pivot.position.clone().sub(w.worldPos);
       delta.y += radius;
       const ground = delta.dot(new Vector3().copy(w.contactNormal).normalize()) - radius;
@@ -21,7 +22,7 @@ export function inspectCar(run: Awaited<ReturnType<typeof mountainRun>>, hooks: 
         .applyQuaternion(rig.root.quaternion.clone().invert());
       return {
         ground,
-        x: loc.x - (i % 2 === 0 ? -1 : 1) * p.halfTrackM,
+        x: loc.x - (i % 2 === 0 ? -1 : 1) * wheelHalfTrack(p, i),
         z: loc.z - (i < 2 ? -p.frontAxleZM : p.rearAxleZM),
       };
     });

@@ -59,6 +59,15 @@ try {
   await page.keyboard.press('h');
   await page.locator('.mp-car').waitFor();
   assert.equal(await page.locator('.mp-car option').count(), mountainOrder.length);
+  if (ids.includes('nsx')) {
+    assert.equal(mountainOrder.length, 13);
+    const choice = page.locator('.mp-car');
+    for (const id of mountainOrder) {
+      await choice.selectOption(id);
+      assert.equal(await choice.inputValue(), id);
+      assert.equal(await choice.locator('option:checked').textContent(), mountainPreset(id).name);
+    }
+  }
   for (const id of ids) {
     const spec = mountainPreset(id).mountain!;
     await page.locator('.mp-car').selectOption(id);

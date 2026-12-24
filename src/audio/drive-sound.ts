@@ -209,7 +209,8 @@ export class DriveSound {
       part.level.setTargetAtTime((0.152 + load * 0.119 + boost * 0.032) * w, now, 0.032);
     }
     this.cutoff.setTargetAtTime(
-      (276 + rpm * 1250 + load * 1610 + boost * 1200) * (flat ? 0.78 : 1),
+      (276 + rpm * 1250 + load * 1610 + boost * 1200) *
+        (flat ? 0.78 : v.mountain?.engine === 'v6' ? 0.91 : 1),
       now,
       0.04,
     );

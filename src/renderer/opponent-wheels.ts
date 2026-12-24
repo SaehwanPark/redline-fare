@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { wheelRadius, tyreWidthScale } from '../shared/presets';
 import { buildWheel, tyreRadius } from './alloy-wheel';
 import type { CircuitOpponent } from './circuit-opponent';
 import { trafficWheel } from './traffic-coachwork';
@@ -20,11 +21,15 @@ export class OpponentWheels {
       const { spec } = rival.car;
       const scale = spec.wheelRadiusM / tyreRadius;
       const group = (shape: THREE.BufferGeometry) => {
-        shape.scale(spec.mountain ? spec.mountain.tyreWidthM / 0.21 : 1, scale, scale);
+        const frontScale = wheelRadius(spec, 0) / tyreRadius;
+        const front = spec.mountain?.frontTyre
+          ? shape.clone().scale(tyreWidthScale(spec, 0), frontScale, frontScale)
+          : shape;
+        shape.scale(tyreWidthScale(spec, 2), scale, scale);
         const size = shape.getAttribute('position').count * rival.wheels.length;
         const first = offset;
         for (let i = 0; i < rival.wheels.length; i++) {
-          pieces.push(shape);
+          pieces.push(i < 2 ? front : shape);
           owners.push(bones.length + i);
         }
         offset += size;

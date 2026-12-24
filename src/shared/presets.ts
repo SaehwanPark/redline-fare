@@ -171,6 +171,26 @@ export interface VehiclePreset {
   assist: AssistConfig;
 }
 
+// Equal suspension travel on staggered tyres needs the smaller wheel's
+// top mount lowered by the difference in rolling radii.
+export function wheelRadius(p: Readonly<VehiclePreset>, i: number) {
+  return i < 2 ? (p.mountain?.frontTyre?.radius ?? p.wheelRadiusM) : p.wheelRadiusM;
+}
+export function wheelHalfTrack(p: Readonly<VehiclePreset>, i: number) {
+  const size = p.mountain?.frontTyre;
+  return size ? (i < 2 ? size.frontTrack : size.rearTrack) * 0.5 : p.halfTrackM;
+}
+export function wheelMount(p: Readonly<VehiclePreset>, i: number) {
+  const track = p.track;
+  const drop = track ? 0.28 + (i < 2 ? track.frontDropM : track.rearDropM) : 0.08;
+  return -p.halfHeightM + drop + (wheelRadius(p, i) - p.wheelRadiusM);
+}
+export function tyreWidthScale(p: Readonly<VehiclePreset>, i: number) {
+  if (!p.mountain) return 1;
+  return (
+    (i < 2 ? (p.mountain.frontTyre?.width ?? p.mountain.tyreWidthM) : p.mountain.tyreWidthM) / 0.21
+  );
+}
 export const DRIVING_MODES: Readonly<Record<DrivingMode, DrivingModeParams>> = {
   Comfort: {
     mode: 'Comfort',
