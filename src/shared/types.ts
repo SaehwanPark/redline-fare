@@ -179,9 +179,12 @@ export interface TrackTelemetry {
   angularLimits: number;
 }
 
-export interface VehicleSnapshot {
+export interface PenaltySnapshot {
   penalty?: 'outside' | 'wall' | 'rejoin' | undefined;
   penaltyTicks?: number;
+}
+
+export interface VehicleSnapshot extends PenaltySnapshot {
   track?: Readonly<TrackTelemetry>;
   readonly poles?: PoleSnapshot;
   tick: number;
@@ -291,7 +294,7 @@ export interface RenderPerfStats {
   jsHeapMb: number | null;
 }
 
-export interface HudSnapshot {
+export interface HudSnapshot extends PenaltySnapshot {
   license: LicenseStage;
   onTitle: boolean;
   mousePosition: number;

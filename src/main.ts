@@ -655,6 +655,8 @@ async function bootstrap(): Promise<void> {
     hudSnapshot.longG = snap.weightTransfer.longG;
     hudSnapshot.latG = snap.weightTransfer.latG;
     hudSnapshot.slipAngleDeg = snap.slipAngleDeg;
+    hudSnapshot.penalty = snap.penalty;
+    hudSnapshot.penaltyTicks = snap.penaltyTicks ?? 0;
     hudSnapshot.tireCue = snap.tireCue;
     hudSnapshot.maxGripUtilization = snap.maxGripUtilization;
     hudSnapshot.absActive = snap.absActive;
@@ -903,7 +905,8 @@ async function bootstrap(): Promise<void> {
       // alignment, door-open and early-departure transitions.
       const current = sim.getSnapshot();
       refreshHud(
-        hudSnapshot.tireCue !== current.tireCue ||
+        hudSnapshot.penalty !== current.penalty ||
+          hudSnapshot.tireCue !== current.tireCue ||
           !!hudSnapshot.phase2?.autoStopActive !== current.autoStopActive ||
           (current.autoStopActive && Math.abs(hudSnapshot.speedKmh - current.speedKmh) >= 3),
       );

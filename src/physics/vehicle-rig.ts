@@ -1,4 +1,5 @@
 import { TrackDynamics, aerodynamicLoads, bumpForce } from './track-dynamics';
+import { inRoad } from '../shared/street-border';
 import { DrivingPenalty } from './driving-penalty';
 import { MasonryContact } from './masonry-contact';
 import { CircuitGrip } from './circuit-grip';
@@ -327,6 +328,7 @@ export class VehiclePhysicsRig {
     this.field.push(this);
     this.world = shared?.world ?? new RAPIER.World({ x: 0, y: -GRAVITY, z: 0 });
     this.world.timestep = FIXED_DT;
+    if (layout.drivingRoads) this.penalty = new DrivingPenalty('city');
     if (layout.street) this.masonry = new MasonryContact(layout.walls, this.world);
     this.eventQueue = shared?.eventQueue ?? new RAPIER.EventQueue(true);
     this.scratchRay = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
@@ -431,6 +433,7 @@ export class VehiclePhysicsRig {
 
   /** Transitions chassis to Kinematic pose control for automated curb-stop alignment. */
   beginKinematicPose(x: number, y: number, z: number, yawRad: number): void {
+    this.penalty?.reset();
     this.kinematicOverride = true;
     this.curbStartSec = this.simTimeSec;
     this.autoStopActive = true;
@@ -1477,9 +1480,19 @@ export class VehiclePhysicsRig {
     // Post-step hard safety clamps guard against Rapier depenetration spikes from dynamic collisions
     let postLinvel = this.chassisBody.linvel();
     if (this.penalty) {
+      const roads = this.layout.drivingRoads;
       let inside = 0;
-      for (const w of this.snapshot.wheels)
-        if (w.grounded && (w.surface === 'asphalt' || w.surface === 'concrete')) inside++;
+      for (let i = 0; i < 4; i++) {
+        const w = this.snapshot.wheels[i]!;
+        if (!w.grounded) continue;
+        if (
+          roads
+            ? inRoad(roads, w.worldPos.x, w.worldPos.z, 0.35)
+            : w.surface === 'asphalt' || w.surface === 'concrete'
+        )
+          inside++;
+        if (inside >= (this.penalty.slowing ? 3 : 1)) break;
+      }
       const retained = this.penalty.advance(
         inside,
         this.snapshot.speedMs,
@@ -2062,13 +2075,14 @@ export class VehiclePhysicsRig {
     snap.autoStopActive = this.autoStopActive;
     if (this.penalty) {
       const p = this.penalty;
-      snap.penalty = p.slowing
-        ? 'outside'
-        : p.wallLimited
+      snap.penalty =
+        p.wallLimited && (!p.slowing || p.remaining > 60)
           ? 'wall'
-          : p.remaining
-            ? 'rejoin'
-            : undefined;
+          : p.slowing
+            ? 'outside'
+            : p.remaining
+              ? 'rejoin'
+              : undefined;
       snap.penaltyTicks = p.remaining;
     }
     snap.groundedWheels = groundedCount;

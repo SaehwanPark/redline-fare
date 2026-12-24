@@ -4,6 +4,10 @@ const ramp = 60;
 
 // All durations are simulation ticks. The two clocks run concurrently.
 export class DrivingPenalty {
+  constructor(private readonly mode: 'city' | 'circuit' = 'circuit') {}
+  private get target() {
+    return this.mode === 'city' ? 25 / 3.6 : 10;
+  }
   private outside = 0;
   private recovery = 0;
   private wall = 0;
@@ -36,10 +40,10 @@ export class DrivingPenalty {
     if (this.wall) this.wall--;
     if (this.recovery) this.recovery--;
     if (this.slowing) {
-      if (inside >= 3 && speed <= 10.5) {
-        const extra = Math.min(240, this.outside - 120);
+      if (inside >= 3 && speed <= this.target + 0.5) {
+        const delay = this.mode === 'city' ? 120 : 180 + Math.min(240, this.outside - 120);
         this.outside = 0;
-        this.recovery = Math.max(this.recovery, 180 + extra + ramp);
+        this.recovery = Math.max(this.recovery, delay + ramp);
       } else this.outside++;
     } else if (!inside) {
       if (this.recovery) {
@@ -62,7 +66,8 @@ export class DrivingPenalty {
     if (this.charged || hit < 2) return 1;
     this.charged = true;
     const tier = hit >= 10 ? 3 : hit >= 5 ? 2 : 1;
-    this.wall = Math.max(this.wall, (tier === 3 ? 300 : tier * 90) + ramp);
+    const duration = this.mode === 'city' ? tier * 60 : tier === 3 ? 300 : tier * 90;
+    this.wall = Math.max(this.wall, duration + ramp);
     return 1 - tier * 0.15;
   }
 
@@ -74,7 +79,7 @@ export class DrivingPenalty {
       return;
     }
     input.throttle *= Math.max(0, 1 - this.remaining / ramp);
-    const excess = this.riding >= 36 ? speed - 4 : this.slowing ? speed - 10 : 0;
+    const excess = this.riding >= 36 ? speed - 4 : this.slowing ? speed - this.target : 0;
     if (this.slowing) input.throttle = Math.min(input.throttle, Math.max(0, -excess));
     if (excess > 0 && forward > 1)
       input.brake = Math.max(input.brake, Math.min(0.85, excess * 0.25));
