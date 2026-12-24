@@ -22,7 +22,7 @@ export type WheelIndex = 0 | 1 | 2 | 3; // 0: FL, 1: FR, 2: RL, 3: RR
 
 export type SurfaceTag = 'asphalt' | 'cobblestone' | 'trolley_rail' | 'kerb' | 'grass' | 'concrete';
 
-export type DrivetrainType = 'FF' | 'FR' | 'AWD' | 'RR';
+export type DrivetrainType = 'FF' | 'FR' | 'AWD' | 'RR' | 'MR';
 
 export type DrivingMode = 'Comfort' | 'Sport' | 'Drift';
 
@@ -90,12 +90,12 @@ export interface ProcessedInputFrame {
   freelookPitch: number;
 }
 
-export type MountainModel = 'gc8' | 'evo6' | 'r32' | 'ae86';
+export type MountainModel = 'gc8' | 'evo6' | 'r32' | 'ae86' | 'nsx';
 export interface MountainSpec {
   readonly id: MountainModel;
   readonly version: number;
   readonly physics: number;
-  readonly engine: 'boxer4' | 'inline4' | 'inline6';
+  readonly engine: 'boxer4' | 'inline4' | 'inline6' | 'v6';
   readonly position: 'front' | 'mid';
   readonly driven: 'all' | 'rear';
   readonly cylinders: 4 | 6;
@@ -103,6 +103,12 @@ export interface MountainSpec {
   readonly frontWeight: number;
   readonly heightM: number;
   readonly tyreWidthM: number;
+  readonly frontTyre?: {
+    readonly radius: number;
+    readonly width: number;
+    readonly frontTrack: number;
+    readonly rearTrack: number;
+  };
 }
 
 export interface WheelSnapshot {

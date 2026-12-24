@@ -8,7 +8,7 @@
 
 ## Phase 41~50 · Mountain Pass — 하루나산 배틀
 
-**47B 통과 · [검증 기록](mountain-results.md)** 1.55.0을 기준으로 교통을 통제한 하루나산에서 심야 다운힐 Classic을 대표 경기로 만든다. 일반차 8대 중 대표 차량으로 양방향 배틀을 검증한 뒤 일본차 5대를 추가한다. [개발 계획과 공통 Pass Gate](mountain-pass.md#criteria)에 따라 각 행의 이슈를 왼쪽부터 진행하고 모두 통과하면 다음 단계로 넘어간다. [추가 검사](mountain-pass.md#expand)는 변경 범위나 이상 징후에 따라 선택한다. Phase 45~47은 [차량별 기준](mountain-pass.md#cars)도 적용한다.
+**47C 통과 · [검증 기록](mountain-results.md)** 1.55.0을 기준으로 교통을 통제한 하루나산에서 심야 다운힐 Classic을 대표 경기로 만든다. 일반차 8대 중 대표 차량으로 양방향 배틀을 검증한 뒤 일본차 5대를 추가한다. [개발 계획과 공통 Pass Gate](mountain-pass.md#criteria)에 따라 각 행의 이슈를 왼쪽부터 진행하고 모두 통과하면 다음 단계로 넘어간다. [추가 검사](mountain-pass.md#expand)는 변경 범위나 이상 징후에 따라 선택한다. Phase 45~47은 [차량별 기준](mountain-pass.md#cars)도 적용한다.
 
 | 단계 | 산출물 | 통과 기준 요약 | 수직 슬라이스 |
 | --- | --- | --- | --- |

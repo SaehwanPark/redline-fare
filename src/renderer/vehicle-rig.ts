@@ -3,7 +3,13 @@ import { CircuitShadow } from './circuit-shadow';
 import { wheelContacts, type WheelContact } from './wheel-contact';
 import * as THREE from 'three';
 import type { VehicleSnapshot } from '../shared/types';
-import type { VehiclePreset } from '../shared/presets';
+import {
+  wheelRadius,
+  wheelMount,
+  wheelHalfTrack,
+  tyreWidthScale,
+  type VehiclePreset,
+} from '../shared/presets';
 import { buildWheel, tyreRadius } from './alloy-wheel';
 import { buildCoachwork } from './vehicle-coachwork';
 import type { MeshBatch, Point, Disposable } from './mesh-batch';
@@ -127,7 +133,7 @@ export function buildVehicleMeshes(
   const wheelSpinners: THREE.Group[] = [];
   const wheelOffsets: THREE.Vector3[] = [];
   const contact = wheelContacts(root, disposables);
-  let radius = preset.wheelRadiusM;
+  const radii = new Float64Array(4);
   let restLength = preset.suspension.restLengthM;
   for (let i = 0; i < 4; i++) {
     const pivot = new THREE.Group();
@@ -177,7 +183,6 @@ export function buildVehicleMeshes(
       wheelGeometry = buildWheel(wheelId);
       for (const wheel of wheels) wheel.geometry = wheelGeometry;
     }
-    radius = next.wheelRadiusM;
     restLength = next.suspension.restLengthM;
     footprint.set(next.halfWidthM * 2, next.halfLengthM * 2);
     type Panel = { panel: MeshBatch; pivot: Point };
@@ -214,16 +219,11 @@ export function buildVehicleMeshes(
     plateMesh.position.set(0, -0.477, next.halfLengthM + 0.042);
     blobShadow.scale.set(next.halfWidthM * 2.8, 1, next.halfLengthM * 2.48);
     for (let i = 0; i < 4; i++) {
-      wheelPivots[i]!.scale.set(
-        next.mountain ? next.mountain.tyreWidthM / 0.21 : 1,
-        next.wheelRadiusM / tyreRadius,
-        next.wheelRadiusM / tyreRadius,
-      );
+      const radius = (radii[i] = wheelRadius(next, i));
+      wheelPivots[i]!.scale.set(tyreWidthScale(next, i), radius / tyreRadius, radius / tyreRadius);
       wheelOffsets[i]!.set(
-        i % 2 === 0 ? -next.halfTrackM : next.halfTrackM,
-        -next.halfHeightM +
-          (next.track ? 0.28 + (i < 2 ? next.track.frontDropM : next.track.rearDropM) : 0.08) -
-          next.suspension.restLengthM,
+        (i % 2 === 0 ? -1 : 1) * wheelHalfTrack(next, i),
+        wheelMount(next, i) - next.suspension.restLengthM,
         i < 2 ? -next.frontAxleZM : next.rearAxleZM,
       );
     }
@@ -235,7 +235,7 @@ export function buildVehicleMeshes(
         wheelSpinners[i]!,
         wheelOffsets[i]!,
         restLength,
-        radius,
+        radii[i]!,
         wheels[i]!,
         parked,
       );

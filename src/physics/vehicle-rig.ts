@@ -28,6 +28,9 @@ import {
 import {
   DRIVING_MODES,
   cloneVehiclePreset,
+  wheelRadius,
+  wheelHalfTrack,
+  wheelMount,
   type DrivingMode,
   type VehiclePreset,
 } from '../shared/presets';
@@ -815,7 +818,7 @@ export class VehiclePhysicsRig {
     const velocity = { x: rz * m, y: point.grade * m, z: -rx * m };
     this.chassisBody.setLinvel(velocity, true);
     Object.assign(this.scratchPrevLinVel, velocity);
-    this.wheelAngularVels.fill(speed / this.preset.wheelRadiusM);
+    for (let i = 0; i < 4; i++) this.wheelAngularVels[i] = speed / wheelRadius(this.preset, i);
     this.world.propagateModifiedBodyPositionsToColliders();
     this.syncRapierQueries();
     this.syncSnapshot(FIXED_DT);
@@ -1187,7 +1190,8 @@ export class VehiclePhysicsRig {
           ? lerp(tireNormalLoadN, load, loadBlend)
           : tireNormalLoadN;
       const peakAvailableN = Math.max(driveLoad * this.preset.tire.peakMu * effSurfaceGrip, 250);
-      const requested = wheelTorqueNm / Math.max(this.preset.wheelRadiusM, 0.1);
+      const radius = wheelRadius(this.preset, i);
+      const requested = wheelTorqueNm / Math.max(radius, 0.1);
       if (requested > 0) {
         let limit = (drivePedal * peakAvailableN) / requested;
         // The front tire encounters a slippery strip one wheelbase earlier.
@@ -1340,7 +1344,7 @@ export class VehiclePhysicsRig {
       this.chassisBody.applyImpulseAtPoint(this.scratchImpulse, this.scratchVecA, true);
 
       // Update wheel visual spin
-      const spinOmega = vLong / Math.max(this.preset.wheelRadiusM, 0.1);
+      const spinOmega = vLong / Math.max(radius, 0.1);
       const extraSpin =
         driveForceN * slipRatio > 0
           ? sign(driveForceN) * 8 * Math.max(0, Math.abs(slipRatio) - plateauStart)
@@ -1370,7 +1374,7 @@ export class VehiclePhysicsRig {
       wheelSnap.compression = this.wheelCompressions[idx] ?? 0;
       wheelSnap.suspensionLength = this.wheelCurrLengths[idx] ?? this.preset.suspension.restLengthM;
       wheelSnap.worldPos.x = contact.x;
-      wheelSnap.worldPos.y = contact.y + this.preset.wheelRadiusM;
+      wheelSnap.worldPos.y = contact.y + radius;
       wheelSnap.worldPos.z = contact.z;
       wheelSnap.steerAngleRad = wheelSteer;
       wheelSnap.spinAngleRad = this.wheelSpinAngles[idx] ?? 0;
@@ -1458,6 +1462,7 @@ export class VehiclePhysicsRig {
       }
       // Subtle lift-off rotation for RR classic personality when turning off-throttle
       if (
+        this.preset.mountain?.position !== 'mid' &&
         this.preset.drivetrain.liftOffOversteerFactor > 0.35 &&
         processed.throttle < 0.08 &&
         Math.abs(processed.steerAngleRad) > 0.03 &&
@@ -1651,7 +1656,7 @@ export class VehiclePhysicsRig {
     speed: number,
   ): void {
     const susp = this.preset.suspension;
-    const maxRayLen = susp.restLengthM + this.preset.wheelRadiusM;
+    const track = this.preset.track;
     const rayDirX = -this.scratchUp.x;
     const rayDirY = -this.scratchUp.y;
     const rayDirZ = -this.scratchUp.z;
@@ -1664,10 +1669,9 @@ export class VehiclePhysicsRig {
       const idx = i as WheelIndex;
       const lx = this.wheelLocalX[idx] ?? 0;
       const lz = this.wheelLocalZ[idx] ?? 0;
-      const track = this.preset.track;
-      const ly =
-        -this.preset.halfHeightM +
-        (track ? 0.28 + (i < 2 ? track.frontDropM : track.rearDropM) : 0.08);
+      const radius = wheelRadius(this.preset, i);
+      const maxRayLen = susp.restLengthM + radius;
+      const ly = wheelMount(this.preset, i);
 
       const ax =
         pos.x + this.scratchRight.x * lx + this.scratchUp.x * ly + this.scratchForward.x * -lz;
@@ -1706,7 +1710,7 @@ export class VehiclePhysicsRig {
         continue;
       }
 
-      const suspLen = Math.max(0.02, hit.timeOfImpact - this.preset.wheelRadiusM);
+      const suspLen = Math.max(0.02, hit.timeOfImpact - radius);
       const prevLen = this.wheelPrevLengths[idx] ?? susp.restLengthM;
       this.wheelCurrLengths[idx] = suspLen;
 
@@ -2267,13 +2271,13 @@ export class VehiclePhysicsRig {
   private updateWheelAnchorCoords(): void {
     const p = this.preset;
     // 0: FL, 1: FR, 2: RL, 3: RR (negative Z is forward)
-    this.wheelLocalX[0] = -p.halfTrackM;
+    this.wheelLocalX[0] = -wheelHalfTrack(p, 0);
     this.wheelLocalZ[0] = -p.frontAxleZM;
-    this.wheelLocalX[1] = p.halfTrackM;
+    this.wheelLocalX[1] = wheelHalfTrack(p, 1);
     this.wheelLocalZ[1] = -p.frontAxleZM;
-    this.wheelLocalX[2] = -p.halfTrackM;
+    this.wheelLocalX[2] = -wheelHalfTrack(p, 2);
     this.wheelLocalZ[2] = p.rearAxleZM;
-    this.wheelLocalX[3] = p.halfTrackM;
+    this.wheelLocalX[3] = wheelHalfTrack(p, 3);
     this.wheelLocalZ[3] = p.rearAxleZM;
   }
 

@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.64.0] - 2026-12-24
+
+- Add the mid-engine NSX NA1 to Haruna with separate front and rear tyre sizes and measured axle loads.
+
 ## [1.63.0] - 2026-12-24
 
 - Add the rear-driven AE86 Sprinter Trueno GT APEX with a five-speed gearbox, liftback body and its own Haruna limits.

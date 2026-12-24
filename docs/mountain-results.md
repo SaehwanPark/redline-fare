@@ -39,3 +39,7 @@
 ## 47B · 1.63.0 · [#182](https://github.com/SaehwanPark/redline-fare/pull/197)
 
 [AE86 비교](haruna-cars.md) · `node --import tsx dev/mountain/ae86.ts` 헤어핀 6회·경사 2회, `pair.ts ae86` Pro R32 대결 2/2(60,637·60,958틱), `vehicle.ts ae86` Chrome 1/1, `npx vitest run tests/{mountain-cars,drivetrain,battle}.test.ts` 44건 통과.
+
+## 47C · 1.64.0 · [#183](https://github.com/SaehwanPark/redline-fare/pull/198)
+
+[NSX 비교](haruna-cars.md) · `node --import tsx dev/mountain/nsx.ts` 정지·가감속·좌우 복귀와 기존 3대 일치, `pair.ts nsx` Pro AE86 대결 2/2(60,682·61,014틱), `vehicle.ts nsx` Chrome 선택 13/13, `npx vitest run tests/{mountain-cars,vehicle-rig,vehicle-visuals,drivetrain,suspension,upgrades-progression}.test.ts` 36건 통과.

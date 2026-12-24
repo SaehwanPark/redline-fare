@@ -1,7 +1,13 @@
 import { it, expect } from 'vitest';
 import { evaluateTorqueCurve } from '../src/physics/drivetrain';
 import { guideProfile } from '../src/data/guide-profile';
-import { VEHICLE_PRESET_ORDER } from '../src/shared/presets';
+import {
+  VEHICLE_PRESET_ORDER,
+  wheelRadius,
+  wheelHalfTrack,
+  wheelMount,
+  tyreWidthScale,
+} from '../src/shared/presets';
 import { mountainModels, mountainOrder, mountainPreset } from '../src/shared/mountain-cars';
 import { mountainKey } from '../src/shared/mountain';
 import { DEFAULT_SETTINGS, STOCK_ASSISTS } from '../src/shared/driver-settings';
@@ -60,6 +66,19 @@ const ratings = {
     rpm: 5200,
     kw: 95.6,
     peak: 6600,
+  },
+  nsx: {
+    mass: 1350,
+    wheelbase: 2530,
+    tracks: [1510, 1530],
+    radius: 315.7,
+    gears: [3.071, 1.952, 1.4, 1.033, 0.771],
+    final: 4.062,
+    reverse: 3.186,
+    nm: 294.2,
+    rpm: 5400,
+    kw: 206,
+    peak: 7300,
   },
 };
 
@@ -131,3 +150,20 @@ it.each(mountainModels)(
     expect(mountainKey(track, p.id, DEFAULT_SETTINGS)).toContain(':stock:1:Sport:3:');
   },
 );
+
+it('keeps the mid-engine axle layout and staggered tyres independent of the RR rig', () => {
+  const p = mountainPreset('nsx');
+  expect(p.drivetrain.type).toBe('MR');
+  expect(p.mountain).toMatchObject({ position: 'mid', driven: 'rear', engine: 'v6' });
+  expect(p.drivetrain.frontTorqueSplit).toBe(0);
+  expect(p.drivetrain.liftOffOversteerFactor).toBeLessThan(0.35);
+  for (let i = 0; i < 4; i++) {
+    expect(wheelRadius(p, i)).toBeCloseTo(i < 2 ? 0.293 : 0.3157, 6);
+    expect(wheelHalfTrack(p, i) * 2).toBeCloseTo(i < 2 ? 1.51 : 1.53);
+    expect(tyreWidthScale(p, i) * 0.21).toBeCloseTo(i < 2 ? 0.205 : 0.225);
+    expect(wheelMount(p, i) - wheelRadius(p, i)).toBeCloseTo(
+      wheelMount(p, 3) - wheelRadius(p, 3),
+      6,
+    );
+  }
+});

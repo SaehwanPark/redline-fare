@@ -7,6 +7,7 @@ const opponents: Record<MountainModel, MountainCar> = {
   evo6: 'gc8',
   r32: 'evo6',
   ae86: 'r32',
+  nsx: 'ae86',
 };
 const car = mountainModels.find((x) => x === process.argv[2]);
 if (!car) throw Error('Pass one model identifier');

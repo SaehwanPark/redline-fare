@@ -13,12 +13,14 @@ interface Stock {
   base: VehicleId;
   name: string;
   color: number;
-  // Published dimensions in millimetres. Tracks are averaged on the shared axle rig.
+  // Published dimensions in millimetres. Use separate tracks for the staggered wheel rig.
   body: readonly [number, number, number];
   wheelbase: number;
   tracks: readonly [number, number];
   tyre: readonly [number, number, number];
+  frontTyre?: readonly [number, number, number];
   mass: number;
+  brakeForceN?: number;
   engine: MountainSpec['engine'];
   position: MountainSpec['position'];
   driven: MountainSpec['driven'];
@@ -171,6 +173,42 @@ const specs: Record<MountainModel, Stock> = {
     drag: 0.62,
     version: 1,
   },
+  nsx: {
+    base: 'fr_coupe',
+    name: 'NSX · NA1',
+    color: 0xf4bd17,
+    body: [4430, 1810, 1170],
+    wheelbase: 2530,
+    tracks: [1510, 1530],
+    tyre: [225, 50, 16],
+    frontTyre: [205, 50, 15],
+    mass: 1350,
+    brakeForceN: 9750,
+    engine: 'v6',
+    position: 'mid',
+    driven: 'rear',
+    frontWeight: 0.42,
+    cg: 0.46,
+    curve: [
+      [800, 138],
+      [2300, 222],
+      [3950, 259],
+      [5400, 294.2],
+      [6200, 276],
+      [7300, 269.48],
+      [7900, 222],
+      [8400, 0],
+    ],
+    gears: [3.071, 1.952, 1.4, 1.033, 0.771],
+    final: 4.062,
+    reverse: 3.186,
+    efficiency: 0.9,
+    shift: [7600, 3650],
+    spring: 43900,
+    mu: 1.09,
+    drag: 0.57,
+    version: 1,
+  },
 };
 
 // Keep the ordinary rig class for body construction and starter allocation.
@@ -188,18 +226,28 @@ function build(id: MountainModel): VehiclePreset {
     engine: s.engine,
     position: s.position,
     driven: s.driven,
-    cylinders: s.engine === 'inline6' ? 6 : 4,
+    cylinders: s.engine === 'inline6' || s.engine === 'v6' ? 6 : 4,
     frontWeight: s.frontWeight,
     cgHeightM: s.cg,
     heightM: height / 1000,
     tyreWidthM: mm / 1000,
+    ...(s.frontTyre
+      ? {
+          frontTyre: {
+            width: s.frontTyre[0] / 1000,
+            radius: ((s.frontTyre[0] * s.frontTyre[1]) / 100 + s.frontTyre[2] * 12.7) / 1000,
+            frontTrack: s.tracks[0] / 1000,
+            rearTrack: s.tracks[1] / 1000,
+          },
+        }
+      : {}),
   };
   p.name = s.name;
   p.description = s.name + ' · 5MT';
   p.massKg = s.mass;
   p.halfLengthM = length / 2000;
   p.halfWidthM = width / 2000;
-  p.halfHeightM = 0.4;
+  p.halfHeightM = s.position === 'mid' ? 0.34 : 0.4;
   p.frontAxleZM = p.rearAxleZM = wheelbase / 2;
   p.halfTrackM = (s.tracks[0] + s.tracks[1]) / 4000;
   p.wheelRadiusM = ((mm * aspect) / 100 + rim * 12.7) / 1000;
@@ -212,7 +260,7 @@ function build(id: MountainModel): VehiclePreset {
     p.suspension.restLengthM -
     (s.mass * 9.81) / (4 * s.spring);
   p.comOffsetYM = s.cg - rest;
-  p.brakeForceMaxN = Math.round(13.8 * s.mass);
+  p.brakeForceMaxN = s.brakeForceN ?? Math.round(13.8 * s.mass);
   p.frontBrakeBias = Math.min(0.68, s.frontWeight + 0.09);
   p.bodyColorHex = s.color;
   p.dragAreaCdA = s.drag;
@@ -220,7 +268,7 @@ function build(id: MountainModel): VehiclePreset {
   p.tire.peakMu = s.mu;
   p.tire.refWheelLoadN = (s.mass * 9.81) / 4;
   p.drivetrain = {
-    type: s.driven === 'all' ? 'AWD' : 'FR',
+    type: s.driven === 'all' ? 'AWD' : s.position === 'mid' ? 'MR' : 'FR',
     frontTorqueSplit: s.driven === 'all' && id !== 'r32' ? 0.5 : 0,
     activeCenter: id === 'r32',
     peakTorqueNm: Math.max(...s.curve.map((point) => point[1])),
