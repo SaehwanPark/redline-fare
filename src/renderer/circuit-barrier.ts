@@ -145,7 +145,8 @@ export function barriers(
         const t = (k * 4 + j) * 3;
         pos.push(strip.xyz[t]!, strip.xyz[t + 1]!, strip.xyz[t + 2]!);
         const high = k % 2 ? j >= 2 : j < 2;
-        const u = ((j % 2 ? b.s || track.length : a.s) * loops) / track.length;
+        const u =
+          ((j % 2 ? (track.closed ? b.s || track.length : b.s) : a.s) * loops) / track.length;
         uv.push(u, (face ? 0 : 0.5) + (high ? 0.489 : 0.011));
         const ao = high ? 1 : 0.64;
         colour.push(tint.r * ao, tint.g * ao, tint.b * ao);

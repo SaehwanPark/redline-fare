@@ -1,0 +1,144 @@
+import { render } from 'preact';
+import { parseTrack, reverseRoute, type Track } from './shared/circuit/track';
+import { VEHICLE_PRESET_ORDER, VEHICLE_PRESETS } from './shared/presets';
+import type { DriverSettings } from './shared/driver-settings';
+import type { MountainSetup } from './shared/mountain';
+import { driveMountain } from './mountain-drive';
+import { times } from './shared/circuit/setup';
+import './hud/mountain.css';
+
+export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: DriverSettings) {
+  const en = settings.language === 'en';
+  const setup: MountainSetup = { uphill: false, car: 'ff_compact', time: 'midday' };
+  return new Promise<void>((resolve) => {
+    let track: Track | undefined,
+      loading = false,
+      failed = false;
+    function close() {
+      if (loading) return;
+      window.removeEventListener('keydown', key);
+      render(null, hud);
+      resolve();
+    }
+    function key(e: KeyboardEvent) {
+      if (e.repeat) return;
+      if (e.code === 'Escape') close();
+      if (
+        e.code === 'Enter' &&
+        !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLSelectElement)
+      ) {
+        e.preventDefault();
+        void start();
+      }
+    }
+    function menu() {
+      loading = false;
+      window.addEventListener('keydown', key);
+      draw();
+    }
+    async function start() {
+      if (loading) return;
+      loading = true;
+      failed = false;
+      draw();
+      try {
+        if (!track) {
+          const response = await fetch('./circuits/haruna.json');
+          if (!response.ok) throw Error('Missing route');
+          track = parseTrack(await response.json(), 'haruna');
+        }
+        window.removeEventListener('keydown', key);
+        await driveMountain(
+          canvas,
+          hud,
+          settings,
+          setup,
+          setup.uphill ? reverseRoute(track) : track,
+          menu,
+        );
+      } catch (e) {
+        console.error(e);
+        failed = true;
+        menu();
+      }
+    }
+    function draw() {
+      render(
+        <main class="mp-screen hud-interactive">
+          <section class="mp-menu">
+            <small>33 / GUNMA · JAPAN</small>
+            <h1>{en ? 'Mount Haruna' : '하루나산'}</h1>
+            <p>
+              9.31 km · {setup.uphill ? '+' : '−'}385 m · {en ? 'Closed road' : '통제 도로'}
+            </p>
+            <fieldset disabled={loading}>
+              <div class="mp-tabs">
+                {[false, true].map((up) => (
+                  <button
+                    aria-pressed={up === setup.uphill}
+                    onClick={() => {
+                      setup.uphill = up;
+                      draw();
+                    }}
+                  >
+                    {up ? (en ? 'Uphill' : '업힐') : en ? 'Downhill' : '다운힐'}
+                  </button>
+                ))}
+              </div>
+              <label>
+                {en ? 'Car' : '차량'}
+                <select
+                  value={setup.car}
+                  onChange={(e) => {
+                    setup.car = VEHICLE_PRESET_ORDER[e.currentTarget.selectedIndex]!;
+                    draw();
+                  }}
+                >
+                  {VEHICLE_PRESET_ORDER.map((id) => (
+                    <option value={id}>{VEHICLE_PRESETS[id].name}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {en ? 'Time' : '시간대'}
+                <select
+                  value={setup.time}
+                  onChange={(e) => {
+                    setup.time = times[e.currentTarget.selectedIndex]!;
+                    draw();
+                  }}
+                >
+                  {times.map((t, i) => (
+                    <option value={t}>
+                      {
+                        (en
+                          ? ['Morning', 'Day', 'Evening', 'Midnight']
+                          : ['아침', '주간', '저녁', '심야'])[i]
+                      }
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {failed && (
+                <p role="alert">
+                  {en
+                    ? 'Could not open road. Please retry.'
+                    : '코스를 불러오지 못했습니다. 다시 시도하세요.'}
+                </p>
+              )}
+              <div class="mp-tabs">
+                <button onClick={close}>{en ? 'Back' : '돌아가기'}</button>
+                <button class="mp-go" onClick={start}>
+                  {loading ? '…' : en ? 'Drive ↵' : '주행 시작 ↵'}
+                </button>
+              </div>
+            </fieldset>
+            <footer>© OpenStreetMap contributors · ODbL 1.0 · 国土地理院 標高タイル加工</footer>
+          </section>
+        </main>,
+        hud,
+      );
+    }
+    menu();
+  });
+}

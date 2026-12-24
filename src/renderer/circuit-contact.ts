@@ -12,7 +12,7 @@ export class CircuitContact {
     const { points, length } = loc.track;
     const a = points[loc.index]!,
       b = points[(loc.index + 1) % points.length]!;
-    const t = (loc.s - a.s) / ((b.s || length) - a.s);
+    const t = (loc.s - a.s) / ((loc.track.closed ? b.s || length : b.s) - a.s);
     this.alignAt(out, chassis, loc.track, loc.index, t);
   }
 

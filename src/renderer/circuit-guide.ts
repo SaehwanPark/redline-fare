@@ -78,7 +78,14 @@ export class GuideMarks {
     this.pace = pace;
     this.cell = cell;
     const { points } = loc.track;
-    for (let i = 0; i < COUNT; i++) {
+    let count = COUNT;
+    if (!loc.track.closed) {
+      count = 0;
+      while (count < COUNT && (points[cell + 4 + 2 * count]?.s ?? Infinity) < loc.track.length)
+        count++;
+      this.mesh.geometry.setDrawRange(0, count * 84);
+    }
+    for (let i = 0; i < count; i++) {
       const j = (cell + 4 + 2 * i) % points.length;
       const p = points[j]!;
       // At a grazing angle paint can drop below even an MSAA sample.
