@@ -53,6 +53,7 @@ import {
   createDrivetrainState,
   availableDriveForce,
   stepDrivetrain,
+  vectorRear,
   type DrivetrainOutput,
   type DrivetrainState,
 } from './drivetrain';
@@ -970,6 +971,14 @@ export class VehiclePhysicsRig {
       input.traction = this.drivetrainState.tcsFactor;
       race.drive(this.preset, driveOut, dt);
     }
+    if (this.preset.mountain?.id === 'evo6' && !processed.brake)
+      vectorRear(
+        driveOut,
+        forwardSpeed,
+        processed.steerAngleRad,
+        dot3(angvel, this.scratchUp),
+        wheelbase,
+      );
     processed.tcsActive = driveOut.tcsActive;
 
     if (driveOut.shiftedFrom !== driveOut.shiftedTo) {
@@ -1046,12 +1055,21 @@ export class VehiclePhysicsRig {
     for (let i = 0; i < WHEEL_COUNT; i += 1) {
       const idx = i as WheelIndex;
       const wheelSnap = this.snapshot.wheels[idx];
+      const wheelTorqueNm =
+        i === 0
+          ? driveOut.frontLeftTorqueNm
+          : i === 1
+            ? driveOut.frontRightTorqueNm
+            : i === 2
+              ? driveOut.rearLeftTorqueNm
+              : driveOut.rearRightTorqueNm;
+
+      wheelSnap.driveTorqueNm = wheelTorqueNm;
       if ((this.wheelGrounded[idx] ?? 0) === 0) {
         this.wheelDriveLoads[idx] = 0;
         wheelSnap.grounded = false;
         wheelSnap.compression = 0;
         wheelSnap.suspensionLength = this.preset.suspension.restLengthM;
-        wheelSnap.driveTorqueNm = 0;
         wheelSnap.normalLoadN = 0;
         wheelSnap.lateralForceN = 0;
         wheelSnap.longitudinalForceN = 0;
@@ -1153,15 +1171,6 @@ export class VehiclePhysicsRig {
       const slipAngleRad = Math.atan2(vLat, Math.max(Math.abs(vLong), 1.35));
 
       if (!isFront && Math.abs(slipAngleRad) > Math.abs(rearSlip)) rearSlip = slipAngleRad;
-      const wheelTorqueNm =
-        i === 0
-          ? driveOut.frontLeftTorqueNm
-          : i === 1
-            ? driveOut.frontRightTorqueNm
-            : i === 2
-              ? driveOut.rearLeftTorqueNm
-              : driveOut.rearRightTorqueNm;
-
       const surface = this.wheelSurfaces[idx];
       const surfaceDef = SURFACES[surface];
       const effSurfaceGrip = this.surfaceGrip(surface);
@@ -1366,7 +1375,6 @@ export class VehiclePhysicsRig {
       wheelSnap.slipAngleRad = slipAngleRad;
       wheelSnap.slipRatio = slipRatio;
       wheelSnap.gripUtilization = tireOut.gripUtilization;
-      wheelSnap.driveTorqueNm = wheelTorqueNm;
       wheelSnap.normalLoadN = tireNormalLoadN;
       wheelSnap.lateralForceN = finalLatN;
       wheelSnap.longitudinalForceN = finalLongN;

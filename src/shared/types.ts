@@ -90,12 +90,12 @@ export interface ProcessedInputFrame {
   freelookPitch: number;
 }
 
-export type MountainModel = 'gc8';
+export type MountainModel = 'gc8' | 'evo6';
 export interface MountainSpec {
   readonly id: MountainModel;
   readonly version: number;
   readonly physics: number;
-  readonly engine: 'boxer4';
+  readonly engine: 'boxer4' | 'inline4';
   readonly position: 'front' | 'mid';
   readonly driven: 'all' | 'rear';
   readonly cylinders: 4 | 6;

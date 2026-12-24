@@ -22,6 +22,19 @@ const ratings = {
     kw: 206,
     peak: 6500,
   },
+  evo6: {
+    mass: 1360,
+    wheelbase: 2510,
+    tracks: [1510, 1505],
+    radius: 317.15,
+    gears: [2.785, 1.95, 1.407, 1.031, 0.761],
+    final: 4.529,
+    reverse: 3.416,
+    nm: 373,
+    rpm: 3000,
+    kw: 206,
+    peak: 6500,
+  },
 };
 
 it.each(mountainModels)(

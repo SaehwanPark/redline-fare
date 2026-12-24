@@ -207,3 +207,20 @@ export function availableDriveForce(
     clamp01((Math.abs(steer) - 0.55) / 0.4) * clamp01((Math.abs(slipAngle) - 0.04) / 0.1);
   return Math.min(request, peak * (1.15 - 0.55 * turning));
 }
+
+// AYC approximation. Positive steering is a left turn, so positive yaw
+// demand transfers rear torque to the right. Never add drive or brake torque.
+export function vectorRear(
+  out: DrivetrainOutput,
+  speed: number,
+  steer: number,
+  yaw: number,
+  wheelbase: number,
+) {
+  const total = out.rearLeftTorqueNm + out.rearRightTorqueNm;
+  if (total <= 0 || speed <= 4 || Math.abs(steer) < 0.005) return;
+  const desired = clamp((Math.tan(steer) * speed) / wheelbase, -10 / speed, 10 / speed);
+  const share = clamp((desired - yaw) * 0.72, -0.15, 0.15);
+  out.rearRightTorqueNm = total * (0.5 + share);
+  out.rearLeftTorqueNm = total - out.rearRightTorqueNm;
+}
