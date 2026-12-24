@@ -147,5 +147,9 @@
     "vite-prerender-plugin@0.5.15": {
       "node-html-parser": "9.0.22"
     }
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true,
+    "esbuild@0.28.2": true
   }
 }
