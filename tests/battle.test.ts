@@ -164,22 +164,25 @@ describe('progress', () => {
 });
 
 describe('rounds and violations', () => {
-  it.each([359.999, 360, 360.001])('only awards a time margin in Breakaway at %f ticks', (gap) => {
-    for (const rule of ['classic', 'breakaway'] as const) {
-      const {
-        judge,
-        cars: [lead, chase],
-        run,
-      } = start(rule);
-      lead.finish = 10.5;
-      run(10);
-      expect(judge.decision).toBe('running');
-      run(359);
-      chase.finish = lead.finish + gap;
-      run(1);
-      expect(judge.decision).toBe(rule === 'breakaway' && gap >= 360 ? 'breakaway' : 'swap');
-    }
-  });
+  it.each([359, 359.999, 360, 360.001, 361])(
+    'only awards a time margin in Breakaway at %f ticks',
+    (gap) => {
+      for (const rule of ['classic', 'breakaway'] as const) {
+        const {
+          judge,
+          cars: [lead, chase],
+          run,
+        } = start(rule);
+        lead.finish = 10.5;
+        run(10);
+        expect(judge.decision).toBe('running');
+        run(359);
+        chase.finish = lead.finish + gap;
+        run(1);
+        expect(judge.decision).toBe(rule === 'breakaway' && gap >= 360 ? 'breakaway' : 'swap');
+      }
+    },
+  );
   it('keeps a slow or temporarily stopped driver eligible after the other finish', () => {
     const {
       judge,
@@ -235,6 +238,21 @@ describe('rounds and violations', () => {
     judge.concede(1, reason);
     expect(judge.winner).toBe(1);
     expect(judge.decision).toBe(reason);
+  });
+  it('swaps twice in Classic despite large gaps, then permits retirement', () => {
+    const judge = new BattleJudge(defaultBattle, 4);
+    const cars = [car(150), car(150)];
+    for (let i = 0; i < 2; i++) {
+      cars[judge.leader]!.finish = 100;
+      cars[judge.chaser]!.finish = 1600;
+      judge.advance(1600, cars, false);
+      expect(judge.decision).toBe('swap');
+      judge.next();
+      expect(judge.leader).toBe(i);
+    }
+    expect(judge.round).toBe(3);
+    judge.concede(0, 'retire');
+    expect(judge.winner).toBe(1);
   });
   it('waits for the chasing car to enter', () => {
     const judge = new BattleJudge(defaultBattle, 4);

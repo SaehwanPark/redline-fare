@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.59.0] - 2026-12-24
+
+- Race a matching or selected Pro opponent on Haruna in Classic and Breakaway, with rolling starts, role swaps and separate solo records.
+
 ## [1.58.1] - 2026-12-24
 
 - Check both vehicle widths, closing speed, guardrail clearance and upcoming bends before overtaking. Track contact-driven departures separately.

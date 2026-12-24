@@ -166,3 +166,37 @@
 .mp-turn[data-brake='true'] small {
   color: #ffdb85;
 }
+.mp-duel .ct-banner small {
+  display: block;
+  color: white;
+  margin-top: 5px;
+}
+@media (max-width: 1120px) {
+  .mp-duel .ct-banner {
+    left: auto;
+    right: var(--pad);
+    transform: none;
+  }
+}
+@media (max-height: 650px) and (min-width: 710px) {
+  .mp-pair {
+    width: min(744px, 94vw);
+  }
+  .mp-pair fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+  }
+  .mp-pair .mp-tabs,
+  .mp-pair [role='alert'] {
+    grid-column: 1/-1;
+  }
+  .mp-pair select {
+    font-size: 14px;
+  }
+  .mp-pair label {
+    grid-template-columns: 28% 1fr;
+  }
+}
+.mp-duel .mp-hud b small {
+  display: inline;
+}

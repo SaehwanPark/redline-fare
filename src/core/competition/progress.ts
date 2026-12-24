@@ -40,7 +40,7 @@ export class GateProgress {
   }
   reset(s: number) {
     this.previous = s;
-    this.distance = gap(this.from, s, this.track.length);
+    this.distance = this.track.closed ? gap(this.from, s, this.track.length) : s - this.from;
     this.backwards = this.air = this.gate = 0;
     this.completed = 0;
     this.start = this.finish = this.lastLine = -1;
@@ -61,7 +61,7 @@ export class GateProgress {
   }
   advance(tick: number, s: number, inside: boolean, height: number) {
     if (this.fault || this.finish >= 0) return;
-    const ds = gap(this.previous, s, this.track.length);
+    const ds = this.track.closed ? gap(this.previous, s, this.track.length) : s - this.previous;
     this.previous = s;
     this.inside = inside && height > 0.25 && height < 3;
 
@@ -78,7 +78,7 @@ export class GateProgress {
     // Sum only to choose the lap. Take the station directly so an exact
     // zero at the line cannot drift a few ulps short of the next gate.
     const local = s - this.from;
-    const turn = Math.round((before + ds - local) / this.track.length);
+    const turn = this.track.closed ? Math.round((before + ds - local) / this.track.length) : 0;
     this.distance = turn * this.track.length + local;
     const gate = this.gates[this.gate]!;
     if (ds <= 0 || before >= gate || this.distance < gate) return;
