@@ -57,7 +57,16 @@ export async function checkControllerAudio(browser: Browser, url: string, fallba
     assert.equal(state.text(), 'controller audio false suspended');
     await page.waitForSelector('body[data-audio="suspended"] .ct-enable', { timeout: 12000 });
     assert.match(await page.innerText('.ct-enable'), fallback ? /Click/ : /클릭/);
-    await page.click('.ct-enable', { delay: 150 });
+    // The live HUD may replace the node between Playwright's stability
+    // checks. Hit the visible control with a real pointer and verify playback.
+    const point = await page.locator('.ct-enable').evaluate((button) => {
+      const rect = button.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      if (!button.contains(document.elementFromPoint(x, y))) throw Error('Sound button obscured');
+      return { x, y };
+    });
+    await page.mouse.click(point.x, point.y, { delay: 150 });
     const playing = 'body[data-audio="running"] .ct-sound[aria-pressed="false"]';
     await page.waitForSelector(playing, { timeout: 4000 });
     await tap(8);
