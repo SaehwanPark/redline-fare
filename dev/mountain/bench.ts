@@ -5,8 +5,8 @@ import type { MountainCar } from '../../src/shared/mountain-cars';
 import { evaluateTorqueCurve, gearRatioFor } from '../../src/physics/drivetrain';
 import { makeInput } from '../headless/scenarios';
 
-export async function bench(id: MountainCar, track = straight()) {
-  for (const p of track.points) p.left = p.right = 12;
+export async function bench(id: MountainCar, track = straight(), wide = true) {
+  if (wide) for (const p of track.points) p.left = p.right = 12;
   const sim = await mountainSimulation(track, 350, id, 731);
   const p = sim.getPreset(),
     v = sim.getSnapshot(),

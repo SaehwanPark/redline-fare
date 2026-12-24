@@ -70,7 +70,7 @@ export function circuitTrim(
   if (p.id === 'awd_hatch') {
     trim.box(graphite, [w * 1.57, 0.046, 0.18], [0, roof + 0.006, lip - 0.037], 0.018);
   }
-  if (p.id === 'fr_grand' || p.id === 'fr_coupe' || p.id === 'rr_classic') {
+  if (!p.mountain && (p.id === 'fr_grand' || p.id === 'fr_coupe' || p.id === 'rr_classic')) {
     const classic = p.id === 'rr_classic';
     const width = w * (classic ? 1.76 : 1.83);
     const height = classic ? 0.052 : 0.014;

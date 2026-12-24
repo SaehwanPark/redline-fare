@@ -4,6 +4,7 @@ import type { DrivetrainConfig, DrivingModeParams } from '../shared/presets';
 export interface DrivetrainState {
   gear: number; // -1 = R, 0 = N, forward gears
   engineRpm: number;
+  frontShare: number;
   shiftCooldownSec: number;
   tcsFactor: number; // smoothed 0.35..1.0 torque modulation to prevent tick-to-tick chatter
 }
@@ -61,6 +62,7 @@ export function createDrivetrainState(config: Readonly<DrivetrainConfig>): Drive
   return {
     gear: 1,
     engineRpm: config.idleRpm,
+    frontShare: config.frontTorqueSplit,
     shiftCooldownSec: 0,
     tcsFactor: 1.0,
   };
@@ -82,6 +84,7 @@ export function stepDrivetrain(
   shiftRequest: -1 | 0 | 1,
   dt: number,
   out: DrivetrainOutput,
+  rearSlip = 0,
 ): DrivetrainOutput {
   out.shiftedFrom = state.gear;
   out.shiftedTo = state.gear;
@@ -175,8 +178,15 @@ export function stepDrivetrain(
   const totalWheelTorqueNm =
     engineTorqueNm * ratio * config.finalDriveRatio * config.drivetrainEfficiency;
 
-  const frontTotal = totalWheelTorqueNm * config.frontTorqueSplit;
-  const rearTotal = totalWheelTorqueNm * (1.0 - config.frontTorqueSplit);
+  // Rear-drive bias with gradual centre-clutch engagement. Use last tick's
+  // rear slip only. Front wheelspin must never reinforce the request.
+  if (config.activeCenter) {
+    const demand = state.gear > 0 && throttle > 0.02 ? clamp01(throttle) : 0;
+    const target = Math.min(0.5, demand * (0.12 + 1.9 * Math.max(0, rearSlip - 0.035)));
+    state.frontShare += clamp(target - state.frontShare, -0.009, 0.018);
+  } else state.frontShare = config.frontTorqueSplit;
+  const frontTotal = totalWheelTorqueNm * state.frontShare;
+  const rearTotal = totalWheelTorqueNm * (1.0 - state.frontShare);
 
   out.frontLeftTorqueNm = frontTotal * 0.5;
   out.frontRightTorqueNm = frontTotal * 0.5;
