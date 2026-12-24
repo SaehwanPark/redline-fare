@@ -4,6 +4,25 @@
 
 ---
 
+<a id="mountain-pass"></a>
+
+## Phase 41~50 · Mountain Pass — 하루나산 배틀
+
+**계획 수립 · Phase 41 착수 전.** 1.55.0을 기준으로 교통을 통제한 하루나산에서 심야 다운힐 Classic을 대표 경기로 만든다. 일반차 8대로 양방향 배틀을 검증한 뒤 일본차 5대를 추가한다. [개발 계획과 공통 Pass Gate](mountain-pass.md#criteria)에 따라 각 행의 이슈를 왼쪽부터 진행하고 모두 통과하면 다음 단계로 넘어간다. Phase 45~47은 [차량별 기준](mountain-pass.md#cars)도 적용한다.
+
+| 단계 | 산출물 | 통과 기준 요약 | 수직 슬라이스 |
+| --- | --- | --- | --- |
+| [41](mountain-pass.md#phase-41) | 비순환 시험로 | 양 끝의 연결 오류 없이 양방향으로 완주하고 기존 서킷 6개 입력을 재현한다. | [#173](https://github.com/SaehwanPark/redline-fare/issues/173) |
+| [42](mountain-pass.md#phase-42) | 하루나산과 개인 기록 | 실제 선형과 충돌면을 대조하고 연습 48조건과 방향별 고스트 16개를 확인한다. | [#174](https://github.com/SaehwanPark/redline-fare/issues/174) · [#175](https://github.com/SaehwanPark/redline-fare/issues/175) |
+| [43](mountain-pass.md#phase-43) | 경사별 AI와 코너 안내 | 일반차 8대의 양방향·4난이도 192회에서 이탈과 벽 접촉이 없다. | [#176](https://github.com/SaehwanPark/redline-fare/issues/176) |
+| [44](mountain-pass.md#phase-44) | 1대1 추격전 | 기동 24건과 96라운드, Classic 100회 교대와 Breakaway 3초 경계를 확인한다. | [#177](https://github.com/SaehwanPark/redline-fare/issues/177) · [#178](https://github.com/SaehwanPark/redline-fare/issues/178) |
+| [45](mountain-pass.md#phase-45) | Subaru Impreza WRX STi GC8 | Schuylkill AWD와 방향 전환·재가속을 비교한다. | [#179](https://github.com/SaehwanPark/redline-fare/issues/179) |
+| [46](mountain-pass.md#phase-46) | Mitsubishi Lancer Evolution VI GSR | GC8과 헤어핀 탈출을 비교하고 좌우 구동력과 총 토크를 검증한다. | [#180](https://github.com/SaehwanPark/redline-fare/issues/180) |
+| [47](mountain-pass.md#phase-47) | Skyline GT-R R32 · AE86 · NSX NA1 | 세 차의 구동 배분·관성 주행·미드십 하중 이동과 차종별 공통 검사를 통과한다. | [#181](https://github.com/SaehwanPark/redline-fare/issues/181) · [#182](https://github.com/SaehwanPark/redline-fare/issues/182) · [#183](https://github.com/SaehwanPark/redline-fare/issues/183) |
+| [48](mountain-pass.md#phase-48) | 왕복과 라이벌 | 솔로 39회와 4구간 대회 18회, 승점 81조합과 재접속을 확인한다. | [#184](https://github.com/SaehwanPark/redline-fare/issues/184) · [#185](https://github.com/SaehwanPark/redline-fare/issues/185) |
+| [49](mountain-pass.md#phase-49) | 산림과 심야 시야 | 64장면의 경계·등화·가림과 주야간 실시간 비용을 대조한다. | [#186](https://github.com/SaehwanPark/redline-fare/issues/186) |
+| [50](mountain-pass.md#phase-50) | 통합 후보 판정 | 같은 ZIP에서 배틀 312라운드·AI 312회, 성능 16조건과 기존 모드 회귀를 확인한다. | [#187](https://github.com/SaehwanPark/redline-fare/issues/187) |
+
 <a id="track-duel"></a>
 
 ## Phase 34~40 · 서킷 추격전과 주행 안내, 사운드
