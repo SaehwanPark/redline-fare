@@ -7,6 +7,7 @@ import { forecourt } from './plaza';
 import { ChaseClearance } from './chase-clearance';
 import { CircuitBatches } from './circuit-batches';
 import { landscape } from './circuit-landscape';
+import { reverseRoute } from '../shared/circuit/track';
 import { trackSide } from './circuit-pits';
 import { buildCircuitRoad } from './circuit-road';
 import * as THREE from 'three';
@@ -269,9 +270,12 @@ export function buildWhiteboxScene(
   );
   scene.add(vehicle.root);
 
+  // The two driving directions share the same physical treeline and buildings.
+  const country =
+    track?.id === 'haruna' && track.direction === 'reverse' ? reverseRoute(track) : track;
   const forest =
-    track && track.id !== 'lab'
-      ? landscape(track, scene, disposables, batches!, useNodes, skyline, groundCorner)
+    country && country.id !== 'lab'
+      ? landscape(country, scene, disposables, batches!, useNodes, skyline, groundCorner)
       : undefined;
   const clearance = new ChaseClearance(layout);
   if (track?.closed && track.id !== 'lab')

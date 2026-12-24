@@ -24,8 +24,8 @@ import { offset } from './circuit-location';
 // from the paint or glass, so a nearby tree travels faster than a distant
 // ridge in the reflection. Only the two player materials need this texture.
 const cell = 4;
-const metres = 384;
-const height = (y: number) => Math.round(Math.min(1, Math.max(0, y / metres)) * 255);
+const height = (y: number, metres: number) =>
+  Math.round(Math.min(1, Math.max(0, y / metres)) * 255);
 export class CircuitReflection {
   private readonly x: number;
   private readonly z: number;
@@ -43,7 +43,9 @@ export class CircuitReflection {
   }[] = [];
   readonly field: DataTexture;
 
-  constructor({ points }: Track) {
+  private readonly metres: number;
+  constructor({ points, id }: Track) {
+    this.metres = id === 'haruna' ? 640 : 384;
     const xs = points.map((p) => p.x),
       zs = points.map((p) => p.z);
     this.x = Math.floor(Math.min(...xs) / cell) * cell - 96;
@@ -73,7 +75,7 @@ export class CircuitReflection {
               center[1] +
               size[1] * (conifer ? 1 - 0.62 * Math.sqrt(q) : 0.58 + 0.36 * Math.sqrt(1 - q));
             const k = 4 * (j * this.width + i);
-            this.pixels[k] = Math.max(this.pixels[k]!, height(top));
+            this.pixels[k] = Math.max(this.pixels[k]!, height(top, this.metres));
             this.pixels[k + 1] = 255;
           }
         }
@@ -113,7 +115,7 @@ export class CircuitReflection {
         )
           continue;
         const k = 4 * (j * this.width + i) + 2;
-        this.pixels[k] = Math.max(this.pixels[k]!, height(cy + rise / 2));
+        this.pixels[k] = Math.max(this.pixels[k]!, height(cy + rise / 2, this.metres));
         this.pixels[k + 1] = 255;
       }
     }
@@ -129,10 +131,10 @@ export class CircuitReflection {
       const point = origin.add(r.xz.mul(distance / cell)).div(size);
       const sample = texture(this.field, point);
       const level = positionWorld.y.add(r.y.mul(distance));
-      const above = sample.r.mul(metres).sub(sample.g.mul(level));
+      const above = sample.r.mul(this.metres).sub(sample.g.mul(level));
       const cover = smoothstep(-1.6, 1.4, above).mul(sample.g);
       trees = max(trees, cover.mul(distance > 60 ? 0.75 : 1));
-      const wall = sample.b.mul(metres).sub(level.mul(sample.a));
+      const wall = sample.b.mul(this.metres).sub(level.mul(sample.a));
       stands = max(stands, smoothstep(-1.1, 0.83, wall).mul(sample.a));
     }
     let shade: Node<'float'> = float(0);

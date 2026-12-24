@@ -180,8 +180,19 @@ export class RendererController {
   private readonly rivals: CircuitOpponent[] = [];
   async showField(cars: readonly RivalView[]) {
     this.rivalShadows = new OpponentShadows(this.built.scene, cars.length - 1);
-    for (let i = 1; i < cars.length; i++)
-      this.rivals.push(await createOpponent(this.built.scene, cars[i]!, i - 1));
+    const pass = this.road?.track.id === 'haruna';
+    for (let i = 1; i < cars.length; i++) {
+      const other = cars[i]!;
+      this.rivals.push(
+        await createOpponent(
+          this.built.scene,
+          other,
+          i - 1,
+          pass && this.circuitTime !== 'midday',
+          pass && other.spec.name !== cars[0]!.spec.name,
+        ),
+      );
+    }
     this.rivalWheels = new OpponentWheels(this.built.scene, this.rivals);
   }
   private ghostCar: GhostCar | null = null;
@@ -341,6 +352,7 @@ export class RendererController {
     this.glow += (stageLighting.nightGlowFactor - this.glow) * blend;
 
     updateSignalLights(veh, snapshot, this.glow);
+    this.built.batches?.roadside?.(this.glow, this.interpPos, this.rivals[0]?.car.state.position);
 
     // Convert the palette and sun angles only on stage changes. Keep interpolating from the current light even
     // when a new time stage interrupts an earlier transition.
@@ -466,7 +478,14 @@ export class RendererController {
     if (this.rivalShadows) {
       this.rivalShadows.start();
       for (let i = 0; i < this.rivals.length; i++)
-        this.rivals[i]!.update(this.interpPos, alpha, this.rivalShadows);
+        this.rivals[i]!.update(
+          this.interpPos,
+          alpha,
+          this.rivalShadows,
+          road?.s,
+          this.glow,
+          this.built.rear?.opponent,
+        );
       this.rivalShadows.finish();
       this.rivalWheels?.update();
     }

@@ -24,6 +24,11 @@ function preserveView({ points, id }: Track, x: number, z: number) {
     dz = z - origin.z;
   const s = dx * origin.rz - dz * origin.rx,
     r = Math.abs(dx * origin.rx + dz * origin.rz);
+  if (id === 'haruna') {
+    // Leave the summit meadow and the terraced valley below the last bends open.
+    const meadow = s < 1320 && r < 52 + 27 * Math.sin(s * 0.008) + 13 * Math.cos(s * 0.027);
+    return meadow || (x > 1120 && z < -825 && z > -1170);
+  }
   if (id === 'south') return s > -143 && s < 264 && r < 41;
   if (id === 'north') return Math.abs(s) < 80 && r < 45;
   return s > -180 && s < 530 && r < 78;
@@ -51,7 +56,16 @@ export function grove(track: Track, field: ReturnType<typeof relief>) {
     source = rng,
   ) {
     const palette = palettes[kind];
-    const tint = palette[Math.floor(source.next() * palette.length)]!;
+    let tint = palette[Math.floor(source.next() * palette.length)]!;
+    if (id === 'haruna') {
+      if (kind === 'spruce' || kind === 'fir') {
+        w *= 0.78;
+        h *= 1.13;
+      } else if (kind === 'birch' || kind === 'beech') {
+        const crown = Math.cos(0.041 * x + 0.031 * z) + Math.sin(0.066 * z - 0.052 * x);
+        if (crown > 1.25) tint = crown > 1.67 ? 0xb95530 : 0xd29438;
+      }
+    }
     let grade: Plant['grade'];
     if (kind === 'bracken') {
       // Lay the clump on the local slope, keeping the fronds upright.
@@ -92,7 +106,9 @@ export function grove(track: Track, field: ReturnType<typeof relief>) {
     plant(
       large ? 'beech' : 'fir',
       fine ? xx : x,
-      (fine ? y : v.getY(i)) - 1.2,
+      // Mipmaps drop thin trunks on distant peaks. Seat the first opaque
+      // branches of the coarse Haruna forest against the ridge.
+      (fine ? y : v.getY(i)) - (id === 'haruna' && !fine ? height * (large ? 0.31 : 0.19) : 1.2),
       fine ? zz : z,
       height,
       height * rng.range(0.75, 1.13),
@@ -125,7 +141,15 @@ export function grove(track: Track, field: ReturnType<typeof relief>) {
       if (!open && full && band > -1.35) {
         const leafy = rng.next() + 0.31 * band + (id === 'south' ? 0.25 : 0) > 0.6;
         const h = (leafy ? rng.range(11, 17) : rng.range(15, 23)) + band * 1.9;
-        place(leafy ? 'birch' : 'spruce', rng.range(11.4, 21), h, h * rng.range(0.78, 1.08));
+        const wood = id === 'haruna' && p.s > 1170 && p.s < 8310;
+        place(
+          leafy ? 'birch' : 'spruce',
+          wood ? rng.range(8.6, 16) : rng.range(11.4, 21),
+          h,
+          h * rng.range(0.78, 1.08),
+        );
+        if (wood && band > 0.48)
+          place('spruce', rng.range(7.3, 10.6), rng.range(13, 22), rng.range(6, 10));
       }
       if (full && rng.next() > 0.13 + (open ? 0.36 : 0)) {
         const h = rng.range(1.8, 5.9) + band * 0.62;

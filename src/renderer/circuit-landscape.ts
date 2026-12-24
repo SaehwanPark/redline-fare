@@ -1,3 +1,4 @@
+import { harunaRoadside } from './haruna-roadside';
 import { opaqueCoverage } from './foliage';
 import type { CircuitReflection } from './circuit-reflection';
 import * as THREE from 'three';
@@ -46,6 +47,8 @@ export function landscape(
   corner: 0 | 2 = 0,
 ) {
   const field = relief(track);
+  if (track.id === 'haruna')
+    batches.roadside = harunaRoadside(track, field, scene, batches, resources);
   const stands = grove(track, field);
   skyline?.canopy(stands);
   const side = cuttings(track, field);
