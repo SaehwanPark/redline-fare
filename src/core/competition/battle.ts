@@ -29,6 +29,7 @@ export class Battle {
     mode: DrivingMode,
     setup: BattleSetup,
     seed: number,
+    mountainOpponent?: VehiclePreset,
   ) {
     const start = battleGrid(track, route);
     const profile = setup.rival === undefined ? null : rivals[setup.rival]!;
@@ -42,7 +43,13 @@ export class Battle {
         mode !== 'Sport')
     )
       throw RangeError('Invalid rival event');
-    const [player, opponent] = battleCars(track.id, preset, mode, setup);
+    const [player, opponent] =
+      mountainOpponent && !track.closed
+        ? ([
+            { preset, mode },
+            { preset: mountainOpponent, mode },
+          ] as const)
+        : battleCars(track.id, preset, mode, setup);
     if (player.preset !== preset) sim.loadPreset(player.preset, true);
     if (player.mode !== mode) sim.setDrivingMode(player.mode);
     this.field = new CircuitField(
@@ -97,6 +104,8 @@ export class Battle {
     }
     // Keep the finish clear while the other driver is still racing.
     if (!judge.started) field.roll(entrySpeed);
+    else if (!field.track.closed && (progress[0]!.finish >= 0 || progress[1]!.finish >= 0))
+      field.runOut(input, progress[0]!.finish >= 0 ? 0 : 1, this.route.to);
     else if (progress[0]!.finish >= 0) field.step(field.cars[0]!.driver.drive(field.cars, 0));
     else field.step(input);
     this.ticks++;

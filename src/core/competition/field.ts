@@ -20,7 +20,9 @@ export interface Entry {
 }
 
 export function stationBefore(track: Track, metres: number) {
-  const distance = (track.length - (metres % track.length)) % track.length;
+  const distance = track.closed
+    ? (track.length - (metres % track.length)) % track.length
+    : track.length - metres;
   let i = track.points.length - 1;
   while (i > 0 && track.points[i]!.s > distance) i--;
   return i;
@@ -63,9 +65,10 @@ export class CircuitField {
     this.reset(leader);
   }
   reset(leader = -1, resetClock = true) {
-    if (this.cars[0]!.withdrawn) {
-      this.physics.onGrid(0, true);
-      this.cars[0]!.withdrawn = false;
+    for (let i = 0; i < this.cars.length; i++) {
+      if (!this.cars[i]!.withdrawn) continue;
+      this.physics.onGrid(i, true);
+      this.cars[i]!.withdrawn = false;
     }
     const waiting = leader < 0 ? -1 : 1 - leader;
     if (waiting >= 0) this.physics.onGrid(waiting, false);
@@ -101,6 +104,22 @@ export class CircuitField {
     if (this.cars[0]!.withdrawn) return;
     this.physics.onGrid(0, false);
     this.cars[0]!.withdrawn = true;
+  }
+  // On an open course there is no next lap. Clear the timing line,
+  // brake on the run-out, then freeze the finished car off the grid.
+  runOut(player: Readonly<RawInputFrame>, first: number, finish: number) {
+    const car = this.cars[first]!,
+      other = 1 - first;
+    if (!car.withdrawn) {
+      if (car.state.speedMs < 0.6 || car.loc.index >= this.track.points.length - 3) {
+        this.physics.onGrid(first, false);
+        car.withdrawn = true;
+      } else {
+        this.inputs[first] = car.driver.roll(car, car.loc.s < finish + 6 ? 10 : 0);
+      }
+    }
+    this.inputs[other] = other === 0 ? player : this.cars[other]!.driver.drive(this.cars, other);
+    this.advance(car.withdrawn ? first : -1);
   }
   step(player: Readonly<RawInputFrame>) {
     this.inputs[0] = player;

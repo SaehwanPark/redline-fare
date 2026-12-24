@@ -4,7 +4,13 @@ import type { VehicleId } from './presets';
 import type { Track } from './circuit/track';
 import type { TimeOfDay } from './phase2-types';
 
+export interface MountainDuel {
+  rule: 'classic' | 'breakaway';
+  leader: 0 | 1;
+  opponent: VehicleId | null;
+}
 export interface MountainSetup {
+  duel?: MountainDuel | null;
   drill: Drill | null;
   uphill: boolean;
   car: VehicleId;
