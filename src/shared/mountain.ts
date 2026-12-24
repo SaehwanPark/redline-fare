@@ -28,6 +28,11 @@ export function recoveryPoint(track: Track, index: number) {
 
 export const drills = ['entry', 'complex', 'switchbacks'] as const;
 export type Drill = (typeof drills)[number];
+export function drillLabel(drill: Drill, en: boolean) {
+  return (
+    en ? ['Fast entry', 'Linked turns', 'Switchbacks'] : ['고속 진입', '복합 코너', '연속 헤어핀']
+  )[drills.indexOf(drill)]!;
+}
 export function mountainSection(track: Track, drill: Drill | null) {
   const up = track.direction === 'reverse';
   const L = track.length;

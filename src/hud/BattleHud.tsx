@@ -13,6 +13,7 @@ export interface ContestPanels {
   over: boolean;
 }
 export interface ContestActions {
+  menuLabel?: string;
   music: ComponentChildren;
   series: Crown | null;
   pending: boolean;
@@ -183,9 +184,10 @@ export function battlePanels(
             )}
             {judge.over && (
               <button class="ct-leave" onClick={leave}>
-                {rival === undefined
-                  ? t('서킷 선택으로', 'Circuit menu')
-                  : t('라이벌 목록', 'Rivals')}{' '}
+                {actions.menuLabel ??
+                  (rival === undefined
+                    ? t('서킷 선택으로', 'Circuit menu')
+                    : t('라이벌 목록', 'Rivals'))}{' '}
                 {pad ? 'B' : 'Esc'}
               </button>
             )}
