@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
+import { mountainOrder } from '../../src/shared/mountain-cars';
 import { formatTime } from '../../src/shared/circuit/timing';
 import type { RunReport } from './candidate';
 import { checkRound } from './budget';
@@ -11,6 +12,13 @@ type Evidence = {
   manifest: ReturnType<typeof verifiedSite>['manifest'];
   down: RunReport;
   up: RunReport;
+  selection: {
+    roster: string[];
+    down: string;
+    car: string;
+    receipt: RunReport['receipt'];
+    errors: string[];
+  };
 };
 const output = 'docs/data/mountain/candidate.json.gz';
 function saved(): Evidence {
@@ -18,11 +26,11 @@ function saved(): Evidence {
 }
 function fresh(): Evidence {
   const { manifest } = verifiedSite();
-  const read = (name: string): RunReport =>
+  const read = <T>(name: string): T =>
     JSON.parse(readFileSync(join(folder, name + '.json'), 'utf8'));
-  return { manifest, down: read('down'), up: read('up') };
+  return { manifest, down: read('down'), up: read('up'), selection: read('selection') };
 }
-function audit({ manifest: m, down, up }: Evidence) {
+function audit({ manifest: m, down, up, selection }: Evidence) {
   assert.equal(m.version, '1.67.1');
   assert.match(m.revision, /^[0-9a-f]{40}$/);
   assert.match(m.zip, /^[0-9a-f]{64}$/);
@@ -39,6 +47,14 @@ function audit({ manifest: m, down, up }: Evidence) {
   if (pack || process.argv.includes('--local'))
     assert.equal(m.files['ASSETS_LICENSE.md']!.sha256, hash(readFileSync('ASSETS_LICENSE.md')));
   assert.equal(down.browser, up.browser);
+  assert.deepEqual(selection.errors, []);
+  assert.deepEqual(selection.roster, mountainOrder);
+  assert.equal(selection.car, 'nsx');
+  assert.match(selection.down, /1 \/ 2.+다운힐/);
+  assert.equal(selection.receipt.zip, m.zip);
+  assert.equal(selection.receipt.files['circuits/haruna.json'], road);
+  for (const [name, sha] of Object.entries(selection.receipt.files))
+    assert.equal(m.files[name]!.sha256, sha, name);
   for (const gl of [false, true]) {
     const { initial, bytes, errors, receipt, label, margin, result } = gl ? up : down;
     assert.deepEqual(errors, []);

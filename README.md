@@ -1,6 +1,10 @@
 # Redline Fare (`redline-fare`)
 
-**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [서킷 조작과 첫 바퀴](docs/circuit-driving.md) · [첫 운행과 저장](#첫-운행과-저장)
+**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [하루나산 주행](docs/haruna.md#주행-방법) · [서킷 조작과 첫 바퀴](docs/circuit-driving.md) · [첫 운행과 저장](#첫-운행과-저장)
+
+**산길 주행**(`H`)에서 [일본 군마현 하루나산](docs/haruna.md) 정상과 이카호 사이 9.307km를 달려 보세요. 순정 일반차 8대와 [산길 전용 일본차 5대](docs/haruna-cars.md)를 면허 없이 선택할 수 있습니다. 처음이라면 **솔로 → 연습 · 연속 헤어핀**에서 `N`으로 코너 안내를 켜고 제동 시점을 익혀 보세요. 타임 어택에서는 `G`로 개인 고스트를 켜고 끌 수 있습니다.
+
+**배틀**에서는 심야 다운힐 Classic을 골라 GC8으로 Evo VI를 추격해 보세요. 후행이 유효하게 추월하고 먼저 도착해야 이깁니다. 승부가 나지 않으면 선행과 후행을 바꿉니다. Breakaway는 선행이 3초 이상 앞서도 이깁니다. [라이벌 종합전](docs/haruna.md#라이벌-종합전)은 두 방향에서 역할을 바꿔 총 네 구간을 달리고 구간 사이에 이어 할 수 있습니다.
 
 첫 화면에서 **서킷 주행**(`C`, 패드 `X`)을 선택하면 면허 없이 차량 8종과 모든 부품을 쓸 수 있습니다. GP-Strecke에서 제동 시점을 익히고 Nordschleife의 20.832km 한 바퀴에 도전하거나 1968년 Südschleife 복원판을 달려 보세요. 놓친 코너는 **구간 연습**으로 돌아가 탈출 속도를 비교하고, 타임 어택에서는 자신의 최고 랩 고스트를 추격할 수 있습니다.
 
@@ -36,7 +40,7 @@ python3 -m zipfile -e "artifacts/redline-fare-$version.zip" "artifacts/game-$ver
 python3 -m http.server 8751 --bind 127.0.0.1 --directory "artifacts/game-$version"
 ```
 
-서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 영업 기록은 **백업**(영어판 **Backups**)으로 옮길 수 있습니다. 서킷 기록과 고스트, 챔피언십과 라이벌 진행은 주행한 사이트에 남습니다. 이전 타이틀의 영어판 [v1.0.0](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)은 도심 주행만 포함합니다.
+서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 영업 기록은 **백업**(영어판 **Backups**)으로 옮길 수 있습니다. 산길과 서킷의 기록·고스트, 챔피언십과 라이벌 진행은 주행한 사이트에 남습니다. 이전 타이틀의 영어판 [v1.0.0](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)은 도심 주행만 포함합니다.
 
 **필라델피아 거리** · [네 구역의 주행 화면](docs/art-city.md)에서 브로드의 시청과 올드 시티의 쇼윈도, 강 건너 스카이라인을 확인하세요. 기둥을 쓰러뜨리면 불빛과 거리명도 함께 사라집니다.
 
@@ -92,6 +96,7 @@ npm run dev
 
 | 조작 | 키 |
 | --- | --- |
+| 첫 화면에서 산길 주행, 서킷 주행 | H, C |
 | 시험·운행 시작, 호출 수락 | Enter, F |
 | 가속·제동·조향, 핸드브레이크 | WASD 또는 방향키, Space |
 | 호출 수락·요청, 3D 안내, 차고, 시간대 | F, N, G, L |
