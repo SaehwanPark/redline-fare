@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.47.1] - 2026-12-23
+
+- Draw the wheels of up to seven circuit opponents together. Each car keeps its wheel design, steering, suspension and rotation. This reduces rendering work at crowded race starts.
+
 ## [1.47.0] - 2026-12-23
 
 - Enter Triple Crown from the circuit menu. Drive the same car in three races, earn 10, 6, 4 or 2 points and share points on ties. The standings show every result.

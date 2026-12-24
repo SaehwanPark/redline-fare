@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import type { Browser } from 'playwright';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import { installPad } from './gamepad';
+import { candidateRun } from '../art/served';
 
 // Playwright evaluate() can grant user activation. Drive the first two screens
 // from the document itself so that Chrome really enforces its autoplay rules.
 export async function checkControllerAudio(browser: Browser, url: string, fallback: boolean) {
   const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
+  const proof = candidateRun(page, url);
   try {
     const { tap } = await installPad(page);
     await page.addInitScript(
@@ -65,6 +67,7 @@ export async function checkControllerAudio(browser: Browser, url: string, fallba
     await page.waitForSelector(playing, { timeout: 4000 });
     await tap(11);
     await page.waitForSelector('.ct-sound[aria-pressed="true"]');
+    return await proof?.();
   } finally {
     await page.close();
   }

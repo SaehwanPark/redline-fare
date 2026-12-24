@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Page, Request, Response } from 'playwright';
 
-const icons = new WeakMap<Request, Buffer>();
+const delivered = new WeakMap<Request, Buffer>();
 
 export interface Manifest {
   version: string;
@@ -53,15 +53,14 @@ export function servedFiles(page: Page, base: string, manifest: Manifest) {
       body = await full.body();
     } else {
       assert.equal(r.status(), 200, name);
-      // A browser-owned favicon may lack a renderer response id. When the
-      // navigation probe is active we already have the exact bytes supplied
-      // to this specific request, independent of subsequent navigations.
-      body = icons.get(r.request()) ?? (await r.body());
-      // For a Markdown response without a charset Chrome's DevTools
+      // Chrome may discard the response id for an icon or font on reload.
+      // The navigation probe retains exactly what this request received.
+      body = delivered.get(r.request()) ?? (await r.body());
+      // For a Markdown or CSS response without a charset Chrome's DevTools
       // transport can expand Windows-1252 code points back into UTF-8.
       // Require both the exact transformation and the raw response hash.
       if (
-        name.endsWith('.md') &&
+        /\.(md|css)$/.test(name) &&
         body.length !== expected.bytes &&
         !/charset/i.test(r.headers()['content-type'] ?? '')
       ) {
@@ -71,7 +70,7 @@ export function servedFiles(page: Page, base: string, manifest: Manifest) {
         assert.equal(direct.status(), 200);
         const bytes = await direct.body();
         const decoded = new TextDecoder('windows-1252').decode(bytes);
-        assert(body.equals(Buffer.from(decoded, 'utf8')), 'Unexpected Markdown bytes ' + name);
+        assert(body.equals(Buffer.from(decoded, 'utf8')), 'Unexpected text bytes ' + name);
         body = bytes;
       }
     }
@@ -125,17 +124,19 @@ export function candidateRun(page: Page, url: string) {
 }
 
 // Cache-free, multi-navigation functional tests only. Save the bytes before
-// delivering each icon. Other requests are still verified at response time.
+// delivering each icon and font. Keep the normal hash and size checks.
 export async function uncachedNavigations(page: Page, base: string) {
   const proof = candidateRun(page, base);
   if (proof) {
-    await page.route(new URL('favicon.svg', base).href, async (route) => {
-      const response = await route.fetch();
-      assert.equal(response.status(), 200);
-      const body = await response.body();
-      icons.set(route.request(), body);
-      await route.fulfill({ response, body });
-    });
+    for (const name of ['favicon.svg', 'fonts/figtree-latin-wght-normal.woff2']) {
+      await page.route(new URL(name, base).href, async (route) => {
+        const response = await route.fetch();
+        assert.equal(response.status(), 200);
+        const body = await response.body();
+        delivered.set(route.request(), body);
+        await route.fulfill({ response, body });
+      });
+    }
   }
   if (!proof) return;
   return async () => {
