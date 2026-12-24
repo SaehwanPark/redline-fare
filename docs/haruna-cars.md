@@ -82,3 +82,13 @@
 | Evo VI | 35.18 | 11,039 / 2,371 | 37.30 | 10,688 / 2,795 |
 
 차폭 1.755m의 R32는 좁은 길에서 Evo VI 뒤에 머물렀다. 900틱 동안 차체 사이 최소 거리는 4.902m다. Chrome에서 직렬 6기통의 기존 엔진 레이어 재생률은 5,172→4,390rpm에 257.7→222.6Hz, 접지 4륜과 계기·안내·종료를 확인했다. 48콜, 산길 JS 14.12kB, 전체 14.98MiB, 외부 자산 추가 0바이트다.
+
+## Sprinter Trueno · 사양 1
+
+1983년 5월 일본 내수 Toyota Sprinter Trueno 3도어 1600 GT APEX, E-AE86-FCMVF 5MT. [토요타 차종 계보](https://www.toyota.co.jp/jpn/company/history/75years/vehicle_lineage/car/id60009032/index.html)의 전장 4,205mm, 폭 1,625mm, 높이 1,335mm, 축거 2,400mm, 4A-GEU 직렬 4기통 자연흡기 130PS(약 95.6kW)/6,600rpm, FR을 적용한다. [Response의 3도어 5MT 제원](https://response.jp/assistance/catalog/model/TO/S083/F001/M001/G001/)에서 15.2kgf·m(약 149.06Nm)/5,200rpm, 185/70HR13과 차량 중량 940kg을 확인했다. 토요타 표의 중량 1,215kg은 이 값보다 275kg 크다. [차종별 치수표](https://minkara.carview.co.jp/car/toyota/sprintertrueno/spec/unit18990/?sls=35136&ti=18990)의 윤거 1,355·1,345mm와 질량 940kg을 채택하고 전장 4,180mm는 앞의 두 출처와 달라 제외했다.
+
+[기본 변속비 표](https://historicdb.fia.com/sites/default/files/car_attachment/1601065801/homologation_form_number_5180_group_a.pdf#page=7)와 [차동기어 자료](https://www.cusco.co.jp/en/pdf/Differential%20Final%20Gear%20Set%20Letter.pdf#page=2)를 바탕으로 전진 3.587 / 2.022 / 1.384 / 1.000 / 0.861, 후진 3.484, 종감속 4.300으로 고정한다.
+
+**추정** 앞 하중 53%, 전달 효율 88%와 게임용 개방형 후륜 배분을 적용한다. 엔진 곡선과 타이어·제동 등은 앞 절의 추정 기준을 따른다.
+
+**비교** R32와 같은 평지 헤어핀에서 타력, 제동 유지 후 해제, 재가속을 비교한다. 앞바퀴 구동은 전 구간 0Nm이어야 한다. 진입 대비 최저 속도 비율, 최대 후륜 슬립과 출구까지 걸린 시간을 측정한다. 산길의 오르막 재출발과 내리막 가속 해제에서 후진·역행 0건, 1초 이내 같은 단으로 되돌아가는 변속 0건을 확인한다. 배틀은 최초 도착 후에도 주행 중인 후속 차량을 기다린다.
