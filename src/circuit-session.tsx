@@ -22,8 +22,10 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
     let lobby: CompetitionLobby | null = null;
     let duel = battleChoice;
     let duelSetup: Setup | null = null;
+    let raceSetup: Setup | null = null;
     function selected() {
-      return contest?.kind === 'battle' && !lobby ? (duelSetup ?? setup) : setup;
+      if (lobby || !contest) return setup;
+      return (contest.kind === 'battle' ? duelSetup : raceSetup) ?? setup;
     }
     let menuId = 0;
     function events() {
@@ -36,6 +38,9 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
         if (next === battleChoice) next = duel;
         else duel = next;
         duelSetup ??= { ...setup };
+      } else if (next?.kind === 'race' && contest?.kind !== 'race') {
+        raceSetup = { ...setup };
+        next = raceChoice(setup.id);
       }
       contest = next;
       failed = false;
@@ -53,12 +58,14 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       else moveInMenu(root, pressed, back, go);
     }
     function change(s: Setup) {
-      if (s.id !== setup.id && contest?.kind === 'race')
+      if (s.id !== selected().id && contest?.kind === 'race')
         contest = { ...contest, laps: raceChoice(s.id).laps };
       if (contest?.kind === 'battle') duelSetup = s;
+      else if (contest?.kind === 'race') raceSetup = s;
       else {
         setup = s;
         duelSetup = null;
+        raceSetup = null;
       }
       failed = false;
       menu();

@@ -1,3 +1,4 @@
+import { guidePaces } from '../shared/circuit/guide';
 import { BattlePair } from './BattlePair';
 import { Showroom } from './CircuitCar';
 import { RaceLineup, RaceMenu } from './RaceMenu';
@@ -144,6 +145,32 @@ export function CircuitMenu({
   const fixed = s.group === 'legends',
     challenge = contest ? null : targetCar(s);
   const light = [t('아침', 'Morning'), t('낮', 'Midday'), t('노을', 'Sunset'), t('심야', 'Night')];
+  const paceNames = en ? ['Safe', 'Sport', 'Limit'] : ['안전 주행', '스포츠', '한계 주행'];
+  const guide = (
+    <div class="ct-guidance">
+      <label class="ct-ghost-toggle">
+        <input
+          class="ct-guide-enabled"
+          type="checkbox"
+          checked={s.guide}
+          aria-keyshortcuts="N"
+          onChange={() => change({ ...s, guide: !s.guide })}
+        />
+        {t('코너 안내', 'Corner guide')} <kbd>N</kbd>
+      </label>
+      <select
+        class="ct-guide-pace"
+        value={s.guidePace}
+        disabled={!s.guide}
+        aria-label={t('코너 안내 속도', 'Corner guide pace')}
+        onChange={(e) => change({ ...s, guidePace: guidePaces[e.currentTarget.selectedIndex]! })}
+      >
+        {guidePaces.map((pace, i) => (
+          <option value={pace}>{paceNames[i]}</option>
+        ))}
+      </select>
+    </div>
+  );
   const vehicle = (
     <div class="ct-selects">
       <label>
@@ -450,14 +477,7 @@ export function CircuitMenu({
                     <kbd>G</kbd>
                   </button>
                 )}
-                <label class="ct-ghost-toggle">
-                  <input
-                    type="checkbox"
-                    checked={s.guide}
-                    onChange={() => change({ ...s, guide: !s.guide })}
-                  />
-                  {t('코너 안내', 'Corner guide')} <kbd>N</kbd>
-                </label>
+                {guide}
               </div>
               <p role="status" class={failed ? 'ct-error' : ''}>
                 {failed
@@ -497,6 +517,7 @@ export function CircuitMenu({
               </p>
             </>
           )}
+          {contest && <div class="ct-driver-options">{guide}</div>}
           {contest && failed && (
             <p class="ct-error" role="alert">
               {t('코스 로드 실패', 'Could not load track')}

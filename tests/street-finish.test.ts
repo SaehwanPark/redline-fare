@@ -1,3 +1,6 @@
+import { guideProfile } from '../src/data/guide-profile';
+import { VEHICLE_PRESETS } from '../src/shared/presets';
+import { STOCK_ASSISTS } from '../src/shared/driver-settings';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
@@ -92,7 +95,12 @@ it('keeps the centre of each guide at its banked station across the timing line'
   const track = parseTrack(JSON.parse(readFileSync('public/circuits/south.json', 'utf8')), 'south');
   const loc = new TrackPosition(track, track.points.length - 4);
   const marks = new GuideMarks(new THREE.Scene());
-  const coach = new CornerGuide(track, true);
+  const coach = new CornerGuide(
+    track,
+    true,
+    guideProfile(VEHICLE_PRESETS.ff_compact, 'Sport', STOCK_ASSISTS),
+    'sport',
+  );
   try {
     const mesh = marks['mesh'];
     const geometry = mesh.geometry;

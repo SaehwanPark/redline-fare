@@ -1,3 +1,4 @@
+import { guideProfile } from './data/guide-profile';
 import type { EventSession } from './competition-session';
 import { Race } from './core/competition/race';
 import { raceGrid } from './core/competition/grid';
@@ -44,7 +45,7 @@ export async function drive(
     if (event) return true;
     solo.hood = setup.hood;
     solo.guide = setup.guide;
-    if (contest?.kind === 'battle') return true;
+    if (contest) return true;
     return writeSetup(solo);
   }
   const route =
@@ -126,7 +127,9 @@ export async function drive(
     renderer.hoodView = setup.hood = !setup.hood;
     if (!remember()) unsaved = true;
   }
-  const guide = new CornerGuide(track, setup.guide);
+  const controls = fixed || event ? { ...settings, assists: STOCK_ASSISTS } : settings;
+  const profile = guideProfile(sim.getPreset(), sim.getDrivingMode(), controls.assists);
+  const guide = new CornerGuide(track, setup.guide, profile, setup.guidePace);
   renderer.guide = guide;
   function toggleGuide() {
     guide.enabled = setup.guide = !setup.guide;
@@ -237,7 +240,7 @@ export async function drive(
       hud,
     );
   }
-  const session = runCenter(fixed || event ? { ...settings, assists: STOCK_ASSISTS } : settings, {
+  const session = runCenter(controls, {
     renderer,
     sim,
     competitors: field?.sound,

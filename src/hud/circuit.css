@@ -626,6 +626,36 @@
   gap: 1em;
   justify-content: space-between;
 }
+.ct-guidance {
+  display: flex;
+  align-items: center;
+  gap: 0.62em;
+  white-space: nowrap;
+}
+.ct-menu .ct-guide-pace {
+  background: #1b3046;
+  border-radius: 6px;
+  color: var(--aqua);
+  padding: 0.42em 0.56em;
+  font-weight: 700;
+  font-size: 0.9em;
+}
+.ct-menu .ct-guide-pace:disabled {
+  color: var(--muted);
+  opacity: 0.66;
+}
+@media (max-width: 1024px) {
+  .ct-driver-options,
+  .ct-guidance {
+    gap: 0.36em;
+  }
+  .ct-guidance kbd {
+    display: none;
+  }
+  .ct-menu .ct-guide-pace {
+    padding: 0.32em 0.2em;
+  }
+}
 .ct-coach {
   display: flex;
   align-items: center;

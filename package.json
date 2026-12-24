@@ -1,6 +1,6 @@
 {
   "name": "redline-fare",
-  "version": "1.49.1",
+  "version": "1.50.0",
   "private": true,
   "type": "module",
   "description": "Redline Fare — Simcade rideshare driving game built with Three.js (WebGPU/WebGL2) and single-threaded Rapier WASM",
