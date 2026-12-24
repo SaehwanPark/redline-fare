@@ -113,22 +113,6 @@ it('only permits whole lap counts in the supported range', () => {
   expect([0, 1, 2, 3, 4, 5, 6, NaN, 1.5].filter((n) => validLaps(n))).toEqual([1, 2, 3, 4, 5]);
 });
 
-it('allows intermediate gates in runoff and releases the limiter on re-entry or reset', () => {
-  const p = enter(1);
-  for (let i = 1; i <= 119; i++) p.advance(i + 1, i * 0.5, false, 0.5);
-  expect(p.gate).toBe(2);
-  expect(p.fault).toBeNull();
-  expect(p.slowing).toBe(false);
-  p.advance(121, 60, false, 0.5);
-  expect(p.slowing).toBe(true);
-  p.advance(122, 60.5, true, 0.5);
-  expect(p.slowing).toBe(false);
-  for (let i = 1; i <= 120; i++) p.advance(122 + i, 60.5, false, 0.5);
-  expect(p.slowing).toBe(true);
-  p.reset(0);
-  expect(p.slowing).toBe(false);
-});
-
 it('brakes through GP runoff despite full throttle without changing the supplied controls', async () => {
   const preset = circuitPreset(parseSetup({}));
   const start = 3;
@@ -151,15 +135,15 @@ it('brakes through GP runoff despite full throttle without changing the supplied
     const car = field.cars[0]!;
     const p = enter(1);
     for (let s = 1; s < car.loc.s; s++) p.advance(s + 1, s, true, 0.5);
-    const progress = [p, new GateProgress(track, 0, length)];
     const input = Object.freeze(makeInput(1));
     for (let tick = 1; tick <= 600; tick++) {
-      field.step(input, progress);
+      field.step(input);
       p.tick(tick, car);
       if (tick === 120) expect(car.state.speedMs).toBeGreaterThan(20);
     }
     expect(p.fault).toBeNull();
-    expect(p.slowing).toBe(true);
+    expect(car.state.penalty).toBe('outside');
+    expect(input.throttle).toBe(1);
     expect(p.gate).toBeGreaterThan(1);
     expect(car.state.speedMs).toBeGreaterThan(8);
     expect(car.state.speedMs).toBeLessThan(10.5);

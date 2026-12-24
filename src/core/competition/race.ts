@@ -90,7 +90,7 @@ export class Race {
     const { field, progress } = this;
     const player = field.cars[0]!;
     // Once across the line, carry on under control to clear the finish.
-    field.step(progress[0]!.finish >= 0 ? player.driver.drive(field.cars, 0) : input, progress);
+    field.step(progress[0]!.finish >= 0 ? player.driver.drive(field.cars, 0) : input);
     this.ticks++;
     for (let i = 0; i < progress.length; i++) progress[i]!.tick(this.ticks, field.cars[i]!);
     this.board.update();

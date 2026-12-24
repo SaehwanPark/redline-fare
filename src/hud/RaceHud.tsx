@@ -61,9 +61,7 @@ export function racePanels(
         {series && (
           <small>Triple Crown · {Math.min(3, series.heats.length + (table ? 0 : 1))}/3</small>
         )}
-        <small>
-          {car.slowing ? t('코스 이탈 · 자동 감속', 'Off track · Slowing') : formatTime(time / 120)}
-        </small>
+        <small>{formatTime(time / 120)}</small>
         <div>
           <small>{t('앞', 'Ahead')}</small>
           <span>{margin(board.gap(-1))}</span>

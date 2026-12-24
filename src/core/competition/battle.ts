@@ -97,9 +97,8 @@ export class Battle {
     }
     // Keep the finish clear while the other driver is still racing.
     if (!judge.started) field.roll(entrySpeed);
-    else if (progress[0]!.finish >= 0)
-      field.step(field.cars[0]!.driver.drive(field.cars, 0), progress);
-    else field.step(input, progress);
+    else if (progress[0]!.finish >= 0) field.step(field.cars[0]!.driver.drive(field.cars, 0));
+    else field.step(input);
     this.ticks++;
     const a = field.cars[0]!,
       b = field.cars[1]!;
