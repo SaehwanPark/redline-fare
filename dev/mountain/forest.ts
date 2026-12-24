@@ -46,7 +46,7 @@ async function shot(name: string) {
   const info = await page.evaluate(() => window.harunaView.read());
   await page.screenshot({ path: dir + name + '.png' });
   results[name] = info;
-  assert.equal(info.backend, gl ? 'WebGL2' : 'WebGPU');
+  assert.equal(info.backend, gl ? 'WebGPU→WebGL2' : 'WebGPU');
   assert(info.guide && info.calls > 0 && info.calls <= 100);
   assert(
     info.voices === 1 &&
