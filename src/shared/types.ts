@@ -90,7 +90,24 @@ export interface ProcessedInputFrame {
   freelookPitch: number;
 }
 
+export type MountainModel = 'gc8';
+export interface MountainSpec {
+  readonly id: MountainModel;
+  readonly version: number;
+  readonly physics: number;
+  readonly engine: 'boxer4';
+  readonly position: 'front' | 'mid';
+  readonly driven: 'all' | 'rear';
+  readonly cylinders: 4 | 6;
+  readonly cgHeightM: number;
+  readonly frontWeight: number;
+  readonly heightM: number;
+  readonly tyreWidthM: number;
+}
+
 export interface WheelSnapshot {
+  /** Driveline request ahead of the contact patch and tyre limits. */
+  driveTorqueNm?: number;
   index: WheelIndex;
   grounded: boolean;
   surface: SurfaceTag;
@@ -185,6 +202,7 @@ export interface PenaltySnapshot {
 }
 
 export interface VehicleSnapshot extends PenaltySnapshot {
+  mountain?: Readonly<MountainSpec> | undefined;
   track?: Readonly<TrackTelemetry>;
   readonly poles?: PoleSnapshot;
   tick: number;

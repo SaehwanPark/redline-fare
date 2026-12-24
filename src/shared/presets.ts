@@ -1,5 +1,5 @@
 import type { Legend } from './circuit/legends';
-import type { DrivingMode, DrivetrainType, VehicleId } from './types';
+import type { DrivingMode, DrivetrainType, VehicleId, MountainSpec } from './types';
 
 export type { DrivingMode, DrivetrainType, VehicleId };
 
@@ -48,6 +48,7 @@ export interface DrivetrainConfig {
   type: DrivetrainType;
   /** Front axle torque split (0 = pure RWD, 1 = pure FWD, 0.4-0.55 = AWD). */
   frontTorqueSplit: number;
+  torqueCurve?: readonly (readonly [number, number])[];
   peakTorqueNm: number;
   idleRpm: number;
   redlineRpm: number;
@@ -56,7 +57,9 @@ export interface DrivetrainConfig {
   downshiftRpm: number;
   finalDriveRatio: number;
   gearRatios:
-    readonly [number] | readonly [number, number, number, number, number, number, number?];
+    | readonly [number]
+    | readonly [number, number, number, number, number]
+    | readonly [number, number, number, number, number, number, number?];
   reverseRatio: number;
   drivetrainEfficiency: number;
   /** Engine braking torque factor when off-throttle (creates RR lift-off oversteer). */
@@ -136,6 +139,7 @@ export interface TrackSpec {
 }
 
 export interface VehiclePreset {
+  mountain?: MountainSpec;
   track?: TrackSpec;
   id: VehicleId;
   name: string;

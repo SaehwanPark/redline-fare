@@ -169,7 +169,10 @@ export class DriveSound {
     const load = h
       ? clamp01((h.engineKW + h.crankKW) / (sprint ? 529.56 : 542))
       : clamp01(v.engineLoad);
-    const firing = Math.max(28, (v.engineRpm * (v.track?.cylinders ?? 4)) / 120);
+    const firing = Math.max(
+      28,
+      (v.engineRpm * (v.mountain?.cylinders ?? v.track?.cylinders ?? 4)) / 120,
+    );
     const boost = v.track?.boost ?? 0;
     if (h && e && this.hybrid) {
       // The axle order follows the front motors through gear changes.
@@ -196,14 +199,20 @@ export class DriveSound {
         0.022,
       );
     }
-    const band = rpm * (this.bands.length - 1);
+    // Rebalance the existing engine layers. Keep the four-stroke firing rate.
+    const flat = v.mountain?.engine === 'boxer4';
+    const band = rpm * (this.bands.length - 1) * (flat ? 0.77 : 1);
     for (let i = 0; i < this.motor.length; i++) {
       const part = this.motor[i]!;
       const w = Math.cos((Math.min(1, Math.abs(band - i)) * Math.PI) / 2);
       part.rate.setTargetAtTime(clamp(firing / this.bands[i]!, 0.31, 3.4), now, 0.025);
       part.level.setTargetAtTime((0.152 + load * 0.119 + boost * 0.032) * w, now, 0.032);
     }
-    this.cutoff.setTargetAtTime(276 + rpm * 1250 + load * 1610 + boost * 1200, now, 0.04);
+    this.cutoff.setTargetAtTime(
+      (276 + rpm * 1250 + load * 1610 + boost * 1200) * (flat ? 0.78 : 1),
+      now,
+      0.04,
+    );
     const surface = SURFACES[v.dominantSurface];
     const speed = v.groundedWheels > 0 ? clamp01(v.speedMs / 6) : 0;
     const grip = v.maxGripUtilization;

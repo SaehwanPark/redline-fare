@@ -144,6 +144,7 @@ function createZeroWheelSnapshot(index: WheelIndex): WheelSnapshot {
     slipAngleRad: 0,
     slipRatio: 0,
     gripUtilization: 0,
+    driveTorqueNm: 0,
     normalLoadN: 0,
     lateralForceN: 0,
     longitudinalForceN: 0,
@@ -314,7 +315,8 @@ export class VehiclePhysicsRig {
     eventBus: SimEventBus,
     shared?: VehiclePhysicsRig,
   ) {
-    if (preset.track && !layout.circuit) throw new Error('Track specification requires a circuit');
+    if ((preset.track || preset.mountain) && !layout.circuit)
+      throw new Error('Track specification requires a circuit');
     this.layout = layout;
     this.preset = cloneVehiclePreset(preset);
     this.eventBus = eventBus;
@@ -394,7 +396,8 @@ export class VehiclePhysicsRig {
   }
 
   applyPreset(preset: VehiclePreset, resetPose: boolean): void {
-    if (preset.track && !this.terrain) throw new Error('Track specification requires a circuit');
+    if ((preset.track || preset.mountain) && !this.terrain)
+      throw new Error('Track specification requires a circuit');
     this.preset = cloneVehiclePreset(preset);
     if (!resetPose || !preset.track)
       this.dynamics = preset.track ? new TrackDynamics(preset.track) : undefined;
@@ -1048,6 +1051,7 @@ export class VehiclePhysicsRig {
         wheelSnap.grounded = false;
         wheelSnap.compression = 0;
         wheelSnap.suspensionLength = this.preset.suspension.restLengthM;
+        wheelSnap.driveTorqueNm = 0;
         wheelSnap.normalLoadN = 0;
         wheelSnap.lateralForceN = 0;
         wheelSnap.longitudinalForceN = 0;
@@ -1064,7 +1068,7 @@ export class VehiclePhysicsRig {
       // Analytical dynamic weight transfer keeps suspension springs calm while feeding authentic
       // dive/squat/body-roll grip balance directly into the Wide Slip Plateau tire model.
       const trackWidth = Math.max(this.preset.halfTrackM * 2, 1.2);
-      const cgHeightM = race?.spec.cgHeightM ?? 0.56;
+      const cgHeightM = race?.spec.cgHeightM ?? this.preset.mountain?.cgHeightM ?? 0.56;
       const longTransferN =
         ((this.preset.massKg * (this.weightState.longG * GRAVITY) * cgHeightM) / wheelbase) * 0.5;
       const latTransferN =
@@ -1362,6 +1366,7 @@ export class VehiclePhysicsRig {
       wheelSnap.slipAngleRad = slipAngleRad;
       wheelSnap.slipRatio = slipRatio;
       wheelSnap.gripUtilization = tireOut.gripUtilization;
+      wheelSnap.driveTorqueNm = wheelTorqueNm;
       wheelSnap.normalLoadN = tireNormalLoadN;
       wheelSnap.lateralForceN = finalLatN;
       wheelSnap.longitudinalForceN = finalLongN;
@@ -2058,6 +2063,7 @@ export class VehiclePhysicsRig {
       snap.wheelThrottleLimit = 1;
     }
     snap.maxRpm = this.preset.drivetrain.maxRpm;
+    snap.mountain = this.preset.mountain;
     snap.drivetrain = this.preset.drivetrain.type;
     snap.drivingMode = this.drivingMode;
     snap.presetId = this.preset.id;
@@ -2559,7 +2565,7 @@ export class VehiclePhysicsRig {
   private applyChassisMassAndCollider(): void {
     const p = this.preset;
     // The measured drag area and rolling resistance already cover coast-down.
-    this.chassisBody.setLinearDamping(p.track ? 0 : 0.04);
+    this.chassisBody.setLinearDamping(p.track || p.mountain ? 0 : 0.04);
     this.chassisCollider.setContactSkin(p.track ? 0.005 : 0);
     const m = p.massKg;
     const w = p.halfWidthM * 2;

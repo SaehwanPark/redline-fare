@@ -24,6 +24,17 @@ export interface DrivetrainOutput {
  * Gives strong mid-range pull and clean taper near redline.
  */
 export function evaluateTorqueCurve(rpm: number, config: Readonly<DrivetrainConfig>): number {
+  const curve = config.torqueCurve;
+  if (curve) {
+    if (rpm <= curve[0]![0]) return curve[0]![1] / config.peakTorqueNm;
+    for (let i = 1; i < curve.length; i++) {
+      const a = curve[i - 1]!,
+        b = curve[i]!;
+      if (rpm <= b[0])
+        return (a[1] + (b[1] - a[1]) * ((rpm - a[0]) / (b[0] - a[0]))) / config.peakTorqueNm;
+    }
+    return 0;
+  }
   if (config.gearRatios.length === 1 && config.idleRpm === 0)
     return clamp01((config.maxRpm - rpm) / (config.maxRpm - config.redlineRpm));
   const norm = clamp01((rpm - config.idleRpm) / Math.max(config.maxRpm - config.idleRpm, 1));

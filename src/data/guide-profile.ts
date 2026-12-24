@@ -3,6 +3,7 @@ import { PHYSICS_VERSION } from '../shared/circuit/timing';
 import type { GuideProfile } from '../shared/circuit/guide';
 import type { DriverAssists } from '../shared/driver-settings';
 import type { DrivingMode, VehiclePreset } from '../shared/presets';
+import mountain from './generated/mountain-limits.json';
 import measured from './generated/guide-limits.json';
 
 function decode(values: readonly number[]) {
@@ -16,6 +17,16 @@ export function guideProfile(
   mode: DrivingMode,
   assists: DriverAssists,
 ): GuideProfile {
+  if (spec.mountain) {
+    const p = mountain[spec.mountain.id];
+    if (
+      mode !== 'Sport' ||
+      p.version !== spec.mountain.version ||
+      p.physics !== spec.mountain.physics
+    )
+      throw Error('Mountain guide measurements out of date');
+    return { lateral: decode(p.lateral), braking: decode(p.braking), launch: p.launch / 36 / 6 };
+  }
   const model = spec.track?.model;
   const key = model ? (`${model}:Sport` as const) : (`${spec.id}:${mode}` as const);
   const p = measured.profiles[key];

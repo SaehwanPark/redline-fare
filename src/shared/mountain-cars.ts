@@ -1,0 +1,148 @@
+import {
+  cloneVehiclePreset,
+  VEHICLE_PRESET_ORDER,
+  VEHICLE_PRESETS,
+  type VehicleId,
+  type VehiclePreset,
+} from './presets';
+import type { MountainModel, MountainSpec } from './types';
+
+export type MountainCar = VehicleId | MountainModel;
+
+interface Stock {
+  base: VehicleId;
+  name: string;
+  color: number;
+  // Published dimensions in millimetres. Tracks are averaged on the shared axle rig.
+  body: readonly [number, number, number];
+  wheelbase: number;
+  tracks: readonly [number, number];
+  tyre: readonly [number, number, number];
+  mass: number;
+  engine: MountainSpec['engine'];
+  position: MountainSpec['position'];
+  driven: MountainSpec['driven'];
+  frontWeight: number;
+  cg: number;
+  curve: readonly (readonly [number, number])[];
+  gears: readonly [number, number, number, number, number];
+  final: number;
+  reverse: number;
+  efficiency: number;
+  shift: readonly [number, number];
+  spring: number;
+  mu: number;
+  drag: number;
+  version: number;
+}
+const specs: Record<MountainModel, Stock> = {
+  gc8: {
+    base: 'awd_rally',
+    name: 'Impreza WRX STi VI · GC8',
+    color: 0x1449bd,
+    body: [4350, 1690, 1405],
+    wheelbase: 2520,
+    tracks: [1470, 1460],
+    tyre: [205, 50, 16],
+    mass: 1270,
+    engine: 'boxer4',
+    position: 'front',
+    driven: 'all',
+    frontWeight: 0.59,
+    cg: 0.49,
+    curve: [
+      [850, 144],
+      [2400, 225],
+      [4000, 353],
+      [5500, 332],
+      [6500, 302.64],
+      [7200, 242],
+      [7950, 0],
+    ],
+    gears: [3.166, 1.882, 1.296, 0.972, 0.738],
+    final: 4.444,
+    reverse: 3.333,
+    efficiency: 0.86,
+    shift: [7000, 3250],
+    spring: 41700,
+    mu: 1.09,
+    drag: 0.65,
+    version: 1,
+  },
+};
+
+// Keep the ordinary rig class for body construction and starter allocation.
+// Replay, measurements and sound use the independent fixed specification.
+function build(id: MountainModel): VehiclePreset {
+  const s = specs[id];
+  const p = cloneVehiclePreset(VEHICLE_PRESETS[s.base]);
+  const [length, width, height] = s.body;
+  const [mm, aspect, rim] = s.tyre;
+  const wheelbase = s.wheelbase / 1000;
+  p.mountain = {
+    id,
+    version: s.version,
+    physics: 5,
+    engine: s.engine,
+    position: s.position,
+    driven: s.driven,
+    cylinders: 4,
+    frontWeight: s.frontWeight,
+    cgHeightM: s.cg,
+    heightM: height / 1000,
+    tyreWidthM: mm / 1000,
+  };
+  p.name = s.name;
+  p.description = s.name + ' · 5MT';
+  p.massKg = s.mass;
+  p.halfLengthM = length / 2000;
+  p.halfWidthM = width / 2000;
+  p.halfHeightM = 0.4;
+  p.frontAxleZM = p.rearAxleZM = wheelbase / 2;
+  p.halfTrackM = (s.tracks[0] + s.tracks[1]) / 4000;
+  p.wheelRadiusM = ((mm * aspect) / 100 + rim * 12.7) / 1000;
+  p.comOffsetZM = wheelbase * (0.5 - s.frontWeight);
+  p.suspension.springRateNm = s.spring;
+  const rest =
+    p.wheelRadiusM +
+    p.halfHeightM -
+    0.08 +
+    p.suspension.restLengthM -
+    (s.mass * 9.81) / (4 * s.spring);
+  p.comOffsetYM = s.cg - rest;
+  p.brakeForceMaxN = Math.round(13.8 * s.mass);
+  p.frontBrakeBias = Math.min(0.68, s.frontWeight + 0.09);
+  p.bodyColorHex = s.color;
+  p.dragAreaCdA = s.drag;
+  p.rollingResistanceN = Math.round(0.15 * s.mass);
+  p.tire.peakMu = s.mu;
+  p.tire.refWheelLoadN = (s.mass * 9.81) / 4;
+  p.drivetrain = {
+    type: s.driven === 'all' ? 'AWD' : 'FR',
+    frontTorqueSplit: s.driven === 'all' ? 0.5 : 0,
+    peakTorqueNm: Math.max(...s.curve.map((point) => point[1])),
+    torqueCurve: s.curve,
+    idleRpm: s.curve[0]![0],
+    maxRpm: s.curve.at(-1)![0],
+    redlineRpm: s.shift[0] + 300,
+    upshiftRpm: s.shift[0],
+    downshiftRpm: s.shift[1],
+    gearRatios: s.gears,
+    reverseRatio: s.reverse,
+    finalDriveRatio: s.final,
+    drivetrainEfficiency: s.efficiency,
+    liftOffOversteerFactor: 0.14,
+  };
+  return p;
+}
+
+export const mountainModels = Object.keys(specs) as MountainModel[];
+export const mountainOrder: readonly MountainCar[] = [...VEHICLE_PRESET_ORDER, ...mountainModels];
+const fleet = new Map<MountainCar, VehiclePreset>();
+for (const id of VEHICLE_PRESET_ORDER) fleet.set(id, VEHICLE_PRESETS[id]);
+for (const id of mountainModels) fleet.set(id, build(id));
+export function mountainPreset(id: MountainCar) {
+  const car = fleet.get(id);
+  if (!car) throw RangeError('Unknown mountain car');
+  return car;
+}
