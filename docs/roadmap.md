@@ -4,6 +4,29 @@
 
 ---
 
+<a id="drive"></a>
+
+## Phase 51~62 · 운전하자운전
+
+**계획 · 50A 통과 후 시작.** [상세 계획과 공통 Pass Gate](drive.md#criteria) · [차량과 트로피 규칙](drive.md#rules) · [리브랜딩 전환표](drive.md#rename)
+
+필라델피아 도심·뉘르부르크링 서킷·하루나산을 동등한 주행 모드로 제공하고 운전 연습을 분리한다. [1.67.1 후보](haruna-candidate.md)를 기준으로 아래 순서대로 검증한다. 각 행의 모든 슬라이스가 통과해야 다음 단계에 진입한다.
+
+| Phase | 목표 | 구현 순서 |
+| --- | --- | --- |
+| [51](drive.md#phase-51) | 배틀 승패와 역할 교대 | [51A](drive.md#s51a) · [51B](drive.md#s51b) |
+| [52](drive.md#phase-52) | 결승 뒤 대기 설정 | [52A](drive.md#s52a) · [52B](drive.md#s52b) |
+| [53](drive.md#phase-53) | 전방 시야와 계기판 | [53A](drive.md#s53a) · [53B](drive.md#s53b) |
+| [54](drive.md#phase-54) | 산길과 서킷 미니맵 | [54A](drive.md#s54a) · [54B](drive.md#s54b) |
+| [55](drive.md#phase-55) | 세 주행과 운전 연습 | [55A](drive.md#s55a) |
+| [56](drive.md#phase-56) | 공용 차량 목록과 가명 | [56A](drive.md#s56a) |
+| [57](drive.md#phase-57) | 서킷·산길 차량 통합 | [57A](drive.md#s57a) · [57B](drive.md#s57b) · [57C](drive.md#s57c) |
+| [58](drive.md#phase-58) | 무충돌 완주 판정 | [58A](drive.md#s58a) · [58B](drive.md#s58b) |
+| [59](drive.md#phase-59) | 트로피 진열장 | [59A](drive.md#s59a) |
+| [60](drive.md#phase-60) | 운전석 시점 | [60A](drive.md#s60a) · [60B](drive.md#s60b) |
+| [61](drive.md#phase-61) | 운전하자운전 리브랜딩 | [61A](drive.md#s61a) · [61B](drive.md#s61b) · [61C](drive.md#s61c) · [61D](drive.md#s61d) |
+| [62](drive.md#phase-62) | 통합 후보 판정 | [62A](drive.md#s62a) |
+
 <a id="mountain-pass"></a>
 
 ## Phase 41~50 · Mountain Pass — 하루나산 배틀
