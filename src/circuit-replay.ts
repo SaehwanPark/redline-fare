@@ -16,6 +16,7 @@ export class CircuitReplay implements GhostPlayback {
   enabled = false;
   elapsed = -1;
   unsaved = false;
+  onStored?: () => void;
   backedUp: boolean | null = null;
   failed = false;
   constructor(
@@ -100,6 +101,7 @@ export class CircuitReplay implements GhostPlayback {
         if (this.best !== lap) return;
         this.backedUp = ok;
         this.unsaved = !ok || !lap;
+        this.onStored?.();
       });
     } else if (lap && local?.time === lap.time) {
       void saveGhost(this.key, lap).then((ok) => {

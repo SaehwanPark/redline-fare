@@ -7,3 +7,7 @@
 ## 42A · 1.56.0 · [#174](https://github.com/SaehwanPark/redline-fare/pull/189)
 
 [고정 표본과 기준점](haruna.md) · `uv run tools/haruna/build.py` 및 `node --import tsx dev/mountain/road.ts` · 양방향 3,235단면, 가까운 굽이 21.76·22.95m, 중앙선·벽 감속(105틱)·지름길·복귀 통과. `node --import tsx dev/mountain/check.ts --haruna` · Civic 41001 양방향 496.205·501.972초, 접촉·복귀 0. `npm run build` 후 `node --import tsx dev/mountain/browser.ts`와 `--gl` · Chrome 한글 800×500 양방향 진입·키보드·복귀 통과.
+
+## 42B · 1.57.0 · [#175](https://github.com/SaehwanPark/redline-fare/pull/190)
+
+`node --import tsx dev/mountain/practice.ts` · Chrome Civic 41001, 다운힐 고속 진입 106.227km/h·업힐 연속 헤어핀 94.931km/h, 재시작 후 네 바퀴와 첫 안내 일치. 60,592틱 직후 재접속 시 고스트 누락을 임시 사본으로 수정하고 496.205초 고스트를 두 번 복원. `npx vitest run tests/{mountain-record,circuit-ghost,circuit-practice,legend-storage}.test.ts` · 저장·재생 10건 통과.

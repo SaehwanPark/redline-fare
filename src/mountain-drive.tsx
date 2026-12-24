@@ -3,7 +3,10 @@ import { HeadlessSimulation } from './core';
 import { RendererController } from './renderer';
 import { runCenter } from './center-session';
 import { circuitLayout, type Track } from './shared/circuit/track';
-import { LapClock, formatTime } from './shared/circuit/timing';
+import { mountainRun } from './mountain-run';
+import { CornerGuide } from './shared/circuit/guide';
+import { guideProfile } from './data/guide-profile';
+import { formatTime } from './shared/circuit/timing';
 import { recoveryPoint, type MountainSetup } from './shared/mountain';
 import { STOCK_ASSISTS, type DriverSettings } from './shared/driver-settings';
 
@@ -16,7 +19,8 @@ export async function driveMountain(
   menu: () => void,
 ) {
   const en = settings.language === 'en',
-    start = 10;
+    run = await mountainRun(track, setup, settings),
+    start = run.start;
   const sim = await HeadlessSimulation.create({
     layout: circuitLayout(track, start),
     presetId: setup.car,
@@ -31,12 +35,22 @@ export async function driveMountain(
     throw e;
   }
   renderer.circuitTime = setup.time;
-  renderer.markPractice({ name: 'Haruna', from: 0, to: track.length });
-  let clock = new LapClock(track, start),
+  renderer.markPractice(run.section);
+  if (run.replay) renderer.followGhost(run.replay);
+  const guide = (renderer.guide = new CornerGuide(
+    track,
+    true,
+    guideProfile(sim.getPreset(), 'Sport', STOCK_ASSISTS),
+    'safe',
+  ));
+  if (run.timer) sim.reset();
+  let clock = run.clock,
     idle = true,
     reset = false;
   const v = sim.getSnapshot();
   function leave() {
+    if (run.replay) delete run.replay.onStored;
+    run.replay?.cancel();
     session.dispose();
     menu();
   }
@@ -45,20 +59,32 @@ export async function driveMountain(
     session.restart();
   }
   function draw(paused: boolean) {
-    const s = clock.loc.s;
-    const done = clock.finished;
+    const s = clock.loc.s - run.section.from,
+      length = run.section.to - run.section.from;
+    guide.update(clock.loc, v.speedMs);
+    const done = run.done;
     render(
       <div class="mp-hud">
         <aside class="mp-route">
           <small>
             HARUNA / {setup.uphill ? (en ? 'UPHILL' : '업힐') : en ? 'DOWNHILL' : '다운힐'}
           </small>
-          <b>{formatTime(done ? clock.last : clock.elapsed)}</b>
+          <b>{formatTime(run.time)}</b>
           <span>
             {s < 0 ? (en ? 'Start' : '출발선') : en ? 'Finish' : '결승선'}
-            {Math.ceil(s < 0 ? -s : Math.max(0, track.length - s))} m
+            {Math.ceil(s < 0 ? -s : Math.max(0, length - s))} m
           </span>
-          <progress max={track.length} value={Math.max(0, s)} />
+          <progress max={length} value={Math.max(0, s)} />
+          {clock.best && (
+            <span>
+              {en ? 'Best' : '최고'} {formatTime(clock.best.time)}
+            </span>
+          )}
+          {run.replay?.available && (
+            <small class="mp-ghost">
+              {en ? 'Ghost' : '개인 고스트'} · {run.replay.enabled ? 'ON' : 'OFF'} [G]
+            </small>
+          )}
           {clock.fault && <strong>{en ? 'Invalid run' : '기록 무효'}</strong>}
         </aside>
         <aside class="mp-speed">
@@ -74,8 +100,10 @@ export async function driveMountain(
         {idle && !paused && (
           <p class="mp-tip">
             {en
-              ? 'W Accelerate S Brake A D Steer R Recover Esc Pause'
-              : 'W 가속 S 제동 A D 조향 R 복귀 Esc 일시정지'}
+              ? 'W Accelerate S Brake A D Steer R ' +
+                (run.timer ? 'Restart' : 'Recover') +
+                ' Esc Pause'
+              : 'W 가속 S 제동 A D 조향 R ' + (run.timer ? '재시작' : '복귀') + ' Esc 일시정지'}
           </p>
         )}
         {(done || paused) && (
@@ -87,7 +115,7 @@ export async function driveMountain(
                   ? en
                     ? 'Paused'
                     : '일시정지'
-                  : clock.lastFault
+                  : clock.fault
                     ? en
                       ? 'Invalid run'
                       : '기록 무효'
@@ -95,7 +123,22 @@ export async function driveMountain(
                       ? 'Finish'
                       : '완주'}
               </h1>
-              <p>{formatTime(done ? clock.last : clock.elapsed)}</p>
+              <p>{formatTime(run.time)}</p>
+              {run.timer && (
+                <p>
+                  {en ? 'Entry / min / exit' : '진입 / 최저 / 탈출'} ·{' '}
+                  {[run.timer.entry, run.timer.minimum, run.timer.exit]
+                    .map((x) => (isFinite(x) ? Math.round(x) : '–'))
+                    .join(' / ')}{' '}
+                  km/h
+                </p>
+              )}
+              {clock.personal && run.replay?.backedUp === null && !run.unsaved && (
+                <p>{en ? 'Saving ghost…' : '고스트 저장 중…'}</p>
+              )}
+              {run.unsaved && (
+                <p role="alert">{en ? 'Save incomplete' : '저장하지 못한 항목이 있습니다'}</p>
+              )}
               <div class="mp-tabs">
                 {paused && (
                   <button class="mp-go" onClick={session.toggle}>
@@ -120,9 +163,18 @@ export async function driveMountain(
       sim,
       renderer,
       draw,
-      blocked: () => clock.finished,
+      blocked: () => run.done,
+      controls: {
+        onToggleNav3d: () => {
+          guide.enabled = !guide.enabled;
+        },
+      },
       menu(e) {
-        if (clock.finished && !e.repeat) {
+        if (run.replay && e.code === 'KeyG' && !e.repeat) {
+          run.replay.enabled = !run.replay.enabled;
+          return true;
+        }
+        if (run.done && !e.repeat) {
           if (e.code === 'Escape') leave();
           else if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) retry();
           else return false;
@@ -134,16 +186,17 @@ export async function driveMountain(
         if (idle && !input.throttle && !input.brake) return;
         idle = false;
         sim.step(input);
-        clock.tick(v);
-        if (!clock.finished && (clock.loc.index < 2 || clock.loc.index >= track.points.length - 3))
+        run.tick(v);
+        if (!run.done && (clock.loc.index < 2 || clock.loc.index >= track.points.length - 3))
           recover();
       },
       restart() {
         idle = true;
-        if (reset || clock.finished) {
+        if (reset || run.done || run.timer) {
           reset = false;
           sim.reset();
-          clock = new LapClock(track, start);
+          run.restart();
+          clock = run.clock;
         } else recover();
       },
     },
@@ -154,6 +207,10 @@ export async function driveMountain(
     clock.recover(index);
     renderer.resetVisuals(v);
   }
+  if (run.replay)
+    run.replay.onStored = () => {
+      if (run.done) draw(false);
+    };
   session.input.resetForCircuit();
   draw(false);
 }

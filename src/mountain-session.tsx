@@ -2,7 +2,7 @@ import { render } from 'preact';
 import { parseTrack, reverseRoute, type Track } from './shared/circuit/track';
 import { VEHICLE_PRESET_ORDER, VEHICLE_PRESETS } from './shared/presets';
 import type { DriverSettings } from './shared/driver-settings';
-import type { MountainSetup } from './shared/mountain';
+import { drills, type MountainSetup } from './shared/mountain';
 import { driveMountain } from './mountain-drive';
 import { times } from './shared/circuit/setup';
 import './hud/mountain.css';
@@ -85,6 +85,29 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                   </button>
                 ))}
               </div>
+              <label>
+                {en ? 'Mode' : '주행 모드'}
+                <select
+                  class="mp-mode"
+                  value={setup.drill ?? 'full'}
+                  onChange={(e) => {
+                    setup.drill = drills[e.currentTarget.selectedIndex - 1] ?? null;
+                    draw();
+                  }}
+                >
+                  <option value="full">{en ? 'Time attack · Full' : '타임 어택 · 전 구간'}</option>
+                  {drills.map((id, i) => (
+                    <option value={id}>
+                      {en ? 'Practice · ' : '연습 · '}
+                      {
+                        (en
+                          ? ['Fast entry', 'Linked turns', 'Switchbacks']
+                          : ['고속 진입', '복합 코너', '연속 헤어핀'])[i]
+                      }
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label>
                 {en ? 'Car' : '차량'}
                 <select
