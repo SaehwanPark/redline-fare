@@ -39,7 +39,7 @@ export function buildCoachwork(p: VehiclePreset) {
 
   buildShoulder(paint, w, l, baseFront, baseRear);
   circuitTrim(p, paint, trim, roof, lip);
-  circuitHood(paint, trim, w, l, baseFront, rally);
+  circuitHood(paint, trim, w, l, baseFront, rally && stock?.id !== 'evo6');
   if (p.id.startsWith('rr_')) {
     // Vented deck above the rear engine. Keep clear of the glass and lamps.
     for (let i = 0; i < 7; i++)
@@ -122,7 +122,24 @@ export function buildCoachwork(p: VehiclePreset) {
     trim.box(0x626a76, [w * 0.84, 0.013, 0.032], [0, -0.613 + i * 0.065, -l - 0.026]);
   raisedLens(trim, rubber, [0, -0.477, l + 0.04], 0.57, 0.195, 0.064);
   tailFinish(p, trim, paint, hatch, roof, lip);
-  if (stock?.id === 'gc8') {
+  if (stock?.id === 'evo6') {
+    // Twin rear blades with tall triangular end supports and inset cooling slots.
+    for (const sign of [-1, 1]) {
+      paint.box(white, [0.083, 0.347, 0.29], [sign * w * 0.845, 0.091, l - 0.217], 0.028);
+      trim.box(
+        0x20232a,
+        [0.018, 0.082, 0.174],
+        [sign * (w * 0.845 + 0.04), 0.138, l - 0.216],
+        0.008,
+      );
+      paint.box(white, [0.08, 0.19, 1.43], [sign * w, -0.667, 0], 0.024);
+      for (let i = 0; i < 4; i++)
+        trim.box(rubber, [0.316, 0.031, 0.037], [sign * w * 0.47, 0.019, -l + 0.42 + i * 0.059]);
+    }
+    paint.box(white, [w * 1.72, 0.047, 0.208], [0, 0.25, l - 0.197], 0.02);
+    trim.box(0x171f29, [w * 1.66, 0.029, 0.138], [0, 0.139, l - 0.247], 0.012);
+    brakes.box(white, [0.42, 0.033, 0.037], [0, 0.223, l - 0.108]);
+  } else if (stock?.id === 'gc8') {
     // Tall body-colour rear aerofoil and paired bonnet extractors.
     for (const sign of [-1, 1]) {
       paint.box(white, [0.08, 0.308, 0.22], [sign * w * 0.816, 0.055, l - 0.21], 0.024);
