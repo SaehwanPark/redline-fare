@@ -33,3 +33,25 @@ node --import tsx dev/competition/battles.ts gp 1 0 71 --swaps
 node --import tsx dev/competition/battle-ui.ts
 node scripts/duel-finish.mjs "$REDLINE_VIEWS_DIR"
 ```
+
+<a id="roster"></a>
+
+## 35 · 1.49.0 상대 사양과 난이도
+
+[편성](../src/data/duel.ts) · [40경기와 재생](../dev/duel/roster.ts) · [실행 기록](data/competition/duel-roster.json.gz) · [메뉴](circuit-driving.md#배틀)
+
+게임 코드 `c20447e`에서 GP S2와 네 난이도, 양 역할로 다섯 편성을 대조했다. 시드 71, 무작위는 14625다. 동일 사양은 Comfort와 부품 1·2·1·0인 전륜 소형차를 두 대에, 동급은 순정 Sport를 두 대에 적용했다. 직접 선택은 같은 전륜 소형차와 부품 2·0·2·1의 Parkway GT, 고정 사양 V4 Sprint와 Electric Prototype이다. 무작위는 V4 Sprint와 순정 Parkway GT다. 부품은 서스펜션·터보·타이어·브레이크 순서다.
+
+- 372,190틱의 입력과 재생에서 80대가 모두 완주했다. 36회 교대와 후행 승리 4건에서 위치·속도·접촉 해시와 통과 틱이 일치했다. 첫 역할과 상관없이 재대결에서 차종과 부품이 유지됐다. 별도 계약 검사에서 세 코스 × 13대 × 네 난이도의 동급 상대가 레이스와 일치했다.
+- 개발 중 Pro의 무작위 조합에서 2,742틱에 한 차가 중앙으로 복귀하며 접촉했다. 두 차의 중심 순서가 바뀐 뒤에도 반길이 합 4.879m와 추가 여유 1.5m까지 병렬 주행을 유지하도록 조정했다. 배틀에서만 적용한다. 다시 달린 40경기에서 접촉은 없었다. 추월 판정은 반길이 합만 사용한다.
+- 순정 소형차의 세 코스 18건을 다시 대조했다. GP·북쪽·남쪽에서 플레이어가 후행으로 추월할 때 마지막 차가 결승선을 통과한 틱은 9,565·33,383·12,130이었다. 라이벌 5명의 양 역할에서 패배·승리·재도전 30건의 지정 사양과 스타일, 해금, 저장용 결과를 확인했다.
+- 800×500 Chrome 두 경로의 한영·세 입력 12건에서 기본값, 편성, 재대결과 솔로 복귀를 확인했다. 이전 저장의 바이트가 같고 쓰기가 거부된 상태에서도 플레이했다. 한글 선택지는 Chrome의 문자 입력을 이용했다. 포맷·린트·타입과 409개 검사, 12.57MiB 빌드의 모듈 경계 검사를 통과했다.
+
+```bash
+export REDLINE_VIEWS_DIR=artifacts/duel/35/evidence
+node --import tsx dev/duel/roster.ts
+node --import tsx dev/competition/battle-moves.ts
+node --import tsx dev/competition/rivals.ts 71
+node --import tsx dev/competition/battle-ui.ts
+node scripts/duel-roster.mjs "$REDLINE_VIEWS_DIR"
+```
