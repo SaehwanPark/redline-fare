@@ -7,6 +7,7 @@ export function validLaps(n: number, limit = lapLimit) {
   return Number.isInteger(n) && n >= 1 && n <= limit;
 }
 export interface RacePosition {
+  readonly slowing?: boolean;
   readonly distance: number;
   readonly completed: number;
   readonly gate: number;

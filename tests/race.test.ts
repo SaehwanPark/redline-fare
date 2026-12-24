@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CircuitField } from '../src/core/competition/field';
 import { GateProgress } from '../src/core/competition/progress';
 import { oneMake, Race } from '../src/core/competition/race';
 import { RaceBoard, validLaps } from '../src/shared/circuit/race';
@@ -58,7 +59,7 @@ describe.each([1, 2, 3, 5])('%i laps', (laps) => {
     expect(cars[2]!.finish).toBeCloseTo(tick - 0.5, 8);
     expect(cars[0]!.finish).toBeCloseTo(tick - 1 / 3, 8);
   });
-  it('does not promote a shortcut, missed gate, or reverse run', () => {
+  it('rejects a jump, reverse run, or off-track lap crossing', () => {
     const a = enter(laps),
       b = enter(laps),
       c = enter(laps),
@@ -66,10 +67,10 @@ describe.each([1, 2, 3, 5])('%i laps', (laps) => {
     a.advance(2, 100, true, 0.5);
     b.advance(2, length - 1.9, true, 0.5);
     b.advance(3, length - 3.1, true, 0.5);
-    const gate = track.points[track.gates[1]!]!.s;
-    for (let i = 1; i <= Math.ceil(gate); i++) c.advance(i + 1, i, i < gate, 0.5);
+    for (let i = 1; i < length; i++) c.advance(i + 1, i, true, 0.5);
+    c.advance(Math.ceil(length) + 1, 0, false, 0.5);
     expect([a.fault, b.fault, c.fault]).toEqual(['shortcut', 'reverse', 'shortcut']);
-    expect(c.gate).toBe(1);
+    expect(c.completed).toBe(0);
     const board = new RaceBoard([a, b, c, d], laps);
     expect([...board.rank]).toEqual([0, 0, 0, 1]);
   });
@@ -110,4 +111,59 @@ describe.each([1, 2, 3, 5])('%i laps', (laps) => {
 });
 it('only permits whole lap counts in the supported range', () => {
   expect([0, 1, 2, 3, 4, 5, 6, NaN, 1.5].filter((n) => validLaps(n))).toEqual([1, 2, 3, 4, 5]);
+});
+
+it('allows intermediate gates in runoff and releases the limiter on re-entry or reset', () => {
+  const p = enter(1);
+  for (let i = 1; i <= 119; i++) p.advance(i + 1, i * 0.5, false, 0.5);
+  expect(p.gate).toBe(2);
+  expect(p.fault).toBeNull();
+  expect(p.slowing).toBe(false);
+  p.advance(121, 60, false, 0.5);
+  expect(p.slowing).toBe(true);
+  p.advance(122, 60.5, true, 0.5);
+  expect(p.slowing).toBe(false);
+  for (let i = 1; i <= 120; i++) p.advance(122 + i, 60.5, false, 0.5);
+  expect(p.slowing).toBe(true);
+  p.reset(0);
+  expect(p.slowing).toBe(false);
+});
+
+it('brakes through GP runoff despite full throttle without changing the supplied controls', async () => {
+  const preset = circuitPreset(parseSetup({}));
+  const start = 3;
+  const sim = await HeadlessSimulation.create({
+    layout: circuitLayout(track, start),
+    seed: 71,
+    drivingMode: 'Sport',
+  });
+  try {
+    sim.loadPreset(preset, true);
+    const field = new CircuitField(
+      sim,
+      track,
+      [
+        { preset, mode: 'Sport', start, lateral: 10, speed: 25 },
+        { preset, mode: 'Sport', start: 70, speed: 25 },
+      ],
+      71,
+    );
+    const car = field.cars[0]!;
+    const p = enter(1);
+    for (let s = 1; s < car.loc.s; s++) p.advance(s + 1, s, true, 0.5);
+    const progress = [p, new GateProgress(track, 0, length)];
+    const input = Object.freeze(makeInput(1));
+    for (let tick = 1; tick <= 600; tick++) {
+      field.step(input, progress);
+      p.tick(tick, car);
+      if (tick === 120) expect(car.state.speedMs).toBeGreaterThan(20);
+    }
+    expect(p.fault).toBeNull();
+    expect(p.slowing).toBe(true);
+    expect(p.gate).toBeGreaterThan(1);
+    expect(car.state.speedMs).toBeGreaterThan(8);
+    expect(car.state.speedMs).toBeLessThan(10.5);
+  } finally {
+    sim.dispose();
+  }
 });

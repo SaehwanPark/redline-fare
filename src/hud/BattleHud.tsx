@@ -89,13 +89,15 @@ export function battlePanels(
           </small>
         )}
         <span>
-          {both
-            ? margin === 0
-              ? t('동시 완주', 'Tie')
-              : ahead + ' · ' + margin.toFixed(3) + ' s'
-            : gap === 0
-              ? t('나란히', 'Level')
-              : ahead + ' · ' + Math.abs(gap).toFixed(1) + ' m'}
+          {mine.slowing
+            ? t('코스 이탈 · 자동 감속', 'Off track · Slowing')
+            : both
+              ? margin === 0
+                ? t('동시 완주', 'Tie')
+                : ahead + ' · ' + margin.toFixed(3) + ' s'
+              : gap === 0
+                ? t('나란히', 'Level')
+                : ahead + ' · ' + Math.abs(gap).toFixed(1) + ' m'}
         </span>
         <small>
           {finished && !both ? t('상대 남은 거리', 'Rival to finish') : t('남은 거리', 'To finish')}{' '}

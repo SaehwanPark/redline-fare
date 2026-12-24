@@ -32,6 +32,7 @@ export function battleRoutes(id: CourseId, map: { length: number; sectors: numbe
 export type Disqualification = 'reverse' | 'shortcut' | 'recovery' | 'retire';
 export type Decision = Disqualification | 'pass' | 'breakaway' | 'both' | 'swap' | 'running';
 export interface BattlePosition {
+  readonly slowing?: boolean;
   readonly distance: number;
   readonly finish: number;
   readonly inside: boolean;

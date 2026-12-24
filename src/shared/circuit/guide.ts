@@ -26,7 +26,7 @@ export function acceleration(curve: readonly number[], speed: number) {
   return curve[curve.length - 1]!;
 }
 
-function plan(track: Track, profile: GuideProfile, pace: GuidePace) {
+export function guidePlan(track: Track, profile: GuideProfile, pace: GuidePace) {
   const { points: p, length } = track,
     n = p.length;
   const signed = new Float32Array(n);
@@ -150,7 +150,7 @@ export class CornerGuide {
     profile: GuideProfile,
     readonly pace: GuidePace,
   ) {
-    const { limits, signed } = plan(track, profile, pace);
+    const { limits, signed } = guidePlan(track, profile, pace);
     this.limits = limits;
     this.signed = signed;
     this.corners = corners(signed, limits);

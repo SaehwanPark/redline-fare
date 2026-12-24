@@ -28,6 +28,7 @@ export function stationBefore(track: Track, metres: number) {
 export class CircuitField {
   private readonly physics;
   private readonly inputs: Readonly<RawInputFrame>[];
+  private readonly limited: RawInputFrame[];
   readonly cars;
   readonly sound;
   constructor(
@@ -53,9 +54,10 @@ export class CircuitField {
       contact: this.physics.contacts[i]!,
       loc: new TrackPosition(track, start),
       distance: 0,
-      driver: new CircuitDriver(track, seed + i, pace, style),
+      driver: new CircuitDriver(track, seed + i, pace, style, spec),
     }));
     this.inputs = this.cars.map((c) => c.driver.input);
+    this.limited = this.inputs.map((input) => ({ ...input }));
     this.reset(leader);
   }
   reset(leader = -1, resetClock = true) {
@@ -97,10 +99,26 @@ export class CircuitField {
     this.physics.onGrid(0, false);
     this.cars[0]!.withdrawn = true;
   }
-  step(player: Readonly<RawInputFrame>) {
+  step(player: Readonly<RawInputFrame>, progress?: readonly { readonly slowing: boolean }[]) {
     this.inputs[0] = player;
     for (let i = 1; i < this.cars.length; i++)
       this.inputs[i] = this.cars[i]!.driver.drive(this.cars, i);
+    // Use the same pedals for every entrant. Never edit the caller's
+    // controls or the driver's stored input, including on the rejoin tick.
+    if (progress)
+      for (let i = 0; i < this.cars.length; i++) {
+        if (!progress[i]!.slowing) continue;
+        const excess = this.cars[i]!.state.speedMs - 10;
+        if (excess <= -1) continue;
+        const input = this.inputs[i]!;
+        const out = Object.assign(this.limited[i]!, input);
+        if (input.assists === undefined && out.assists !== undefined) delete out.assists;
+        if (input.keyboardResponse === undefined && out.keyboardResponse !== undefined)
+          delete out.keyboardResponse;
+        out.throttle = Math.min(input.throttle, Math.max(0, -excess));
+        out.brake = Math.max(input.brake, Math.min(0.85, excess * 0.25));
+        this.inputs[i] = out;
+      }
     this.advance(this.cars[0]!.withdrawn ? 0 : -1);
   }
   private advance(waiting = -1) {
