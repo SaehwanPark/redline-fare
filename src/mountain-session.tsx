@@ -3,6 +3,8 @@ import { parseTrack, reverseRoute, type Track } from './shared/circuit/track';
 import { mountainOrder, mountainPreset } from './shared/mountain-cars';
 import type { DriverSettings } from './shared/driver-settings';
 import { drillLabel, drills, type MountainSetup } from './shared/mountain';
+import { RivalStore } from './mountain-rival-store';
+import { RivalSeries } from './shared/mountain-rivals';
 import { TimedTrip } from './mountain-trip';
 import { driveBattle } from './mountain-match';
 import { driveMountain } from './mountain-drive';
@@ -16,6 +18,8 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
     let track: Track | undefined,
       loading = false,
       roundTrip = false,
+      rival = false,
+      archive: RivalStore | undefined,
       failed = false;
     function close() {
       if (loading) return;
@@ -44,16 +48,57 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
       loading = true;
       void open();
     }
+    async function road() {
+      if (!track) {
+        const response = await fetch('./circuits/haruna.json');
+        if (!response.ok) throw Error('Missing route');
+        track = parseTrack(await response.json(), 'haruna');
+      }
+      return track;
+    }
+    async function prepareRival() {
+      if (archive) return;
+      loading = true;
+      failed = false;
+      draw();
+      try {
+        archive = new RivalStore(await road(), settings);
+      } catch {
+        failed = true;
+      }
+      loading = false;
+      draw();
+    }
     async function open(prior?: TimedTrip) {
       failed = false;
       draw();
       try {
-        if (!track) {
-          const response = await fetch('./circuits/haruna.json');
-          if (!response.ok) throw Error('Missing route');
-          track = parseTrack(await response.json(), 'haruna');
-        }
+        const track = await road();
         window.removeEventListener('keydown', key);
+        if (rival) {
+          const store = (archive ??= new RivalStore(track, settings));
+          const series =
+            store.last?.result === null
+              ? store.last
+              : new RivalSeries(setup.car, setup.duel?.opponent ?? setup.car, setup.time);
+          const leg = series.begin();
+          await driveBattle(
+            canvas,
+            hud,
+            settings,
+            leg,
+            leg.duel,
+            leg.uphill ? reverseRoute(track) : track,
+            menu,
+            {
+              series,
+              leg,
+              store,
+              next: () => void open(),
+            },
+          );
+          return;
+        }
         if (roundTrip) {
           const trip = prior ?? new TimedTrip(track, setup.car, settings);
           const uphill = trip.stage === 'up';
@@ -82,13 +127,22 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
     }
     function draw() {
       const duel = setup.duel;
+      const last = rival ? archive?.last : null;
+      const resume = last?.result === null ? last : null;
+      const fixed = roundTrip || rival;
       render(
         <main class="mp-screen hud-interactive">
           <section class={duel ? 'mp-menu mp-pair' : 'mp-menu'}>
             <small>33 / GUNMA · JAPAN</small>
             <h1>{en ? 'Mount Haruna' : '하루나산'}</h1>
             <p>
-              {roundTrip ? (
+              {rival ? (
+                en ? (
+                  'Breakaway · Down & up · 4 legs'
+                ) : (
+                  'Breakaway · 다운힐과 업힐 · 4구간'
+                )
+              ) : roundTrip ? (
                 en ? (
                   '18.61 km · Downhill → Uphill'
                 ) : (
@@ -101,7 +155,7 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
               )}
             </p>
             <fieldset disabled={loading}>
-              {!roundTrip && (
+              {!fixed && (
                 <div class="mp-tabs">
                   {[false, true].map((up) => (
                     <button
@@ -120,11 +174,12 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                 {en ? 'Mode' : '주행 모드'}
                 <select
                   class="mp-rule"
-                  value={roundTrip ? 'trip' : (duel?.rule ?? 'solo')}
+                  value={rival ? 'rival' : roundTrip ? 'trip' : (duel?.rule ?? 'solo')}
                   onChange={(e) => {
                     const rule = e.currentTarget.value;
                     roundTrip = rule === 'trip';
-                    if (roundTrip) {
+                    rival = rule === 'rival';
+                    if (roundTrip || rival) {
                       setup.uphill = false;
                       setup.drill = null;
                     }
@@ -136,7 +191,8 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                             opponent: duel?.opponent ?? null,
                             rule: rule === 'classic' ? 'classic' : 'breakaway',
                           };
-                    draw();
+                    if (rival && !archive) void prepareRival();
+                    else draw();
                   }}
                 >
                   <option value="solo">{en ? 'Solo' : '솔로'}</option>
@@ -145,9 +201,10 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                   <option value="breakaway">
                     Breakaway · {en ? 'Pass or lead by 3 s' : '추월 또는 3초 격차'}
                   </option>
+                  <option value="rival">{en ? 'Rival series' : '라이벌 종합전'}</option>
                 </select>
               </label>
-              {!roundTrip && (
+              {!fixed && (
                 <label>
                   {en ? 'Section' : '구간'}
                   <select
@@ -180,7 +237,8 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                 {en ? 'Car' : '차량'}
                 <select
                   class="mp-car"
-                  value={setup.car}
+                  disabled={!!resume}
+                  value={resume?.car ?? setup.car}
                   onChange={(e) => {
                     setup.car = mountainOrder[e.currentTarget.selectedIndex]!;
                     draw();
@@ -197,7 +255,8 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                     {en ? 'Opponent' : '상대 차량'}
                     <select
                       class="mp-opponent"
-                      value={duel.opponent ?? 'same'}
+                      disabled={!!resume}
+                      value={resume?.opponent ?? duel.opponent ?? 'same'}
                       onChange={(e) => {
                         duel.opponent = mountainOrder[e.currentTarget.selectedIndex - 1] ?? null;
                         draw();
@@ -209,26 +268,29 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                       ))}
                     </select>
                   </label>
-                  <label>
-                    {en ? 'Start' : '출발 순서'}
-                    <select
-                      class="mp-role"
-                      value={String(duel.leader)}
-                      onChange={(e) => {
-                        duel.leader = e.currentTarget.selectedIndex === 0 ? 1 : 0;
-                        draw();
-                      }}
-                    >
-                      <option value="1">{en ? 'Chaser' : '후행'}</option>
-                      <option value="0">{en ? 'Leader' : '선행'}</option>
-                    </select>
-                  </label>
+                  {!rival && (
+                    <label>
+                      {en ? 'Start' : '출발 순서'}
+                      <select
+                        class="mp-role"
+                        value={String(duel.leader)}
+                        onChange={(e) => {
+                          duel.leader = e.currentTarget.selectedIndex === 0 ? 1 : 0;
+                          draw();
+                        }}
+                      >
+                        <option value="1">{en ? 'Chaser' : '후행'}</option>
+                        <option value="0">{en ? 'Leader' : '선행'}</option>
+                      </select>
+                    </label>
+                  )}
                 </>
               )}
               <label>
                 {en ? 'Time' : '시간대'}
                 <select
-                  value={setup.time}
+                  disabled={!!resume}
+                  value={resume?.time ?? setup.time}
                   onChange={(e) => {
                     setup.time = times[e.currentTarget.selectedIndex]!;
                     draw();
@@ -245,6 +307,53 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                   ))}
                 </select>
               </label>
+              {rival && (
+                <div class="mp-series">
+                  {last ? (
+                    <>
+                      <b>
+                        {resume
+                          ? en
+                            ? 'In progress'
+                            : '진행 중'
+                          : en
+                            ? 'Last series'
+                            : '지난 대회'}{' '}
+                        · {last.score.join(' – ')}{' '}
+                        {last.result === 'win'
+                          ? en
+                            ? 'Won'
+                            : '승리'
+                          : last.result === 'loss'
+                            ? en
+                              ? 'Lost'
+                              : '패배'
+                            : last.result === 'draw'
+                              ? en
+                                ? 'Draw'
+                                : '무승부'
+                              : ''}
+                      </b>
+                      <span>
+                        {mountainPreset(last.car).name} / {mountainPreset(last.opponent).name}
+                      </span>
+                    </>
+                  ) : (
+                    <span>
+                      {en
+                        ? 'Chase, then lead on each route. A win is worth 1 point.'
+                        : '방향마다 후행 후 선행으로 달립니다. 승리하면 1점입니다.'}
+                    </span>
+                  )}
+                  {archive?.temporary && (
+                    <strong role="alert">
+                      {en
+                        ? 'Save failed · Kept until leaving this menu'
+                        : '저장 실패 · 산길 메뉴를 나가면 사라집니다'}
+                    </strong>
+                  )}
+                </div>
+              )}
               {failed && (
                 <p role="alert">
                   {en
@@ -255,7 +364,16 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
               <div class="mp-tabs">
                 <button onClick={close}>{en ? 'Back' : '돌아가기'}</button>
                 <button class="mp-go" onClick={start}>
-                  {loading ? '…' : en ? 'Drive ↵' : '주행 시작 ↵'}
+                  {loading
+                    ? '…'
+                    : resume
+                      ? (en ? 'Continue' : '이어 달리기') +
+                        ' · ' +
+                        (resume.results.length + 1) +
+                        '/4'
+                      : en
+                        ? 'Drive ↵'
+                        : '주행 시작 ↵'}
                 </button>
               </div>
             </fieldset>

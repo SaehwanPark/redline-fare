@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.66.0] - 2026-12-24
+
+- Add a four-leg Haruna rival series with fixed cars, per-leg scoring, ties and a separate resumable event.
+
 ## [1.65.0] - 2026-12-24
 
 - Link downhill and uphill solo runs at a confirmed stop and keep a separate Haruna round-trip best.

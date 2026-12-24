@@ -47,3 +47,7 @@
 ## 48A · 1.65.0 · [#184](https://github.com/SaehwanPark/redline-fare/pull/199)
 
 [왕복 절차](haruna.md) · `npx vitest run tests/{mountain-trip,mountain-record}.test.ts` 10건, `node --import tsx dev/mountain/trip.ts` Chrome Civic 1회와 `--en` 인계 통과. 59,141.72924 + 59,884.37662 = 119,026.10586틱, 표시 16:31.884 일치.
+
+## 48B · 1.66.0 · [#185](https://github.com/SaehwanPark/redline-fare/pull/200)
+
+[라이벌 종합전](haruna.md) · `npx vitest run tests/{mountain-rivals,battle,mountain-record}.test.ts` 37건과 81/81 조합, `node --import tsx dev/mountain/rivals.ts` GC8·Evo VI 4/4 완주 및 2구간 후 복원, `duel.ts` 일반 배틀 2/2와 `--rival` 저장 실패·실격·기권 통과.
