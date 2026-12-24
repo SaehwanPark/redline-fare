@@ -1,3 +1,5 @@
+import type { TimedTrip } from './mountain-trip';
+import { FIXED_DT, type RawInputFrame } from './shared/types';
 import { mountainDash } from './hud/MountainDash';
 import { render } from 'preact';
 import { mountainSimulation } from './mountain-simulation';
@@ -18,9 +20,23 @@ export async function driveMountain(
   setup: MountainSetup,
   track: Track,
   menu: () => void,
+  journey?: { trip: TimedTrip; change(restart: boolean): void },
 ) {
+  const trip = journey?.trip;
+  const stop: RawInputFrame = {
+    throttle: 0,
+    brake: 1,
+    steer: 0,
+    handbrake: 0,
+    mouseSteerNorm: 0,
+    freelookPitch: 0,
+    freelookYaw: 0,
+    isDigitalSteer: false,
+    gearShiftRequest: 0,
+    assists: STOCK_ASSISTS,
+  };
   const en = settings.language === 'en',
-    run = await mountainRun(track, setup, settings),
+    run = await mountainRun(track, setup, settings, trip),
     start = run.start;
   const sim = await mountainSimulation(track, start, setup.car, 71);
   let renderer: RendererController;
@@ -44,13 +60,27 @@ export async function driveMountain(
     idle = true,
     reset = false;
   const v = sim.getSnapshot();
+  let leaving = false,
+    pausedNow = false;
   function leave() {
+    if (leaving) return;
+    leaving = true;
+    trip?.close();
     if (run.replay) delete run.replay.onStored;
     run.replay?.cancel();
     session.dispose();
     menu();
   }
+  function changeLeg(restart: boolean) {
+    if (!journey || leaving) return;
+    if (!restart && !journey.trip.confirm(pausedNow)) return;
+    if (restart) journey.trip.close();
+    leaving = true;
+    session.dispose();
+    journey.change(restart);
+  }
   function retry() {
+    if (journey) return changeLeg(true);
     reset = true;
     session.restart();
   }
@@ -58,20 +88,43 @@ export async function driveMountain(
     const s = clock.loc.s - run.section.from,
       length = run.section.to - run.section.from;
     guide.update(clock.loc, v.speedMs);
-    const done = run.done;
+    pausedNow = paused;
+    const done = run.done,
+      turn = trip?.stage === 'turn',
+      invalid = clock.fault || trip?.invalid;
+    const heading = paused
+      ? en
+        ? 'Paused'
+        : '일시정지'
+      : turn
+        ? en
+          ? 'Downhill complete'
+          : '다운힐 완주'
+        : invalid
+          ? en
+            ? 'Invalid run'
+            : '기록 무효'
+          : trip
+            ? en
+              ? 'Round trip complete'
+              : '왕복 완주'
+            : en
+              ? 'Finish'
+              : '완주';
     render(
       <div class="mp-hud">
         <aside class="mp-route">
           <small>
-            HARUNA / {setup.uphill ? (en ? 'UPHILL' : '업힐') : en ? 'DOWNHILL' : '다운힐'}
+            {trip ? (setup.uphill ? '2 / 2' : '1 / 2') : 'HARUNA'} /{' '}
+            {setup.uphill ? (en ? 'UPHILL' : '업힐') : en ? 'DOWNHILL' : '다운힐'}
           </small>
           <b>{formatTime(run.time)}</b>
           <span>
-            {s < 0 ? (en ? 'Start' : '출발선') : en ? 'Finish' : '결승선'}
+            {s < 0 ? (en ? 'Start' : '출발선') : en ? 'Finish' : '결승선'}{' '}
             {Math.ceil(s < 0 ? -s : Math.max(0, length - s))} m
           </span>
           <progress max={length} value={Math.max(0, s)} />
-          {clock.best && (
+          {!trip && clock.best && (
             <span>
               {en ? 'Best' : '최고'} {formatTime(clock.best.time)}
             </span>
@@ -81,36 +134,60 @@ export async function driveMountain(
               {en ? 'Ghost' : '개인 고스트'} · {run.replay.enabled ? 'ON' : 'OFF'} [G]
             </small>
           )}
-          {clock.fault && <strong>{en ? 'Invalid run' : '기록 무효'}</strong>}
+          {trip && trip.best !== null && (
+            <span>
+              {en ? 'Round trip best' : '왕복 최고'} {formatTime(trip.best * FIXED_DT)}
+            </span>
+          )}
+          {invalid && <strong>{en ? 'Invalid run' : '기록 무효'}</strong>}
         </aside>
-        {mountainDash(v, guide, !idle && !done, length - s, en)}
+        {mountainDash(v, guide, !idle && !done && !clock.finished, length - s, en)}
+        {trip?.stage === 'braking' && !paused && (
+          <p class="mp-tip">{en ? 'Braking for turnaround…' : '자동 제동 중…'}</p>
+        )}
         {idle && !paused && (
           <p class="mp-tip">
             {en
               ? 'W Accelerate S Brake A D Steer R ' +
-                (run.timer ? 'Restart' : 'Recover') +
+                (trip ? 'Restart trip' : run.timer ? 'Restart' : 'Recover') +
                 ' Esc Pause'
-              : 'W 가속 S 제동 A D 조향 R ' + (run.timer ? '재시작' : '복귀') + ' Esc 일시정지'}
+              : 'W 가속 S 제동 A D 조향 R ' +
+                (trip ? '왕복 재시작' : run.timer ? '재시작' : '복귀') +
+                ' Esc 일시정지'}
           </p>
         )}
         {(done || paused) && (
           <div class="mp-screen mp-stop hud-interactive">
             <section class="mp-menu">
               <small>GUNMA 33 / {sim.getPreset().name}</small>
-              <h1>
-                {paused
-                  ? en
-                    ? 'Paused'
-                    : '일시정지'
-                  : clock.fault
-                    ? en
-                      ? 'Invalid run'
-                      : '기록 무효'
-                    : en
-                      ? 'Finish'
-                      : '완주'}
-              </h1>
-              <p>{formatTime(run.time)}</p>
+              <h1>{heading}</h1>
+              {trip && done && !paused ? (
+                <div class="mp-times">
+                  <p>
+                    {en ? 'Downhill' : '다운힐'} <b>{formatTime(trip.down * FIXED_DT)}</b>
+                  </p>
+                  {!turn && (
+                    <>
+                      <p>
+                        {en ? 'Uphill' : '업힐'} <b>{formatTime(trip.up * FIXED_DT)}</b>
+                      </p>
+                      <p>
+                        {en ? 'Total' : '합계'}{' '}
+                        <b class="mp-total">{formatTime(trip.total * FIXED_DT)}</b>
+                      </p>
+                    </>
+                  )}
+                  {invalid && (
+                    <strong>
+                      {en
+                        ? 'Invalid leg · Total will not be saved'
+                        : '무효 구간 포함 · 합계 저장 불가'}
+                    </strong>
+                  )}
+                </div>
+              ) : (
+                <p>{formatTime(run.time)}</p>
+              )}
               {run.timer && (
                 <p>
                   {en ? 'Entry / min / exit' : '진입 / 최저 / 탈출'} ·{' '}
@@ -132,8 +209,13 @@ export async function driveMountain(
                     {en ? 'Resume' : '계속'}
                   </button>
                 )}
-                <button class={done ? 'mp-go' : ''} onClick={retry}>
-                  {en ? 'Restart' : '재시작'}
+                {turn && !paused && (
+                  <button class="mp-go mp-next" onClick={() => changeLeg(false)}>
+                    {en ? 'Start uphill ↵' : '업힐 출발 ↵'}
+                  </button>
+                )}
+                <button class={done && !turn && !paused ? 'mp-go' : ''} onClick={retry}>
+                  {trip ? (en ? 'Restart trip' : '왕복 재시작') : en ? 'Restart' : '재시작'}
                 </button>
                 <button onClick={leave}>{en ? 'Menu' : '산길 메뉴'}</button>
               </div>
@@ -150,13 +232,24 @@ export async function driveMountain(
       sim,
       renderer,
       draw,
-      blocked: () => run.done,
+      blocked: () => (trip ? trip.stage === 'complete' : run.done),
       controls: {
         onToggleNav3d: () => {
           guide.enabled = !guide.enabled;
         },
       },
       menu(e) {
+        if (trip && e.code === 'KeyR') {
+          if (!e.repeat) retry();
+          return true;
+        }
+        if (trip?.stage === 'turn') {
+          if (!pausedNow && e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
+            if (!e.repeat) changeLeg(false);
+            return true;
+          }
+          return false;
+        }
         if (run.replay && e.code === 'KeyG' && !e.repeat) {
           run.replay.enabled = !run.replay.enabled;
           return true;
@@ -170,11 +263,20 @@ export async function driveMountain(
         return false;
       },
       step(input) {
+        if (trip?.stage === 'turn') return;
         if (idle && !input.throttle && !input.brake) return;
         idle = false;
-        sim.step(input);
+        if (trip?.stage === 'braking') {
+          // Ease off before the gearbox interprets a held pedal as reverse.
+          stop.brake = v.forwardSpeedMs < 2 ? 0.3 : 1;
+          sim.step(stop);
+        } else sim.step(input);
         run.tick(v);
-        if (!run.done && (clock.loc.index < 2 || clock.loc.index >= track.points.length - 3))
+        if (
+          !clock.finished &&
+          !run.done &&
+          (clock.loc.index < 2 || clock.loc.index >= track.points.length - 3)
+        )
           recover();
       },
       restart() {
