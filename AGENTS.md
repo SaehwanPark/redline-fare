@@ -192,3 +192,5 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 | [`render-perf-budget`](.agents/skills/render-perf-budget/SKILL.md) | 실경·게임 화면 비교, 속도감·카메라, WebGPU/TSL 최적화, 그림자/라이트 풀/인테리어 매핑, DRS, 오디오 가상화, 제로 할당, itch.io 호환성 |
 | [`ai-playtest`](.agents/skills/ai-playtest/SKILL.md) | 헤드리스 시뮬레이션/MCP·개발용 브라우저 브리지 기반 AI 자동 주행, 회귀·교착·밸런스·도달성 플레이테스트 |
 | [`phase-gate-audit`](.agents/skills/phase-gate-audit/SKILL.md) | 모듈 경계 위반, 코드·테스트 부채/리팩토링, Phase Pass Gate·Feature Freeze 감사 |
+
+[1.55.1부터의 산길 검증](docs/mountain-results.md)은 단계별 명령과 실측값을 기록한다. `node --import tsx dev/mountain/check.ts`는 경사 시험로, `node --import tsx dev/competition/references.ts --gp-civic`은 기존 GP 기준이다.

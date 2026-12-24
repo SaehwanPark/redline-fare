@@ -103,6 +103,17 @@ async function lap(id: CourseId, car: VehicleId, input?: Float64Array) {
     sim.dispose();
   }
 }
+if (process.argv.includes('--gp-civic')) {
+  const { bytes, report } = await lap('gp', 'ff_compact');
+  const saved = JSON.parse(readFileSync('docs/data/competition/road-references.json', 'utf8'));
+  assert.deepEqual(report, saved[0]);
+  assert.deepEqual(
+    bytes,
+    Uint8Array.from(readFileSync('public/circuits/ghosts/' + report.ref.file)),
+  );
+  console.log(report.key, report.ticks, report.ref.sha256);
+  process.exit(0);
+}
 const check = process.argv.includes('--check');
 function emit(file: string, value: Uint8Array | string) {
   if (check) assert(readFileSync(file).equals(Buffer.from(value)), file);
