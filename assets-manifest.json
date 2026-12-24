@@ -981,6 +981,33 @@
       "lazy": true
     },
     {
+      "path": "src/renderer/haruna-roadside.ts",
+      "purpose": "Reflective posts, prefectural road shields and convex mirrors on the Haruna pass",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-valley.ts",
+      "purpose": "Procedural tiled roofs, illuminated windows and timber balconies in the valley near Ikaho",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/haruna-lamps.ts",
+      "purpose": "Grade-aligned rival headlights and paired brake reflections for night battles on Haruna",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/circuit-scree.ts",
       "purpose": "Tilted stone shelves with granular fracture seams and mottled lichen",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
