@@ -28,15 +28,15 @@ export function brakingPlan(track: Track, corner: number, deceleration: number, 
     n = p.length,
     plan = new Float64Array(n);
   for (let i = 0; i < n; i++) {
-    const a = p[(i + n - 1) % n]!,
-      b = p[(i + 1) % n]!;
+    const a = p[track.closed ? (i + n - 1) % n : Math.max(0, i - 1)]!,
+      b = p[track.closed ? (i + 1) % n : Math.min(n - 1, i + 1)]!;
     const curvature = Math.hypot(b.rx - a.rx, b.rz - a.rz) / Math.hypot(b.x - a.x, b.z - a.z);
     plan[i] = Math.min(maxSpeed, Math.sqrt(corner / Math.max(0.0001, curvature)));
   }
-  for (let i = n * 2 - 1; i >= 0; i--) {
+  for (let i = track.closed ? n * 2 - 1 : n - 2; i >= 0; i--) {
     const j = i % n,
       k = (j + 1) % n;
-    const ds = (p[k]!.s || track.length) - p[j]!.s;
+    const ds = (track.closed ? p[k]!.s || track.length : p[k]!.s) - p[j]!.s;
     plan[j] = Math.min(
       plan[j]!,
       Math.sqrt(plan[k]! ** 2 + 2 * ds * (deceleration + 9 * p[j]!.grade)),
@@ -125,6 +125,9 @@ export class CircuitDriver {
   }
   // The nearest car may be on the other side of the track. Check the
   // intended lane against the whole queue before accelerating into a gap.
+  private separation(a: number, b: number) {
+    return this.track.closed ? gap(a, b, this.track.length) : b - a;
+  }
   private room(cars: readonly RunningCar[], slot: number, target: number) {
     const car = cars[slot]!,
       p = car.loc,
@@ -133,7 +136,7 @@ export class CircuitDriver {
     for (let i = 0; i < cars.length; i++) {
       if (i === slot || cars[i]!.withdrawn) continue;
       const other = cars[i]!;
-      const d = gap(p.s, other.loc.s, this.track.length);
+      const d = this.separation(p.s, other.loc.s);
       if (d <= -8 || d >= 65) continue;
       const side = p.lateral - other.loc.lateral,
         across = Math.abs(side);
@@ -160,7 +163,7 @@ export class CircuitDriver {
     const s = cars[slot]!.loc.s;
     for (let i = 0; i < cars.length; i++) {
       if (i === slot || i === ahead || cars[i]!.withdrawn) continue;
-      const d = gap(s, cars[i]!.loc.s, this.track.length);
+      const d = this.separation(s, cars[i]!.loc.s);
       if (d > -8 && d < near + 16) return false;
     }
     return true;
@@ -170,10 +173,11 @@ export class CircuitDriver {
     const points = this.track.points,
       start = points[index]!;
     for (let i = index; ; i = (i + 1) % points.length) {
+      if (!this.track.closed && i < index) return false;
       const p = points[i]!;
       if ((side > 0 ? p.right : p.left) < space || p.rx * start.rx + p.rz * start.rz < 0.975)
         return false;
-      if (gap(start.s, p.s, this.track.length) >= distance) return true;
+      if (this.separation(start.s, p.s) >= distance) return true;
     }
   }
   private choose(cars: readonly RunningCar[], slot: number) {
@@ -198,7 +202,7 @@ export class CircuitDriver {
     for (let i = 0; i < cars.length; i++) {
       if (i === slot || cars[i]!.withdrawn) continue;
       const other = cars[i]!;
-      const d = gap(p.s, other.loc.s, this.track.length);
+      const d = this.separation(p.s, other.loc.s);
       if (d >= 0 && d < near) {
         ahead = i;
         near = d;
@@ -216,7 +220,7 @@ export class CircuitDriver {
     if (this.passing >= 0 && cars[this.passing]!.withdrawn) this.passing = -1;
     if (this.passing >= 0) {
       const rival = cars[this.passing]!;
-      const d = gap(p.s, rival.loc.s, this.track.length);
+      const d = this.separation(p.s, rival.loc.s);
       if (d < -9 || d > 40 || (d > 10 && rival.state.speedMs > v.speedMs + 1.2)) this.passing = -1;
       else {
         this.tactic = Math.abs(d) < 6 ? 'alongside' : 'attack';
@@ -314,12 +318,17 @@ export class CircuitDriver {
       n = p.length;
     const speed = v.speedMs;
     const look = Math.max(6, 4 + speed * 0.43);
-    const s = (loc.s + look) % this.track.length;
+    const s = this.track.closed
+      ? (loc.s + look) % this.track.length
+      : Math.min(loc.s + look, p[n - 1]!.s);
     let j = loc.index;
-    while ((p[(j + 1) % n]!.s || this.track.length) < s || p[j]!.s > s) j = (j + 1) % n;
+    if (!this.track.closed) {
+      j = Math.min(j, n - 2);
+      while (j < n - 2 && p[j + 1]!.s < s) j++;
+    } else while ((p[(j + 1) % n]!.s || this.track.length) < s || p[j]!.s > s) j = (j + 1) % n;
     const a = p[j]!,
       b = p[(j + 1) % n]!,
-      t = (s - a.s) / ((b.s || this.track.length) - a.s);
+      t = (s - a.s) / ((this.track.closed ? b.s || this.track.length : b.s) - a.s);
     const x = a.x + t * (b.x - a.x) + a.rx * offset - v.position.x;
     const z = a.z + t * (b.z - a.z) + a.rz * offset - v.position.z;
     const yaw = yawFromQuat(v.rotation) + v.yawRateRadS * 0.16 * smoothstep(22, 38, speed);

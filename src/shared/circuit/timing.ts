@@ -59,8 +59,11 @@ export class LapClock {
     this.previous = this.loc.s = track.points[index]!.s;
     this.trace = new Float64Array(traceSize(track));
   }
+  get finished() {
+    return !this.track.closed && this.lastTick !== -Infinity;
+  }
   get delta() {
-    return this.best && this.lap && !this.fault
+    return this.best && this.lap && !this.fault && !this.finished
       ? this.elapsed - timeAt(this.best, this.loc.s, this.track.length)
       : null;
   }
@@ -102,13 +105,14 @@ export class LapClock {
       p.height,
     );
   }
-  // Distances are measured on the same closed polyline as the gate indices.
+  // Open routes pass zero on entry and length on exit without a seam.
   advance(tick: number, s: number, inside: boolean, height: number) {
-    const { length, points, gates, sectors } = this.track;
-    if (s === length) s = 0;
+    if (this.finished) return;
+    const { length, points, gates, sectors, closed } = this.track;
+    if (closed && s === length) s = 0;
     const from = this.previous;
     this.previous = s;
-    const ds = s - from - Math.round((s - from) / length) * length;
+    const ds = closed ? s - from - Math.round((s - from) / length) * length : s - from;
     const atHeight = height > 0.25 && height < 3;
     const continuous = Math.abs(ds) < 2.5;
     this.reverse = Math.max(0, this.reverse - ds);
@@ -118,7 +122,7 @@ export class LapClock {
     if (this.reverse > 3 || (ds < 0 && s > from)) this.fault ??= 'reverse';
     if (this.start >= 0) this.elapsed = (tick - this.start) * FIXED_DT;
     if (ds <= 0 || !continuous) return;
-    const end = from + ds;
+    const end = closed ? from + ds : s;
     if (this.lap) {
       const g = gates[this.gate];
       if (g !== undefined) {
@@ -137,8 +141,9 @@ export class LapClock {
         this.sample++;
       }
     }
-    if (s >= from || !atHeight || !inside) return;
-    const crossing = tick - s / ds;
+    const line = this.lap && !closed ? length : 0;
+    if (closed ? s >= from || !atHeight || !inside : from >= line || s < line) return;
+    const crossing = tick - (s - line) / ds;
     if (this.lap) {
       if (this.gate !== gates.length || this.sector !== 2 || this.sample !== this.trace.length - 1)
         this.fault ??= 'shortcut';
@@ -169,6 +174,6 @@ export class LapClock {
     this.sector = 0;
     this.sample = 1;
     this.reverse = 0;
-    this.fault = null;
+    if (closed) this.fault = null;
   }
 }

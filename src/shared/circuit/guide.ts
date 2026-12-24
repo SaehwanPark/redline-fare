@@ -27,7 +27,7 @@ export function acceleration(curve: readonly number[], speed: number) {
 }
 
 export function guidePlan(track: Track, profile: GuideProfile, pace: GuidePace) {
-  const { points: p, length } = track,
+  const { points: p, length, closed } = track,
     n = p.length;
   const signed = new Float32Array(n);
   const limits = new Float32Array(n);
@@ -36,10 +36,10 @@ export function guidePlan(track: Track, profile: GuideProfile, pace: GuidePace) 
   // Change of heading over about 20 m. A rising outside bank helps, a
   // crest removes normal load. No bonus for compressions or for a dip.
   for (let i = 0; i < n; i++) {
-    const a = p[(i + n - 3) % n]!,
-      b = p[(i + 3) % n]!,
+    const a = p[closed ? (i + n - 3) % n : Math.max(0, i - 3)]!,
+      b = p[closed ? (i + 3) % n : Math.min(n - 1, i + 3)]!,
       station = p[i]!;
-    const span = (b.s - a.s + length) % length;
+    const span = closed ? (b.s - a.s + length) % length : b.s - a.s;
     const k = Math.atan2(a.rx * b.rz - a.rz * b.rx, a.rx * b.rx + a.rz * b.rz) / span;
     signed[i] = k;
     const bank = -9.81 * Math.sign(k) * station.bank;
@@ -66,8 +66,10 @@ export function guidePlan(track: Track, profile: GuideProfile, pace: GuidePace) 
     let reversal = 0;
     for (let direction = -1; direction <= 1; direction += 2) {
       let j = (i + n + direction) % n;
-      while (j !== i) {
-        const distance = ((p[j]!.s - p[i]!.s) * direction + length) % length;
+      while (j !== i && (closed || (j - i) * direction > 0)) {
+        const distance = closed
+          ? ((p[j]!.s - p[i]!.s) * direction + length) % length
+          : Math.abs(p[j]!.s - p[i]!.s);
         if (distance >= reach) break;
         if (signed[j]! * k < 0)
           reversal = Math.max(reversal, Math.abs(signed[j]!) * (1 - distance / reach));
@@ -79,10 +81,10 @@ export function guidePlan(track: Track, profile: GuideProfile, pace: GuidePace) 
   }
   // Two passes let a linked corner set the exit speed even across the
   // timing line. Straight-line braking already includes aerodynamic drag.
-  for (let i = 2 * n - 1; i >= 0; i--) {
+  for (let i = closed ? 2 * n - 1 : n - 2; i >= 0; i--) {
     const j = i % n,
       next = (j + 1) % n;
-    const d = (p[next]!.s || length) - p[j]!.s;
+    const d = (closed ? p[next]!.s || length : p[next]!.s) - p[j]!.s;
     const v = limits[next]!;
     const used = (Math.abs(signed[next]!) * v * v) / acceleration(profile.lateral, v);
     const reserve = Math.sqrt(Math.max(0.1, 1 - used * used));
@@ -97,8 +99,8 @@ export function guidePlan(track: Track, profile: GuideProfile, pace: GuidePace) 
     const v = limits[i]!;
     if (v > 90 || Math.abs(signed[i]!) < 0.0012) continue;
 
-    for (let j = (i + 1) % n; j !== i; j = (j + 1) % n) {
-      const d = (p[j]!.s - p[i]!.s + length) % length;
+    for (let j = (i + 1) % n; j !== i && (closed || j > i); j = (j + 1) % n) {
+      const d = closed ? (p[j]!.s - p[i]!.s + length) % length : p[j]!.s - p[i]!.s;
       if (d > 50) break;
       const coast = Math.max(0, (d - 12) / 38);
       const unwind = Math.sqrt(v * v + 2 * profile.launch * d) + 120 * coast * coast;
@@ -108,15 +110,17 @@ export function guidePlan(track: Track, profile: GuideProfile, pace: GuidePace) 
   return { signed, limits: exit };
 }
 
-function corners(signed: Float32Array, limits: Float32Array) {
+function corners(track: Track, signed: Float32Array, limits: Float32Array) {
   const choices: number[] = [];
   const n = signed.length;
   for (let i = 0; i < n; i++) {
+    if (!track.closed && track.points[i]!.s >= track.length) continue;
     if (Math.abs(signed[i]!) < 0.0012 || limits[i]! > 90) continue;
     // A small change in heading on the braking slope isn't a second turn.
     // Use a local speed minimum, and keep opposite turns of a chicane.
     let peak = true;
     for (let j = -7; j <= 7; j++) {
+      if (!track.closed && (i + j < 0 || i + j >= n)) continue;
       const other = (i + n + j) % n;
       if (limits[other]! < limits[i]!) {
         peak = false;
@@ -153,7 +157,7 @@ export class CornerGuide {
     const { limits, signed } = guidePlan(track, profile, pace);
     this.limits = limits;
     this.signed = signed;
-    this.corners = corners(signed, limits);
+    this.corners = corners(track, signed, limits);
     this.reaction = margins[pace].reaction;
     this.extra = (profile.launch * this.reaction * this.reaction) / 2;
   }
@@ -163,16 +167,22 @@ export class CornerGuide {
     const braking = this.brake;
     this.brake = false;
     if (!this.enabled || !this.corners.length) return;
-    const { points, length } = this.track;
+    const { points, length, closed } = this.track;
     let i = 0;
     while (i < this.corners.length && points[this.corners[i]!]!.s < loc.s) i++;
+    if (!closed && (i === this.corners.length || loc.s >= length)) return;
     const k = this.corners[i % this.corners.length]!;
-    const d = (points[k]!.s - loc.s + length) % length;
+    const d = closed ? (points[k]!.s - loc.s + length) % length : points[k]!.s - loc.s;
     const reaction = speed * this.reaction + this.extra;
     let limit = this.limits[loc.index]!;
     // Use real station spacing and retain a short apex inside the window.
     let j = (loc.index + 1) % points.length;
-    while (j !== loc.index && (points[j]!.s - loc.s + length) % length <= reaction) {
+    while (
+      j !== loc.index &&
+      (closed
+        ? (points[j]!.s - loc.s + length) % length <= reaction
+        : j > loc.index && points[j]!.s - loc.s <= reaction)
+    ) {
       limit = Math.min(limit, this.limits[j]!);
       j = (j + 1) % points.length;
     }

@@ -67,12 +67,16 @@ export class PracticeTimer {
     readonly track: Track,
     readonly section: Section,
   ) {
-    const target = (section.from + track.length - 180) % track.length;
+    const target = track.closed
+      ? (section.from + track.length - 180) % track.length
+      : section.from - 180;
     let start = track.points.length - 1;
     while (start > 0 && track.points[start]!.s > target) start--;
-    this.start = start;
+    this.start = track.closed ? start : Math.max(1, start);
     this.previous = track.points[this.start]!.s;
-    this.distance = -((section.from - this.previous + track.length) % track.length);
+    this.distance = track.closed
+      ? -((section.from - this.previous + track.length) % track.length)
+      : this.previous - section.from;
   }
   get started() {
     return this.startTick >= 0;
@@ -86,7 +90,7 @@ export class PracticeTimer {
   advance(tick: number, s: number, speed: number, fault: Fault | null) {
     if (this.done) return;
     const d = s - this.previous;
-    const ds = d - Math.round(d / this.track.length) * this.track.length;
+    const ds = this.track.closed ? d - Math.round(d / this.track.length) * this.track.length : d;
     this.previous = s;
     this.distance += ds;
     this.fault ??= fault;
