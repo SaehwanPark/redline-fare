@@ -22,7 +22,6 @@ export interface ContestActions {
   waitForFinish: boolean;
   music: ComponentChildren;
   series: Crown | null;
-  pending: boolean;
   temporary: boolean;
   unlocked: boolean;
   en: boolean;

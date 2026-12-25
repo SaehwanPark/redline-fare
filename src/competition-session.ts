@@ -42,7 +42,6 @@ export class CompetitionLobby {
 
 export class EventSession {
   private recorded = false;
-  pending = false;
   unlocked = false;
   constructor(
     readonly book: CompetitionBook,
@@ -57,28 +56,13 @@ export class EventSession {
 
   // An event can enter the result view several times (e.g. a window resize).
   // Capture the finish once and keep the score independent of UI refreshes.
-  resolve(game: Race | Battle, redraw: () => void) {
-    if (!game.results || this.recorded) return;
+  resolve(game: Race | Battle) {
+    if (!game.results || this.recorded || (!(game instanceof Battle) && game.settling)) return;
     this.recorded = true;
     if (game instanceof Battle) {
       this.unlocked = this.book.recordRival(challengeResult(game.judge));
       return;
     }
-    const commit = () => this.book.recordHeat(this.series!, finishHeat(this.setup.id, game.board));
-    if (!game.board.pending) {
-      commit();
-      return;
-    }
-    this.pending = true;
-    const drain = () => {
-      if (game.settle(500)) {
-        setTimeout(drain, 0);
-        return;
-      }
-      commit();
-      this.pending = false;
-      redraw();
-    };
-    setTimeout(drain, 0);
+    this.book.recordHeat(this.series!, finishHeat(this.setup.id, game.board));
   }
 }

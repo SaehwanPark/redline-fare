@@ -348,7 +348,7 @@ export function CircuitHud({
         </small>
       </div>
       <div class="ct-instruments">
-        {guide.enabled && guide.direction !== 0 && !idle && (
+        {guide.enabled && guide.direction !== 0 && !idle && !contest?.over && (
           <div class={guide.brake ? 'ct-coach ct-brake' : 'ct-coach'}>
             <svg
               viewBox="0 0 40 40"

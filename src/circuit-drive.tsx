@@ -162,8 +162,9 @@ export async function drive(
     if (!remember()) unsaved = true;
   }
   const v = sim.getSnapshot();
+  let watch = settings.waitForFinish;
+  let displayedFinish = false;
   function leave() {
-    if (event?.pending) return;
     replay?.cancel();
     session.dispose();
     menu();
@@ -175,17 +176,18 @@ export async function drive(
   }
   function retire() {
     if (!game) return;
+    session.resume();
     game.withdraw('retire');
     draw(false);
   }
   function draw(paused: boolean) {
-    if (event && game?.results) event.resolve(game, () => draw(false));
+    if (event && game?.results) event.resolve(game);
     guide.update(clock.loc, v.speedMs);
     const gamepad = !!connectedPad();
     const blocked =
       gamepad && !paused && !practice?.done && !game?.results && !session.startForController();
     const actions = {
-      waitForFinish: settings.waitForFinish,
+      waitForFinish: watch,
       en: settings.language === 'en',
       paused,
       music:
@@ -203,7 +205,6 @@ export async function drive(
           />
         ) : null,
       series: event?.series ? (event.book.results.crown ?? event.series) : null,
-      pending: event?.pending ?? false,
       temporary: event?.book.temporary ?? false,
       unlocked: event?.unlocked ?? false,
       pad: gamepad,
@@ -263,8 +264,32 @@ export async function drive(
     competitors: field?.sound,
     competitionVolume: game ? music.level / 100 : undefined,
     draw,
-    blocked: () => (event ? game?.results : game?.over) ?? practice?.done ?? false,
+    blocked: () =>
+      game instanceof Race ? !game.board.pending : (game?.over ?? practice?.done ?? false),
+    canPause: () => !(game instanceof Race && game.settling),
     settle() {
+      if (game instanceof Race) {
+        if (!game.settling) {
+          renderer.watchFinisher(0, v);
+          return false;
+        }
+        const watching = watch && !game.progress[0]!.fault;
+        const slot = watching ? game.board.nextFinisher : 0;
+        renderer.watchFinisher(slot, v);
+        // Present the player's place before simulating even a very short gap.
+        const first = !displayedFinish;
+        displayedFinish = true;
+        const before = game.board.pending;
+        if (!first && !watching) {
+          const deadline = performance.now() + 6;
+          for (let i = 0; i < 16; i++) {
+            if (!game.settle(4) || performance.now() >= deadline) break;
+          }
+        }
+        const car = game.field.cars[slot]!;
+        clock.loc.update(car.state.position, car.loc.index);
+        return first || before !== game.board.pending;
+      }
       if (!(game instanceof Battle)) return false;
       if (settings.waitForFinish) {
         renderer.watchFinisher(game.waiting ? 1 : 0, v);
@@ -280,7 +305,24 @@ export async function drive(
     },
     controls: { onToggleNav3d: toggleGuide },
     menu(e) {
-      if (event?.pending) return true;
+      if (game instanceof Race && game.settling) {
+        if (
+          watch &&
+          !game.progress[0]!.fault &&
+          !e.repeat &&
+          (e.code === 'Enter' || e.code === 'Escape')
+        ) {
+          watch = false;
+          displayedFinish = false;
+        } else if (e.code === 'Escape' && !event && !e.repeat) leave();
+        else if (e.code === 'KeyR' && !event && !e.repeat) restart();
+        else if (
+          e.target instanceof HTMLButtonElement &&
+          (e.code === 'Enter' || e.code === 'Space')
+        )
+          return false;
+        return true;
+      }
       if (game?.results && !e.repeat) {
         if (e.code === 'Escape') leave();
         else if (
@@ -306,6 +348,10 @@ export async function drive(
       return true;
     },
     step(raw) {
+      if (game instanceof Race && game.settling) {
+        if (watch && !game.progress[0]!.fault) game.settle(1);
+        return;
+      }
       if (idle && !raw.throttle && !raw.brake) return;
       idle = false;
       if (game) {
@@ -330,6 +376,9 @@ export async function drive(
           if (event?.series && game.results) return;
           event?.rematch();
           game.restart();
+          watch = settings.waitForFinish;
+          displayedFinish = false;
+          renderer.watchFinisher(0, v);
           reset = false;
           idle = true;
           clock.loc.update(v.position, game.field.cars[0]!.loc.index);
@@ -363,7 +412,14 @@ export async function drive(
   session.input.resetForCircuit();
   draw(false);
   return (pressed: number) => {
-    if (event?.pending) return;
+    if (game instanceof Race && game.settling) {
+      if (watch && !game.progress[0]!.fault && pressed & 3) {
+        watch = false;
+        displayedFinish = false;
+      } else if (pressed & 2) leave();
+      else if (pressed & 8 && !event) restart();
+      return;
+    }
     if (pressed & (1 << 8)) return game && !game.results ? retire() : leave();
     if (game?.results) {
       if (pressed & 8) return restart();

@@ -151,3 +151,32 @@ it('brakes through GP runoff despite full throttle without changing the supplied
     sim.dispose();
   }
 });
+
+it('retires a stranded field after exactly two minutes without a gate and resets the watchdog', async () => {
+  const preset = circuitPreset(parseSetup({}));
+  const entries = oneMake(track, preset, 'Sport');
+  const sim = await HeadlessSimulation.create({
+    layout: circuitLayout(track, entries[0]!.start),
+    seed: 71,
+    drivingMode: 'Sport',
+  });
+  try {
+    const game = new Race(sim, track, entries, 1, 71);
+    game.field.step = () => {};
+    for (const reason of ['retire', 'recovery'] as const) {
+      expect(() => game.settle(1)).toThrow('Player is still racing');
+      game.withdraw(reason);
+      expect(game.settling).toBe(true);
+      expect(game.board.nextFinisher).toBe(1);
+      expect(game.settle(14399)).toBe(3);
+      expect(game.settle(64)).toBe(0);
+      expect(game.ticks).toBe(14400);
+      expect(game.progress.map((c) => c.fault)).toEqual([reason, 'retire', 'retire', 'retire']);
+      expect(game.settling).toBe(false);
+      expect(game.board.nextFinisher).toBe(0);
+      game.restart();
+    }
+  } finally {
+    sim.dispose();
+  }
+});

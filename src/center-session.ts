@@ -10,6 +10,7 @@ export interface SessionHooks {
   renderer: RendererController;
   step(input: Readonly<RawInputFrame>): void;
   blocked(): boolean;
+  canPause?(): boolean;
   /** Optional once-per-frame work after stepping, including results that need an immediate redraw. */
   settle?(): boolean;
   draw(paused: boolean): void;
@@ -71,7 +72,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     if (!paused && !hooks.blocked()) toggle();
   }
   function toggle() {
-    if (hooks.blocked()) return;
+    if (hooks.blocked() || (!paused && hooks.canPause?.() === false)) return;
     paused = !paused;
     audio.setPaused(paused);
     input.suspend();
@@ -86,6 +87,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     input.suspend();
     hooks.restart();
     renderer.resetVisuals(sim.getSnapshot());
+    if (paused) audio.setPaused(false);
     paused = false;
     last = performance.now();
     hooks.draw(false);
@@ -162,6 +164,9 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   return {
     restart,
     toggle,
+    resume: () => {
+      if (paused) toggle();
+    },
     input,
     dispose,
     toggleMute,

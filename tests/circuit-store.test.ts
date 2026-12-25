@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { readLap, writeLap, readSetup } from '../src/circuit-store';
-import { parseSetup } from '../src/shared/circuit/setup';
+import { DEFAULT_SETTINGS } from '../src/shared/driver-settings';
+import { parseSetup, recordKey } from '../src/shared/circuit/setup';
 
 afterEach(() => vi.unstubAllGlobals());
 it('does not replace a faster lap, rejects corrupt splits and treats quota failure as nonfatal', () => {
@@ -57,4 +58,12 @@ it('keeps legacy vehicle choices visible when a filter is missing or inconsisten
     car: legacy.car,
     parts: legacy.parts,
   });
+});
+
+it('keeps the same lap and ghost key while changing how races finish', () => {
+  for (const group of ['road', 'legends']) {
+    const s = parseSetup({ group, attack: true });
+    const key = recordKey(s, 1, DEFAULT_SETTINGS);
+    expect(recordKey(s, 1, { ...DEFAULT_SETTINGS, waitForFinish: true })).toBe(key);
+  }
 });
