@@ -17,6 +17,7 @@ export interface DriverSettings {
   readonly assists: DriverAssists;
   readonly graphics: GraphicsPreset;
   readonly guide: boolean;
+  readonly waitForFinish: boolean;
   readonly scheme: ControlScheme;
   /** Percent of the stock control response. Does not change the chassis. */
   readonly keyboard: number;
@@ -31,6 +32,7 @@ export const DEFAULT_SETTINGS: DriverSettings = {
   assists: STOCK_ASSISTS,
   graphics: 'adaptive',
   guide: true,
+  waitForFinish: false,
   scheme: 'keyboard',
   keyboard: 100,
   mouse: 75,
@@ -69,6 +71,7 @@ export function parseDriverSettings(data: unknown): DriverSettings {
   const { graphics, guide, scheme, keyboard, mouse, freelook, muted, mix } = data;
   const assists = isRecord(data.assists) ? data.assists : undefined;
   return {
+    waitForFinish: data.waitForFinish === true,
     language: data.language === 'en' ? 'en' : 'ko',
     assists: {
       response: isResponsePercent(assists?.response) ? assists.response : STOCK_ASSISTS.response,

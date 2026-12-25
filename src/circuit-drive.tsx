@@ -185,6 +185,7 @@ export async function drive(
     const blocked =
       gamepad && !paused && !practice?.done && !game?.results && !session.startForController();
     const actions = {
+      waitForFinish: settings.waitForFinish,
       en: settings.language === 'en',
       paused,
       music:
@@ -263,6 +264,12 @@ export async function drive(
     competitionVolume: game ? music.level / 100 : undefined,
     draw,
     blocked: () => (event ? game?.results : game?.over) ?? practice?.done ?? false,
+    settle() {
+      if (!(game instanceof Battle) || settings.waitForFinish) return false;
+      const advanced = game.settle(24);
+      if (advanced) clock.loc.update(v.position, game.field.cars[0]!.loc.index);
+      return advanced || !game.judge.racing;
+    },
     controls: { onToggleNav3d: toggleGuide },
     menu(e) {
       if (event?.pending) return true;

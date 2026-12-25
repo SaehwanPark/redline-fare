@@ -58,6 +58,7 @@ export const messages = {
   Quality: '화질',
   '100% resolution, full shadows.': '해상도 100%, 모든 그림자 표시',
   'Graphics preset': '그래픽 품질',
+  'Wait for trailing drivers to finish': '후속 차량 도착 기다리기',
   'Show route arrows on the road': '도로에 경로 화살표 표시',
   Keyboard: '키보드',
   'W to drive, S to brake or reverse, A and D to steer. Space applies the handbrake.':

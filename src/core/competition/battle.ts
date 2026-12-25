@@ -83,6 +83,18 @@ export class Battle {
   get results() {
     return this.over;
   }
+  get waiting() {
+    return this.judge.racing && this.progress[0]!.finish >= 0 && this.progress[1]!.finish < 0;
+  }
+  // Run the unaltered 120 Hz world in short batches only once the player
+  // has finished. Never consume the next round or simulate a second input.
+  settle(steps: number) {
+    if (!this.waiting) return false;
+    const input = this.field.cars[0]!.driver.input;
+    for (let i = 0; i < steps && this.waiting && this.judge.winner < 0; i++) this.step(input);
+    if (this.judge.winner >= 0) this.judge.finishRunOut();
+    return true;
+  }
   withdraw(reason: 'retire' | 'recovery') {
     this.judge.concede(0, reason);
   }

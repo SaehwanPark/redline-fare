@@ -93,6 +93,7 @@ export async function driveBattle(
         : label,
       {
         en,
+        waitForFinish: settings.waitForFinish,
         paused,
         pad: false,
         music: null,
@@ -143,6 +144,12 @@ export async function driveBattle(
       draw,
       competitors: field.sound,
       blocked: () => game.over || settled,
+      settle() {
+        if (settings.waitForFinish || settled) return false;
+        const refresh = game.settle(24);
+        if (refresh) settle();
+        return refresh || !judge.racing;
+      },
       controls: {
         onToggleNav3d: () => {
           guide.enabled = !guide.enabled;
