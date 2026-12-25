@@ -119,7 +119,7 @@ export async function driveBattle(
         )}
         <div class="mp-hud">
           {mountainDash(
-            v,
+            renderer.spectator ?? v,
             guide,
             judge.started && progress[0]!.finish < 0,
             route.to - car.loc.s,
@@ -145,7 +145,11 @@ export async function driveBattle(
       competitors: field.sound,
       blocked: () => game.over || settled,
       settle() {
-        if (settings.waitForFinish || settled) return false;
+        if (settings.waitForFinish) {
+          renderer.watchFinisher(game.waiting ? 1 : 0, v);
+          return false;
+        }
+        if (settled) return false;
         const refresh = game.settle(24);
         if (refresh) settle();
         return refresh || !judge.racing;

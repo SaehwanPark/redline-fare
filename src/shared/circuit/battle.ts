@@ -158,6 +158,7 @@ export class BattleJudge {
       if (a.finish >= 0 && this.setup.rule === 'breakaway' && tick - a.finish >= 360) {
         this.award(this.leader, 'breakaway');
         this.runOut = true;
+        this.waitFor(this.chaser, b.distance);
         return;
       }
       // A slow finisher has no time limit. Only retire a stranded car

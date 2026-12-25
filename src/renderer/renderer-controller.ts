@@ -203,6 +203,18 @@ export class RendererController {
   }
   circuitTime: TimeOfDay = 'midday';
   hoodView = false;
+  private watched: RivalView | undefined;
+  private readonly followPos = new THREE.Vector3();
+  private readonly followQuat = new THREE.Quaternion();
+  watchFinisher(slot: number, player: Readonly<VehicleSnapshot>) {
+    const target = this.rivals[slot - 1]?.car;
+    if (target === this.watched) return;
+    this.watched = target;
+    this.cameraRig.resetToSnapshot(target?.state ?? player);
+  }
+  get spectator() {
+    return this.watched?.state;
+  }
   get stats() {
     return this.perf.stats;
   }
@@ -221,6 +233,7 @@ export class RendererController {
   }
 
   resetVisuals(snapshot: Readonly<VehicleSnapshot>): void {
+    this.watched = undefined;
     this.skidMarks.clear();
     if (this.road) {
       let best = Infinity;
@@ -293,10 +306,21 @@ export class RendererController {
     if (veh.wing && snapshot.track?.electric)
       veh.wing.rotation.x = -snapshot.track.electric.wingRad;
 
-    this.built.batches?.update(this.interpPos.x, this.interpPos.z);
-    this.built.forest?.update(this.interpPos.x, this.interpPos.z);
+    // The finish camera follows a rival without moving the player's body,
+    // changing its inputs or streaming the scenery around the wrong car.
+    const target = this.watched?.state;
+    const focus = target ? this.followPos : this.interpPos;
+    const rotation = target ? this.followQuat : this.interpQuat;
+    if (target) {
+      focus.copy(target.prevPosition).lerp(target.position, alpha);
+      this.prevQuat.copy(target.prevRotation);
+      this.currQuat.copy(target.rotation);
+      rotation.slerpQuaternions(this.prevQuat, this.currQuat, alpha);
+    }
+    this.built.batches?.update(focus.x, focus.z);
+    this.built.forest?.update(focus.x, focus.z);
     const road = this.road?.update(this.interpPos);
-    if (road) this.marks?.update(this.guide, road, snapshot.speedMs);
+    if (road) this.marks?.update(target ? null : this.guide, road, snapshot.speedMs);
     const station = road?.track.points[road.index];
     const roadY = road ? veh.circuitShadow!.update(veh.blobShadow, veh.root, road) : 0;
     if (!road) {
@@ -447,9 +471,9 @@ export class RendererController {
     this.shadow.follow(
       this.built.sunLight,
       this.sunlight,
-      this.interpPos.x,
-      roadY,
-      this.interpPos.z,
+      focus.x,
+      target ? focus.y : roadY,
+      focus.z,
     );
 
     let grade = station?.grade ?? 0;
@@ -466,12 +490,12 @@ export class RendererController {
       this.cameraRig.titleView(this.interpPos, this.interpQuat, city.titleTime);
     else
       this.cameraRig.update(
-        snapshot,
-        this.interpPos,
-        this.interpQuat,
+        target ?? snapshot,
+        focus,
+        rotation,
         frameDtSec,
-        grade,
-        this.hoodView,
+        this.watched ? this.watched.loc.track.points[this.watched.loc.index]!.grade : grade,
+        !target && this.hoodView,
         snapshot.track ? veh.footprint.y / 2 : undefined,
       );
 
@@ -479,10 +503,10 @@ export class RendererController {
       this.rivalShadows.start();
       for (let i = 0; i < this.rivals.length; i++)
         this.rivals[i]!.update(
-          this.interpPos,
+          focus,
           alpha,
           this.rivalShadows,
-          road?.s,
+          this.watched?.loc.s ?? road?.s,
           this.glow,
           this.built.rear?.opponent,
         );

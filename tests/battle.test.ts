@@ -195,7 +195,9 @@ describe('rounds and violations', () => {
     finish(0);
     for (let i = 0; i < 5; i++) {
       run(3599);
-      expect(judge.decision).toBe('running');
+      expect(judge.decision).toBe('breakaway');
+      expect(judge.racing).toBe(true);
+      expect(judge.decidedAt).toBe(362);
       chase.distance += 0.5;
       run(1);
     }
@@ -318,4 +320,29 @@ it('discards all transient state on 100 consecutive exchanges', () => {
       decidedAt: -1,
     });
   }
+});
+
+it('honours a trailing disqualification until the Breakaway margin is locked', () => {
+  for (const after of [false, true]) {
+    const { judge, cars, finish, run } = start('breakaway');
+    finish(0, 0.4);
+    run(after ? 360 : 359);
+    expect(judge.decision).toBe(after ? 'breakaway' : 'running');
+    cars[1].fault = 'reverse';
+    run(1);
+    expect(judge).toMatchObject({
+      winner: 0,
+      over: true,
+      decision: after ? 'breakaway' : 'reverse',
+    });
+  }
+});
+
+it('ends the run-out after thirty seconds without revoking the gap', () => {
+  const { judge, finish, run } = start('breakaway');
+  finish(0);
+  run(3599);
+  expect(judge.racing).toBe(true);
+  run(1);
+  expect(judge).toMatchObject({ winner: 0, over: true, stalled: true, decision: 'breakaway' });
 });

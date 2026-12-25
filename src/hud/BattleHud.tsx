@@ -150,6 +150,9 @@ export function battlePanels(
         {judge.setup.rule === 'breakaway' && judge.leader === 0
           ? t('3초 격차 판정 중', 'Checking the 3 s gap')
           : t('역할 교대 확인 중', 'Checking role swap')}
+        {(judge.setup.rule === 'classic' || judge.leader !== 0) && (
+          <small>{nextRole(judge.chaser, en)}</small>
+        )}
       </div>
     ) : finished || other.finish >= 0 ? (
       <div>
@@ -165,7 +168,7 @@ export function battlePanels(
           </small>
         )}
         {finished
-          ? t('완주 · 상대 대기 중', 'Finished · Waiting for rival')
+          ? t('완주 · 상대 주행 관전', 'Finished · Watching rival')
           : t('상대 완주 · 결승까지 계속 주행', 'Rival finished · Keep driving')}
         {judge.secondsToRetire <= 10 && (
           <small>
