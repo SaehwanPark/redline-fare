@@ -10,7 +10,7 @@ mkdirSync(dir, { recursive: true });
 const site = await lab();
 try {
   for (const gl of [false, true])
-    for (const route of ['mountain', 'gp']) {
+    for (const route of args.includes('--race') ? ['race'] : ['mountain', 'gp']) {
       if (
         (args.includes('--gl') && !gl) ||
         (args.includes('--gpu') && gl) ||
@@ -22,24 +22,35 @@ try {
       const page = await site.open(gl, gl, 1440, { waitForFinish: true, muted: false });
       await page.keyboard.press(mountain ? 'h' : 'c');
       if (mountain) await page.locator('.mp-rule').selectOption('classic');
-      else {
+      else if (route === 'race') {
+        await page.locator('.ct-race').click();
+        await page.locator('.ct-count').selectOption('8');
+      } else {
         await page.locator('.ct-battle').click();
         await page.locator('.ct-battle-route select').first().selectOption('3');
       }
       await page.locator('select:has(option[value=late_night])').selectOption('late_night');
       await page.locator(mountain ? '.mp-go' : '.ct-go').click();
-      await page.locator('.ct-duel-clock').waitFor();
+      await page.locator(route === 'race' ? '.ct-race-clock' : '.ct-duel-clock').waitFor();
       await page.keyboard.press('Shift');
       const { samples, backend, elapsed, ticks } = await page.evaluate(async (seconds) => {
-        const { field, judge, progress } = window.driveBattle;
+        const game = document.querySelector('.ct-race-clock')
+          ? window.driveRace
+          : window.driveBattle;
+        const { field, progress } = game;
         const { renderer } = window.driveHooks;
         const me = field.cars[0]!;
         // Deliberately isolate the spectator camera. Start it with both cars
         // live near the grid for the worst-case close-up and run the real AI.
-        while (!judge.started && window.driveBattle.ticks < 2000)
-          window.driveStep(me.driver.roll(me, 12));
-        if (!judge.started) throw Error('No start');
-        progress[0]!.finish = window.driveBattle.ticks;
+        if ('judge' in game) {
+          while (!game.judge.started && game.ticks < 2000) window.driveStep(me.driver.roll(me, 12));
+          if (!game.judge.started) throw Error('No start');
+        } else {
+          while (game.countdown || game.ticks < 60)
+            window.driveStep(me.driver.drive(field.cars, 0));
+        }
+        progress[0]!.finish = game.ticks;
+        if ('board' in game) game.board.update();
         window.driveHooks.step = window.driveStep;
         const c = window.drawCount;
         const raw = new Float64Array((seconds + 5) * 500 * 3);
@@ -47,7 +58,7 @@ try {
           start = 0,
           last = 0,
           begin = 0;
-        const game = window.driveBattle;
+
         const deadline = performance.now() + 15000;
         await new Promise<void>((resolve, reject) => {
           const meter = {

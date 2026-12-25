@@ -22,11 +22,13 @@ export function racePanels(
 ): ContestPanels {
   const { en, paused, pad, resume, retry, retire, leave } = actions;
   const t = (ko: string, eng: string) => (en ? eng : ko);
-  const { series, pending, temporary } = actions;
+  const { series, temporary } = actions;
+  const pending = board.pending > 0;
   const table = series && !pending && board.pending === 0 ? standings(series) : null;
   const own = table?.find((s) => !s.slot);
   const car = board.cars[0]!,
     result = !!car.fault || car.finish >= 0;
+  const watching = result && pending && !car.fault && actions.waitForFinish;
   const rank = board.rank[0]!,
     count = board.cars.length;
   const title = result
@@ -72,108 +74,116 @@ export function racePanels(
         </div>
       </div>
     ),
-    banner: countdown ? (
+    banner: watching ? (
+      <div>
+        {title} · {t('관전', 'Watching')} AI {board.nextFinisher}
+        <small>
+          {t('결과 바로 계산', 'Skip to results')} · {pad ? 'A' : 'Enter'}
+        </small>
+      </div>
+    ) : result ? null : countdown ? (
       <div class="ct-countdown">{Math.ceil(countdown / 120)}</div>
     ) : ticks < 105 ? (
       <div class="ct-countdown ct-green">GO</div>
     ) : null,
-    dialog: pending ? (
-      <div class="ct-stop ct-placing">
-        <section role="status">
-          <small>Triple Crown</small>
-          <h2>{title}</h2>
-          <p>
-            {t(
-              '남은 차량이 결승까지 달리고 있습니다.',
-              'The remaining cars are finishing the race.',
+    dialog:
+      !watching && (result || paused) ? (
+        <div class={result ? 'ct-stop ct-result' : 'ct-stop'} key={result ? 'result' : 'pause'}>
+          <section role="dialog" aria-modal="true" aria-label={title} class="ct-race-dialog">
+            <small>
+              {series ? 'Triple Crown' : t('레이스', 'Race')} · {count} {t('대', 'cars')} ·{' '}
+              {board.laps} LAP
+              {reason ? ' · ' + reason : ''}
+            </small>
+            <h2>{title}</h2>
+            {result ? (
+              <table class="ct-report ct-finish">
+                <thead>
+                  <tr>
+                    <th>{t('순위', 'Pos')}</th>
+                    <th>{t('참가자', 'Driver')}</th>
+                    <th>{t('랩', 'Laps')}</th>
+                    <th>{t('기록', 'Time')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Array.from(board.order, (slot) => {
+                    const c = board.cars[slot]!;
+                    return (
+                      <tr key={slot} class={slot === 0 ? 'ct-own' : ''}>
+                        <td>{c.finish < 0 ? '–' : board.rank[slot]}</td>
+                        <td>
+                          {slot === 0 ? t('나', 'You') : 'AI ' + slot} · {names[slot]}
+                        </td>
+                        <td>{c.completed}</td>
+                        <td>
+                          {c.finish < 0 && !c.fault ? t('계산 중', 'Calculating') : standing(c, en)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            ) : (
+              <p>
+                {t(
+                  'R 또는 패드 Y로 복구하면 실격됩니다.',
+                  'Using R or controller Y to recover disqualifies you.',
+                )}
+              </p>
             )}
-          </p>
-          <progress aria-label={t('집계 중', 'Finishing')} />
-        </section>
-      </div>
-    ) : result || paused ? (
-      <div class={result ? 'ct-stop ct-result' : 'ct-stop'} key={result ? 'result' : 'pause'}>
-        <section role="dialog" aria-modal="true" aria-label={title} class="ct-race-dialog">
-          <small>
-            {series ? 'Triple Crown' : t('레이스', 'Race')} · {count} {t('대', 'cars')} ·{' '}
-            {board.laps} LAP
-            {reason ? ' · ' + reason : ''}
-          </small>
-          <h2>{title}</h2>
-          {result ? (
-            <table class="ct-report ct-finish">
-              <thead>
-                <tr>
-                  <th>{t('순위', 'Pos')}</th>
-                  <th>{t('참가자', 'Driver')}</th>
-                  <th>{t('랩', 'Laps')}</th>
-                  <th>{t('기록', 'Time')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from(board.order, (slot) => {
-                  const c = board.cars[slot]!;
-                  return (
-                    <tr key={slot} class={slot === 0 ? 'ct-own' : ''}>
-                      <td>{board.rank[slot] || '–'}</td>
-                      <td>
-                        {slot === 0 ? t('나', 'You') : 'AI ' + slot} · {names[slot]}
-                      </td>
-                      <td>{c.completed}</td>
-                      <td>{standing(c, en)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          ) : (
-            <p>
-              {t(
-                'R 또는 패드 Y로 복구하면 실격됩니다.',
-                'Using R or controller Y to recover disqualifies you.',
-              )}
-            </p>
-          )}
-          {own && (
-            <p class="ct-cup-score">
-              +{Number(own.scores.at(-1)!.toFixed(2))} {t('점', 'pts')} · {t('종합', 'Overall')} P
-              {own.rank} · {Number(own.points.toFixed(2))} {t('점', 'pts')}
-            </p>
-          )}
-          {result && temporary && (
-            <p class="ct-not-saved" role="alert">
-              {t('저장 실패 · 이 탭에서만 유지', 'Save failed · Kept in this tab')}
-            </p>
-          )}
-          {result && series ? (
-            <button class="ct-go ct-leave" ref={focusPrimary} onClick={leave}>
-              {t('종합 순위', 'Standings')} <span>{pad ? 'A' : 'Enter'}</span>
-            </button>
-          ) : result ? (
-            <>
-              <button class="ct-go" ref={focusPrimary} onClick={retry}>
-                {t('다시 대결', 'Rematch')} <span>{pad ? 'Y' : 'R'}</span>
+            {own && (
+              <p class="ct-cup-score">
+                +{Number(own.scores.at(-1)!.toFixed(2))} {t('점', 'pts')} · {t('종합', 'Overall')} P
+                {own.rank} · {Number(own.points.toFixed(2))} {t('점', 'pts')}
+              </p>
+            )}
+            {result && !pending && temporary && (
+              <p class="ct-not-saved" role="alert">
+                {t('저장 실패 · 이 탭에서만 유지', 'Save failed · Kept in this tab')}
+              </p>
+            )}
+            {result && pending ? (
+              <>
+                <small role="status">
+                  {t('남은 차량', 'Cars left')} · {board.pending}
+                </small>
+                <button class="ct-leave" onClick={leave}>
+                  {series
+                    ? t('이번 경기 취소 · 미저장', 'Discard this race')
+                    : t('서킷 선택으로', 'Circuit menu')}{' '}
+                  {pad ? 'B' : series ? '' : 'Esc'}
+                </button>
+              </>
+            ) : result && series ? (
+              <button class="ct-go ct-leave" ref={focusPrimary} onClick={leave}>
+                {t('종합 순위', 'Standings')} <span>{pad ? 'A' : 'Enter'}</span>
               </button>
-              <button class="ct-leave" onClick={leave}>
-                {t('서킷 선택으로', 'Circuit menu')} {pad ? 'B' : 'Esc'}
-              </button>
-            </>
-          ) : (
-            <>
-              {actions.music}
-              <button class="ct-go" ref={focusPrimary} onClick={resume}>
-                {t('계속 주행', 'Resume')} <span>{pad ? 'B' : 'Esc'}</span>
-              </button>
-              <button class="ct-race-retry" onClick={retry}>
-                {t('레이스 재시작', 'Restart race')}
-              </button>
-              <button class="ct-retire" onClick={retire}>
-                {t('기권', 'Retire')}
-              </button>
-            </>
-          )}
-        </section>
-      </div>
-    ) : null,
+            ) : result ? (
+              <>
+                <button class="ct-go" ref={focusPrimary} onClick={retry}>
+                  {t('다시 대결', 'Rematch')} <span>{pad ? 'Y' : 'R'}</span>
+                </button>
+                <button class="ct-leave" onClick={leave}>
+                  {t('서킷 선택으로', 'Circuit menu')} {pad ? 'B' : 'Esc'}
+                </button>
+              </>
+            ) : (
+              <>
+                {actions.music}
+                <button class="ct-go" ref={focusPrimary} onClick={resume}>
+                  {t('계속 주행', 'Resume')} <span>{pad ? 'B' : 'Esc'}</span>
+                </button>
+                <button class="ct-race-retry" onClick={retry}>
+                  {t('레이스 재시작', 'Restart race')}
+                </button>
+                <button class="ct-retire" onClick={retire}>
+                  {t('기권', 'Retire')}
+                </button>
+              </>
+            )}
+          </section>
+        </div>
+      ) : null,
   };
 }

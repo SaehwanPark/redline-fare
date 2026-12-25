@@ -59,6 +59,14 @@ export class RaceBoard {
           : i + 1;
     }
   }
+  get nextFinisher() {
+    for (let i = 0; i < this.order.length; i++) {
+      const slot = this.order[i]!;
+      const car = this.cars[slot]!;
+      if (car.finish < 0 && !car.fault) return slot;
+    }
+    return 0;
+  }
   gap(side: -1 | 1) {
     const slot = this.order.indexOf(0);
     const neighbour = this.order[slot + side];

@@ -98,7 +98,6 @@ export async function driveBattle(
         pad: false,
         music: null,
         series: null,
-        pending: false,
         temporary: false,
         unlocked: false,
         resume: session.toggle,

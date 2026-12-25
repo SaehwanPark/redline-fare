@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import type { SessionHooks } from '../../src/center-session';
+import type { Race } from '../../src/core/competition/race';
 import type { Battle } from '../../src/core/competition/battle';
 import { installDrawCounter } from '../browser/draw-calls';
 
@@ -13,6 +14,7 @@ declare global {
     driveHooks: SessionHooks;
     driveStep: SessionHooks['step'];
     driveBattle: Battle;
+    driveRace: Race;
     driveMask: () => string;
   }
 }
@@ -37,6 +39,8 @@ const probe: Plugin = {
         )
       );
     }
+    if (id.endsWith('/src/core/competition/race.ts'))
+      return src.replace('this.place();', 'this.place(); window.driveRace=this;');
     if (id.endsWith('/src/core/competition/battle.ts'))
       return src.replace('this.begin();', 'this.begin(); window.driveBattle=this;');
   },
