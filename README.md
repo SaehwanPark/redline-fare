@@ -33,8 +33,8 @@
 설치 없이 [웹 버전](https://saehwanpark.github.io/redline-fare/)을 열 수 있습니다. 로컬에서 실행하려면 Node.js와 Python 3를 준비하고 저장소 루트에서 아래 명령을 실행한 뒤 [로컬 게임](http://127.0.0.1:8751/)을 여세요. 빌드한 ZIP은 `artifacts/`에 있습니다.
 
 ```bash
-npm ci
-npm run package:release
+pnpm install --frozen-lockfile
+pnpm run package:release
 version=$(node -p "require('./package.json').version")
 python3 -m zipfile -e "artifacts/redline-fare-$version.zip" "artifacts/game-$version"
 python3 -m http.server 8751 --bind 127.0.0.1 --directory "artifacts/game-$version"
@@ -65,8 +65,8 @@ python3 -m http.server 8751 --bind 127.0.0.1 --directory "artifacts/game-$versio
 Node.js 22.24.0과 26.15.1에서 같은 게임 빌드를 확인했습니다.
 
 ```bash
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 개발 서버에 표시된 로컬 주소를 엽니다. 기본 맵은 필라델피아입니다.
@@ -177,96 +177,96 @@ npm run dev
 ## 로컬 검증
 
 ```bash
-npm run verify               # 포맷, 린트, 타입, 단위 테스트, 빌드, 경계·용량
-npm run package:release      # 배포용 정적 ZIP과 SHA-256
-npm run check:pages          # 배포 후 공개 주소와 로컬 빌드의 파일 대조
-npm run test:circuit -- --track=gp --all --diagnose --record --repeat
-npm run test:circuit:practice -- --all   # 24개 구간 재시작
-npm run compare:circuits     # 저장한 원본 수치로 채택 기준 재확인
+pnpm run verify               # 포맷, 린트, 타입, 단위 테스트, 빌드, 경계·용량
+pnpm run package:release      # 배포용 정적 ZIP과 SHA-256
+pnpm run check:pages          # 배포 후 공개 주소와 로컬 빌드의 파일 대조
+pnpm run test:circuit -- --track=gp --all --diagnose --record --repeat
+pnpm run test:circuit:practice -- --all   # 24개 구간 재시작
+pnpm run compare:circuits     # 저장한 원본 수치로 채택 기준 재확인
 node --import tsx dev/mountain/audit.ts  # 하루나산 두 경기의 결과·실시간 표본과 저장 호환성 대조
-npm run package:qa           # Python 3로 라이선스를 동봉한 빌드와 ZIP 대조
-npm run headless:smoke
-npm run playtest -- 20261219 # 트랙과 미니 시티 시나리오
-npm run soak                 # 그래프·청크·정차·모의 수입 등 분리 검사
-npm run test:cornering       # 키보드 가속 회전과 탭, 기존 원호와 역조향
-npm run test:conflicts       # 위험 접근 시 제동·회피와 평행 통과
-npm run test:continuity      # 교착 해제, 시야 내 차량 유지와 초기 배치 겹침
-npm run test:queues          # 호출 뒤 무입력 75초 및 정차 행렬의 재출발
-npm run test:density         # 네 시간대의 근거리 차량과 카메라 안의 교통량
-npm run test:contacts        # 거리 소품·연석, 기둥 파손과 청크 복귀
-npm run test:contacts -- --all-poles   # 전체 기둥 1,547개에 각각 두 속도로 접근
-npm run test:assists         # 8차종의 개인 주행 보조와 모드별 응답
-npm run test:variety         # 최근 세 운송과 겹치는 도로의 비율
-npm run test:variety -- --seed=0  # 지정한 시드의 8차종 × 16회 자연 배차
-npm run test:driving         # 부품, 연속 호출, 실제 정산, 256조건, 앵커 44개
-npm run test:anchors -- --all   # 주간 순정 FF로 1,892개 경로 주행
-npm run test:anchors -- --mixed # 같은 경로에 864개 조건을 분산해 주행
-npm run test:long-journeys   # 8차종, 3시드, 각 2시간 이상 자연 배차
-npm run test:mcp             # stdio 도구 9종 계약 확인
-npm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
+pnpm run package:qa           # Python 3로 라이선스를 동봉한 빌드와 ZIP 대조
+pnpm run headless:smoke
+pnpm run playtest -- 20261219 # 트랙과 미니 시티 시나리오
+pnpm run soak                 # 그래프·청크·정차·모의 수입 등 분리 검사
+pnpm run test:cornering       # 키보드 가속 회전과 탭, 기존 원호와 역조향
+pnpm run test:conflicts       # 위험 접근 시 제동·회피와 평행 통과
+pnpm run test:continuity      # 교착 해제, 시야 내 차량 유지와 초기 배치 겹침
+pnpm run test:queues          # 호출 뒤 무입력 75초 및 정차 행렬의 재출발
+pnpm run test:density         # 네 시간대의 근거리 차량과 카메라 안의 교통량
+pnpm run test:contacts        # 거리 소품·연석, 기둥 파손과 청크 복귀
+pnpm run test:contacts -- --all-poles   # 전체 기둥 1,547개에 각각 두 속도로 접근
+pnpm run test:assists         # 8차종의 개인 주행 보조와 모드별 응답
+pnpm run test:variety         # 최근 세 운송과 겹치는 도로의 비율
+pnpm run test:variety -- --seed=0  # 지정한 시드의 8차종 × 16회 자연 배차
+pnpm run test:driving         # 부품, 연속 호출, 실제 정산, 256조건, 앵커 44개
+pnpm run test:anchors -- --all   # 주간 순정 FF로 1,892개 경로 주행
+pnpm run test:anchors -- --mixed # 같은 경로에 864개 조건을 분산해 주행
+pnpm run test:long-journeys   # 8차종, 3시드, 각 2시간 이상 자연 배차
+pnpm run test:mcp             # stdio 도구 9종 계약 확인
+pnpm run mcp:server           # 별도 MCP 클라이언트에서 연결할 때
 ```
 
-`npm run package:qa`는 `artifacts/`에 게임 ZIP과 SHA-256 파일을 만듭니다. 압축을 풀면 루트에 `index.html`이 있습니다. 로컬에서 빌드 결과를 실행하려면 `npm run preview`로 HTTP 서버를 열어 표시된 주소를 사용하세요.
+`pnpm run package:qa`는 `artifacts/`에 게임 ZIP과 SHA-256 파일을 만듭니다. 압축을 풀면 루트에 `index.html`이 있습니다. 로컬에서 빌드 결과를 실행하려면 `pnpm run preview`로 HTTP 서버를 열어 표시된 주소를 사용하세요.
 
 ### Chrome에서 확인하기
 
-주 대상은 데스크톱 Google Chrome입니다. 설치된 Chrome으로 `npm run verify`의 `dist/`와 `npm run test:journeys`가 만든 저장 파일을 검사합니다. `test:driving`에는 `test:journeys`가 포함됩니다.
+주 대상은 데스크톱 Google Chrome입니다. 설치된 Chrome으로 `pnpm run verify`의 `dist/`와 `pnpm run test:journeys`가 만든 저장 파일을 검사합니다. `test:driving`에는 `test:journeys`가 포함됩니다.
 
 ```bash
-npm run test:browser:languages                     # 언어 전환·저장과 작은 창 배치
-npm run test:browser:circuit-controls -- --repeat   # 패드·마우스·키와 코스 변경
-npm run test:browser:circuit-production -- --track=north  # 배포본 기록과 고스트
-npm run test:browser:circuit-budget                # 주야간 3분씩 양쪽 렌더러
-npm run capture:circuit -- --1080p                 # Chrome과 FFmpeg로 8차종 주행 녹화
-npm run test:browser:distribution                  # 새 접속과 고정 시드의 첫 호출
-npm run test:grip                                  # 시빅 접지 측정·동일 입력 재생
-npm run test:straight                              # 직선 가속·재가속과 자갈·선로 진입 후 접지 회복
-npm run test:straight -- --stress                  # 27개 부품 조합의 40초 직선 가속·노면 전환 768건
-npm run test:reaccel -- --stress                   # 가속을 놓고 조향한 뒤 다시 밟는 1,296건
-npm run test:reaccel -- --stress --balance         # 앞뒤 슬립각 차이와 조향각 대비 차체 회전량
-npm run test:reaccel -- --stress --repeat          # 코너에서 가속 키를 두 차례 놓고 다시 밟는 4,320건
-npm run test:steering                              # 키 해제·아날로그 축 중립·마우스 정지와 반대 이동 비교
-npm run test:steering -- --all                      # 8차종 × 3모드에서 좌우 복귀 576조건
-npm run test:low-speed                             # 8차종의 순정·2단계 부품 저속 접지 576조건
-npm run test:low-speed -- --stress                 # 65km/h 경계·연속 전타·후진과 고속 미끄러짐 후 복귀
-npm run test:skills && npm run test:road           # 기능·도로주행 시험과 구간 재시작
-npm run test:courses                               # 순정 8차종 × 3모드 × 3노면과 동일 입력 재생
-npm run test:courses -- --compare=artifacts/courses # 이전 입력과 결과의 차이
-npm run test:license                               # 두 시험 재응시·면허 백업 복원·첫 정산
-npm run test:browser:center && npm run test:browser:road
-npm run test:browser:pedal                         # 자유 연습에서 W·↑로 코너와 130km/h 직선 비교
-npm run test:browser:steering                      # 마우스 복귀, 앞바퀴 눈금과 재가속 중 드래그
-npm run test:browser:license-mouse                 # 마우스 조향으로 두 시험과 첫 정산
-npm run test:browser:license -- --full             # 신규 운전자, 두 렌더러와 한영 첫 정산
-npm run test:browser:license -- --quota            # 진행 저장 불가 시 같은 탭에서 발급·첫 호출
-npm run test:browser:first                         # 시작 전 대기와 타이틀, 조작 안내
-npm run test:browser:idle                          # 정지 상태와 재개 후 실제 그리기 횟수·창 크기 복원
-npm run test:browser:credits                       # 크레딧과 지도·저작권 고지 다운로드 대조
-npm run test:browser:backups                       # 실제 파일 왕복과 복원 취소·저장 실패·다중 탭
-npm run test:browser:settings                      # 해상도·감도·음량, 복귀와 저장 차단
-npm run test:browser -- chrome fallback            # 기본 경로와 WebGL2 폴백
-npm run test:browser:turns                        # 실제 방향키와 WASD로 좌회전
-npm run test:browser:conflicts                    # 제동등과 방향지시등
-npm run test:browser:continuity -- --routes       # 교통 화면과 64회 주행 중 카메라 투영
-npm run test:browser:poles                        # 주간·심야의 기둥 파손과 복구
-npm run test:browser:rides                         # 두 도시의 연속 3건, 초광폭 드로우 콜
-npm run test:browser:rides -- --webgl2              # 각 경로에 --ko를 추가하면 한국어로 정산
-npm run test:browser:streets                       # 같은 위치에서 네 장면 재촬영
-npm run test:browser:streets -- --camera           # 시야각·추적 거리·이동 방향 추종 비교
-npm run compare:streets -- 이전폴더 이후폴더          # REDLINE_VIEWS_DIR에 담은 장면 대조
-npm run test:browser:pace                          # FFmpeg로 속도별 60fps 영상 녹화
-npm run test:browser:audio                         # 실제 Chrome에서 채널 방향·음량·재생·음원 수 검사
-npm run radio:render                               # 선택 사항. FFmpeg와 libopus로 원곡 다시 합성
-npm run test:browser:visibility                    # 네 시간대의 도로·차체·벽 시인성
-npm run test:browser:budget                        # 도심 두 경로에서 첫 180초와 정산 포함 210초 비교
-npm run test:browser:budget -- --drs               # DRS 입력을 바꿔 최저 배율과 복귀 프레임 확인
-npm run test:browser:streets -- --drs              # HUD 픽셀 비교. --hidpi로 DPR 2 적용
-npm run test:browser:cold                          # 첫 화면 전송량. REDLINE_URL로 공개 빌드도 지원
-npm run test:browser:allocations                   # 직전 빌드와 동일한 JS의 Chrome 힙 할당 표본
-npm run assets:pack                                # 등록된 정규화 GLB와 텍스처 압축
-npm run test:browser:endurance -- chrome --fast    # 6건 가속 재생
-npm run test:browser:endurance -- chrome           # 같은 입력을 실제 시간 간격으로 재생
-npm run test:browser:endurance -- chrome --webgl2  # WebGL2 폴백에서 같은 조건으로 재생
+pnpm run test:browser:languages                     # 언어 전환·저장과 작은 창 배치
+pnpm run test:browser:circuit-controls -- --repeat   # 패드·마우스·키와 코스 변경
+pnpm run test:browser:circuit-production -- --track=north  # 배포본 기록과 고스트
+pnpm run test:browser:circuit-budget                # 주야간 3분씩 양쪽 렌더러
+pnpm run capture:circuit -- --1080p                 # Chrome과 FFmpeg로 8차종 주행 녹화
+pnpm run test:browser:distribution                  # 새 접속과 고정 시드의 첫 호출
+pnpm run test:grip                                  # 시빅 접지 측정·동일 입력 재생
+pnpm run test:straight                              # 직선 가속·재가속과 자갈·선로 진입 후 접지 회복
+pnpm run test:straight -- --stress                  # 27개 부품 조합의 40초 직선 가속·노면 전환 768건
+pnpm run test:reaccel -- --stress                   # 가속을 놓고 조향한 뒤 다시 밟는 1,296건
+pnpm run test:reaccel -- --stress --balance         # 앞뒤 슬립각 차이와 조향각 대비 차체 회전량
+pnpm run test:reaccel -- --stress --repeat          # 코너에서 가속 키를 두 차례 놓고 다시 밟는 4,320건
+pnpm run test:steering                              # 키 해제·아날로그 축 중립·마우스 정지와 반대 이동 비교
+pnpm run test:steering -- --all                      # 8차종 × 3모드에서 좌우 복귀 576조건
+pnpm run test:low-speed                             # 8차종의 순정·2단계 부품 저속 접지 576조건
+pnpm run test:low-speed -- --stress                 # 65km/h 경계·연속 전타·후진과 고속 미끄러짐 후 복귀
+pnpm run test:skills && pnpm run test:road           # 기능·도로주행 시험과 구간 재시작
+pnpm run test:courses                               # 순정 8차종 × 3모드 × 3노면과 동일 입력 재생
+pnpm run test:courses -- --compare=artifacts/courses # 이전 입력과 결과의 차이
+pnpm run test:license                               # 두 시험 재응시·면허 백업 복원·첫 정산
+pnpm run test:browser:center && pnpm run test:browser:road
+pnpm run test:browser:pedal                         # 자유 연습에서 W·↑로 코너와 130km/h 직선 비교
+pnpm run test:browser:steering                      # 마우스 복귀, 앞바퀴 눈금과 재가속 중 드래그
+pnpm run test:browser:license-mouse                 # 마우스 조향으로 두 시험과 첫 정산
+pnpm run test:browser:license -- --full             # 신규 운전자, 두 렌더러와 한영 첫 정산
+pnpm run test:browser:license -- --quota            # 진행 저장 불가 시 같은 탭에서 발급·첫 호출
+pnpm run test:browser:first                         # 시작 전 대기와 타이틀, 조작 안내
+pnpm run test:browser:idle                          # 정지 상태와 재개 후 실제 그리기 횟수·창 크기 복원
+pnpm run test:browser:credits                       # 크레딧과 지도·저작권 고지 다운로드 대조
+pnpm run test:browser:backups                       # 실제 파일 왕복과 복원 취소·저장 실패·다중 탭
+pnpm run test:browser:settings                      # 해상도·감도·음량, 복귀와 저장 차단
+pnpm run test:browser -- chrome fallback            # 기본 경로와 WebGL2 폴백
+pnpm run test:browser:turns                        # 실제 방향키와 WASD로 좌회전
+pnpm run test:browser:conflicts                    # 제동등과 방향지시등
+pnpm run test:browser:continuity -- --routes       # 교통 화면과 64회 주행 중 카메라 투영
+pnpm run test:browser:poles                        # 주간·심야의 기둥 파손과 복구
+pnpm run test:browser:rides                         # 두 도시의 연속 3건, 초광폭 드로우 콜
+pnpm run test:browser:rides -- --webgl2              # 각 경로에 --ko를 추가하면 한국어로 정산
+pnpm run test:browser:streets                       # 같은 위치에서 네 장면 재촬영
+pnpm run test:browser:streets -- --camera           # 시야각·추적 거리·이동 방향 추종 비교
+pnpm run compare:streets -- 이전폴더 이후폴더          # REDLINE_VIEWS_DIR에 담은 장면 대조
+pnpm run test:browser:pace                          # FFmpeg로 속도별 60fps 영상 녹화
+pnpm run test:browser:audio                         # 실제 Chrome에서 채널 방향·음량·재생·음원 수 검사
+pnpm run radio:render                               # 선택 사항. FFmpeg와 libopus로 원곡 다시 합성
+pnpm run test:browser:visibility                    # 네 시간대의 도로·차체·벽 시인성
+pnpm run test:browser:budget                        # 도심 두 경로에서 첫 180초와 정산 포함 210초 비교
+pnpm run test:browser:budget -- --drs               # DRS 입력을 바꿔 최저 배율과 복귀 프레임 확인
+pnpm run test:browser:streets -- --drs              # HUD 픽셀 비교. --hidpi로 DPR 2 적용
+pnpm run test:browser:cold                          # 첫 화면 전송량. REDLINE_URL로 공개 빌드도 지원
+pnpm run test:browser:allocations                   # 직전 빌드와 동일한 JS의 Chrome 힙 할당 표본
+pnpm run assets:pack                                # 등록된 정규화 GLB와 텍스처 압축
+pnpm run test:browser:endurance -- chrome --fast    # 6건 가속 재생
+pnpm run test:browser:endurance -- chrome           # 같은 입력을 실제 시간 간격으로 재생
+pnpm run test:browser:endurance -- chrome --webgl2  # WebGL2 폴백에서 같은 조건으로 재생
 ```
 
 ### 별도 호환성 검사
@@ -274,12 +274,12 @@ npm run test:browser:endurance -- chrome --webgl2  # WebGL2 폴백에서 같은 
 Firefox·WebKit과 실제 Safari의 추가 확인 및 보강은 Chrome 개발 이후에 진행합니다. `test:browser:endurance`에 브라우저를 지정하지 않으면 세 엔진이 모두 실행됩니다.
 
 ```bash
-npx playwright install firefox webkit
-npm run test:browser -- firefox webkit
-npm run test:browser:endurance -- firefox webkit
+pnpm exec playwright install firefox webkit
+pnpm run test:browser -- firefox webkit
+pnpm run test:browser:endurance -- firefox webkit
 ```
 
-Safari에서는 `npm run build` 후 `npm run test:browser:local`을 실행하고 표시된 주소를 새 비공개 창에서 여세요. 게임을 조작하지 않고 창을 앞에 두면 여섯 번의 정산과 새로고침 후 저장값을 대조합니다. 완료 시 화면에 `PASS`가 나타납니다. 기존 저장값이 있으면 검사를 중단합니다. 확인 후 창을 닫고 터미널에서 Ctrl+C를 누르세요. 이 검사는 Safari의 원격 자동화를 사용하지 않습니다.
+Safari에서는 `pnpm run build` 후 `pnpm run test:browser:local`을 실행하고 표시된 주소를 새 비공개 창에서 여세요. 게임을 조작하지 않고 창을 앞에 두면 여섯 번의 정산과 새로고침 후 저장값을 대조합니다. 완료 시 화면에 `PASS`가 나타납니다. 기존 저장값이 있으면 검사를 중단합니다. 확인 후 창을 닫고 터미널에서 Ctrl+C를 누르세요. 이 검사는 Safari의 원격 자동화를 사용하지 않습니다.
 
 Playwright 검사에서 생성한 화면과 수치, 정산별 저장 비교 결과는 `artifacts/browser/`에 남습니다. [출시 검증 기록](docs/validation-1.0.0.md)과 [선택적 사람 평가](docs/human-playtest.md)를 구분했습니다.
 

@@ -592,7 +592,7 @@ async function main(): Promise<void> {
   }
   console.log('');
   console.log(
-    '- These 16 samples allow repositioning and the economy check uses simulated income. Run npm run test:driving for continuous driving and settlement-based progression.',
+    '- These 16 samples allow repositioning and the economy check uses simulated income. Run pnpm run test:driving for continuous driving and settlement-based progression.',
   );
 }
 

@@ -84,7 +84,7 @@ def check_candidate(folder, root):
     else:
       revision = check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     sources = [
-      "src", "public", "package-lock.json", "package.json", "index.html", "vite.config.ts",
+      "src", "public", "pnpm-lock.yaml", "pnpm-workspace.yaml", "package.json", "index.html", "vite.config.ts",
       "assets-manifest.json", "LICENSE", "scripts/shipping.ts", "scripts/generate-licenses.mjs",
       "scripts/pack-assets.mjs", "tsconfig.json",
     ]

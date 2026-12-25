@@ -6,6 +6,12 @@ import project from '../package.json' with { type: 'json' };
 
 const runtime = Object.keys(project.dependencies).map((id) => 'node_modules/' + id + '/');
 
+// pnpm resolves dependencies into node_modules/.pnpm/<store-id>/node_modules/<pkg>/...
+function dependencyPath(file: string): string {
+  const pnpm = /^node_modules\/\.pnpm\/[^/]+\/(node_modules\/.+)$/.exec(file);
+  return pnpm?.[1] ?? file;
+}
+
 // Inspect module IDs before minification can obscure a test bridge. Browser
 // probes deliberately build into temporary folders outside the shipping dist.
 export function shippingModule(id: string, root: string): boolean {
@@ -14,8 +20,9 @@ export function shippingModule(id: string, root: string): boolean {
   const file = relative(root, id).split(sep).join('/');
   if (file === 'index.html' || file === 'assets-manifest.json') return true;
   if (file.startsWith('src/')) return !file.startsWith('src/debug/');
+  const pkgFile = dependencyPath(file);
   return runtime.some(
-    (name) => file.startsWith(name) && !file.slice(name.length).includes('node_modules/'),
+    (name) => pkgFile.startsWith(name) && !pkgFile.slice(name.length).includes('node_modules/'),
   );
 }
 
@@ -50,7 +57,7 @@ export function shipping(): Plugin {
         resolve(root, 'artifacts/vite-manifest.json'),
       );
     },
-    // npm run dev has no staged dist. Offer the same notice and map URLs
+    // pnpm run dev has no staged dist. Offer the same notice and map URLs
     // directly from the registered files without exposing arbitrary paths.
     configureServer(server) {
       const files = new Map<string, string>();

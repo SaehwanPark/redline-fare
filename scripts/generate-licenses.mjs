@@ -100,7 +100,7 @@ const notices = softwareNotices(manifest.software);
 const lines = [
   '# Assets & Data License Attribution',
   '',
-  'This file is auto-generated from [`assets-manifest.json`](assets-manifest.json) via `npm run licenses:generate`.',
+  'This file is auto-generated from [`assets-manifest.json`](assets-manifest.json) via `pnpm run licenses:generate`.',
   'Source code is licensed separately under the MIT License in [`LICENSE`](LICENSE).',
   '',
   '| Path | Purpose | Author | License | Modified | Lazy | Source |',
@@ -117,7 +117,7 @@ lines.push('');
 const attribution = lines.join('\n');
 if (process.argv.includes('--dist')) {
   if (fs.readFileSync(OUTPUT_PATH, 'utf8').replaceAll('\r\n', '\n') !== attribution) {
-    throw new Error('ASSETS_LICENSE.md is stale. Run npm run licenses:generate.');
+    throw new Error('ASSETS_LICENSE.md is stale. Run pnpm run licenses:generate.');
   }
   const dist = path.join(ROOT, 'dist');
   function stage(source, destination) {

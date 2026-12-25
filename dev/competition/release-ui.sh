@@ -33,11 +33,11 @@ for task in "$@"; do
     mixed-finish)
       run_check "$task" node --import tsx dev/competition/race-browser.ts --mixed ;;
     circuit-controls|cold|credits|backups|license-mouse)
-      run_check "$task" npm run "test:browser:$task" ;;
+      run_check "$task" pnpm run "test:browser:$task" ;;
     license)
-      run_check "$task" npm run test:browser:license -- --full ;;
+      run_check "$task" pnpm run test:browser:license -- --full ;;
     quota)
-      run_check "$task" npm run test:browser:license -- --quota --full ;;
+      run_check "$task" pnpm run test:browser:license -- --quota --full ;;
     controls|storage|reconnect)
       REDLINE_VIEWS_DIR="$root/menu" run_check "$task" node --import tsx "dev/legends/$task.ts" ;;
     *) echo "Unknown check $task" >&2; exit 2 ;;

@@ -1,6 +1,6 @@
 # Assets & Data License Attribution
 
-This file is auto-generated from [`assets-manifest.json`](assets-manifest.json) via `npm run licenses:generate`.
+This file is auto-generated from [`assets-manifest.json`](assets-manifest.json) via `pnpm run licenses:generate`.
 Source code is licensed separately under the MIT License in [`LICENSE`](LICENSE).
 
 | Path | Purpose | Author | License | Modified | Lazy | Source |

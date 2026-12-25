@@ -60,7 +60,7 @@ async function matrix(dir: string, before?: string) {
         if (previous) assert.deepEqual(previous.config, config, 'Mismatched recording ' + name);
         const run = await runCourse(config, previous?.input);
         const path = join(dir, file);
-        const command = 'npm run test:courses -- --replay=' + JSON.stringify(path);
+        const command = 'pnpm run test:courses -- --replay=' + JSON.stringify(path);
         writeFileSync(path, JSON.stringify({ commit, command, ...run }) + '\n');
         const errors = checkRun(run);
         const baseline = compareMetrics(run.result.metrics, reference);
