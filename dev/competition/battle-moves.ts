@@ -46,7 +46,7 @@ async function drive(
       log: number[][] = [],
       changes: number[][] = [];
     let front = leader;
-    while (judge.decision === 'running' && i < axes.length) {
+    while (judge.racing && i < axes.length) {
       const u = driver.input;
       if (!tape) {
         if (slow) driver.roll(a, 12);
@@ -84,7 +84,7 @@ async function drive(
         assert.equal(clear, 120);
         assert(!judge.over && progress.every((p) => p.finish < 0));
       }
-      if (progress.some((p) => p.finish < 0)) assert.equal(judge.decision, 'running');
+      if (progress.some((p) => p.finish < 0)) assert(judge.racing);
       assert(
         Number.isFinite(
           a.state.speedMs + b.state.speedMs + progress[0]!.distance + progress[1]!.distance,

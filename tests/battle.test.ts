@@ -30,7 +30,7 @@ function start(rule: 'classic' | 'breakaway' = 'classic') {
 }
 
 describe.each(['classic', 'breakaway'] as const)('%s finish order', (rule) => {
-  it('keeps a clean pass live until both cross, including a close sprint', () => {
+  it('locks a clean pass while the other car runs out, including a close sprint', () => {
     const {
       judge,
       cars: [, chase],
@@ -50,8 +50,10 @@ describe.each(['classic', 'breakaway'] as const)('%s finish order', (rule) => {
     expect(judge.decision).toBe('running');
     chase.distance = 15.1;
     finish(1);
+    expect(judge.decision).toBe('pass');
+    expect(judge.over).toBe(false);
     run(40, true);
-    expect(judge.decision).toBe('running');
+    expect(judge.decision).toBe('pass');
     finish(0);
     expect(judge.decision).toBe('pass');
     expect(judge.winner).toBe(1);
@@ -164,7 +166,7 @@ describe('progress', () => {
 });
 
 describe('rounds and violations', () => {
-  it.each([359, 359.999, 360, 360.001, 361])(
+  it.each([359, 359.9, 359.999, 360, 360.001, 360.1, 361])(
     'only awards a time margin in Breakaway at %f ticks',
     (gap) => {
       for (const rule of ['classic', 'breakaway'] as const) {
@@ -260,4 +262,60 @@ describe('rounds and violations', () => {
     judge.advance(2, cars, false);
     expect(judge.started).toBe(false);
   });
+});
+
+it.each([0, 1] as const)(
+  'locks a win against leader %i even on a later fault or stall',
+  (leader) => {
+    for (const fault of [null, 'reverse', 'recovery'] as const) {
+      const judge = new BattleJudge({ ...defaultBattle, leader }, 4);
+      const a = car(10),
+        b = car(0);
+      const cars = leader ? [b, a] : [a, b];
+      judge.advance(1, cars, false);
+      b.distance = 16;
+      b.finish = 2;
+      judge.advance(2, cars, false);
+      expect(judge).toMatchObject({
+        winner: 1 - leader,
+        decision: 'pass',
+        decidedAt: 2,
+        over: false,
+      });
+      if (fault === 'recovery') judge.concede(leader, fault);
+      else a.fault = fault;
+      for (let i = 3; i <= 3602; i++) judge.advance(i, cars, true);
+      expect(judge).toMatchObject({
+        winner: 1 - leader,
+        decision: 'pass',
+        decidedAt: 2,
+        over: true,
+      });
+    }
+  },
+);
+it('discards all transient state on 100 consecutive exchanges', () => {
+  const judge = new BattleJudge(defaultBattle, 4);
+  for (let i = 0; i < 100; i++) {
+    const a = car(20),
+      b = car(0);
+    const cars = judge.leader ? [b, a] : [a, b];
+    judge.advance(1, cars, false);
+    a.finish = b.finish = 2;
+    judge.advance(2, cars, true);
+    expect(judge.decision).toBe('swap');
+    judge.next();
+    expect(judge).toMatchObject({
+      round: i + 2,
+      leader: i % 2,
+      decision: 'running',
+      started: false,
+      winner: -1,
+      held: 0,
+      validPass: false,
+      rejection: null,
+      waitingTicks: 0,
+      decidedAt: -1,
+    });
+  }
 });

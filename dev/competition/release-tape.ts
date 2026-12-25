@@ -113,7 +113,7 @@ export async function competitionTape(
         break;
       }
       if (!(game instanceof CircuitField))
-        assert(!game.results && (game instanceof Race || game.judge.decision === 'running'));
+        assert(!game.results && (game instanceof Race || game.judge.racing));
     }
     assert.equal(sim.getPoseRevision(), 0);
     if (!(game instanceof CircuitField)) assert(game.progress.every((c) => !c.fault));

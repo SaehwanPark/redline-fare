@@ -49,6 +49,9 @@ export class BattleJudge {
   private armed = false;
   private previousGain = 0;
   private firstAcross = false;
+  private runOut = false;
+  decidedAt = -1;
+  private tick = 0;
   private lastAdvance = 0;
   waitingTicks = 0;
   validPass = false;
@@ -68,8 +71,11 @@ export class BattleJudge {
   get stalled() {
     return this.secondsToRetire <= 0;
   }
+  get racing() {
+    return this.decision === 'running' || this.runOut;
+  }
   get over() {
-    return this.winner >= 0;
+    return this.winner >= 0 && !this.runOut;
   }
   get chaser() {
     return 1 - this.leader;
@@ -89,6 +95,9 @@ export class BattleJudge {
   private begin() {
     this.decision = 'running';
     this.winner = -1;
+    this.decidedAt = -1;
+    this.tick = 0;
+    this.runOut = false;
     this.started = this.armed = this.firstAcross = this.validPass = false;
     this.rejection = null;
     this.contact = false;
@@ -96,19 +105,27 @@ export class BattleJudge {
     this.held = 0;
   }
   private award(slot: number, reason: Decision) {
+    this.decidedAt = this.tick;
     this.winner = slot;
     this.decision = reason;
   }
   concede(slot: number, reason: 'retire' | 'recovery') {
-    if (!this.over) this.award(1 - slot, reason);
+    if (this.winner < 0) this.award(1 - slot, reason);
+    this.runOut = false;
   }
   advance(tick: number, cars: readonly BattlePosition[], contact: boolean) {
-    if (this.decision !== 'running') return;
+    if (!this.racing) return;
+    this.tick = tick;
     const a = cars[this.leader]!,
       b = cars[this.chaser]!;
     this.contact = contact;
     if (!this.started && b.distance < 0) return;
     this.started = true;
+    if (this.runOut) {
+      if (a.fault || a.finish >= 0) this.runOut = false;
+      else this.waitFor(this.leader, a.distance);
+      return;
+    }
     if (a.fault && b.fault) return this.award(-1, 'both');
     if (a.fault) return this.award(this.chaser, a.fault);
     if (b.fault) return this.award(this.leader, b.fault);
@@ -123,26 +140,32 @@ export class BattleJudge {
       if (a.finish < 0 && b.finish < 0) return;
       this.firstAcross = true;
       this.lastAdvance = a.finish < 0 ? a.distance : b.distance;
+      if (finish && this.validPass) {
+        this.award(this.chaser, 'pass');
+        this.runOut = a.finish < 0;
+        return;
+      }
       if (a.finish < 0 || b.finish < 0) return;
     }
     if (a.finish < 0 || b.finish < 0) {
       // A slow finisher has no time limit. Only retire a stranded car
       // after the other finishes and it fails to advance half a metre.
       const slot = a.finish < 0 ? this.leader : this.chaser;
-      const distance = cars[slot]!.distance;
-      if (distance >= this.lastAdvance + 0.5) {
-        this.lastAdvance = distance;
-        this.waitingTicks = 0;
-      } else {
-        this.waitingTicks++;
-        if (this.stalled) this.concede(slot, 'retire');
-      }
+      this.waitFor(slot, cars[slot]!.distance);
       return;
     }
-    if (b.finish < a.finish && this.validPass) return this.award(this.chaser, 'pass');
     if (this.setup.rule === 'breakaway' && b.finish - a.finish >= 360)
       return this.award(this.leader, 'breakaway');
     this.award(-1, 'swap');
+  }
+  private waitFor(slot: number, distance: number) {
+    if (distance >= this.lastAdvance + 0.5) {
+      this.lastAdvance = distance;
+      this.waitingTicks = 0;
+    } else {
+      this.waitingTicks++;
+      if (this.stalled) this.concede(slot, 'retire');
+    }
   }
   private checkPass(gain: number, outside: boolean, finish: boolean) {
     // A later excursion still costs speed, but cannot undo an earned lead.

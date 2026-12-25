@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.68.1] - 2026-12-25
+
+- Lock a clean pass at the finish and show rejected attempts and upcoming roles in both languages.
+
 ## [1.68.0] - 2026-12-25
 
 - Keep an earned battle pass through a later solo excursion while retaining contact, repass and disqualification checks.

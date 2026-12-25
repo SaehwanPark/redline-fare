@@ -94,7 +94,7 @@ export class Battle {
   step(input: Readonly<RawInputFrame>) {
     const { judge, field, progress } = this;
     if (judge.over) return;
-    if (judge.decision !== 'running') {
+    if (!judge.racing) {
       if (++this.delay >= 150) {
         judge.next();
         field.reset(judge.leader, false);

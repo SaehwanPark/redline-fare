@@ -38,7 +38,7 @@ for (const id of ['gp', 'north', 'south'] as const)
         b = game.field.cars[1]!;
       let hits = 0,
         off = 0;
-      while (game.judge.decision === 'running' && game.ticks < 50000) {
+      while (game.judge.racing && game.ticks < 50000) {
         game.step(game.judge.started ? a.driver.drive(game.field.cars, 0) : a.driver.input);
         if (a.contact.began) hits++;
         if (!game.progress[1]!.inside) off++;
