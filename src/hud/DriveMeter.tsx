@@ -1,0 +1,61 @@
+import type { ComponentChildren } from 'preact';
+import type { HudSnapshot, VehicleSnapshot } from '../shared/types';
+import { textFor } from './messages';
+import type { Language } from '../shared/driver-settings';
+import './instruments.css';
+
+type Readout = Pick<HudSnapshot, 'gear' | 'speedKmh' | 'engineRpm' | 'maxRpm'> &
+  Pick<VehicleSnapshot, 'track'>;
+interface Props {
+  source: Readonly<Readout>;
+  language: Language;
+  kind: 'hud-tacho' | 'ct-speed' | 'dc-speed' | 'mp-speed';
+  warning?: boolean;
+  children?: ComponentChildren;
+}
+
+export function DriveMeter({ source: v, language, kind, warning, children }: Props) {
+  const t = textFor(language);
+  const motor = v.track?.cylinders === 0 ? v.track.electric : undefined;
+  const rpm = Math.round(motor?.motorRpm ?? v.engineRpm);
+  const percent = Math.max(0, Math.min(100, (rpm / Math.max(1, v.maxRpm)) * 100));
+  const gear = v.gear < 0 ? 'R' : !v.gear ? 'N' : motor ? 'D' : String(v.gear);
+  const speed = Math.round(Math.abs(v.speedKmh));
+  const Value = kind === 'ct-speed' ? 'strong' : kind === 'hud-tacho' ? 'span' : 'b';
+  return (
+    <section class={'drive-meter ' + kind} aria-label={t('instruments')}>
+      <div class="meter-transmission">
+        <div class="hud-gear" aria-label={t('Gear') + ' ' + gear}>
+          {gear}
+        </div>
+        <div class="hud-unit">km/h</div>
+      </div>
+      <Value
+        class={
+          'meter-digits' + (kind === 'hud-tacho' ? ' hud-speed' : '') + (warning ? ' dc-warn' : '')
+        }
+      >
+        {speed}
+      </Value>
+      <div class="meter-power">
+        <div class="meter-rpm">
+          {rpm} <em>{motor ? 'EV RPM' : 'RPM'}</em>
+        </div>
+        <div
+          class="hud-rpm-track"
+          role="progressbar"
+          aria-valuenow={Math.round(percent)}
+          aria-label={
+            motor ? (language === 'en' ? 'Motor speed' : '모터 회전수') : t('Engine speed')
+          }
+        >
+          <div
+            class={'hud-rpm-fill' + (percent > 84 ? ' is-redline' : '')}
+            style={{ transform: 'scaleX(' + percent / 100 + ')' }}
+          />
+        </div>
+      </div>
+      <div class="meter-status">{children}</div>
+    </section>
+  );
+}

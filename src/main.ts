@@ -897,6 +897,7 @@ async function bootstrap(): Promise<void> {
         if (title) cityInput.titleTime = title.seconds;
       } else cityInput = undefined;
 
+      renderer.reserveInstruments(!title);
       const perf = renderer.renderFrame(
         sim.getSnapshot(),
         alpha,

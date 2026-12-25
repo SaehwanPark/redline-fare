@@ -1,3 +1,4 @@
+import { DriveMeter } from './hud/DriveMeter';
 import { SteeringGauge } from './hud/SteeringGauge';
 import { TireStatus } from './hud/TireStatus';
 import { ExamNotice } from './hud/ExamNotice';
@@ -146,16 +147,20 @@ export async function openRoad(
               frontWheelRad={v.wheels[0].steerAngleRad}
             />
           )}
-          <div class="dc-card dc-speed">
+          <DriveMeter
+            kind="dc-speed"
+            source={v}
+            language={settings.language}
+            warning={exam.speeding}
+          >
             <div class="dc-tires">
               <TireStatus cue={v.tireCue} language={settings.language} />
             </div>
             <small>{nav.currentStreetName}</small>
-            <b class={exam.speeding ? 'dc-warn' : ''}>{Math.round(v.speedKmh)}</b> km/h{' '}
             <span>
               {t('제한', 'Limit')} {exam.limit}
             </span>
-          </div>
+          </DriveMeter>
         </footer>
         {modal && (
           <div class="dc-back">

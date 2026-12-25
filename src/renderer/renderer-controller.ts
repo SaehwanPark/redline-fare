@@ -531,7 +531,16 @@ export class RendererController {
     );
   }
 
+  private instruments = false;
+  reserveInstruments(enabled: boolean) {
+    if (this.instruments === enabled) return;
+    this.instruments = enabled;
+    this.container.classList.toggle('with-instruments', enabled);
+    this.handleResize();
+  }
+
   dispose(): void {
+    this.container.classList.remove('with-instruments');
     window.removeEventListener('resize', this.handleResize);
     this.headlights?.map?.dispose();
     this.headlights?.dispose();

@@ -96,6 +96,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   input.setControlResponse(settings.keyboard, settings.mouse, settings.freelook);
   const assist = sim.getPreset().assist;
   input.setSteeringAssist(assist);
+  renderer.reserveInstruments(true);
   renderer.setGraphics(settings.graphics);
   renderer.resetVisuals(sim.getSnapshot());
   const count = sim.getConeCount(),

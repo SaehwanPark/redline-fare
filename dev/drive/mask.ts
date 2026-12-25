@@ -34,7 +34,9 @@ export function mask(renderer: RendererController) {
     c.width = innerWidth;
     c.height = innerHeight;
     const ctx = c.getContext('2d')!;
-    ctx.drawImage(renderer.getDomElement(), 0, 0, c.width, c.height);
+    const canvas = renderer.getDomElement();
+    const rect = canvas.getBoundingClientRect();
+    ctx.drawImage(canvas, rect.left, rect.top, rect.width, rect.height);
     const raw = ctx.getImageData(0, 0, c.width, c.height);
     const d = raw.data;
     for (let i = 0; i < d.length; i += 4) {
