@@ -55,7 +55,7 @@ export async function battleTape(
     const u = { ...pilot.input };
     const frames = [];
     const sample = padReader();
-    while (judge.decision === 'running' && game.ticks < stop) {
+    while (judge.racing && game.ticks < stop) {
       if (judge.started) {
         Object.assign(u, pilot.drive(field.cars, 0));
         drive?.(game, u);
@@ -64,7 +64,7 @@ export async function battleTape(
         u.throttle = 1;
       }
       const pad = sample(u);
-      for (let i = 0; i < 2 && judge.decision === 'running'; i++) game.step(u);
+      for (let i = 0; i < 2 && judge.racing; i++) game.step(u);
       const v = sim.getSnapshot();
       const a = progress[0]!,
         b = progress[1]!;

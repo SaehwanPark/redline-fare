@@ -25,7 +25,7 @@ export async function drive(seconds: number) {
         controls.button(7, 1);
         return;
       }
-      if (game.judge.decision !== 'running' || progress[0]!.finish >= 0) {
+      if (!game.judge.racing || progress[0]!.finish >= 0) {
         axes[0] = 0;
         controls.button(7, 0);
         controls.button(6, 0);
@@ -104,7 +104,7 @@ export async function drive(seconds: number) {
             throw Error('Invalid run at ' + game.ticks);
           counter.webgpu = counter.webgl2 = 0;
           controls.input();
-          if (judge.decision !== 'running') {
+          if (!judge.racing) {
             resolve();
             return;
           }

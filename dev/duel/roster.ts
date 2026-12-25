@@ -74,7 +74,7 @@ async function run(s: Setup, setup: BattleSetup, tape?: Float64Array) {
     const axes = tape ?? new Float64Array(3 * 120 * 180);
     let n = 0,
       hits = 0;
-    while (judge.decision === 'running' && n < axes.length) {
+    while (judge.racing && n < axes.length) {
       const u = pilot.input;
       if (tape) {
         u.steer = axes[n]!;

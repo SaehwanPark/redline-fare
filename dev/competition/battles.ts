@@ -60,7 +60,7 @@ async function run(tape?: Float64Array) {
     for (let round = 1; round <= n; round++) {
       assert.equal(judge.round, round);
       assert.equal(judge.leader, (leader + round - 1) % 2);
-      assert(!judge.started && judge.decision === 'running');
+      assert(!judge.started && judge.racing);
       driver.reset();
       const gateLog: number[][] = [],
         contacts: number[] = [],
@@ -79,7 +79,7 @@ async function run(tape?: Float64Array) {
         assert.equal(energy[j], initial[key]);
         assert.equal(v.totalCollisions, 0);
       }
-      while (judge.decision === 'running' && i < axes.length) {
+      while (judge.racing && i < axes.length) {
         const u = driver.input;
         if (!tape) {
           if (judge.started) driver.drive(field.cars, 0);

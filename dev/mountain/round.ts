@@ -36,7 +36,7 @@ export async function runRound(setup: MountainSetup, duel: MountainDuel) {
     const revision = sim.getPoseRevision();
     let rolling = 0,
       waits = 0;
-    while (judge.decision === 'running' && game.ticks < 150000) {
+    while (judge.racing && game.ticks < 150000) {
       const control =
         judge.started && progress[0]!.finish < 0
           ? player.driver.drive(field.cars, 0)
@@ -48,8 +48,7 @@ export async function runRound(setup: MountainSetup, duel: MountainDuel) {
       }
       game.step(control);
       if (!judge.started) rolling++;
-      if (judge.decision === 'running' && (progress[0]!.finish >= 0 || progress[1]!.finish >= 0))
-        waits++;
+      if (judge.racing && (progress[0]!.finish >= 0 || progress[1]!.finish >= 0)) waits++;
       if (
         sim.getPoseRevision() !== revision ||
         !Number.isFinite(player.state.speedKmh + opponent.state.speedKmh)

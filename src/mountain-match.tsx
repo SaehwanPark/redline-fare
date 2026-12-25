@@ -52,7 +52,7 @@ export async function driveBattle(
     settled = false,
     leaving = false;
   function settle() {
-    if (!match || settled || judge.decision === 'running') return;
+    if (!match || settled || judge.racing) return;
     if (!match.series.settle(match.leg, judge)) throw Error('Invalid rival verdict');
     settled = true;
     match.store.save(match.series);
