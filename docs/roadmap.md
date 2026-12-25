@@ -15,7 +15,7 @@
 | Phase | 목표 | 구현 순서 |
 | --- | --- | --- |
 | [51](drive.md#phase-51) | 배틀 승패와 역할 교대 | [✓ 51A #203](https://github.com/SaehwanPark/redline-fare/issues/203) · [✓ 51B #204](https://github.com/SaehwanPark/redline-fare/issues/204) |
-| [52](drive.md#phase-52) | 결승 뒤 대기 설정 | [52A #205](https://github.com/SaehwanPark/redline-fare/issues/205) · [52B #206](https://github.com/SaehwanPark/redline-fare/issues/206) |
+| [52](drive.md#phase-52) | 결승 뒤 대기 설정 | [✓ 52A #205](https://github.com/SaehwanPark/redline-fare/issues/205) · [52B #206](https://github.com/SaehwanPark/redline-fare/issues/206) |
 | [53](drive.md#phase-53) | 전방 시야와 계기판 | [53A #207](https://github.com/SaehwanPark/redline-fare/issues/207) · [53B #208](https://github.com/SaehwanPark/redline-fare/issues/208) |
 | [54](drive.md#phase-54) | 산길과 서킷 미니맵 | [54A #209](https://github.com/SaehwanPark/redline-fare/issues/209) · [54B #210](https://github.com/SaehwanPark/redline-fare/issues/210) |
 | [55](drive.md#phase-55) | 세 주행과 운전 연습 | [55A #211](https://github.com/SaehwanPark/redline-fare/issues/211) |
