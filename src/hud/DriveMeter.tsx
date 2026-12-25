@@ -11,10 +11,11 @@ interface Props {
   language: Language;
   kind: 'hud-tacho' | 'ct-speed' | 'dc-speed' | 'mp-speed';
   warning?: boolean;
+  model?: string;
   children?: ComponentChildren;
 }
 
-export function DriveMeter({ source: v, language, kind, warning, children }: Props) {
+export function DriveMeter({ source: v, language, kind, warning, model, children }: Props) {
   const t = textFor(language);
   const motor = v.track?.cylinders === 0 ? v.track.electric : undefined;
   const rpm = Math.round(motor?.motorRpm ?? v.engineRpm);
@@ -23,7 +24,10 @@ export function DriveMeter({ source: v, language, kind, warning, children }: Pro
   const speed = Math.round(Math.abs(v.speedKmh));
   const Value = kind === 'ct-speed' ? 'strong' : kind === 'hud-tacho' ? 'span' : 'b';
   return (
-    <section class={'drive-meter ' + kind} aria-label={t('instruments')}>
+    <section
+      class={'drive-meter ' + kind}
+      aria-label={(model ? model + ' ' : '') + t('instruments')}
+    >
       <div class="meter-transmission">
         <div class="hud-gear" aria-label={t('Gear') + ' ' + gear}>
           {gear}

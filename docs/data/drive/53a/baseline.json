@@ -1,0 +1,42 @@
+[
+  {
+    "name": "city-gpu",
+    "font": "95.4px",
+    "height": 69.06961059570312
+  },
+  {
+    "name": "practice-gpu",
+    "font": "34.425px",
+    "height": 24.920082092285156
+  },
+  {
+    "name": "circuit-gpu",
+    "font": "58.275px",
+    "height": 42.18748474121094
+  },
+  {
+    "name": "mountain-gpu",
+    "font": "36px",
+    "height": 26.064001083374023
+  },
+  {
+    "name": "city-gl",
+    "font": "95.4px",
+    "height": 69.06961059570312
+  },
+  {
+    "name": "practice-gl",
+    "font": "34.425px",
+    "height": 24.920082092285156
+  },
+  {
+    "name": "circuit-gl",
+    "font": "58.275px",
+    "height": 42.18748474121094
+  },
+  {
+    "name": "mountain-gl",
+    "font": "36px",
+    "height": 26.064001083374023
+  }
+]

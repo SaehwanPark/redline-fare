@@ -562,9 +562,13 @@ export class RendererController {
     const w = Math.max(this.container.clientWidth, 1);
     const h = Math.max(this.container.clientHeight, 1);
     const nativeDpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.cameraRig.setAspect(w / h);
+    const inset = this.instruments
+      ? parseFloat(getComputedStyle(this.container, '::after').height) || 0
+      : 0;
+    const road = Math.max(1, h - Math.round(inset));
+    this.cameraRig.setAspect(w / road);
     this.renderer.setPixelRatio(nativeDpr * this.drs.getScale());
-    this.renderer.setSize(w, h);
+    this.renderer.setSize(w, h, road);
   };
 }
 

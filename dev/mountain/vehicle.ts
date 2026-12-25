@@ -112,7 +112,7 @@ try {
       );
       assert.equal(v.id, id);
       assert(v.body >= 7 && v.wheels === 4 && offset < 0.013 && v.calls > 0 && v.calls <= 100);
-      assert(accel.view.guide && hud?.includes('rpm') && hud.includes('km/h'));
+      assert(accel.view.guide && hud?.toLowerCase().includes('rpm') && hud.includes('km/h'));
       assert(
         a.state === 'running' &&
           a.rms > 0.0001 &&

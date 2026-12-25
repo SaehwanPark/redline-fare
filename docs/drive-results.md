@@ -9,6 +9,15 @@
 3. `node --import tsx dev/drive/verdict.ts`와 `node --import tsx dev/drive/wait.ts`로 GP와 하루나산 화면·안내 영역·깊이 검사를 통과한 차량 마스크를 저장한다. `node --import tsx dev/drive/regions.ts 51b 52a`는 FFmpeg로 프레임을 읽어 겹침을 계산한다. 51B의 우측 계기판이 보닛과 겹친 면적은 최대 4,130픽셀이다. 이 값은 53A에서 비교할 기존 패널 전체의 면적이며 속도 숫자만 측정한 값과 구분한다.
 4. 52A의 `node --import tsx dev/drive/budget.ts`는 심야 GP와 산길에서 관전 중의 카메라·경관·양쪽 차량을 측정한다. 브라우저에서 플레이어의 완료 상태만 주입하고 AI가 달리는 동안 360틱을 준비한 뒤, 1440×900에서 실제 60초와 7,200틱을 모두 채운다. `artifacts/drive/budget`의 각 표본은 프레임 간격(ms), 물리 틱, 렌더러 통계와 네이티브 호출 중 큰 값 순이다. `node --import tsx dev/drive/audit.ts`는 [보관한 표본](data/drive/52a)을 다시 집계한다.
 
+<a id="meters"></a>
+
+### 속도와 회전수 비교
+
+- 1.69.1 빌드 폴더를 `REDLINE_BUILD_DIR`로 지정해 `node --import tsx dev/drive/old-dials.ts`로 [기존 높이](data/drive/53a/baseline.json)를 측정한다. Chrome 159의 CSS 글꼴과 굵기에 맞춰 Canvas 2D의 숫자 100 잉크 높이를 구한다. 가로 중앙은 DOM Range의 숫자 영역으로 따로 계산한다.
+- `node --import tsx dev/drive/dials.ts`는 네 환경 × 주간·심야 × Chrome 두 경로 × 3개 해상도를 검사한다. 도심은 면허 발급본과 시드 71, 나머지는 기본 차량에서 첫 가속 입력을 적용한다. 조명을 해당 시각으로 고정한다. 0/R, 99/N, 100/4, 400/D는 계기판에 주입한 표시 경계값이다. 내연기관 6,900RPM과 모터 14,600RPM, 벽 접촉 출력 제한도 화면 상태로 주입한다. 실제 최고속이나 변속 성능으로 해석하지 않는다.
+- `artifacts/drive/53a`에 400km/h 표시의 화면·영역·차량 마스크와 네 입력의 숫자 위치를 저장한다. [검사값](data/drive/53a/digits.json.gz)에 픽셀 수와 표시 영역도 남긴다. 3D 버퍼 해상도는 그대로 유지하고 계기판 높이를 뺀 영역에 카메라 종횡비를 맞춘다. `pnpm run test:browser:streets -- --drs`로 동적 해상도 전환 시 도심 4장면의 표시를 대조한다.
+- `node --import tsx dev/drive/budget.ts --all`에서 1440×900 심야 8대 GP와 하루나산 두 대의 관전, 시내 첫 호출 대기와 자유 연습 정지를 각각 60초씩 기록한다. `node --import tsx dev/drive/audit.ts docs/data/drive/53a race mountain city practice`로 보관한 표본을 확인한다.
+
 ## 51A · #203 · 1.68.0
 
 57b5613에서 삭제 상태였던 package.json은 48e15ef의 원본을 복원했다. pnpm install --frozen-lockfile 후 `pnpm exec vitest run tests/battle* tests/circuit-decks* tests/mountain-{pass,rivals}*` 92건 통과. tests/battle-pass.test.ts의 무작위성 없는 120Hz 상태열은 실제 GP·하루나 양방향의 마지막 150m부터 140m를 사용한다. 두 역할에서 4m 초과 120틱 유지 후 250틱 단독 이탈 시 기존 6건 모두 인정이 사라졌다. 수정 뒤 48조건을 두 번씩 재생해 양측 거리·접촉·노면·결승·판정이 일치하고 540틱 후행 선착이 유지됐다. 접촉·이탈 중 시도와 단순 겹침은 교대, 완전 분리 후 재추월은 승리, 실격은 우선했다. 후속 대기는 tests/battle.test.ts에서 별도로 확인했다.

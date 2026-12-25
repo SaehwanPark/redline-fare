@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { useLicense } from '../browser/licensed';
 import { lab } from './lab';
 
 const args = process.argv.slice(2);
@@ -10,7 +11,13 @@ mkdirSync(dir, { recursive: true });
 const site = await lab();
 try {
   for (const gl of [false, true])
-    for (const route of args.includes('--race') ? ['race'] : ['mountain', 'gp']) {
+    for (const route of args.includes('--all')
+      ? ['race', 'mountain', 'city', 'practice']
+      : args.includes('--race')
+        ? ['race']
+        : args.includes('--local')
+          ? ['city', 'practice']
+          : ['mountain', 'gp']) {
       if (
         (args.includes('--gl') && !gl) ||
         (args.includes('--gpu') && gl) ||
@@ -20,38 +27,65 @@ try {
         continue;
       const mountain = route === 'mountain';
       const page = await site.open(gl, gl, 1440, { waitForFinish: true, muted: false });
-      await page.keyboard.press(mountain ? 'h' : 'c');
-      if (mountain) await page.locator('.mp-rule').selectOption('classic');
-      else if (route === 'race') {
-        await page.locator('.ct-race').click();
-        await page.locator('.ct-count').selectOption('8');
+      if (route === 'city') {
+        await useLicense(page);
+        await page.goto(page.url() + '?seed=71');
+        await page.locator('.title-drive').click();
+        await page.waitForFunction(() => !!window.driveCity);
+        await page.evaluate(() => window.driveCity!.time('late_night'));
+      } else if (route === 'practice') {
+        await page.goto(page.url() + '?center=practice&subject=free&skip=1');
+        await page.locator('.dc-speed').waitFor();
+        await page.evaluate(() => {
+          window.driveHooks.renderer.circuitTime = 'late_night';
+          window.driveHooks.step = window.driveStep;
+        });
       } else {
-        await page.locator('.ct-battle').click();
-        await page.locator('.ct-battle-route select').first().selectOption('3');
+        await page.keyboard.press(mountain ? 'h' : 'c');
+        if (mountain) await page.locator('.mp-rule').selectOption('classic');
+        else if (route === 'race') {
+          await page.locator('.ct-race').click();
+          await page.locator('.ct-count').selectOption('8');
+        } else {
+          await page.locator('.ct-battle').click();
+          await page.locator('.ct-battle-route select').first().selectOption('3');
+        }
+        await page.locator('select:has(option[value=late_night])').selectOption('late_night');
+        await page.locator(mountain ? '.mp-go' : '.ct-go').click();
+        await page.locator(route === 'race' ? '.ct-race-clock' : '.ct-duel-clock').waitFor();
       }
-      await page.locator('select:has(option[value=late_night])').selectOption('late_night');
-      await page.locator(mountain ? '.mp-go' : '.ct-go').click();
-      await page.locator(route === 'race' ? '.ct-race-clock' : '.ct-duel-clock').waitFor();
       await page.keyboard.press('Shift');
       const { samples, backend, elapsed, ticks } = await page.evaluate(async (seconds) => {
-        const game = document.querySelector('.ct-race-clock')
-          ? window.driveRace
-          : window.driveBattle;
-        const { field, progress } = game;
-        const { renderer } = window.driveHooks;
-        const me = field.cars[0]!;
-        // Deliberately isolate the spectator camera. Start it with both cars
-        // live near the grid for the worst-case close-up and run the real AI.
-        if ('judge' in game) {
-          while (!game.judge.started && game.ticks < 2000) window.driveStep(me.driver.roll(me, 12));
-          if (!game.judge.started) throw Error('No start');
-        } else {
-          while (game.countdown || game.ticks < 60)
-            window.driveStep(me.driver.drive(field.cars, 0));
+        const game = !document.querySelector('.ct-race-clock,.ct-duel-clock')
+          ? null
+          : document.querySelector('.ct-race-clock')
+            ? window.driveRace
+            : window.driveBattle;
+        const { renderer, sim } = window.driveHooks;
+        const clock = game ?? {
+          get ticks() {
+            return sim.getSnapshot().tick;
+          },
+          over: false,
+        };
+        if (game) {
+          const { field, progress } = game;
+          const me = field.cars[0]!;
+          // Deliberately isolate the spectator camera. Start it with both cars
+          // live near the grid for the worst-case close-up and run the real AI.
+          if ('judge' in game) {
+            while (!game.judge.started && game.ticks < 2000)
+              window.driveStep(me.driver.roll(me, 12));
+            if (!game.judge.started) throw Error('No start');
+          } else {
+            while (game.countdown || game.ticks < 60)
+              window.driveStep(me.driver.drive(field.cars, 0));
+          }
+          progress[0]!.finish = game.ticks;
+          if ('board' in game) game.board.update();
+          window.driveHooks.step = window.driveStep;
         }
-        progress[0]!.finish = game.ticks;
-        if ('board' in game) game.board.update();
-        window.driveHooks.step = window.driveStep;
+        const warm = clock.ticks + 360;
         const c = window.drawCount;
         const raw = new Float64Array((seconds + 5) * 500 * 3);
         let n = 0,
@@ -64,27 +98,27 @@ try {
           const meter = {
             mark(t: number) {
               if (!start && t > deadline) {
-                reject(Error('No spectator camera at ' + game.ticks));
+                reject(Error('Incomplete warmup at ' + clock.ticks));
                 return;
               }
-              if (!start && renderer.spectator && game.ticks >= progress[0]!.finish + 360) {
+              if (!start && (!game || renderer.spectator) && clock.ticks >= warm) {
                 start = last = t;
-                begin = game.ticks;
+                begin = clock.ticks;
               } else if (start) {
                 if (
-                  !renderer.spectator ||
-                  game.over ||
+                  (game && !renderer.spectator) ||
+                  clock.over ||
                   n >= raw.length ||
                   t - start > (seconds + 10) * 1000
                 ) {
-                  reject(Error('Incomplete at ' + game.ticks));
+                  reject(Error('Incomplete at ' + clock.ticks));
                   return;
                 }
                 raw[n++] = t - last;
-                raw[n++] = game.ticks;
+                raw[n++] = clock.ticks;
                 raw[n++] = Math.max(c.webgpu + c.webgl2, renderer.stats.drawCalls);
                 last = t;
-                if (t - start >= seconds * 1000 && game.ticks - begin >= seconds * 120) {
+                if (t - start >= seconds * 1000 && clock.ticks - begin >= seconds * 120) {
                   resolve();
                   return;
                 }
@@ -99,7 +133,7 @@ try {
           samples: Array.from(raw.subarray(0, n)),
           backend: renderer.stats.backendName,
           elapsed: last - start,
-          ticks: game.ticks - begin,
+          ticks: clock.ticks - begin,
         };
       }, seconds);
       await page.close();

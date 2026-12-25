@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { build, preview, type Plugin } from 'vite';
 import { chromium, type Page } from 'playwright';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import type { SessionHooks } from '../../src/center-session';
@@ -11,6 +11,14 @@ import { installDrawCounter } from '../browser/draw-calls';
 
 declare global {
   interface Window {
+    driveReading?: {
+      speedKmh: number;
+      gear: number;
+      engineRpm: number;
+      maxRpm: number;
+      track?: unknown;
+    };
+    driveCity?: { time(stage: string): void };
     driveHooks: SessionHooks;
     driveStep: SessionHooks['step'];
     driveBattle: Battle;
@@ -25,6 +33,20 @@ const probe: Plugin = {
   name: 'drive-samples',
   enforce: 'pre',
   transform(src, id) {
+    if (id.endsWith('/src/main.ts'))
+      return (
+        "import {mask} from '../dev/drive/mask';\n" +
+        src.replace(
+          '      const perf = renderer.renderFrame(',
+          `
+      if (!title && (!window.driveCity || window.driveHooks.renderer!==renderer)) {
+        window.driveHooks={sim,renderer,draw:()=>refreshHud(true)};
+        window.driveMask=()=>mask(renderer);
+        window.driveCity={time:stage=>citySim.setTimeOfDay(stage)};
+      }
+      const perf = renderer.renderFrame(`,
+        )
+      );
     if (id.endsWith('/src/center-session.ts')) {
       return (
         "import {mask} from '../dev/drive/mask';\n" +
@@ -46,7 +68,8 @@ const probe: Plugin = {
   },
 };
 export async function lab(extra: Plugin[] = []) {
-  const outDir = resolve('artifacts/drive/site');
+  mkdirSync('artifacts/drive', { recursive: true });
+  const outDir = mkdtempSync(resolve('artifacts/drive/site-'));
   await build({ logLevel: 'error', build: { outDir }, plugins: [probe, ...extra] });
   const server = await preview({ build: { outDir }, preview: { host: '127.0.0.1', port: 4198 } });
   const url = server.resolvedUrls!.local[0]!;
@@ -86,6 +109,7 @@ export async function lab(extra: Plugin[] = []) {
     async close() {
       await browser.close();
       await server.close();
+      rmSync(outDir, { recursive: true, force: true });
       assert.deepEqual(errors, []);
     },
   };

@@ -140,7 +140,7 @@ export function playFrames({ pads, frame }: { pads: number[][]; frame: number })
       player: a.distance,
       opponent: b.distance,
       gear: v.gear,
-      shown: document.querySelector('.ct-speed i')?.textContent ?? null,
+      shown: document.querySelector('.ct-speed .hud-gear,.ct-speed i')?.textContent ?? null,
       cue: v.tireCue,
       speed: v.speedMs,
       kerb: v.wheels.reduce((n, w, i) => n + (w.grounded && w.surface === 'kerb' ? 1 << i : 0), 0),

@@ -166,7 +166,12 @@ function ActiveMenu({
 function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
   const t = useText();
   return (
-    <DriveMeter kind="hud-tacho" language={snapshot.settings.language} source={snapshot}>
+    <DriveMeter
+      kind="hud-tacho"
+      model={snapshot.presetName}
+      language={snapshot.settings.language}
+      source={snapshot}
+    >
       {snapshot.penalty && (
         <div class="hud-status-row">
           <b class="is-red">{penaltyText(snapshot, snapshot.settings.language === 'en', true)}</b>
