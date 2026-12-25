@@ -66,6 +66,7 @@ export async function lab(extra: Plugin[] = []) {
     await page.addInitScript(installDrawCounter, gl);
     await page.addInitScript(
       ({ key, en, settings }) =>
+        localStorage.getItem(key) ??
         localStorage.setItem(
           key,
           JSON.stringify({ language: en ? 'en' : 'ko', muted: true, ...settings }),

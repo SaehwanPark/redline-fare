@@ -153,6 +153,15 @@ function DisplaySettings({ value, change }: PreferencesProps) {
         />{' '}
         {t('Show route arrows on the road')} <kbd aria-hidden="true">N</kbd>
       </label>
+      <label class="menu-check">
+        <input
+          type="checkbox"
+          name="waitForFinish"
+          checked={value.waitForFinish}
+          onChange={() => change({ waitForFinish: !value.waitForFinish })}
+        />
+        {t('Wait for trailing drivers to finish')}
+      </label>
     </>
   );
 }
@@ -320,7 +329,7 @@ const RESET_LABEL = {
   Audio: 'Reset audio',
 } as const;
 const RESET = {
-  Display: { graphics, guide },
+  Display: { graphics, guide, waitForFinish: DEFAULT_SETTINGS.waitForFinish },
   Controls: { scheme, keyboard, mouse, freelook },
   Assists: { assists: DEFAULT_SETTINGS.assists },
   Audio: { muted, mix },

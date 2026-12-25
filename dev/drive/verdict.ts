@@ -6,7 +6,7 @@ try {
   for (const gl of [false, true])
     for (const night of [false, true]) {
       const en = night !== gl;
-      const page = await site.open(gl, en);
+      const page = await site.open(gl, en, 800, { waitForFinish: true });
       const mountain = night;
       await page.keyboard.press(mountain ? 'h' : 'c');
       if (mountain) await page.locator('.mp-rule').selectOption('classic');

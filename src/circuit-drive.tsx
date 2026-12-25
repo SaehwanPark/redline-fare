@@ -185,6 +185,7 @@ export async function drive(
     const blocked =
       gamepad && !paused && !practice?.done && !game?.results && !session.startForController();
     const actions = {
+      waitForFinish: settings.waitForFinish,
       en: settings.language === 'en',
       paused,
       music:
@@ -246,7 +247,7 @@ export async function drive(
         unsaved={unsaved || !!event?.book.temporary || (lapFailed && !fixed)}
         backup={fixed && lapFailed ? replay?.backedUp : undefined}
         clock={clock}
-        v={v}
+        v={renderer.spectator ?? v}
         mouse={session.input.mousePosition}
         toggle={session.toggle}
         recover={session.restart}
@@ -263,6 +264,20 @@ export async function drive(
     competitionVolume: game ? music.level / 100 : undefined,
     draw,
     blocked: () => (event ? game?.results : game?.over) ?? practice?.done ?? false,
+    settle() {
+      if (!(game instanceof Battle)) return false;
+      if (settings.waitForFinish) {
+        renderer.watchFinisher(game.waiting ? 1 : 0, v);
+        if (game.waiting) {
+          const rival = game.field.cars[1]!;
+          clock.loc.update(rival.state.position, rival.loc.index);
+        }
+        return false;
+      }
+      const advanced = game.settle(24);
+      if (advanced) clock.loc.update(v.position, game.field.cars[0]!.loc.index);
+      return advanced || !game.judge.racing;
+    },
     controls: { onToggleNav3d: toggleGuide },
     menu(e) {
       if (event?.pending) return true;

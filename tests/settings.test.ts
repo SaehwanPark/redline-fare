@@ -82,3 +82,22 @@ it('carries over old preferences and gives current settings priority', () => {
   settings.save(DEFAULT_SETTINGS);
   expect(new SettingsStore(storage).current).toEqual(DEFAULT_SETTINGS);
 });
+
+it('waits only after explicit opt-in, and clears the choice on reset', () => {
+  for (const waitForFinish of [undefined, null, 1, 'true', false, {}])
+    expect(parseDriverSettings({ waitForFinish }).waitForFinish).toBe(false);
+  let saved = '{"guide":false}';
+  const storage = () => ({
+    getItem: () => saved,
+    setItem: (_key: string, value: string) => {
+      saved = value;
+    },
+  });
+  const first = new SettingsStore(storage);
+  expect(first.current.waitForFinish).toBe(false);
+  first.save({ ...first.current, waitForFinish: true });
+  const second = new SettingsStore(storage);
+  expect(second.current).toMatchObject({ guide: false, waitForFinish: true });
+  second.save(DEFAULT_SETTINGS);
+  expect(new SettingsStore(storage).current.waitForFinish).toBe(false);
+});

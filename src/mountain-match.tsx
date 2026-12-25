@@ -93,6 +93,7 @@ export async function driveBattle(
         : label,
       {
         en,
+        waitForFinish: settings.waitForFinish,
         paused,
         pad: false,
         music: null,
@@ -118,7 +119,7 @@ export async function driveBattle(
         )}
         <div class="mp-hud">
           {mountainDash(
-            v,
+            renderer.spectator ?? v,
             guide,
             judge.started && progress[0]!.finish < 0,
             route.to - car.loc.s,
@@ -143,6 +144,16 @@ export async function driveBattle(
       draw,
       competitors: field.sound,
       blocked: () => game.over || settled,
+      settle() {
+        if (settings.waitForFinish) {
+          renderer.watchFinisher(game.waiting ? 1 : 0, v);
+          return false;
+        }
+        if (settled) return false;
+        const refresh = game.settle(24);
+        if (refresh) settle();
+        return refresh || !judge.racing;
+      },
       controls: {
         onToggleNav3d: () => {
           guide.enabled = !guide.enabled;

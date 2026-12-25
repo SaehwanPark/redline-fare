@@ -10,6 +10,8 @@ export interface SessionHooks {
   renderer: RendererController;
   step(input: Readonly<RawInputFrame>): void;
   blocked(): boolean;
+  /** Optional once-per-frame work after stepping, including results that need an immediate redraw. */
+  settle?(): boolean;
   draw(paused: boolean): void;
   restart(): void;
   menu?(event: KeyboardEvent): boolean;
@@ -113,6 +115,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
       input.readInto(raw, dt);
       alpha = sim.loop.advance(dt, tick);
     }
+    const refresh = !paused && (!stopped || !hooks.blocked()) && hooks.settle?.();
     const still = paused || hooks.blocked();
     if (still && !stopped) input.suspend();
     const snap = sim.getSnapshot();
@@ -132,7 +135,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
         city,
       );
       audio.update(snap, still, hooks.competitors ?? city?.npcs);
-      if (still || now - lastHUD >= 50) {
+      if (still || refresh || now - lastHUD >= 50) {
         lastHUD = now;
         hooks.draw(paused);
       }

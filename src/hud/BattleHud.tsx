@@ -19,6 +19,7 @@ export interface ContestPanels {
 }
 export interface ContestActions {
   menuLabel?: string;
+  waitForFinish: boolean;
   music: ComponentChildren;
   series: Crown | null;
   pending: boolean;
@@ -144,17 +145,30 @@ export function battlePanels(
           {t('자동 진입 · 후행 통과 후 조작', 'Auto roll · Drive after chaser crosses')}
         </small>
       </div>
-    ) : judge.over ? null : finished || other.finish >= 0 ? (
+    ) : judge.over ? null : finished && !actions.waitForFinish ? (
+      <div>
+        {judge.setup.rule === 'breakaway' && judge.leader === 0
+          ? t('3초 격차 판정 중', 'Checking the 3 s gap')
+          : t('역할 교대 확인 중', 'Checking role swap')}
+        {(judge.setup.rule === 'classic' || judge.leader !== 0) && (
+          <small>{nextRole(judge.chaser, en)}</small>
+        )}
+      </div>
+    ) : finished || other.finish >= 0 ? (
       <div>
         {judge.winner >= 0 && (
           <small>
-            {judge.winner === 0
-              ? t('추월 승리 확정', 'Pass · Victory secured')
-              : t('상대 추월 승리 확정', 'Pass · Rival wins')}
+            {judge.decision === 'breakaway'
+              ? judge.winner === 0
+                ? t('3초 차 승리 확정', '3 s lead · Victory secured')
+                : t('상대 3초 차 승리', '3 s lead · Rival wins')
+              : judge.winner === 0
+                ? t('추월 승리 확정', 'Pass · Victory secured')
+                : t('상대 추월 승리 확정', 'Pass · Rival wins')}
           </small>
         )}
         {finished
-          ? t('완주 · 상대 대기 중', 'Finished · Waiting for rival')
+          ? t('완주 · 상대 주행 관전', 'Finished · Watching rival')
           : t('상대 완주 · 결승까지 계속 주행', 'Rival finished · Keep driving')}
         {judge.secondsToRetire <= 10 && (
           <small>

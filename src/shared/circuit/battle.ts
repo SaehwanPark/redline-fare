@@ -109,6 +109,9 @@ export class BattleJudge {
     this.winner = slot;
     this.decision = reason;
   }
+  finishRunOut() {
+    this.runOut = false;
+  }
   concede(slot: number, reason: 'retire' | 'recovery') {
     if (this.winner < 0) this.award(1 - slot, reason);
     this.runOut = false;
@@ -122,8 +125,10 @@ export class BattleJudge {
     if (!this.started && b.distance < 0) return;
     this.started = true;
     if (this.runOut) {
-      if (a.fault || a.finish >= 0) this.runOut = false;
-      else this.waitFor(this.leader, a.distance);
+      const slot = 1 - this.winner;
+      const remaining = cars[slot]!;
+      if (remaining.fault || remaining.finish >= 0) this.finishRunOut();
+      else this.waitFor(slot, remaining.distance);
       return;
     }
     if (a.fault && b.fault) return this.award(-1, 'both');
@@ -148,6 +153,14 @@ export class BattleJudge {
       if (a.finish < 0 || b.finish < 0) return;
     }
     if (a.finish < 0 || b.finish < 0) {
+      // The gap becomes irreversible at the boundary. When both cross in
+      // this step, use the interpolated crossing below, never the frame time.
+      if (a.finish >= 0 && this.setup.rule === 'breakaway' && tick - a.finish >= 360) {
+        this.award(this.leader, 'breakaway');
+        this.runOut = true;
+        this.waitFor(this.chaser, b.distance);
+        return;
+      }
       // A slow finisher has no time limit. Only retire a stranded car
       // after the other finishes and it fails to advance half a metre.
       const slot = a.finish < 0 ? this.leader : this.chaser;
