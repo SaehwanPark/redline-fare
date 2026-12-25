@@ -251,3 +251,11 @@
     margin-block: 0.8vh 1.4vh;
   }
 }
+.ct-duel-clock small:empty {
+  display: none;
+}
+.ct-banner small {
+  display: block;
+  margin-top: 0.3em;
+  color: white;
+}

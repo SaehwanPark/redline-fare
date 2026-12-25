@@ -1,7 +1,12 @@
 import type { Crown } from '../shared/circuit/championship';
 import { rivals } from '../shared/circuit/rivals';
 import type { ComponentChildren } from 'preact';
-import type { BattleJudge, BattlePosition, Decision } from '../shared/circuit/battle';
+import type {
+  BattleJudge,
+  BattlePosition,
+  Decision,
+  PassRejection,
+} from '../shared/circuit/battle';
 import type { Section } from '../shared/circuit/practice';
 import { focusPrimary } from './circuit-focus';
 
@@ -27,6 +32,25 @@ export interface ContestActions {
   retire: () => void;
   leave: () => void;
 }
+const rejections: Record<PassRejection, readonly [string, string]> = {
+  contact: ['접촉으로 무효', 'Contact · No pass'],
+  outside: ['코스 이탈로 무효', 'Off track · No pass'],
+  retaken: ['선두 재역전', 'Lead retaken'],
+  overlap: ['차체 겹침으로 무효', 'Overlap · No pass'],
+};
+export function passReason(judge: Readonly<BattleJudge>, en: boolean) {
+  return judge.rejection ? rejections[judge.rejection][en ? 1 : 0] : null;
+}
+export function nextRole(leader: number, en: boolean) {
+  return leader === 0
+    ? en
+      ? 'Next · Leader'
+      : '다음 역할 · 선행'
+    : en
+      ? 'Next · Chaser'
+      : '다음 역할 · 후행';
+}
+
 export function battlePanels(
   judge: Readonly<BattleJudge>,
   cars: readonly BattlePosition[],
@@ -57,6 +81,7 @@ export function battlePanels(
   const ahead = first ? t('내가 선두', 'You lead') : t('상대 선두', 'Rival leads');
   const gap = cars[0]!.distance - cars[1]!.distance;
   const next = judge.decision === 'swap' || judge.decision === 'both';
+  const invalid = passReason(judge, en);
   const label = t('라운드', 'Round') + ' ' + judge.round + ' · ' + role;
   const messages: Record<Decision, string> = {
     pass: t('유효 추월 · 선착', 'Clean pass · First home'),
@@ -100,12 +125,18 @@ export function battlePanels(
         </span>
         <small>
           {finished && !both ? t('상대 남은 거리', 'Rival to finish') : t('남은 거리', 'To finish')}{' '}
-          {left} m{judge.validPass && !both && t(' · 유효 추월', ' · Clean pass')}
+          {left} m
+        </small>
+        <small class={invalid ? 'ct-loss' : 'ct-gain'}>
+          {judge.validPass ? t('유효 추월', 'Clean pass') : invalid}
         </small>
       </div>
     ),
     banner: next ? (
-      <div>{messages[judge.decision]}</div>
+      <div>
+        {messages[judge.decision]}
+        <small>{nextRole(judge.decision === 'both' ? judge.leader : judge.chaser, en)}</small>
+      </div>
     ) : !judge.started ? (
       <div>
         {messages.running} · {entering} m
@@ -115,6 +146,13 @@ export function battlePanels(
       </div>
     ) : judge.over ? null : finished || other.finish >= 0 ? (
       <div>
+        {judge.winner >= 0 && (
+          <small>
+            {judge.winner === 0
+              ? t('추월 승리 확정', 'Pass · Victory secured')
+              : t('상대 추월 승리 확정', 'Pass · Rival wins')}
+          </small>
+        )}
         {finished
           ? t('완주 · 상대 대기 중', 'Finished · Waiting for rival')
           : t('상대 완주 · 결승까지 계속 주행', 'Rival finished · Keep driving')}
@@ -161,10 +199,12 @@ export function battlePanels(
               </>
             ) : (
               <p>
-                {t(
-                  '차량 복구는 실격으로 처리됩니다.',
-                  'Recovering the car ends this battle in disqualification.',
-                )}
+                {judge.winner >= 0
+                  ? messages[judge.decision]
+                  : t(
+                      '차량 복구는 실격으로 처리됩니다.',
+                      'Recovering the car ends this battle in disqualification.',
+                    )}
               </p>
             )}
             {judge.over ? (
@@ -178,7 +218,7 @@ export function battlePanels(
                   {t('계속 주행', 'Resume')} <span>{pad ? 'B' : 'Esc'}</span>
                 </button>
                 <button class="ct-retire" onClick={retire}>
-                  {t('기권', 'Retire')}
+                  {judge.winner >= 0 ? t('결과 보기', 'Show result') : t('기권', 'Retire')}
                 </button>
               </>
             )}

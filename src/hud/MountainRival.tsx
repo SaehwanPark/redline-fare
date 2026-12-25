@@ -1,3 +1,4 @@
+import { nextRole, passReason } from './BattleHud';
 import type { RivalLeg, RivalSeries } from '../shared/mountain-rivals';
 import type { BattleJudge, Decision } from '../shared/circuit/battle';
 import { focusPrimary } from './circuit-focus';
@@ -51,10 +52,12 @@ export function rivalResult(
         <h1>{heading}</h1>
         <p>
           {reasons[decision]}
+          {decision === 'swap' && passReason(judge, en) && ' · ' + passReason(judge, en)}
           {winner !== -1 &&
             decision !== 'retire' &&
             (winner === 0 ? t(' · 내 승점 +1', ' · You +1') : t(' · 상대 승점 +1', ' · Rival +1'))}
         </p>
+        {!outcome && <small>{nextRole(replay ? judge.leader : judge.chaser, en)}</small>}
         <div class="mp-tally">
           <span>{t('나', 'You')}</span>
           <b>{series.score.join(' – ')}</b>
