@@ -315,6 +315,7 @@ export async function drive(
           watch = false;
           displayedFinish = false;
         } else if (e.code === 'Escape' && !event && !e.repeat) leave();
+        else if (e.code === 'KeyR' && !event && !e.repeat) restart();
         else if (
           e.target instanceof HTMLButtonElement &&
           (e.code === 'Enter' || e.code === 'Space')
@@ -416,6 +417,7 @@ export async function drive(
         watch = false;
         displayedFinish = false;
       } else if (pressed & 2) leave();
+      else if (pressed & 8 && !event) restart();
       return;
     }
     if (pressed & (1 << 8)) return game && !game.results ? retire() : leave();

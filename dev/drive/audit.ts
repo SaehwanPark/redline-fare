@@ -42,4 +42,5 @@ for (const name of readdirSync(dir).filter((f) => f.endsWith('-60.json.gz'))) {
   samples.add(key);
   console.log(key, summary.frames, at(0.95), at(0.99), calls);
 }
-assert.deepEqual(samples, new Set(['mountain-gpu', 'mountain-gl', 'gp-gpu', 'gp-gl']));
+const routes = process.argv.length > 3 ? process.argv.slice(3) : ['mountain', 'gp'];
+assert.deepEqual(samples, new Set(routes.flatMap((route) => [route + '-gpu', route + '-gl'])));

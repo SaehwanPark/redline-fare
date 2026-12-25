@@ -143,16 +143,13 @@ export function racePanels(
                 {t('저장 실패 · 이 탭에서만 유지', 'Save failed · Kept in this tab')}
               </p>
             )}
-            {result && pending ? (
+            {result && pending && series ? (
               <>
                 <small role="status">
                   {t('남은 차량', 'Cars left')} · {board.pending}
                 </small>
                 <button class="ct-leave" onClick={leave}>
-                  {series
-                    ? t('이번 경기 취소 · 미저장', 'Discard this race')
-                    : t('서킷 선택으로', 'Circuit menu')}{' '}
-                  {pad ? 'B' : series ? '' : 'Esc'}
+                  {t('이번 경기 취소 · 미저장', 'Discard this race')} {pad ? 'B' : ''}
                 </button>
               </>
             ) : result && series ? (

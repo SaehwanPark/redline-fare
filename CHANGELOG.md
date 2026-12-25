@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.69.1] - 2026-12-25
+
+- Show the driver's place at the line, let spectators skip to the results, and save championship points only after the field settles.
+
 ## [1.69.0] - 2026-12-25
 
 - Allow immediate battle results or a chase view of the trailing rival. Keep finish adjudication independent of the display preference.
