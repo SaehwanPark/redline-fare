@@ -14,9 +14,9 @@
 ### 속도와 회전수 비교
 
 - 1.69.1 빌드 폴더를 `REDLINE_BUILD_DIR`로 지정해 `node --import tsx dev/drive/old-dials.ts`로 [기존 높이](data/drive/53a/baseline.json)를 측정한다. Chrome 159의 CSS 글꼴과 굵기에 맞춰 Canvas 2D의 숫자 100 잉크 높이를 구한다. 가로 중앙은 DOM Range의 숫자 영역으로 따로 계산한다.
-- `node --import tsx dev/drive/dials.ts`는 네 환경 × 주간·심야 × Chrome 두 경로 × 3개 해상도를 검사한다. 도심은 면허 발급본과 시드 71, 나머지는 기본 차량에서 첫 가속 입력을 적용한다. 조명을 해당 시각으로 고정한다. 0/R, 99/N, 100/4, 400/D는 계기판에 주입한 표시 경계값이다. 내연기관 6,900RPM과 모터 14,600RPM, 벽 접촉 출력 제한도 화면 상태로 주입한다. 실제 최고속이나 변속 성능으로 해석하지 않는다.
+- `node --import tsx dev/drive/dials.ts`는 네 환경 × 주간·심야 × Chrome 두 경로 × 3개 해상도를 검사한다. 도심은 면허 발급본과 시드 71, 나머지는 기본 차량에서 첫 가속 입력을 적용한다. 조명을 해당 시각으로 고정한다. 0/R, 99/N, 100/4, 400/D는 계기판에 주입한 표시 경계값이다. 내연기관 6,900RPM과 모터 14,600RPM, 벽 접촉 출력 제한도 화면 상태로 주입한다. 실제 최고속이나 변속 성능으로 해석하지 않는다. `node --import tsx dev/drive/shift.ts`로는 배포 빌드의 GP 2대 레이스 선두에서 W를 누른다. 같은 출발 직선에서 전동차의 D·모터 회전수와 V6 하이브리드·일반 전륜차의 1→2단 변속을 읽는다. Legends 솔로의 결승 600m 전 코너는 가속만으로 2단에 도달하지 못해 직선 조건에서 비교했다.
 - `artifacts/drive/53a`에 400km/h 표시의 화면·영역·차량 마스크와 네 입력의 숫자 위치를 저장한다. [검사값](data/drive/53a/digits.json.gz)에 픽셀 수와 표시 영역도 남긴다. 3D 버퍼 해상도는 그대로 유지하고 계기판 높이를 뺀 영역에 카메라 종횡비를 맞춘다. `pnpm run test:browser:streets -- --drs`로 동적 해상도 전환 시 도심 4장면의 표시를 대조한다.
-- `node --import tsx dev/drive/budget.ts --all`에서 1440×900 심야 8대 GP와 하루나산 두 대의 관전, 시내 첫 호출 대기와 자유 연습 정지를 각각 60초씩 기록한다. `node --import tsx dev/drive/audit.ts docs/data/drive/53a race mountain city practice`로 보관한 표본을 확인한다.
+- `node --import tsx dev/drive/budget.ts --all --drive`에서 1440×900 심야 8대 GP와 하루나산 두 대의 AI 조작 주행, 시내 첫 호출 대기와 자유 연습 정지를 각각 60초씩 기록한다. `node --import tsx dev/drive/audit.ts docs/data/drive/53a race mountain city practice`로 보관한 표본을 확인한다.
 
 ## 51A · #203 · 1.68.0
 

@@ -5,10 +5,11 @@
 .drive-meter {
   position: fixed;
   bottom: 0;
-  left: 50%;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   width: min(47vw, 74vh);
   height: var(--meter-height);
-  transform: translateX(-50%);
   display: grid;
   grid-template-columns: 1fr 46% 1fr;
   align-items: center;
@@ -95,9 +96,11 @@
   background: #ff775d;
 }
 .drive-meter .meter-status {
-  position: absolute;
-  left: calc(100% + 2vw);
-  width: calc(48vw - 50% - 2vw);
+  position: fixed;
+  right: 2vw;
+  bottom: calc(var(--meter-height) / 2);
+  transform: translateY(50%);
+  width: 22vw;
   text-align: right;
   font-size: 0.94em;
   line-height: 1.35;

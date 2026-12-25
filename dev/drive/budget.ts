@@ -5,19 +5,25 @@ import { useLicense } from '../browser/licensed';
 import { lab } from './lab';
 
 const args = process.argv.slice(2);
+const drive = args.includes('--drive');
+const only = args
+  .find((arg) => arg.startsWith('--routes='))
+  ?.slice(9)
+  .split(',');
 const seconds = args.includes('--quick') ? 5 : 60;
 const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/budget';
 mkdirSync(dir, { recursive: true });
 const site = await lab();
 try {
   for (const gl of [false, true])
-    for (const route of args.includes('--all')
-      ? ['race', 'mountain', 'city', 'practice']
-      : args.includes('--race')
-        ? ['race']
-        : args.includes('--local')
-          ? ['city', 'practice']
-          : ['mountain', 'gp']) {
+    for (const route of only ??
+      (args.includes('--all')
+        ? ['race', 'mountain', 'city', 'practice']
+        : args.includes('--race')
+          ? ['race']
+          : args.includes('--local')
+            ? ['city', 'practice']
+            : ['mountain', 'gp'])) {
       if (
         (args.includes('--gl') && !gl) ||
         (args.includes('--gpu') && gl) ||
@@ -55,93 +61,100 @@ try {
         await page.locator(route === 'race' ? '.ct-race-clock' : '.ct-duel-clock').waitFor();
       }
       await page.keyboard.press('Shift');
-      const { samples, backend, elapsed, ticks } = await page.evaluate(async (seconds) => {
-        const game = !document.querySelector('.ct-race-clock,.ct-duel-clock')
-          ? null
-          : document.querySelector('.ct-race-clock')
-            ? window.driveRace
-            : window.driveBattle;
-        const { renderer, sim } = window.driveHooks;
-        const clock = game ?? {
-          get ticks() {
-            return sim.getSnapshot().tick;
-          },
-          over: false,
-        };
-        if (game) {
-          const { field, progress } = game;
-          const me = field.cars[0]!;
-          // Deliberately isolate the spectator camera. Start it with both cars
-          // live near the grid for the worst-case close-up and run the real AI.
-          if ('judge' in game) {
-            while (!game.judge.started && game.ticks < 2000)
-              window.driveStep(me.driver.roll(me, 12));
-            if (!game.judge.started) throw Error('No start');
-          } else {
-            while (game.countdown || game.ticks < 60)
-              window.driveStep(me.driver.drive(field.cars, 0));
-          }
-          progress[0]!.finish = game.ticks;
-          if ('board' in game) game.board.update();
-          window.driveHooks.step = window.driveStep;
-        }
-        const warm = clock.ticks + 360;
-        const c = window.drawCount;
-        const raw = new Float64Array((seconds + 5) * 500 * 3);
-        let n = 0,
-          start = 0,
-          last = 0,
-          begin = 0;
-
-        const deadline = performance.now() + 15000;
-        await new Promise<void>((resolve, reject) => {
-          const meter = {
-            mark(t: number) {
-              if (!start && t > deadline) {
-                reject(Error('Incomplete warmup at ' + clock.ticks));
-                return;
-              }
-              if (!start && (!game || renderer.spectator) && clock.ticks >= warm) {
-                start = last = t;
-                begin = clock.ticks;
-              } else if (start) {
-                if (
-                  (game && !renderer.spectator) ||
-                  clock.over ||
-                  n >= raw.length ||
-                  t - start > (seconds + 10) * 1000
-                ) {
-                  reject(Error('Incomplete at ' + clock.ticks));
-                  return;
-                }
-                raw[n++] = t - last;
-                raw[n++] = clock.ticks;
-                raw[n++] = Math.max(c.webgpu + c.webgl2, renderer.stats.drawCalls);
-                last = t;
-                if (t - start >= seconds * 1000 && clock.ticks - begin >= seconds * 120) {
-                  resolve();
-                  return;
-                }
-              }
-              c.webgpu = c.webgl2 = 0;
-              requestAnimationFrame(meter.mark);
+      const { samples, backend, elapsed, ticks } = await page.evaluate(
+        async ({ seconds, drive }) => {
+          const game = !document.querySelector('.ct-race-clock,.ct-duel-clock')
+            ? null
+            : document.querySelector('.ct-race-clock')
+              ? window.driveRace
+              : window.driveBattle;
+          const { renderer, sim } = window.driveHooks;
+          const clock = game ?? {
+            get ticks() {
+              return sim.getSnapshot().tick;
             },
+            over: false,
           };
-          requestAnimationFrame(meter.mark);
-        });
-        return {
-          samples: Array.from(raw.subarray(0, n)),
-          backend: renderer.stats.backendName,
-          elapsed: last - start,
-          ticks: clock.ticks - begin,
-        };
-      }, seconds);
+          if (game) {
+            const { field, progress } = game;
+            const me = field.cars[0]!;
+            if ('judge' in game) {
+              while (!game.judge.started && game.ticks < 2000)
+                window.driveStep(me.driver.roll(me, 12));
+              if (!game.judge.started) throw Error('No start');
+            } else {
+              while (game.countdown || game.ticks < 60)
+                window.driveStep(me.driver.drive(field.cars, 0));
+            }
+            if (drive) {
+              window.driveHooks.step = () => window.driveStep(me.driver.drive(field.cars, 0));
+            } else {
+              // Isolate the spectator camera with the full field near the grid.
+              progress[0]!.finish = game.ticks;
+              if ('board' in game) game.board.update();
+              window.driveHooks.step = window.driveStep;
+            }
+          }
+          const warm = clock.ticks + 360;
+          const c = window.drawCount;
+          const raw = new Float64Array((seconds + 5) * 500 * 3);
+          let n = 0,
+            start = 0,
+            last = 0,
+            begin = 0;
+
+          const deadline = performance.now() + 15000;
+          await new Promise<void>((resolve, reject) => {
+            const meter = {
+              mark(t: number) {
+                if (!start && t > deadline) {
+                  reject(Error('Incomplete warmup at ' + clock.ticks));
+                  return;
+                }
+                if (!start && (!game || drive || renderer.spectator) && clock.ticks >= warm) {
+                  start = last = t;
+                  begin = clock.ticks;
+                } else if (start) {
+                  if (
+                    (game && (drive ? game.results : !renderer.spectator)) ||
+                    clock.over ||
+                    n >= raw.length ||
+                    t - start > (seconds + 10) * 1000
+                  ) {
+                    reject(Error('Incomplete at ' + clock.ticks));
+                    return;
+                  }
+                  raw[n++] = t - last;
+                  raw[n++] = clock.ticks;
+                  raw[n++] = Math.max(c.webgpu + c.webgl2, renderer.stats.drawCalls);
+                  last = t;
+                  if (t - start >= seconds * 1000 && clock.ticks - begin >= seconds * 120) {
+                    resolve();
+                    return;
+                  }
+                }
+                c.webgpu = c.webgl2 = 0;
+                requestAnimationFrame(meter.mark);
+              },
+            };
+            requestAnimationFrame(meter.mark);
+          });
+          return {
+            samples: Array.from(raw.subarray(0, n)),
+            backend: renderer.stats.backendName,
+            elapsed: last - start,
+            ticks: clock.ticks - begin,
+          };
+        },
+        { seconds, drive },
+      );
       await page.close();
       const intervals = samples.filter((_, i) => i % 3 === 0).sort((a, b) => a - b);
       const at = (p: number) => +intervals[Math.ceil(intervals.length * p) - 1]!.toFixed(3);
       const peak = Math.max(...samples.filter((_, i) => i % 3 === 2));
       const summary = {
         route,
+        drive,
         backend,
         elapsed,
         ticks,

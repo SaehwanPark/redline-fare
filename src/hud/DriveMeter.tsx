@@ -35,6 +35,8 @@ export function DriveMeter({ source: v, language, kind, warning, model, children
         <div class="hud-unit">km/h</div>
       </div>
       <Value
+        role="img"
+        aria-label={speed + ' km/h · ' + t('Gear') + ' ' + gear}
         class={
           'meter-digits' + (kind === 'hud-tacho' ? ' hud-speed' : '') + (warning ? ' dc-warn' : '')
         }
