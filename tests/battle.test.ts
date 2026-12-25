@@ -106,7 +106,7 @@ describe.each(['classic', 'breakaway'] as const)('%s finish order', (rule) => {
         finish,
       } = start(rule);
       chase.distance = 20;
-      run(120);
+      run(119);
       chase.inside = event !== 'outside';
       run(1, event === 'contact');
       chase.inside = true;

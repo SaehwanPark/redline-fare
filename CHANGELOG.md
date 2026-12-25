@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.68.0] - 2026-12-25
+
+- Keep an earned battle pass through a later solo excursion while retaining contact, repass and disqualification checks.
+
 ## [1.67.1] - 2026-12-24
 
 - Verify one Haruna release ZIP across Chrome WebGPU and WebGL2, including both finishers, frame times, draw calls, ghost recovery and GP and city compatibility.
