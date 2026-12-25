@@ -116,7 +116,10 @@ export class Battle {
     judge.advance(
       this.ticks,
       progress,
-      !!a.contact.mask || a.state.lastImpulseNs > 0 || b.state.lastImpulseNs > 0,
+      !!a.contact.mask ||
+        !!b.contact.mask ||
+        a.state.lastImpulseNs > 0 ||
+        b.state.lastImpulseNs > 0,
     );
   }
 }

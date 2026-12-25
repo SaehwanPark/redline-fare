@@ -8,13 +8,13 @@
 
 ## Phase 51~62 · 운전하자운전
 
-**계획 · 50A 통과 후 시작.** [상세 계획과 공통 Pass Gate](drive.md#criteria) · [차량과 트로피 규칙](drive.md#rules) · [리브랜딩 전환표](drive.md#rename)
+[단계별 검증 기록](drive-results.md) · [상세 계획과 공통 Pass Gate](drive.md#criteria) · [차량과 트로피 규칙](drive.md#rules) · [리브랜딩 전환표](drive.md#rename)
 
 필라델피아 도심·뉘르부르크링 서킷·하루나산을 동등한 주행 모드로 제공하고 운전 연습을 분리한다. [1.67.1 후보](haruna-candidate.md)를 기준으로 아래 순서대로 검증한다. 각 행의 모든 슬라이스가 통과해야 다음 단계에 진입한다.
 
 | Phase | 목표 | 구현 순서 |
 | --- | --- | --- |
-| [51](drive.md#phase-51) | 배틀 승패와 역할 교대 | [51A #203](https://github.com/SaehwanPark/redline-fare/issues/203) · [51B #204](https://github.com/SaehwanPark/redline-fare/issues/204) |
+| [51](drive.md#phase-51) | 배틀 승패와 역할 교대 | [✓ 51A #203](https://github.com/SaehwanPark/redline-fare/issues/203) · [51B #204](https://github.com/SaehwanPark/redline-fare/issues/204) |
 | [52](drive.md#phase-52) | 결승 뒤 대기 설정 | [52A #205](https://github.com/SaehwanPark/redline-fare/issues/205) · [52B #206](https://github.com/SaehwanPark/redline-fare/issues/206) |
 | [53](drive.md#phase-53) | 전방 시야와 계기판 | [53A #207](https://github.com/SaehwanPark/redline-fare/issues/207) · [53B #208](https://github.com/SaehwanPark/redline-fare/issues/208) |
 | [54](drive.md#phase-54) | 산길과 서킷 미니맵 | [54A #209](https://github.com/SaehwanPark/redline-fare/issues/209) · [54B #210](https://github.com/SaehwanPark/redline-fare/issues/210) |

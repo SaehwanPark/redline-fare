@@ -31,6 +31,7 @@ export function battleRoutes(id: CourseId, map: { length: number; sectors: numbe
 }
 export type Disqualification = 'reverse' | 'shortcut' | 'recovery' | 'retire';
 export type Decision = Disqualification | 'pass' | 'breakaway' | 'both' | 'swap' | 'running';
+export type PassRejection = 'contact' | 'outside' | 'retaken' | 'overlap';
 export interface BattlePosition {
   readonly distance: number;
   readonly finish: number;
@@ -51,6 +52,8 @@ export class BattleJudge {
   private lastAdvance = 0;
   waitingTicks = 0;
   validPass = false;
+  rejection: PassRejection | null = null;
+  contact = false;
   leader: number;
   round = 1;
   constructor(
@@ -87,6 +90,8 @@ export class BattleJudge {
     this.decision = 'running';
     this.winner = -1;
     this.started = this.armed = this.firstAcross = this.validPass = false;
+    this.rejection = null;
+    this.contact = false;
     this.previousGain = this.waitingTicks = this.lastAdvance = 0;
     this.held = 0;
   }
@@ -101,6 +106,7 @@ export class BattleJudge {
     if (this.decision !== 'running') return;
     const a = cars[this.leader]!,
       b = cars[this.chaser]!;
+    this.contact = contact;
     if (!this.started && b.distance < 0) return;
     this.started = true;
     if (a.fault && b.fault) return this.award(-1, 'both');
@@ -112,7 +118,7 @@ export class BattleJudge {
       // Sample the separation at the line, before the remainder of this
       // physics step can turn an overlapping sprint into a clean pass.
       const atLine = finish ? gain + (this.previousGain - gain) * (tick - b.finish) : gain;
-      this.checkPass(atLine, contact || !a.inside || !b.inside, finish);
+      this.checkPass(atLine, !a.inside || !b.inside, finish);
       this.previousGain = gain;
       if (a.finish < 0 && b.finish < 0) return;
       this.firstAcross = true;
@@ -138,19 +144,30 @@ export class BattleJudge {
       return this.award(this.leader, 'breakaway');
     this.award(-1, 'swap');
   }
-  private checkPass(gain: number, invalid: boolean, finish: boolean) {
-    if (invalid) {
+  private checkPass(gain: number, outside: boolean, finish: boolean) {
+    // A later excursion still costs speed, but cannot undo an earned lead.
+    // A contact or a loss of position must still be adjudicated.
+    if (this.validPass && gain >= 0 && !this.contact) return;
+    if (this.contact || outside) {
+      this.rejection = this.contact ? 'contact' : 'outside';
       this.armed = this.validPass = false;
       this.held = 0;
       return;
     }
-    if (gain < -this.clearance) this.armed = true;
-    if (gain < 0) this.validPass = false;
-    if (this.validPass) return;
+    if (gain < 0 && this.validPass) {
+      this.validPass = false;
+      this.rejection = 'retaken';
+    }
+    if (gain < -this.clearance) {
+      this.armed = true;
+      this.rejection = null;
+    }
+    if (finish && this.armed && gain <= this.clearance) this.rejection = 'overlap';
     if (!this.armed || gain <= this.clearance) {
       this.held = 0;
       return;
     }
+    this.rejection = null;
     this.validPass = ++this.held >= 120 || finish;
   }
 }
