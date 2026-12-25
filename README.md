@@ -285,6 +285,7 @@ Playwright 검사에서 생성한 화면과 수치, 정산별 저장 비교 결�
 
 ## 배포 및 라이선스
 
-- [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에는 [배포 워크플로](.github/workflows/deploy-pages.yml)가 `main`의 게임을 게시합니다. itch.io 배포는 제품이 충분히 성숙한 다음 별도로 검토합니다.
+- push나 PR 생성·갱신·병합 시에는 검증과 배포가 자동으로 실행되지 않습니다. GitHub Actions에서 [Verify pull request](.github/workflows/verify-pr.yml)를 열고 **Run workflow**에서 검증할 브랜치를 선택합니다.
+- [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에 게시하려면 [Deploy GitHub Pages](.github/workflows/deploy-pages.yml)의 **Run workflow**에서 `main`을 선택합니다. 전체 검증이 통과하면 배포됩니다. itch.io 배포는 제품이 충분히 성숙한 다음 별도로 검토합니다.
 - [서킷 자료와 상업 출시 검토](docs/circuit-sources.md#상업-출시-검토)에서 도로와 표고 원자료, 역사 복원 구간, 코스 명칭·윤곽과 차량 상표에 관한 확인 사항을 볼 수 있습니다.
 - 게임 코드와 자체 제작 에셋은 [MIT](LICENSE), 필라델피아 지도는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Figtree는 [OFL 1.1](public/licenses/figtree/OFL.txt)입니다. 타이틀과 일시정지의 [제작 정보](docs/phase-5.md#credits)에서 지도·고지문을 내려받을 수 있습니다. [에셋별 출처](ASSETS_LICENSE.md)는 [매니페스트](assets-manifest.json)에서 자동 생성합니다.

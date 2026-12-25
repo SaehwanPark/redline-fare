@@ -66,4 +66,4 @@ node --import tsx dev/mountain/audit.ts --local
 
 처음 검산할 때 저장소의 `ASSETS_LICENSE.md`와 배포용 파일의 해시가 달랐다. [빌드 과정](../scripts/generate-licenses.mjs)에서 내려받기 링크와 소프트웨어 고지가 추가되므로, 검증 도구에서 원래 고지문 전체와 추가 링크의 파일 존재 여부를 확인하고 배포용 고지문 전체를 ZIP 목록의 해시와 대조했다.
 
-`main` 병합 시 [기존 GitHub Pages 워크플로](../.github/workflows/deploy-pages.yml)가 자동으로 실행된다. 후보 판정은 별도 공개 릴리스나 상업 배포 승인을 포함하지 않는다.
+후보 판정 당시에는 `main` 병합 시 [GitHub Pages 워크플로](../.github/workflows/deploy-pages.yml)가 자동으로 실행됐다. 현재는 수동으로 실행한다. 후보 판정은 별도 공개 릴리스나 상업 배포 승인을 포함하지 않는다.
