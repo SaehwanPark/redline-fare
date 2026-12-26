@@ -119,7 +119,7 @@ export function CircuitHud({
     ? t('W / ↑ 가속  S / ↓ 제동  A · D 조향', 'W / ↑ Throttle  S / ↓ Brake  A · D Steer')
     : null;
   return (
-    <div class="ct-live">
+    <div class="ct-live" data-group={setup.group}>
       <div class="ct-hud ct-clock" role="group" aria-label={vehicle}>
         {contest ? (
           contest.status

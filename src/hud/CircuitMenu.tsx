@@ -255,7 +255,7 @@ export function CircuitMenu({
           </button>
         </div>
         <div class="ct-roster" role="group" aria-label={t('차량 필터', 'Car filter')}>
-          {(['all', 'road', 'legends', 'sports'] as const)
+          {(['all', 'road', 'sports', 'legends'] as const)
             .filter((f) => !contest || f !== 'sports')
             .map((filter) => (
               <button

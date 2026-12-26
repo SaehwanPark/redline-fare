@@ -1,3 +1,4 @@
+import { courseProbe } from './map-circuit-probe';
 import { clickDrive } from '../browser/start-shift';
 import assert from 'node:assert/strict';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -14,7 +15,7 @@ const only = args
 const seconds = args.includes('--quick') ? 5 : 60;
 const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/budget';
 mkdirSync(dir, { recursive: true });
-const site = await lab();
+const site = await lab(only?.includes('sports') ? [courseProbe] : []);
 try {
   for (const gl of [false, true])
     for (const route of only ??
@@ -56,7 +57,11 @@ try {
       } else {
         await page.keyboard.press(mountain ? 'h' : 'c');
         if (mountain) await page.locator('.mp-rule').selectOption('classic');
-        else if (route === 'race') {
+        else if (route === 'sports') {
+          await page.locator('select:has(option[value=gc8])').first().selectOption('r32');
+          await page.locator('.ct-setup > .ct-choice button').nth(1).click();
+          await page.locator('.ct-live-option').check();
+        } else if (route === 'race') {
           await page.locator('.ct-race').click();
           await page.locator('.ct-count').selectOption('8');
         } else {
@@ -67,9 +72,18 @@ try {
         if (args.includes('--detail')) await page.locator('.guide-mode').selectOption('detail');
         await page.locator('select:has(option[value=late_night])').selectOption('late_night');
         await page.locator(mountain ? '.mp-go' : '.ct-go').click();
-        await page.locator(route === 'race' ? '.ct-race-clock' : '.ct-duel-clock').waitFor();
+        if (route === 'sports') {
+          await page.locator('.ct-live').waitFor();
+          await page.evaluate(() => {
+            const { sim } = window.driveHooks,
+              { clock, pilot } = window.courseProbe;
+            if (sim.getPreset().mountain?.id !== 'r32') throw Error('sports preset');
+            const cars = [{ spec: sim.getPreset(), state: sim.getSnapshot(), loc: clock.loc }];
+            window.driveHooks.step = () => window.driveStep(pilot.drive(cars, 0));
+          });
+        } else await page.locator(route === 'race' ? '.ct-race-clock' : '.ct-duel-clock').waitFor();
       }
-      if (['race', 'mountain', 'gp'].includes(route))
+      if (['race', 'mountain', 'gp', 'sports'].includes(route))
         assert.equal(await page.locator('.route-map').count(), Number(!args.includes('--no-map')));
       await page.keyboard.press('Shift');
       const { samples, backend, elapsed, ticks } = await page.evaluate(

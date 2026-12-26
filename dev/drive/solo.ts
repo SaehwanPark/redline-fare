@@ -1,0 +1,197 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { HeadlessSimulation } from '../../src/core/simulation';
+import { CircuitDriver } from '../../src/core/competition/driver';
+import { carId, sports, isSport, isLegend, type CarId } from '../../src/shared/fleet';
+import {
+  courses,
+  circuitPreset,
+  circuitStart,
+  parseSetup,
+  recordKey,
+  type CourseId,
+} from '../../src/shared/circuit/setup';
+import {
+  GhostRecorder,
+  encodeGhost,
+  decodeGhost,
+  sampleGhost,
+  type GhostLap,
+} from '../../src/shared/circuit/ghost';
+import { LapClock } from '../../src/shared/circuit/timing';
+import { circuitLayout, parseTrack } from '../../src/shared/circuit/track';
+import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
+import { boundRecord, parseLap, storedLap } from '../../src/circuit-store';
+
+const seed = 71;
+const dir = 'artifacts/drive/57a';
+mkdirSync(dir, { recursive: true });
+function hash(data: Uint8Array | Float64Array) {
+  return createHash('sha256').update(data).digest('hex');
+}
+async function trial(id: CourseId, car: CarId, laps: number, tape: Float64Array, play: boolean) {
+  const track = parseTrack(JSON.parse(readFileSync('public/circuits/' + id + '.json', 'utf8')), id);
+  const setup = parseSetup({
+    id,
+    group: isSport(car) ? 'sports' : isLegend(car) ? 'legends' : 'road',
+    car,
+    sport: car,
+    legend: car,
+  });
+  const start = circuitStart(setup, track);
+  const spec = circuitPreset(setup);
+  const key = recordKey(setup, track.version, DEFAULT_SETTINGS);
+  const sim = await HeadlessSimulation.create({
+    layout: circuitLayout(track, start),
+    seed,
+    drivingMode: 'Sport',
+    presetId: spec.id,
+  });
+  try {
+    sim.loadPreset(spec, true);
+    assert.equal(carId(sim.getPreset()), car);
+    const state = sim.getSnapshot(),
+      revision = sim.getPoseRevision();
+    const clock = new LapClock(track, start),
+      recorder = new GhostRecorder(),
+      pilot = new CircuitDriver(track, seed, 1, undefined, spec);
+    const field = [{ spec, state, loc: clock.loc }];
+    const gates: number[] = [],
+      times: number[] = [],
+      trace = createHash('sha256'),
+      xyz = new Float64Array(4);
+    let ghost: GhostLap | null = null,
+      gate = 0,
+      brake = 0,
+      low = 0,
+      exit = 0,
+      brakeTick = 0,
+      lowTick = 0,
+      exitTick = 0;
+    while (clock.valid < laps && state.tick * 3 < tape.length) {
+      const k = state.tick * 3;
+      const input = play ? pilot.input : pilot.drive(field, 0);
+      if (play) {
+        input.throttle = tape[k]!;
+        input.brake = tape[k + 1]!;
+        input.steer = tape[k + 2]!;
+      } else {
+        tape[k] = input.throttle;
+        tape[k + 1] = input.brake;
+        tape[k + 2] = input.steer;
+      }
+      const lap = clock.lap;
+      sim.step(input);
+      clock.tick(state);
+      xyz[0] = state.position.x;
+      xyz[1] = state.position.y;
+      xyz[2] = state.position.z;
+      xyz[3] = state.speedMs;
+      trace.update(xyz);
+      const v = state.speedMs * 3.6;
+      // Follow a single braking zone through the first 30 km/h of reacceleration.
+      if (!exitTick) {
+        if (input.brake > 0.3 && v > 120 && v > brake) {
+          brake = low = v;
+          brakeTick = lowTick = state.tick;
+        }
+        if (v < low) {
+          low = v;
+          lowTick = state.tick;
+        }
+        if (input.throttle > 0.3 && low < brake - 30 && v >= low + 30) {
+          exit = v;
+          exitTick = state.tick;
+        }
+      }
+      if (clock.fault || clock.lastFault || sim.getPoseRevision() !== revision)
+        throw Error(
+          [id, car, state.tick, clock.fault, clock.lastFault, clock.loc.s, clock.loc.lateral].join(
+            ':',
+          ),
+        );
+      if (clock.lap !== lap) {
+        if (lap) {
+          assert.equal(gate, track.gates.length);
+          times.push(clock.last);
+        }
+        gates.push(state.tick);
+        gate = 1;
+      }
+      const next = track.gates[gate];
+      if (clock.lap && next !== undefined && clock.loc.s >= track.points[next]!.s) {
+        gates.push(state.tick);
+        gate++;
+      }
+      ghost = recorder.tick(state, clock) ?? ghost;
+    }
+    assert.equal(clock.valid, laps);
+    assert(ghost && clock.best);
+    const record = storedLap(key, clock.best);
+    assert.deepEqual(parseLap(key, track.length, record), clock.best);
+    const binding = boundRecord(key) ? key : '';
+    const bytes = encodeGhost(ghost, binding),
+      restored = decodeGhost(bytes, clock.best.time, binding);
+    assert.deepEqual(restored, ghost);
+    if (binding) assert.equal(decodeGhost(bytes, clock.best.time, binding + ':other'), null);
+    const pose = new Float64Array(7);
+    for (let tick = 0; tick <= restored.time * 120; tick++) {
+      sampleGhost(restored, tick / 120, pose);
+      assert(pose.every(Number.isFinite));
+    }
+    const ticks = state.tick;
+    return {
+      id,
+      car,
+      key,
+      seed,
+      ticks,
+      gates,
+      times,
+      brake,
+      low,
+      exit,
+      brakeTick,
+      lowTick,
+      exitTick,
+      path: trace.digest('hex'),
+      input: hash(tape.subarray(0, ticks * 3)),
+      record: hash(Buffer.from(JSON.stringify(record))),
+      ghost: hash(bytes),
+    };
+  } finally {
+    sim.dispose();
+  }
+}
+
+const rows = [];
+for (const { id } of courses)
+  for (const car of sports) {
+    const laps = id === 'gp' ? 5 : 1;
+    const tape = new Float64Array(160000 * 3);
+    const row = await trial(id, car, laps, tape, false);
+    const input = tape.slice(0, row.ticks * 3);
+    writeFileSync(dir + '/' + id + '-' + car + '.f64.gz', gzipSync(input));
+    const replay = await trial(id, car, laps, input, true);
+    assert.deepEqual(row, replay);
+    console.log(
+      id,
+      car,
+      row.ticks,
+      row.gates.length,
+      ...[row.brake, row.low, row.exit].map((v) => v.toFixed(1)),
+    );
+    if (laps > 1)
+      assert(
+        row.brakeTick < row.lowTick &&
+          row.lowTick < row.exitTick &&
+          row.exitTick - row.brakeTick < 3600 &&
+          row.brake > 120 &&
+          row.low < row.brake - 30 &&
+          row.exit > row.low + 30,
+      );
+    rows.push(row);
+  }
+writeFileSync(dir + '/solo.json.gz', gzipSync(JSON.stringify(rows)));

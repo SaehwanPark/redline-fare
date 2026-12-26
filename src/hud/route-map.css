@@ -82,6 +82,9 @@
     padding-block: 0.22em;
   }
 }
+.ct-live[data-group='sports'] .ct-mini[data-hood='true'] {
+  bottom: 33vh;
+}
 /* The top of an adjacent car's front wing enters the bottom corner of
    a wide bonnet view before the player's own hood does. */
 .ct-live:has(.ct-radio) .ct-mini[data-hood='true'] {
