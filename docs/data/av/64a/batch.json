@@ -1,0 +1,566 @@
+{
+  "faults": {
+    "mirror": "reflection",
+    "missing": "missing or non-portable texture",
+    "offset": "wheel pivot",
+    "reverse": "wheel pivot",
+    "scale": "scale"
+  },
+  "recovery": {
+    "coupe": {
+      "errorsMM": {
+        "Brake_L": 0.0001129,
+        "Brake_R": 0.0001129,
+        "Chase": 0.0001966,
+        "Contact_FL": 1.86e-05,
+        "Contact_FR": 1.86e-05,
+        "Contact_RL": 5.54e-05,
+        "Contact_RR": 5.54e-05,
+        "Coupe": 0.0,
+        "Eye": 1.86e-05,
+        "Head_L": 0.0001049,
+        "Head_R": 0.0001049,
+        "Hood": 1.72e-05,
+        "Reverse_L": 2.08e-05,
+        "Reverse_R": 2.08e-05,
+        "Signal_FL": 2.82e-05,
+        "Signal_FR": 2.82e-05,
+        "Signal_RL": 7.37e-05,
+        "Signal_RR": 7.37e-05,
+        "Spin_FL": 5.4e-06,
+        "Spin_FLAxis": 0.0,
+        "Spin_FR": 5.4e-06,
+        "Spin_FRAxis": 0.0,
+        "Spin_RL": 5.25e-05,
+        "Spin_RLAxis": 0.0,
+        "Spin_RR": 5.25e-05,
+        "Spin_RRAxis": 0.0,
+        "Steer_FL": 5.4e-06,
+        "Steer_FLAxis": 0.0,
+        "Steer_FR": 5.4e-06,
+        "Steer_FRAxis": 0.0,
+        "Steer_RL": 5.25e-05,
+        "Steer_RLAxis": 0.0,
+        "Steer_RR": 5.25e-05,
+        "Steer_RRAxis": 0.0,
+        "Tyre_FL": 1.82e-05,
+        "Tyre_FR": 1.82e-05,
+        "Tyre_RL": 6.56e-05,
+        "Tyre_RR": 6.56e-05,
+        "Wing": 5.6e-06
+      },
+      "images": {
+        "finish": "f823ddecb11f5d0c23450bf7f4a938b4e0cd8e0df0289ea557600af24c7c5368",
+        "grain": "38efc08cc0aeb9e7dfe233a146588bdce01fb89a47c0e1e19663ad65cc2e383c"
+      },
+      "nodes": 219,
+      "sha256": "c19d6ed0e7f36d855be1ee0f4b83048b1f7c168e5879f1e7e1400e68181f553a",
+      "triangles": 95416,
+      "vertices": 77782
+    },
+    "grade": {
+      "errorsMM": {
+        "Grade": 0.0,
+        "Section0": 0.0,
+        "Section1": 2.6e-06,
+        "Section2": 6.2e-06,
+        "Section3": 2e-06,
+        "Section4": 1.84e-05,
+        "Section5": 2.3e-05,
+        "Section6": 4.8e-06,
+        "Section7": 4.4e-05,
+        "Section8": 3.72e-05,
+        "center0": 0.0,
+        "center1": 2.6e-06,
+        "center2": 6.2e-06,
+        "center3": 2e-06,
+        "center4": 1.84e-05,
+        "center5": 2.3e-05,
+        "center6": 4.8e-06,
+        "center7": 4.4e-05,
+        "center8": 3.72e-05,
+        "left0": 0.0,
+        "left1": 2.6e-06,
+        "left2": 6.2e-06,
+        "left3": 2e-06,
+        "left4": 1.84e-05,
+        "left5": 2.3e-05,
+        "left6": 4.8e-06,
+        "left7": 4.4e-05,
+        "left8": 3.72e-05,
+        "right0": 0.0,
+        "right1": 2.6e-06,
+        "right2": 6.2e-06,
+        "right3": 2e-06,
+        "right4": 1.84e-05,
+        "right5": 2.3e-05,
+        "right6": 4.8e-06,
+        "right7": 4.4e-05,
+        "right8": 3.72e-05
+      },
+      "images": {
+        "finish": "f823ddecb11f5d0c23450bf7f4a938b4e0cd8e0df0289ea557600af24c7c5368",
+        "grain": "38efc08cc0aeb9e7dfe233a146588bdce01fb89a47c0e1e19663ad65cc2e383c"
+      },
+      "nodes": 65,
+      "sha256": "f62e4ef6af2c20e2fead78fdce8de2a59640e8b8202a785e99e0dc9f1c617999",
+      "triangles": 11584,
+      "vertices": 9311
+    }
+  },
+  "runs": [
+    {
+      "coupe": {
+        "errorsMM": {
+          "Brake_L": 0.0001129,
+          "Brake_R": 0.0001129,
+          "Chase": 0.0001966,
+          "Contact_FL": 1.86e-05,
+          "Contact_FR": 1.86e-05,
+          "Contact_RL": 5.54e-05,
+          "Contact_RR": 5.54e-05,
+          "Coupe": 0.0,
+          "Eye": 1.86e-05,
+          "Head_L": 0.0001049,
+          "Head_R": 0.0001049,
+          "Hood": 1.72e-05,
+          "Reverse_L": 2.08e-05,
+          "Reverse_R": 2.08e-05,
+          "Signal_FL": 2.82e-05,
+          "Signal_FR": 2.82e-05,
+          "Signal_RL": 7.37e-05,
+          "Signal_RR": 7.37e-05,
+          "Spin_FL": 5.4e-06,
+          "Spin_FLAxis": 0.0,
+          "Spin_FR": 5.4e-06,
+          "Spin_FRAxis": 0.0,
+          "Spin_RL": 5.25e-05,
+          "Spin_RLAxis": 0.0,
+          "Spin_RR": 5.25e-05,
+          "Spin_RRAxis": 0.0,
+          "Steer_FL": 5.4e-06,
+          "Steer_FLAxis": 0.0,
+          "Steer_FR": 5.4e-06,
+          "Steer_FRAxis": 0.0,
+          "Steer_RL": 5.25e-05,
+          "Steer_RLAxis": 0.0,
+          "Steer_RR": 5.25e-05,
+          "Steer_RRAxis": 0.0,
+          "Tyre_FL": 1.82e-05,
+          "Tyre_FR": 1.82e-05,
+          "Tyre_RL": 6.56e-05,
+          "Tyre_RR": 6.56e-05,
+          "Wing": 5.6e-06
+        },
+        "images": {
+          "finish": "f823ddecb11f5d0c23450bf7f4a938b4e0cd8e0df0289ea557600af24c7c5368",
+          "grain": "38efc08cc0aeb9e7dfe233a146588bdce01fb89a47c0e1e19663ad65cc2e383c"
+        },
+        "nodes": 219,
+        "sha256": "c19d6ed0e7f36d855be1ee0f4b83048b1f7c168e5879f1e7e1400e68181f553a",
+        "triangles": 95416,
+        "vertices": 77782
+      },
+      "grade": {
+        "errorsMM": {
+          "Grade": 0.0,
+          "Section0": 0.0,
+          "Section1": 2.6e-06,
+          "Section2": 6.2e-06,
+          "Section3": 2e-06,
+          "Section4": 1.84e-05,
+          "Section5": 2.3e-05,
+          "Section6": 4.8e-06,
+          "Section7": 4.4e-05,
+          "Section8": 3.72e-05,
+          "center0": 0.0,
+          "center1": 2.6e-06,
+          "center2": 6.2e-06,
+          "center3": 2e-06,
+          "center4": 1.84e-05,
+          "center5": 2.3e-05,
+          "center6": 4.8e-06,
+          "center7": 4.4e-05,
+          "center8": 3.72e-05,
+          "left0": 0.0,
+          "left1": 2.6e-06,
+          "left2": 6.2e-06,
+          "left3": 2e-06,
+          "left4": 1.84e-05,
+          "left5": 2.3e-05,
+          "left6": 4.8e-06,
+          "left7": 4.4e-05,
+          "left8": 3.72e-05,
+          "right0": 0.0,
+          "right1": 2.6e-06,
+          "right2": 6.2e-06,
+          "right3": 2e-06,
+          "right4": 1.84e-05,
+          "right5": 2.3e-05,
+          "right6": 4.8e-06,
+          "right7": 4.4e-05,
+          "right8": 3.72e-05
+        },
+        "images": {
+          "finish": "f823ddecb11f5d0c23450bf7f4a938b4e0cd8e0df0289ea557600af24c7c5368",
+          "grain": "38efc08cc0aeb9e7dfe233a146588bdce01fb89a47c0e1e19663ad65cc2e383c"
+        },
+        "nodes": 65,
+        "sha256": "f62e4ef6af2c20e2fead78fdce8de2a59640e8b8202a785e99e0dc9f1c617999",
+        "triangles": 11584,
+        "vertices": 9311
+      }
+    },
+    {
+      "coupe": {
+        "errorsMM": {
+          "Brake_L": 0.0001129,
+          "Brake_R": 0.0001129,
+          "Chase": 0.0001966,
+          "Contact_FL": 1.86e-05,
+          "Contact_FR": 1.86e-05,
+          "Contact_RL": 5.54e-05,
+          "Contact_RR": 5.54e-05,
+          "Coupe": 0.0,
+          "Eye": 1.86e-05,
+          "Head_L": 0.0001049,
+          "Head_R": 0.0001049,
+          "Hood": 1.72e-05,
+          "Reverse_L": 2.08e-05,
+          "Reverse_R": 2.08e-05,
+          "Signal_FL": 2.82e-05,
+          "Signal_FR": 2.82e-05,
+          "Signal_RL": 7.37e-05,
+          "Signal_RR": 7.37e-05,
+          "Spin_FL": 5.4e-06,
+          "Spin_FLAxis": 0.0,
+          "Spin_FR": 5.4e-06,
+          "Spin_FRAxis": 0.0,
+          "Spin_RL": 5.25e-05,
+          "Spin_RLAxis": 0.0,
+          "Spin_RR": 5.25e-05,
+          "Spin_RRAxis": 0.0,
+          "Steer_FL": 5.4e-06,
+          "Steer_FLAxis": 0.0,
+          "Steer_FR": 5.4e-06,
+          "Steer_FRAxis": 0.0,
+          "Steer_RL": 5.25e-05,
+          "Steer_RLAxis": 0.0,
+          "Steer_RR": 5.25e-05,
+          "Steer_RRAxis": 0.0,
+          "Tyre_FL": 1.82e-05,
+          "Tyre_FR": 1.82e-05,
+          "Tyre_RL": 6.56e-05,
+          "Tyre_RR": 6.56e-05,
+          "Wing": 5.6e-06
+        },
+        "images": {
+          "finish": "f823ddecb11f5d0c23450bf7f4a938b4e0cd8e0df0289ea557600af24c7c5368",
+          "grain": "38efc08cc0aeb9e7dfe233a146588bdce01fb89a47c0e1e19663ad65cc2e383c"
+        },
+        "nodes": 219,
+        "sha256": "c19d6ed0e7f36d855be1ee0f4b83048b1f7c168e5879f1e7e1400e68181f553a",
+        "triangles": 95416,
+        "vertices": 77782
+      },
+      "grade": {
+        "errorsMM": {
+          "Grade": 0.0,
+          "Section0": 0.0,
+          "Section1": 2.6e-06,
+          "Section2": 6.2e-06,
+          "Section3": 2e-06,
+          "Section4": 1.84e-05,
+          "Section5": 2.3e-05,
+          "Section6": 4.8e-06,
+          "Section7": 4.4e-05,
+          "Section8": 3.72e-05,
+          "center0": 0.0,
+          "center1": 2.6e-06,
+          "center2": 6.2e-06,
+          "center3": 2e-06,
+          "center4": 1.84e-05,
+          "center5": 2.3e-05,
+          "center6": 4.8e-06,
+          "center7": 4.4e-05,
+          "center8": 3.72e-05,
+          "left0": 0.0,
+          "left1": 2.6e-06,
+          "left2": 6.2e-06,
+          "left3": 2e-06,
+          "left4": 1.84e-05,
+          "left5": 2.3e-05,
+          "left6": 4.8e-06,
+          "left7": 4.4e-05,
+          "left8": 3.72e-05,
+          "right0": 0.0,
+          "right1": 2.6e-06,
+          "right2": 6.2e-06,
+          "right3": 2e-06,
+          "right4": 1.84e-05,
+          "right5": 2.3e-05,
+          "right6": 4.8e-06,
+          "right7": 4.4e-05,
+          "right8": 3.72e-05
+        },
+        "images": {
+          "finish": "f823ddecb11f5d0c23450bf7f4a938b4e0cd8e0df0289ea557600af24c7c5368",
+          "grain": "38efc08cc0aeb9e7dfe233a146588bdce01fb89a47c0e1e19663ad65cc2e383c"
+        },
+        "nodes": 65,
+        "sha256": "f62e4ef6af2c20e2fead78fdce8de2a59640e8b8202a785e99e0dc9f1c617999",
+        "triangles": 11584,
+        "vertices": 9311
+      }
+    }
+  ],
+  "source": {
+    "assets/source/pilot/contract.json": "d571cd7a15a605b99446c721ddea0025f9d10e3bc498a7aac4ff4a939d7ed55b",
+    "assets/source/pilot/coupe.blend": "0de16af3ee98bd0800e6faba522c92b433383c29a35948eed912773d37a6bc7b",
+    "assets/source/pilot/finish.png": "9f02759fc7722ea71ef20a423a4bfd4a47d6f0d9f16c5b1260bf958579040399",
+    "assets/source/pilot/grade.blend": "c446dc4d5c53c81f508ce68c64945498d04c39fda620fd86d7d3be46712a010e",
+    "assets/source/pilot/grain.png": "38efc08cc0aeb9e7dfe233a146588bdce01fb89a47c0e1e19663ad65cc2e383c"
+  },
+  "steering": [
+    [
+      "FL",
+      -35,
+      0,
+      0
+    ],
+    [
+      "FR",
+      -35,
+      0,
+      0
+    ],
+    [
+      "RL",
+      -35,
+      0,
+      0
+    ],
+    [
+      "RR",
+      -35,
+      0,
+      0
+    ],
+    [
+      "FL",
+      -18,
+      0,
+      0
+    ],
+    [
+      "FR",
+      -18,
+      0,
+      0
+    ],
+    [
+      "RL",
+      -18,
+      0,
+      0
+    ],
+    [
+      "RR",
+      -18,
+      0,
+      0
+    ],
+    [
+      "FL",
+      0,
+      0,
+      0
+    ],
+    [
+      "FR",
+      0,
+      0,
+      0
+    ],
+    [
+      "RL",
+      0,
+      0,
+      0
+    ],
+    [
+      "RR",
+      0,
+      0,
+      0
+    ],
+    [
+      "FL",
+      18,
+      0,
+      0
+    ],
+    [
+      "FR",
+      18,
+      0,
+      0
+    ],
+    [
+      "RL",
+      18,
+      0,
+      0
+    ],
+    [
+      "RR",
+      18,
+      0,
+      0
+    ],
+    [
+      "FL",
+      35,
+      0,
+      0
+    ],
+    [
+      "FR",
+      35,
+      0,
+      0
+    ],
+    [
+      "RL",
+      35,
+      0,
+      0
+    ],
+    [
+      "RR",
+      35,
+      0,
+      0
+    ],
+    [
+      "FL",
+      -35,
+      -0.028,
+      0
+    ],
+    [
+      "FR",
+      -35,
+      -0.028,
+      0
+    ],
+    [
+      "RL",
+      -35,
+      -0.028,
+      0
+    ],
+    [
+      "RR",
+      -35,
+      -0.028,
+      0
+    ],
+    [
+      "FL",
+      -18,
+      -0.028,
+      0
+    ],
+    [
+      "FR",
+      -18,
+      -0.028,
+      0
+    ],
+    [
+      "RL",
+      -18,
+      -0.028,
+      0
+    ],
+    [
+      "RR",
+      -18,
+      -0.028,
+      0
+    ],
+    [
+      "FL",
+      0,
+      -0.028,
+      0
+    ],
+    [
+      "FR",
+      0,
+      -0.028,
+      0
+    ],
+    [
+      "RL",
+      0,
+      -0.028,
+      0
+    ],
+    [
+      "RR",
+      0,
+      -0.028,
+      0
+    ],
+    [
+      "FL",
+      18,
+      -0.028,
+      0
+    ],
+    [
+      "FR",
+      18,
+      -0.028,
+      0
+    ],
+    [
+      "RL",
+      18,
+      -0.028,
+      0
+    ],
+    [
+      "RR",
+      18,
+      -0.028,
+      0
+    ],
+    [
+      "FL",
+      35,
+      -0.028,
+      0
+    ],
+    [
+      "FR",
+      35,
+      -0.028,
+      0
+    ],
+    [
+      "RL",
+      35,
+      -0.028,
+      0
+    ],
+    [
+      "RR",
+      35,
+      -0.028,
+      0
+    ]
+  ]
+}

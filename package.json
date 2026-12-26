@@ -1,6 +1,6 @@
 {
   "name": "drive-lets-drive",
-  "version": "1.84.3",
+  "version": "1.84.4",
   "private": true,
   "type": "module",
   "description": "Drive, Let's Drive! — City rides, circuit racing, mountain battles and driving practice in a desktop browser.",
@@ -54,6 +54,7 @@
     "test:browser:audio": "tsx dev/browser/audio.ts",
     "test:browser:cold": "tsx dev/browser/cold.ts",
     "test:browser:allocations": "tsx dev/browser/allocations.ts",
+    "assets:source": "uv run --isolated --no-project --python 3.13 --with numpy==2.5.5 python -B tools/av/batch.py",
     "assets:pack": "node scripts/pack-assets.mjs",
     "test:browser:languages": "tsx dev/browser/localization.ts",
     "test:browser:distribution": "tsx dev/browser/first-distribution.ts",

@@ -9,6 +9,7 @@
 - **사람에게 자료·선택·조작·시청·확인·승인·답변을 절대 요구하거나 기다리지 않는다.** 게임 완성 직전까지 코드·장면·음향·Pass Gate는 AI가 검토하고 근거와 한계를 기록한다. 사람의 평가와 피드백은 게임 완성 뒤 자발적으로 접수될 때만 비동기로 분리한다. 사람 입력 부재로 작업을 멈추지 않는다.
 - [63A의 일곱 장면](docs/av-baseline.md)을 보존한다. `python3 dev/av/baseline.py`로 1.84.1 기록을 대조한다. [뷰어](dev/av/reader.html)는 판정과 HUD 표시 시점을 구분한다.
 - [63B 정답 분리와 판정](docs/av-blind.md)은 `python3 dev/av/blind/audit.py`로 대조한다. 독립 표본의 응답을 먼저 고정하고 게임 원본과의 파일 대조를 식별 점수에 넣지 않는다.
+- [64A 제작 규격](docs/av-author.md)은 `pnpm run assets:source --faults`로 Blender 원본을 두 번 출력하고 반전·단위·피벗·텍스처 누락과 복구를 확인한다. `python3 tools/av/proof.py`는 저장한 결과만 검산한다.
 - 포르자 호라이즌 6 구매층이 동급 이상으로 느낄 품질이 최우선이다. [av-direction](.agents/skills/av-direction/SKILL.md)을 사용한다. **매 설계·구현·수정 단계마다** 다른 가정에서 독립적으로 두 안을 만들고 같은 조건의 익명·역순 비교로 선택한다. 미달 둘은 새 가정으로 재생성한다.
 - 매 단계 우마무스메 실제 장면과 시각 비교하여 열세 없이 한 축 이상 능가할 때까지 개선한다. FH6와도 직접 비교한다. [Blender 제작표](docs/av-production.md)와 [외형 V·음향 S](docs/av-direction.md#identity)를 적용한다. 자동 판정을 사람의 평가로 기록하지 않는다.
 - 63~76의 품질 원본에는 하위 스킬의 선제 축소·성능 측정 지침보다 [품질 우선 범위](docs/av-direction.md#checks)가 우선한다. 변경 동작과 복구만 집중 확인한다. 성능 최적화와 예산 판정은 마지막 77에서 한다. 배포 검사를 삭제하지 않는다.

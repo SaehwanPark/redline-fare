@@ -46,8 +46,8 @@
 
 - 가정 A — 축과 단면을 Blender에 먼저 생성한다.
 - 가정 B — 기존 메시를 겹친 뒤 기준점 오차를 역검사한다.
-- [ ] 차량 한 대와 경사진 도로 한 조각을 두 번 내보내 축·스케일·법선·UV와 피벗을 대조한다. 반전 축과 누락 텍스처를 거부한다.
-- [ ] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
+- [x] 차량 한 대와 경사진 도로 한 조각을 두 번 내보내 축·스케일·법선·UV와 피벗을 대조한다. 반전 축과 누락 텍스처를 거부한다.
+- [x] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
 
 <a id="s64b"></a>
 
