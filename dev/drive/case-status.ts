@@ -66,7 +66,7 @@ try {
       await page.setViewportSize({ width: 800, height: 500 });
     };
     await start();
-    // Full left lock after the flying start. Continue on the same inputs
+    // Full right lock after the flying start. Continue on the same inputs
     // after the first fault, even when another contact follows it.
     const loss = await page.evaluate(() => {
       const h = window.driveHooks,

@@ -77,7 +77,10 @@ async function check(
     for (const [i, marker] of markers.entries()) {
       await observer.evaluate((o, j) => o.advance(j), i);
       for (const hood of [false, true]) {
-        if (frames.length) await page.keyboard.press('v');
+        if (frames.length) {
+          await page.keyboard.press('v');
+          if (!hood) await page.keyboard.press('v');
+        }
         const f = await observer.evaluate((o, h) => o.capture(h), hood);
         assert(f.model === car && f.backendName.toLowerCase().endsWith(backend));
         const result = inspect(f);

@@ -98,6 +98,10 @@ async function check(url: string, fallback: boolean) {
         await page.waitForSelector('.ct-view[aria-pressed=true]');
         await shot('hood-' + d);
         await page.keyboard.press('v');
+        await page.locator('.ct-view[data-view="cockpit"]').waitFor();
+        await shot('cockpit-' + d);
+        await page.keyboard.press('v');
+        await page.locator('.ct-view[data-view="chase"]').waitFor();
         assert.deepEqual(await page.evaluate(() => window.circuitProbe.read()), before);
       }
       const clear = await page.evaluate(() => {
