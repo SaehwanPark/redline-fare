@@ -72,3 +72,37 @@
 [수치표](../dev/av/identity/shapes.json)는 [63B의 길이·높이와 원자료](av-blind.md#독립-진단-결과와-참조), [산길](haruna-cars.md)과 [기록차](legends-reference.md)의 폭·축거에, 도면 없는 부분의 근사 윤거와 창 너비, 지붕, 좌우 가장자리에서 안쪽으로 들어오는 등화의 중심·폭·높이·세로 위치 비율과 모서리 후퇴 추정치를 더한다. 919 Evo의 축거는 공개 범위 중간값 추정이다. 비율은 비학습 검색의 차종별 가설이며 제작사 실측값으로 취급하지 않는다. 게임 메시와 실행 중인 물리 ID는 검색 기준에 넣지 않는다.
 
 3초 고정 제시다. 정지 사진은 양쪽 42~48.5° 사선과 90° 정측면, 5mm/px 정사영이다. 하단 네 줄의 발자국 간격으로 축거·윤거 투영을 찾고 유리·전고·윤곽을 대조한다. 추적은 역방향 2885~2993·3028~3059 중 새 위치, 274~360틱 가속 후 8~24틱 제동이다. 같은 무채색 도장, 카메라·달리는 배경·조도 유지, 보조 화면·번호판 제거 후 정지한다. 차체 바깥을 백색으로 바꾼 복사본만 검색하며 원래의 주행 사진과 차체 픽셀의 일치를 검산한다. 지붕과 유리, 후면 종횡비, 등의 대칭과 위치를 비교한다. 손실 10 이상 또는 다음 후보와 0.075 이하 차이는 모름이다. 좌우 각 끝 11.1%는 차체 무채색으로 덮어 동일 조건의 측면 가림을 만든다. 실루엣과 가림은 가산하지 않는다.
+
+### 독립 표본과 결과
+
+첫 10/10은 무효다. 개발 시점과 정측면 두 장의 바이트가 같았고 가림·실루엣까지 6개가 중복됐다. [좌우 방향을 유지하고 눈높이를 바꾼 안](data/av/66a/side/comparison.json)(YXX, 역순 XYY)을 고른 이유는 앞바퀴를 꺾으면 스포크와 바닥 끝의 폭이 바뀌기 때문이다. 수평각 90°를 유지하고 고각만 0.620~1.799°로 바꿨다. 재사용 검사를 앞에 추가하여 이전 자료 재제출을 거절한 뒤 14장을 모두 다시 그렸다. 정측면 두 장은 1.195°·1.531°다. 새 위치 2984·3032·2944·3046에서 각각 358·314·302·360틱 가속 뒤 제동했다. [보관한 사진](data/av/66a/blind/questions/visual)과 [3초 표시](data/av/66a/blind/show.json), [잠금 후 집계](data/av/66a/blind/verdict.json)를 대조한다.
+
+- **V 10/10**. 앞·뒤·측면 각 2/2, 낮·심야 추적 4/4. 별도 가림 2/2와 실루엣 2/2. 정측면에서 2위는 모두 JZA80이다. 비슷한 길이에도 R32의 축거가 65mm 길고 전고가 65mm 높다. 무채색·가림의 1위/2위 손실은 좌 0.22/5.29, 우 1.67/6.59다. 사선에서 일부 2위는 991 Targa로, 네 접점의 간격과 지붕 높이에서 갈렸다. 네 추적 사진은 한쪽 두 개씩 대칭인 후미등과 폭, 간격을 함께 썼다. 순번·기준표 역전에서 같았다. 자동 근접 후보 매칭 결과이며 독립 자유 응답은 미측정이다. 추적 네 장은 모두 제동 중이라는 제한이 있다.
+- **일반 쿠페 대조**. [무채색 정면](data/av/66a/coupe/live/nose.jpg)의 그릴 양옆 렌즈와 주황 모서리가 [기존 직선형](data/av/66a/coupe/coupe/nose.jpg)과 다르다. [제동 후면](data/av/66a/coupe/live/brake.jpg)의 네 원 사이에는 작은 방향등이 있고 [기존 쿠페](data/av/66a/coupe/coupe/brake.jpg)는 양쪽 가로 두 줄과 가운데 보조등이다. [오른쪽 운전석](data/av/66a/final/live/driver.jpg)은 x=+343mm, 376틱의 휠 회전 −0.9622rad다. 메뉴에서도 정지 압축 75mm 공용 근사와 [사양별 정지 하중](data/av/66a/menu/comparison.json)(Y)을 비교했다. 화면만으로 4.35mm 차이를 구분하기 어려워 원본과 일치하는 후자를 썼다.
+- **실제 화면 검토**. [설계](data/av/66a/design/comparison.json)·[패널](data/av/66a/implementation/comparison.json)·[범퍼](data/av/66a/correction/comparison.json)에서 U0에 비해 옆모습의 두 끝과 두 축을 따라갈 수 있는 범위 우세, U1·U7의 주체와 보조 단서 순서 동등, F3·F6의 진행 방향과 앞뒤 분리 동등이다. 실내 YXYX 및 [재제작](data/av/66a/visibility/comparison.json)의 숫자 가림은 위에 분리했다. [통합](data/av/66a/final/comparison.json)·메뉴·측면에서는 지붕에서 타이어까지 잘리지 않는 외곽이 U0의 겹친 주자 대비 우세, U1·U7의 시선 순서 동등이다. F2·F6에서 읽히는 아스팔트와 차체 하단의 분리, F3의 앞길과 주체의 방향도 동등이다. 신규 342틱과 364틱에서 차로와 등화 사이가 열려 있다. 상대차 접전·고속 움직임·장면 전체의 미술·선호로 확대하지 않았다. 각 표의 refs는 [공식 화면 순서](../dev/av/references.json)다. 외부 이미지는 비교할 때만 연다.
+- **검증**. [원본](data/av/66a/model.json) 572노드, 365,536삼각형. [접지](data/av/66a/clearance/vault/fit.json), [기존과 신규](data/av/66a/final), 고장과 재진입은 [검산기](../dev/av/cars/audit.py)로 다시 대조한다. 120Hz 376틱의 위치·속도·기어·회전수·제동과 변속 틱은 두 렌더러에서 같았다. 타입·관련 ESLint·29개 계약 검사·선택 이미지 재생성·빌드와 경계 검사 통과. 품질 원본에는 배포 전 장시간 예산 시험을 적용하지 않았다.
+
+### 재현
+
+코드·자료 `94a27f5`. [64A](av-author.md)와 [64B](av-load.md)의 Blender·FFmpeg·패킹 도구가 필요하다. 아래 검산용 Python은 63B와 같은 패키지를 쓴다. 판정 자료를 새로 만들 때는 보관본과 다른 빈 폴더를 쓴다.
+
+```sh
+avpython() {
+  uv run --isolated --no-project --python 3.13 --with-requirements dev/av/blind/requirements.txt python -B "$@"
+}
+avpython dev/av/cars/audit.py docs/data/av/66a
+python3 tools/av/cars.py r32
+pnpm run assets:pack
+pnpm run circuit:cars -- --sports --check
+export DRIVE_VIEWS_DIR=$(mktemp -d)
+blender -b --factory-startup --python-exit-code 1 -P tools/av/fit.py -- assets/source/cars/r32 "$DRIVE_VIEWS_DIR/fit.json"
+node --import tsx dev/av/cars/grid.ts r32
+node --import tsx dev/av/cars/run.ts r32 final legacy live
+node --import tsx dev/av/cars/run.ts r32 final legacy live --gl
+node --import tsx dev/av/cars/run.ts r32 coupe live coupe
+node --import tsx dev/av/identity/capture.ts r32 "$DRIVE_VIEWS_DIR/new"
+avpython dev/av/identity/judge.py "$DRIVE_VIEWS_DIR/new" docs/data/av/66a/blind
+node --import tsx dev/av/identity/show.ts "$DRIVE_VIEWS_DIR/new/blind"
+```
+
+설계부터 다시 만들 때는 단계별 폴더에 `DRIVE_VIEWS_DIR="$root/design" python3 tools/av/cars.py r32 profile volume` 후 `DRIVE_VIEWS_DIR="$root" node --import tsx dev/av/cars/run.ts r32 design profile volume`을 쓴다. 후속 쌍은 implementation의 stations/pieces, correction의 wrap/inset, interior의 binnacle/console, visibility의 reach/lower, clearance의 vault/pan이다. 실내 두 비교에는 `--interior`를 추가한다. 공용 수정 전의 캡처와 최신 재생성본을 구분한다.
