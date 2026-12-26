@@ -6,10 +6,12 @@ import { chromium } from 'playwright';
 import { uncachedNavigations } from '../art/served';
 import { verifiedSite, viewport, hash } from '../mountain/site';
 import { clips, enter, frames, reference } from './scenes';
+import { blankPlates, hideLabels } from './blind/veil';
 import { prepare } from './probe';
 
 const root = resolve(process.env.DRIVE_VIEWS_DIR ?? 'artifacts/av/63a');
-const args = process.argv.slice(2);
+const anonymous = process.argv.includes('--anonymous');
+const args = process.argv.slice(2).filter((a) => a !== '--anonymous');
 const targets = clips.filter((c) => !args.length || args.includes(c.id));
 assert(targets.length);
 const { manifest, serve } = verifiedSite();
@@ -31,7 +33,9 @@ try {
     assert(proof);
     try {
       console.log('enter', c.id);
+      if (anonymous) await blankPlates(page);
       const input = await enter(page, server.url, c, false);
+      const plates = anonymous ? await hideLabels(page) : 0;
       await page.evaluate(
         '{const __name=f=>f;(' + prepare + ')(' + JSON.stringify(input) + ');void 0}',
       );
@@ -66,6 +70,7 @@ try {
       const report = {
         ...c,
         ...view,
+        ...(anonymous ? { plates } : {}),
         seed: input.seed,
         input: input.digest,
         viewport,

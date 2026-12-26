@@ -1,0 +1,15 @@
+{
+  "early-reveal": "answers not locked",
+  "rewrite": "File exists",
+  "changed-answer": "changed answers",
+  "filename": "file name or caption",
+  "caption": "file name or caption",
+  "metadata": "changed media .png",
+  "plate": "changed media .png",
+  "duplicate-frame": "duplicate content",
+  "duplicate-model": "duplicate model",
+  "engine-swap": "swapped source",
+  "gain-only": "changed media .wav",
+  "silence": "silence",
+  "changed-key": "register changed"
+}
