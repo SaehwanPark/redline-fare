@@ -76,7 +76,7 @@ export async function studio(id: CarId, file: string, gl: boolean) {
   stage.add(vehicle.root, ...wheelPivots);
   scene.add(stage);
   const pack = file
-    ? parts(await decodeModel(await (await fetch(file)).arrayBuffer()), vehicle, id)
+    ? parts(await decodeModel(await (await fetch(file)).arrayBuffer()), vehicle, id, false)
     : undefined;
   pack?.attach();
   stage.traverse((o) => {
@@ -100,7 +100,18 @@ export async function studio(id: CarId, file: string, gl: boolean) {
     roughness: 0.16,
     clearcoat: 1,
   });
-  async function draw(view: View, pose?: [number, number], cover = false, silhouette = false) {
+  async function draw(
+    view: View,
+    pose?: [number, number],
+    cover = false,
+    silhouette = false,
+    lift = 0,
+  ) {
+    for (const name of ['Lift_L', 'Lift_R']) {
+      const arm = vehicle.bodyTiltGroup.getObjectByName(name);
+      if (arm) arm.rotation.x = lift * arm.userData.openRadians;
+    }
+    vehicle.headMat.emissiveIntensity = lift * 2.5;
     const a = pose ?? angles[view];
     const yaw = (a[0] * Math.PI) / 180,
       elevation = (a[1] * Math.PI) / 180;

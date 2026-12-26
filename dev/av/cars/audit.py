@@ -57,16 +57,27 @@ def save(root, src, car, winner):
       )
     elif stage in ('interior', 'visibility'):
       labels = ['driver', 'wide']
+    elif stage in ('actuator', 'pivot'):
+      labels = ['nose', 'rise', 'return', 'open', 'dawn']
+    elif stage == 'seams':
+      labels = ['nose', 'stripe', 'side', 'brake', 'back', 'turn']
+    elif stage in ('deck', 'tail'):
+      labels = ['brake', 'back', 'stripe', 'road', 'stop']
+    elif stage in ('skyline', 'hatch'):
+      labels = ['front', 'side', 'back', 'brake']
     elif stage == 'coupe':
       labels = ['nose', 'brake', 'side']
     elif stage == 'clearance':
       labels = ['turn', 'stripe', 'wide']
     elif stage == 'sunk':
       labels = ['launch'] if name == 'live' else []
-    elif stage == 'correction':
+    elif stage in ('correction', 'movement'):
       labels = ['nose', 'back', 'brake']
     for label in labels:
       take(path.parent.relative_to(src) / (label + '.jpg'))
+    motion = path.parent / 'motion.json'
+    if motion.exists():
+      take(motion.relative_to(src))
     fit = path.parent / 'fit.json'
     if fit.exists():
       take(fit.relative_to(src))
@@ -81,7 +92,13 @@ def save(root, src, car, winner):
     for pattern in ('dev-*.jpg', 'control-*.jpg'):
       for f in (src / 'lamps').glob(pattern):
         take(f.relative_to(src))
-  for folder in ('dev', 'trial', 'control'):
+  for group in ('optics', 'support', 'concealed'):
+    for f in (src / group).glob('*'):
+      if f.name == 'rows.json.gz' or (
+        f.suffix == '.jpg' and not f.name.startswith('comparison') and not f.name.endswith('.preview.jpg')
+      ):
+        take(f.relative_to(src))
+  for folder in ('dev', 'trial', 'control', 'updated'):
     origin = src / folder / 'blind'
     if origin.exists():
       for f in ('verdict.json', 'private/register.json', 'private/locked.json', 'ratings.json.gz'):
@@ -108,6 +125,32 @@ def save(root, src, car, winner):
   (root / 'hashes.json').write_text(json.dumps(files, indent=2) + '\n')
 
 
+def check_popups(root, selected):
+  motion = read(selected / 'motion.json')
+  assert motion['sha256'] == read(selected / 'fit.json')['source']
+  expected = {'rolled': 50, 'shutter': 8, 'wedged': 30, 'folded': 24}
+  for path in root.glob('*/*/motion.json'):
+    moving = read(path)['motions']
+    assert sorted(moving) == ['Lift_L', 'Lift_R']
+    count = 0
+    for steps in moving.values():
+      assert len(steps) == 33 and steps[0][0] == 0 and steps[-1][0] > 26
+      assert all(a[0] < b[0] for a, b in zip(steps, steps[1:]))
+      count += sum(len(step[2]) for step in steps)
+    assert count == expected.get(path.parent.name, 0), (path, count)
+  sample = read(root / 'pivot/arcbox/shots.json.gz')['actuation']
+  assert sample[0]['lift'] == sample[-1]['lift'] == 0 and sample[211]['lift'] == sample[511]['lift'] == 1
+  assert 0 < sample[26]['lift'] < sample[18]['lift'] < 1
+  for name in ['support', 'optics']:
+    data = read(root / name / 'rows.json.gz')
+    assert len(data) == 6 and all(len(case) == 4 for case in data.values())
+    if name == 'support':
+      assert all(x['code'] == 'nsx' for x in data['spacing-new'])
+      assert all(x['code'] == 'r32' for x in data['spacing-previous'])
+      assert not any(x['code'] in ('nsx', 'r32') for x in data['spacing-pilot'])
+  assert read(root / 'blind/verdict.json')['spacing'] is True
+
+
 def check(root):
   entries = read(root / 'hashes.json')
   for f, value in entries.items():
@@ -126,11 +169,16 @@ def check(root):
     abs(v['touch']) < 0.001 and not v['conflicts'] for v in fit['cases']
   )
   assert read(best[0].parent / 'shots.json.gz')['source'] == meta['normalized']['sha256']
+  if car == 'nsx':
+    assert abs(fit['size'][2] - contract['height']) < 0.001
+    for i, wheel in enumerate(contract['wheels']):
+      assert abs(wheel['radius'] - (0.293 if i < 2 else 0.3157)) < 1e-6
+    check_popups(root, best[0].parent)
   base = read(root / 'final/live/shots.json.gz')
   assert base['source'] == meta['packed']['sha256']
   for path in root.glob('*/*/shots.json.gz'):
     data = read(path)
-    if path.parent.name != 'coupe':
+    if path.parent.name not in ('coupe', 'skycrest', 'trueno'):
       assert data['trace'] == base['trace'] and data['shifts'] == base['shifts'], path
     for image in path.parent.glob('*.jpg'):
       assert sha(image) == data['photos'][image.stem], image
@@ -146,6 +194,9 @@ def check(root):
         else:
           assert all(abs(w[1] - s['radius']) < 0.001 for w, s in zip(row['wheels'], contract['wheels']))
         if mode == 'live':
+          if car == 'nsx':
+            angle = 0.47 if key in ('stop', 'hood', 'cockpit', 'steer') else 0
+            assert row['lift'] == [angle, angle], (route, key, row['lift'])
           for wheel in row['wheels']:
             assert abs(wheel[4] - wheel[5]) < 1e-6 and abs(wheel[6]) < 0.001
           if row['inside']:
@@ -157,6 +208,11 @@ def check(root):
     assert test['trace'] == base['trace'][:364]
     assert not test['fallback']['body'] and not test['drive']['modelSeat']
     assert test['recover']['tick'] == test['drive']['tick'] == 342 and test['recover']['modelSeat']
+    if car == 'nsx':
+      assert test['again']['lift'] == [0.47, 0.47] and test['next']['lift'] == [None, None]
+      loads = read(root / 'load' / (route + '.json'))
+      assert loads['backend'] == backend and len(loads['results']) == 11 and len(loads['faults']) == 28
+      assert len(loads['lifetime']) >= 2 and all(x == loads['lifetime'][0] for x in loads['lifetime'])
     assert test['again']['id'] == car and test['next']['id'] == 'fr_coupe'
   contact = read(root / 'wheels/slopes.json')
   current = [x for x in contact if x['mode'] == 'local']
@@ -193,6 +249,12 @@ def check(root):
 
 
 if __name__ == '__main__':
+  if sys.argv[1] == '--mesh':
+    if len(sys.argv) < 3:
+      raise ValueError('missing GLB')
+    for file in sys.argv[2:]:
+      print(file, Model(Path(file), True).report)
+    sys.exit(0)
   root = Path(sys.argv[1])
   if '--save' in sys.argv:
     save(root, Path(sys.argv[3]), *sys.argv[4:6])

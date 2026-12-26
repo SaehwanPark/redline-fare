@@ -1931,6 +1931,33 @@
       "license": "MIT (first-party procedural art)",
       "modified": true,
       "lazy": true
+    },
+    {
+      "path": "assets/source/cars/nsx/nsx.blend",
+      "purpose": "Original Nexis NA-1 coachwork, driver compartment and independent wheel assemblies",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/cars/nsx/contract.json",
+      "purpose": "Nexis NA-1 axle, ride height and camera guides in metres",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/cars/nsx.glb",
+      "purpose": "Nexis NA-1 body, running gear, cockpit and lighting for the driving and selection views",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/nsx",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
     }
   ]
 }

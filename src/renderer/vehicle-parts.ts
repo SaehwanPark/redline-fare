@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { lampLift } from './lamp-lift';
 import type { Cockpit } from './cockpit';
 import type { CarId } from '../shared/fleet';
 import { readMedia, type VehicleMedia } from '../shared/vehicle-media';
@@ -12,6 +13,7 @@ export function parts(
   root: THREE.Group,
   vehicle: BuiltVehicleMeshes,
   expected: CarId = 'fr_coupe',
+  strict = true,
 ) {
   function node(name: string) {
     const part = root.getObjectByName(name);
@@ -21,6 +23,7 @@ export function parts(
   const coupe = node('Coupe');
   if (coupe.userData.model !== expected) throw Error('Wrong vehicle');
   const body = node('Body');
+  const lift = lampLift(body, strict && expected === 'nsx');
   const plate = vehicle.plateMesh.clone();
   const bounds = new THREE.Box3().setFromObject(node('Registration'));
   bounds.getCenter(plate.position);
@@ -89,7 +92,8 @@ export function parts(
     if (inside) inside.useModel(cabin, wheel);
     installed = inside;
   }
-  function animate(inside?: Cockpit) {
+  function animate(inside?: Cockpit, lights?: boolean, dt = 0) {
+    if (lights !== undefined) lift?.(lights, dt);
     display(inside);
     for (let i = 0; i < 4; i++) {
       const w = wheels[i]!;

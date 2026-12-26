@@ -52,7 +52,12 @@ export async function road(
   if (!live) {
     slot.clear();
     if (file) {
-      const art = parts(await decodeModel(await (await fetch(file)).arrayBuffer()), vehicle, id);
+      const art = parts(
+        await decodeModel(await (await fetch(file)).arrayBuffer()),
+        vehicle,
+        id,
+        false,
+      );
       await slot.replace(async () => art);
     }
   } else {
@@ -139,6 +144,7 @@ export async function road(
       lens: rig.camera.fov,
       wheels,
       body: !!body,
+      lift: ['L', 'R'].map((side) => body?.getObjectByName('Lift_' + side)?.rotation.x),
       inside: !!r.view.cabin?.group.visible,
       modelSeat: !!r.view.cabin?.group.getObjectByName('Cabin'),
       wheelTurn: r.view.cabin?.group.getObjectByName('Handwheel')?.rotation.z,

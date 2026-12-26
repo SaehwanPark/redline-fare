@@ -81,18 +81,19 @@ def measure(folder):
   )
 
 
-source, path = sys.argv[sys.argv.index('--') + 1 :]
-report = measure(Path(source))
-Path(path).write_text(json.dumps(report, indent=2) + '\n')
-bad = [r for r in report['cases'] if r['conflicts']]
-print(
-  'SHELL',
-  report['size'],
-  'EYE',
-  report['nearest'],
-  report['eyeSurface'],
-  'HITS',
-  len(bad),
-  sorted({n for r in bad for n in r['conflicts']}),
-)
-assert not bad and report['nearest'] > 0.14
+if __name__ == '__main__':
+  source, path = sys.argv[sys.argv.index('--') + 1 :]
+  report = measure(Path(source))
+  Path(path).write_text(json.dumps(report, indent=2) + '\n')
+  bad = [r for r in report['cases'] if r['conflicts']]
+  print(
+    'SHELL',
+    report['size'],
+    'EYE',
+    report['nearest'],
+    report['eyeSurface'],
+    'HITS',
+    len(bad),
+    sorted({n for r in bad for n in r['conflicts']}),
+  )
+  assert not bad and report['nearest'] > 0.14
