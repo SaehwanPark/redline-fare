@@ -1,6 +1,8 @@
+import { alongside } from '../src/shared/circuit/race';
 import { describe, it, expect } from 'vitest';
 import { readTrack } from '../dev/legends/run';
 import { CourseMapStore, COURSE_MAP_KEY } from '../src/course-map-store';
+import { MapMarkers } from '../src/shared/circuit/map-markers';
 import { CourseWindow } from '../src/shared/circuit/course-window';
 import { TrackPosition, reverseRoute } from '../src/shared/circuit/track';
 import { mountainSection, drills } from '../src/shared/mountain';
@@ -159,4 +161,61 @@ describe('circuit route window', () => {
       }
     });
   }
+});
+
+it('labels all seven rivals across the seam and separates the ghost from the player', () => {
+  const t = readTrack('gp'),
+    n = t.points.length;
+  const window = new CourseWindow(t);
+  const cars = [n - 3, n - 2, 0, 1, 3, 6, 9, 12].map((index) => {
+    const position = t.points[index]!;
+    return {
+      loc: new TrackPosition(t, index).update(position),
+      state: { position },
+      withdrawn: false,
+    };
+  });
+  const own = cars[0]!;
+  window.update(own.loc, 20, 0, t.length);
+  const m = new MapMarkers(t);
+  const { x, y, z } = own.state.position;
+  const pose = [x * 100, y * 100, z * 100, 0, 0, 0, 32767];
+  const playback = {
+    lap: { time: 0.1, samples: Int32Array.from([...pose, ...pose]) },
+    elapsed: 0.05,
+  };
+  m.update(window, own.state.position, cars, playback);
+  expect(m.count).toBe(8);
+  expect(Array.from(m.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 0]);
+  expect(Array.from(m.edge)).toEqual(new Array(8).fill(0));
+  for (let i = 0; i < m.count; i++) {
+    expect(Math.hypot(m.labelX[i]! - window.px, m.labelY[i]! - window.py)).toBeGreaterThanOrEqual(
+      23,
+    );
+    for (let j = 0; j < i; j++)
+      expect(
+        Math.hypot(m.labelX[i]! - m.labelX[j]!, m.labelY[i]! - m.labelY[j]!),
+      ).toBeGreaterThanOrEqual(23);
+  }
+  cars[2]!.withdrawn = true;
+  playback.elapsed = 0.11;
+  m.update(window, own.state.position, cars, playback);
+  expect(Array.from(m.id.subarray(0, m.count))).toEqual([1, 3, 4, 5, 6, 7]);
+});
+
+it('keeps the race radio in car coordinates and ignores withdrawn or vertically separated rivals', () => {
+  const car = (x: number, z: number, y = 0) => ({
+    spec: { halfLengthM: 2, halfWidthM: 0.9 },
+    withdrawn: false,
+    state: { position: { x, y, z }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+  });
+  const me = car(0, 0),
+    left = car(-2.5, 1),
+    right = car(2.4, 0);
+  expect(alongside([me, left, right])).toBe('both');
+  right.withdrawn = true;
+  expect(alongside([me, left, right])).toBe('left');
+  expect(alongside([me, right, car(2.5, 5), car(-2, 0, 6)])).toBe(null);
+  me.state.rotation = { x: 0, y: 1, z: 0, w: 0 };
+  expect(alongside([me, left])).toBe('right');
 });

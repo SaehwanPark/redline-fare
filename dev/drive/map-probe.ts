@@ -1,9 +1,11 @@
+import type { MapMarkers } from '../../src/shared/circuit/map-markers';
 import type { Plugin } from 'vite';
 import type { CourseWindow } from '../../src/shared/circuit/course-window';
 import type {} from '../mountain/probe';
 
 declare global {
   interface Window {
+    mapMarkers: MapMarkers | null;
     mapReads: number;
     routeView: CourseWindow;
     firstRoute?: {
@@ -23,10 +25,11 @@ export const mapProbe: Plugin = {
   transform(src, id) {
     if (id.endsWith('/src/hud/RouteMap.tsx'))
       return src.replace(
-        'if (ctx) drawRoute(ctx, m, props);',
+        'if (ctx) drawRoute(ctx, m, props, marks);',
         `
       if(ctx){
-        drawRoute(ctx,m,props);
+        drawRoute(ctx,m,props,marks);
+        window.mapMarkers=marks;
         if(window.routeView!==m) delete window.firstRoute;
         window.routeView=m;
         window.mapReads=(window.mapReads||0)+1;

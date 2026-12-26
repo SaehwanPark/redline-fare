@@ -1,3 +1,4 @@
+import { MapSwitch } from './RouteMap';
 import { GuidePicker } from './GuidePicker';
 import { guidePaces } from '../shared/circuit/guide';
 import { CompetitionMusic, type MusicLevel } from './CompetitionMusic';
@@ -41,68 +42,45 @@ export function MapCredit() {
     </span>
   );
 }
-export function CourseMap({
-  id,
-  x,
-  z,
-  section = null,
-}: {
-  section?: Section | null;
-  id: CourseId;
-  x?: number;
-  z?: number;
-}) {
+export function CourseMap({ id, section = null }: { section?: Section | null; id: CourseId }) {
   const map = index[id],
-    drawing = drawings.get(id)!,
-    small = x !== undefined && z !== undefined;
+    drawing = drawings.get(id)!;
   const [sx, sy] = map.dots[0]!;
   return (
     <svg class="ct-map" viewBox="0 0 600 360" aria-hidden="true">
       <g fill="none" stroke-linejoin="round" stroke-linecap="round">
-        <path d={drawing.plan} stroke="#061321" stroke-width={small ? 22 : 14} />
-        <path d={drawing.plan} stroke="#f9f6ed" stroke-width={small ? 10 : 7} />
+        <path d={drawing.plan} stroke="#061321" stroke-width="14" />
+        <path d={drawing.plan} stroke="#f9f6ed" stroke-width="7" />
         {section ? (
           <path
             d={drawing.plan}
             stroke="#ffca35"
-            stroke-width={small ? 20 : 13}
+            stroke-width="13"
             pathLength={map.length}
             stroke-dasharray={String(section.to - section.from) + ' ' + map.length}
             stroke-dashoffset={-section.from}
           />
         ) : (
-          !small && (
-            <>
-              <path
-                d={drawing.plan}
-                stroke="#ffca35"
-                stroke-width="7"
-                pathLength="300"
-                stroke-dasharray="100 200"
-              />
-              <path
-                d={drawing.plan}
-                stroke="#5ee1d6"
-                stroke-width="7"
-                pathLength="300"
-                stroke-dasharray="100 200"
-                stroke-dashoffset="-100"
-              />
-            </>
-          )
+          <>
+            <path
+              d={drawing.plan}
+              stroke="#ffca35"
+              stroke-width="7"
+              pathLength="300"
+              stroke-dasharray="100 200"
+            />
+            <path
+              d={drawing.plan}
+              stroke="#5ee1d6"
+              stroke-width="7"
+              pathLength="300"
+              stroke-dasharray="100 200"
+              stroke-dashoffset="-100"
+            />
+          </>
         )}
       </g>
-      <circle cx={sx} cy={sy} r={small ? 13 : 10} fill="#fff" stroke="#0b1b2e" stroke-width="6" />
-      {small && (
-        <circle
-          cx={300 + (x - map.x) * map.scale}
-          cy={180 + (z - map.z) * map.scale}
-          r="20"
-          fill="#ffcd36"
-          stroke="#0a1726"
-          stroke-width="7"
-        />
-      )}
+      <circle cx={sx} cy={sy} r="10" fill="#fff" stroke="#0b1b2e" stroke-width="6" />
     </svg>
   );
 }
@@ -110,6 +88,7 @@ interface Props {
   contest: Contest | null;
   music: MusicLevel;
   setMusic: (value: number) => void;
+  refresh: () => void;
   events: () => void;
   selectContest: (next: Contest | null) => void;
   language: Language;
@@ -125,6 +104,7 @@ export function CircuitMenu({
   contest,
   music,
   setMusic,
+  refresh,
   events,
   selectContest,
   language,
@@ -377,7 +357,10 @@ export function CircuitMenu({
               </div>
             </div>
           )}
-          <MapCredit />
+          <div class="ct-map-options">
+            <MapCredit />
+            <MapSwitch en={en} change={refresh} disabled={loading} />
+          </div>
         </section>
         <fieldset class="ct-setup" disabled={loading}>
           {contest?.kind === 'race' ? (

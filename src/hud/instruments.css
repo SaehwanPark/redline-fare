@@ -1,5 +1,5 @@
 :root {
-  --meter-height: clamp(66px, 12.6vh, 144px);
+  --meter-height: round(nearest, clamp(66px, 12.6vh, 144px), 1px);
 }
 /* Keep the full horizontal road view and frame even the hood above the digits. */
 .drive-meter {

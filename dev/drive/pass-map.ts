@@ -10,7 +10,8 @@ const site = await lab([mapProbe]);
 const quick = process.argv.includes('--quick');
 const frames = [],
   transitions = [];
-const folder = 'artifacts/drive/54a';
+const subdir = process.argv.find((v) => v.startsWith('--folder='))?.slice(9) ?? '54a';
+const folder = 'artifacts/drive/' + subdir;
 mkdirSync(folder, { recursive: true });
 try {
   for (const gl of quick ? [false] : [false, true]) {
@@ -69,7 +70,7 @@ try {
               { night, hood: night !== gl },
             );
             await page.waitForTimeout(300);
-            const data = await capture(page, '54a', stem, [
+            const data = await capture(page, subdir, stem, [
               '.route-map',
               '.ct-clock',
               '.ct-banner>div',

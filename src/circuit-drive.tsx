@@ -1,3 +1,6 @@
+import { alongside } from './shared/circuit/race';
+import { courseMap } from './course-map-store';
+import { RouteMap } from './hud/RouteMap';
 import { guideProfile } from './data/guide-profile';
 import type { EventSession } from './competition-session';
 import { Race } from './core/competition/race';
@@ -172,7 +175,8 @@ export async function drive(
   }
   const v = sim.getSnapshot();
   let watch = settings.waitForFinish;
-  let displayedFinish = false;
+  let displayedFinish = false,
+    pausedNow = false;
   function leave() {
     replay?.cancel();
     session.dispose();
@@ -190,6 +194,7 @@ export async function drive(
     draw(false);
   }
   function draw(paused: boolean) {
+    pausedNow = paused;
     if (event && game?.results) event.resolve(game);
     guide.update(clock.loc, v.speedMs);
     const gamepad = !!connectedPad();
@@ -226,7 +231,14 @@ export async function drive(
       game instanceof Battle
         ? battlePanels(game.judge, game.progress, game.route, actions, names[1]!)
         : game
-          ? racePanels(game.board, game.countdown, game.ticks, names, actions)
+          ? racePanels(
+              game.board,
+              game.countdown,
+              game.ticks,
+              names,
+              actions,
+              alongside(game.field.cars),
+            )
           : undefined;
     render(
       <CircuitHud
@@ -236,6 +248,20 @@ export async function drive(
         previous={previous}
         guide={guide}
         guideTop={renderer.adviceHeight()}
+        routeMap={
+          courseMap.enabled &&
+          !paused && (
+            <RouteMap
+              en={settings.language === 'en'}
+              hood={renderer.hoodView && !renderer.spectator}
+              loc={field?.cars[0]?.loc ?? clock.loc}
+              car={v}
+              section={route ?? section}
+              field={field?.cars}
+              ghost={replay}
+            />
+          )
+        }
         referenceTime={reference?.time}
         ghostReady={replay?.available ?? false}
         ghostUnsaved={replay?.unsaved ?? false}
@@ -315,6 +341,10 @@ export async function drive(
     },
     controls: { onToggleNav3d: toggleGuide },
     menu(e) {
+      if (courseMap.shortcut(e)) {
+        if (!e.repeat) draw(pausedNow);
+        return true;
+      }
       if (game instanceof Race && game.settling) {
         if (
           watch &&

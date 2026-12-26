@@ -1,5 +1,5 @@
 import { standings } from '../shared/circuit/championship';
-import type { RaceBoard, RacePosition } from '../shared/circuit/race';
+import type { RaceBoard, RacePosition, Alongside } from '../shared/circuit/race';
 import { formatTime } from '../shared/circuit/timing';
 import type { ContestActions, ContestPanels } from './BattleHud';
 import { focusPrimary } from './circuit-focus';
@@ -19,6 +19,7 @@ export function racePanels(
   ticks: number,
   names: readonly string[],
   actions: ContestActions,
+  side: Alongside,
 ): ContestPanels {
   const { en, paused, pad, resume, retry, retire, leave } = actions;
   const t = (ko: string, eng: string) => (en ? eng : ko);
@@ -52,6 +53,16 @@ export function racePanels(
     over: result,
     status: (
       <div class="ct-race-clock">
+        {side && !paused && !result && !countdown && (
+          <output class="ct-radio">
+            {t('무전', 'Radio')} ·{' '}
+            {side === 'both'
+              ? t('양쪽에 차량', 'Both sides')
+              : side === 'left'
+                ? t('왼쪽에 차량', 'Car left')
+                : t('오른쪽에 차량', 'Car right')}
+          </output>
+        )}
         <div>
           <b>
             P{rank || '–'} <small>/ {count}</small>

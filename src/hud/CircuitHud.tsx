@@ -15,7 +15,7 @@ import type { VehicleSnapshot } from '../shared/types';
 import type { DriverSettings } from '../shared/driver-settings';
 import { formatTime, type Fault, type LapClock } from '../shared/circuit/timing';
 import { courses, type Setup } from '../shared/circuit/setup';
-import { CourseMap } from './CircuitMenu';
+import type { ComponentChildren } from 'preact';
 import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
 
@@ -25,6 +25,7 @@ interface Props {
   practice: PracticeTimer | null;
   guide: Readonly<CornerGuide>;
   guideTop: number;
+  routeMap: ComponentChildren;
   referenceTime: number | undefined;
   ghostReady: boolean;
   ghostFailed: boolean;
@@ -58,6 +59,7 @@ export function CircuitHud({
   practice,
   guide,
   guideTop,
+  routeMap,
   referenceTime,
   ghostReady,
   ghostFailed,
@@ -98,9 +100,6 @@ export function CircuitHud({
   const delta = c.delta;
   const recent = c.last > 0 && v.tick - c.lastTick < 720;
   const course = courses.find((s) => s.id === setup.id)!;
-  let next = track.landmarks.find(([_, i]) => track.points[i]!.s > loc.s);
-  next ??= track.landmarks[0]!;
-  const remaining = (track.length + track.points[next[1]]!.s - loc.s) % track.length;
   const attack = setup.attack;
   const live = setup.live && !attack && !practice;
   const fixed = setup.group === 'legends',
@@ -337,20 +336,7 @@ export function CircuitHud({
           <SplitNotice clock={c} />
         ) : null}
       </div>
-      <div class="ct-hud ct-mini">
-        <CourseMap
-          section={contest?.section ?? practice?.section ?? null}
-          id={setup.id}
-          x={v.position.x}
-          z={v.position.z}
-        />
-        <b>
-          {next[0]} {Math.round(remaining)} m
-        </b>
-        <small>
-          {(loc.s / 1000).toFixed(2)} / {(track.length / 1000).toFixed(3)} km
-        </small>
-      </div>
+      {routeMap}
       {!idle && !paused && !contest?.over && (
         <CornerAdvice en={en} guide={guide} detail={setup.guideDetail} top={guideTop} />
       )}
