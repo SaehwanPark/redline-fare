@@ -34,7 +34,11 @@
 
 [미니 시티](https://saehwanpark.github.io/drive-lets-drive/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/drive-lets-drive/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [같은 거리의 전후 화면](docs/visual-comparison.md)에서 바뀐 차체와 상점, 가로수와 야간 조명을 볼 수 있습니다.
 
-**사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행, 외부 평가, 차명 비공개 비교는 원할 때 별도로 진행합니다. [로드맵](docs/roadmap.md)에서 단계별 통과 조건을 확인할 수 있습니다.
+## 다음 개발 계획
+
+[Phase 63~77 로드맵](docs/roadmap.md#av)은 이름 없이도 알아볼 수 있는 차체와 소리, 하루나산과 서킷·도심의 주행 장면을 목표로 합니다. [현재 화면과 소리 감사](docs/vehicle-av-audit.md)에서 출발해 Blender로 R32와 NSX를 먼저 제작할 계획입니다. [차량별 제작표](docs/av-production.md) · [단계별 판정과 진행 상황](docs/av-results.md)
+
+플레이어의 참여는 개발 조건에 포함하지 않습니다. 제품 완성 뒤 자발적으로 들어온 의견은 자동 검증과 구분합니다.
 
 ## 로컬에서 실행하기
 

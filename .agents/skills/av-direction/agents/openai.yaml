@@ -1,0 +1,4 @@
+interface:
+  display_name: "차량과 주행 시청각 연출"
+  short_description: "Phase 63 이후 차량과 주행 장면의 독립 설계·제작·익명 판정을 진행합니다"
+  default_prompt: "Use $av-direction to compare two independent designs and implementation candidates for the active audiovisual slice."

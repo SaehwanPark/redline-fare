@@ -1,5 +1,7 @@
 # 운전하자운전 · Phase 51~62 개발 계획
 
+51~62의 후속은 [Phase 63~77 시청각 제작](roadmap.md#av)이다. 다음 단계는 [1.84.1 후보](drive-candidate.md)를 사용한다.
+
 [전체 로드맵](roadmap.md#drive) · [1.67.1 기준선](haruna-candidate.md) · [배틀](track-duel.md) · [하루나산](mountain-pass.md) · [화면 원칙](guides/interface-design.md)
 
 [1.84.1 통합 검증](drive-candidate.md) · [단계별 검증 기록](drive-results.md) · **12개 Phase, 23개 구현 슬라이스.** 한글 제목은 **운전하자운전**으로 확정한다. 필라델피아의 운송과 성장, 뉘르부르크링의 기록과 경기, 하루나산의 코너와 추격을 동등하게 제공한다. 별도 운전 연습에서 조작을 익힌다. 첫 사용자가 면허나 구매 없이 원하는 코스를 골라 천천히 완주해도 성취를 남길 수 있게 한다.

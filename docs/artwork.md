@@ -1,5 +1,7 @@
 # 운전하자운전 주행 화면과 몰입도 개선 계획
 
+**후속 계획** · [Phase 63~77](roadmap.md#av)은 1.84.1과 직전 통과본을 비교한다. 아래 기준은 12~17의 재현용이다.
+
 **Phase 12~17 완료** · [1.39.0 최종 판정](art-release.md) · [열 장면 비교](art-release.md#views) · [주행 영상과 소리](art-release.md#clips) · [장면별 참고 화면과 관찰 기록](art-reference.md)
 
 [전체 로드맵](roadmap.md#post-launch) · [도심 전후 비교](visual-comparison.md) · [도심 충돌 검증](road-tests.md) · [서킷 통합 검증](circuit-release.md) · [코스 복원 범위](circuit-sources.md)

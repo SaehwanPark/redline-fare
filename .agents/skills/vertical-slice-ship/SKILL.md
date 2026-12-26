@@ -9,6 +9,8 @@ description: >-
 
 수직 슬라이스 하나를 브랜치 생성부터 `main` 머지, 문서·`CHANGELOG.md` 정합성 유지, 이슈 종료까지 일관된 절차로 마무리한다.
 
+**Phase 63~77** · [av-direction](../av-direction/SKILL.md)과 [공통 기준](../../../docs/av-direction.md#criteria)이 아래 일반 절차보다 우선한다. 구현·수정 때마다 두 안과 실제 장면 비교를 남기고 [장부](../../../docs/av-results.md)를 갱신한다. 사람의 확인·플레이·답변을 요청하거나 기다리지 않는다. 아래 구현 PR 절차는 계획 이슈 등록만 하는 작업에는 적용하지 않는다.
+
 ## 전제 조건
 
 - 원격 저장소: `origin` (`gh` CLI 인증 필요).

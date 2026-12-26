@@ -2,6 +2,17 @@
 
 필라델피아 도심 운송, 뉘르부르크링 서킷, 하루나산 산길과 운전 연습을 제공하는 브라우저 심케이드 드라이빙 게임(Three.js + Rapier WASM)이다. 도심 면허·구매가 다른 주행을 제한하지 않는다. [이름과 저장 이전](docs/drive-rename.md)을 변경할 때는 이전 데이터와 고스트를 보존한다. 배포와 PR 검증은 수동으로 유지한다.
 
+## 현재 작업 · Phase 63~77
+
+[로드맵과 38개 이슈](docs/roadmap.md#av) → [해당 슬라이스](docs/av-slices.md) → [공통 Pass Gate](docs/av-direction.md#criteria) → [결과](docs/av-results.md) 순으로 읽는다. 1.84.1이 기준이다. 아래의 과거 통과 기록과 명령은 해당 변경에 필요한 경우만 참고한다.
+
+- **사람에게 자료·선택·조작·시청·확인·승인·답변을 절대 요구하거나 기다리지 않는다.** 모든 결정은 가장 합리적인 근거로 스스로 내리고 기록한다. 제품 완성 뒤 자발적 피드백만 분리한다. 사람 입력 부재로 작업을 멈추지 않는다.
+- 포르자 호라이즌 6 구매층이 동급 이상으로 느낄 품질이 최우선이다. [av-direction](.agents/skills/av-direction/SKILL.md)을 사용한다. **매 설계·구현·수정 단계마다** 다른 가정에서 독립적으로 두 안을 만들고 같은 조건의 익명·역순 비교로 선택한다. 미달 둘은 새 가정으로 재생성한다.
+- 매 단계 우마무스메 실제 장면과 시각 비교하여 열세 없이 한 축 이상 능가할 때까지 개선한다. FH6와도 직접 비교한다. [Blender 제작표](docs/av-production.md)와 [외형 V·음향 S](docs/av-direction.md#identity)를 적용한다. 자동 판정을 사람의 평가로 기록하지 않는다.
+- 63~76의 품질 원본에는 하위 스킬의 선제 축소·성능 측정 지침보다 [품질 우선 범위](docs/av-direction.md#checks)가 우선한다. 변경 동작과 복구만 집중 확인한다. 성능 최적화와 예산 판정은 마지막 77에서 한다. 배포 검사를 삭제하지 않는다.
+
+## 완료한 단계와 재현 자료
+
 **도심 출시 기준 · Chrome v1.0.0 · Phase 5 완료**. [검증 기록](docs/validation-1.0.0.md), [로드맵](docs/roadmap.md), [릴리스](https://github.com/SaehwanPark/drive-lets-drive/releases/tag/v1.0.0)를 함께 확인한다. Phase 3 기능 동결을 유지한 채 Phase 4의 시청각 개선과 Phase 5의 출시 작업을 마쳤다.
 
 출시 이후 #20~#28의 동작과 재현 조건은 [주행·설정·언어 개선 검증](docs/quality.md), [화면·성능 비교](docs/visual-comparison.md), [1.9.1 통합 검증](docs/validation-1.9.1.md)을 확인한다. #40~#43의 키보드 조향·교통·기둥 충돌과 1.13.0 통합 결과는 [도심 주행 검증](docs/road-tests.md)에 있다.
@@ -69,7 +80,7 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 - **스택 고정:** Vite + TypeScript(`strict`) + Three.js(`WebGPURenderer` + WebGL2 폴백, TSL) + 싱글스레드 Rapier WASM(COOP/COEP 비의존) + 분리형 DOM HUD + Web Audio API.
 - **모듈 경계:** `Physics`, `Traffic`, `Navigation`, `Audio`, `Renderer`, `HUD` 간 직접 import 금지. 경량 이벤트 버스 또는 읽기 전용 스냅샷으로만 통신하고, 도시 데이터는 City Data Pack으로 분리한다.
-- **런타임 예산:** 120Hz 고정 타임스텝 + 보간, 메인 루프 제로 할당, 드로우 콜 ≤100, 초기 로딩 ≤20MB, 최종 ZIP ≤50MB.
+- **런타임 원칙과 최종 배포 예산:** 120Hz 고정 타임스텝 + 보간, 메인 루프 제로 할당, 드로우 콜 ≤100, 초기 로딩 ≤20MB, 최종 ZIP ≤50MB.
 - **AI 테스트 플레이(개발 전용):** 시뮬레이션 코어는 DOM·렌더·오디오 없이 헤드리스(Node + MCP `stdio`)로 실행 가능하게 경계를 유지하고, MCP/브라우저 브리지는 프로덕션 번들·모듈 의존에서 완전히 분리한다. AI 자동 플레이는 회귀·교착·밸런스 검증에 적극 활용하되, 손맛·재미는 선택적 사람 평가로 구분한다.
 - **스코프 가드:** 현재 Phase의 Pass Gate를 통과한 뒤 다음 단계로 진행한다. Phase 3 종료 시점부터 v1.0까지 Feature Freeze.
 - **기본 규칙:** 들여쓰기 **2스페이스**. 코드베이스·런타임 행동 변화가 없는 문서/설정 작업에서는 테스트·CI를 실행하지 않고 `CHANGELOG.md` 버전도 올리지 않는다.
@@ -193,6 +204,8 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 | 스킬 | 언제 사용하는가 |
 | --- | --- |
+| [`av-direction`](.agents/skills/av-direction/SKILL.md) | Phase 63~77 Blender 제작·시청각 설계, 두 안의 독립 제작·비교, 이름 없는 차종 식별과 판정 |
+
 | [`vertical-slice-ship`](.agents/skills/vertical-slice-ship/SKILL.md) | 수직 슬라이스 WIP PR, GitHub 이슈 처리·종료, 문서/체크리스트 동기화, `CHANGELOG.md` `a.b.c` 버전 갱신 |
 | [`simcade-physics-tuning`](.agents/skills/simcade-physics-tuning/SKILL.md) | 차량 물리, 하중 이동, 타이어 그립, 구동계, 입력 어시스트, 노면 마찰, 자동 정차, 디버그 튜닝 UI |
 | [`traffic-nav-system`](.agents/skills/traffic-nav-system/SKILL.md) | 공유 도로/차선 그래프, 동적 A* 내비게이션, IDM 교통 AI, 랜덤 트러블, 승객 호출·정산 루프 |

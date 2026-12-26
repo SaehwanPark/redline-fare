@@ -10,6 +10,8 @@ description: >-
 
 내장 GPU 노트북 브라우저에서도 혼잡 시간대 60fps(DRS 작동 시에도 같은 목표)와 시청각 품질을 함께 유지한다. Chrome v1.0에서 itch.io는 별도 검토 대상이다.
 
+**Phase 63~77** · [av-direction](../av-direction/SKILL.md)과 [공통 기준](../../../docs/av-direction.md#criteria)이 아래 일반 절차보다 우선한다. 카메라·반사·조명·주행음과 가림을 실제 게임에서 먼저 확인한다. 아래 수치는 최종 배포 기준이다. 63~76에는 성능 매트릭스나 품질을 줄이는 최적화를 요구하지 않는다.
+
 ## SSOT 참조
 
 - 기술 스택·시뮬레이션·워커 배치: [`docs/technological-considerations.md`](../../../docs/technological-considerations.md) §1

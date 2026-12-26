@@ -9,6 +9,8 @@ description: >-
 
 *운전하자운전*의 아키텍처 불변식, 엔지니어링 품질, 로드맵 통과 기준이 코드와 문서에서 깨지지 않았는지 증거 기반으로 감사한다.
 
+**Phase 63~77** · [av-direction](../av-direction/SKILL.md)과 [공통 기준](../../../docs/av-direction.md#criteria)이 아래 일반 절차보다 우선한다. [슬라이스별 체크](../../../docs/av-slices.md)와 Phase 종합 기준, V·S, 두 안의 독립 증거와 장면 비교를 감사한다. 63~76에는 성능 수치 미측정이나 사람 평가 부재를 차단 사유로 보고하지 않는다.
+
 ## 기준 문서
 
 - 마일스톤 Pass Gate & Feature Freeze: [`docs/roadmap.md`](../../../docs/roadmap.md) §1, §3
@@ -28,7 +30,7 @@ description: >-
 2. **Phase 게이트 & 스코프 크립**
    - 구현 완료, 기존 검사 통과, 사람 평가, 추가 검증안을 구분한다. [플레이테스트 결과 해석](../ai-playtest/SKILL.md#결과-해석)에 따라 보정 없는 완주·실제 정산·조합 수를 확인한다.
    - 현재 작업이 목표 Phase의 산출물/Pass Gate에 기여하는가?
-   - Phase 3 완료 이후라면 신규 기능 추가(Feature Freeze 위반)가 섞이지 않았는가?
+   - Phase 3 완료 후 v1.0까지라면 신규 기능 추가(Feature Freeze 위반)가 섞이지 않았는가?
    - Phase 1/2/3/4/5의 리스크 대응(싱글스레드 Rapier, 사전 예고, 교착 해제, 라이선스 분리 등)이 유지되는가?
 
 3. **성능·핫 루프·브라우저 호환**

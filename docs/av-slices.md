@@ -12,7 +12,7 @@
 
 <a id="s63a"></a>
 
-### 63A · 기준 주행과 두 작품의 장면 선정
+### [63A #249](https://github.com/SaehwanPark/drive-lets-drive/issues/249) · 기준 주행과 두 작품의 장면 선정
 
 1.84.1의 해시와 재현 경로를 고정한다. 도심 정차·GP 제동·북쪽 숲·남쪽 추월·하루나 양방향·연습 출발의 입력과 시간대를 보관한다. [작업 출발점](../docs/drive-candidate.md)
 
@@ -23,7 +23,7 @@
 
 <a id="s63b"></a>
 
-### 63B · 이름과 음량을 가린 독립 판정 도구
+### [63B #250](https://github.com/SaehwanPark/drive-lets-drive/issues/250) · 이름과 음량을 가린 독립 판정 도구
 
 개발 전용으로 회색 차체, 실루엣, 실제 주행, 음량 정규화 음원과 정답 분리 도구를 만든다. 18대 혼동표와 자유 응답을 따로 남긴다. [작업 출발점](../dev/drive)
 
@@ -40,7 +40,7 @@
 
 <a id="s64a"></a>
 
-### 64A · Blender 차량·트랙 제작 규격과 재출력
+### [64A #251](https://github.com/SaehwanPark/drive-lets-drive/issues/251) · Blender 차량·트랙 제작 규격과 재출력
 
 차축·카메라·등화·도로 단면 가이드를 만들고 .blend 원본, 외부 의존 파일, 배치 export 명령과 출처를 묶는다. [작업 출발점](../scripts/pack-assets.mjs)
 
@@ -51,7 +51,7 @@
 
 <a id="s64b"></a>
 
-### 64B · GLB·KTX2와 음원 로딩 및 실패 복구
+### [64B #252](https://github.com/SaehwanPark/drive-lets-drive/issues/252) · GLB·KTX2와 음원 로딩 및 실패 복구
 
 Meshopt·KTX2 디코더와 상대 경로를 연결한다. 차량 전환 시 이전 로드 취소, 자원 해제, 대체 메시·합성음과 재시도를 설계한다. [작업 출발점](../src/renderer/vehicle-rig.ts)
 
@@ -68,7 +68,7 @@ Meshopt·KTX2 디코더와 상대 경로를 연결한다. 차량 전환 시 이�
 
 <a id="s65a"></a>
 
-### 65A · 근접 추적과 속도별 차폭
+### [65A #253](https://github.com/SaehwanPark/drive-lets-drive/issues/253) · 근접 추적과 속도별 차폭
 
 현행 원거리 옵션을 남긴다. R32·NSX·AE86·ID.R에서 거리·높이·주시점과 화각을 분리하고 차체 물리 크기는 유지한다. [작업 출발점](../src/renderer/camera-rig.ts)
 
@@ -79,7 +79,7 @@ Meshopt·KTX2 디코더와 상대 경로를 연결한다. 차량 전환 시 이�
 
 <a id="s65b"></a>
 
-### 65B · 출발 연출과 주행 시야 전환
+### [65B #254](https://github.com/SaehwanPark/drive-lets-drive/issues/254) · 출발 연출과 주행 시야 전환
 
 뒤 3/4에서 추적으로 이어지는 출발, 뒤 보기, 보닛·운전석 전환과 멀미 감소 설정, 저장 복원을 다룬다. [작업 출발점](../docs/drive-camera.md)
 
@@ -96,7 +96,7 @@ Meshopt·KTX2 디코더와 상대 경로를 연결한다. 차량 전환 시 이�
 
 <a id="s66a"></a>
 
-### 66A · Skycrest GT-32의 R32 독립 모델
+### [66A #255](https://github.com/SaehwanPark/drive-lets-drive/issues/255) · Skycrest GT-32의 R32 독립 모델
 
 BNR32의 긴 보닛과 쿼터 유리, 뒷펜더·원형 렌즈 깊이·윙·순정 휠과 실내를 Blender에서 제작한다. [작업 출발점](../docs/haruna-cars.md)
 
@@ -107,7 +107,7 @@ BNR32의 긴 보닛과 쿼터 유리, 뒷펜더·원형 렌즈 깊이·윙·순�
 
 <a id="s66b"></a>
 
-### 66B · Nexis NA-1의 NSX 독립 모델
+### [66B #256](https://github.com/SaehwanPark/drive-lets-drive/issues/256) · Nexis NA-1의 NSX 독립 모델
 
 낮은 코와 검은 캐노피, 입체 흡기 통로, 긴 데크와 일체형 윙, 전후 다른 바퀴와 실내를 만든다. [작업 출발점](../src/renderer/vehicle-coachwork.ts)
 
@@ -118,7 +118,7 @@ BNR32의 긴 보닛과 쿼터 유리, 뒷펜더·원형 렌즈 깊이·윙·순�
 
 <a id="s66c"></a>
 
-### 66C · 도장과 유리·조명·상대차의 재질
+### [66C #257](https://github.com/SaehwanPark/drive-lets-drive/issues/257) · 도장과 유리·조명·상대차의 재질
 
 두 차량의 금속 도장, 플라스틱·유리·고무, 렌즈와 실내 가죽을 분리한다. 플레이어와 상대차를 맞바꾼다. [작업 출발점](../src/renderer/circuit-opponent.ts)
 
@@ -135,7 +135,7 @@ BNR32의 긴 보닛과 쿼터 유리, 뒷펜더·원형 렌즈 깊이·윙·순�
 
 <a id="s67a"></a>
 
-### 67A · 회전수·부하별 엔진음 제작과 대체 경로
+### [67A #258](https://github.com/SaehwanPark/drive-lets-drive/issues/258) · 회전수·부하별 엔진음 제작과 대체 경로
 
 권리 확인 원음과 독자 합성 소스를 분리하고 흡기·배기·기계음·타력의 동기 및 반복 경계를 설계한다. 산길 과급과 엔진 위치를 읽기 전용으로 전달한다. [작업 출발점](../src/audio/drive-sound.ts)
 
@@ -146,7 +146,7 @@ BNR32의 긴 보닛과 쿼터 유리, 뒷펜더·원형 렌즈 깊이·윙·순�
 
 <a id="s67b"></a>
 
-### 67B · RB26DETT와 C30A의 가속·타력·재가속
+### [67B #259](https://github.com/SaehwanPark/drive-lets-drive/issues/259) · RB26DETT와 C30A의 가속·타력·재가속
 
 R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전 흡기를 차량별로 제작한다. [작업 출발점](../src/audio/audio-engine.ts)
 
@@ -163,7 +163,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s68a"></a>
 
-### 68A · 하루나산의 옹벽에서 계곡까지
+### [68A #260](https://github.com/SaehwanPark/drive-lets-drive/issues/260) · 하루나산의 옹벽에서 계곡까지
 
 튜닝 가능 구간 수백 m를 선택한다. Blender로 절개지·배수로·옹벽·반사경·가드레일·나무 뿌리와 수관을 만들고 원경을 연다. [작업 출발점](../src/renderer/haruna-roadside.ts)
 
@@ -174,7 +174,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s68b"></a>
 
-### 68B · 실내·흡기·배기와 옹벽의 반사음
+### [68B #261](https://github.com/SaehwanPark/drive-lets-drive/issues/261) · 실내·흡기·배기와 옹벽의 반사음
 
 지형 단면에서 방향·차폐·공간 전환 정보를 추출한다. 운전석·보닛·추적과 상대 접근에 적용한다. [작업 출발점](../src/audio/traffic-sound.ts)
 
@@ -185,7 +185,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s68c"></a>
 
-### 68C · 심야 R32와 NSX의 대표 장면 판정
+### [68C #262](https://github.com/SaehwanPark/drive-lets-drive/issues/262) · 심야 R32와 NSX의 대표 장면 판정
 
 조명·노면·배기·제동·카메라를 한 구간에 통합한다. 음악과 HUD를 각각 끄고 켠 실제 주행을 남긴다. [작업 출발점](../docs/haruna.md)
 
@@ -202,7 +202,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s69a"></a>
 
-### 69A · Impulse WR-6와 GC8의 형상·EJ20
+### [69A #263](https://github.com/SaehwanPark/drive-lets-drive/issues/263) · Impulse WR-6와 GC8의 형상·EJ20
 
 좁은 차체, 필러와 안개등 함몰, 스쿠프, 날개와 우핸들 실내를 만들고 수평대향 터보의 배기와 흡기를 분리한다. [작업 출발점](../docs/haruna-cars.md)
 
@@ -213,7 +213,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s69b"></a>
 
-### 69B · Lance Evo VI와 에보 VI의 형상·4G63
+### [69B #264](https://github.com/SaehwanPark/drive-lets-drive/issues/264) · Lance Evo VI와 에보 VI의 형상·4G63
 
 비대칭 번호판 자리, 냉각구와 넓은 아치, 이중 윙을 별도 제작한다. 변속 후 과급 회복을 연결한다. [작업 출발점](../docs/haruna-cars.md)
 
@@ -224,7 +224,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s69c"></a>
 
-### 69C · Thunder Apex 86과 트레노의 형상·4A-GEU
+### [69C #265](https://github.com/SaehwanPark/drive-lets-drive/issues/265) · Thunder Apex 86과 트레노의 형상·4A-GEU
 
 3도어 해치와 필러, 팝업, 13인치 휠·두꺼운 타이어, 시대에 맞는 실내와 자연흡기 반응을 제작한다. [작업 출발점](../docs/haruna-cars.md)
 
@@ -241,7 +241,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s70a"></a>
 
-### 70A · 911 GT2 RS와 GT3 RS Manthey
+### [70A #266](https://github.com/SaehwanPark/drive-lets-drive/issues/266) · 911 GT2 RS와 GT3 RS Manthey
 
 991.2와 992.1의 독립 루프·펜더·배기·윙·실내를 만들고 터보와 자연흡기를 구분한다. [작업 출발점](../docs/legends-manthey.md)
 
@@ -252,7 +252,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s70b"></a>
 
-### 70B · ID.R의 실루엣과 전동 상대음
+### [70B #267](https://github.com/SaehwanPark/drive-lets-drive/issues/267) · ID.R의 실루엣과 전동 상대음
 
 휠 포드·캐노피·윙과 시점을 제작하고 점화 주파수 0인 상대차에 모터·인버터·회생·바람을 연결한다. [작업 출발점](../docs/legends-electric.md)
 
@@ -263,7 +263,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s70c"></a>
 
-### 70C · AMG ONE의 차체 통로와 V6 하이브리드
+### [70C #268](https://github.com/SaehwanPark/drive-lets-drive/issues/268) · AMG ONE의 차체 통로와 V6 하이브리드
 
 램프·루프 흡기·중앙 배기·캐빈과 가동부를 제작한다. V6와 전륜·터빈을 분리한다. [작업 출발점](../docs/legends-hybrid.md)
 
@@ -274,7 +274,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s70d"></a>
 
-### 70D · 919 Hybrid Evo의 휠 포드와 V4
+### [70D #269](https://github.com/SaehwanPark/drive-lets-drive/issues/269) · 919 Hybrid Evo의 휠 포드와 V4
 
 캐노피와 등핀, 휠 사이 음영·램프·끝판을 만들고 V4와 전륜 회생과 재가속을 구분한다. [작업 출발점](../docs/legends-sprint.md)
 
@@ -291,7 +291,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s71a"></a>
 
-### 71A · Civic Hatch와 911 Heritage의 목표 세대
+### [71A #270](https://github.com/SaehwanPark/drive-lets-drive/issues/270) · Civic Hatch와 911 Heritage의 목표 세대
 
 8대 참조표를 확정한다. Civic과 911의 실내·외형·동력원 음색을 만들고 일반차의 무조건 4기통 대체를 없앤다. [작업 출발점](../src/shared/presets.ts)
 
@@ -302,7 +302,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s71b"></a>
 
-### 71B · Center City Sedan과 Schuylkill AWD
+### [71B #271](https://github.com/SaehwanPark/drive-lets-drive/issues/271) · Center City Sedan과 Schuylkill AWD
 
 세단의 뒷좌석·트렁크와 해치의 짧은 후면·휠 아치를 분리한다. 실내와 흡배기·변속음을 별도 제작한다. [작업 출발점](../docs/drive-fleet.md)
 
@@ -313,7 +313,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s71c"></a>
 
-### 71C · Broad St Coupe와 Parkway GT
+### [71C #272](https://github.com/SaehwanPark/drive-lets-drive/issues/272) · Broad St Coupe와 Parkway GT
 
 두 FR의 보닛·창문·램프·운전석과 배기 공명을 다르게 만든다. 일반 쿠페의 R32 원형등 중복을 해소한다. [작업 출발점](../src/renderer/circuit-coachwork.ts)
 
@@ -324,7 +324,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s71d"></a>
 
-### 71D · Fairmount Turbo와 Rittenhouse S
+### [71D #273](https://github.com/SaehwanPark/drive-lets-drive/issues/273) · Fairmount Turbo와 Rittenhouse S
 
 터보 세단의 스쿠프·윤거와 타르가의 유리·바를 제작한다. 과급과 후방 엔진 공명을 분리한다. [작업 출발점](../docs/drive-fleet.md)
 
@@ -341,7 +341,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s72a"></a>
 
-### 72A · 태양·하늘·헤드라이트와 재질의 일관성
+### [72A #274](https://github.com/SaehwanPark/drive-lets-drive/issues/274) · 태양·하늘·헤드라이트와 재질의 일관성
 
 도장 반사·실내 간접광·렌즈·접지 그림자·노면 거칠기를 한 장면에서 맞춘다. 우측과 좌측 통행 환경을 확인한다. [작업 출발점](../src/renderer/paint-film.ts)
 
@@ -352,7 +352,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s72b"></a>
 
-### 72B · 노면·타이어·충격과 경기 믹스
+### [72B #275](https://github.com/SaehwanPark/drive-lets-drive/issues/275) · 노면·타이어·충격과 경기 믹스
 
 고무 비빔, 스키드, 연석·자갈, 가드레일·차체 충격, 관중과 음악의 관계를 구성한다. 자체 음원과 허용된 자료만 사용한다. [작업 출발점](../src/audio/cues.ts)
 
@@ -369,7 +369,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s73a"></a>
 
-### 73A · 하루나산 정상·숲·헤어핀·이카호
+### [73A #276](https://github.com/SaehwanPark/drive-lets-drive/issues/276) · 하루나산 정상·숲·헤어핀·이카호
 
 대표 구간을 양방향 전체에 확장한다. 산세·식생·사면·온천 마을·전망과 반사음 경계를 Blender 배치로 연결한다. [작업 출발점](../docs/haruna.md)
 
@@ -380,7 +380,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s73b"></a>
 
-### 73B · GP 피트·관중석과 제동 구간
+### [73B #277](https://github.com/SaehwanPark/drive-lets-drive/issues/277) · GP 피트·관중석과 제동 구간
 
 피트와 펜스, 보수 포장·고무 자국·배수구, 관중과 피트 반사음을 제작한다. [작업 출발점](../src/renderer/circuit-pits.ts)
 
@@ -391,7 +391,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s73c"></a>
 
-### 73C · 북쪽 카루셀과 남쪽 역사 코스
+### [73C #278](https://github.com/SaehwanPark/drive-lets-drive/issues/278) · 북쪽 카루셀과 남쪽 역사 코스
 
 북쪽 콘크리트 이음매·숲과 남쪽 시대별 난간·초지·수관의 차이를 만든다. 복원과 추정을 구분한다. [작업 출발점](../docs/circuit-sources.md)
 
@@ -408,7 +408,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s74a"></a>
 
-### 74A · 올드 시티와 중심가의 거리·정차
+### [74A #279](https://github.com/SaehwanPark/drive-lets-drive/issues/279) · 올드 시티와 중심가의 거리·정차
 
 창 깊이·현관·상점·보도·선로·NPC 차량과 승객을 제작하고 신호·차량 통과·거리 반향을 연결한다. [작업 출발점](../src/renderer/shopfronts.ts)
 
@@ -419,7 +419,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s74b"></a>
 
-### 74B · 강변·교량·연습장
+### [74B #280](https://github.com/SaehwanPark/drive-lets-drive/issues/280) · 강변·교량·연습장
 
 교량 강재와 하부 음영, 수면과 원경, 연습장의 노면·콘·경계와 안내음을 제작한다. [작업 출발점](../src/renderer/riverfront.ts)
 
@@ -436,7 +436,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s75a"></a>
 
-### 75A · 차량 선택·차고와 출발 연출
+### [75A #281](https://github.com/SaehwanPark/drive-lets-drive/issues/281) · 차량 선택·차고와 출발 연출
 
 18대의 새 메시로 썸네일·차고·상대 소개를 맞춘다. 소재와 차별 기동음, 빠른 선택과 즉시 생략을 제공한다. [작업 출발점](../docs/drive-fleet.md)
 
@@ -447,7 +447,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s75b"></a>
 
-### 75B · 주행 HUD·결승·트로피와 재도전
+### [75B #282](https://github.com/SaehwanPark/drive-lets-drive/issues/282) · 주행 HUD·결승·트로피와 재도전
 
 운전석과 하단 계기의 중복을 줄인다. 역전·완주·실패의 카메라, 소리, 활자와 보상 타이밍을 맞춘다. [작업 출발점](../docs/guides/interface-design.md)
 
@@ -464,7 +464,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s76a"></a>
 
-### 76A · 18대 익명 판정과 미달 차종 재제작
+### [76A #283](https://github.com/SaehwanPark/drive-lets-drive/issues/283) · 18대 익명 판정과 미달 차종 재제작
 
 보류한 장면·음원을 풀어 18대의 외형 단독, 소리 단독, 결합을 구별한다. 최근접 혼동 쌍을 다시 제작한다. [작업 출발점](../docs/vehicle-av-audit.md)
 
@@ -475,7 +475,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s76b"></a>
 
-### 76B · 구매 관점의 통합 주행과 품질 원본 보존
+### [76B #284](https://github.com/SaehwanPark/drive-lets-drive/issues/284) · 구매 관점의 통합 주행과 품질 원본 보존
 
 첫 실행부터 선택·주행·결과·복귀를 실제 게임 음향으로 연결한다. 고정 7장면과 두 작품 비교표, 원본과 게임 파일의 해시를 보관한다. [작업 출발점](../docs/drive-candidate.md)
 
@@ -492,7 +492,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s77a"></a>
 
-### 77A · 실측 병목만 최적화
+### [77A #285](https://github.com/SaehwanPark/drive-lets-drive/issues/285) · 실측 병목만 최적화
 
 남쪽 8대·산길 심야·도심 첫 호출을 짧게 측정한다. 병목이 있을 때만 에셋 패킹, LOD, 로딩과 음원 관리를 바꾼다. [작업 출발점](../docs/technological-considerations.md)
 
@@ -503,7 +503,7 @@ R32의 직렬 6기통과 터빈 압력 해제, NSX의 좌석 뒤 V6와 고회전
 
 <a id="s77b"></a>
 
-### 77B · 동일 패키지와 최종 회귀 판정
+### [77B #286](https://github.com/SaehwanPark/drive-lets-drive/issues/286) · 동일 패키지와 최종 회귀 판정
 
 기존 기준과 최종 예산을 한 후보에서 확인한다. 출처·라이선스·패키지 해시와 저장 복원, 손상 복구를 정리한다. [작업 출발점](../docs/drive-candidate.md)
 
