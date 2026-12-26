@@ -110,6 +110,8 @@ def verify(root):
   table = inspect(root, receipt)
   require(table['key'] == json.loads((BLIND / 'key.json').read_bytes()), 'aliases')
   register = table['register']
+  omitted = json.loads((root / 'private/exclusions.json').read_bytes())
+  require(not set(omitted).intersection(v['sha256'] for v in register.values()), 'reused view')
   require(len(register) == 14 and report['seconds'] == 3, 'sample count')
   require(
     report['algorithm'] == digest((HERE / 'search.py').read_bytes() + (HERE / 'lenses.py').read_bytes()),
@@ -180,7 +182,14 @@ def main(folder):
   tape = json.loads(gzip.decompress((src / 'cases.json.gz').read_bytes()))
   key = json.loads((BLIND / 'key.json').read_bytes())
   samples, cut = plates(src, tape['id'], tape['cases'])
+  # A new random token does not make a repeated view independent.
+  excluded = set()
+  for earlier in sys.argv[2:]:
+    old = json.loads((Path(earlier) / 'private/register.json').read_bytes())
+    excluded.update(item['sha256'] for item in old['register'].values())
+  require(not excluded.intersection(cut), 'reused view from earlier set')
   receipt = seal(root, key, samples)
+  (root / 'private/exclusions.json').write_bytes(canonical(sorted(excluded)))
   register = inspect(root, receipt)['register']
   images = {file: cut[entry['sha256']] for file, entry in register.items()}
   for f, image in images.items():

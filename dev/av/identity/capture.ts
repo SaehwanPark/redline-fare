@@ -18,7 +18,7 @@ assert(model);
 const dir = join(dest, 'capture');
 mkdirSync(dir, { recursive: true });
 const dev = process.argv.includes('--development');
-const cases = [];
+const cases: { tag: string; [key: string]: unknown }[] = [];
 function store(tag: string, which: string, base64: string) {
   writeFileSync(join(dir, tag + '-' + which + '.png'), Buffer.from(base64, 'base64'));
 }
@@ -29,17 +29,30 @@ await session('identity', async (open) => {
       (await import(src)).studio(id, file, false),
     { id, file: '/' + model.shell.path, src: '/dev/av/cars/studio.ts' },
   );
-  for (const view of ['front', 'back', 'side'] as View[])
+  const proof = process.argv.includes('--proof');
+  for (const view of (proof ? ['level', 'lock'] : ['front', 'back', 'side']) as (
+    View | 'level' | 'lock'
+  )[])
     for (let i = 0; i < 2; i++) {
       const yaw = dev ? 45 : randomInt(4200, 4851) / 100;
       const pose: [number, number] = [
         (i ? 1 : -1) * (view === 'front' ? 180 - yaw : view === 'back' ? yaw : 90),
-        0,
+        view === 'level'
+          ? i
+            ? 1.9
+            : 0.57
+          : view === 'side' && !dev
+            ? randomInt(620, 1800) / 1000
+            : 0,
       ];
+      const target: View = view === 'level' ? 'side' : view === 'lock' ? 'turn' : view;
       const tag = view + i;
-      const image = await lab.evaluate((l, { view, pose }) => l.draw(view, pose), { view, pose });
+      const image = await lab.evaluate((l, { view, pose }) => l.draw(view, pose), {
+        view: target,
+        pose,
+      });
       const mask = await lab.evaluate((l, { view, pose }) => l.draw(view, pose, false, true), {
-        view,
+        view: target,
         pose,
       });
       store(tag, 'image', image);
@@ -48,6 +61,7 @@ await session('identity', async (open) => {
     }
   await lab.evaluate((l) => l.dispose());
   await page.close();
+  if (proof) return;
   for (const night of [false, true])
     for (let i = 0; i < 2; i++) {
       const tag = (night ? 'night' : 'day') + i;

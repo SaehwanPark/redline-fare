@@ -75,10 +75,12 @@ export async function studio(group: 'cars' | 'legends' | 'sports' = 'cars') {
       const y = recordCars
         ? (car.wheelOffsets[0]!.y + car.wheelOffsets[2]!.y) / 2 + car.ghostCompression
         : -spec.halfHeightM + 0.08 - spec.suspension.restLengthM + 0.09;
-      car.blobShadow.position.y = y - spec.wheelRadiusM;
+      const staticLoad = (spec.massKg * 9.81) / (4 * spec.suspension.springRateNm);
+      car.blobShadow.position.y =
+        (art ? car.wheelOffsets[0]!.y + staticLoad : y) - spec.wheelRadiusM;
       car.wheelPivots.forEach((pivot, k) => {
         pivot.position.copy(car.wheelOffsets[k]!);
-        pivot.position.y = art ? car.wheelOffsets[k]!.y + car.ghostCompression : y;
+        pivot.position.y = art ? car.wheelOffsets[k]!.y + staticLoad : y;
         if (k < 2 && !recordCars) pivot.rotation.y = 0.14;
       });
       updateSignalLights(car, {
