@@ -39,5 +39,10 @@ def assemble(spec,root,body,coach,m,variant):
   if variant in ('profile','volume'):
     import_module('r32.'+variant).build(coach,m)
     fixture(coach,m)
+  elif variant in ('stations','pieces'):
+    from .ends import face as fascias, wing
+    import_module('r32.'+variant).build(coach,m)
+    fascias(coach,m)
+    wing(coach,m)
   else:
     raise ValueError(variant)
