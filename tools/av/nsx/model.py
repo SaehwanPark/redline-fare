@@ -55,5 +55,15 @@ def assemble(spec, root, body, coach, m, variant):
   if variant in ('canopy', 'scoop'):
     import_module('nsx.' + variant).build(coach, m)
     buck(coach, m)
+  elif variant in ('foil','sections'):
+    from .ends import nose,rear,wing
+    from .greenhouse import floor
+    from .pop import cover
+    import_module('nsx.'+variant).build(coach,m)
+    floor(coach,m)
+    nose(coach,m)
+    rear(coach,m)
+    wing(coach,m)
+    cover(coach,m)
   else:
     raise ValueError(variant)
