@@ -1,16 +1,22 @@
-import type { Model } from '../shared/circuit/grid';
-import { legends } from '../shared/circuit/legends';
-import { isVehicleId, VEHICLE_PRESET_ORDER } from '../shared/presets';
-import { carName } from '../shared/fleet';
+import { carName, legends, sports, isSport, isLegend, type CarId } from '../shared/fleet';
+import { VEHICLE_PRESET_ORDER } from '../shared/presets';
 
-export function Showroom({ model }: { model: Model }) {
-  const road = isVehicleId(model);
-  const position = road
-    ? VEHICLE_PRESET_ORDER.indexOf(model) / (VEHICLE_PRESET_ORDER.length - 1)
-    : legends.indexOf(model) / (legends.length - 1);
+export function Showroom({ model }: { model: CarId }) {
+  const cars: readonly CarId[] = isSport(model)
+    ? sports
+    : isLegend(model)
+      ? legends
+      : VEHICLE_PRESET_ORDER;
+  const position = cars.indexOf(model) / (cars.length - 1);
   return (
     <div
-      class={road ? 'ct-showroom' : 'ct-showroom ct-legend-car'}
+      class={
+        isSport(model)
+          ? 'ct-showroom ct-sport-car'
+          : isLegend(model)
+            ? 'ct-showroom ct-legend-car'
+            : 'ct-showroom'
+      }
       role="img"
       aria-label={carName(model)}
       style={{ backgroundPositionY: position * 100 + '%' }}

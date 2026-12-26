@@ -25,7 +25,11 @@ export function writeSetup(setup: Setup) {
 // A moved or partially damaged record must not award a medal. Keep the
 // original road-car JSON byte layout and scope the check to new keys only.
 export function boundRecord(key: string) {
-  return key.includes(':legends:') || key.startsWith('redline-fare:mountain:');
+  return (
+    key.includes(':sports:') ||
+    key.includes(':legends:') ||
+    key.startsWith('redline-fare:mountain:')
+  );
 }
 function stamp(k: string, lap: Lap) {
   const text = JSON.stringify([k, lap.time, lap.splits, lap.trace]);

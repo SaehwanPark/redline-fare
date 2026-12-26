@@ -1,3 +1,5 @@
+import { sports, carId } from '../../src/shared/fleet';
+import { mountainPreset } from '../../src/shared/mountain-cars';
 import { legendPreset, legends } from '../../src/shared/circuit/legends';
 import { trackBody } from '../../src/renderer/track-body';
 import * as THREE from 'three/webgpu';
@@ -8,10 +10,14 @@ import { VEHICLE_PRESETS, VEHICLE_PRESET_ORDER } from '../../src/shared/presets'
 
 // Render one transparent UI atlas from the same coachwork and articulated
 // wheels as the game. The selection screen never needs a second GPU context.
-export async function studio(recordCars = false) {
-  const presets = recordCars
-    ? legends.map(legendPreset)
-    : VEHICLE_PRESET_ORDER.map((id) => VEHICLE_PRESETS[id]);
+export async function studio(group: 'cars' | 'legends' | 'sports' = 'cars') {
+  const recordCars = group !== 'cars';
+  const presets =
+    group === 'sports'
+      ? sports.map(mountainPreset)
+      : recordCars
+        ? legends.map(legendPreset)
+        : VEHICLE_PRESET_ORDER.map((id) => VEHICLE_PRESETS[id]);
   const width = 720,
     height = 320;
   const sheet = document.createElement('canvas');
@@ -42,14 +48,14 @@ export async function studio(recordCars = false) {
   const floor = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   try {
     for (const [i, spec] of presets.entries()) {
-      const id = spec.track?.model ?? spec.id;
+      const id = carId(spec);
       const resources: Disposable[] = [];
       const car = buildVehicleMeshes(
         spec,
         resources,
         true,
         false,
-        recordCars ? trackBody : undefined,
+        spec.track ? trackBody : undefined,
       );
       car.blobShadow.geometry = floor;
       scene.add(car.root, car.blobShadow, ...car.wheelPivots);
@@ -69,7 +75,10 @@ export async function studio(recordCars = false) {
         simTimeSec: 0,
       });
       const d = spec.halfLengthM / 2.15;
-      if (recordCars) {
+      if (spec.mountain) {
+        camera.position.set(-8.35 * d, 1.72 * d, 5.55 * d);
+        camera.lookAt(0, -0.19, 0);
+      } else if (recordCars) {
         camera.position.set(-7.35 * d, 1.76 * d, 5.22 * d);
         camera.lookAt(0, 0, 0);
       } else {

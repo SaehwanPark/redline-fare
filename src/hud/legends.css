@@ -7,7 +7,7 @@
   border: 1px solid #7992b340;
 }
 .ct-menu .ct-roster button {
-  padding: 0.65em 1.05em;
+  padding: 0.65em 0.65em;
   font-size: 0.94em;
   color: var(--muted);
   border-radius: 6px;
@@ -20,6 +20,9 @@
 .ct-menu .ct-roster button:last-child[aria-pressed='true'] {
   background: var(--gold);
   color: #0b1b2e;
+}
+.ct-art .ct-sport-car {
+  background-image: url('/circuits/sports.webp');
 }
 .ct-art .ct-legend-car {
   background-image: url('/circuits/legends.webp');
@@ -154,7 +157,7 @@
 }
 @media (max-width: 960px), (max-height: 600px) {
   .ct-menu .ct-roster button {
-    padding: 0.46em 0.76em;
+    padding: 0.46em 0.44em;
   }
   .ct-fixed {
     padding: 1.15vh 0.8em;

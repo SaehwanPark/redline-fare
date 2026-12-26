@@ -104,7 +104,7 @@ export function CircuitHud({
   const course = courses.find((s) => s.id === setup.id)!;
   const attack = setup.attack;
   const live = setup.live && !attack && !practice;
-  const fixed = setup.group === 'legends',
+  const fixed = setup.group !== 'road',
     target = targetCar(setup);
   const mode = v.drivingMode;
   const source = ghostChoice(setup);

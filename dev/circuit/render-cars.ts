@@ -34,16 +34,20 @@ try {
       }),
     );
     await page.goto(server.resolvedUrls!.local[0]! + 'cars.html');
-    const recordCars = process.argv.includes('--legends');
+    const group = process.argv.includes('--sports')
+      ? 'sports'
+      : process.argv.includes('--legends')
+        ? 'legends'
+        : 'cars';
     const result = await page.evaluate(
-      async ({ path, recordCars }) => (await import(path)).studio(recordCars),
-      { path: '/dev/circuit/studio.ts', recordCars },
+      async ({ path, group }) => (await import(path)).studio(group),
+      { path: '/dev/circuit/studio.ts', group },
     );
     assert.deepEqual(errors, []);
     assert(result.startsWith('data:image/webp;base64,'));
     const bytes = Buffer.from(result.split(',')[1], 'base64');
     assert(bytes.length > 1e4);
-    const path = recordCars ? 'public/circuits/legends.webp' : 'public/circuits/cars.webp';
+    const path = 'public/circuits/' + group + '.webp';
     if (process.argv.includes('--check')) {
       assert(bytes.equals(readFileSync(path)), 'Generated vehicle previews differ from ' + path);
     } else writeFileSync(path, bytes);
