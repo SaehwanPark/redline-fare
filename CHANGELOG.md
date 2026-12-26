@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.71.0] - 2026-12-25
+
+- Add compact and detailed corner cues with linked bend previews, projected clearance and synchronized finish visibility on circuits and both mountain routes.
+
 ## [1.70.0] - 2026-12-25
 
 - Center a larger speed display with gear and engine or motor RPM below the driving view in every mode. Keep controls and instrument labels legible in both languages.
