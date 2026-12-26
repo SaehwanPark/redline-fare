@@ -89,6 +89,7 @@ export class ChaseCameraRig {
     this.camera.up.set(0, 1, 0);
     this.camera.near = 0.2;
     const near = this.far ? undefined : this.framing;
+    near?.reset();
     near?.update(clamp01(snapshot.speedKmh / 150), this.camera.aspect, slope, this.reduced);
     this.camera.fov = near?.fov ?? (this.reduced ? 64 : chaseProfile.lowFov);
     this.camera.updateProjectionMatrix();
@@ -182,7 +183,7 @@ export class ChaseCameraRig {
     const viewYaw = this.smoothedYaw + snapshot.freelookYaw;
     const speedT = clamp01(snapshot.speedKmh / 150);
     const reduced = this.reduced;
-    near?.update(speedT, this.camera.aspect, slope, reduced);
+    near?.update(speedT, this.camera.aspect, slope, reduced, dt);
     const dist =
       near?.distance ?? lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT);
     const height = (near?.height ?? lerp(2.7, 3.03, speedT)) + snapshot.freelookPitch * 2.2;

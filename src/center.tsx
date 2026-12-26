@@ -74,6 +74,7 @@ export async function openCenter(
     actions.go('practice', params);
   }
   function start() {
+    if (intro) renderer.beginLaunch(sim.getSnapshot());
     intro = false;
     session.input.clearKeys();
     session.input.requestPointerLockIfNeeded();

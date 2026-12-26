@@ -76,8 +76,13 @@ export async function openRoad(
       'The examiner is on board. Follow the checkpoints in order and stop at the destination.',
     );
   }
+  let introduced = false;
   function accept() {
     exam.accept();
+    if (exam.accepted && !introduced) {
+      renderer.beginLaunch(city.getVehicleSnapshot());
+      introduced = true;
+    }
     session.input.clearKeys();
     session.input.requestPointerLockIfNeeded();
   }
