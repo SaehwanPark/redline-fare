@@ -1,0 +1,101 @@
+{
+  "id": "ae86",
+  "backend": "WebGPU",
+  "trace": "d68cf7131196c4bb9661781334aa56335cf81cb5fef09be49a41938f5ecc0e9b",
+  "shifts": [
+    13,
+    47
+  ],
+  "rows": [
+    {
+      "min": 633,
+      "max": 806,
+      "top": 545,
+      "bottom": 755,
+      "span": 174,
+      "percent": 12.083333333333334,
+      "area": 29927,
+      "center": 0,
+      "road": 900,
+      "gap": 144,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        0.0003525431477380902,
+        2.8835335384529657,
+        8.45838913227348
+      ],
+      "degrees": 64,
+      "kmh": 108,
+      "speed": 106.76930903047426,
+      "tick": 60,
+      "gear": 3,
+      "braking": false,
+      "leadRow": 443.70949606620434,
+      "grade": 0.043953363670519385,
+      "name": "ae86-60",
+      "image": "97cf4dab3428fbd47ee185786c32ea268544fd52468530344cd1df7d30ae0249",
+      "mask": "adb09e053f9b60ffaed60980afdca93f484a1827aab6f62267da677e8015d152"
+    },
+    {
+      "min": 635,
+      "max": 804,
+      "top": 543,
+      "bottom": 750,
+      "span": 170,
+      "percent": 11.805555555555555,
+      "area": 28904,
+      "center": 0,
+      "road": 900,
+      "gap": 149,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        0.0002091571385538839,
+        2.911918588946456,
+        8.585983303999987
+      ],
+      "degrees": 64,
+      "kmh": 108,
+      "speed": 107.25276992216527,
+      "tick": 444,
+      "gear": 3,
+      "braking": false,
+      "leadRow": 442.9696114749913,
+      "grade": 0.002759854539932771,
+      "name": "ae86-444",
+      "image": "6eababcf4ad85aaf40d9e4ea9e3a638baa4378d042e77fa2f75289a30b7f3b7f",
+      "mask": "c6a4fc0bd2b77f198a0ed852b228265e2a9041b56cd3b1db555280c97582e253"
+    },
+    {
+      "min": 637,
+      "max": 802,
+      "top": 544,
+      "bottom": 746,
+      "span": 166,
+      "percent": 11.527777777777779,
+      "area": 27747,
+      "center": 0,
+      "road": 900,
+      "gap": 153,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        0.0000035927908065429655,
+        2.939110387640111,
+        8.728578563007659
+      ],
+      "degrees": 64,
+      "kmh": 108,
+      "speed": 108.02697963154705,
+      "tick": 762,
+      "gear": 3,
+      "braking": false,
+      "leadRow": 441.6442540168696,
+      "grade": -0.04086680401654369,
+      "name": "ae86-762",
+      "image": "b91e62bac8fbc62fcfa7ce4cc4d7834315f7b40b5ea933f991172217eedebeb2",
+      "mask": "b6ff883776808fd67fda10d23064cb8c8029856822a101676601fe288d263b52"
+    }
+  ]
+}

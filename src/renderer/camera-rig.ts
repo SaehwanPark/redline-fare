@@ -4,10 +4,12 @@ import { SURFACES } from '../shared/surfaces';
 import type { VehicleSnapshot } from '../shared/types';
 import { chaseProfile } from './chase-profile';
 import type { ChaseClearance } from './chase-clearance';
+import type { VehiclePreset } from '../shared/presets';
+import { NearChase } from './near-chase';
 import { HoodCamera } from './hood-camera';
 
 /**
- * Velocity-aligned chase camera with speed-linked FOV (55° -> 68°),
+ * Velocity-aligned chase camera with speed-linked FOV,
  * surface micro-shake, and return-to-center mouse freelook. Zero allocations per frame.
  */
 export class ChaseCameraRig {
@@ -26,6 +28,20 @@ export class ChaseCameraRig {
     typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   private shakePhase = 0;
   private initialized = false;
+  private framing?: NearChase;
+  private far = false;
+
+  setVehicle(preset: Readonly<VehiclePreset>) {
+    this.framing = new NearChase(preset);
+    this.initialized = false;
+  }
+
+  setFarChase(far: boolean) {
+    if (this.far !== far) {
+      this.far = far;
+      this.initialized = false;
+    }
+  }
 
   constructor(
     aspect: number,
@@ -61,13 +77,20 @@ export class ChaseCameraRig {
     }
   }
 
-  resetToSnapshot(snapshot: Readonly<VehicleSnapshot>): void {
+  resetToSnapshot(snapshot: Readonly<VehicleSnapshot>, slope = 0): void {
     this.hood.reset();
     this.clearance?.reset();
     this.shakePhase = 0;
     this.camera.up.set(0, 1, 0);
     this.camera.near = 0.2;
-    this.camera.fov = this.motion?.matches ? 64 : chaseProfile.lowFov;
+    const near = this.far ? undefined : this.framing;
+    near?.update(
+      clamp01(snapshot.speedKmh / 150),
+      this.camera.aspect,
+      slope,
+      this.motion?.matches ?? false,
+    );
+    this.camera.fov = near?.fov ?? (this.motion?.matches ? 64 : chaseProfile.lowFov);
     this.camera.updateProjectionMatrix();
     this.lastTarget.copy(snapshot.position);
     this.tempQuat.set(
@@ -78,15 +101,17 @@ export class ChaseCameraRig {
     );
     this.carForward.set(0, 0, -1).applyQuaternion(this.tempQuat);
     this.smoothedYaw = Math.atan2(-this.carForward.x, -this.carForward.z);
+    const distance = near?.distance ?? 7.2;
+    const focus = near?.focus ?? 6;
     this.currentPos.set(
-      snapshot.position.x + Math.sin(this.smoothedYaw) * 7.2,
-      snapshot.position.y + 2.85,
-      snapshot.position.z + Math.cos(this.smoothedYaw) * 7.2,
+      snapshot.position.x + Math.sin(this.smoothedYaw) * distance,
+      snapshot.position.y + (near ? near.height - slope * distance : 2.85),
+      snapshot.position.z + Math.cos(this.smoothedYaw) * distance,
     );
     this.currentLook.set(
-      snapshot.position.x - Math.sin(this.smoothedYaw) * 6,
-      snapshot.position.y + 0.9,
-      snapshot.position.z - Math.cos(this.smoothedYaw) * 6,
+      snapshot.position.x - Math.sin(this.smoothedYaw) * focus,
+      snapshot.position.y + (near ? near.aim + slope * focus : 0.9),
+      snapshot.position.z - Math.cos(this.smoothedYaw) * focus,
     );
     this.camera.position.copy(this.currentPos);
     this.camera.lookAt(
@@ -107,12 +132,18 @@ export class ChaseCameraRig {
     interiorFov?: number,
   ): void {
     if (!this.initialized) {
-      this.resetToSnapshot(snapshot);
+      this.resetToSnapshot(snapshot, slope);
     }
 
     this.travel.subVectors(interpPos, this.lastTarget);
     this.lastTarget.copy(interpPos);
-    if (this.circuit) {
+    const near = this.far ? undefined : this.framing;
+    if (near) {
+      // Follow translation in car space. Damping the arm alone keeps
+      // the apparent width independent of the distance travelled per tick.
+      this.currentPos.add(this.travel);
+      this.currentLook.add(this.travel);
+    } else if (this.circuit) {
       // Follow most of the translation before damping. At 200 km/h smoothing
       // the entire world-space offset used to add over four metres of lag.
       this.travel.y *= 0.6;
@@ -150,8 +181,12 @@ export class ChaseCameraRig {
 
     const viewYaw = this.smoothedYaw + snapshot.freelookYaw;
     const speedT = clamp01(snapshot.speedKmh / 150);
-    const dist = lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT);
-    const height = lerp(2.7, 3.03, speedT) + snapshot.freelookPitch * 2.2;
+    const reduced = this.motion?.matches ?? false;
+    near?.update(speedT, this.camera.aspect, slope, reduced);
+    const dist =
+      near?.distance ?? lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT);
+    const height = (near?.height ?? lerp(2.7, 3.03, speedT)) + snapshot.freelookPitch * 2.2;
+    const focus = near?.focus ?? lerp(5.5, 9.5, speedT);
 
     this.targetPos.set(
       interpPos.x + Math.sin(viewYaw) * dist,
@@ -159,9 +194,9 @@ export class ChaseCameraRig {
       interpPos.z + Math.cos(viewYaw) * dist,
     );
     this.targetLook.set(
-      interpPos.x - Math.sin(viewYaw) * lerp(5.5, 9.5, speedT),
-      interpPos.y + 0.85 + slope * lerp(5.5, 9.5, speedT) + snapshot.freelookPitch * 1.4,
-      interpPos.z - Math.cos(viewYaw) * lerp(5.5, 9.5, speedT),
+      interpPos.x - Math.sin(viewYaw) * focus,
+      interpPos.y + (near?.aim ?? 0.85) + slope * focus + snapshot.freelookPitch * 1.4,
+      interpPos.z - Math.cos(viewYaw) * focus,
     );
 
     this.currentPos.set(
@@ -176,7 +211,6 @@ export class ChaseCameraRig {
     );
 
     // Subtle surface micro-shake (cobblestone / rail / high-speed road texture)
-    const reduced = this.motion?.matches ?? false;
     const surf = SURFACES[snapshot.dominantSurface];
     const shakeAmp =
       !reduced && snapshot.groundedWheels > 0
@@ -222,11 +256,13 @@ export class ChaseCameraRig {
       );
     }
 
-    // Speed-linked FOV (55° -> 68° per render-perf-budget SSOT)
-    // Open the lens earlier on a merge, keeping both endpoints unchanged.
-    const targetFov = reduced
-      ? 64
-      : lerp(chaseProfile.lowFov, chaseProfile.highFov, speedT + 0.2 * speedT * (1 - speedT));
+    // The hood and the original far camera share their previous lens.
+    const targetFov =
+      near && !hood
+        ? near.fov
+        : reduced
+          ? 64
+          : lerp(chaseProfile.lowFov, chaseProfile.highFov, speedT + 0.2 * speedT * (1 - speedT));
     if (this.camera.near !== 0.2) {
       this.camera.near = 0.2;
       this.camera.fov = targetFov;

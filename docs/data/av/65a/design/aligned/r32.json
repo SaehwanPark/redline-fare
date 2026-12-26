@@ -1,0 +1,123 @@
+{
+  "id": "r32",
+  "backend": "WebGPU",
+  "trace": "219309ecd8e5dc658ebe521a6e4c6871084c9014c676ff4bcd9859c486b89e99",
+  "shifts": [
+    342,
+    667
+  ],
+  "rows": [
+    {
+      "min": 586,
+      "max": 853,
+      "top": 433,
+      "bottom": 692,
+      "span": 268,
+      "percent": 18.61111111111111,
+      "area": 56879,
+      "center": 0,
+      "road": 787,
+      "gap": 94,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        0,
+        1.8600000000000003,
+        6.5980500000000575
+      ],
+      "degrees": 58,
+      "kmh": 0,
+      "speed": 0,
+      "tick": 0,
+      "gear": 1,
+      "braking": false,
+      "name": "r32-0",
+      "image": "69f5391407f5d1ce1e6dcab14d47bb87c800d37f71eec1fef60d1b3f889295f6",
+      "mask": "f49348daf7735bf7f77d8d64db224910788966ccc619593d0de1543efb3772dc"
+    },
+    {
+      "min": 591,
+      "max": 848,
+      "top": 427,
+      "bottom": 694,
+      "span": 258,
+      "percent": 17.916666666666668,
+      "area": 56050,
+      "center": 668,
+      "road": 787,
+      "gap": 92,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        -8.685715784792368e-7,
+        1.9588114931285103,
+        6.27598050216739
+      ],
+      "degrees": 62.65299299578426,
+      "kmh": 100,
+      "speed": 99.70699276680557,
+      "tick": 578,
+      "gear": 2,
+      "braking": false,
+      "name": "r32-100",
+      "image": "ef34fb90ed8820d6c85dfccc07fd301a21b2d88d1558a2d4639005f70f2fa4f9",
+      "mask": "8ed63f8e368af03da1658bfa5ae0f110bd9e01dc3493df400625dabe22e78b9c"
+    },
+    {
+      "min": 593,
+      "max": 846,
+      "top": 425,
+      "bottom": 694,
+      "span": 254,
+      "percent": 17.63888888888889,
+      "area": 55095,
+      "center": 868,
+      "road": 787,
+      "gap": 92,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        0.000005136224930480564,
+        2.0482508450627437,
+        6.103744960500106
+      ],
+      "degrees": 64.98130231207601,
+      "kmh": 150,
+      "speed": 149.59933525877153,
+      "tick": 1146,
+      "gear": 3,
+      "braking": false,
+      "name": "r32-150",
+      "image": "c997f1f644376cbceb2ec62d491112183e86cada701fe812171c5b68082ae52c",
+      "mask": "31c2447eb76be3bbff6ccb69b43293efa3af14acf00c7f291ad7dbea3f44529e"
+    },
+    {
+      "min": 589,
+      "max": 850,
+      "top": 437,
+      "bottom": 680,
+      "span": 262,
+      "percent": 18.194444444444443,
+      "area": 52618,
+      "center": 0,
+      "road": 787,
+      "gap": 106,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        0.00012393460537724459,
+        1.9412905759011139,
+        6.3390325156517005
+      ],
+      "degrees": 61.72597903072499,
+      "kmh": -80,
+      "speed": 79.84240780124989,
+      "tick": 1366,
+      "gear": 3,
+      "braking": true,
+      "name": "r32--80",
+      "image": "e1f6c293329d9723ad16d0442ab65afaa7f375f713b03762928667fddf7717f4",
+      "mask": "19c4702f729bcbd2ae0bcd17333b413e10a08660643bed2e8a03e1672f20015e"
+    }
+  ]
+}

@@ -153,6 +153,7 @@ export class RendererController {
   }
 
   private loadVehicle(preset: Readonly<VehiclePreset>) {
+    this.cameraRig.setVehicle(preset);
     const media = mediaFor(carId(preset));
     if (!media) return;
     void this.media.replace(async (signal) => {
@@ -603,6 +604,10 @@ export class RendererController {
     return Math.max(8, Math.min(22, Math.floor(top * 100) - 8));
   }
   private instruments = false;
+  setFarChase(far: boolean) {
+    this.cameraRig.setFarChase(far);
+  }
+
   reserveInstruments(enabled: boolean) {
     if (this.instruments === enabled) return;
     this.instruments = enabled;

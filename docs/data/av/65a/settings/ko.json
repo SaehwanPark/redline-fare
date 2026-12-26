@@ -1,0 +1,36 @@
+{
+  "name": "ko",
+  "labels": [
+    "근접",
+    "원거리"
+  ],
+  "fit": [
+    443,
+    443,
+    455.65625,
+    472.65625
+  ],
+  "denied": "저장 불가 · 이번에만 적용",
+  "far": {
+    "farChase": true,
+    "hideMeter": true,
+    "mode": "cockpit",
+    "fov": 72
+  },
+  "hidden": {
+    "farChase": true,
+    "hideMeter": true,
+    "mode": "chase",
+    "fov": 64
+  },
+  "reset": {
+    "mode": "chase",
+    "fov": 64
+  },
+  "shots": {
+    "ko-restored.jpg": "34c92a90fab1aef7b9f201dbbefc246cd637f33502187c1768e737a2a73aa3c2",
+    "ko-far.jpg": "ae08aa94e6696d5a07efd63121c7f362368ae22b53e9ea63e7da2dcfe0133e09",
+    "ko-near.jpg": "ab03cfb40090310c9cb79aecdb7d7324597a0905518cee47ef905063b84183d4"
+  },
+  "errors": []
+}

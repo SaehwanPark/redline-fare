@@ -54,3 +54,31 @@ it('persists a hidden meter without forcing a view or a route preference', () =>
   expect(new ViewStore(storage).current).toEqual({ mode: null, fov: 64 });
   expect([...slots.keys()]).toEqual([VIEW_KEY]);
 });
+
+it('restores distance independently of the legacy hood choice, FOV and meter', () => {
+  let raw = JSON.stringify({ mode: null, fov: 71, hideMeter: true });
+  let blocked = false;
+  const storage = () => ({
+    getItem: () => raw,
+    setItem: (_: string, value: string) => {
+      if (blocked) throw Error('full');
+      raw = value;
+    },
+  });
+  const store = new ViewStore(storage);
+  expect(store.current.farChase).toBeUndefined();
+  expect(store.mode(true)).toBe('hood');
+  store.change({ farChase: true });
+  const next = new ViewStore(storage);
+  expect(next.current).toEqual({ mode: null, fov: 71, hideMeter: true, farChase: true });
+  blocked = true;
+  next.change({ farChase: false });
+  expect(next.temporary).toBe(true);
+  expect(next.current.farChase).toBeUndefined();
+  expect(new ViewStore(storage).current.farChase).toBe(true);
+  blocked = false;
+  next.change({ mode: 'chase' });
+  expect(next.temporary).toBe(false);
+  expect(new ViewStore(storage).current).toEqual({ mode: 'chase', fov: 71, hideMeter: true });
+  expect(readView({ farChase: 'true', fov: 65 })).toEqual({ mode: null, fov: 65 });
+});

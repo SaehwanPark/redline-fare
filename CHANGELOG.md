@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.86.0] - 2026-12-26
+
+- Keep the car in view at speed with a closer chase camera. Pick the original Far distance in Camera settings without changing the cockpit view or instruments.
+
 ## [1.85.0] - 2026-12-26
 
 - Load the Broad St Coupe’s authored body, wheels, brake lights and intake response. Keep driving with the built-in model and engine if a file is missing or damaged. Restart to retry.
