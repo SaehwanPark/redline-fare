@@ -18,9 +18,12 @@ const to = join(root, stage + (gl ? '-gl' : ''));
 const options: Record<string, Option[]> = {
   design: ['fixed', 'aligned'],
   redesign: ['road', 'horizon'],
+  implementation: ['optical', 'support'],
   baseline: ['far'],
   final: ['far', 'near'],
+  hill: ['far', 'near'],
 };
+const hill = stage === 'hill';
 const selected = options[stage];
 assert(selected);
 const folder = (option: string) => join(to, option);
@@ -33,13 +36,14 @@ const server = await createServer({
 await server.listen();
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
-  for (const id of ['r32', 'nsx', 'ae86', 'idr'] as Model[]) {
+  for (const id of (hill ? ['r32', 'ae86'] : ['r32', 'nsx', 'ae86', 'idr']) as Model[]) {
     let reference: string | undefined;
     for (const option of selected as Option[]) {
       const dir = folder(option);
       mkdirSync(dir, { recursive: true });
       const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
       const errors: string[] = [];
+      if (hill) await page.emulateMedia({ reducedMotion: 'reduce' });
       if (gl)
         await page.addInitScript(() =>
           Object.defineProperty(navigator, 'gpu', { value: undefined }),
@@ -53,12 +57,17 @@ try {
       });
       await page.goto(server.resolvedUrls!.local[0]! + 'dev/av/chase/index.html');
       const game: JSHandle<Awaited<ReturnType<typeof travel>>> = await page.evaluateHandle(
-        async ({ id, option, src }): ReturnType<typeof travel> =>
-          (await import(src)).travel(id, option),
-        { id, option, src: '/dev/av/chase/travel.ts' },
+        async ({ id, option, src, key }): ReturnType<typeof travel> =>
+          (await import(src))[key](id, option),
+        {
+          id,
+          option,
+          key: hill ? 'hill' : 'travel',
+          src: hill ? '/dev/av/chase/hill.ts' : '/dev/av/chase/travel.ts',
+        },
       );
       const rows = [];
-      for (const speed of [0, 100, 150, -80]) {
+      for (const speed of hill ? [60, 444, 762] : [0, 100, 150, -80]) {
         const { data, mask } = await game.evaluate((g, s) => g.advance(s), speed);
         const name = id + '-' + speed;
         const matte = Buffer.from(mask, 'base64');
@@ -92,14 +101,23 @@ try {
 if (selected.length === 2)
   await boards(
     join(to, 'comparison'),
-    ['r32-100', 'nsx-150', 'ae86-100', 'idr-0', 'idr--80'].map((key, i) => ({
-      refs: [
-        [0, 3],
-        [1, 4],
-        [0, 6],
-        [0, 5],
-        [1, 3],
-      ][i] as [number, number],
+    (hill
+      ? ['r32-60', 'ae86-444', 'ae86-762']
+      : ['r32-100', 'nsx-150', 'ae86-100', 'idr-0', 'idr--80']
+    ).map((key, i) => ({
+      refs: (hill
+        ? [
+            [0, 2],
+            [1, 5],
+            [0, 3],
+          ]
+        : [
+            [0, 3],
+            [1, 4],
+            [0, 6],
+            [0, 5],
+            [1, 3],
+          ])[i] as [number, number],
       samples: selected.map((o) => join(folder(o), key + '.jpg')) as [string, string],
     })),
   );

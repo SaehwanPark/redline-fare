@@ -12,6 +12,7 @@ function show(renderer: RendererController, mode: DriveView, language: Language)
   });
 }
 export function restoreView(renderer: RendererController, language: Language, hood = false) {
+  renderer.setFarChase(!!viewStore.current.farChase);
   renderer.reserveInstruments(!viewStore.current.hideMeter);
   show(renderer, viewStore.mode(hood), language);
 }

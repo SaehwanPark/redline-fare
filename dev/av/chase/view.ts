@@ -4,6 +4,8 @@ import type { BuiltVehicleMeshes } from '../../../src/renderer/vehicle-rig';
 import type { VehicleSnapshot } from '../../../src/shared/types';
 import { road } from './road';
 import { horizon } from './horizon';
+import { optical } from './optical';
+import { support } from './support';
 import { fixed } from './fixed';
 import { aligned } from './aligned';
 
@@ -22,7 +24,7 @@ export type Framing = (source: Setup) => {
   focus: number;
   degrees: number;
 };
-const samples = { road, horizon, fixed, aligned };
+const samples = { optical, support, road, horizon, fixed, aligned };
 export type Option = keyof typeof samples | 'far' | 'near';
 export function preview(mode: Option, camera: PerspectiveCamera, setup: Setup) {
   if (mode === 'far' || mode === 'near') return;

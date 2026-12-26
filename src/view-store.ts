@@ -10,6 +10,7 @@ const valid = jsonValidator((v) => {
   return (
     ('mode' in v && v.mode === view.mode) ||
     ('fov' in v && v.fov === view.fov) ||
+    ('farChase' in v && typeof v.farChase === 'boolean') ||
     ('hideMeter' in v && typeof v.hideMeter === 'boolean')
   );
 });

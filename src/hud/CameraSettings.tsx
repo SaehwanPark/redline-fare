@@ -36,6 +36,23 @@ export function CameraSettings({
           ? 'V / LB changes the camera. Hold Z / L3 to look back.'
           : 'V 또는 LB로 전환합니다. Z 또는 왼쪽 스틱 버튼을 누르고 있으면 뒤를 봅니다.'}
       </p>
+      <fieldset>
+        <legend>{en ? 'Chase distance' : '추적 거리'}</legend>
+        <div class="menu-options is-compact">
+          {(['near', 'far'] as const).map((distance) => (
+            <label key={distance}>
+              <input
+                type="radio"
+                name="chase-distance"
+                value={distance}
+                checked={(distance === 'far') === !!view.farChase}
+                onChange={() => change({ farChase: distance === 'far' })}
+              />
+              <b>{distance === 'near' ? (en ? 'Near' : '근접') : en ? 'Far' : '원거리'}</b>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <label class="menu-slider">
         <span>{fovLabel}</span>
         <input

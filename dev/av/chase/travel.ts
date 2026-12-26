@@ -26,6 +26,7 @@ export async function travel(id: Model, mode: Option) {
   const v = sim.getSnapshot();
   const r = await RendererController.create(document.querySelector('#canvas-root')!, layout, p);
   r.reserveInstruments(true);
+  r.setFarChase(mode !== 'near');
   const view = r['cameraRig'],
     camera = view.camera,
     vehicle = r['built'].vehicle;
