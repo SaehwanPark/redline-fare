@@ -57,7 +57,7 @@
 
 [모서리 수정](data/av/66b/tail/comparison.json)은 차체까지 잇는 안(XYYYXX, 역순 YXXXYY)이 이겼다. 별도 마개는 틈을 메웠으나 방향등과 삼각부 위를 덮었다. 곡면안은 기둥 밑에서 방향등까지 빨간 띠가 보이고 날개와 트렁크가 분리됐다. U0·U1보다 좌우 끝선 분리 우세, U7 시선 순서와 F2·F3·F6 차체와 노면 분리·진행 방향 동등이다. 이때의 [66A 방식 재검사](data/av/66b/updated/blind/verdict.json)는 6/10, 추적은 964 RS 4건 오답이다.
 
-[원근과 보조등](data/av/66b/optics/comparison.json)에서 원근(YXY, 역순 XYX)은 4,700~5,700mm·카메라 높이 2,390~2,870mm의 가상 촬영대를 써도 추적에서 964 RS를 골랐다. 가운데 가로등의 폭과 주등과의 높이차를 더하면 새 차·R32 개발 추적 각 4장 정답이나, 실험용 쿠페도 4장 모두 새 차로 오인한다. 두 안 모두 탈락이다. U0 대비 차체와 검사 경계 분리 우세, U1·U7 시선 동등, F2·F3·F6의 좌우 구분과 진행 방향 동등이다.
+[원근과 보조등](data/av/66b/optics/comparison.json)에서 원근(YXY, 역순 XYX)은 4,700~5,700mm·카메라 높이 2,390~2,870mm의 가상 촬영대를 써도 추적에서 964 RS를 골랐다. 가운데 보조등의 폭과 주등과의 높이차를 더하면 새 차·R32 개발 추적 각 4장 정답이나, 실험용 쿠페도 4장 모두 새 차로 오인한다. 두 안 모두 탈락이다. U0 대비 차체와 검사 경계 분리 우세, U1·U7 시선 동등, F2·F3·F6의 좌우 구분과 진행 방향 동등이다.
 
 새 비교는 보조등이 지붕·창에 가까운지 주 제동등의 높이에 가까운지에 주목한다. 하나는 길이 제약만 걸어 좌우가 불분명한 줄의 너비보다 주등과 보조등 사이의 수직거리를 신뢰하고, 다른 하나는 창의 아래쪽과 지붕에서 측정한 나머지 외형 단서가 추가 등화와 동시에 성립할 때만 해당 배치에 높은 신뢰도를 준다. 차명, 정답표, 원점수 10 이상과 2위와 0.075 이내의 모름은 유지한다. 동일한 개발 표본에서 R32·새 차 추적 각 3/4 이상이며 기존 쿠페를 둘로 오인하지 않는 안만 검토한다. 기존 쿠페를 순정 S15로 맞히는지를 통과 근거로 쓰지 않는다.
 
@@ -65,3 +65,52 @@
 [높이차와 창](data/av/66b/support/comparison.json)에서 수직거리(YXX, 역순 XYY)를 선택했다. 새 차 4/4, R32 4/4, 기존 쿠페를 두 차로 오인한 수 0/4다. 창과 지붕을 추가 제약으로 쓰면 쿠페를 새 차로 3회 오인했다. 두 방법의 [후보별 수치](data/av/66b/support/rows.json.gz)는 사전순 인덱스와 최종 코드를 같이 저장한다. U0에 비해 주등 중심과 보조등까지 구분되는 범위 우세, U1·U7 시선 동등, F2·F3·F6 경계·방향 동등이다. 선택안의 기존 쿠페 답은 모두 991 Targa 오답이다. 가상 차체를 실차 표준으로 쓰지 않는다.
 
 [기준표](../dev/av/identity/center.json)는 보조 제동등의 가로 폭, 주 제동등과의 수직거리 순으로 차폭에 대한 비율을 적었다. [NA1 도면](https://www.honda.co.jp/heritage-works/parts/nsx/parts-catalog/download/nsx_parts-catalog_11SW00J3.pdf#page=341) 및 실차, [해치](https://www.carmanual.org/OwnersManual/honda/1992_honda_civic_hatchback.pdf#page=133)·[루프 스포일러](https://autocatalogarchive.com/wp-content/uploads/2019/06/VW-Golf-2017-ZA.pdf#page=20)·[선반](https://static.nhtsa.gov/odi/tsbs/2016/MC-10111098-9999.pdf#page=1)·[S15 윙](https://nizmopartsplug.com/products/s15-oem-rear-spoiler-with-brake-light)·[964의 대체 위치](https://www.design911.com/uploads/global/gallery/Third_brake_light.pdf#page=2)·[991](https://files.porsche.com/f/332100/852debd001/porsche-rescue-data-sheet-ice-models.pdf#page=32) 등 차형과 등화 배치별 근사 가설이다. 시장·연식·장착 옵션은 다를 수 있으며 각 항목의 실측값은 아니다. 배치가 불명확한 4종은 위치를 추정하지 않고 일치 보상도 주지 않는다. 밝은 띠를 검출한 때에만 기존 오차에 더한다. 높이와 폭의 기준편차는 각각 차폭의 4.1%·6.6%, 폭 가중치 0.74다. 배경을 가린 실제 픽셀만 별도 프로세스에서 읽는다. 코드를 바꾸면 이전 검산도 실패하도록 방식마다 다른 해시를 기록한다.
+
+### 원본 오류로 인한 재판정
+
+`57ae9b7`의 첫 별도 14장 제시는 3,000~3,016.6ms, 9/10·추적 3/4였다. 낮 2973에서 두 브레이크 사각형을 찾지 못해 모름이다. 그러나 [메시 검산](../tools/av/glb.py)에서 덕트와 삼각등 테두리·팝업 프레임 좌우의 법선이 뒤집혔고 양쪽 흡기구가 같은 표본을 연속 두 번 사용해 삼각형이 무너졌다. 이 원본과 판정을 채택하지 않는다. 첫 14장도 재사용 금지 목록에 더한다.
+
+모서리를 끊어 세 개의 유연한 테두리로 만들고 차체의 정확한 보간 위치를 쓰는 안과, 움직이는 덮개 주위에 깊은 개별 벽을 세우고 광학부·흡기구에 판금 단면을 입히는 안을 각각 만든다. 두 안 모두 원본 GLB에서 모든 삼각형·정점 법선과 UV·이름을 독립 검사한다. 팝업 전 동작과 덕트 모서리의 실루엣·반사, 전고·휠 간섭 및 판정 방법은 유지한다.
+
+
+[분할 테두리](data/av/66b/seams/comparison.json)(YYYXXX, 역순 XXXYYY)와 절곡판 모두 통과했다. [보류 측면과 제동](data/av/66b/seams/reserve.json)(YX, 역순 XY)에서도 가림과 반사가 비슷해, 이음 위치를 실제 단면 위에 놓고 부분별로 바꾸기 쉬운 전자를 택했다. U0 대비 분리 우세, U1·U7 시선 동등, F2·F3·F6의 윤곽과 노면 분리·방향 동등이다. Blender 두 번 내보내기가 같은 [정규화 원본](data/av/66b/model.json) 553노드·306,740삼각형과 양쪽 후보의 법선·UV·퇴화 삼각형 검사를 먼저 마쳤다.
+
+[바퀴 이동 60자세](data/av/66b/seams/pipes/fit.json)의 교차가 없고 [덮개 66자세](data/av/66b/seams/pipes/motion.json)에서도 0건이다. 외장 최상단 1,169.996mm, 미러 포함 폭 2,037.1mm, 등록판까지 길이 4,476.5mm다. 후자는 명목 전장보다 46.5mm 길다. 차체 충돌과 축거는 그대로다. 눈에서 천장까지 143.5mm다. 노면을 따라간 세 출발 위치에서 네 타이어 각각의 높이 오차는 0.001mm 미만, 차체 중앙의 단일 접평면 대조는 최대 6.27mm다. [팝업](data/av/66b/final/live/open.jpg)은 한낮 0, 심야 양쪽 0.47rad다. 전환·역전 단위 검사와 실제 심야 차량 교체 직후를 대조했다.
+
+### 최종 판정
+
+새 절차의 [판정](data/av/66b/blind/verdict.json)은 18대 근접 후보 검색 **V 9/10 · 추적 3/4**다. 앞 2/2, 뒤 2/2, 측면 2/2, 낮 1/2, 심야 2/2다. 이전 자료와 첫 시도 14장을 [제외](data/av/66b/blind/private/exclusions.json)했다. 낮 2923·3034와 심야 2970·3055에서 각각 310·294·344·312틱 가속, 20·14·8·22틱 제동했다. 위치 2923에서 보조등은 보이지만 주등 두 개의 대칭을 찾지 못했다. Supra와 991 Targa의 거리가 0.13·0.16이라 모름이다. 측면 고각 1.037·1.056°에서 차체 두 끝을 가리면 2/2(손실 0.45 대 4.70 이상), [실루엣](data/av/66b/blind/questions/silhouette)도 2/2(1.26 대 5.57 이상)다. 가장 가까운 Supra는 전고가 105mm 높다. 자유 응답은 미측정이며 네 추적 사진 모두 제동 중이다.
+
+[교체 전후](data/av/66b/final/comparison.json) 신규 YXXXXX와 [WebGL2](data/av/66b/final/comparison-gl.json) XXXXXY에서 어두운 유리와 낮은 윙, 옆면의 실제 입구가 드러난다. U0보다 지붕과 두 바퀴를 한 번에 분리해 읽는 범위 우세, U1·U7 중심 시선 동등이다. FH6의 F2·F3·F6처럼 추적에서 차체 하부와 노면이 분리되고 진행로가 이어진다. 비교 축은 주체 경계와 진행 방향에 한정한다. 타 작품 전체의 미술이나 동작 타이밍·실제 선호 우위는 측정하지 않았다. 참조 해상도·시점·플랫폼과 출처는 [63A 표](av-baseline.md#실제-화면에서-볼-두-축)와 [공식 화면 순서](../dev/av/references.json)를 따른다.
+
+[닫힌 코와 무채색 후면](data/av/66b/hatch/live/back.jpg) 외에 [앞부분을 통째로 가린 비교](data/av/66b/concealed/comparison.json)(YXYY, 역순 XYXX)에서도 R32의 지붕 계단과 네 원, 기존 AE86의 세로로 선 해치와 옆선, NSX의 긴 뒷유리·흡기·높게 붙은 보조등을 구분했다. 측면 x<472, 뒤 사선 x≥886을 동일하게 가렸다. AE86은 현행 고정식 열린 램프까지 모두 가린다. 같은 화면의 순서를 뒤집은 AI 비교는 V 정답 수에 더하지 않았다. [3초 실제 제시](data/av/66b/blind/show.json) 3,000~3,016.6ms다.
+
+[검산기](../dev/av/cars/audit.py)가 286개 해시와 양쪽 Chrome의 동일 376틱·변속, 사양별 접지와 심야 팝업 복구를 확인했다. 342틱까지 대체 차체로 주행하고 파일 복구 후 같은 틱에 실내를 다시 붙였다. 손상 테스트는 양쪽 각 28회, 경로당 11개 시나리오다. 타입·관련 ESLint·계약 31개·선택 이미지 재생성이 통과했다. **배포 적합 실패**. `pnpm run build`는 번들 생성까지 마친 뒤 기존 경계 검사의 전체 dist 22.59MiB로 실패했다. 상한은 20MiB다. 다른 경계 위반은 없었다. 77에서 배포 예산을 판정한다. 품질 원본을 줄이지 않았다.
+
+### 재현
+
+코드 `ce54277`, 자료 `01612b7`이다. [66A 환경](av-skycrest.md#재현)에서 다음과 같이 검산한다.
+
+```sh
+avpython dev/av/cars/audit.py docs/data/av/66b
+python3 tools/av/cars.py nsx
+avpython dev/av/cars/audit.py --mesh assets/normalized/av/cars/nsx.glb
+pnpm run assets:pack
+pnpm run circuit:cars -- --sports --check
+export DRIVE_VIEWS_DIR=$(mktemp -d)
+for check in fit motion
+do
+  blender -b --factory-startup --python-exit-code 1 -P "tools/av/$check.py" -- assets/source/cars/nsx "$DRIVE_VIEWS_DIR/$check.json"
+done
+node --import tsx dev/av/cars/grid.ts nsx
+node --import tsx dev/av/cars/run.ts nsx final legacy live
+node --import tsx dev/av/cars/run.ts nsx final legacy live --gl
+node --import tsx dev/av/cars/run.ts nsx skyline live skycrest
+node --import tsx dev/av/cars/run.ts nsx hatch live trueno
+node --import tsx dev/av/cars/conceal.ts
+node --import tsx dev/av/identity/capture.ts nsx "$DRIVE_VIEWS_DIR/new"
+avpython dev/av/identity/judge.py "$DRIVE_VIEWS_DIR/new" --spacing docs/data/av/66b/blind docs/data/av/66b/dev/blind docs/data/av/66b/updated/blind docs/data/av/66b/trial/blind
+node --import tsx dev/av/identity/show.ts "$DRIVE_VIEWS_DIR/new/blind"
+```
+
+설계부터 다시 만들 때는 66A의 쌍 생성 명령에서 차량을 nsx로 바꾼다. 폴더와 후보는 design canopy/scoop, implementation sections/foil, correction rolled/shutter, movement unit/bezel, actuator wedged/folded, pivot arcbox/stand, interior pod/wrap, visibility bridge/post, deck frost/cheek, tail returning/caps, seams pipes/stamp다. 실내 두 곳은 `--interior`를 추가한다. 탈락 원본은 동작·법선·UV 검사가 실패하는 반례로 남긴다.

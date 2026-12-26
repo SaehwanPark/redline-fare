@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.89.0] - 2026-12-26
+
+- Model the Nexis NA-1 with a low glass canopy, sculpted cooling ducts, retractable headlights, separate wheel sizes and a live right-hand cabin.
+
 ## [1.88.0] - 2026-12-26
 
 - Give Skycrest GT-32 its own body, articulated wheels and right-hand cockpit, and seat staged tyres on the track surface before the first physics step.
