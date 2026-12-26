@@ -11,7 +11,7 @@ import { courses } from '../../src/shared/circuit/setup';
 import { legends } from '../../src/shared/circuit/legends';
 import { VEHICLE_PRESET_ORDER, isVehicleId } from '../../src/shared/presets';
 
-const root = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/selection';
+const root = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/selection';
 mkdirSync(root, { recursive: true });
 const cars = [...VEHICLE_PRESET_ORDER, ...legends];
 await chromeBuild(async (browser, url, fallback) => {

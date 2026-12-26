@@ -27,7 +27,7 @@ const setup = parseSetup({
 const spec = circuitPreset(setup);
 const start = battleGrid(track, route);
 const leader = role === '0' ? 0 : 1;
-const out = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/29/battles';
+const out = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/29/battles';
 mkdirSync(out, { recursive: true });
 
 async function run(tape?: Float64Array) {

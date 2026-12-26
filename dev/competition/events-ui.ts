@@ -6,13 +6,13 @@ import { models } from '../../src/shared/circuit/grid';
 await arenaTest(
   'events',
   async ({ page, nav, pad, button, select, shot, throttle, fits }, i, en) => {
-    const solo = () => page.evaluate(() => localStorage.getItem('redline-fare:circuit:v1'));
+    const solo = () => page.evaluate(() => localStorage.getItem('drive-lets-drive:circuit:v1'));
     const before = await solo();
     if (i === 2)
       await page.evaluate(() => {
         const set = Storage.prototype.setItem;
         Storage.prototype.setItem = function (k, v) {
-          if (k.startsWith('redline-fare:competition:') && !sessionStorage.getItem('allow'))
+          if (k.startsWith('drive-lets-drive:competition:') && !sessionStorage.getItem('allow'))
             throw new DOMException('Full', 'QuotaExceededError');
           set.call(this, k, v);
         };
@@ -97,7 +97,7 @@ await arenaTest(
     assert.equal(await page.locator('.ct-saving[role=alert]').count(), i === 2 ? 1 : 0);
     const saved = await page.evaluate(
       () =>
-        Object.keys(localStorage).filter((k) => k.startsWith('redline-fare:competition:')).length,
+        Object.keys(localStorage).filter((k) => k.startsWith('drive-lets-drive:competition:')).length,
     );
     assert.equal(saved, i === 2 ? 0 : 2);
     if (i === 2) {

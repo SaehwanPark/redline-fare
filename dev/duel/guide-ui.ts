@@ -4,7 +4,7 @@ import { SETTINGS_KEY } from '../../src/settings-store';
 import { chromeBuild } from '../browser/production';
 import { sourceRevision } from '../headless/revision';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/duel/37';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/duel/37';
 mkdirSync(dir, { recursive: true });
 await chromeBuild(async (browser, url, fallback) => {
   const backend = fallback ? 'webgl2' : 'webgpu';
@@ -77,7 +77,7 @@ await chromeBuild(async (browser, url, fallback) => {
       await page.click('.ct-go');
       await page.waitForSelector('.ct-live');
       const stored = () =>
-        page.evaluate(() => JSON.parse(localStorage.getItem('redline-fare:circuit:v1')!));
+        page.evaluate(() => JSON.parse(localStorage.getItem('drive-lets-drive:circuit:v1')!));
       assert.equal((await stored()).guidePace, 'limit');
       await page.keyboard.press('n');
       await page.waitForSelector('.ct-nav[aria-pressed=false]');

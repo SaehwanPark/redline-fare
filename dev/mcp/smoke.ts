@@ -6,7 +6,7 @@ import { parseReplayDocument, type CityFullSnapshot } from '../../src/core';
 import type { SimEvent } from '../../src/shared';
 import type { StepSummary } from './tools';
 
-const client = new Client({ name: 'redline-fare-smoke', version: metadata.version });
+const client = new Client({ name: 'drive-lets-drive-smoke', version: metadata.version });
 const called = new Set<string>();
 async function call<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
   const response = await client.callTool({ name, arguments: args });

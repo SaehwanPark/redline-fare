@@ -2,14 +2,14 @@
 # Production only. Supply the same candidate for every run and the
 # verified 1.40.1 directory for the same-origin upgrade.
 set -euo pipefail
-root="${REDLINE_CANDIDATE:?Set REDLINE_CANDIDATE}"
-test "$REDLINE_BUILD_DIR" = "$root/site"
+root="${DRIVE_CANDIDATE:?Set DRIVE_CANDIDATE}"
+test "$DRIVE_BUILD_DIR" = "$root/site"
 node --import tsx --input-type=module -e "import {releaseSite} from './dev/legends/release-site.ts';console.log(releaseSite().manifest.zip)"
-export REDLINE_VIEWS_DIR="$root/controls"
-export REDLINE_COLD_DIR="$root/cold" REDLINE_CREDITS_DIR="$root/credits"
-export REDLINE_BACKUPS_DIR="$root/backups" REDLINE_LICENSE_DIR="$root/license"
-export REDLINE_LICENSE_MOUSE_DIR="$root/license-mouse"
-mkdir -p "$REDLINE_VIEWS_DIR" "$root/logs"
+export DRIVE_VIEWS_DIR="$root/controls"
+export DRIVE_COLD_DIR="$root/cold" DRIVE_CREDITS_DIR="$root/credits"
+export DRIVE_BACKUPS_DIR="$root/backups" DRIVE_LICENSE_DIR="$root/license"
+export DRIVE_LICENSE_MOUSE_DIR="$root/license-mouse"
+mkdir -p "$DRIVE_VIEWS_DIR" "$root/logs"
 
 run_check() {
   local task=$1
@@ -27,7 +27,7 @@ for task in "$@"; do
     files)
       run_check "$task" node --import tsx dev/competition/release-files.ts ;;
     upgrade)
-      run_check "$task" node --import tsx dev/competition/upgrade.ts "${REDLINE_PREVIOUS:-artifacts/legends/rc1401}" ;;
+      run_check "$task" node --import tsx dev/competition/upgrade.ts "${DRIVE_PREVIOUS:-artifacts/legends/rc1401}" ;;
     selection|filter|ghosts|ghost-faults|live|battle-ui|race-ui|race-browser|grid-ui|events-ui|events-browser)
       run_check "$task" node --import tsx "dev/competition/$task.ts" ;;
     mixed-finish)
@@ -39,7 +39,7 @@ for task in "$@"; do
     quota)
       run_check "$task" pnpm run test:browser:license -- --quota --full ;;
     controls|storage|reconnect)
-      REDLINE_VIEWS_DIR="$root/menu" run_check "$task" node --import tsx "dev/legends/$task.ts" ;;
+      DRIVE_VIEWS_DIR="$root/menu" run_check "$task" node --import tsx "dev/legends/$task.ts" ;;
     *) echo "Unknown check $task" >&2; exit 2 ;;
   esac
 done

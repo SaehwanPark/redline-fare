@@ -125,7 +125,7 @@ export function BackupMenu({
       const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
       window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
       anchor.href = url;
-      anchor.download = `redline-fare-${new Date().toISOString().slice(0, 19).replaceAll(':', '-')}.json`;
+      anchor.download = `drive-lets-drive-${new Date().toISOString().slice(0, 19).replaceAll(':', '-')}.json`;
       anchor.click();
       setMessage('Backup ready. Check your Chrome downloads.');
     } catch {

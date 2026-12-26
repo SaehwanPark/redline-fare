@@ -1,3 +1,4 @@
+import { archivePath } from './archive-path.mjs';
 import { controls, verifyControls } from './art-light-controls.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ const { live } = unpack('docs/metrics/' + version + '-integrated.json.gz');
 function collect() {
   const reference = views(initial);
   assert.deepEqual(views(dir), live);
-  assert.equal(live.build.zip, file('artifacts/redline-fare-' + version + '.zip'));
+  assert.equal(live.build.zip, file(archivePath(version)));
   const runs = backends.map((key, index) => {
     const name = index ? 'WebGL2' : 'WebGPU';
     const id = 'old-city-' + key;

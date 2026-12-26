@@ -11,7 +11,7 @@ import { click, select, watch } from './watch';
 import { audible, monitorMusic, silent, streamSample, testLevels, toCity } from './music';
 import { roundChange } from './swap';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/duel/39';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/duel/39';
 mkdirSync(dir + '/evidence', { recursive: true });
 const tape = await battleTape(parseSetup({}), { ...defaultBattle, route: 2 }, 'Pro', 1);
 await chromeBuild(async (browser, url, fallback) => {
@@ -35,7 +35,7 @@ await chromeBuild(async (browser, url, fallback) => {
       const detach = await watch(
         page,
         url,
-        process.env.REDLINE_BUILD_DIR ?? 'dist',
+        process.env.DRIVE_BUILD_DIR ?? 'dist',
         fallback,
         mode === 'zero' ? 0 : 0.37,
         mode === 'muted',

@@ -32,7 +32,7 @@ export async function inspect(
     await page
       .locator('.ct-selects select')
       .first()
-      .selectOption(process.env.REDLINE_LEGEND ?? 'ff_compact');
+      .selectOption(process.env.DRIVE_LEGEND ?? 'ff_compact');
     await page
       .locator('.ct-selects select')
       .last()

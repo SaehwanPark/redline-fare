@@ -13,7 +13,7 @@ import { hash } from '../legends/inputs';
 import { referenceFor } from '../../src/data/circuit-references';
 import { parseSetup } from '../../src/shared/circuit/setup';
 
-const root = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/ghosts';
+const root = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/ghosts';
 mkdirSync(root, { recursive: true });
 const run = await recordInputs('gp', 0, 'keyboard');
 const time = formatTime(referenceFor(parseSetup({}), 1)!.time);
@@ -35,7 +35,7 @@ await chromeBuild(async (browser, url, fallback) => {
   const saved = async () => {
     const result = await page.evaluate(async (key) => {
       const ghost = await new Promise<number[]>((resolve, reject) => {
-        const open = indexedDB.open('redline-fare-replays');
+        const open = indexedDB.open('drive-lets-drive-replays');
         open.onsuccess = () => {
           const db = open.result;
           const r = db.transaction('laps').objectStore('laps').get(key);

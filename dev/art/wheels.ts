@@ -46,7 +46,7 @@ function treadDistance(
   return centreDistance + min;
 }
 
-const output = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/wheels';
+const output = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/wheels';
 mkdirSync(output, { recursive: true });
 const records = [];
 for (const [incident, id, index, speed, ticks] of tests) {

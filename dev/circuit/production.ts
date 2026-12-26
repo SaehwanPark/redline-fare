@@ -19,7 +19,7 @@ import { sourceRevision } from '../headless/revision';
 import { installPad } from './gamepad';
 
 const args = process.argv.slice(2);
-const candidate = process.env.REDLINE_CANDIDATE;
+const candidate = process.env.DRIVE_CANDIDATE;
 const capture = args.includes('--poses');
 assert(!capture || candidate, 'Pose checks require a verified ZIP');
 const option = (k: string) => args.find((a) => a.startsWith('--' + k + '='))?.split('=')[1];
@@ -50,7 +50,7 @@ const tape = await recordInputs(route.id, minutes * 60, device, refresh ? 12 : 3
 console.log('reference', device, route.id, tape.car, tape.seconds, tape.laps, tape.ghost.length);
 writeFileSync(join(folder, device + '.f64.gz'), gzipSync(new Float64Array(tape.axes)));
 const server = await preview({
-  build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
+  build: { outDir: process.env.DRIVE_BUILD_DIR ?? 'dist' },
   preview: { host: '127.0.0.1', port: 4197 },
 });
 const url = server.resolvedUrls!.local[0]!;
@@ -218,7 +218,7 @@ async function check(fallback: boolean, hz: number) {
     const bytes = await page.evaluate(
       async (k) =>
         new Promise<number[]>((resolve, reject) => {
-          const req = indexedDB.open('redline-fare-replays');
+          const req = indexedDB.open('drive-lets-drive-replays');
           req.onerror = () => reject(req.error);
           req.onsuccess = () => {
             const db = req.result;

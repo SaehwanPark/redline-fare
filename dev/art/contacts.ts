@@ -15,7 +15,7 @@ import type { Vec3 } from '../../src/shared/types';
 import { fixture } from '../../src/shared/street-layout';
 import { makeInput } from '../headless/scenarios';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/contacts';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/contacts';
 mkdirSync(dir, { recursive: true });
 const seed = 71;
 const coast = makeInput();

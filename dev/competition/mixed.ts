@@ -13,7 +13,7 @@ import { legendPreset, legends } from '../../src/shared/circuit/legends';
 import { sourceRevision } from '../headless/revision';
 import { readTrack } from '../legends/run';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/31';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/31';
 const seed = 71;
 async function collide(track: Track, rear: VehiclePreset, front: VehiclePreset) {
   const start = stationBefore(track, 150);

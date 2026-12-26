@@ -16,7 +16,7 @@ export function captureBuild() {
     ...fixedCamera,
     revision: sourceRevision(),
     version,
-    zip: sha(readFileSync('artifacts/redline-fare-' + version + '.zip')),
+    zip: sha(readFileSync('artifacts/drive-lets-drive-' + version + '.zip')),
   };
 }
 export async function record(page: Page, base: string, pack: string, scenario: object) {

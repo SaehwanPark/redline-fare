@@ -7,7 +7,7 @@ import { captureBuild } from './record';
 import { withPreview } from '../circuit/preview';
 import type {} from './cell-probe';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/rubber';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/rubber';
 const build = captureBuild();
 const settings = JSON.parse(readFileSync(join(dir, 'seams.json'), 'utf8'));
 assert.equal(settings.revision, build.revision);

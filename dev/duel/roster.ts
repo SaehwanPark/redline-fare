@@ -13,7 +13,7 @@ import { readTrack } from '../legends/run';
 import { sourceRevision } from '../headless/revision';
 import index from '../../src/data/generated/circuit-index.json';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/duel/35';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/duel/35';
 const track = readTrack('gp'),
   section = battleRoutes('gp', index.gp)[1]!;
 const road = parseSetup({

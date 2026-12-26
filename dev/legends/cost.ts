@@ -5,7 +5,7 @@ import { legends } from '../../src/shared/circuit/legends';
 
 const cars = process.argv.slice(2);
 assert(cars.length > 0 && cars.every((c) => legends.some((k) => k === c)));
-const root = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/legends/budget';
+const root = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/legends/budget';
 let revision = '',
   browser = '';
 function confirm(source: string, chrome: string) {

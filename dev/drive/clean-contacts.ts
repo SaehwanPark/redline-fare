@@ -10,7 +10,7 @@ import { readTrack } from '../legends/run';
 import type { ImpactSample } from '../../src/shared/types';
 
 const seed = 71;
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/58a';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/58a';
 mkdirSync(dir, { recursive: true });
 const gp = readTrack('gp');
 const empty = () => ({ vehicle: 0, wall: 0, fixture: 0, cone: 0 });

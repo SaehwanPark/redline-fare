@@ -8,8 +8,8 @@ export async function withPreview(
   film = false,
   competition = false,
 ) {
-  const legend = process.env.REDLINE_LEGEND;
-  const outDir = mkdtempSync(join(tmpdir(), 'redline-circuit-'));
+  const legend = process.env.DRIVE_LEGEND;
+  const outDir = mkdtempSync(join(tmpdir(), 'drive-circuit-'));
   try {
     await build({
       logLevel: 'error',

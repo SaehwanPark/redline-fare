@@ -10,7 +10,7 @@ import { SETTINGS_KEY } from '../../src/settings-store';
 import { VIEW_KEY } from '../../src/view-store';
 import { parseLap } from '../../src/circuit-store';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/60a';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/60a';
 mkdirSync(dir, { recursive: true });
 // Keep the exact setup and valid personal lap from the original GP drive.
 const baseline = JSON.parse(

@@ -14,11 +14,11 @@ import entries from '../../src/data/generated/legend-references.json';
 // A release test can change observers, but must never fall back to another
 // build, course or replay. The archive and the extracted files are rehashed.
 export function releaseSite() {
-  const folder = process.env.REDLINE_CANDIDATE;
-  assert(folder && !process.env.REDLINE_URL, 'Set REDLINE_CANDIDATE and unset REDLINE_URL');
+  const folder = process.env.DRIVE_CANDIDATE;
+  assert(folder && !process.env.DRIVE_URL, 'Set DRIVE_CANDIDATE and unset DRIVE_URL');
   const root = resolve(folder);
   const verified = zipSite(root);
-  assert.equal(resolve(process.env.REDLINE_BUILD_DIR ?? 'dist'), verified.site);
+  assert.equal(resolve(process.env.DRIVE_BUILD_DIR ?? 'dist'), verified.site);
   const { manifest } = verified;
   assert.match(manifest.revision, /^[a-f0-9]{40}$/);
   execFileSync('git', [

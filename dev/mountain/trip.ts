@@ -33,7 +33,7 @@ async function finish(stage: string) {
 try {
   if (english)
     await page.addInitScript(() => {
-      localStorage.setItem('redline-fare:settings:v1', JSON.stringify({ language: 'en' }));
+      localStorage.setItem('drive-lets-drive:settings:v1', JSON.stringify({ language: 'en' }));
       Object.defineProperty(navigator, 'gpu', { value: undefined });
     });
   await page.goto(url);

@@ -7,9 +7,9 @@ import { SETTINGS_KEY } from '../../src/settings-store';
 import { MOUNTAIN_SELECTION_KEY } from '../../src/mountain-selection';
 import { fleet } from '../../src/shared/fleet';
 import { trophyRoutes } from '../../src/shared/trophies';
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/59a';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/59a';
 mkdirSync(dir, { recursive: true });
-const current = 'redline-fare:circuit:v1';
+const current = 'drive-lets-drive:circuit:v1';
 const previous = JSON.stringify({
   group: 'sports',
   filter: 'sports',

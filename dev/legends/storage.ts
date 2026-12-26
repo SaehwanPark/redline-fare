@@ -15,7 +15,7 @@ import { framePeriod, navigatorFor, play, rest, waitFor } from './browser-input'
 import { fixture, interruptLoads, quota } from './storage-faults';
 import { inspectStored } from './best';
 
-const root = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/legends/menu';
+const root = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/legends/menu';
 mkdirSync(root, { recursive: true });
 const run = { id: 'gp', car: 'evo', device: 'keyboard', laps: 1 } as const;
 const prior = await recordControls({ ...run, pace: 0.73 });
@@ -199,7 +199,7 @@ async function check(browser: Browser, url: string, fallback: boolean) {
 }
 
 const server = await preview({
-  build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
+  build: { outDir: process.env.DRIVE_BUILD_DIR ?? 'dist' },
   preview: { host: '127.0.0.1', port: 4217 },
 });
 const browser = await chromium.launch({ channel: 'chrome' });

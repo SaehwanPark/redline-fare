@@ -19,7 +19,7 @@ import { DeviceInput, devices, type Device } from '../circuit/devices';
 
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const seed = 71;
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/rubber';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/rubber';
 const target = 'src/renderer/tyre-lines.json';
 const sample = process.argv.includes('--sample');
 const check = process.argv.includes('--check');

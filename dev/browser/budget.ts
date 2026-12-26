@@ -9,10 +9,10 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 
-const outDir = mkdtempSync(join(tmpdir(), 'redline-local-budget-'));
+const outDir = mkdtempSync(join(tmpdir(), 'drive-local-budget-'));
 const exercise = process.argv.includes('--drs');
 const dir =
-  process.env.REDLINE_VIEWS_DIR ??
+  process.env.DRIVE_VIEWS_DIR ??
   (exercise ? 'artifacts/browser/budget/drs' : 'artifacts/browser/budget');
 mkdirSync(dir, { recursive: true });
 
@@ -146,7 +146,7 @@ try {
     build: { outDir },
     plugins: [
       {
-        name: 'redline-local-budget',
+        name: 'drive-local-budget',
         transformIndexHtml: {
           order: 'pre',
           handler: () => [

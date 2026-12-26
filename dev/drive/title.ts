@@ -12,7 +12,7 @@ import {
   purchaseUpgrade,
 } from '../../src/shared/progression';
 
-const folder = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/55a';
+const folder = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/55a';
 mkdirSync(folder, { recursive: true });
 const quick = process.argv.includes('--quick');
 const results: object[] = [];

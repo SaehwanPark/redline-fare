@@ -23,7 +23,7 @@ const track = readTrack(id);
 const trial = process.argv.includes('--trial');
 const validation = process.argv.includes('--validation');
 const seeds = trial ? [71] : validation ? [26001, 26002, 26003] : [71, 607, 9001];
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/31/solo';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/31/solo';
 const revision = sourceRevision();
 mkdirSync(dir, { recursive: true });
 const entries = [{ preset, mode: setup.mode, start: stationBefore(track, 125), style: styles.Pro }];

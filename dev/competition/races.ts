@@ -27,7 +27,7 @@ const trial = { track, entries: oneMake(track, preset, 'Sport'), seed, laps };
 const { controls, report } = await runRace(trial);
 if (!process.argv.includes('--trial'))
   assert.deepEqual((await runRace(trial, controls)).report, report);
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/30/races';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/30/races';
 mkdirSync(dir, { recursive: true });
 writeFileSync(
   dir + '/' + [model, id, seed].join('-') + '.json',

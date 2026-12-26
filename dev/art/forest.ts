@@ -243,7 +243,7 @@ const results = ['gp', 'north', 'south'].map((id) => {
   );
   return row;
 });
-const out = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/forest';
+const out = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/forest';
 mkdirSync(out, { recursive: true });
 writeFileSync(
   join(out, 'planes.json'),

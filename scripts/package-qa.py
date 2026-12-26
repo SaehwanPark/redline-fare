@@ -98,7 +98,7 @@ def package(release=False):
     raise ValueError(f"Unreferenced production files {sorted(extra)}")
   OUT.mkdir(exist_ok=True)
   suffix = "" if release else "-qa"
-  output = OUT / f"redline-fare-{version}{suffix}.zip"
+  output = OUT / f"drive-lets-drive-{version}{suffix}.zip"
   with TemporaryDirectory(dir=OUT) as temp:
     archive = Path(temp) / output.name
     with ZipFile(archive, "w") as bundle:

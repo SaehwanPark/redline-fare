@@ -1,3 +1,4 @@
+import { archivePath } from './archive-path.mjs';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -167,7 +168,7 @@ assert.equal(reference.paint.revision, reference.drives[0].build.revision);
 if (!dir) {
   assert.deepEqual(reference.drives[0].build, packed('docs/metrics/1.31.0-art.json.gz').build);
   assert.deepEqual(build, packed('docs/metrics/' + version + '-art.json.gz').build);
-} else assert.equal(build.zip, hash('artifacts/redline-fare-' + version + '.zip'));
+} else assert.equal(build.zip, hash(archivePath(version)));
 checkPaint(reference, run, surface);
 checkDrives(reference, run, build);
 checkSignals(reference, run);

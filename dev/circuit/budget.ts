@@ -13,7 +13,7 @@ const ai = process.argv.includes('--ai');
 const fullHD = process.argv.includes('--1080p');
 const viewport = fullHD ? { width: 1920, height: 1080 } : { width: 1440, height: 900 };
 const dir =
-  process.env.REDLINE_VIEWS_DIR ?? 'artifacts/browser/circuit-budget' + (fullHD ? '-1080p' : '');
+  process.env.DRIVE_VIEWS_DIR ?? 'artifacts/browser/circuit-budget' + (fullHD ? '-1080p' : '');
 mkdirSync(dir, { recursive: true });
 const revision = sourceRevision();
 const quick = process.argv.includes('--quick');

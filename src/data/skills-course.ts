@@ -123,7 +123,7 @@ export function skillsLayout(surface: PracticeSurface = 'course'): WorldLayout {
   const size = 380;
   return {
     ...WHITEBOX_TEST_TRACK,
-    name: 'Redline Driving Center',
+    name: 'Driving Practice',
     halfExtentM: size,
     spawnPos: { ...start, y: 0.85 },
     baseSurface: surface === 'course' ? 'asphalt' : surface,

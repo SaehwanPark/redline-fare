@@ -17,7 +17,7 @@ import { installPad } from '../circuit/gamepad';
 import { readTrack } from '../legends/run';
 import { sourceRevision } from '../headless/revision';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/30/finish';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/30/finish';
 mkdirSync(dir, { recursive: true });
 const track = readTrack('gp'),
   spec = circuitPreset(parseSetup({}));

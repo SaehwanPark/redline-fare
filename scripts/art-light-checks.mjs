@@ -1,3 +1,4 @@
+import { archivePath } from './archive-path.mjs';
 import { legible } from './art-light.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -17,7 +18,7 @@ function collect(dir) {
   const hash = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
   const frame = (key) => hash(join(dir, key + '.png'));
   const { build } = read('broad-webgpu.trace');
-  assert.equal(hash('artifacts/redline-fare-' + build.version + '.zip'), build.zip);
+  assert.equal(hash(archivePath(build.version)), build.zip);
   const captures = {},
     spans = {};
   for (const backend of backends) {

@@ -432,7 +432,7 @@ function buildMiniCityDef(): RoadGraphDef {
   }
 
   return {
-    name: 'Redline Fare 4×4 Mini City',
+    name: '4×4 Mini City',
     halfExtentM: HALF_EXTENT_M,
     intersectionSetbackM: INTERSECTION_SETBACK_M,
     nodes,

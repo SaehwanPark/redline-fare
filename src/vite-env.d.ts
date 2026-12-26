@@ -1,3 +1,3 @@
 /// <reference types="vite/client" />
 
-declare const __REDLINE_VERSION__: string;
+declare const __DRIVE_VERSION__: string;

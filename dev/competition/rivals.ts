@@ -5,7 +5,7 @@ import { rivalMatch } from './rival-run';
 import { sourceRevision } from '../headless/revision';
 const seed = Number(process.argv[2] ?? 71);
 const trial = process.argv.includes('--trial');
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/32/test';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/32/test';
 mkdirSync(dir, { recursive: true });
 const attempts = [];
 for (const leader of [0, 1] as const) {

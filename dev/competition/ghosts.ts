@@ -15,7 +15,7 @@ import { referenceFor } from '../../src/data/circuit-references';
 import { formatTime } from '../../src/shared/circuit/timing';
 import index from '../../src/data/generated/circuit-index.json';
 
-const root = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/ghosts';
+const root = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/ghosts';
 mkdirSync(root, { recursive: true });
 await chromeBuild(async (browser, url, fallback) => {
   const backend = fallback ? 'webgl2' : 'webgpu';

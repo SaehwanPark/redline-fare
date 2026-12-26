@@ -22,7 +22,7 @@ const hash = (input: ArrayBufferView) =>
     .update(new Uint8Array(input.buffer, input.byteOffset, input.byteLength))
     .digest('hex');
 const rows = [];
-const fixtures = process.env.REDLINE_LEGACY_FIXTURES;
+const fixtures = process.env.DRIVE_LEGACY_FIXTURES;
 const saved = [];
 if (fixtures) {
   assert.equal(action, 'compare');

@@ -31,7 +31,7 @@ def run(case):
 if __name__ == "__main__":
   validation = "--validation" in sys.argv
   trial = "--trial" in sys.argv
-  directory = Path(os.environ["REDLINE_VIEWS_DIR"])
+  directory = Path(os.environ["DRIVE_VIEWS_DIR"])
   directory.mkdir(parents=True, exist_ok=True)
   five = "--five" in sys.argv
   runner = "battles" if "--battle" in sys.argv else "races" if "--race" in sys.argv or five else "pair"

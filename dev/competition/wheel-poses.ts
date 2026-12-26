@@ -134,7 +134,7 @@ async function check(opponents: readonly Model[]) {
   }
 }
 const rows = [await check(models.slice(0, 7)), await check(models.slice(-7))];
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/33/wheels';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/33/wheels';
 mkdirSync(dir, { recursive: true });
 writeFileSync(dir + '/wheels.json', JSON.stringify({ revision: sourceRevision(), seed, rows }));
 console.log(rows);

@@ -60,7 +60,7 @@ export async function fixture(
         if (damage === 'ghost') ghost[40] = ghost[40]! ^ 1;
         localStorage.setItem(key, damage === 'primary' ? '{' : JSON.stringify(lap));
         if (damage === 'record') lap.trace[2] = lap.trace[2]! + 0.001;
-        const request = indexedDB.open('redline-fare-replays');
+        const request = indexedDB.open('drive-lets-drive-replays');
         request.onerror = () => reject(request.error);
         request.onsuccess = () => {
           const db = request.result;

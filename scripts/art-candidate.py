@@ -50,7 +50,7 @@ def check_site(folder):
 
 def check_candidate(folder, root):
   version = json.loads((root / "package.json").read_text())["version"]
-  archive = root / "artifacts" / f"redline-fare-{version}.zip"
+  archive = root / "artifacts" / f"drive-lets-drive-{version}.zip"
   data = archive.read_bytes()
   digest = sha256(data).hexdigest()
   if archive.with_suffix(".zip.sha256").read_text().split() != [digest, archive.name]:

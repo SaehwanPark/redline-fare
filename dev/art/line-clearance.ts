@@ -9,7 +9,7 @@ import { grassRoots, tuft } from '../../src/renderer/track-grass';
 import { offset } from '../../src/renderer/circuit-location';
 import { sourceRevision } from '../headless/revision';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/rubber';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/rubber';
 mkdirSync(dir, { recursive: true });
 const cell = 8;
 const index = (x: number) => Math.floor(x / cell);

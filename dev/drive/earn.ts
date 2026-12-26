@@ -11,7 +11,7 @@ import { fleet } from '../../src/shared/fleet';
 
 const viaCase = process.argv.includes('--case');
 const dir =
-  process.env.REDLINE_VIEWS_DIR ?? (viaCase ? 'artifacts/drive/59a' : 'artifacts/drive/58b');
+  process.env.DRIVE_VIEWS_DIR ?? (viaCase ? 'artifacts/drive/59a' : 'artifacts/drive/58b');
 const quick = process.argv.includes('--quick');
 const gl = process.argv.includes('--gl');
 const reference: { id: string; car: string; ticks: number; times: number[] }[] = JSON.parse(

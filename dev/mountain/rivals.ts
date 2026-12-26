@@ -4,7 +4,7 @@ import type {} from './rival-probe';
 
 const { page, url, errors, close } = await lab(false, false, 'rival');
 page.setDefaultTimeout(14000);
-const slot = 'redline-fare:mountain-rivals:v1';
+const slot = 'drive-lets-drive:mountain-rivals:v1';
 async function menu() {
   await page.goto(url);
   await page.locator('.title-pass').waitFor();

@@ -20,7 +20,7 @@ mkdirSync(dir, { recursive: true });
 const recording = await record(true, 1800);
 writeFileSync(dir + '/inputs.json', JSON.stringify(recording));
 const server = await preview({
-  build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
+  build: { outDir: process.env.DRIVE_BUILD_DIR ?? 'dist' },
   preview: { host: '127.0.0.1', port: 4191 },
 });
 const url = server.resolvedUrls?.local[0];

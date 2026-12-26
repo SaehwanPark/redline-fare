@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Start from the clean game worktree. The outer runner is not shipped.
 set -euo pipefail
-root="${REDLINE_CANDIDATE:?Set REDLINE_CANDIDATE to the frozen archive directory}"
-test "$REDLINE_BUILD_DIR" = "$root/site"
+root="${DRIVE_CANDIDATE:?Set DRIVE_CANDIDATE to the frozen archive directory}"
+test "$DRIVE_BUILD_DIR" = "$root/site"
 node --import tsx --input-type=module -e "import {releaseSite} from './dev/legends/release-site.ts';console.log(releaseSite().manifest.zip)"
 test -z "$(git status --porcelain)"
-test "$(git rev-parse HEAD)" = "$(node -p "require(process.env.REDLINE_CANDIDATE + '/candidate.json').revision")"
+test "$(git rev-parse HEAD)" = "$(node -p "require(process.env.DRIVE_CANDIDATE + '/candidate.json').revision")"
 out="$root/headless"
 mkdir -p "$out" "$root/logs"
 
@@ -19,7 +19,7 @@ run_check() {
 matrix() {
   local name=$1
   shift
-  REDLINE_VIEWS_DIR="$out/$name" run_check "$name" python3 dev/competition/matrix.py "$@"
+  DRIVE_VIEWS_DIR="$out/$name" run_check "$name" python3 dev/competition/matrix.py "$@"
 }
 
 case "${1:?Select field, events, extra or legends}" in
@@ -32,10 +32,10 @@ case "${1:?Select field, events, extra or legends}" in
     matrix battles --battle
     matrix levels --solo --validation
     matrix calibration --solo
-    REDLINE_VIEWS_DIR="$out/calibration" run_check classes node --import tsx dev/competition/classes.ts
+    DRIVE_VIEWS_DIR="$out/calibration" run_check classes node --import tsx dev/competition/classes.ts
     ;;
   events)
-    export REDLINE_VIEWS_DIR="$out"
+    export DRIVE_VIEWS_DIR="$out"
     run_check road-ghosts node --import tsx dev/competition/references.ts --check
     run_check legend-ghosts node --import tsx dev/legends/references.ts --check
     for task in incidents battle-moves mixed withdraw score; do
@@ -50,7 +50,7 @@ case "${1:?Select field, events, extra or legends}" in
     done
     ;;
   extra)
-    export REDLINE_VIEWS_DIR="$out"
+    export DRIVE_VIEWS_DIR="$out"
     run_check distance node --import tsx --input-type=module <<'NODE'
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
@@ -70,7 +70,7 @@ for (const id of ['gp', 'south', 'north']) {
   const spec = { track, entries: raceGrid(track, setup, config), laps: 5, seed: 71 };
   const { report, controls } = await runRace(spec);
   assert.deepEqual((await runRace(spec, controls)).report, report);
-  writeFileSync(process.env.REDLINE_VIEWS_DIR + '/extra-' + id + '.json',
+  writeFileSync(process.env.DRIVE_VIEWS_DIR + '/extra-' + id + '.json',
     JSON.stringify({ revision: sourceRevision(), config, ...report }));
   console.log(id, report.ticks);
 }

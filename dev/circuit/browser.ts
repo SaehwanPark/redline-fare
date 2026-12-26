@@ -205,7 +205,7 @@ async function check(url: string, fallback: boolean) {
     const lapSaves = () =>
       page.evaluate(() =>
         Object.keys(localStorage)
-          .filter((k) => k.startsWith('redline-fare:lap:'))
+          .filter((k) => k.startsWith('drive-lets-drive:lap:'))
           .sort()
           .map((k) => localStorage.getItem(k)),
       );

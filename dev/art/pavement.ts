@@ -6,7 +6,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { sourceRevision } from '../headless/revision';
 import type {} from './road-probe';
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/pavement';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/pavement';
 mkdirSync(dir, { recursive: true });
 const server = await createServer({ logLevel: 'error', server: { host: '127.0.0.1', port: 4179 } });
 await server.listen();

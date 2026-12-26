@@ -15,11 +15,11 @@ import { frameMs, installClock, record, saveKey } from './keyboard';
 const segments = process.argv.includes('--segments');
 const interval = segments ? 2048 : 4096;
 const startFrame = 1000;
-const outDir = mkdtempSync(join(tmpdir(), 'redline-memory-'));
+const outDir = mkdtempSync(join(tmpdir(), 'drive-memory-'));
 const maps = new Map<string, SourceMap>();
 const circuit = process.argv.includes('--circuit');
 const output =
-  process.env.REDLINE_ALLOCATIONS_DIR ??
+  process.env.DRIVE_ALLOCATIONS_DIR ??
   'artifacts/browser/allocations' + (circuit ? '-circuit' : '');
 mkdirSync(output, { recursive: true });
 

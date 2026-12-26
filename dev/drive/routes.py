@@ -9,7 +9,7 @@ import sys
 
 routes = ['gp', 'north', 'south', 'down', 'up']
 run = sys.argv[1]
-folder = Path(os.getenv('REDLINE_VIEWS_DIR', 'artifacts/drive/57c/' + run))
+folder = Path(os.getenv('DRIVE_VIEWS_DIR', 'artifacts/drive/57c/' + run))
 folder.mkdir(parents=True, exist_ok=True)
 jobs = int(os.getenv('JOBS', '6'))
 
@@ -17,7 +17,7 @@ def drive(case):
   log = folder / ('-'.join(case) + '.log')
   with log.open('w') as sink:
     result = subprocess.run(['node', '--import', 'tsx', 'dev/drive/' + script + '.ts', *case],
-                            env={**os.environ, 'REDLINE_VIEWS_DIR': str(folder)},
+                            env={**os.environ, 'DRIVE_VIEWS_DIR': str(folder)},
                             stdout=sink, stderr=subprocess.STDOUT)
   print(*case, 'failed' if result.returncode else 'OK', flush=True)
   return result.returncode

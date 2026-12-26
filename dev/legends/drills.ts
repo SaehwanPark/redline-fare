@@ -8,7 +8,7 @@ import { devices } from '../circuit/devices';
 import { sourceRevision } from '../headless/revision';
 import { recordControls } from './inputs';
 
-const root = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/legends/menu';
+const root = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/legends/menu';
 mkdirSync(root, { recursive: true });
 const results = [];
 const all = process.argv.includes('--all');

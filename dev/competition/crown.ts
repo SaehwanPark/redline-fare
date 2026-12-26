@@ -15,7 +15,7 @@ import { eventSetup } from '../../src/shared/circuit/events';
 import { runRace, type RaceCase } from './race-run';
 import { sourceRevision } from '../headless/revision';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/32/test';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/32/test';
 mkdirSync(dir, { recursive: true });
 const model = process.argv[2];
 assert(model === 'ff_compact' || model === 'idr');

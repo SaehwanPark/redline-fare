@@ -96,7 +96,7 @@ export async function arenaTest(
   name: string,
   run: (controls: ReturnType<typeof arenaControls>, i: number, en: boolean) => Promise<object>,
 ) {
-  const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/' + name;
+  const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/' + name;
   mkdirSync(dir, { recursive: true });
   await chromeBuild(async (browser, url, fallback) => {
     const backend = fallback ? 'webgl2' : 'webgpu',
@@ -124,7 +124,7 @@ export async function arenaTest(
             Object.entries(localStorage)
               .filter(
                 ([k]) =>
-                  k !== 'redline-fare:circuit:v1' && !k.startsWith('redline-fare:competition:'),
+                  k !== 'drive-lets-drive:circuit:v1' && !k.startsWith('drive-lets-drive:competition:'),
               )
               .sort(),
           );
@@ -136,7 +136,7 @@ export async function arenaTest(
             ({ key, settings, language, i, mode }) => {
               localStorage.setItem(settings, JSON.stringify({ language, muted: false }));
               localStorage.setItem(
-                'redline-fare:circuit:v1',
+                'drive-lets-drive:circuit:v1',
                 JSON.stringify({
                   id: ['gp', 'north', 'south'][i],
                   time: language === 'en' ? 'late_night' : 'midday',
@@ -145,17 +145,17 @@ export async function arenaTest(
                   legend: ['one', 'evo', 'idr'][i],
                 }),
               );
-              localStorage.setItem('redline-fare:lap:gp:sentinel', 'prior record');
+              localStorage.setItem('drive-lets-drive:lap:gp:sentinel', 'prior record');
               if (i === 2) {
                 const write = Storage.prototype.setItem;
                 Storage.prototype.setItem = function (k, v) {
-                  if (k === 'redline-fare:circuit:v1')
+                  if (k === 'drive-lets-drive:circuit:v1')
                     throw new DOMException('Full', 'QuotaExceededError');
                   write.call(this, k, v);
                 };
               }
               if (!localStorage.getItem(key))
-                localStorage.setItem('redline-fare:unrelated', 'retained');
+                localStorage.setItem('drive-lets-drive:unrelated', 'retained');
             },
             {
               settings: SETTINGS_KEY,

@@ -1,9 +1,9 @@
 {
-  "name": "redline-fare",
+  "name": "drive-lets-drive",
   "version": "1.82.0",
   "private": true,
   "type": "module",
-  "description": "Redline Fare — Simcade rideshare driving game built with Three.js (WebGPU/WebGL2) and single-threaded Rapier WASM",
+  "description": "Drive, Let's Drive! — City rides, circuit racing, mountain battles and driving practice in a desktop browser.",
   "license": "MIT",
   "packageManager": "pnpm@12.30.1",
   "scripts": {

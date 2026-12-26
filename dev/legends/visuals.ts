@@ -47,7 +47,7 @@ async function check(
       ({ key, car, time }) => {
         localStorage.setItem(key, JSON.stringify({ language: 'ko', muted: true }));
         localStorage.setItem(
-          'redline-fare:circuit:v1',
+          'drive-lets-drive:circuit:v1',
           JSON.stringify({
             id: 'north',
             group: 'legends',

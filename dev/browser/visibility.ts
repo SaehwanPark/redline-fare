@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, type Page } from 'playwright';
 import { preview } from 'vite';
 
-const dir = process.env.REDLINE_VISIBILITY_DIR ?? 'artifacts/browser/day-stages';
+const dir = process.env.DRIVE_VISIBILITY_DIR ?? 'artifacts/browser/day-stages';
 mkdirSync(dir, { recursive: true });
 
 // Sample the composited frame. Canvas readback from the WebGL drawing buffer
@@ -75,7 +75,7 @@ async function measure(page: Page, path: string) {
 }
 
 const server = await preview({
-  build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
+  build: { outDir: process.env.DRIVE_BUILD_DIR ?? 'dist' },
   preview: { host: '127.0.0.1', port: 4196 },
 });
 try {

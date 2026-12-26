@@ -156,7 +156,7 @@ function drive(id: 'gp' | 'north' | 'south') {
   return { id, rows, slivers, faces, peak, worst, largest, missing };
 }
 const courses = (['gp', 'north', 'south'] as const).map(drive);
-const output = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/shadow-road';
+const output = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/shadow-road';
 mkdirSync(output, { recursive: true });
 writeFileSync(
   join(output, 'shadow-road.json.gz'),

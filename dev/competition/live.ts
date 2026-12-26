@@ -10,7 +10,7 @@ import { SETTINGS_KEY } from '../../src/settings-store';
 import { installPad } from '../circuit/gamepad';
 import { devices } from '../circuit/devices';
 
-const root = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/28';
+const root = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/28';
 mkdirSync(root, { recursive: true });
 await chromeBuild(async (browser, url, fallback) => {
   const backend = fallback ? 'webgl2' : 'webgpu';
@@ -43,7 +43,7 @@ await chromeBuild(async (browser, url, fallback) => {
           ({ settings, language, i }) => {
             localStorage.setItem(settings, JSON.stringify({ language, muted: false }));
             localStorage.setItem(
-              'redline-fare:circuit:v1',
+              'drive-lets-drive:circuit:v1',
               JSON.stringify({
                 id: ['gp', 'north', 'south'][i],
                 time: language === 'en' ? 'late_night' : 'midday',
@@ -151,7 +151,7 @@ await chromeBuild(async (browser, url, fallback) => {
         const car = page.locator('.ct-selects select').first();
         await car.selectOption(language === 'en' ? 'rr_classic' : 'gt3');
         const setup = await page.evaluate(() => {
-          const current = localStorage.getItem('redline-fare:circuit:v1');
+          const current = localStorage.getItem('drive-lets-drive:circuit:v1');
           Storage.prototype.setItem = () => {
             throw new DOMException('Full', 'QuotaExceededError');
           };
@@ -162,7 +162,7 @@ await chromeBuild(async (browser, url, fallback) => {
         await nav.pause();
         await nav.leave();
         assert.equal(
-          await page.evaluate(() => localStorage.getItem('redline-fare:circuit:v1')),
+          await page.evaluate(() => localStorage.getItem('drive-lets-drive:circuit:v1')),
           setup,
         );
         assert.deepEqual(await saved(), before);

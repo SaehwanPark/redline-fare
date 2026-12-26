@@ -7,7 +7,7 @@ import { trophyPrefix } from '../../src/trophy-store';
 
 // Separate a first ghost draw from the award, lap write, and physics work.
 // Each combination starts with an empty Chrome storage partition.
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/58b';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/58b';
 mkdirSync(dir, { recursive: true });
 const site = await lab([courseProbe]);
 try {

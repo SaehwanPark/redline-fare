@@ -11,7 +11,7 @@ import { sourceRevision } from '../headless/revision';
 import { audible, monitorMusic, streamSample } from './music';
 import { watch, click, select } from './watch';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/duel/39';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/duel/39';
 mkdirSync(dir + '/evidence', { recursive: true });
 const duration = 34;
 const tape = await raceTape(99);
@@ -24,7 +24,7 @@ page.on('pageerror', (e) => {
   console.error(e.message);
 });
 try {
-  const detach = await watch(page, site.url, process.env.REDLINE_BUILD_DIR ?? 'dist', false, 0.45);
+  const detach = await watch(page, site.url, process.env.DRIVE_BUILD_DIR ?? 'dist', false, 0.45);
   await page.addInitScript(monitorMusic, true);
   await page.goto(site.url);
   await navigatorFor(page, 'analog').enter();

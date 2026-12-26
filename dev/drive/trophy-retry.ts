@@ -7,7 +7,7 @@ import { trophyProbe } from './trophy-probe';
 import { courseProbe } from './map-circuit-probe';
 import { trophyPrefix } from '../../src/trophy-store';
 import { inspect, intersect } from './regions';
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/58b/retry';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/58b/retry';
 const folder = relative('artifacts/drive', dir);
 mkdirSync(dir, { recursive: true });
 const site = await lab([courseProbe, trophyProbe]);

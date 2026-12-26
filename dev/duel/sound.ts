@@ -15,8 +15,8 @@ import { film, packageSound } from './film';
 
 const previous = process.argv[2];
 assert(previous, 'Specify the unpacked Phase 37 build first.');
-const next = resolve(process.env.REDLINE_BUILD_DIR ?? 'dist');
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/duel/38';
+const next = resolve(process.env.DRIVE_BUILD_DIR ?? 'dist');
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/duel/38';
 mkdirSync(dir + '/evidence', { recursive: true });
 const quick = process.argv.includes('--meters');
 const digest = (data: string | Buffer) => createHash('sha256').update(data).digest('hex');
@@ -215,7 +215,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 try {
   for (const old of [false, true]) {
     const build = old ? resolve(previous) : next;
-    process.env.REDLINE_BUILD_DIR = build;
+    process.env.DRIVE_BUILD_DIR = build;
     const site = await productionSite();
     try {
       for (const fallback of [false, true]) {

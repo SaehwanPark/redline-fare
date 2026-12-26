@@ -1,3 +1,4 @@
+import { archivePath } from './archive-path.mjs';
 import { readJourneys, checkJourneys, checkFareReplay } from './art-journeys.mjs';
 import { hash, packed, save, strikes } from './art-water-strikes.mjs';
 import { streets, stills, checkViews } from './art-water-views.mjs';
@@ -23,7 +24,7 @@ function rejected() {
 }
 function collect() {
   const build = read(dir, 'merge-webgpu.trace').build;
-  assert.equal(build.zip, hash('artifacts/redline-fare-' + version + '.zip'));
+  assert.equal(build.zip, hash(archivePath(version)));
   const opening = first
     ? {
         reference: streets(red, 'controlled'),

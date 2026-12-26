@@ -86,7 +86,7 @@ const stats = {
   center: through.reduce((a, b) => a + b.survey.center, 0),
 };
 console.log(stats);
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/paint';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/paint';
 mkdirSync(dir, { recursive: true });
 writeFileSync(
   join(dir, 'stripe-survey.json.gz'),

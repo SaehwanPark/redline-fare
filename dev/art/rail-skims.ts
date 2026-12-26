@@ -4,10 +4,10 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { skimCases, clearedJoint } from './rail-contact';
 const stress = process.argv.includes('--stress');
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/pavement';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/pavement';
 mkdirSync(dir, { recursive: true });
 const rows = await skimCases(stress);
-const prior = process.env.REDLINE_COMPARE_DIR;
+const prior = process.env.DRIVE_COMPARE_DIR;
 const different = prior
   ? JSON.parse(gunzipSync(readFileSync(join(prior, 'skims.json.gz'))).toString())
   : await skimCases(stress);

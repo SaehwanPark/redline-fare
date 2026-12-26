@@ -15,7 +15,7 @@ await chromeBuild(async (browser, url, gl) => {
       ({ model, key, gl }) => {
         localStorage.setItem(key, JSON.stringify({ muted: true, language: gl ? 'en' : 'ko' }));
         localStorage.setItem(
-          'redline-fare:circuit:v1',
+          'drive-lets-drive:circuit:v1',
           JSON.stringify({
             id: 'gp',
             group: model === 'ff_compact' ? 'road' : 'legends',

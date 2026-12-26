@@ -14,7 +14,7 @@ const course = courses.find((c) => c.id === id);
 const mountain = readTrack(course?.id ?? 'haruna');
 const track = id === 'up' ? reverseRoute(mountain) : mountain;
 const seed = 71,
-  dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/57c/battle';
+  dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/57c/battle';
 mkdirSync(dir, { recursive: true });
 assert(isCar(model));
 assert(course || id === 'up' || id === 'down');

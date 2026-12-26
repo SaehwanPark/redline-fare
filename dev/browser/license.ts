@@ -19,7 +19,7 @@ const shift = await record(true);
 const first = shift.trips[0]!;
 const quota = process.argv.includes('--quota');
 const dir =
-  (process.env.REDLINE_LICENSE_DIR ?? 'artifacts/browser/license') + (quota ? '-quota' : '');
+  (process.env.DRIVE_LICENSE_DIR ?? 'artifacts/browser/license') + (quota ? '-quota' : '');
 mkdirSync(dir, { recursive: true });
 
 await chromeBuild(async (browser, url, fallback) => {

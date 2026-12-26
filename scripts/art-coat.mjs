@@ -1,3 +1,4 @@
+import { archiveName } from './archive-path.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -31,7 +32,7 @@ const before = readBuild('1.35.0');
 function tentative() {
   const build = read(b, 'broad-webgpu.trace.json').build;
   assert.equal(build.version, version);
-  assert.equal(file('artifacts', 'redline-fare-' + version + '.zip'), build.zip);
+  assert.equal(file('artifacts', archiveName(version)), build.zip);
   const files = {};
   for (const gpu of backends)
     for (const scene of scenes) {

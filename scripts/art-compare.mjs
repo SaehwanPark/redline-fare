@@ -123,9 +123,9 @@ const images = rows.map(({ name, tick, changed, mae }) => {
 writeFileSync(join(after, 'comparison.json'), JSON.stringify(rows, null, 2) + '\n');
 writeFileSync(
   join(after, 'index.html'),
-  `<!doctype html><meta charset=utf-8><title>Redline Fare</title>
+  `<!doctype html><meta charset=utf-8><title>Drive, Let's Drive!</title>
 <style>body{margin:auto;max-width:980px;background:#101822;color:#efefef;font:14px system-ui}h2{font-size:15px}img{margin-right:8px}section{white-space:nowrap}a{display:inline-block;overflow:hidden}img:hover{transform:scale(2.667)}</style>
-<h1>Redline Fare · 기준 / 후보</h1>마우스로 두 화면의 같은 위치를 확대합니다. 클릭하면 원본을 엽니다.
+<h1>Drive, Let's Drive! · 기준 / 후보</h1>마우스로 두 화면의 같은 위치를 확대합니다. 클릭하면 원본을 엽니다.
 ${images.join('')}
 <script>for(const s of document.querySelectorAll('section')){s.onmousemove=e=>{if(e.target.tagName!=='IMG')return; const r=e.target.parentNode.getBoundingClientRect();for(const img of s.querySelectorAll('img')){img.style.transformOrigin=(e.clientX-r.left)+'px '+(e.clientY-r.top)+'px';img.style.transform='scale(2.667)'}};s.onmouseleave=()=>{for(const img of s.querySelectorAll('img'))img.style.transform=''}}</script>`,
 );

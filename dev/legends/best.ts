@@ -21,7 +21,7 @@ export async function inspectStored(page: Page, t: Expected) {
   const stored = await page.evaluate(
     (key) =>
       new Promise<{ data: number[]; saved: unknown }>((resolve, reject) => {
-        const request = indexedDB.open('redline-fare-replays');
+        const request = indexedDB.open('drive-lets-drive-replays');
         request.onerror = () => reject(request.error);
         request.onsuccess = () => {
           const db = request.result;

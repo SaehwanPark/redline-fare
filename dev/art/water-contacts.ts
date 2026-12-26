@@ -13,7 +13,7 @@ import { sample } from './contact-sample';
 
 const stress = process.argv.includes('--stress');
 const beforeFix = process.argv.includes('--before');
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/waterfront';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/waterfront';
 const coast = makeInput(),
   seed = 20261219;
 const { cells, walls } = layout.street!.rivers[0]!;

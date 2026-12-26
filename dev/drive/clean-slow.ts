@@ -60,7 +60,7 @@ async function lap(replay: boolean) {
 }
 const result = await lap(false);
 assert.deepEqual(await lap(true), result);
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/58a';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/58a';
 mkdirSync(dir, { recursive: true });
 writeFileSync(dir + '/slow.json', JSON.stringify(result, null, 2) + '\n');
 console.log(result);

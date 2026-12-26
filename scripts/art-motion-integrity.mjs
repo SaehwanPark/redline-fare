@@ -53,16 +53,16 @@ test('a frozen view only accepts entire RGBA frames proven by independent ZIP ex
 });
 function prior(id, type = 'scan') {
   return packed(
-    env.REDLINE_REEL_ROOT
-      ? join(env.REDLINE_REEL_ROOT, 'final/1.38.0/webgpu', id, type + '.json.gz')
+    env.DRIVE_REEL_ROOT
+      ? join(env.DRIVE_REEL_ROOT, 'final/1.38.0/webgpu', id, type + '.json.gz')
       : join(dest, '1.38.0/webgpu', id + '-' + type + '.json.gz'),
   );
 }
 function current(id) {
-  if (env.REDLINE_REEL_ROOT)
+  if (env.DRIVE_REEL_ROOT)
     return packed(
       join(
-        env.REDLINE_REEL_ROOT,
+        env.DRIVE_REEL_ROOT,
         id === 'merge' ? 'merge-2' : 'release-cuts',
         '1.39.0/webgpu',
         id,
@@ -171,7 +171,7 @@ test('the original one-code change is reproducible even with all signals hidden'
 });
 
 test('the first street and signal comparisons must reproduce their precise RGBA evidence', () => {
-  const root = env.REDLINE_REEL_ROOT;
+  const root = env.DRIVE_REEL_ROOT;
   const archived = root ? undefined : packed(join(dest, 'merge-webgpu-controls.json.gz')).signal;
   const pass = current('merge');
   const get = (group, key) => join(root, group, '1.39.0/webgpu/merge', key);

@@ -13,7 +13,7 @@ import { sourceRevision } from '../headless/revision';
 
 const seed = 71,
   spec = circuitPreset(parseSetup({}));
-const out = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/29/moves';
+const out = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/29/moves';
 mkdirSync(out, { recursive: true });
 async function drive(
   id: CourseId,

@@ -11,11 +11,11 @@ import { chromium, type Browser } from 'playwright';
 import { build, preview } from 'vite';
 import { clips, segment, type PaceClip } from './pace-driver';
 
-const outDir = mkdtempSync(join(tmpdir(), 'redline-pace-'));
+const outDir = mkdtempSync(join(tmpdir(), 'drive-pace-'));
 const wall = process.argv.includes('--walls');
 const stills = wall || process.argv.includes('--stills');
 const dir =
-  process.env.REDLINE_VIEWS_DIR ?? (stills ? 'artifacts/art/pace' : 'artifacts/browser/pace');
+  process.env.DRIVE_VIEWS_DIR ?? (stills ? 'artifacts/art/pace' : 'artifacts/browser/pace');
 const viewport = { width: 1280, height: 720 };
 mkdirSync(dir, { recursive: true });
 
@@ -72,7 +72,7 @@ async function capture(browser: Browser, base: string, clip: PaceClip) {
       '-color_primaries',
       'bt709',
       '-metadata',
-      'title=Redline Fare · ' + clip,
+      'title=Drive, Let\'s Drive! · ' + clip,
       '-metadata',
       'comment=Map data © OpenStreetMap contributors, ODbL 1.0 · https://www.openstreetmap.org/copyright',
       path + '.mp4',
@@ -141,7 +141,7 @@ try {
     build: { outDir },
     plugins: [
       {
-        name: 'redline-pace',
+        name: 'drive-pace',
         transformIndexHtml: {
           order: 'pre',
           handler: (html) =>
