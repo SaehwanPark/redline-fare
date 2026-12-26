@@ -20,11 +20,21 @@ await session('finish', async (open) => {
             (await import(src)).bench(id, stage, style),
           { src: '/dev/av/finish/lab.ts', id, stage, style },
         );
-        const data = await game.evaluate((g) => g.study());
+
         const folder = dir + '/' + style + '/' + id + '/' + stage;
         mkdirSync(folder, { recursive: true });
-        for (const [name, frame] of Object.entries(data))
-          writeFileSync(folder + '/' + name + '.jpg', Buffer.from(frame, 'base64'));
+        if (['glaze', 'matte', 'before'].includes(style)) {
+          const data = await game.evaluate((g) => g.study());
+          for (const [name, frame] of Object.entries(data))
+            writeFileSync(folder + '/' + name + '.jpg', Buffer.from(frame, 'base64'));
+        } else {
+          const { photos, meta } = await game.evaluate((g) => g.follow());
+          for (const [name, frame] of Object.entries(photos)) {
+            const ext = ['side', 'rear', 'inside'].includes(name) ? '.jpg' : '.png';
+            writeFileSync(folder + '/' + name + ext, Buffer.from(frame, 'base64'));
+          }
+          writeFileSync(folder + '/meta.json', JSON.stringify(meta, null, 2) + '\n');
+        }
         await game.evaluate((g) => g.close());
         await page.close();
         console.log(folder);

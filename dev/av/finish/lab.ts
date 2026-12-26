@@ -1,3 +1,4 @@
+import { install } from './install';
 import * as T from 'three';
 import type { TimeOfDay } from '../../../src/shared/phase2-types';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
@@ -6,7 +7,7 @@ import { HeadlessSimulation } from '../../../src/core/simulation';
 import { RendererController } from '../../../src/renderer';
 import { makeInput } from '../../headless/scenarios';
 import { straight } from '../../legends/straight';
-import { ensure, until } from '../load/check';
+import { ensure, until, tick } from '../load/check';
 import { matte } from './matte';
 import { glaze } from './glaze';
 import '../../../src/hud/styles.css';
@@ -50,7 +51,8 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
   const saved = vehicle.plateMesh.material.map;
   vehicle.plateMesh.material.map = null;
   vehicle.plateMesh.material.color.setHex(0xaba99f);
-  if (style === 'matte') matte(vehicle);
+  const extra = ['rig', 'bones'].includes(style) ? await install(r, style) : undefined;
+  if (extra || style === 'matte') matte(vehicle);
   if (style === 'glaze') glaze(vehicle);
   r.resetVisuals(v);
   const empty = new Float32Array(0);
@@ -66,6 +68,7 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
   }
   function frame() {
     r.renderFrame(v, 1, 1 / 60, 1000 / 60, 1, empty, empty, 0);
+    extra?.update();
   }
   function advance(brake = false) {
     field.step([makeInput(0), makeInput(0, brake ? 1 : 0)]);
@@ -105,7 +108,83 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
     const inside = paint();
     return { side, rear, front, chase, inside };
   }
+  const { wheelRadius } = await import('../../../src/shared/presets');
+  const { rearIntensity } = await import('../../../src/renderer/vehicle-rig');
+  async function follow() {
+    const art = extra?.vehicle;
+    const photos: Record<string, string> = {};
+    const phases: {
+      name: string;
+      x: number;
+      y: number;
+      lights: (number[] | null)[];
+      tick: number;
+      braking: boolean;
+      value: number;
+      spacing: number;
+      touches: number[] | undefined;
+    }[] = [];
+    async function snapshot(name: string) {
+      await tick();
+      frame();
+      const braking = lead.brakingLightsOn;
+      const expected = rearIntensity(braking, r['glow']);
+      const old = rival['braking'];
+      const value = art?.brakeMat.emissiveIntensity ?? old.value;
+      if (art) ensure(expected === value, 'misrouted brake signal');
+      const q = new T.Vector3().copy(lead.position).project(rig.camera);
+      const x = Math.round(cv.width * (1 + q.x) * 0.5),
+        y = Math.round(cv.height * (1 - q.y) * 0.5);
+      function extract(tag: string) {
+        photos[name + tag] = paint(rig.camera, true);
+      }
+      await tick();
+      extract('');
+      if (art) art.brakeMat.emissiveIntensity = rearIntensity(!braking, r['glow']);
+      else old.value = braking ? 0.28 : 2.8;
+      await tick();
+      extract('-control');
+      if (art) art.brakeMat.emissiveIntensity = value;
+      else old.value = value;
+      const touches = art?.wheelPivots.map(
+        (p, i) => p.getWorldPosition(new T.Vector3()).y - wheelRadius(rival.car.spec, i),
+      );
+      const lights = ['L', 'R'].map((k) => {
+        const part = art?.bodyTiltGroup.getObjectByName('Brake_' + k);
+        if (!part) return null;
+        const pt = new T.Box3().setFromObject(part).getCenter(new T.Vector3()).project(rig.camera);
+        return [cv.width * (1 + pt.x) * 0.5, cv.height * (1 - pt.y) * 0.5];
+      });
+      phases.push({
+        name,
+        x,
+        y,
+        lights,
+        tick: lead.tick,
+        braking,
+        value,
+        spacing: distance(),
+        touches,
+      });
+    }
+    ensure(distance() === 10, 'spacing');
+    await snapshot('before');
+    photos.side = angle(6.35, 0.96, 3.2, lead);
+    photos.rear = angle(-4.57, 1.23, 5.57, lead);
+    while (!lead.brakingLightsOn && lead.tick < 24) advance(true);
+    ensure(lead.brakingLightsOn, 'no onset');
+    await snapshot('on');
+    for (let i = 0; i < 6; i++) advance(true);
+    while (lead.brakingLightsOn && lead.tick < 48) advance();
+    ensure(!lead.brakingLightsOn, 'no release');
+    await snapshot('off');
+    await r.view.select('cockpit', 64);
+    frame();
+    photos.inside = paint();
+    return { photos, meta: { trace, phases, backend: target.backendName } };
+  }
   return {
+    follow,
     study,
     preflight() {
       frame();
@@ -114,6 +193,7 @@ export async function bench(id: Sample, stage: TimeOfDay, style: string, reverse
     },
     close() {
       vehicle.plateMesh.material.map = saved;
+      extra?.dispose();
       r.dispose();
       sim.dispose();
     },
