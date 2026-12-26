@@ -7,3 +7,4 @@ artifacts/
 .DS_Store
 tools/osm-pipeline/.venv/
 tools/circuits/__pycache__/
+dev/av/**/__pycache__/

@@ -59,6 +59,16 @@ def record(stage, candidates, output=ROOT):
   run(['node','--import','tsx','dev/av/boards.ts',output/stage,*args], check=True)
 
 
+def full(scene,index):
+  return ImageOps.grayscale(Image.open(ROOT/'texture'/scene/f'{index}.jpg')).crop((0,0,1440,786))
+
+
+def close(scene,index):
+  return ImageOps.grayscale(Image.open(ROOT/'texture'/scene/f'{index}.jpg')).crop((430,286,1010,786))
+
+
 if __name__ == '__main__':
   record('design', [pairing, single])
   record('implementation', [rectangle, texture])
+  CHOICES[-1] = ('up',186,'evo',0,3)
+  record('integration',[full,close])
