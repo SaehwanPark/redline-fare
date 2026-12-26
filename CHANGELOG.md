@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.84.2] - 2026-12-26
+
+- Preserve seven 1.84.1 drives as silent clips, separate game audio and per-tick traces. Add a local review player with distinct simulation and HUD timestamps.
+
 ## [1.84.1] - 2026-12-26
 
 - Add release checks for restored careers, mixed races, mountain passes and all 90 trophies. Verify personal replays and night driving performance on both Chrome renderers.

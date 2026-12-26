@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>기준 주행 · 운전하자운전 1.84.1</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      background: #0c1219;
+      color: #e9eff6;
+      accent-color: #69e1c9;
+    }
+    body {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+    header,
+    footer,
+    nav,
+    section {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+    }
+    h1 {
+      font-size: 1.2rem;
+      font-weight: 650;
+      margin: 0 0 0.6rem;
+    }
+    nav {
+      margin-bottom: 1rem;
+    }
+    button,
+    a {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: 1px solid #415061;
+      background: #17212d;
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.8rem;
+      text-decoration: none;
+    }
+    button:hover,
+    a:hover {
+      border-color: #69e1c9;
+    }
+    button[aria-pressed='true'] {
+      background: #69e1c9;
+      color: #0a2220;
+      border-color: transparent;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+    video {
+      display: block;
+      background: black;
+      width: 100%;
+      aspect-ratio: 8/5;
+      max-height: 62vh;
+    }
+    input[type='range'] {
+      flex: 1;
+      min-width: 10rem;
+      cursor: pointer;
+    }
+    output,
+    #info {
+      font-variant-numeric: tabular-nums;
+      color: #a6bfdb;
+    }
+    section {
+      margin: 0.8rem 0;
+    }
+    #marks button {
+      font-size: 0.9rem;
+    }
+    #error {
+      color: #ffb899;
+    }
+    small {
+      font-size: 0.85rem;
+      color: #a6bfdb;
+    }
+  </style>
+  <header>
+    <h1>운전하자운전 · 기준 주행</h1>
+    <span id="info">1.84.1</span>
+  </header>
+  <nav aria-label="장면"></nav>
+  <video muted playsinline preload="auto" aria-label="무음 기준 주행"></video>
+  <audio preload="auto"></audio>
+  <section>
+    <button id="toggle" disabled>재생</button>
+    <label><input type="checkbox" id="sound" /> 게임음</label>
+    <input type="range" min="0" max="239" value="0" step="1" aria-label="프레임" />
+    <output></output>
+  </section>
+  <section id="marks" aria-label="사건으로 이동"></section>
+  <div role="alert" id="error"></div>
+  <footer>
+    <small
+      >물리 120 Hz · 화면 60 fps · 음향 48 kHz<br />한 프레임에 두 틱이 들어갑니다. 사건 버튼은 해당
+      틱을 포함한 프레임으로 이동합니다.</small
+    >
+    <section>
+      <a id="videoFile">무음 MP4</a><a id="soundFile">게임음 WAV</a><a id="trace">기록 JSON.gz</a>
+    </section>
+  </footer>
+  <script>
+    const scenes = [
+      ['city', '도심 정차', '한낮', 7740, [7972, '승차 정렬'], [8174, '정차 후 인계']],
+      ['gp', 'GP 제동', '심야', 2220, [2408, '관문 8'], [2430, '제동 10% 초과'], [2581, '관문 9']],
+      ['north', '북쪽 숲', '한낮', 6720, [6915, '관문 24'], [6986, '제동'], [7166, '제동 완화']],
+      [
+        'south',
+        '남쪽 추월',
+        '해질녘',
+        300,
+        [425, '출발선'],
+        [525, '선두 판정'],
+        [528, '1위 표시'],
+        [686, '3단'],
+      ],
+      [
+        'down',
+        '하루나 다운힐',
+        '심야',
+        420,
+        [622, '앞서기'],
+        [662, '차체 분리'],
+        [781, '추월 판정'],
+        [786, '추월 표시'],
+      ],
+      [
+        'up',
+        '하루나 업힐',
+        '아침',
+        1920,
+        [2137, '앞서기'],
+        [2175, '차체 분리'],
+        [2294, '추월 판정'],
+        [2298, '추월 표시'],
+      ],
+      [
+        'practice',
+        '연습 출발',
+        '한낮',
+        0,
+        [61, '가속 시작'],
+        [387, '2단 변속'],
+        [390, '2단 표시'],
+        [397, '제동'],
+      ],
+    ];
+    const $ = (selector) => document.querySelector(selector);
+    const movie = $('video'),
+      audio = $('audio'),
+      slider = $('input[type=range]'),
+      play = $('#toggle'),
+      sound = $('#sound');
+    let active,
+      version = 0;
+    function button(parent, text, click) {
+      const item = document.createElement('button');
+      item.textContent = text;
+      item.onclick = click;
+      $(parent).append(item);
+      return item;
+    }
+    function show(frame) {
+      const index = Math.min(239, Math.max(0, frame));
+      slider.value = index;
+      const tick = active[3] + 2 * index;
+      $('output').value = (index / 60).toFixed(3) + ' s · ' + (tick + 1) + '–' + (tick + 2) + '틱';
+    }
+    function pause() {
+      movie.pause();
+      audio.pause();
+      if (audio.readyState && !audio.error) audio.currentTime = movie.currentTime;
+      if (active) show(Math.floor(movie.currentTime * 60));
+      play.textContent = '재생';
+    }
+    function seek(index) {
+      pause();
+      movie.currentTime = (index + 0.01) / 60;
+      if (!audio.error) audio.currentTime = movie.currentTime;
+      show(index);
+    }
+    function choose(scene) {
+      pause();
+      active = scene;
+      version++;
+      const [id, , light, , ...cues] = scene;
+      const path = '../../docs/data/av/63a/' + id;
+      $('#error').textContent = '';
+      $('#info').textContent = '1.84.1 · ' + light + ' · 추적';
+      play.disabled = true;
+      sound.disabled = false;
+      movie.src = $('#videoFile').href = path + '.mp4';
+      audio.src = $('#soundFile').href = path + '.wav';
+      $('#trace').href = path + '.json.gz';
+      document
+        .querySelectorAll('nav button')
+        .forEach((b, i) => b.setAttribute('aria-pressed', scenes[i] === scene));
+      $('#marks').replaceChildren();
+      button('#marks', '처음', () => seek(0));
+      for (const [tick, text] of cues)
+        button('#marks', text + ' · ' + tick, () => seek(Math.floor((tick - 1 - scene[3]) / 2)));
+      show(0);
+    }
+    movie.onloadeddata = () => {
+      play.disabled = false;
+    };
+    movie.onerror = () => {
+      $('#error').textContent =
+        '영상을 읽지 못했습니다. 다른 장면을 선택하거나 다시 열 수 있습니다.';
+      play.disabled = true;
+      pause();
+    };
+    audio.onerror = () => {
+      sound.checked = false;
+      sound.disabled = true;
+      $('#error').textContent = '게임음 파일을 읽지 못했습니다. 무음 재생은 가능합니다.';
+    };
+    movie.onended = pause;
+    slider.oninput = () => seek(Number(slider.value));
+    sound.onchange = () => {
+      if (!movie.paused) pause();
+    };
+    play.onclick = async () => {
+      if (!movie.paused) return pause();
+      if (movie.ended || movie.currentTime >= movie.duration) seek(0);
+      const key = version;
+      try {
+        if (sound.checked) audio.currentTime = movie.currentTime;
+        await Promise.all([movie.play(), sound.checked ? audio.play() : null]);
+        if (key !== version || movie.paused) return;
+        play.textContent = '일시 정지';
+        function paint() {
+          if (key !== version || movie.paused) return;
+          show(Math.floor(movie.currentTime * 60));
+          if (
+            sound.checked &&
+            !audio.ended &&
+            Math.abs(audio.currentTime - movie.currentTime) > 1 / 30
+          )
+            audio.currentTime = movie.currentTime;
+          requestAnimationFrame(paint);
+        }
+        paint();
+      } catch (e) {
+        if (key === version && e.name !== 'AbortError') {
+          pause();
+          $('#error').textContent = '재생을 시작하지 못했습니다. 장면을 다시 열 수 있습니다.';
+        }
+      }
+    };
+    for (const scene of scenes) button('nav', scene[1], () => choose(scene));
+    choose(scenes.find((s) => s[0] === location.hash.slice(1)) ?? scenes[0]);
+  </script>
+</html>
