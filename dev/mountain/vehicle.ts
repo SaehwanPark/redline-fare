@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { lab } from './lab';
 import type {} from './vehicle-probe';
-import { mountainModels, mountainOrder, mountainPreset } from '../../src/shared/mountain-cars';
+import { fleet as mountainOrder } from '../../src/shared/fleet';
+import { mountainModels, mountainPreset } from '../../src/shared/mountain-cars';
 
 declare global {
   interface Window {
@@ -60,7 +61,7 @@ try {
   await page.locator('.mp-car').waitFor();
   assert.equal(await page.locator('.mp-car option').count(), mountainOrder.length);
   if (ids.includes('nsx')) {
-    assert.equal(mountainOrder.length, 13);
+    assert.equal(mountainOrder.length, 18);
     const choice = page.locator('.mp-car');
     for (const id of mountainOrder) {
       await choice.selectOption(id);

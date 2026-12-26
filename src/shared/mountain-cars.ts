@@ -1,4 +1,5 @@
-import { carName, sports } from './fleet';
+import { carName, sports, isLegend, type CarId } from './fleet';
+import { legendPreset } from './circuit/legends';
 import {
   cloneVehiclePreset,
   VEHICLE_PRESET_ORDER,
@@ -8,7 +9,7 @@ import {
 } from './presets';
 import type { MountainModel, MountainSpec } from './types';
 
-export type MountainCar = VehicleId | MountainModel;
+export type MountainCar = CarId;
 
 interface Stock {
   base: VehicleId;
@@ -288,6 +289,7 @@ const fleet = new Map<MountainCar, VehiclePreset>();
 for (const id of VEHICLE_PRESET_ORDER) fleet.set(id, VEHICLE_PRESETS[id]);
 for (const id of mountainModels) fleet.set(id, build(id));
 export function mountainPreset(id: MountainCar) {
+  if (isLegend(id)) return legendPreset(id);
   const car = fleet.get(id);
   if (!car) throw RangeError('Unknown mountain car');
   return car;

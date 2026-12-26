@@ -15,6 +15,6 @@ export async function mountainSimulation(
     drivingMode: 'Sport',
     seed,
   });
-  if (preset.mountain) sim.loadPreset(preset, true);
+  if (preset.mountain || preset.track) sim.loadPreset(preset, true);
   return sim;
 }

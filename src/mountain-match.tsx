@@ -122,7 +122,7 @@ export async function driveBattle(
             {panels.banner}
           </div>
         )}
-        <div class="mp-hud">
+        <div class="mp-hud" data-legend={!!v.track}>
           {courseMap.enabled && !paused && (
             <RouteMap
               hood={renderer.hoodView}

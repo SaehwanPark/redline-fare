@@ -61,6 +61,16 @@
   bottom: 26vh;
 }
 
+.mp-hud[data-legend='true'] .route-map[data-hood='true'] {
+  bottom: 38vh;
+}
+@media (max-height: 620px) {
+  .mp-hud[data-legend='true'] .route-map[data-hood='true'] canvas {
+    height: 18vh;
+    object-fit: contain;
+  }
+}
+
 .route-landmark {
   padding: 0.18em 0.7em 0.35em;
   font-size: 0.93em;

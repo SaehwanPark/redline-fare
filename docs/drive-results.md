@@ -67,6 +67,24 @@
 - `node --import tsx dev/drive/sports.ts`는 Chrome에서 각 차의 개인 최고를 새로 저장한 다음 다시 접속해 재생한다. 첫 다섯 조합은 연습을 마친 뒤 원래 기록이 같은지도 본다. 15개 메뉴와 재생 화면, 전조등이 올라온 Nexis NA-1의 GP 1,100틱 공통 화면 24장 및 마스크는 같은 폴더에 저장한다. `node --import tsx dev/drive/audit-solo.ts`로 [헤드리스 관문과 제동](data/drive/57a/solo.json.gz) 및 [Chrome 첫 랩](data/drive/57a/laps.json)의 결승 틱과 시간을 대조한다.
 - `node --import tsx dev/drive/compat-laps.ts artifacts/drive/57a/regression docs/data/drive/56a/comparison.json`은 예전 26개 기록과 고스트를 재생성해 비교한다. `pnpm run circuit:cars -- --sports --check`는 같은 환경에서 5대의 메뉴 WebP를 대조한다. 첫 스포츠 선택 전에는 요청하지 않는다. `dev/drive/budget.ts --detail --drive --routes=sports`는 심야 GP 자유 주행에서 같은 사양 AI와 Skycrest GT-32를 출발시킨다. `node --import tsx dev/drive/audit.ts docs/data/drive/57a sports`로 60초씩의 간격과 호출을 다시 계산한다.
 
+<a id="pass-legends"></a>
+
+### Legends의 하루나산 기록
+
+- `node --import tsx dev/drive/pass-legends.ts`는 검증 시드 41001에서 차량별 고정 사양으로 전 구간을 달린다. `artifacts/drive/57b`의 방향·차량별 F64 입력은 120Hz 가속·제동·조향이다. 재생 시 관문 순서, 통과 틱, 동력계·궤적과 개인 고스트를 대조한다. 출발은 양방향 10번 단면이다. 복귀와 연습은 별도 주행이다. [원본 수치](data/drive/57b/pass.json.gz)의 여유는 실제 방호벽 충돌면 양쪽과 차량 길이·폭·회전각을 적용한 사각형 사이의 수평 거리다.
+- [지정 헤어핀](haruna.md#주행-방법)의 꼭짓점(다운힐 7,095.47m, 업힐 2,211.99m) 앞뒤 35m에서 매 틱 관측했다. 접지 신호와 실제 수직 하중은 별도로 검사한다. Volt ID-X의 다운힐은 619틱 중 22틱, Proto 919 Evolution은 661틱 중 51틱에 바퀴 하나 이상의 수직 하중이 0이었다. 후자는 이 중 8틱에 세 바퀴만 접지했다. 다른 9개 주행은 네 바퀴 접지다. 물리 계수는 유지했다.
+
+| 차량 | 폭(m) | 방호벽 여유 하행 / 상행(m) | 각 출발(kWh) | 다운힐 결승 → 정차(kWh) | 업힐 결승(kWh) |
+|---|---:|---:|---:|---:|---:|
+| Flat Six GT2-R | 1.88 | 2.102 / 1.840 | — | — | — |
+| Flat Six GT3-R | 1.90 | 2.074 / 1.810 | — | — | — |
+| Volt ID-X | 2.35 | 1.646 / 1.497 | 165 | 157.424 → 157.514 | 155.389 |
+| Apex One Hybrid | 2.01 | 1.941 / 1.688 | 8.4 | 6.256 → 6.301 | 4.449 |
+| Proto 919 Evolution | 1.90 | 1.839 / 1.718 | 6 | 5.994 → 6.000 | 6.000 |
+
+- `node --import tsx dev/drive/pass-views.ts --solo`는 Chrome의 게임 시드 71에서 같은 운전자(41001)로 [개인 최고 저장·재접속](data/drive/57b/solo.json.gz) 후 헤어핀 재생과 복귀를 확인한다. 10개 편도의 추적·보닛 화면과 다운힐 7,070m의 Proto 919 Evolution 24개 공통 화면은 같은 폴더에 남긴다. `--trip`은 [전동·하이브리드의 왕복](data/drive/57b/trips.json.gz)에서 업힐 250m 재시작 후 첫 구간을 다시 달린다. 두 방향 모두 유효해야 왕복 슬롯을 쓴다. 새로고침 후 첫 구간은 0초이며 이전 왕복 최고만 남는다.
+- `dev/drive/budget.ts --detail --drive --routes=legends`로 심야 다운힐 Proto 919 Evolution을 측정하고 `node --import tsx dev/drive/audit.ts docs/data/drive/57b legends`로 양쪽 렌더러를 대조한다.
+
 ## 51A · #203 · 1.68.0
 
 57b5613에서 삭제 상태였던 package.json은 48e15ef의 원본을 복원했다. pnpm install --frozen-lockfile 후 `pnpm exec vitest run tests/battle* tests/circuit-decks* tests/mountain-{pass,rivals}*` 92건 통과. tests/battle-pass.test.ts의 무작위성 없는 120Hz 상태열은 실제 GP·하루나 양방향의 마지막 150m부터 140m를 사용한다. 두 역할에서 4m 초과 120틱 유지 후 250틱 단독 이탈 시 기존 6건 모두 인정이 사라졌다. 수정 뒤 48조건을 두 번씩 재생해 양측 거리·접촉·노면·결승·판정이 일치하고 540틱 후행 선착이 유지됐다. 접촉·이탈 중 시도와 단순 겹침은 교대, 완전 분리 후 재추월은 승리, 실격은 우선했다. 후속 대기는 tests/battle.test.ts에서 별도로 확인했다.
@@ -110,3 +128,7 @@
 ## 57A · #213 · 1.76.0
 
 1.75.0(3958d58) 대비 [스포츠 주행](#sports) 시드 71의 15조합 35랩·1,254,052틱을 재생해 관문 5,325건과 저장 일치. GP 5대 연속 5랩에서 158.0~182.8km/h 제동 뒤 각 30km/h 이상 재가속. Chrome 159 재접속 15회·연습 5회·기존 26개 기록·계약 55건 통과, 주행 39장면 차체 겹침 0px. 심야 GP 동급 AI와 양쪽 렌더러 60초씩 p95 16.7ms, p99 16.8ms, 최대 72콜. 번들 15.19MiB, 미리보기 166,148바이트 지연 로딩.
+
+## 57B · #214 · 1.77.0
+
+1.76.0(7dcd358) 대비 [양방향 Legends](#pass-legends) 시드 41001의 10회 432,113틱·관문 2,090건과 고스트 재생 일치. 헤어핀 여유 ≥1.497m, 3~4륜 접지. 복귀 호출 4,060회·연습 30회·왕복 3대와 재시작, Chrome 재접속 10회·차체 겹침 없는 주행 44장면·기존 26개 기록·계약 62건 통과. 심야 하행 60초씩 Chrome 159 두 경로 p95 16.7ms, p99 16.8ms, 최대 73콜, 번들 15.19MiB.

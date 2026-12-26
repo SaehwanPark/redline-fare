@@ -115,7 +115,7 @@ export async function driveMountain(
               ? 'Finish'
               : '완주';
     render(
-      <div class="mp-hud">
+      <div class="mp-hud" data-legend={!!v.track}>
         <aside class="mp-route" aria-label={sim.getPreset().name}>
           <small>
             {trip ? (setup.uphill ? '2 / 2' : '1 / 2') : 'HARUNA'} /{' '}
@@ -200,6 +200,19 @@ export async function driveMountain(
                         <b class="mp-total">{formatTime(trip.total * FIXED_DT)}</b>
                       </p>
                     </>
+                  )}
+                  {v.track?.electric && (
+                    <p>
+                      {en ? 'Charge' : '남은 전력'}{' '}
+                      <b>{v.track.electric.energyKWh.toFixed(2)} kWh</b>
+                    </p>
+                  )}
+                  {turn && v.track?.electric && (
+                    <span>
+                      {en
+                        ? 'Uphill starts with the standard charge.'
+                        : '업힐은 해당 차량의 기본 충전량으로 시작합니다.'}
+                    </span>
                   )}
                   {invalid && (
                     <strong>

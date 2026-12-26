@@ -1,4 +1,5 @@
 import { readStoredValue } from './migrate-storage';
+import { fleet } from './shared/fleet';
 import { mountainOrder, type MountainCar } from './shared/mountain-cars';
 
 export const MOUNTAIN_SELECTION_KEY = 'redline-fare:mountain-selection:v1';
@@ -12,7 +13,7 @@ export class MountainSelection {
       const text = readStoredValue(storage(), MOUNTAIN_SELECTION_KEY);
       if (!text) return;
       const value = JSON.parse(text);
-      this.car = mountainOrder.find((id) => id === value?.car) ?? 'ff_compact';
+      this.car = fleet.find((id) => id === value?.car) ?? 'ff_compact';
       this.opponent = mountainOrder.find((id) => id === value?.opponent) ?? null;
     } catch {
       // An unavailable or damaged selection can't override a saved series.
