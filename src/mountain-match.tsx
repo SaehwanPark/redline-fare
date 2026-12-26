@@ -1,3 +1,4 @@
+import { DriveTrophy } from './drive-trophy';
 import { courseMap } from './course-map-store';
 import { RouteMap } from './hud/RouteMap';
 import { render } from 'preact';
@@ -152,11 +153,16 @@ export async function driveBattle(
       hud,
     );
   }
+  const challenge = new DriveTrophy(game.clean, {
+    route: setup.uphill ? 'up' : 'down',
+    car: setup.car,
+  });
   const session = runCenter(
     { ...settings, assists: STOCK_ASSISTS },
     {
       sim,
       renderer,
+      challenge,
       draw,
       competitors: field.sound,
       blocked: () => game.over || settled,

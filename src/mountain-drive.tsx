@@ -1,3 +1,4 @@
+import { DriveTrophy } from './drive-trophy';
 import { courseMap } from './course-map-store';
 import { RouteMap } from './hud/RouteMap';
 import type { TimedTrip } from './mountain-trip';
@@ -267,11 +268,16 @@ export async function driveMountain(
       hud,
     );
   }
+  const challenge = new DriveTrophy(run.clock.clean, {
+    route: setup.uphill ? 'up' : 'down',
+    car: setup.car,
+  });
   const session = runCenter(
     { ...settings, assists: STOCK_ASSISTS },
     {
       sim,
       renderer,
+      challenge,
       draw,
       blocked: () => (trip ? trip.stage === 'complete' : run.done),
       controls: {

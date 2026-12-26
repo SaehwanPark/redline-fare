@@ -18,7 +18,7 @@ const seconds = args.includes('--quick') ? 5 : 60;
 const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/budget';
 mkdirSync(dir, { recursive: true });
 const site = await lab([
-  ...(only?.includes('sports') ? [courseProbe] : []),
+  ...(only?.includes('sports') || only?.includes('finish') ? [courseProbe] : []),
   ...(only?.includes('legends') ? [passProbe] : []),
 ]);
 try {
@@ -75,7 +75,7 @@ try {
         else if (route === 'race') {
           await page.locator('.ct-race').click();
           await page.locator('.ct-count').selectOption('8');
-        } else {
+        } else if (route !== 'finish') {
           await page.locator('.ct-battle').click();
           await page.locator('.ct-battle-route select').first().selectOption('3');
         }
@@ -92,19 +92,32 @@ try {
             const cars = [{ spec: sim.getPreset(), state: sim.getSnapshot(), loc: clock.loc }];
             window.driveHooks.step = () => window.driveStep(window.passPilot.drive(cars, 0));
           });
-        } else if (route === 'sports') {
+        } else if (route === 'sports' || route === 'finish') {
           await page.locator('.ct-live').waitFor();
-          await page.evaluate(() => {
-            const { sim } = window.driveHooks,
-              { clock, pilot } = window.courseProbe;
-            if (sim.getPreset().mountain?.id !== 'r32') throw Error('sports preset');
-            const cars = [{ spec: sim.getPreset(), state: sim.getSnapshot(), loc: clock.loc }];
-            window.driveHooks.step = () => window.driveStep(pilot.drive(cars, 0));
-          });
+          await page.evaluate(
+            ({ route, seconds }) => {
+              const { sim } = window.driveHooks,
+                { clock, pilot } = window.courseProbe;
+              if (route === 'sports' && sim.getPreset().mountain?.id !== 'r32')
+                throw Error('sports preset');
+              const cars = [{ spec: sim.getPreset(), state: sim.getSnapshot(), loc: clock.loc }];
+              if (route === 'finish') {
+                const target = seconds === 60 ? 24000 : 26900;
+                while (sim.getSnapshot().tick < target) window.driveStep(pilot.drive(cars, 0));
+                window.driveHooks.renderer.resetVisuals(sim.getSnapshot());
+              }
+              window.driveHooks.step = () => window.driveStep(pilot.drive(cars, 0));
+            },
+            { route, seconds },
+          );
         } else if (mixed || duel) await checkField(page, route);
         else await page.locator(route === 'race' ? '.ct-race-clock' : '.ct-duel-clock').waitFor();
       }
-      if (mixed || duel || ['race', 'mountain', 'gp', 'sports', 'legends'].includes(route))
+      if (
+        mixed ||
+        duel ||
+        ['race', 'mountain', 'gp', 'sports', 'legends', 'finish'].includes(route)
+      )
         assert.equal(await page.locator('.route-map').count(), Number(!args.includes('--no-map')));
       await page.keyboard.press('Shift');
       const { samples, backend, elapsed, ticks } = await page.evaluate(
@@ -206,6 +219,15 @@ try {
         assert.equal(ticks, 0);
         assert.equal(await page.locator('.title-city').count(), 1);
       }
+      const crossing =
+        route === 'finish'
+          ? await page.evaluate(() => {
+              const challenge = window.driveHooks.challenge;
+              if (challenge?.receipt !== 'first' || challenge.run?.clean !== 1)
+                throw Error('Missing clean lap');
+              return challenge.run.lastFinish;
+            })
+          : undefined;
       await page.close();
       const intervals = samples.filter((_, i) => i % 3 === 0).sort((a, b) => a - b);
       const at = (p: number) => +intervals[Math.ceil(intervals.length * p) - 1]!.toFixed(3);
@@ -221,6 +243,7 @@ try {
         p95: at(0.95),
         p99: at(0.99),
         peak,
+        crossing,
       };
       console.log(summary);
       writeFileSync(

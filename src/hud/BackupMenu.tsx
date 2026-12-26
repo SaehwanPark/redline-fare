@@ -2,6 +2,7 @@ import { useText, type Message } from './messages';
 import { useRef, useState } from 'preact/hooks';
 import type { SaveIssue } from '../shared/phase2-types';
 import { VEHICLE_PRESETS } from '../shared/presets';
+import type { Trophy } from '../shared/trophies';
 import type { ProgressionState } from '../shared/progression';
 import { decodeBackup, encodeBackup, MAX_BACKUP_BYTES } from '../shared/save-backup';
 import type { HudSnapshot } from '../shared/types';
@@ -12,18 +13,27 @@ import './backup.css';
 
 interface Candidate {
   readonly progress: ProgressionState;
+  readonly trophies?: Trophy[] | undefined;
   readonly source: 'Backup file' | 'Legacy file' | 'Previous save';
 }
 
 const FILE_ERRORS = {
   format: 'Choose a valid Redline Fare JSON backup.',
   version: 'This backup needs a different version of Redline Fare.',
-  size: 'That file is too large. Backups can be up to 64 KB.',
+  size: 'That file is too large. Backups can be up to 6 MiB.',
   checksum: 'This file has changed since it was downloaded. Choose another copy.',
   unavailable: 'Chrome could not verify this file. Open the game over HTTPS or localhost.',
 } as const;
 
-function Summary({ title, value }: { title: string; value: Readonly<ProgressionState> }) {
+function Summary({
+  title,
+  value,
+  total,
+}: {
+  title: string;
+  value: Readonly<ProgressionState>;
+  total: number | undefined;
+}) {
   const t = useText();
   const carCount = value.ownedVehicleIds.length;
   const rating = value.ratedCalls ? (value.totalStars / value.ratedCalls).toFixed(2) : '—';
@@ -67,6 +77,12 @@ function Summary({ title, value }: { title: string; value: Readonly<ProgressionS
           <dt>{t('Upgrades')}</dt>
           <dd>{parts}</dd>
         </div>
+        {total !== undefined && (
+          <div>
+            <dt>{t('Trophies')}</dt>
+            <dd>{total}/90</dd>
+          </div>
+        )}
       </dl>
     </article>
   );
@@ -86,6 +102,7 @@ export function BackupMenu({
   const t = useText();
   const input = useRef<HTMLInputElement>(null);
   const [candidate, setCandidate] = useState<Candidate | null>(null);
+  const [collection, refreshCollection] = useState(() => actions.onBackupTrophies());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Message | ''>('');
   const [message, setMessage] = useState<Message | ''>('');
@@ -101,7 +118,9 @@ export function BackupMenu({
     preview(null);
     setBusy(true);
     try {
-      const data = await encodeBackup(state.current);
+      const latest = actions.onBackupTrophies();
+      refreshCollection(latest);
+      const data = await encodeBackup(state.current, latest.items);
       const anchor = document.createElement('a');
       const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
       window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
@@ -128,6 +147,7 @@ export function BackupMenu({
       if (result.ok)
         preview({
           progress: result.progress,
+          trophies: result.trophies,
           source: result.legacy ? 'Legacy file' : 'Backup file',
         });
       else setError(FILE_ERRORS[result.reason]);
@@ -138,9 +158,16 @@ export function BackupMenu({
     }
   }
 
-  function replace() {
-    if (!candidate || changed) return;
-    const result = actions.onRestoreProgress(candidate.progress);
+  async function replace() {
+    if (!candidate || changed || busy) return;
+    setBusy(true);
+    const result = await actions.onRestoreProgress(candidate.progress, candidate.trophies);
+    setBusy(false);
+    refreshCollection(actions.onBackupTrophies());
+    if (result === 'trophies') {
+      setError('Trophy merge incomplete. City progress unchanged. Free space and retry.');
+      return;
+    }
     if (result) {
       preview(null);
       return;
@@ -165,13 +192,24 @@ export function BackupMenu({
         </header>
         <p>
           {t(
-            'Includes license, earnings, garage and ratings. Excludes settings and unfinished rides.',
+            'Back up license, earnings, garage, ratings and trophies. Restoring merges trophies and keeps settings.',
           )}
         </p>
         <div class="backup-comparison">
-          <Summary title={t('This tab')} value={state.current} />
-          {candidate && <Summary title={t(candidate.source)} value={candidate.progress} />}
+          <Summary title={t('This tab')} value={state.current} total={collection.items.length} />
+          {candidate && (
+            <Summary
+              title={t(candidate.source)}
+              value={candidate.progress}
+              total={candidate.trophies?.length}
+            />
+          )}
         </div>
+        {(collection.damaged > 0 || collection.unavailable) && (
+          <p role="alert">
+            {t('Some trophies could not be read. The backup includes recoverable results only.')}
+          </p>
+        )}
         {changed ? (
           <p role="alert">
             {t('Another tab changed your save. Download this tab’s progress before reloading.')}
@@ -204,10 +242,20 @@ export function BackupMenu({
               )}
             </p>
             <footer>
-              <button type="button" class="hud-btn-secondary" onClick={() => preview(null)}>
+              <button
+                type="button"
+                class="hud-btn-secondary"
+                disabled={busy}
+                onClick={() => preview(null)}
+              >
                 {t('Cancel')}
               </button>
-              <button type="button" class="hud-btn-primary" disabled={changed} onClick={replace}>
+              <button
+                type="button"
+                class="hud-btn-primary"
+                disabled={changed || busy}
+                onClick={() => void replace()}
+              >
                 {t('Replace progress')}
               </button>
             </footer>

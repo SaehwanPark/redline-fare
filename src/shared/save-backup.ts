@@ -1,15 +1,16 @@
+import { readCollection, type Trophy } from './trophies';
 import { isVehicleId } from './presets';
 import { parseProgressionState, type ProgressionState } from './progression';
 import { UPGRADE_SLOTS } from './upgrades';
 
-// A current eight-car file is about 1 KiB. Reject oversized files before reading them.
-export const MAX_BACKUP_BYTES = 64 * 1024;
+// Includes the completion IDs needed to merge an entire browser's trophy history.
+export const MAX_BACKUP_BYTES = 6 * 1024 * 1024;
 const FORMAT = 'redline-fare';
-const VERSION = 2;
+const VERSION = 3;
 const PARTS = new Set<string>(UPGRADE_SLOTS);
 
 export type BackupRead =
-  | { ok: true; progress: ProgressionState; legacy: boolean }
+  | { ok: true; progress: ProgressionState; trophies?: Trophy[]; legacy: boolean }
   | { ok: false; reason: 'format' | 'version' | 'size' | 'checksum' | 'unavailable' };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -41,24 +42,25 @@ function parseFileProgress(value: unknown): ProgressionState | null {
 
 // Detect accidental edits, including a flipped digit in an otherwise valid save.
 // This is not a signature. The game has no server account or secret key.
-async function checksum(
-  progress: ProgressionState | Omit<ProgressionState, 'schema' | 'license'>,
-): Promise<string> {
+async function checksum(progress: unknown): Promise<string> {
   const bytes = new TextEncoder().encode(JSON.stringify(progress));
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, '0')).join('');
 }
 
-export async function encodeBackup(value: Readonly<ProgressionState>): Promise<string> {
+export async function encodeBackup(
+  value: Readonly<ProgressionState>,
+  items: readonly Trophy[] = [],
+): Promise<string> {
   const progress = parseFileProgress(value);
-  if (!progress) throw Error('Invalid Philadelphia progress');
-  return (
-    JSON.stringify(
-      { format: FORMAT, version: VERSION, progress, sha256: await checksum(progress) },
-      null,
-      2,
-    ) + '\n'
-  );
+  const trophies = readCollection(items);
+  if (!progress || !trophies) throw Error('Invalid backup');
+  const data = { progress, trophies };
+  const text =
+    JSON.stringify({ format: FORMAT, version: VERSION, ...data, sha256: await checksum(data) }) +
+    '\n';
+  if (new TextEncoder().encode(text).byteLength > MAX_BACKUP_BYTES) throw Error('Backup too large');
+  return text;
 }
 
 export async function decodeBackup(text: string): Promise<BackupRead> {
@@ -80,25 +82,36 @@ export async function decodeBackup(text: string): Promise<BackupRead> {
   }
   if (file.format !== FORMAT && file.format !== 'philly-fare')
     return { ok: false, reason: 'format' };
-  if (file.version !== VERSION && file.version !== 1) return { ok: false, reason: 'version' };
+  if (file.version !== VERSION && file.version !== 2 && file.version !== 1)
+    return { ok: false, reason: 'version' };
   if (
     !isRecord(file.progress) ||
     (file.version === 1) !== (!('schema' in file.progress) && !('license' in file.progress))
   )
     return { ok: false, reason: 'format' };
   const progress = parseFileProgress(file.progress);
-  if (!progress || Object.keys(file).length !== 4 || typeof file.sha256 !== 'string')
+  const current = file.version === VERSION;
+  const trophies = current ? readCollection(file.trophies) : [];
+  if (
+    !progress ||
+    !trophies ||
+    Object.keys(file).length !== (current ? 5 : 4) ||
+    typeof file.sha256 !== 'string'
+  )
     return { ok: false, reason: 'format' };
   try {
     // v1 digests cover the canonical record before migration adds the two fields.
     const { schema, license, ...original } = progress;
-    if (
-      (await checksum(file.version === 1 ? original : { schema, license, ...original })) !==
-      file.sha256
-    )
-      return { ok: false, reason: 'checksum' };
+    const data = current
+      ? { progress, trophies }
+      : file.version === 1
+        ? original
+        : { schema, license, ...original };
+    if ((await checksum(data)) !== file.sha256) return { ok: false, reason: 'checksum' };
   } catch {
     return { ok: false, reason: 'unavailable' };
   }
-  return { ok: true, progress, legacy: false };
+  return trophies.length
+    ? { ok: true, progress, trophies, legacy: false }
+    : { ok: true, progress, legacy: false };
 }

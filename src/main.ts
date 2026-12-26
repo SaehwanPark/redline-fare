@@ -1,5 +1,8 @@
 import { runSchool, schoolPage, type SchoolPage } from './driving-school';
 import { sessionSeed } from './session-seed';
+import { trophies } from './trophy-store';
+import { trophyNotice } from './hud/trophy-notice';
+import type { Trophy } from './shared/trophies';
 import { SettingsStore } from './settings-store';
 import { CONTROL_SCHEMES, type DriverSettings } from './shared/driver-settings';
 import { TitleTraffic } from './title-traffic';
@@ -44,6 +47,11 @@ async function bootstrap(): Promise<void> {
     trackParam === 'whitebox' ? 'whitebox' : trackParam === 'mini_city' ? 'mini_city' : 'philly';
   const settings = new SettingsStore(() => window.localStorage);
   setDocumentLanguage(settings.current.language);
+  const showTrophyFailure = trophyNotice(
+    () => settings.current.language,
+    () => trophies.retry(),
+  );
+  trophies.subscribe(() => showTrophyFailure(trophies.unsaved));
   let lastRerouteFlashTick = -99999;
   const store = new ProgressionStore(() => window.localStorage);
   let savedProgression = store.load();
@@ -438,9 +446,14 @@ async function bootstrap(): Promise<void> {
     closePanel();
   };
 
-  const restoreProgress = (next: ProgressionState) => {
+  const restoreProgress = async (next: ProgressionState, items: readonly Trophy[] = []) => {
     if (switching || panel !== 'backup' || !citySim || activeScene !== 'philly')
       return 'unavailable';
+    if (items.length) {
+      if (!(await trophies.merge(items))) return 'trophies';
+      if (switching || panel !== 'backup' || !citySim || activeScene !== 'philly')
+        return 'unavailable';
+    }
     const issue = store.restore(next);
     if (!issue) {
       savedProgression = next;
@@ -609,6 +622,7 @@ async function bootstrap(): Promise<void> {
       if (activeScene === 'philly') openPanel('backup');
     },
     onRestoreProgress: restoreProgress,
+    onBackupTrophies: () => trophies.backup(),
     onChangeSettings: changeSettings,
     onClosePanel: closePanel,
     onSelectPreset: selectOrBuyPreset,

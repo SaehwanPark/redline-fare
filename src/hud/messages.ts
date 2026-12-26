@@ -239,8 +239,8 @@ export const messages = {
   'Choose a valid Redline Fare JSON backup.': '올바른 Redline Fare JSON 백업 파일을 선택하세요.',
   'This backup needs a different version of Redline Fare.':
     '이 백업에는 다른 버전의 Redline Fare가 필요합니다.',
-  'That file is too large. Backups can be up to 64 KB.':
-    '파일이 너무 큽니다. 최대 64KB까지 불러올 수 있습니다.',
+  'That file is too large. Backups can be up to 6 MiB.':
+    '파일이 너무 큽니다. 최대 6MiB까지 불러올 수 있습니다.',
   'This file has changed since it was downloaded. Choose another copy.':
     '다운로드 이후 파일이 변경됐습니다. 다른 사본을 선택하세요.',
   'Chrome could not verify this file. Open the game over HTTPS or localhost.':
@@ -258,8 +258,13 @@ export const messages = {
     'Chrome에서 파일을 읽지 못했습니다. 다른 사본을 선택하세요.',
   'Progress restored. Your car is at the start.': '기록을 복원했습니다. 차량이 시작점에 있습니다.',
   'Close backups': '백업 닫기',
-  'Includes license, earnings, garage and ratings. Excludes settings and unfinished rides.':
-    '면허, 수입, 차고와 평점을 백업합니다. 설정과 진행 중인 운행은 제외합니다.',
+  'Back up license, earnings, garage, ratings and trophies. Restoring merges trophies and keeps settings.':
+    '면허, 수입, 차고, 평점과 트로피를 백업합니다. 복원할 때 트로피는 합치고 설정은 유지합니다.',
+  Trophies: '트로피',
+  'Some trophies could not be read. The backup includes recoverable results only.':
+    '일부 트로피를 읽을 수 없습니다. 복구 가능한 기록만 백업합니다.',
+  'Trophy merge incomplete. City progress unchanged. Free space and retry.':
+    '트로피 일부를 저장하지 못해 도심 기록을 유지했습니다. 저장 공간을 확보하고 다시 시도하세요.',
   'This tab': '현재 탭',
   'Another tab changed your save. Download this tab’s progress before reloading.':
     '다른 탭에서 기록을 변경했습니다. 이 탭의 기록을 내려받고 새로고침하세요.',
