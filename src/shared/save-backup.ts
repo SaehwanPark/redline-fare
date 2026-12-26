@@ -1,3 +1,4 @@
+import { productId, previousId, storageIds } from './storage-keys';
 import { readCollection, type Trophy } from './trophies';
 import { isVehicleId } from './presets';
 import { parseProgressionState, type ProgressionState } from './progression';
@@ -5,7 +6,7 @@ import { UPGRADE_SLOTS } from './upgrades';
 
 // Includes the completion IDs needed to merge an entire browser's trophy history.
 export const MAX_BACKUP_BYTES = 6 * 1024 * 1024;
-const FORMAT = 'redline-fare';
+export type BackupTarget = 'current' | '1.82' | '1.67';
 const VERSION = 3;
 const PARTS = new Set<string>(UPGRADE_SLOTS);
 
@@ -51,14 +52,21 @@ async function checksum(progress: unknown): Promise<string> {
 export async function encodeBackup(
   value: Readonly<ProgressionState>,
   items: readonly Trophy[] = [],
+  target: BackupTarget = 'current',
 ): Promise<string> {
   const progress = parseFileProgress(value);
   const trophies = readCollection(items);
   if (!progress || !trophies) throw Error('Invalid backup');
-  const data = { progress, trophies };
+  const format = target === 'current' ? productId : previousId;
+  const version = target === '1.67' ? 2 : VERSION;
+  const data = version === 2 ? { progress } : { progress, trophies };
   const text =
-    JSON.stringify({ format: FORMAT, version: VERSION, ...data, sha256: await checksum(data) }) +
-    '\n';
+    JSON.stringify({
+      format,
+      version,
+      ...data,
+      sha256: await checksum(version === 2 ? progress : data),
+    }) + '\n';
   if (new TextEncoder().encode(text).byteLength > MAX_BACKUP_BYTES) throw Error('Backup too large');
   return text;
 }
@@ -80,8 +88,7 @@ export async function decodeBackup(text: string): Promise<BackupRead> {
     const progress = parseFileProgress(file);
     return progress ? { ok: true, progress, legacy: true } : { ok: false, reason: 'format' };
   }
-  if (file.format !== FORMAT && file.format !== 'philly-fare')
-    return { ok: false, reason: 'format' };
+  if (!storageIds.some((id) => id === file.format)) return { ok: false, reason: 'format' };
   if (file.version !== VERSION && file.version !== 2 && file.version !== 1)
     return { ok: false, reason: 'version' };
   if (

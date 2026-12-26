@@ -1,3 +1,4 @@
+import { recordBinding } from '../storage-keys';
 import { FIXED_DT, type VehicleSnapshot } from '../types';
 import type { LapClock } from './timing';
 
@@ -70,7 +71,8 @@ export class GhostRecorder {
 }
 
 // Only the first position needs 32 bits per axis. At 10 Hz the deltas fit in 16 bits.
-function checksum(bytes: Uint8Array, binding: string) {
+function checksum(bytes: Uint8Array, key: string) {
+  const binding = recordBinding(key);
   let value = 2166136261;
   for (let i = 0; i < binding.length; i++)
     value = Math.imul(value ^ binding.charCodeAt(i), 16777619);

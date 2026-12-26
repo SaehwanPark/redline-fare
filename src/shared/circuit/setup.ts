@@ -1,3 +1,4 @@
+import { productId } from '../storage-keys';
 import { isSport, sports, type CarGroup, type CarFilter } from '../fleet';
 import { mountainPreset } from '../mountain-cars';
 import type { MountainModel } from '../types';
@@ -94,7 +95,7 @@ export function recordKey(s: Setup, version: number, settings: DriverSettings) {
   if (s.group === 'sports') {
     const spec = mountainPreset(s.sport).mountain!;
     return [
-      'redline-fare',
+      productId,
       'lap',
       s.id,
       version,
@@ -110,7 +111,7 @@ export function recordKey(s: Setup, version: number, settings: DriverSettings) {
   }
   if (s.group === 'legends')
     return [
-      'redline-fare',
+      productId,
       'lap',
       referenceId(s.id, version, s.legend),
       'Sport',
@@ -121,7 +122,7 @@ export function recordKey(s: Setup, version: number, settings: DriverSettings) {
   const { suspension, turbo, tires, brakes } = s.parts;
   const { response, countersteer, stability } = settings.assists;
   return [
-    'redline-fare',
+    productId,
     'lap',
     s.id,
     version,

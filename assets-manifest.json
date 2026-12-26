@@ -4,7 +4,7 @@
   "software": [
     {
       "name": "Redline Fare",
-      "package": "redline-fare",
+      "package": "drive-lets-drive",
       "author": "Saehwan Park and Redline Fare contributors",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
       "license": "MIT",

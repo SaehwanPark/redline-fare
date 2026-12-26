@@ -43,10 +43,16 @@ it('rejects invalid slider values without losing valid fields or changing defaul
 });
 
 it('keeps session settings when browser storage is blocked and retries on a new change', () => {
+  let saved: string | null = null;
   let blocked = true;
   const store = new SettingsStore(() => {
     if (blocked) throw new Error('blocked');
-    return { getItem: () => null, setItem: () => {} };
+    return {
+      getItem: (k: string) => (k === SETTINGS_KEY ? saved : null),
+      setItem: (_k: string, v: string) => {
+        saved = v;
+      },
+    };
   });
   store.save({ ...DEFAULT_SETTINGS, guide: false });
   expect(store.temporary).toBe(true);
@@ -78,7 +84,7 @@ it('carries over old preferences and gives current settings priority', () => {
   });
   const settings = new SettingsStore(storage);
   expect(settings.current.muted).toBe(true);
-  expect(entries.has('redline-fare:settings:v1')).toBe(true);
+  expect(entries.get(SETTINGS_KEY)).toBe(entries.get('philly-fare:settings:v1'));
   settings.save(DEFAULT_SETTINGS);
   expect(new SettingsStore(storage).current).toEqual(DEFAULT_SETTINGS);
 });

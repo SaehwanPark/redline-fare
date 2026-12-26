@@ -1,13 +1,23 @@
+import { putVerified, reportTransferIssue } from './migrate-storage';
+import { productId, storageIds } from './shared/storage-keys';
 import type { SaveNotice } from './shared/circuit/events';
 import { advanceCrown, isCrown, type Crown, type Heat } from './shared/circuit/championship';
 import { isRivals, recordChallenge, type Challenge, type Rivals } from './shared/circuit/rivals';
 
 const version = 1;
 export const competitionKeys = [
-  'redline-fare:competition:v1:a',
-  'redline-fare:competition:v1:b',
+  productId + ':competition:v1:a',
+  productId + ':competition:v1:b',
 ] as const;
 type StoragePort = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+const allKeys = [
+  ...competitionKeys,
+  ...competitionKeys.map((k) => k + ':repair'),
+  ...storageIds
+    .slice(1)
+    .flatMap((name) => competitionKeys.map((k) => name + k.slice(productId.length))),
+];
+
 interface Results {
   readonly crown: Crown | null;
   readonly rivals: Rivals;
@@ -63,10 +73,18 @@ function readSlot(raw: string | null): RecordSlot | null {
   }
 }
 
+// Preserve a damaged current slot even when a result is recovered from another
+// generation. The driver's next result goes to the other logical slot.
+function address(values: (string | null)[], index: number) {
+  const primary = values[index]!;
+  if (readSlot(primary)) return index;
+  return primary !== null || values[index + 2] !== null ? index + 2 : index;
+}
+
 // Alternate slots only after a complete event. A failed write must neither
 // evict the last good finish nor discard this tab's new result.
 export class CompetitionBook {
-  private saved: (string | null)[] = [null, null];
+  private saved: (string | null)[] = allKeys.map(() => null);
   private next = 0;
   private sequence = 0;
   private current = initial();
@@ -74,23 +92,71 @@ export class CompetitionBook {
   constructor(private readonly storage: () => StoragePort = () => localStorage) {
     try {
       const port = storage();
-      this.saved = competitionKeys.map((k) => port.getItem(k));
-      for (const [index, raw] of this.saved.entries()) {
-        const slot = readSlot(raw);
-        if (raw !== null && !slot) this.notice = 'recovered';
-        if (slot && slot.sequence > this.sequence) {
-          this.sequence = slot.sequence;
-          this.next = 1 - index;
-          this.current = slot.results;
+      this.saved = allKeys.map((k) => port.getItem(k) ?? null);
+      const candidates = this.saved
+        .flatMap((raw, index) => {
+          const slot = readSlot(raw);
+          return slot && raw !== null ? [{ index, raw, ...slot }] : [];
+        })
+        .sort((a, b) => b.sequence - a.sequence);
+      const latest = candidates[0];
+      if (!latest) {
+        if (this.saved.some((v) => v !== null)) this.notice = 'invalid';
+        return;
+      }
+      this.sequence = latest.sequence;
+      this.current = latest.results;
+      this.next = 1 - (latest.index % 2);
+      if (candidates.some((s) => s.sequence === this.sequence && s.raw !== latest.raw)) {
+        reportTransferIssue();
+        this.notice = 'recovered';
+      }
+      // Fill free destinations newest first. An interrupted copy must never
+      // hide a higher sequence on a subsequent open, even in the same slot.
+      for (const entry of candidates) {
+        if (entry.index < 4 || (entry.sequence === this.sequence && entry.raw !== latest.raw))
+          continue;
+        const stored = this.saved.slice(0, 4).indexOf(entry.raw);
+        if (stored !== -1) continue;
+        const preferred = entry.index % 2;
+        const dest = [preferred, 1 - preferred]
+          .map((i) => address(this.saved, i))
+          .find((i) => this.saved[i] === null);
+        if (dest === undefined) {
+          if (entry === latest) reportTransferIssue();
+          break;
+        }
+        if (this.changed(port)) {
+          this.notice = 'conflict';
+          reportTransferIssue();
+          return;
+        }
+        try {
+          putVerified(port, allKeys[dest]!, entry.raw);
+          this.saved[dest] = entry.raw;
+          if (entry === latest) this.next = 1 - (dest % 2);
+        } catch {
+          reportTransferIssue();
+          this.notice = 'recovered';
+          break;
         }
       }
-      if (this.notice === 'recovered' && !this.sequence) {
-        this.notice = 'invalid';
-        if (this.saved[0] === null) this.next = 1;
+      for (const i of [0, 1]) {
+        const primary = this.saved[i]!;
+        if (
+          primary !== null &&
+          !readSlot(primary) &&
+          !readSlot(this.saved[i + 2]!) &&
+          !(this.sequence === 1 && latest.index >= 2 && latest.index < 4)
+        )
+          this.notice = 'recovered';
       }
     } catch {
       this.notice = 'tab';
     }
+  }
+  private changed(port: StoragePort) {
+    return allKeys.some((key, i) => (port.getItem(key) ?? null) !== this.saved[i]);
   }
   get results() {
     return this.current;
@@ -104,23 +170,22 @@ export class CompetitionBook {
     try {
       const port = this.storage();
       // A second tab may have finished another race since the menu opened.
-      if (competitionKeys.some((k, i) => port.getItem(k) !== this.saved[i])) {
+      if (this.changed(port)) {
         this.notice = 'conflict';
         return;
       }
       const slot = { sequence: this.sequence + 1, results };
       const raw = JSON.stringify({ version, ...slot, check: checksum(slot) });
-      const key = competitionKeys[this.next]!;
-      port.setItem(key, raw);
-      this.saved[this.next] = raw;
+      const dest = address(this.saved, this.next);
+      if (this.saved[dest] !== null && !readSlot(this.saved[dest]!) && this.sequence !== 0) {
+        this.notice = 'conflict';
+        reportTransferIssue();
+        return;
+      }
+      putVerified(port, allKeys[dest]!, raw);
+      this.saved[dest] = raw;
       this.next = 1 - this.next;
       this.sequence = slot.sequence;
-      // Explicit fresh start succeeded. Discard a second unreadable slot
-      // only now, so a failed write leaves the originals intact for retry.
-      if (this.sequence === 1 && this.saved[this.next] !== null) {
-        port.removeItem(competitionKeys[this.next]!);
-        this.saved[this.next] = null;
-      }
       this.notice = 'saved';
     } catch {
       this.notice = 'tab';

@@ -70,7 +70,7 @@ it('rejects malformed, unrelated, ambiguous and oversize records', async () => {
 
 it('writes the new format and verifies checksums on previous branded backups', async () => {
   const file = JSON.parse(await encodeBackup(tuned));
-  expect(file.format).toBe('redline-fare');
+  expect(file.format).toBe('drive-lets-drive');
   file.format = 'philly-fare';
   expect(await decodeBackup(JSON.stringify(file))).toEqual({
     ok: true,

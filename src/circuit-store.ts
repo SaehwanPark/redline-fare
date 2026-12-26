@@ -1,3 +1,5 @@
+import { findStored, saveValue, jsonValidator, type Validator } from './migrate-storage';
+import { productId, recordBinding, storageIds } from './shared/storage-keys';
 import { battleChoice, raceChoice, type Contest } from './shared/circuit/contest';
 import { formats, gridSizes } from './shared/circuit/grid';
 import { isDrivingMode } from './shared/presets';
@@ -5,42 +7,62 @@ import { isUpgradeLoadout } from './shared/upgrades';
 import { isCar } from './shared/fleet';
 import { parseSetup, selectedCar, type Setup } from './shared/circuit/setup';
 import type { Lap } from './shared/circuit/timing';
-const key = 'redline-fare:circuit:v1';
-function read(k: string): unknown {
+const key = productId + ':circuit:v1';
+function validSetup(v: unknown) {
+  if (!v || typeof v !== 'object') return false;
+  const setup = parseSetup(v);
+  return (
+    (('id' in v && v.id === setup.id) || ('car' in v && v.car === setup.car)) &&
+    (!('id' in v) || v.id === setup.id) &&
+    (!('group' in v) || setup.group === v.group)
+  );
+}
+const setupSlot = jsonValidator(validSetup);
+const entrySlot = jsonValidator(
+  (v) =>
+    !!v &&
+    typeof v === 'object' &&
+    'car' in v &&
+    'setup' in v &&
+    'field' in v &&
+    validSetup(v.setup) &&
+    selectedCar(parseSetup(v.setup)) === v.car,
+);
+function read(k: string, valid: Validator): unknown {
   try {
-    return JSON.parse(localStorage.getItem(k) ?? 'null');
+    return JSON.parse(findStored(localStorage, k, valid).raw ?? 'null');
   } catch {
     return null;
   }
 }
-function write(k: string, value: unknown) {
+function write(k: string, value: unknown, valid: Validator) {
   try {
-    localStorage.setItem(k, JSON.stringify(value));
+    saveValue(localStorage, k, JSON.stringify(value), valid);
     return true;
   } catch {
     return false;
   }
 }
 export function readSetup() {
-  return parseSetup(read(key));
+  return parseSetup(read(key, setupSlot));
 }
 export function writeSetup(setup: Setup) {
-  return write(key, { ...setup, ghost: setup.roadGhost !== 'off' });
+  return write(key, { ...setup, ghost: setup.roadGhost !== 'off' }, setupSlot);
 }
 // Keep the last car and its field out of the solo setup and official results.
 // A stored entry cannot select a rival, change rules or raise the lap cap.
 function entryKey(kind: Contest['kind']) {
-  return 'redline-fare:circuit:' + kind + ':v1';
+  return productId + ':circuit:' + kind + ':v1';
 }
 export function writeEntry(setup: Setup, contest: Contest) {
   const field =
     contest.kind === 'race'
       ? { count: contest.count, format: contest.format, opponents: contest.opponents }
       : contest.opponent;
-  return write(entryKey(contest.kind), { car: selectedCar(setup), setup, field });
+  return write(entryKey(contest.kind), { car: selectedCar(setup), setup, field }, entrySlot);
 }
 export function readEntry(kind: Contest['kind']) {
-  const value = read(entryKey(kind));
+  const value = read(entryKey(kind), entrySlot);
   if (
     !value ||
     typeof value !== 'object' ||
@@ -99,11 +121,11 @@ export function boundRecord(key: string) {
   return (
     key.includes(':sports:') ||
     key.includes(':legends:') ||
-    key.startsWith('redline-fare:mountain:')
+    storageIds.some((id) => key.startsWith(id + ':mountain:'))
   );
 }
 function stamp(k: string, lap: Lap) {
-  const text = JSON.stringify([k, lap.time, lap.splits, lap.trace]);
+  const text = JSON.stringify([recordBinding(k), lap.time, lap.splits, lap.trace]);
   let value = 2166136261;
   for (let i = 0; i < text.length; i++) value = Math.imul(value ^ text.charCodeAt(i), 16777619);
   return value >>> 0;
@@ -112,7 +134,20 @@ export function storedLap(k: string, lap: Lap) {
   return boundRecord(k) ? { ...lap, stamp: stamp(k, lap) } : lap;
 }
 export function readLap(k: string, length: number): Lap | null {
-  return parseLap(k, length, read(k));
+  let found: Lap | null = null;
+  try {
+    findStored(
+      localStorage,
+      k,
+      jsonValidator((data) => {
+        found = parseLap(k, length, data);
+        return found !== null;
+      }),
+    );
+  } catch {
+    return null;
+  }
+  return found;
 }
 export function parseLap(k: string, length: number, data: unknown): Lap | null {
   if (
@@ -145,5 +180,11 @@ export function parseLap(k: string, length: number, data: unknown): Lap | null {
 }
 export function writeLap(k: string, length: number, lap: Lap) {
   const other = readLap(k, length);
-  return other && other.time <= lap.time ? true : write(k, storedLap(k, lap));
+  return other && other.time <= lap.time
+    ? true
+    : write(
+        k,
+        storedLap(k, lap),
+        jsonValidator((v) => !!parseLap(k, length, v)),
+      );
 }

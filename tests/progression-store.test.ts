@@ -30,7 +30,7 @@ function storageFixture() {
 describe('Philadelphia browser saves', () => {
   const earned = createInitialProgression('ff_compact', 86);
 
-  it('moves old saves and recovery slots without overwriting newer data', () => {
+  it('copies old saves and recovery slots without overwriting newer data', () => {
     const disk = storageFixture();
     const old = 'philly-fare:progression:v1';
     disk.data.set(old, JSON.stringify(earned));
@@ -39,9 +39,9 @@ describe('Philadelphia browser saves', () => {
     const store = disk.open();
     expect(store.load()).toEqual(earned);
     expect(store.previous()).toEqual(earned);
-    expect(disk.data.get('redline-fare:progression:v1')).toBe(JSON.stringify(earned));
+    expect(disk.data.get(SAVE_KEY)).toBe(JSON.stringify(earned));
     expect(disk.data.get(SAVE_KEY + ':recovery')).toBe('{broken');
-    expect(disk.data.has(old)).toBe(false);
+    expect(disk.data.get(old)).toBe(JSON.stringify(earned));
     disk.data.set(old, JSON.stringify(createInitialProgression()));
     expect(store.load()).toEqual(earned);
   });

@@ -1,3 +1,5 @@
+import { findStored } from './migrate-storage';
+import { productId } from './shared/storage-keys';
 import { fleet } from './shared/fleet';
 import {
   readTrophy,
@@ -10,7 +12,7 @@ import {
 
 type Port = Pick<Storage, 'getItem' | 'setItem'>;
 type Lock = <T>(work: () => T) => Promise<T>;
-export const trophyPrefix = 'redline-fare:trophies:v1:';
+export const trophyPrefix = productId + ':trophies:v1:';
 export interface Collection {
   readonly items: Trophy[];
   readonly damaged: number;
@@ -39,15 +41,12 @@ export function parseTrophySlot(raw: string, id: string) {
 function readSlot(storage: Port, place: TrophyPlace) {
   const id = trophyId(place),
     primary = trophyPrefix + id;
-  const original = storage.getItem(primary);
-  const item = original && parseTrophySlot(original, id);
-  if (item) return { key: primary, item };
-  // Never overwrite an unreadable original, even during file restoration.
-  const key = primary + ':repair',
-    repair = storage.getItem(key);
-  if (repair === null) return { key: original === null ? primary : key, item: null };
-  const recovered = parseTrophySlot(repair, id);
-  return { key: recovered ? key : null, item: recovered };
+  const { raw, key, damaged } = findStored(
+    storage,
+    primary,
+    (value) => !!parseTrophySlot(value, id),
+  );
+  return { key, item: raw === null ? null : parseTrophySlot(raw, id), damaged: damaged !== null };
 }
 
 function writeSlot(storage: Port, addition: Trophy): Receipt {
@@ -93,9 +92,9 @@ export class TrophyStore {
       const storage = this.storage();
       for (const route of trophyRoutes)
         for (const car of fleet) {
-          const { key, item } = readSlot(storage, { route, car });
+          const { item, damaged: invalid } = readSlot(storage, { route, car });
           if (item) items.push(item);
-          else if (key === null || key.endsWith(':repair')) damaged++;
+          else if (invalid) damaged++;
         }
     } catch {
       return { items, damaged, unavailable: true };

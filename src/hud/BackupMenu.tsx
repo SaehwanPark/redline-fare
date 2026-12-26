@@ -4,7 +4,13 @@ import type { SaveIssue } from '../shared/phase2-types';
 import { VEHICLE_PRESETS } from '../shared/presets';
 import type { Trophy } from '../shared/trophies';
 import type { ProgressionState } from '../shared/progression';
-import { decodeBackup, encodeBackup, MAX_BACKUP_BYTES } from '../shared/save-backup';
+import { transferIssue } from '../migrate-storage';
+import {
+  decodeBackup,
+  encodeBackup,
+  MAX_BACKUP_BYTES,
+  type BackupTarget,
+} from '../shared/save-backup';
 import type { HudSnapshot } from '../shared/types';
 import type { HudActions } from './App';
 import { HudDialog } from './HudDialog';
@@ -101,6 +107,7 @@ export function BackupMenu({
 }) {
   const t = useText();
   const input = useRef<HTMLInputElement>(null);
+  const [target, setTarget] = useState<BackupTarget>('current');
   const [candidate, setCandidate] = useState<Candidate | null>(null);
   const [collection, refreshCollection] = useState(() => actions.onBackupTrophies());
   const [busy, setBusy] = useState(false);
@@ -120,12 +127,12 @@ export function BackupMenu({
     try {
       const latest = actions.onBackupTrophies();
       refreshCollection(latest);
-      const data = await encodeBackup(state.current, latest.items);
+      const data = await encodeBackup(state.current, latest.items, target);
       const anchor = document.createElement('a');
       const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
       window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
       anchor.href = url;
-      anchor.download = `drive-lets-drive-${new Date().toISOString().slice(0, 19).replaceAll(':', '-')}.json`;
+      anchor.download = `drive-lets-drive-${target === 'current' ? '' : 'v' + target + '-'}${new Date().toISOString().slice(0, 19).replaceAll(':', '-')}.json`;
       anchor.click();
       setMessage('Backup ready. Check your Chrome downloads.');
     } catch {
@@ -195,6 +202,30 @@ export function BackupMenu({
             'Back up license, earnings, garage, ratings and trophies. Restoring merges trophies and keeps settings.',
           )}
         </p>
+        {transferIssue && (
+          <p class="transfer-notice" role="alert">
+            {t(
+              'Older saves kept. Download a backup, check free space and reopen the game to retry.',
+            )}
+          </p>
+        )}
+        {!candidate && (
+          <label class="backup-target">
+            {t('Export for')}
+            <select
+              value={target}
+              disabled={busy}
+              onChange={(e) => {
+                setTarget(e.currentTarget.value as BackupTarget);
+                setMessage('');
+              }}
+            >
+              <option value="current">{t('Current version · progress and trophies')}</option>
+              <option value="1.82">{t('1.82.0 · progress and trophies')}</option>
+              <option value="1.67">{t('1.67.1 · progress only, no trophies')}</option>
+            </select>
+          </label>
+        )}
         <div class="backup-comparison">
           <Summary title={t('This tab')} value={state.current} total={collection.items.length} />
           {candidate && (

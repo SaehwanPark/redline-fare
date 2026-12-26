@@ -1,4 +1,5 @@
-import { readStoredValue } from './migrate-storage';
+import { productId } from './shared/storage-keys';
+import { findStored, jsonValidator, putVerified } from './migrate-storage';
 import type { SaveIssue } from './shared/phase2-types';
 import {
   createInitialProgression,
@@ -7,9 +8,16 @@ import {
   type ProgressionState,
 } from './shared/progression';
 
-export const SAVE_KEY = 'redline-fare:progression:v1';
+export const SAVE_KEY = productId + ':progression:v1';
 export const PREVIOUS_SAVE_KEY = SAVE_KEY + ':previous';
 type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+const valid = jsonValidator((v) => !!parseProgressionState(v));
+const anyBytes = () => true;
+function original(storage: SaveStorage) {
+  const slot = findStored(storage, SAVE_KEY, valid, false);
+  return slot.raw ?? slot.damaged;
+}
 
 // Each page owns its in-memory drive. Only replace the exact save it started
 // from, or the last one it successfully wrote.
@@ -30,7 +38,7 @@ export class ProgressionStore {
 
   previous(): ProgressionState | null {
     try {
-      const previous = readStoredValue(this.getStorage(), PREVIOUS_SAVE_KEY);
+      const previous = findStored(this.getStorage(), PREVIOUS_SAVE_KEY, valid).raw;
       return previous === null ? null : parseProgressionState(JSON.parse(previous));
     } catch {
       return null;
@@ -43,28 +51,27 @@ export class ProgressionStore {
     this.needsRecovery = false;
     try {
       const storage = this.getStorage();
-      this.expected = readStoredValue(storage, SAVE_KEY);
-      readStoredValue(storage, PREVIOUS_SAVE_KEY);
-      readStoredValue(storage, SAVE_KEY + ':recovery');
+      const { raw, damaged, temporary } = findStored(storage, SAVE_KEY, valid);
+      this.expected = raw ?? damaged;
+      this.needsRecovery = raw === null && damaged !== null;
+      if (temporary) this.issue = 'unavailable';
+      // Preserve diagnostic bytes, even if they are intentionally unparseable.
+      try {
+        findStored(storage, PREVIOUS_SAVE_KEY, valid);
+        findStored(storage, SAVE_KEY + ':recovery', anyBytes);
+      } catch {
+        this.issue = 'unavailable';
+      }
+      if (raw !== null) return parseProgressionState(JSON.parse(raw))!;
     } catch {
       this.issue = 'unavailable';
-      return createInitialProgression();
-    }
-    if (this.expected !== null) {
-      try {
-        const state = parseProgressionState(JSON.parse(this.expected));
-        if (state) return state;
-      } catch {
-        // Malformed JSON needs the same recovery copy as an invalid save.
-      }
-      this.needsRecovery = true;
     }
     return createInitialProgression();
   }
 
   checkForChange(): void {
     try {
-      if (readStoredValue(this.getStorage(), SAVE_KEY) !== this.expected) this.issue = 'changed';
+      if (original(this.getStorage()) !== this.expected) this.issue = 'changed';
     } catch {
       this.issue = 'unavailable';
     }
@@ -93,30 +100,39 @@ export class ProgressionStore {
       const storage = this.getStorage();
       const next = JSON.stringify(state);
       // The storage event can arrive after this input or settlement.
-      const current = readStoredValue(storage, SAVE_KEY);
+      const live = findStored(storage, SAVE_KEY, valid, false);
+      const current = live.raw ?? live.damaged;
       if (current !== this.expected && (restore || current !== next)) {
         this.issue = 'changed';
         return;
       }
-      if (current !== next) {
-        const copyKey = this.needsRecovery
-          ? SAVE_KEY + ':recovery'
-          : restore
-            ? PREVIOUS_SAVE_KEY
-            : null;
+      if (current !== next || live.temporary) {
+        if (!live.key) throw Error('Save and repair slots are both damaged');
+        let copyKey: string | null = null;
+        if (this.needsRecovery) {
+          const recovery = SAVE_KEY + ':recovery';
+          // Never evict a prior recovery. Only an explicitly confirmed restore
+          // can reuse a damaged primary, after verifying its preserved bytes.
+          if (storage.getItem(recovery) === null) copyKey = recovery;
+        } else if (restore && current !== null && current !== next) {
+          copyKey = findStored(storage, PREVIOUS_SAVE_KEY, valid, false).key;
+          if (!copyKey) throw Error('No available restore point');
+        }
         const previous = copyKey ? storage.getItem(copyKey) : null;
         let copied = false;
         let applied = false;
         try {
           if (copyKey && current !== null) {
-            storage.setItem(copyKey, current);
+            putVerified(storage, copyKey, current);
             copied = true;
           }
-          if (restore && readStoredValue(storage, SAVE_KEY) !== current) {
+          if (original(storage) !== current) {
             this.issue = 'changed';
             return;
           }
-          storage.setItem(SAVE_KEY, next);
+          const replace =
+            restore && this.needsRecovery && copied && storage.getItem(SAVE_KEY) === current;
+          putVerified(storage, replace ? SAVE_KEY : live.key, next);
           applied = true;
         } finally {
           // A quota failure on the second write must not cost the driver

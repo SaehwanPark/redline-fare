@@ -59,7 +59,7 @@ it('restores all eighteen actual drivers and custom opponents independently of s
 
 it('never promotes damaged selections to fixed rival, extra laps or a different car', () => {
   const setup = eventSetup('gp', 'r32');
-  const key = 'redline-fare:circuit:battle:v1';
+  const key = 'drive-lets-drive:circuit:battle:v1';
   const opponent = { kind: 'random', seed: 0 } as const;
   writeEntry(setup, { ...battleChoice, opponent });
   expect(readEntry('battle')?.contest).toEqual({ ...battleChoice, opponent });
@@ -71,7 +71,7 @@ it('never promotes damaged selections to fixed rival, extra laps or a different 
   records.set(key, JSON.stringify({ car: 'evo', setup, field: {} }));
   expect(readEntry('battle')).toBeNull();
   records.set(
-    'redline-fare:circuit:race:v1',
+    'drive-lets-drive:circuit:race:v1',
     JSON.stringify({
       car: 'r32',
       setup,
