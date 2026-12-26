@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.74.0] - 2026-12-25
+
+- Choose City, Circuit or Mountain Pass from the title and find practice below. The city menu groups shifts, exams and the garage, with keyboard and controller focus restored on return.
+
 ## [1.73.0] - 2026-12-25
 
 - Show a continuous forward-up circuit map, numbered rivals, ghost and section markers, and left/right race spotter messages.
