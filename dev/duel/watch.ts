@@ -63,7 +63,7 @@ export async function observeContest(page: Page, url: string, dir: string, battl
         ',false)',
     });
   }
-  await bind(main, /(?=let\{sim:[\w$]+,renderer:[\w$]+\}=([\w$]+),)/g, 'zipSession');
+  await bind(main, /(?=let\{sim:[\w$]+,renderer:[\w$]+\}=([\w$]+)[,;])/g, 'zipSession');
   await bind(main, /setMix\([\w$]+\)\{(?=this\.mix\.master=)/g, 'duelEngine');
   await bind(battle, /(?=this\.judge=new [\w$]+\()/g, 'duelBattle');
   if (!battleOnly)
