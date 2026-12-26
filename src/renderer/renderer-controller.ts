@@ -1,5 +1,5 @@
 import { carId } from '../shared/fleet';
-import { MediaSlot, mediaFor } from '../shared/vehicle-media';
+import { MediaSlot, modelFor } from '../shared/vehicle-media';
 import type { VehicleParts } from './vehicle-parts';
 import { OpponentWheels } from './opponent-wheels';
 import { OpponentShadows } from './opponent-shadows';
@@ -157,12 +157,13 @@ export class RendererController {
   private loadVehicle(preset: Readonly<VehiclePreset>) {
     this.launch.skip();
     this.cameraRig.setVehicle(preset);
-    const media = mediaFor(carId(preset));
+    const id = carId(preset);
+    const media = modelFor(id);
     if (!media) return;
     void this.media.replace(async (signal) => {
       const { prepareVehicle } = await import('./vehicle-parts');
       signal.throwIfAborted();
-      return prepareVehicle(media, this.built.vehicle, this.renderer, signal);
+      return prepareVehicle(media, this.built.vehicle, this.renderer, signal, id);
     });
   }
 
@@ -381,16 +382,16 @@ export class RendererController {
     const road = this.road?.update(this.interpPos);
     if (road) this.marks?.update(target ? null : this.guide, road, snapshot.speedMs);
     const station = road?.track.points[road.index];
-    const roadY = road ? veh.circuitShadow!.update(veh.blobShadow, veh.root, road) : 0;
+    const roadY = road
+      ? veh.circuitShadow!.update(veh.blobShadow, veh.root, road, snapshot.tick === 0)
+      : 0;
     if (!road) {
       veh.blobShadow.position.set(this.interpPos.x, 0.035, this.interpPos.z);
       veh.blobShadow.quaternion.setFromEuler(this.tiltEuler.set(0, yawOfQuat(this.interpQuat), 0));
     }
 
-    // The street is flat at the parked spawn. There is no wheel sample
-    // until the first physics step, which the title intentionally defers.
-    veh.positionWheels(snapshot.wheels, !!city && snapshot.tick === 0);
-    this.media.current?.animate();
+    // Use the rendered road under each wheel only until the first physics sample.
+    veh.positionWheels(snapshot.wheels, (!!city || !!road) && snapshot.tick === 0);
 
     // Phase 0 test box sync
     this.built.testBoxMesh.position.set(
@@ -550,6 +551,7 @@ export class RendererController {
     const driver = !target && city?.titleTime === undefined;
     const rear = driver && this.view.rear;
     const cabin = this.view.display(driver && !rear);
+    this.media.current?.animate(cabin);
     if (city?.titleTime !== undefined)
       this.cameraRig.titleView(this.interpPos, this.interpQuat, city.titleTime);
     else

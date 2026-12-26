@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import type { Cockpit } from './cockpit';
+import type { CarId } from '../shared/fleet';
 import { readMedia, type VehicleMedia } from '../shared/vehicle-media';
 import type { BuiltVehicleMeshes } from './vehicle-rig';
 import type { ActiveRenderer } from './create-renderer';
@@ -6,14 +8,18 @@ import { decodeMaps, decodeModel, releaseModel, type SurfaceMaps } from './vehic
 
 // The legacy vehicle owns the contact solver, signal materials and view
 // switches. Attach only the replacement surfaces and wheel assemblies.
-export function parts(root: THREE.Group, vehicle: BuiltVehicleMeshes) {
+export function parts(
+  root: THREE.Group,
+  vehicle: BuiltVehicleMeshes,
+  expected: CarId = 'fr_coupe',
+) {
   function node(name: string) {
     const part = root.getObjectByName(name);
     if (!part) throw Error('Missing vehicle part ' + name);
     return part;
   }
   const coupe = node('Coupe');
-  if (coupe.userData.model !== 'fr_coupe') throw Error('Wrong vehicle');
+  if (coupe.userData.model !== expected) throw Error('Wrong vehicle');
   const body = node('Body');
   const plate = vehicle.plateMesh.clone();
   const bounds = new THREE.Box3().setFromObject(node('Registration'));
@@ -66,13 +72,32 @@ export function parts(root: THREE.Group, vehicle: BuiltVehicleMeshes) {
     original.set(part, part.visible);
     part.visible = false;
   }
-  function animate() {
+  const cabin = root.getObjectByName('Cabin');
+  const parent = cabin?.parent;
+  const trim = cabin?.getObjectByName('InnerTrim');
+  if (trim) trim.visible = false;
+  const wheel = cabin?.getObjectByName('Handwheel');
+  if (cabin && (!parent || !wheel)) throw Error('Missing driver assembly');
+  let installed: Cockpit | undefined;
+  function display(inside?: Cockpit) {
+    if (!cabin || !wheel || !parent || installed === inside) return;
+    if (installed) {
+      installed.useStock();
+      parent.add(cabin);
+    }
+    if (trim) trim.visible = !!inside;
+    if (inside) inside.useModel(cabin, wheel);
+    installed = inside;
+  }
+  function animate(inside?: Cockpit) {
+    display(inside);
     for (let i = 0; i < 4; i++) {
       const w = wheels[i]!;
       w.spin.rotation.x = w.base.rotation.x;
     }
   }
   return {
+    id: expected,
     finish(textures: SurfaceMaps) {
       maps = textures;
       ground.map = textures.grain;
@@ -96,6 +121,7 @@ export function parts(root: THREE.Group, vehicle: BuiltVehicleMeshes) {
     },
     animate,
     dispose() {
+      display();
       for (const [part, visible] of original) part.visible = visible;
       for (const [mesh, source] of borrowed) mesh.material = source;
       plate.removeFromParent();
@@ -110,10 +136,11 @@ export function parts(root: THREE.Group, vehicle: BuiltVehicleMeshes) {
 export type VehicleParts = ReturnType<typeof parts>;
 
 export async function prepareVehicle(
-  media: VehicleMedia,
+  media: Pick<VehicleMedia, 'shell' | 'grain' | 'finish'>,
   vehicle: BuiltVehicleMeshes,
   renderer: ActiveRenderer,
   signal: AbortSignal,
+  id: CarId,
 ) {
   const [geometry, color, roughness] = await Promise.all([
     readMedia(media.shell, signal),
@@ -123,7 +150,9 @@ export async function prepareVehicle(
   const root = await decodeModel(geometry);
   try {
     signal.throwIfAborted();
-    const prepared = parts(root, vehicle);
+    if (id !== 'fr_coupe' && !root.getObjectByName('Cabin')?.getObjectByName('InnerTrim'))
+      throw Error('Missing cockpit');
+    const prepared = parts(root, vehicle, id);
     prepared.finish(await decodeMaps(renderer, color, roughness, signal));
     return prepared;
   } catch (error) {

@@ -1,3 +1,6 @@
+import { modelFor, readMedia } from '../../src/shared/vehicle-media';
+import { parts } from '../../src/renderer/vehicle-parts';
+import { decodeModel } from '../../src/renderer/vehicle-decoder';
 import { sports, carId } from '../../src/shared/fleet';
 import { mountainPreset } from '../../src/shared/mountain-cars';
 import { legendPreset, legends } from '../../src/shared/circuit/legends';
@@ -57,15 +60,27 @@ export async function studio(group: 'cars' | 'legends' | 'sports' = 'cars') {
         false,
         spec.track ? trackBody : undefined,
       );
+      const media = modelFor(id);
+      const art =
+        media && recordCars
+          ? parts(
+              await decodeModel(await readMedia(media.shell, new AbortController().signal)),
+              car,
+              id,
+            )
+          : undefined;
+      art?.attach();
       car.blobShadow.geometry = floor;
       scene.add(car.root, car.blobShadow, ...car.wheelPivots);
       const y = recordCars
         ? (car.wheelOffsets[0]!.y + car.wheelOffsets[2]!.y) / 2 + car.ghostCompression
         : -spec.halfHeightM + 0.08 - spec.suspension.restLengthM + 0.09;
-      car.blobShadow.position.y = y - spec.wheelRadiusM;
+      const staticLoad = (spec.massKg * 9.81) / (4 * spec.suspension.springRateNm);
+      car.blobShadow.position.y =
+        (art ? car.wheelOffsets[0]!.y + staticLoad : y) - spec.wheelRadiusM;
       car.wheelPivots.forEach((pivot, k) => {
         pivot.position.copy(car.wheelOffsets[k]!);
-        pivot.position.y = y;
+        pivot.position.y = art ? car.wheelOffsets[k]!.y + staticLoad : y;
         if (k < 2 && !recordCars) pivot.rotation.y = 0.14;
       });
       updateSignalLights(car, {
@@ -99,6 +114,7 @@ export async function studio(group: 'cars' | 'legends' | 'sports' = 'cars') {
         }
       }
       if (visible < width * height * 0.16) throw Error('Empty vehicle preview ' + id);
+      art?.dispose();
       scene.remove(car.root, car.blobShadow, ...car.wheelPivots);
       for (const r of resources) r.dispose();
     }

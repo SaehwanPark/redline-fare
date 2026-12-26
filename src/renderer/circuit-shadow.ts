@@ -1,3 +1,4 @@
+import { GridContact } from './grid-contact';
 import * as THREE from 'three';
 import { edge, rise } from '../shared/circuit/ribbon';
 import type { TrackPosition } from '../shared/circuit/track';
@@ -20,6 +21,7 @@ export class CircuitShadow {
     { length: (strips + 1) * across },
     () => new THREE.Vector3(),
   );
+  readonly grid = new GridContact(across, this.surface.length);
   private readonly inverse = new THREE.Quaternion();
   private along = 0;
   private height = 0;
@@ -39,7 +41,7 @@ export class CircuitShadow {
     return true;
   }
 
-  update(mesh: THREE.Mesh, chassis: THREE.Object3D, loc: TrackPosition) {
+  update(mesh: THREE.Mesh, chassis: THREE.Object3D, loc: TrackPosition, grid = false) {
     const origin = chassis.position;
     const { points } = loc.track;
     const start = loc.track.closed
@@ -87,6 +89,7 @@ export class CircuitShadow {
     this.inverse.copy(mesh.quaternion).invert();
     for (let k = 0; k < vertices.length; k++) {
       const p = vertices[k]!;
+      if (grid) this.grid.set(k, p, origin);
       p.y -= roadY;
       p.applyQuaternion(this.inverse).divide(mesh.scale);
     }

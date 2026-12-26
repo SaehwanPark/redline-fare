@@ -1,0 +1,38 @@
+[
+  {
+    "refs": [
+      0,
+      6
+    ],
+    "xy": [
+      0,
+      1
+    ],
+    "yx": [
+      1,
+      0
+    ],
+    "hashes": [
+      "45be8c4cdf697a50d57542fa4051d432e9cdb97d01fe0ed854b5e611a726719e",
+      "eae9c2f2a71b2c11e307e18578ee8f4a453c3a96f684e76e9bf9b98c7f69d18f"
+    ]
+  },
+  {
+    "refs": [
+      1,
+      5
+    ],
+    "xy": [
+      1,
+      0
+    ],
+    "yx": [
+      0,
+      1
+    ],
+    "hashes": [
+      "db0653982d296dc4a1ac7f53ff75bcc6e223add6dacefcf492f5dbae472d37b7",
+      "fe29f60f055645cee148752a4f1d4a29876c1400f35cc5c8a0c5e5170cc1618b"
+    ]
+  }
+]
