@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.87.0] - 2026-12-26
+
+- Introduce a brief rear three-quarter launch view that yields to the first control, a reduced-motion camera setting and earlier sight of uphill exits.
+
 ## [1.86.0] - 2026-12-26
 
 - Keep the car in view at speed with a closer chase camera. Pick the original Far distance in Camera settings without changing the cockpit view or instruments.

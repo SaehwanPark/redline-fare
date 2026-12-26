@@ -92,6 +92,19 @@ export class ChaseClearance {
     this.overhead = 0;
   }
 
+  // The introductory shot may be abandoned. Testing it must not compress
+  // the ordinary follow spring when a building is in the way.
+  hasRoom(car: Vector3, eye: Vector3) {
+    const dx = eye.x - car.x,
+      dz = eye.z - car.z;
+    for (let i = 0; i < this.walls.length; i++) {
+      const b = this.walls[i]!;
+      if (car.y > b.top + 0.4) continue;
+      if (entry(b, car.x - b.x, car.z - b.z, dx, dz, b.shops ? 2.13 : 0.4) < 1) return false;
+    }
+    return true;
+  }
+
   resolve(car: Vector3, eye: Vector3, look: Vector3, dt: number) {
     const dx = eye.x - car.x,
       dz = eye.z - car.z;

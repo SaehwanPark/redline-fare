@@ -73,15 +73,27 @@ export function CameraSettings({
           ? 'In the cockpit, press [ or ] to adjust the vertical angle. Press \\ to reset to 64°.'
           : '운전석에서 [ 또는 ]로 수직 시야각을 조절하세요. \\ 키로 기본값 64°로 돌아갑니다.'}
       </p>
-      <label class="menu-check">
-        <input
-          type="checkbox"
-          name="driving-meter"
-          checked={!view.hideMeter}
-          onChange={() => change({ hideMeter: !view.hideMeter })}
-        />
-        {en ? 'Show on-screen instruments' : '화면 하단 계기 표시'} <kbd aria-hidden="true">I</kbd>
-      </label>
+      <div class="camera-options">
+        <label class="menu-check">
+          <input
+            type="checkbox"
+            name="driving-meter"
+            checked={!view.hideMeter}
+            onChange={() => change({ hideMeter: !view.hideMeter })}
+          />
+          {en ? 'Show on-screen instruments' : '화면 하단 계기 표시'}{' '}
+          <kbd aria-hidden="true">I</kbd>
+        </label>
+        <label class="menu-check">
+          <input
+            type="checkbox"
+            name="reduce-motion"
+            checked={!!view.reduceMotion}
+            onChange={() => change({ reduceMotion: !view.reduceMotion })}
+          />
+          {en ? 'Reduce camera motion' : '카메라 움직임 줄이기'}
+        </label>
+      </div>
     </div>
   );
 }

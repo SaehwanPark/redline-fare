@@ -10,10 +10,15 @@ export class NearChase {
   focus = 0;
   aim = 0;
   fov = 0;
+  private rise = 0;
+
+  reset() {
+    this.rise = 0;
+  }
 
   constructor(private readonly preset: Readonly<VehiclePreset>) {}
 
-  update(t: number, aspect: number, grade: number, reduced: boolean) {
+  update(t: number, aspect: number, grade: number, reduced: boolean, dt = 0) {
     const width = this.preset.halfWidthM;
     const delta = width - 0.875;
     const span = 0.184 - 0.019 * t + delta * (delta < 0 ? 0.095 : 0.126);
@@ -24,7 +29,12 @@ export class NearChase {
     const field = Math.max(1.35, Math.min(aspect, 1.84));
     const gap = Math.max(4, width / (field * lens * span) - 0.16);
     this.distance = this.preset.halfLengthM + gap;
-    this.height = 1.65 + 0.2 * t + Math.min(1.17, Math.abs(grade) * 15);
+    // Lift on the approach and let the road fall away more slowly.
+    // Use seconds rather than frame counts and clear the hold on recovery.
+    const climb = clamp01((grade - 0.006) / 0.025);
+    this.rise = Math.max(0, this.rise - 0.24 * dt, Math.min(this.rise + 1.32 * dt, climb));
+    const flat = 1.65 + 0.2 * t;
+    this.height = flat + Math.max(Math.min(1.17, Math.abs(grade) * 15), (3.36 - flat) * this.rise);
     this.focus = 5.5 + 4 * t;
     const drop = 0.92 - 0.28 * clamp01((width - 1) / 0.15);
     const pitch = Math.atan2(this.height + drop - gap * grade, gap) - Math.atan(0.92 * lens);

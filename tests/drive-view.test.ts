@@ -82,3 +82,28 @@ it('restores distance independently of the legacy hood choice, FOV and meter', (
   expect(new ViewStore(storage).current).toEqual({ mode: 'chase', fov: 71, hideMeter: true });
   expect(readView({ farChase: 'true', fov: 65 })).toEqual({ mode: null, fov: 65 });
 });
+
+it('retains all other view choices through motion reduction, quota denial and retry', () => {
+  const before = { mode: 'cockpit', fov: 67, farChase: true, hideMeter: true };
+  let raw = JSON.stringify(before);
+  let blocked = true;
+  const storage = () => ({
+    getItem: () => raw,
+    setItem: (_: string, value: string) => {
+      if (blocked) throw Error('full');
+      raw = value;
+    },
+  });
+  const prefs = new ViewStore(storage);
+  prefs.change({ reduceMotion: true });
+  expect(prefs.temporary).toBe(true);
+  expect(prefs.current.reduceMotion).toBe(true);
+  expect(new ViewStore(storage).current).toEqual(before);
+  blocked = false;
+  prefs.change({ reduceMotion: true });
+  expect(prefs.temporary).toBe(false);
+  expect(new ViewStore(storage).current).toEqual({ ...before, reduceMotion: true });
+  prefs.change({ reduceMotion: false });
+  expect(new ViewStore(storage).current).toEqual(before);
+  expect(readView({ ...before, reduceMotion: 'yes' })).toEqual(before);
+});

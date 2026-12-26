@@ -27,6 +27,7 @@ import { TIME_STAGE_META } from '../shared/time-cycle';
 import type { RenderPerfStats, VehicleSnapshot } from '../shared/types';
 import type { WorldLayout } from '../shared/world-layout';
 import { DriverView } from './driver-view';
+import { LaunchCamera } from './launch-camera';
 import { ChaseCameraRig } from './camera-rig';
 import { CitySky } from './city-sky';
 import { CityOverlays } from './city-overlays';
@@ -64,6 +65,7 @@ export class RendererController {
   private readonly built: BuiltWhiteboxScene;
   private readonly cityOverlays: CityOverlays | null;
   private readonly cameraRig: ChaseCameraRig;
+  readonly launch = new LaunchCamera();
   readonly view: DriverView;
   private readonly skidMarks: SkidMarkPool;
   private readonly drs: DrsController;
@@ -153,6 +155,7 @@ export class RendererController {
   }
 
   private loadVehicle(preset: Readonly<VehiclePreset>) {
+    this.launch.skip();
     this.cameraRig.setVehicle(preset);
     const media = mediaFor(carId(preset));
     if (!media) return;
@@ -269,7 +272,25 @@ export class RendererController {
     this.skidMarks.clear();
   }
 
+  setReducedMotion(enabled: boolean) {
+    this.cameraRig.reduceMotion = enabled;
+    if (this.cameraRig.reduced) this.launch.skip();
+  }
+
+  beginLaunch(snapshot: Readonly<VehicleSnapshot>) {
+    if (
+      !this.cameraRig.reduced &&
+      this.view.mode === 'chase' &&
+      !this.view.rear &&
+      !this.rivals.length &&
+      snapshot.speedKmh < 0.5
+    )
+      this.launch.begin(this.built.vehicle.footprint.y * 0.5);
+  }
+
   resetVisuals(snapshot: Readonly<VehicleSnapshot>): void {
+    this.launch.restore(this.cameraRig.camera);
+    this.launch.skip();
     this.media.retry();
     this.watched = undefined;
     this.skidMarks.clear();
@@ -524,6 +545,7 @@ export class RendererController {
         (grade * 0.7 + ahead.grade * 0.3) *
         Math.cos(yawOfQuat(this.interpQuat) - Math.atan2(-station.rz, station.rx));
     }
+    this.launch.restore(this.cameraRig.camera);
     // Camera follow
     const driver = !target && city?.titleTime === undefined;
     const rear = driver && this.view.rear;
@@ -541,6 +563,17 @@ export class RendererController {
         snapshot.track ? veh.footprint.y / 2 : undefined,
         rear ? 62 : cabin ? this.view.fov : undefined,
       );
+    if (this.launch.active) {
+      if (
+        !driver ||
+        rear ||
+        this.view.mode !== 'chase' ||
+        snapshot.speedKmh >= 1 ||
+        this.cameraRig.reduced
+      )
+        this.launch.skip();
+      else this.launch.show(this.cameraRig.camera, focus, frameDtSec, this.built.clearance);
+    }
     if (rear) this.view.lookBack(this.cameraRig.camera, focus, rotation);
     else cabin?.update(this.cameraRig.camera, snapshot, focus, rotation, this.glow);
 
