@@ -8,3 +8,6 @@ artifacts/
 tools/osm-pipeline/.venv/
 tools/circuits/__pycache__/
 dev/av/**/__pycache__/
+tools/av/**/__pycache__/
+assets/normalized/
+*.blend[0-9]
