@@ -1,3 +1,4 @@
+import { DriveTrophy } from './drive-trophy';
 import { carId, carName } from './shared/fleet';
 import { alongside } from './shared/circuit/race';
 import { courseMap } from './course-map-store';
@@ -303,7 +304,9 @@ export async function drive(
       hud,
     );
   }
+  const challenge = new DriveTrophy(game?.clean ?? soloRun, { route: setup.id, car: carId(spec) });
   const session = runCenter(controls, {
+    challenge,
     renderer,
     sim,
     competitors: field?.sound,

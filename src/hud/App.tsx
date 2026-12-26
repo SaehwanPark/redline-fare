@@ -4,6 +4,7 @@ import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
 import { useText } from './messages';
 import type { DrivingMode, DrivetrainType, VehicleId } from '../shared/presets';
+import type { Trophy } from '../shared/trophies';
 import type { ProgressionState } from '../shared/progression';
 import type { SceneId, SaveIssue } from '../shared/phase2-types';
 import type { DriverSettings } from '../shared/driver-settings';
@@ -30,7 +31,11 @@ export interface HudActions {
   onOpenSettings(): void;
   onOpenBackup(): void;
   onOpenCredits(): void;
-  onRestoreProgress(progress: ProgressionState): SaveIssue;
+  onRestoreProgress(
+    progress: ProgressionState,
+    items?: readonly Trophy[],
+  ): Promise<SaveIssue | 'trophies'>;
+  onBackupTrophies(): { items: Trophy[]; damaged: number; unavailable: boolean };
   onChangeSettings(changes: Partial<DriverSettings>): void;
   onClosePanel(): void;
   onSelectPreset(id: VehicleId): void;

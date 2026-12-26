@@ -85,3 +85,23 @@
     margin-top: 8px;
   }
 }
+.trophy-retry {
+  position: fixed;
+  bottom: 1.7vh;
+  left: 1.5vw;
+  z-index: 40;
+  width: 23vw;
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #ffbf7b;
+  color: #ffe0b9;
+  background: #3b2112;
+  font:
+    700 clamp(13px, 1.6vh, 18px) / 1.15 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.trophy-retry:focus-visible {
+  outline: 3px solid white;
+}

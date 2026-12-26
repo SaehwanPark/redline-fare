@@ -5,7 +5,10 @@ import type { RendererController, CityRenderInput } from './renderer';
 import type { DriverSettings } from './shared/driver-settings';
 import type { RawInputFrame } from './shared/types';
 
+import type { DriveTrophy } from './drive-trophy';
+
 export interface SessionHooks {
+  challenge?: DriveTrophy;
   sim: HeadlessSimulation;
   renderer: RendererController;
   step(input: Readonly<RawInputFrame>): void;
@@ -118,6 +121,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
       input.readInto(raw, dt);
       alpha = sim.loop.advance(dt, tick);
     }
+    hooks.challenge?.capture();
     const refresh = !paused && (!stopped || !hooks.blocked()) && hooks.settle?.();
     const still = paused || hooks.blocked();
     if (still && !stopped) input.suspend();
@@ -151,9 +155,14 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     stopped = false;
   };
   window.addEventListener('resize', resize);
+  if (hooks.challenge) hooks.challenge.refresh = resize;
   request = requestAnimationFrame(frame);
   function dispose() {
     cancelAnimationFrame(request);
+    if (hooks.challenge) {
+      hooks.challenge.capture();
+      delete hooks.challenge.refresh;
+    }
     window.removeEventListener('resize', resize);
     window.removeEventListener('blur', pause);
     input.suspend();
