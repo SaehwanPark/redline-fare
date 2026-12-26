@@ -1,0 +1,20 @@
+{
+  "ff_compact": ["Honda Civic EG6 SiR", "EG6"],
+  "ff_exec": ["Honda Accord CL9", "CL9"],
+  "fr_coupe": ["Nissan Silvia S15 Spec-R", "S15"],
+  "fr_grand": ["Toyota Supra JZA80 RZ", "JZA80"],
+  "awd_hatch": ["Volkswagen Golf R Mk7", "Golf 7 R"],
+  "awd_rally": ["Subaru WRX STI VA", "VAB"],
+  "rr_targa": ["Porsche 911 Targa 4S 991", "991 Targa 4S"],
+  "rr_classic": ["Porsche 911 Carrera RS 964", "964 RS"],
+  "gc8": ["Subaru Impreza WRX STi Version VI", "GC8 STi VI"],
+  "evo6": ["Mitsubishi Lancer Evolution VI GSR", "Evo VI GSR"],
+  "r32": ["Nissan Skyline GT-R BNR32", "R32 GT-R"],
+  "ae86": ["Toyota Sprinter Trueno GT APEX 3-door", "AE86 Trueno"],
+  "nsx": ["Honda NSX NA1", "NSX NA1"],
+  "gt2": ["Porsche 911 GT2 RS Manthey 991.2", "991.2 GT2 RS MR"],
+  "gt3": ["Porsche 911 GT3 RS Manthey 992.1", "992.1 GT3 RS MR"],
+  "idr": ["Volkswagen ID.R Nordschleife", "ID.R"],
+  "one": ["Mercedes-AMG ONE Race Plus", "AMG ONE"],
+  "evo": ["Porsche 919 Hybrid Evo", "919 Evo"]
+}
