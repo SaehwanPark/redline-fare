@@ -1,4 +1,4 @@
-import { guidePaces, type GuidePace } from './guide';
+import { guidePaces, type GuidePace, type GuideOptions } from './guide';
 import { ghostChoices, referenceId, type GhostChoice } from './challenge';
 import type { Track } from './track';
 import { legendPreset, legends, type Legend } from './legends';
@@ -26,7 +26,7 @@ export const courses = [
   { id: 'south', name: 'Südschleife', year: '1968 · Historic Reconstruction' },
 ] as const;
 export type CourseId = (typeof courses)[number]['id'];
-export interface Setup {
+export interface Setup extends GuideOptions {
   id: CourseId;
   group: 'road' | 'legends';
   filter: 'all' | 'road' | 'legends';
@@ -39,7 +39,6 @@ export interface Setup {
   attack: boolean;
   live: boolean;
   roadGhost: GhostChoice;
-  guide: boolean;
   guidePace: GuidePace;
   hood: boolean;
   practice: number | null;
@@ -62,6 +61,7 @@ export function parseSetup(value: unknown): Setup {
     roadGhost:
       ghostChoices.find((c) => c === r.roadGhost) ?? (r.ghost === false ? 'off' : 'personal'),
     guide: r.guide !== false,
+    guideDetail: r.guideDetail === true,
     guidePace: guidePaces.find((pace) => pace === r.guidePace) ?? 'sport',
     hood: r.hood === true,
     car: isVehicleId(r.car) ? r.car : 'ff_compact',

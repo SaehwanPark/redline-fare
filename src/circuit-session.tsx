@@ -104,7 +104,11 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       )
         return;
       if (e.code === 'Escape') back();
-      else if (e.target instanceof HTMLSelectElement) return;
+      else if (
+        e.target instanceof HTMLSelectElement &&
+        !(e.code === 'KeyN' && e.target.matches('.guide-mode'))
+      )
+        return;
       else if (lobby) {
         if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) void go();
       } else if (e.code === 'KeyB') selectContest(battleChoice);

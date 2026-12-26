@@ -1,3 +1,4 @@
+import type { GuideOptions } from './circuit/guide';
 import { STOCK_ASSISTS, type DriverSettings } from './driver-settings';
 import { PHYSICS_VERSION } from './circuit/timing';
 import { mountainPreset, type MountainCar } from './mountain-cars';
@@ -10,6 +11,7 @@ export interface MountainDuel {
   opponent: MountainCar | null;
 }
 export interface MountainSetup {
+  guidance?: GuideOptions;
   duel?: MountainDuel | null;
   drill: Drill | null;
   uphill: boolean;

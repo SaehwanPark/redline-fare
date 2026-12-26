@@ -51,7 +51,7 @@ export async function driveMountain(
   if (run.replay) renderer.followGhost(run.replay);
   const guide = (renderer.guide = new CornerGuide(
     track,
-    true,
+    setup.guidance?.guide ?? true,
     guideProfile(sim.getPreset(), 'Sport', STOCK_ASSISTS),
     'safe',
   ));
@@ -236,6 +236,7 @@ export async function driveMountain(
       controls: {
         onToggleNav3d: () => {
           guide.enabled = !guide.enabled;
+          if (setup.guidance) setup.guidance.guide = guide.enabled;
         },
       },
       menu(e) {

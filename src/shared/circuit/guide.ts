@@ -1,5 +1,25 @@
 import type { Track, TrackPosition } from './track';
 
+export interface GuideOptions {
+  guide: boolean;
+  guideDetail: boolean;
+}
+export type GuideMode = 'off' | 'compact' | 'detail';
+export function guideMode(s: GuideOptions): GuideMode {
+  return !s.guide ? 'off' : s.guideDetail ? 'detail' : 'compact';
+}
+export function chooseGuide(s: GuideOptions, mode: GuideMode): GuideOptions {
+  return {
+    guide: mode !== 'off',
+    guideDetail: mode === 'detail' || (mode === 'off' && s.guideDetail),
+  };
+}
+function severity(curve: number) {
+  const k = Math.abs(curve);
+  // Heading change per metre. These shape labels never affect the pace plan.
+  return k >= 1 / 30 ? 3 : k >= 1 / 75 ? 2 : k >= 1 / 165 ? 1 : 0;
+}
+
 export const guidePaces = ['safe', 'sport', 'limit'] as const;
 export type GuidePace = (typeof guidePaces)[number];
 export interface GuideProfile {
@@ -146,6 +166,10 @@ export class CornerGuide {
   private readonly extra: number;
   private lastCorner = -1;
   direction = 0;
+  severity = 0;
+  nextDirection = 0;
+  nextSeverity = 0;
+  nextDistance = 0;
   targetKmh = 0;
   distance = 0;
   brake = false;
@@ -164,6 +188,7 @@ export class CornerGuide {
   }
 
   update(loc: Readonly<TrackPosition>, speed: number) {
+    this.severity = this.nextSeverity = this.nextDirection = this.nextDistance = 0;
     this.direction = this.distance = this.targetKmh = 0;
     const braking = this.brake;
     this.brake = false;
@@ -198,5 +223,12 @@ export class CornerGuide {
     this.direction = Math.sign(this.signed[k]!);
     this.targetKmh = Math.max(1, Math.round(target * 3.6));
     this.distance = Math.ceil(d / 5) * 5;
+    this.severity = severity(this.signed[k]!);
+    if (this.corners.length < 2 || (!closed && i + 1 >= this.corners.length)) return;
+    const next = this.corners[(i + 1) % this.corners.length]!;
+    const gap = points[next]!.s - points[k]!.s;
+    this.nextDirection = Math.sign(this.signed[next]!);
+    this.nextSeverity = severity(this.signed[next]!);
+    this.nextDistance = Math.ceil((gap < 0 ? length + gap : gap) / 5) * 5;
   }
 }

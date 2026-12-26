@@ -1,3 +1,4 @@
+import { GuidePicker } from './GuidePicker';
 import { guidePaces } from '../shared/circuit/guide';
 import { CompetitionMusic, type MusicLevel } from './CompetitionMusic';
 import { BattlePair } from './BattlePair';
@@ -153,16 +154,7 @@ export function CircuitMenu({
   const paceNames = en ? ['Safe', 'Sport', 'Limit'] : ['안전 주행', '스포츠', '한계 주행'];
   const guide = (
     <div class="ct-guidance">
-      <label class="ct-ghost-toggle">
-        <input
-          class="ct-guide-enabled"
-          type="checkbox"
-          checked={s.guide}
-          aria-keyshortcuts="N"
-          onChange={() => change({ ...s, guide: !s.guide })}
-        />
-        {t('코너 안내', 'Corner guide')} <kbd>N</kbd>
-      </label>
+      <GuidePicker en={en} options={s} change={(v) => change({ ...s, ...v })} />
       <select
         class="ct-guide-pace"
         value={s.guidePace}

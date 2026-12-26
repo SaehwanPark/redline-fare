@@ -1,0 +1,42 @@
+[
+  {
+    "id": "gp",
+    "direction": "forward",
+    "ticks": 22779,
+    "turns": 16055,
+    "braking": 5013,
+    "sha256": "566a3ecb694f09080d06d5d3024034f74d37baf24b97162f8ec3a88f0346fe03"
+  },
+  {
+    "id": "north",
+    "direction": "forward",
+    "ticks": 92577,
+    "turns": 78772,
+    "braking": 17913,
+    "sha256": "099844b949f7cf61ba09dc3eb2343330ba6038d382de5a17c5bb551a379c2773"
+  },
+  {
+    "id": "south",
+    "direction": "forward",
+    "ticks": 34325,
+    "turns": 20939,
+    "braking": 5377,
+    "sha256": "9eed236bcfd1e05d06ef8e42aba26579f58d6b241ed0efaa7275497eef9320cd"
+  },
+  {
+    "id": "haruna",
+    "direction": "forward",
+    "ticks": 41159,
+    "turns": 37226,
+    "braking": 16677,
+    "sha256": "7e4abe7875baefd65f7ac7a4865d42e1c545ef945cbed46b972fce896c650744"
+  },
+  {
+    "id": "haruna",
+    "direction": "reverse",
+    "ticks": 41159,
+    "turns": 35832,
+    "braking": 17416,
+    "sha256": "dbce2a724e18741b60511051c7faf31b016849e0bff43db6acbfe71747b102ae"
+  }
+]
