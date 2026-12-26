@@ -26,6 +26,14 @@
 - `node --import tsx dev/drive/guide-views.ts`는 양쪽 Chrome에서 Classic 출발 후 두 차를 다섯 단면 간격으로 배치한다. GP 182·264, 하루나산 하행 2225·2260, 상행 914·1750번 단면에 32·6m/s로 진입한 상태를 재현한다. GP 고갯마루의 보닛 시점은 수직 시선 입력 −0.19를 적용한다. 양방향의 좌우 연속 굽이와 낮·심야에서 안내의 가로 범위에 들어온 4~46단면 앞 도로 중심의 투영점과 선행차의 가시 픽셀을 대조한다. 끄기·다시 켜기·플레이어 결승 주입 뒤 HUD와 노면 화살표를 함께 확인한다. 화면과 차량 마스크는 `artifacts/drive/53b`에, [표시 위치와 교차 픽셀 수](data/drive/53b/guide.json.gz)는 압축한 JSON에 남긴다.
 - `node --import tsx dev/duel/guide-ui.ts`와 `node --import tsx dev/mountain/advice.ts`는 메뉴의 선택과 N 전환, 이전 설정을 확인한다. `node --import tsx dev/drive/budget.ts --detail --drive --routes=race,mountain`으로 심야의 자세히 설정을 측정한다. `node --import tsx dev/drive/audit.ts docs/data/drive/53b race mountain`은 보관한 실시간 표본을 검산한다.
 
+<a id="pass-map"></a>
+
+### 하루나산 진행 지도 확인
+
+- `pnpm exec vitest run tests/course-window.test.ts`는 양방향의 3,235단면씩에서 전방과 지나온 도로의 순서·방향·간격을 대조한다. 하행 단면 772·828은 평면 거리 21.96m, 고도 차 6.03m, 코스 거리 차 166.43m다. 저속에서 뒤쪽 단면은 전방 150m 밖에 있고 144km/h에서 범위에 들어온다. 진행 위치는 그대로다.
+- `node --import tsx dev/drive/pass-map.ts`는 800×500·1440×900·1920×1080의 낮과 심야, 추적과 보닛을 분산한다. Classic 시드 71의 초기 후행 배치와 주행 시작 후 32m/s로 배치한 헤어핀(하행 2225·상행 914, 상대는 5단면 앞)을 쓴다. 시점과 조명은 검사에서 지정한다. 접촉 추월 상태열을 주입한 다음 실제 교대 150틱을 진행해 다음 배치를 확인한다. 지도를 끄고 40회 갱신한 뒤 그리기 횟수, 재접속 뒤 설정과 기존 도심 설정 원문을 대조한다.
+- 같은 Chrome에서 별도 검증 시드 41001의 AI 입력으로 양방향 2,940m 주행 후 복구, 3종 연습의 출발과 결승, 왕복의 다운힐 완주와 자동 제동 후 업힐 첫 표시를 확인한다. [거리·방향과 지도 안 차량 픽셀](data/drive/54a/maps.json.gz), 화면과 마스크는 각각 저장소와 `artifacts/drive/54a`에 있다. `node --import tsx dev/mountain/duel.ts`와 `--rival`은 배포용 빌드에서 메뉴와 실제 조작을 재검사한다. `node --import tsx dev/drive/budget.ts --detail --drive --routes=mountain`으로 측정하고 `node --import tsx dev/drive/audit.ts docs/data/drive/54a mountain`으로 검산한다.
+
 ## 51A · #203 · 1.68.0
 
 57b5613에서 삭제 상태였던 package.json은 48e15ef의 원본을 복원했다. pnpm install --frozen-lockfile 후 `pnpm exec vitest run tests/battle* tests/circuit-decks* tests/mountain-{pass,rivals}*` 92건 통과. tests/battle-pass.test.ts의 무작위성 없는 120Hz 상태열은 실제 GP·하루나 양방향의 마지막 150m부터 140m를 사용한다. 두 역할에서 4m 초과 120틱 유지 후 250틱 단독 이탈 시 기존 6건 모두 인정이 사라졌다. 수정 뒤 48조건을 두 번씩 재생해 양측 거리·접촉·노면·결승·판정이 일치하고 540틱 후행 선착이 유지됐다. 접촉·이탈 중 시도와 단순 겹침은 교대, 완전 분리 후 재추월은 승리, 실격은 우선했다. 후속 대기는 tests/battle.test.ts에서 별도로 확인했다.
@@ -49,3 +57,7 @@
 ## 53B · #208 · 1.71.0
 
 1.70.0(66c87d8) 대비 [코너 안내 검사](#corners)의 231,999틱과 별도 시드 71의 5경로 실제 완주 284,306틱에서 주행별 대조값이 일치했다. 완주 중 감속 46,854틱, 상태 전환 362회. Chrome 159 양쪽에서 96장면의 안내·차량 교차와 잘림 0건, 도로 중심과 최소 57.71px 여유, 시선에 따른 위치 보정 6건. 끄기와 결승 뒤 잔상 0건. 계약 83건과 1440×900 심야 자세히 4조건 각 60초에서 p95 16.7~16.8ms, p99 16.8ms, 최대 77콜, 초기 15.01MiB 통과.
+
+## 54A · #209 · 1.72.0
+
+1.71.0(898d416) 대비 [시드 71·41001 지도 검사](#pass-map)에서 하행·상행 6,470단면의 방향과 3종 연습 12회, 교대·복구·왕복 10건의 첫 갱신이 일치했다. 보닛 시점에서 위치 보정 뒤 48장면의 차량 겹침 0px, 끄기 후 갱신당 그리기 0회, 도심 내비게이션 설정 유지. 계약 37건, Chrome 159 심야 산길 1440×900 각 60초에서 p95 16.7~16.8ms, p99 16.8ms, 최대 74콜, 초기 15.02MiB 통과.

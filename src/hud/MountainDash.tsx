@@ -11,15 +11,20 @@ export function mountainDash(
   en: boolean,
   detail: boolean,
   top: number,
+  tip: string | false,
 ) {
   return (
     <>
       {active && <CornerAdvice en={en} guide={guide} detail={detail} top={top} left={left} />}
       <DriveMeter kind="mp-speed" language={en ? 'en' : 'ko'} source={v}>
         {v.penalty && <div class="is-red">{en ? 'Power limited' : '출력 제한'}</div>}
-        <small>
-          {v.drivetrain} · {v.drivingMode}
-        </small>
+        {tip ? (
+          <p class="mp-tip">{tip}</p>
+        ) : (
+          <small>
+            {v.drivetrain} · {v.drivingMode}
+          </small>
+        )}
       </DriveMeter>
     </>
   );

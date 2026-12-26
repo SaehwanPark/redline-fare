@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.72.0] - 2026-12-25
+
+- Show a direction-up mountain map with a speed-sensitive route window, segment gates, live opponents and a saved K toggle.
+
 ## [1.71.0] - 2026-12-25
 
 - Add compact and detailed corner cues with linked bend previews, projected clearance and synchronized finish visibility on circuits and both mountain routes.

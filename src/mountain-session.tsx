@@ -1,3 +1,5 @@
+import { courseMap } from './course-map-store';
+import { MapSwitch } from './hud/RouteMap';
 import { GuidePicker } from './hud/GuidePicker';
 import { render } from 'preact';
 import { parseTrack, reverseRoute, type Track } from './shared/circuit/track';
@@ -38,7 +40,12 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
     function key(e: KeyboardEvent) {
       if (e.repeat) return;
       if (e.code === 'Escape') close();
-      if (e.code === 'KeyN' && !loading) {
+      if (!loading && courseMap.shortcut(e)) {
+        e.preventDefault();
+        draw();
+        return;
+      }
+      if (e.code === 'KeyN' && !loading && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         guidance.guide = !guidance.guide;
         draw();
@@ -147,15 +154,18 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
       render(
         <main class="mp-screen hud-interactive">
           <section class={duel ? 'mp-menu mp-pair' : 'mp-menu'}>
-            <GuidePicker
-              options={guidance}
-              en={en}
-              disabled={loading}
-              change={(v) => {
-                Object.assign(guidance, v);
-                draw();
-              }}
-            />
+            <div class="mp-options">
+              <MapSwitch en={en} change={draw} disabled={loading} />
+              <GuidePicker
+                options={guidance}
+                en={en}
+                disabled={loading}
+                change={(v) => {
+                  Object.assign(guidance, v);
+                  draw();
+                }}
+              />
+            </div>
             <small>33 / GUNMA · JAPAN</small>
             <h1>{en ? 'Mount Haruna' : '하루나산'}</h1>
             <p>
