@@ -1,5 +1,8 @@
 import type { Track, TrackPosition } from './track';
 
+export function forwardRange(speed: number) {
+  return 150 + Math.min(250, Math.max(0, (speed - 10) * 6.25));
+}
 // HUD coordinates in a 210 × 148 drawing. One scratch window per mounted
 // map. Each stored vertex lies on the selected route in station order.
 export class CourseWindow {
@@ -95,7 +98,7 @@ export class CourseWindow {
   update(loc: Readonly<TrackPosition>, speed: number, start: number, finish: number) {
     const points = this.track.points;
     const s = (this.here = Math.max(points[0]!.s, Math.min(loc.s, points[points.length - 1]!.s)));
-    this.ahead = 150 + Math.min(250, Math.max(0, (speed - 10) * 6.25));
+    this.ahead = forwardRange(speed);
     this.from = Math.max(points[0]!.s, s - this.ahead * 0.3);
     this.to = Math.min(points[points.length - 1]!.s, s + this.ahead);
     this.start = start;
@@ -116,7 +119,9 @@ export class CourseWindow {
       top = Math.min(top, this.y[i]!);
       bottom = Math.max(bottom, this.y[i]!);
     }
-    this.scale = Math.min(88 / this.ahead, 180 / (right - left || 1), 118 / (bottom - top || 1));
+    // Fit the whole distance window, even when multiple bends fold into
+    // a small area. Cap magnification as the remaining road runs out.
+    this.scale = Math.min(264 / this.ahead, 180 / (right - left || 1), 118 / (bottom - top || 1));
     this.cx = Math.max(15 - left * this.scale, Math.min(105, 195 - right * this.scale));
     this.cy = Math.max(15 - top * this.scale, Math.min(102, 133 - bottom * this.scale));
     for (let i = 0; i < this.count; i++) {

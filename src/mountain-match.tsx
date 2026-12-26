@@ -1,3 +1,5 @@
+import { courseMap } from './course-map-store';
+import { RouteMap } from './hud/RouteMap';
 import { render } from 'preact';
 import type { RivalMatch } from './mountain-rival-store';
 import { rivalResult } from './hud/MountainRival';
@@ -49,7 +51,8 @@ export async function driveBattle(
   const v = sim.getSnapshot(),
     car = field.cars[0]!;
   const label = setup.drill ? { ...route, name: drillLabel(setup.drill, en) } : route;
-  let idle = true,
+  let pausedNow = false,
+    idle = true,
     settled = false,
     leaving = false;
   function settle() {
@@ -77,6 +80,7 @@ export async function driveBattle(
     draw(false);
   }
   function draw(paused: boolean) {
+    pausedNow = paused;
     guide.update(car.loc, v.speedMs);
     const panels = battlePanels(
       judge,
@@ -118,6 +122,16 @@ export async function driveBattle(
           </div>
         )}
         <div class="mp-hud">
+          {courseMap.enabled && !paused && (
+            <RouteMap
+              hood={renderer.hoodView}
+              loc={car.loc}
+              car={v}
+              section={route}
+              en={en}
+              field={field.cars}
+            />
+          )}
           {mountainDash(
             renderer.spectator ?? v,
             guide,
@@ -126,9 +140,7 @@ export async function driveBattle(
             en,
             !!setup.guidance?.guideDetail,
             renderer.adviceHeight(),
-          )}
-          {idle && !paused && !game.over && (
-            <p class="mp-tip">{en ? 'W Start · Esc Pause' : 'W 출발 · Esc 일시정지'}</p>
+            idle && !paused && !game.over && (en ? 'W Start · Esc Pause' : 'W 출발 · Esc 일시정지'),
           )}
         </div>
         {match && settled
@@ -163,6 +175,10 @@ export async function driveBattle(
         },
       },
       menu(e) {
+        if (courseMap.shortcut(e)) {
+          if (!e.repeat) draw(pausedNow);
+          return true;
+        }
         if (settled) {
           if (e.code === 'Escape' && !e.repeat) leave();
           if (e.code === 'Enter' && !e.repeat && !(e.target instanceof HTMLButtonElement)) next();

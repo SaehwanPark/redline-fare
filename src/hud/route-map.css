@@ -1,0 +1,62 @@
+.route-map {
+  position: absolute;
+  left: clamp(12px, 1.85vw, 36px);
+  bottom: clamp(10px, 2.2vh, 25px);
+  width: clamp(162px, min(19vw, 32vh), 254px);
+  border: 1px solid #accfeb4d;
+  background: linear-gradient(150deg, #0b1e34df, #061525ee);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px #00163433;
+  color: #d2e5f6;
+  font:
+    700 clamp(11px, 1.42vh, 16px)/1.25 Figtree,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  pointer-events: none;
+}
+.route-map canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-image: radial-gradient(#a9bfc62e 0.85px, transparent 1px);
+  background-size: 1.22em 1.22em;
+}
+.route-scale {
+  display: flex;
+  align-items: center;
+  gap: 0.36em;
+  background: #07152a96;
+  border-top: 1px solid #83cbe82e;
+  padding: 0.42em 0.72em;
+}
+.route-scale div {
+  margin-left: auto;
+  color: #9bffea;
+}
+.route-scale kbd,
+.map-switch kbd {
+  font: inherit;
+  border: 1px solid #c2d4ed77;
+  border-radius: 4px;
+  padding: 0 0.24em;
+}
+.mp-menu .map-switch {
+  display: flex;
+  gap: 0.45em;
+  cursor: pointer;
+  font-size: 14px;
+}
+.map-switch input {
+  margin: 0;
+  accent-color: #65e8d1;
+}
+.map-switch em {
+  font-size: 0.84em;
+  color: #ffdb94;
+}
+
+.route-map[data-hood='true'] {
+  bottom: 26vh;
+}

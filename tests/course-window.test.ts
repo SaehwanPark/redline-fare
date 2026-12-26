@@ -37,6 +37,32 @@ describe('mountain route window', () => {
         }
       }
     });
+    it('does not jump to the neighbouring level of the switchbacks ' + direction, () => {
+      const map = new CourseWindow(track),
+        loc = new TrackPosition(track, 0);
+      // The two centre lines are just 21.96 m apart in plan, but are
+      // 6.03 m apart vertically and 166.43 m apart along the route.
+      const first = direction === 'forward' ? 772 : points.length - 1 - 828;
+      const next = first + 56,
+        a = points[first]!,
+        b = points[next]!;
+      expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(22);
+      expect(Math.abs(a.y - b.y)).toBeGreaterThan(6);
+      loc.update(a, first);
+      map.update(loc, 0, 0, track.length);
+      expect(map.at(b.s)).toBe(false);
+      map.update(loc, 40, 0, track.length);
+      expect(map.at(b.s)).toBe(true);
+      expect(map.here).toBeCloseTo(a.s);
+      for (let i = first + 1; i <= next; i++) {
+        const before = map.here;
+        loc.update(points[i]!);
+        map.update(loc, 40, 0, track.length);
+        expect(map.here - before).toBeGreaterThan(0);
+        expect(map.here - before).toBeLessThan(4);
+      }
+      expect(map.here).toBeCloseTo(b.s);
+    });
     it('points along the road at every measured station ' + direction, () => {
       const m = new CourseWindow(track),
         loc = new TrackPosition(track, 0);

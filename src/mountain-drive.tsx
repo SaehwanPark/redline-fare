@@ -1,3 +1,5 @@
+import { courseMap } from './course-map-store';
+import { RouteMap } from './hud/RouteMap';
 import type { TimedTrip } from './mountain-trip';
 import { FIXED_DT, type RawInputFrame } from './shared/types';
 import { mountainDash } from './hud/MountainDash';
@@ -142,6 +144,15 @@ export async function driveMountain(
           )}
           {invalid && <strong>{en ? 'Invalid run' : '기록 무효'}</strong>}
         </aside>
+        {courseMap.enabled && !paused && (
+          <RouteMap
+            hood={renderer.hoodView}
+            loc={clock.loc}
+            car={v}
+            section={run.section}
+            en={en}
+          />
+        )}
         {mountainDash(
           v,
           guide,
@@ -150,20 +161,19 @@ export async function driveMountain(
           en,
           !!setup.guidance?.guideDetail,
           renderer.adviceHeight(),
-        )}
-        {trip?.stage === 'braking' && !paused && (
-          <p class="mp-tip">{en ? 'Braking for turnaround…' : '자동 제동 중…'}</p>
-        )}
-        {idle && !paused && (
-          <p class="mp-tip">
-            {en
-              ? 'W Accelerate S Brake A D Steer R ' +
-                (trip ? 'Restart trip' : run.timer ? 'Restart' : 'Recover') +
-                ' Esc Pause'
-              : 'W 가속 S 제동 A D 조향 R ' +
-                (trip ? '왕복 재시작' : run.timer ? '재시작' : '복귀') +
-                ' Esc 일시정지'}
-          </p>
+          !paused &&
+            (trip?.stage === 'braking'
+              ? en
+                ? 'Braking for turnaround…'
+                : '자동 제동 중…'
+              : idle &&
+                (en
+                  ? 'W Accelerate S Brake A D Steer R ' +
+                    (trip ? 'Restart trip' : run.timer ? 'Restart' : 'Recover') +
+                    ' Esc Pause'
+                  : 'W 가속 S 제동 A D 조향 R ' +
+                    (trip ? '왕복 재시작' : run.timer ? '재시작' : '복귀') +
+                    ' Esc 일시정지')),
         )}
         {(done || paused) && (
           <div class="mp-screen mp-stop hud-interactive">
@@ -249,6 +259,10 @@ export async function driveMountain(
         },
       },
       menu(e) {
+        if (courseMap.shortcut(e)) {
+          if (!e.repeat) draw(pausedNow);
+          return true;
+        }
         if (trip && e.code === 'KeyR') {
           if (!e.repeat) retry();
           return true;
