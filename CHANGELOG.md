@@ -5,7 +5,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 
 ## [1.78.0] - 2026-12-25
 
-- Race and battle across three circuits and both mountain directions with 18 selectable cars. Restore custom opponents separately from solo settings and match class grids to measured vehicle pace.
+- Choose from 18 cars for circuit races and battles on three circuits or either mountain route. Restore custom opponents separately from solo settings and match class grids to measured vehicle pace.
 
 ## [1.77.0] - 2026-12-25
 
