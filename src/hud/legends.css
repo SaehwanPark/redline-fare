@@ -21,10 +21,10 @@
   background: var(--gold);
   color: #0b1b2e;
 }
-.ct-art .ct-sport-car {
+.ct-showroom.ct-sport-car {
   background-image: url('/circuits/sports.webp');
 }
-.ct-art .ct-legend-car {
+.ct-showroom.ct-legend-car {
   background-image: url('/circuits/legends.webp');
 }
 .ct-fixed {

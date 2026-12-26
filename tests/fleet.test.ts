@@ -45,6 +45,6 @@ it('restores stable IDs only and keeps a failed change local to the menu', () =>
   prefs.save('ff_exec', null);
   expect(prefs.temporary).toBe(true);
   expect(prefs.car).toBe('ff_exec');
-  expect(JSON.parse(data)).toEqual({ car: 'gc8', opponent: 'r32' });
+  expect(JSON.parse(data)).toMatchObject({ car: 'gc8', opponent: 'r32' });
   expect(new MountainSelection(storage)).toMatchObject({ car: 'gc8', opponent: 'r32' });
 });

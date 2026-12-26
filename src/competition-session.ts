@@ -1,4 +1,4 @@
-import { competitionCar } from './shared/circuit/setup';
+import { selectedCar } from './shared/circuit/setup';
 import type { Race } from './core/competition/race';
 import { Battle } from './core/competition/battle';
 import { openCompetition, type CompetitionBook } from './competition-store';
@@ -15,7 +15,7 @@ export class CompetitionLobby {
     const { crown, rivals: progress } = this.book.results;
     this.page = {
       tab: 'crown',
-      model: crown?.model ?? competitionCar(solo),
+      model: crown?.model ?? selectedCar(solo),
       selected: Math.min(rivals.length - 1, progress.cleared),
       leader: 1,
       reset: false,

@@ -40,7 +40,6 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       menu();
     }
     function selectContest(next: Contest | null) {
-      if (next && setup.group === 'sports') return;
       if (next?.kind === 'battle') {
         if (next === battleChoice) next = duel;
         else duel = next;

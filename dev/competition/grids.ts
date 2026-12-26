@@ -16,6 +16,7 @@ import { courses, parseSetup } from '../../src/shared/circuit/setup';
 import { levels } from '../../src/shared/circuit/difficulty';
 import { raceGrid } from '../../src/core/competition/grid';
 import { isVehicleId } from '../../src/shared/presets';
+import { carGroup, isCar } from '../../src/shared/fleet';
 import { runRace } from './race-run';
 const [course, size, name, seedText, variantText] = process.argv.slice(2);
 const c = courses.findIndex((t) => t.id === course);
@@ -31,11 +32,13 @@ const trial = process.argv.includes('--trial');
 const track = readTrack(id);
 const index = ((c * 4 + n) * 4 + l) * 3 + variant;
 const model = models[(index * 5) % models.length]!;
+assert(isCar(model));
 const setup = parseSetup({
   id,
   car: model,
   legend: model,
-  group: isVehicleId(model) ? 'road' : 'legends',
+  group: carGroup(model),
+  sport: model,
 });
 const config = raceChoice(id);
 config.seed = seed;

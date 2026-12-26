@@ -13,7 +13,7 @@ import { lineUp } from '../src/data/circuit-grid';
 import { raceGrid } from '../src/core/competition/grid';
 import { oneMake, Race } from '../src/core/competition/race';
 import { parseSetup, courses, circuitPreset } from '../src/shared/circuit/setup';
-import { isVehicleId } from '../src/shared/presets';
+import { eventSetup } from '../src/shared/circuit/events';
 import { readTrack } from '../dev/legends/run';
 import { circuitLayout } from '../src/shared/circuit/track';
 import { HeadlessSimulation } from '../src/core';
@@ -44,12 +44,7 @@ describe('race roster and limits', () => {
     for (const { id } of courses)
       for (const level of levels)
         for (const m of models) {
-          const setup = parseSetup({
-            id,
-            group: isVehicleId(m) ? 'road' : 'legends',
-            car: m,
-            legend: m,
-          });
+          const setup = eventSetup(id, m);
           const drivers = lineUp(setup, {
             ...raceChoice(id),
             format: 'class',

@@ -1,16 +1,11 @@
 import { lineUp } from '../../data/circuit-grid';
 import type { Track } from '../../shared/circuit/track';
 import { circuitPreset, type Setup } from '../../shared/circuit/setup';
-import { legendPreset } from '../../shared/circuit/legends';
+import { mountainPreset as stock } from '../../shared/mountain-cars';
 import { styles } from '../../shared/circuit/difficulty';
-import { sharedLimit, gridSizes, type RaceSetup, type Model } from '../../shared/circuit/grid';
-import { isVehicleId, VEHICLE_PRESETS } from '../../shared/presets';
+import { sharedLimit, gridSizes, type RaceSetup } from '../../shared/circuit/grid';
 import { validLaps } from '../../shared/circuit/race';
 import { stationBefore, type Entry } from './field';
-
-function stock(model: Model) {
-  return isVehicleId(model) ? VEHICLE_PRESETS[model] : legendPreset(model);
-}
 
 export function raceGrid(track: Track, s: Setup, r: RaceSetup): Entry[] {
   const drivers = lineUp(s, r);
