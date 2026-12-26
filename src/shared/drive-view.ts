@@ -17,12 +17,14 @@ export interface ViewPreferences {
   readonly fov: number;
   readonly hideMeter?: boolean;
   readonly farChase?: boolean;
+  readonly reduceMotion?: boolean;
 }
 export function readView(value: unknown): ViewPreferences {
   const data = value && typeof value === 'object' ? value : {};
   const mode = 'mode' in data ? data.mode : null;
   const fov = 'fov' in data ? data.fov : null;
   return {
+    ...('reduceMotion' in data && data.reduceMotion === true ? { reduceMotion: true } : {}),
     ...('farChase' in data && data.farChase === true ? { farChase: true } : {}),
     ...('hideMeter' in data && data.hideMeter === true ? { hideMeter: true } : {}),
     mode: cameraViews.find((v) => v === mode) ?? null,

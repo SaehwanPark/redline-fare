@@ -12,6 +12,7 @@ const candidates: Record<string, Variant[]> = {
   redesign: ['anchor', 'slide'],
   implementation: ['orbit', 'spline'],
   design: ['arc', 'cut'],
+  final: ['still', 'actual'],
 };
 const selected = candidates[stage];
 assert(selected);

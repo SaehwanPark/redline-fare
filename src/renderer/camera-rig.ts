@@ -26,6 +26,11 @@ export class ChaseCameraRig {
   private readonly hood = new HoodCamera();
   private readonly motion =
     typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  reduceMotion = false;
+
+  get reduced() {
+    return this.reduceMotion || (this.motion?.matches ?? false);
+  }
   private shakePhase = 0;
   private initialized = false;
   private framing?: NearChase;
@@ -84,13 +89,8 @@ export class ChaseCameraRig {
     this.camera.up.set(0, 1, 0);
     this.camera.near = 0.2;
     const near = this.far ? undefined : this.framing;
-    near?.update(
-      clamp01(snapshot.speedKmh / 150),
-      this.camera.aspect,
-      slope,
-      this.motion?.matches ?? false,
-    );
-    this.camera.fov = near?.fov ?? (this.motion?.matches ? 64 : chaseProfile.lowFov);
+    near?.update(clamp01(snapshot.speedKmh / 150), this.camera.aspect, slope, this.reduced);
+    this.camera.fov = near?.fov ?? (this.reduced ? 64 : chaseProfile.lowFov);
     this.camera.updateProjectionMatrix();
     this.lastTarget.copy(snapshot.position);
     this.tempQuat.set(
@@ -181,7 +181,7 @@ export class ChaseCameraRig {
 
     const viewYaw = this.smoothedYaw + snapshot.freelookYaw;
     const speedT = clamp01(snapshot.speedKmh / 150);
-    const reduced = this.motion?.matches ?? false;
+    const reduced = this.reduced;
     near?.update(speedT, this.camera.aspect, slope, reduced);
     const dist =
       near?.distance ?? lerp(chaseProfile.nearDistance, chaseProfile.farDistance, speedT);

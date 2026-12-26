@@ -89,6 +89,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   }
   function toggle() {
     if (hooks.blocked() || (!paused && hooks.canPause?.() === false)) return;
+    renderer.launch.skip();
     paused = !paused;
     dismissView();
     audio.setPaused(paused);
@@ -116,12 +117,14 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   input.setSteeringAssist(assist);
   renderer.setGraphics(settings.graphics);
   renderer.resetVisuals(sim.getSnapshot());
+  if (!hooks.blocked()) renderer.beginLaunch(sim.getSnapshot());
   const count = sim.getConeCount(),
     positions = new Float32Array(count * 3),
     rotations = new Float32Array(count * 4);
   const tick = () => {
     if (hooks.blocked()) return;
     input.advanceTick(raw, sim.getSnapshot());
+    renderer.launch.onInput(raw);
     hooks.step(raw);
   };
   let stopped = false,
@@ -133,6 +136,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     let alpha = 1;
     if (!paused && !hooks.blocked()) {
       input.readInto(raw, dt);
+      renderer.launch.onInput(raw);
       alpha = sim.loop.advance(dt, tick);
     }
     hooks.challenge?.capture();

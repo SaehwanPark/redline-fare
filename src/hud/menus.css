@@ -221,6 +221,11 @@
   margin-bottom: 6px;
 }
 @media (min-width: 680px) {
+  .camera-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
   .menu-card .camera-settings legend {
     float: left;
     width: 172px;

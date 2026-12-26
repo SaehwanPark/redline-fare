@@ -401,6 +401,7 @@ export function SettingsMenu({ snapshot, actions }: MenuProps) {
                     fov: cockpitFov.default,
                     hideMeter: false,
                     farChase: false,
+                    reduceMotion: false,
                   })
                 : actions.onChangeSettings(RESET[tab])
             }

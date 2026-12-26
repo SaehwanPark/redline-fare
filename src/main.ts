@@ -102,7 +102,7 @@ async function bootstrap(): Promise<void> {
     input?.setSteeringAssist(assist);
   };
   let switching = false;
-  const attachScene = async (sceneId: SceneId): Promise<void> => {
+  const attachScene = async (sceneId: SceneId): Promise<RendererController> => {
     renderer?.dispose();
     renderer = null;
     citySim?.dispose();
@@ -194,13 +194,18 @@ async function bootstrap(): Promise<void> {
     input?.setElement(renderer.getDomElement());
     syncMouseParams();
     tuningPanel?.syncFromSource();
+    return renderer;
   };
 
-  await attachScene(activeScene);
+  const firstRenderer = await attachScene(activeScene);
 
   let title = activeScene === 'philly' && !issuedHere ? new TitleTraffic(PHILLY_GRAPH) : null;
-  if (!title && renderer) restoreView(renderer, settings.current.language);
+  if (!title) {
+    restoreView(firstRenderer, settings.current.language);
+    firstRenderer.beginLaunch(getSim().getSnapshot());
+  }
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const calmTitle = () => reducedMotion.matches || !!viewStore.current.reduceMotion;
   const startShift = () => {
     if (!title || switching || panel) return;
     if (!licensed()) {
@@ -214,6 +219,7 @@ async function bootstrap(): Promise<void> {
     audio.unlock();
     input?.requestPointerLockIfNeeded();
     renderer?.resetVisuals(getSim().getSnapshot());
+    renderer?.beginLaunch(getSim().getSnapshot());
     dirty = true;
     resumeFrames();
     refreshHud(true);
@@ -356,6 +362,7 @@ async function bootstrap(): Promise<void> {
   const openPanel = (next: NonNullable<HudSnapshot['panel']>): void => {
     if (switching) return;
     dismissView();
+    renderer?.launch.skip();
     returnToPause = panel === 'pause' && next !== 'pause';
     panel = next;
     if (!title) audio.setPaused(true);
@@ -952,6 +959,7 @@ async function bootstrap(): Promise<void> {
 
   const stepPhysics = (dt: number) => {
     inputAdapter.advanceTick(rawInput, getSim().getSnapshot());
+    renderer?.launch.onInput(rawInput);
     if (citySim) citySim.step(rawInput, dt);
     else whiteboxSim?.step(rawInput, dt);
   };
@@ -960,7 +968,7 @@ async function bootstrap(): Promise<void> {
     framePending = false;
     if (switching) return;
     const paused = panel !== null;
-    const still = paused || (!!title && reducedMotion.matches);
+    const still = paused || (!!title && calmTitle());
     if (still && !dirty) return;
     dirty = false;
     const frameMs = still ? 0 : Math.max(0.1, now - lastTimestamp);
@@ -975,6 +983,7 @@ async function bootstrap(): Promise<void> {
       (licensed() || (import.meta.env.DEV && activeScene !== 'philly'))
     ) {
       inputAdapter.readInto(rawInput, frameDtSec);
+      renderer.launch.onInput(rawInput);
       const t0 = performance.now();
       alpha = sim.loop.advance(frameDtSec, stepPhysics);
       lastPhysicsMs = performance.now() - t0;
@@ -1035,7 +1044,7 @@ async function bootstrap(): Promise<void> {
       const initial = renderer;
       void initial.afterSubmission()?.then(
         () => {
-          if (renderer === initial && (panel || (title && reducedMotion.matches))) redraw();
+          if (renderer === initial && (panel || (title && calmTitle()))) redraw();
         },
         () => {
           /* The device was lost or disposed. */

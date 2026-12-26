@@ -12,11 +12,13 @@ function show(renderer: RendererController, mode: DriveView, language: Language)
   });
 }
 export function restoreView(renderer: RendererController, language: Language, hood = false) {
+  renderer.setReducedMotion(!!viewStore.current.reduceMotion);
   renderer.setFarChase(!!viewStore.current.farChase);
   renderer.reserveInstruments(!viewStore.current.hideMeter);
   show(renderer, viewStore.mode(hood), language);
 }
 export function changeView(renderer: RendererController, language: Language, command: ViewCommand) {
+  renderer.launch.skip();
   if (command === 'meter') {
     const hidden = !viewStore.current.hideMeter;
     viewStore.change({ hideMeter: hidden });
@@ -38,6 +40,7 @@ export function changeView(renderer: RendererController, language: Language, com
 
 // A glance never overwrites the driver's preferred camera or FOV.
 export function lookBack(renderer: RendererController, language: Language, held: boolean) {
+  if (held) renderer.launch.skip();
   renderer.view.rear = held && !renderer.spectator;
   rearNotice(renderer.view.rear, language === 'en');
 }

@@ -16,7 +16,7 @@ import { cut } from './cut';
 import '../../../src/hud/styles.css';
 
 const options = { orbit, spline, anchor, slide, arc, cut };
-export type Variant = keyof typeof options;
+export type Variant = keyof typeof options | 'actual' | 'still';
 export async function player(id: 'r32' | 'idr', mode: Variant) {
   const p = mountainPreset(id);
   const layout = circuitLayout(straight(), 80);
@@ -50,9 +50,12 @@ export async function player(id: 'r32' | 'idr', mode: Variant) {
   const theta = Math.atan2(delta.x, delta.z),
     distance = Math.hypot(delta.x, delta.z);
   const pitch = Math.asin(-camera.getWorldDirection(new THREE.Vector3()).y);
+  if (mode === 'actual') r.beginLaunch(v);
   function at(k: number) {
-    camera.copy(base);
-    if (k < 51)
+    if (mode === 'actual' || mode === 'still')
+      r.renderFrame(v, 1, 1 / 60, 1000 / 60, 1, empty, empty, 0);
+    else if (k < 51) {
+      camera.copy(base);
       options[mode]({
         camera,
         position,
@@ -63,6 +66,7 @@ export async function player(id: 'r32' | 'idr', mode: Variant) {
         length: p.halfLengthM,
         seconds: k / 60,
       });
+    } else camera.copy(base);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     const pt = position.clone().project(camera);
@@ -79,7 +83,11 @@ export async function player(id: 'r32' | 'idr', mode: Variant) {
   const motion = Array.from({ length: 55 }, (_, i) => at(i));
   return {
     shot(k: number) {
-      at(k);
+      const m = motion[k]!;
+      camera.position.fromArray(m);
+      camera.fov = m[3]!;
+      camera.quaternion.fromArray(m, 6);
+      camera.updateProjectionMatrix();
       const { data, mask } = pixels(r, road);
       return { data, mask };
     },
