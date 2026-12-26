@@ -3,6 +3,7 @@ import { GateProgress } from '../src/core/competition/progress';
 import { CleanRun } from '../src/shared/circuit/clean-run';
 import { LapClock } from '../src/shared/circuit/timing';
 import { reverseRoute } from '../src/shared/circuit/track';
+import { prepareBattle } from '../dev/drive/duel-field';
 import { readTrack } from '../dev/legends/run';
 
 const gp = readTrack('gp'),
@@ -37,7 +38,7 @@ for (const [kind, min] of [
   });
 }
 
-it('allows a slow assisted lap and a brief runoff through a gate without awarding a personal best', () => {
+it('allows a slow lap and a brief runoff through a gate without awarding a personal best', () => {
   const clean = new CleanRun(),
     clock = new LapClock(gp, gp.points.length - 1, undefined, clean);
   const from = gp.points.at(-1)!.s;
@@ -155,5 +156,29 @@ it('refuses a skipped gate, reverse travel, a false deck and a finish across the
     expect(clean.lastFault ?? clean.fault, reason).toBe(
       reason === 'reverse' ? 'reverse' : 'shortcut',
     );
+  }
+});
+
+it('ends an unfinished run even when a disqualified opponent gives the player the win', async () => {
+  const { sim, game } = await prepareBattle(gp, 71, 'ff_compact', 'ff_compact', 0);
+  try {
+    const u = game.field.cars[0]!.driver.input;
+    while (!game.judge.started && game.ticks < 2000) game.step(u);
+    expect(game.clean?.active).toBe(true);
+    game.progress[1]!.fault = 'shortcut';
+    game.step(u);
+    expect(game.judge.winner).toBe(0);
+    expect(game.clean).toMatchObject({
+      active: false,
+      fault: 'retire',
+      failedAt: game.ticks,
+      completed: 0,
+      clean: 0,
+    });
+    game.restart();
+    while (!game.judge.started && game.ticks < 2000) game.step(u);
+    expect(game.clean).toMatchObject({ active: true, fault: null, completed: 0, clean: 0 });
+  } finally {
+    sim.dispose();
   }
 });

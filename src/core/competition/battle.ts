@@ -145,5 +145,7 @@ export class Battle {
         a.state.lastImpulseNs > 0 ||
         b.state.lastImpulseNs > 0,
     );
+    // A rival can be disqualified while the player is still on course.
+    if (!judge.racing && this.clean?.active) this.clean.stop('retire', this.ticks);
   }
 }

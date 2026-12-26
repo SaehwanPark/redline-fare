@@ -44,11 +44,12 @@ function probe() {
 
 // Isolate a physical collision from path validity. These bench samples are
 // not laps. No scenery or collision shapes are added to a driving route.
-async function object(kind: 'wall' | 'fixture' | 'cone' | 'curb' | 'lamp') {
+async function object(kind: 'wall' | 'fixture' | 'cone' | 'curb' | 'lamp' | 'soft' | 'firm') {
+  const target = kind === 'soft' ? 0.15 : kind === 'firm' ? 0.2 : 0;
   const shape = {
     id: kind,
     centerX: 0,
-    centerZ: 65,
+    centerZ: target ? 77.2 : 65,
     halfWidthX: 2,
     halfLengthZ: 0.22,
     heightM: 0.8,
@@ -80,7 +81,8 @@ async function object(kind: 'wall' | 'fixture' | 'cone' | 'curb' | 'lamp') {
       u = makeInput(1);
     let rise = 0,
       peakSpeed = 0;
-    for (let tick = 1; tick <= 500; tick++) {
+    for (let tick = 1; tick <= (target ? 2500 : 500); tick++) {
+      if (target) u.throttle = v.speedMs < target ? 0.05 : 0;
       sim.step(u);
       p.sample(tick, v.impact);
       peakSpeed = Math.max(peakSpeed, v.speedKmh);
@@ -88,7 +90,10 @@ async function object(kind: 'wall' | 'fixture' | 'cone' | 'curb' | 'lamp') {
     }
     const result = p.result(v.tick);
     console.log(kind, result.failed, result.fault, result.peak);
-    assert.equal(result.fault, kind === 'curb' ? null : kind === 'lamp' ? 'fixture' : kind);
+    if (target) {
+      assert(result.peak.wall > 0);
+      assert.equal(result.fault, kind === 'firm' ? 'wall' : null);
+    } else assert.equal(result.fault, kind === 'curb' ? null : kind === 'lamp' ? 'fixture' : kind);
     if (kind === 'curb') assert(v.position.z < 60 && rise > 0);
     sim.reset(seed);
     assert.deepEqual(v.impact, empty());
@@ -152,7 +157,7 @@ async function racing(kind: 'rear-ai' | 'rear-player' | 'barrier') {
 }
 
 const rows = [];
-for (const kind of ['curb', 'wall', 'fixture', 'lamp', 'cone'] as const) {
+for (const kind of ['curb', 'wall', 'fixture', 'lamp', 'cone', 'soft', 'firm'] as const) {
   const row = await object(kind);
   assert.deepEqual(await object(kind), row);
   rows.push(row);

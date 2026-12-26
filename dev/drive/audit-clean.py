@@ -29,12 +29,15 @@ assert slow["max"] < 40 and slow["seconds"] > 450 and slow["clean"] == 1
 assert slow["assists"] == dict(response=90, countersteer=100, stability=100)
 expected = {"curb": (None, -1), "wall": ("wall", 281), "fixture": ("fixture", 281),
             "lamp": ("fixture", 281), "cone": ("cone", 281), "rear-ai": ("vehicle", 31),
-            "rear-player": ("vehicle", 32), "barrier": ("wall", 241)}
+            "rear-player": ("vehicle", 32), "barrier": ("wall", 241),
+            "soft": (None, -1), "firm": ("wall", 305)}
 limits = dict(vehicle=140, wall=220, fixture=220, cone=15)
 for r in contacts["rows"]:
   kind = r["kind"]
   assert expected.pop(kind) == (r["fault"], r["failed"]), kind
-  assert r["awards"] == int(kind == "curb")
+  assert r["awards"] == int(kind in ["curb", "soft"])
+  if kind == "soft":
+    assert 0 < r["peak"]["wall"] < 220
   if r["fault"]:
     assert r["peak"][r["fault"]] >= r["first"][r["fault"]] >= limits[r["fault"]]
 assert not expected
@@ -52,4 +55,4 @@ if save:
   (archive / "solo.json.gz").write_bytes(gzip.compress(json.dumps(solo).encode(),mtime=0))
   for name in ["contacts", "events", "slow"]:
     shutil.copyfile(source / f"{name}.json", archive / f"{name}.json")
-print(len(solo), "solo", sum(r["ticks"] for r in solo), "ticks, 8 contacts, slow GP, 10 battles, 5 laps")
+print(len(solo), "solo", sum(r["ticks"] for r in solo), "ticks, 10 contacts, slow GP, 10 battles, 5 laps")
