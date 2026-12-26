@@ -1,0 +1,87 @@
+[
+  {
+    "route": "gp",
+    "direction": "forward",
+    "seed": 71,
+    "ticks": 27497,
+    "time": 221.7741957479079,
+    "splits": [
+      74.05557625373808,
+      73.59885350646059,
+      74.11976598770923
+    ],
+    "active": 19549,
+    "braking": 357,
+    "transitions": 10,
+    "path": "b93d3029f10b58e8320e7fc67f6f2905e61c7252e953eae9a2e09ecd649535cb",
+    "advice": "7565093abced201678648d08706a8f7a65ce6b1658889140069294b5eb58e3b0"
+  },
+  {
+    "route": "north",
+    "direction": "forward",
+    "seed": 71,
+    "ticks": 99339,
+    "time": 818.35,
+    "splits": [
+      273.7583333333333,
+      289.4416666666667,
+      255.14999999999998
+    ],
+    "active": 85980,
+    "braking": 370,
+    "transitions": 36,
+    "path": "d0bfd53d54a19abf0a6e77402511992fb99dc876460729859d65e7069bdb6769",
+    "advice": "5f8fee12c53bf44ed6cb301ab86a4a321c5295f79b2abc7f5b8dce08da9dd311"
+  },
+  {
+    "route": "south",
+    "direction": "forward",
+    "seed": 71,
+    "ticks": 36157,
+    "time": 293.92080205786687,
+    "splits": [
+      95.48737662676311,
+      106.4376233732369,
+      91.99580205786685
+    ],
+    "active": 25919,
+    "braking": 515,
+    "transitions": 22,
+    "path": "ff1da7d63ddf92b99e5feba62300c73f283fc3e1e424bd8e90bfb846479e6c88",
+    "advice": "26496afe74a8608c08e3c8cf119a022d3752048e8da5886ee8109180220c0202"
+  },
+  {
+    "route": "haruna",
+    "direction": "forward",
+    "seed": 71,
+    "ticks": 60181,
+    "time": 492.7790120686403,
+    "splits": [
+      129.24166666666667,
+      177.7635322213988,
+      185.77381318057485
+    ],
+    "active": 54185,
+    "braking": 25129,
+    "transitions": 150,
+    "path": "b2430574a5f2db04e8988de8bfa120b148ef6e6ba4707c172b87d46598aad05d",
+    "advice": "0cb05dc14f9f0445b8d26c1bc02f17deb5f1f23e174d74a7f7f23d6edf58cc69"
+  },
+  {
+    "route": "haruna",
+    "direction": "reverse",
+    "seed": 71,
+    "ticks": 61132,
+    "time": 499.01556906870866,
+    "splits": [
+      190.33226202615396,
+      183.13618671447904,
+      125.54712032807566
+    ],
+    "active": 53948,
+    "braking": 20483,
+    "transitions": 144,
+    "path": "00b6f1eeb34eaaaa14a1727fed4663c3efa3eeb227de76b29914f2c66da6a89a",
+    "advice": "7bc9be2e9350d08e0c485cc89b725b2337d142df8b738584189ebc1a11927ab0"
+  }
+]

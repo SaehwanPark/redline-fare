@@ -51,9 +51,10 @@ export async function driveMountain(
   if (run.replay) renderer.followGhost(run.replay);
   const guide = (renderer.guide = new CornerGuide(
     track,
-    true,
+    setup.guidance?.guide ?? true,
     guideProfile(sim.getPreset(), 'Sport', STOCK_ASSISTS),
     'safe',
+    () => run.done || clock.finished,
   ));
   if (run.timer) sim.reset();
   let clock = run.clock,
@@ -141,7 +142,15 @@ export async function driveMountain(
           )}
           {invalid && <strong>{en ? 'Invalid run' : '기록 무효'}</strong>}
         </aside>
-        {mountainDash(v, guide, !idle && !done && !clock.finished, length - s, en)}
+        {mountainDash(
+          v,
+          guide,
+          !idle && !paused && !done && !clock.finished,
+          length - s,
+          en,
+          !!setup.guidance?.guideDetail,
+          renderer.adviceHeight(),
+        )}
         {trip?.stage === 'braking' && !paused && (
           <p class="mp-tip">{en ? 'Braking for turnaround…' : '자동 제동 중…'}</p>
         )}
@@ -236,6 +245,7 @@ export async function driveMountain(
       controls: {
         onToggleNav3d: () => {
           guide.enabled = !guide.enabled;
+          if (setup.guidance) setup.guidance.guide = guide.enabled;
         },
       },
       menu(e) {

@@ -50,13 +50,15 @@ await chromeBuild(async (browser, url, fallback) => {
         return dimensions;
       };
       const choice = '.ct-guide-pace',
-        check = '.ct-guide-enabled';
+        check = '.guide-mode';
       assert.equal(await page.inputValue(choice), 'sport');
       await page.selectOption(choice, 'limit');
-      await page.uncheck(check);
+      assert.equal(await page.inputValue(check), 'compact');
+      await page.selectOption(check, 'detail');
+      await page.selectOption(check, 'off');
       assert(await page.isDisabled(choice));
       await page.keyboard.press('n');
-      assert(await page.isChecked(check));
+      assert.equal(await page.inputValue(check), 'detail');
       assert.equal(await page.inputValue(choice), 'limit');
       const solo = await fit('solo');
       await page.click('.ct-setup > .ct-choice:first-child button:last-child');

@@ -1,3 +1,4 @@
+import { GuidePicker } from './hud/GuidePicker';
 import { render } from 'preact';
 import { parseTrack, reverseRoute, type Track } from './shared/circuit/track';
 import { mountainOrder, mountainPreset } from './shared/mountain-cars';
@@ -13,7 +14,14 @@ import './hud/mountain.css';
 
 export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: DriverSettings) {
   const en = settings.language === 'en';
-  const setup: MountainSetup = { drill: null, uphill: false, car: 'ff_compact', time: 'midday' };
+  const guidance = { guide: true, guideDetail: false };
+  const setup: MountainSetup = {
+    guidance,
+    drill: null,
+    uphill: false,
+    car: 'ff_compact',
+    time: 'midday',
+  };
   return new Promise<void>((resolve) => {
     let track: Track | undefined,
       loading = false,
@@ -30,6 +38,11 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
     function key(e: KeyboardEvent) {
       if (e.repeat) return;
       if (e.code === 'Escape') close();
+      if (e.code === 'KeyN' && !loading) {
+        e.preventDefault();
+        guidance.guide = !guidance.guide;
+        draw();
+      }
       if (
         e.code === 'Enter' &&
         !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLSelectElement)
@@ -82,6 +95,7 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
               ? store.last
               : new RivalSeries(setup.car, setup.duel?.opponent ?? setup.car, setup.time);
           const leg = series.begin();
+          leg.guidance = guidance;
           await driveBattle(
             canvas,
             hud,
@@ -133,6 +147,15 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
       render(
         <main class="mp-screen hud-interactive">
           <section class={duel ? 'mp-menu mp-pair' : 'mp-menu'}>
+            <GuidePicker
+              options={guidance}
+              en={en}
+              disabled={loading}
+              change={(v) => {
+                Object.assign(guidance, v);
+                draw();
+              }}
+            />
             <small>33 / GUNMA · JAPAN</small>
             <h1>{en ? 'Mount Haruna' : '하루나산'}</h1>
             <p>

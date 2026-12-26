@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { guideProfile } from '../src/data/guide-profile';
 import { eventSetup } from '../src/shared/circuit/events';
 import { models } from '../src/shared/circuit/grid';
-import { acceleration, CornerGuide, guidePaces, type GuidePace } from '../src/shared/circuit/guide';
+import {
+  chooseGuide,
+  guideMode,
+  acceleration,
+  CornerGuide,
+  guidePaces,
+  type GuidePace,
+} from '../src/shared/circuit/guide';
 import { circuitPreset, parseSetup, recordKey } from '../src/shared/circuit/setup';
 import { TrackPosition } from '../src/shared/circuit/track';
 import { DEFAULT_SETTINGS, STOCK_ASSISTS } from '../src/shared/driver-settings';
@@ -109,6 +116,49 @@ describe('corner advice', () => {
     loc.s = gp.points[loc.index]!.s + 0.2;
     g.update(loc, 29);
     expect(g.brake).toBe(false);
+  });
+  it('maps legacy settings to compact and restores preview from off without changing pace', () => {
+    expect(guideMode(parseSetup({ guide: false }))).toBe('off');
+    expect(guideMode(parseSetup({ guide: true }))).toBe('compact');
+    expect(guideMode(parseSetup({ guide: true, guideDetail: 'true' }))).toBe('compact');
+    const detail = parseSetup({ ...setup, ...chooseGuide(setup, 'detail'), guidePace: 'safe' });
+    const off = chooseGuide(detail, 'off');
+    expect(guideMode({ ...off, guide: true })).toBe('detail');
+    expect(guideMode(eventSetup('south', 'evo', detail))).toBe('detail');
+    expect(guideMode(chooseGuide(detail, 'compact'))).toBe('compact');
+    expect(recordKey(setup, 1, DEFAULT_SETTINGS)).toBe(recordKey(detail, 1, DEFAULT_SETTINGS));
+  });
+  it('previews a second bend across a lap, never across a mountain finish', () => {
+    for (const track of [gp, readTrack('haruna')]) {
+      let done = false;
+      const g = new CornerGuide(track, true, stock, 'sport', () => done);
+      const last = g['corners'].at(-1)!;
+      const loc = new TrackPosition(track, last - 2);
+      loc.s = track.points[loc.index]!.s;
+      g.update(loc, 37);
+      expect(g.direction).not.toBe(0);
+      expect(g.nextDistance > 0).toBe(track.closed);
+      expect(g.nextDirection !== 0).toBe(track.closed);
+      if (track.closed) {
+        expect(g.nextDirection).toBe(1);
+        expect(g.nextSeverity).toBe(3);
+        expect(g.nextDistance).toBeGreaterThan(track.length - track.points[last]!.s);
+      }
+      done = true;
+      g.update(loc, 37);
+      expect(g.enabled).toBe(true);
+      expect([
+        g.visible,
+        g.brake,
+        g.direction,
+        g.targetKmh,
+        g.nextDirection,
+        g.nextDistance,
+      ]).toEqual([false, false, 0, 0, 0, 0]);
+      done = false;
+      g.update(loc, 37);
+      expect(g.direction).not.toBe(0);
+    }
   });
   it('keeps older guide preferences, event defaults and lap keys independent of pace', () => {
     const off = parseSetup({ guide: false, guidePace: 'unknown' });

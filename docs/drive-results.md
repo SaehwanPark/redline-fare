@@ -18,6 +18,14 @@
 - `artifacts/drive/53a`에 400km/h 표시의 화면·영역·차량 마스크와 네 입력의 숫자 위치를 저장한다. [검사값](data/drive/53a/digits.json.gz)에 픽셀 수와 표시 영역도 남긴다. 3D 버퍼 해상도는 그대로 유지하고 계기판 높이를 뺀 영역에 카메라 종횡비를 맞춘다. `pnpm run test:browser:streets -- --drs`로 동적 해상도 전환 시 도심 4장면의 표시를 대조한다.
 - `node --import tsx dev/drive/budget.ts --all --drive`에서 1440×900 심야 8대 GP와 하루나산 두 대의 AI 조작 주행, 시내 첫 호출 대기와 자유 연습 정지를 각각 60초씩 기록한다. `node --import tsx dev/drive/audit.ts docs/data/drive/53a race mountain city practice`로 보관한 표본을 확인한다.
 
+<a id="corners"></a>
+
+### 방향과 감속 확인
+
+- 직전 1.70.0(`66c87d8`)과 같은 입력을 사용한다. `node --import tsx dev/drive/targets.ts --check`는 세 서킷과 산길 양방향의 경로를 따라 매 틱 t에서 27 + 13sin(t/460) + 5sin(t/115) m/s로 위치를 옮긴다. `node --import tsx dev/drive/guide-runs.ts --check`는 시드 71, 순정 전륜 해치백, Sport의 실제 120Hz 조작과 주행을 대조한다. 서킷 안내는 스포츠, 산길은 안전 주행이다. 두 파일을 이전 소스의 `dev/drive`에 복사하고 `--check`를 빼면 [고정 입력](data/drive/53b/targets.json)과 [AI 완주](data/drive/53b/runs.json)의 기준값이 나온다. 각 틱의 방향·권장 속도·거리·제동을 순서대로 해시하고 완주 검사에서는 페달·조향·차량 위치·진행 거리·속도도 비교한다.
+- `node --import tsx dev/drive/guide-views.ts`는 양쪽 Chrome에서 Classic 출발 후 두 차를 다섯 단면 간격으로 배치한다. GP 182·264, 하루나산 하행 2225·2260, 상행 914·1750번 단면에 32·6m/s로 진입한 상태를 재현한다. GP 고갯마루의 보닛 시점은 수직 시선 입력 −0.19를 적용한다. 양방향의 좌우 연속 굽이와 낮·심야에서 안내의 가로 범위에 들어온 4~46단면 앞 도로 중심의 투영점과 선행차의 가시 픽셀을 대조한다. 끄기·다시 켜기·플레이어 결승 주입 뒤 HUD와 노면 화살표를 함께 확인한다. 화면과 차량 마스크는 `artifacts/drive/53b`에, [표시 위치와 교차 픽셀 수](data/drive/53b/guide.json.gz)는 압축한 JSON에 남긴다.
+- `node --import tsx dev/duel/guide-ui.ts`와 `node --import tsx dev/mountain/advice.ts`는 메뉴의 선택과 N 전환, 이전 설정을 확인한다. `node --import tsx dev/drive/budget.ts --detail --drive --routes=race,mountain`으로 심야의 자세히 설정을 측정한다. `node --import tsx dev/drive/audit.ts docs/data/drive/53b race mountain`은 보관한 실시간 표본을 검산한다.
+
 ## 51A · #203 · 1.68.0
 
 57b5613에서 삭제 상태였던 package.json은 48e15ef의 원본을 복원했다. pnpm install --frozen-lockfile 후 `pnpm exec vitest run tests/battle* tests/circuit-decks* tests/mountain-{pass,rivals}*` 92건 통과. tests/battle-pass.test.ts의 무작위성 없는 120Hz 상태열은 실제 GP·하루나 양방향의 마지막 150m부터 140m를 사용한다. 두 역할에서 4m 초과 120틱 유지 후 250틱 단독 이탈 시 기존 6건 모두 인정이 사라졌다. 수정 뒤 48조건을 두 번씩 재생해 양측 거리·접촉·노면·결승·판정이 일치하고 540틱 후행 선착이 유지됐다. 접촉·이탈 중 시도와 단순 겹침은 교대, 완전 분리 후 재추월은 승리, 실격은 우선했다. 후속 대기는 tests/battle.test.ts에서 별도로 확인했다.
@@ -37,3 +45,7 @@
 ## 53A · #207 · 1.70.0
 
 1.69.1(32eea93) 대비 1440×900 숫자 높이가 도심 69.07, 서킷 42.19, 산길 26.06, 연습 24.92px에서 모두 89.31px로 증가했다. [측정 절차](#meters)의 192회 중심 오차는 최대 0.30%, 48장면의 차량·안내·조향과 숫자 교차 0건. 실제 GP에서 순수 전동 D·하이브리드 및 일반차 2단, Chrome 두 경로에서 첫 호출·설정·언어·조향·페달·도로주행·동적 해상도를 확인했다. 800×500의 기존 메뉴 너비 초과도 수정했다. 계약 90건, 심야 8조건 각 60초의 p95 16.7~16.8ms, p99 16.8ms, 최대 87콜로 통과했다.
+
+## 53B · #208 · 1.71.0
+
+1.70.0(66c87d8) 대비 [코너 안내 검사](#corners)의 231,999틱과 별도 시드 71의 5경로 실제 완주 284,306틱에서 주행별 대조값이 일치했다. 완주 중 감속 46,854틱, 상태 전환 362회. Chrome 159 양쪽에서 96장면의 안내·차량 교차와 잘림 0건, 도로 중심과 최소 57.71px 여유, 시선에 따른 위치 보정 6건. 끄기와 결승 뒤 잔상 0건. 계약 83건과 1440×900 심야 자세히 4조건 각 60초에서 p95 16.7~16.8ms, p99 16.8ms, 최대 77콜, 초기 15.01MiB 통과.

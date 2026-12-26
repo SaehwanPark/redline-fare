@@ -531,6 +531,33 @@ export class RendererController {
     );
   }
 
+  private roadFraction = 1;
+  private readonly guideProbe = new THREE.Vector3();
+  private screenY(x: number, y: number, z: number) {
+    const q = this.guideProbe.set(x, y, z).project(this.cameraRig.camera);
+    return Math.abs(q.x) < 0.46 && q.z >= -1 && q.z < 1 && q.y < 1
+      ? (1 - q.y) * 0.5 * this.roadFraction
+      : 1;
+  }
+  // Reuse the last rendered camera for the HUD. Keep a clear band above
+  // the road and nearby roofs, also on crests in the lower bonnet view.
+  adviceHeight() {
+    const road = this.road;
+    if (!road || !this.guide?.visible || !this.guide.direction) return 22;
+    const { points, closed } = road.track;
+    let top = 1;
+    for (let i = 10; i <= 46; i += 4) {
+      const j = road.index + i;
+      if (!closed && j >= points.length) break;
+      const p = points[j % points.length]!;
+      top = Math.min(top, this.screenY(p.x, p.y, p.z));
+    }
+    for (let i = 0; i < this.rivals.length; i++) {
+      const p = this.rivals[i]!.car.state.position;
+      top = Math.min(top, this.screenY(p.x, p.y + 1.2, p.z));
+    }
+    return Math.max(8, Math.min(22, Math.floor(top * 100) - 8));
+  }
   private instruments = false;
   reserveInstruments(enabled: boolean) {
     if (this.instruments === enabled) return;
@@ -566,6 +593,7 @@ export class RendererController {
       ? parseFloat(getComputedStyle(this.container, '::after').height) || 0
       : 0;
     const road = Math.max(1, h - Math.round(inset));
+    this.roadFraction = road / h;
     this.cameraRig.setAspect(w / road);
     this.renderer.setPixelRatio(nativeDpr * this.drs.getScale());
     this.renderer.setSize(w, h, road);

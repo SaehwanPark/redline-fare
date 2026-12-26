@@ -68,8 +68,8 @@ export class GuideMarks {
     scene.add(this.mesh);
   }
   update(advice: Readonly<CornerGuide> | null, loc: Readonly<TrackPosition>, speed: number) {
-    this.mesh.visible = !!advice?.enabled;
-    if (!advice?.enabled) return;
+    this.mesh.visible = !!advice?.visible;
+    if (!advice?.visible) return;
     const cell = loc.index - (loc.index % 2),
       pace = Math.round(speed);
     const changeTint = this.cell !== cell || this.pace !== pace;

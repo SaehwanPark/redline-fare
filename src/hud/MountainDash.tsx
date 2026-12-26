@@ -1,3 +1,4 @@
+import { CornerAdvice } from './CornerAdvice';
 import { DriveMeter } from './DriveMeter';
 import type { CornerGuide } from '../shared/circuit/guide';
 import type { VehicleSnapshot } from '../shared/types';
@@ -8,19 +9,12 @@ export function mountainDash(
   active: boolean,
   left: number,
   en: boolean,
+  detail: boolean,
+  top: number,
 ) {
   return (
     <>
-      {active && guide.direction !== 0 && guide.distance <= left + 5 && (
-        <aside class="mp-turn" data-brake={guide.brake}>
-          <small>
-            {guide.brake ? (en ? 'Brake' : '감속') : en ? 'Target' : '권장'} · {guide.distance} m
-          </small>
-          <b>
-            {guide.direction > 0 ? '↱' : '↰'} {guide.targetKmh} <small>km/h</small>
-          </b>
-        </aside>
-      )}
+      {active && <CornerAdvice en={en} guide={guide} detail={detail} top={top} left={left} />}
       <DriveMeter kind="mp-speed" language={en ? 'en' : 'ko'} source={v}>
         {v.penalty && <div class="is-red">{en ? 'Power limited' : '출력 제한'}</div>}
         <small>

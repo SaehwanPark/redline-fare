@@ -11,6 +11,7 @@ export function eventSetup(id: CourseId, model: Model, solo?: Setup): Setup {
     legend: model,
     time: solo?.time,
     guide: solo?.guide,
+    guideDetail: solo?.guideDetail,
     guidePace: solo?.guidePace,
     hood: solo?.hood,
     attack: false,
