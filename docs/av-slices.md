@@ -57,8 +57,8 @@ Meshopt·KTX2 디코더와 상대 경로를 연결한다. 차량 전환 시 이�
 
 - 가정 A — 선택 화면에서 미리 준비하면 일관된다.
 - 가정 B — 주행 진입 시 차량 단위로 교체하면 안전하다.
-- [ ] 정상·404·손상·늦은 응답에서 다른 차량이 덮어쓰지 않는다. Chrome 두 경로에서 출발·교체·재진입·제동등·소리 복구가 된다.
-- [ ] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
+- [x] 정상·404·손상·늦은 응답에서 다른 차량이 덮어쓰지 않는다. Chrome 두 경로에서 출발·교체·재진입·제동등·소리 복구가 된다.
+- [x] [독립 설계·구현](av-direction.md#ab), [두 작품과 실제 화면 비교](av-direction.md#visual), [동작과 복구](av-direction.md#checks)를 기록한다.
 
 <a id="phase-65"></a>
 
