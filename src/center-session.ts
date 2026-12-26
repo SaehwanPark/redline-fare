@@ -103,6 +103,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   function restart() {
     input.suspend();
     hooks.restart();
+    audio.retryVehicle();
     renderer.resetVisuals(sim.getSnapshot());
     if (paused) audio.setPaused(false);
     paused = false;

@@ -1,3 +1,4 @@
+import { Induction } from './induction';
 import { CircuitEffects, CIRCUIT_EFFECT_VOICES } from './circuit-effects';
 import type { Legend } from '../shared/circuit/legends';
 import { DEFAULT_MIX, type AudioMix } from '../shared/audio-mix';
@@ -30,6 +31,7 @@ class Mixer {
   private readonly traffic = bus(this.ctx, this.master);
   private readonly guidance = bus(this.ctx, this.master);
   private readonly radio = bus(this.ctx, this.master);
+  readonly induction = new Induction(this.ctx, this.drive);
   private readonly engine: DriveSound;
   private readonly street: TrafficSound;
   readonly cues: Cues;
@@ -40,13 +42,13 @@ class Mixer {
   private live = false;
 
   constructor(
-    model?: Legend,
+    private readonly model?: Legend,
     private readonly scene: Scene = 'city',
   ) {
     const circuit = this.scene !== 'city';
     this.street = new TrafficSound(this.ctx, this.traffic, circuit);
     this.cues = new Cues(this.ctx, this.guidance, this.road, circuit);
-    this.engine = new DriveSound(this.ctx, this.drive, this.road, model);
+    this.engine = new DriveSound(this.ctx, this.induction.input, this.road, model);
     this.ceiling.threshold.value = -2;
     this.ceiling.knee.value = 1;
     this.ceiling.ratio.value = 18;
@@ -121,6 +123,7 @@ class Mixer {
       this.ducked = duck;
       this.balance(mix, now, duck ? 0.016 : 0.24);
     }
+    this.induction.update(this.model ?? v.mountain?.id ?? v.presetId);
     this.engine.update(v, now, this.effects?.hasTyre);
     this.street.update(v, now, cars);
     this.effects?.update(v, now, cars);
@@ -142,6 +145,7 @@ class Mixer {
   }
 
   dispose() {
+    this.induction.dispose();
     this.effects?.dispose();
     this.track.pause();
     this.track.removeAttribute('src');
@@ -215,6 +219,10 @@ export class ProceduralAudioEngine {
   update(snapshot: Readonly<VehicleSnapshot>, paused: boolean, cars?: Readonly<NpcRenderBuffer>) {
     this.setPaused(paused);
     this.mixer?.update(snapshot, this.mix, cars);
+  }
+
+  retryVehicle() {
+    this.mixer?.induction.retry();
   }
 
   handleSimEvent(event: Readonly<SimEvent>) {

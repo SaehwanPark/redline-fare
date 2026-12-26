@@ -11,21 +11,22 @@ export class GhostCar {
   constructor(vehicle: BuiltVehicleMeshes, scene: THREE.Scene) {
     // Reuse the selected silhouette. Only copies enter this disposable batch.
     const batch = new MeshBatch();
-    vehicle.bodyTiltGroup.traverse((child) => {
-      if (
-        !child.visible ||
-        !(child instanceof THREE.Mesh) ||
-        !(child.geometry instanceof THREE.BufferGeometry)
-      )
+    const body = vehicle.bodyTiltGroup;
+    body.updateWorldMatrix(true, true);
+    const local = new THREE.Matrix4().copy(body.matrixWorld).invert();
+    const transform = new THREE.Matrix4();
+    body.traverseVisible((child) => {
+      if (!(child instanceof THREE.Mesh) || !(child.geometry instanceof THREE.BufferGeometry))
         return;
-      child.updateMatrix();
+      const pose =
+        child.parent === body ? child.matrix : transform.multiplyMatrices(local, child.matrixWorld);
       const tint =
         child.material === vehicle.bodyMat
           ? 0x82fff1
           : child.material === vehicle.brakeMat
             ? 0xe2fff6
             : 0x1c93a4;
-      batch.add(child.geometry.clone().applyMatrix4(child.matrix), tint);
+      batch.add(child.geometry.clone().applyMatrix4(pose), tint);
     });
     for (let i = 0; i < 4; i++) {
       const p = vehicle.wheelOffsets[i]!,
@@ -62,6 +63,7 @@ export class GhostCar {
     m.visible = true;
   }
   dispose() {
+    this.mesh.removeFromParent();
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
   }
