@@ -6,7 +6,7 @@ import { EventsMenu } from './hud/EventsMenu';
 import { CircuitMenu } from './hud/CircuitMenu';
 import { moveInMenu, watchPad } from './input/gamepad-menu';
 import { battleChoice, raceChoice, type Contest } from './shared/circuit/contest';
-import { readLap, readSetup } from './circuit-store';
+import { readLap, readSetup, readEntry } from './circuit-store';
 import { loadBoundBest } from './ghost-store';
 import type { DriverSettings } from './shared/driver-settings';
 import { nextGhost } from './shared/circuit/challenge';
@@ -26,9 +26,12 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
     const music = { initial: preset, level: preset };
 
     let lobby: CompetitionLobby | null = null;
-    let duel = battleChoice;
-    let duelSetup: Setup | null = null;
-    let raceSetup: Setup | null = null;
+    const lastDuel = readEntry('battle'),
+      lastRace = readEntry('race');
+    let duel = lastDuel?.contest.kind === 'battle' ? lastDuel.contest : battleChoice;
+    let race = lastRace?.contest.kind === 'race' ? lastRace.contest : null;
+    let duelSetup: Setup | null = lastDuel?.setup ?? null;
+    let raceSetup: Setup | null = lastRace?.setup ?? null;
     function selected() {
       if (lobby || !contest) return setup;
       return (contest.kind === 'battle' ? duelSetup : raceSetup) ?? setup;
@@ -40,15 +43,15 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       menu();
     }
     function selectContest(next: Contest | null) {
-      if (next && setup.group === 'sports') return;
       if (next?.kind === 'battle') {
         if (next === battleChoice) next = duel;
         else duel = next;
         duelSetup ??= { ...setup };
       } else if (next?.kind === 'race' && contest?.kind !== 'race') {
-        raceSetup = { ...setup };
-        next = raceChoice(setup.id);
+        raceSetup ??= { ...setup };
+        next = race ?? raceChoice(raceSetup.id);
       }
+      if (next?.kind === 'race') race = next;
       contest = next;
       failed = false;
       menu();
@@ -66,13 +69,14 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
     }
     function change(s: Setup) {
       if (s.id !== selected().id && contest?.kind === 'race')
-        contest = { ...contest, laps: raceChoice(s.id).laps };
+        contest = race = { ...contest, laps: raceChoice(s.id).laps };
       if (contest?.kind === 'battle') duelSetup = s;
       else if (contest?.kind === 'race') raceSetup = s;
       else {
         setup = s;
         duelSetup = null;
         raceSetup = null;
+        race = null;
       }
       failed = false;
       menu();

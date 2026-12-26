@@ -3,6 +3,7 @@ import type { DrivingMode, VehiclePreset } from '../../shared/presets';
 import type { RawInputFrame } from '../../shared/types';
 import type { Track } from '../../shared/circuit/track';
 import type { Section } from '../../shared/circuit/practice';
+import { carId } from '../../shared/fleet';
 import { battleCars } from '../../data/duel';
 import { styles } from '../../shared/circuit/difficulty';
 import { rivals } from '../../shared/circuit/rivals';
@@ -37,7 +38,7 @@ export class Battle {
       setup.rival !== undefined &&
       (!profile ||
         profile.id !== track.id ||
-        profile.model !== (preset.track?.model ?? preset.id) ||
+        profile.model !== carId(preset) ||
         profile.route !== setup.route ||
         setup.rule !== 'breakaway' ||
         mode !== 'Sport')

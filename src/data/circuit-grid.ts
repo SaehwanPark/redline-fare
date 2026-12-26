@@ -1,4 +1,4 @@
-import { competitionCar } from '../shared/circuit/setup';
+import { selectedCar } from '../shared/circuit/setup';
 import classes from './generated/circuit-classes.json';
 import type { Difficulty } from '../shared/circuit/difficulty';
 import type { CourseId, Setup } from '../shared/circuit/setup';
@@ -21,7 +21,7 @@ export function classPool(id: CourseId, level: Difficulty, target: Model) {
 
 // Slot zero is always the player. Place is the physical position on the grid.
 export function lineUp(s: Setup, r: RaceSetup) {
-  const target: Model = competitionCar(s);
+  const target: Model = selectedCar(s);
   const table = classes[s.id][r.level];
   const pool = classPool(s.id, r.level, target);
   const place = startPlace(r);

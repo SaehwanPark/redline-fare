@@ -6,18 +6,20 @@ import { lineUp } from '../../src/data/circuit-grid';
 import { models, raceChoice, sharedLimit } from '../../src/shared/circuit/grid';
 import { courses, parseSetup } from '../../src/shared/circuit/setup';
 import { raceGrid } from '../../src/core/competition/grid';
-import { isVehicleId } from '../../src/shared/presets';
+import { carGroup, isCar } from '../../src/shared/fleet';
 import { runRace } from './race-run';
 
 const [model, course] = process.argv.slice(2);
 assert(models.some((m) => m === model));
 const id = courses.find((c) => c.id === course)!.id;
 const track = readTrack(id);
+assert(isCar(model));
 const setup = parseSetup({
   id,
   car: model,
   legend: model,
-  group: isVehicleId(model) ? 'road' : 'legends',
+  group: carGroup(model),
+  sport: model,
 });
 const config = raceChoice(id);
 config.count = 2;

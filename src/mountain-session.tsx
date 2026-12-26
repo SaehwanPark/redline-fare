@@ -5,8 +5,8 @@ import { GuidePicker } from './hud/GuidePicker';
 import { render } from 'preact';
 import { parseTrack, reverseRoute, type Track } from './shared/circuit/track';
 import { MountainSelection } from './mountain-selection';
-import { carName, fleet, isLegend } from './shared/fleet';
-import { mountainOrder } from './shared/mountain-cars';
+import { carName, fleet, carGroup } from './shared/fleet';
+import { CarFilters } from './hud/CarFilters';
 import type { DriverSettings } from './shared/driver-settings';
 import { drillLabel, drills, type MountainSetup } from './shared/mountain';
 import { RivalStore } from './mountain-rival-store';
@@ -163,8 +163,8 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
       const last = rival ? archive?.last : null;
       const resume = last?.result === null ? last : null;
       const fixed = roundTrip || rival;
-      const cars = duel ? mountainOrder : fleet;
-      const soloOnly = isLegend(setup.car);
+      const filter = resume ? 'all' : selection.filter;
+      const cars = filter === 'all' ? fleet : fleet.filter((id) => carGroup(id) === filter);
       render(
         <main class="mp-screen hud-interactive">
           <section class={duel ? 'mp-menu mp-pair' : 'mp-menu'}>
@@ -244,15 +244,11 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                 >
                   <option value="solo">{en ? 'Solo' : '솔로'}</option>
                   <option value="trip">{en ? 'Solo · Round trip' : '솔로 · 왕복'}</option>
-                  <option value="classic" disabled={soloOnly}>
-                    Classic · {en ? 'Pass to win' : '추월 승부'}
-                  </option>
-                  <option value="breakaway" disabled={soloOnly}>
+                  <option value="classic">Classic · {en ? 'Pass to win' : '추월 승부'}</option>
+                  <option value="breakaway">
                     Breakaway · {en ? 'Pass or lead by 3 s' : '추월 또는 3초 격차'}
                   </option>
-                  <option value="rival" disabled={soloOnly}>
-                    {en ? 'Rival series' : '라이벌 종합전'}
-                  </option>
+                  <option value="rival">{en ? 'Rival series' : '라이벌 종합전'}</option>
                 </select>
               </label>
               {!fixed && (
@@ -284,6 +280,16 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                   </select>
                 </label>
               )}
+              <CarFilters
+                kind="mp"
+                en={en}
+                filter={filter}
+                disabled={!!resume || loading}
+                change={(next) => {
+                  setup.car = selection.select(next);
+                  draw();
+                }}
+              />
               <label>
                 {en ? 'Car' : '차량'}
                 <select
@@ -310,13 +316,13 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                       disabled={!!resume}
                       value={resume?.opponent ?? duel.opponent ?? 'same'}
                       onChange={(e) => {
-                        duel.opponent = mountainOrder[e.currentTarget.selectedIndex - 1] ?? null;
+                        duel.opponent = fleet[e.currentTarget.selectedIndex - 1] ?? null;
                         selection.save(setup.car, duel.opponent);
                         draw();
                       }}
                     >
                       <option value="same">{en ? 'Same car' : '동일 차량'}</option>
-                      {mountainOrder.map((id) => (
+                      {fleet.map((id) => (
                         <option value={id}>{carName(id)}</option>
                       ))}
                     </select>

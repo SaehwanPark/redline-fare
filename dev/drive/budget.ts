@@ -1,3 +1,4 @@
+import { chooseGrid, chooseDuel, checkField } from './mixed-fields';
 import { passProbe } from './pass-probe';
 import { courseProbe } from './map-circuit-probe';
 import { clickDrive } from '../browser/start-shift';
@@ -37,7 +38,10 @@ try {
         (args.includes('--mountain') && route !== 'mountain')
       )
         continue;
-      const mountain = route === 'mountain' || route === 'legends';
+      const mixed = route.startsWith('mix-');
+      const duel = route.startsWith('duel-');
+      const mountain =
+        route === 'mountain' || route === 'legends' || route === 'duel-up' || route === 'duel-down';
       const page = await site.open(gl, gl, 1440, { waitForFinish: true, muted: false });
       const title = route === 'title';
       if (title) {
@@ -60,13 +64,15 @@ try {
         });
       } else {
         await page.keyboard.press(mountain ? 'h' : 'c');
-        if (route === 'legends') await page.locator('.mp-car').selectOption('evo');
+        if (duel) await chooseDuel(page, route);
+        else if (route === 'legends') await page.locator('.mp-car').selectOption('evo');
         else if (mountain) await page.locator('.mp-rule').selectOption('classic');
         else if (route === 'sports') {
           await page.locator('select:has(option[value=gc8])').first().selectOption('r32');
           await page.locator('.ct-setup > .ct-choice button').nth(1).click();
           await page.locator('.ct-live-option').check();
-        } else if (route === 'race') {
+        } else if (mixed) await chooseGrid(page, route);
+        else if (route === 'race') {
           await page.locator('.ct-race').click();
           await page.locator('.ct-count').selectOption('8');
         } else {
@@ -95,9 +101,10 @@ try {
             const cars = [{ spec: sim.getPreset(), state: sim.getSnapshot(), loc: clock.loc }];
             window.driveHooks.step = () => window.driveStep(pilot.drive(cars, 0));
           });
-        } else await page.locator(route === 'race' ? '.ct-race-clock' : '.ct-duel-clock').waitFor();
+        } else if (mixed || duel) await checkField(page, route);
+        else await page.locator(route === 'race' ? '.ct-race-clock' : '.ct-duel-clock').waitFor();
       }
-      if (['race', 'mountain', 'gp', 'sports', 'legends'].includes(route))
+      if (mixed || duel || ['race', 'mountain', 'gp', 'sports', 'legends'].includes(route))
         assert.equal(await page.locator('.route-map').count(), Number(!args.includes('--no-map')));
       await page.keyboard.press('Shift');
       const { samples, backend, elapsed, ticks } = await page.evaluate(

@@ -1,4 +1,4 @@
-import { isSport, sports } from '../fleet';
+import { isSport, sports, type CarGroup, type CarFilter } from '../fleet';
 import { mountainPreset } from '../mountain-cars';
 import type { MountainModel } from '../types';
 import { guidePaces, type GuidePace, type GuideOptions } from './guide';
@@ -31,8 +31,8 @@ export const courses = [
 export type CourseId = (typeof courses)[number]['id'];
 export interface Setup extends GuideOptions {
   id: CourseId;
-  group: 'road' | 'legends' | 'sports';
-  filter: 'all' | Setup['group'];
+  group: CarGroup;
+  filter: CarFilter;
   sport: MountainModel;
   sportGhost: Exclude<GhostChoice, 'ai'>;
   legend: Legend;
@@ -49,11 +49,7 @@ export interface Setup extends GuideOptions {
   practice: number | null;
 }
 export function selectedCar(s: Setup) {
-  return s.group === 'sports' ? s.sport : competitionCar(s);
-}
-export function competitionCar(s: Setup) {
-  if (s.group === 'sports') throw RangeError('Solo entry');
-  return s.group === 'legends' ? s.legend : s.car;
+  return s.group === 'sports' ? s.sport : s.group === 'legends' ? s.legend : s.car;
 }
 export const times: readonly TimeOfDay[] = ['morning_rush', 'midday', 'evening_rush', 'late_night'];
 export function parseSetup(value: unknown): Setup {

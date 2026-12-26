@@ -6,18 +6,17 @@ import { CircuitField, stationBefore } from '../../src/core/competition/field';
 import { circuitLayout } from '../../src/shared/circuit/track';
 import { LapClock } from '../../src/shared/circuit/timing';
 import { circuitPreset, parseSetup, courses } from '../../src/shared/circuit/setup';
-import { VEHICLE_PRESET_ORDER, isVehicleId } from '../../src/shared/presets';
-import { legends } from '../../src/shared/circuit/legends';
+import { fleet, carGroup } from '../../src/shared/fleet';
 import { readTrack } from '../legends/run';
 import { Driver } from '../circuit/driver';
 import { sourceRevision } from '../headless/revision';
 
 const [model, course, seedText] = process.argv.slice(2);
 const id = courses.find((c) => c.id === course)!.id;
-const car = [...VEHICLE_PRESET_ORDER, ...legends].find((c) => c === model)!;
+const car = fleet.find((c) => c === model)!;
 const seed = Number(seedText);
 const track = readTrack(id);
-const setup = parseSetup({ id, car, legend: car, group: isVehicleId(car) ? 'road' : 'legends' });
+const setup = parseSetup({ id, car, legend: car, group: carGroup(car), sport: car });
 const preset = circuitPreset(setup),
   mode = setup.mode;
 const positions = [100, 125].map((m) => stationBefore(track, m));

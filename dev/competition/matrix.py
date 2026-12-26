@@ -7,6 +7,7 @@ from itertools import product
 from pathlib import Path
 
 CARS = "ff_compact ff_exec fr_coupe fr_grand awd_hatch awd_rally rr_targa rr_classic gt2 gt3 idr one evo".split()
+SPORTS = "gc8 evo6 r32 ae86 nsx".split()
 TRACKS = ["gp", "north", "south"]
 SEEDS = ["26001", "26002", "26003"]
 
@@ -46,7 +47,7 @@ if __name__ == "__main__":
                TRACKS, sizes, ["Rookie", "Club", "Pro", "Expert"], enumerate(SEEDS))]
   elif "--solo" in sys.argv:
     runner = "solo"
-    cases = list(product(["ff_compact", "idr"] if validation else CARS, TRACKS))
+    cases = list(product(["ff_compact", "idr"] if validation else CARS + SPORTS, TRACKS))
   elif five:
     cases = list(product(["idr", "one", "evo"], TRACKS, ["71"]))
   elif runner == "battles":

@@ -2,7 +2,8 @@ import { times } from './shared/circuit/setup';
 import type { Track } from './shared/circuit/track';
 import type { DriverSettings } from './shared/driver-settings';
 import { mountainKey } from './shared/mountain';
-import { mountainOrder, type MountainCar } from './shared/mountain-cars';
+import { isCar } from './shared/fleet';
+import { type MountainCar } from './shared/mountain-cars';
 import { RivalSeries } from './shared/mountain-rivals';
 
 const slot = 'redline-fare:mountain-rivals:v1';
@@ -21,8 +22,8 @@ export class RivalStore {
       if (!raw || raw.length > 4096) return;
       const { car, opponent, time, results, check } = JSON.parse(raw);
       if (
-        !mountainOrder.includes(car) ||
-        !mountainOrder.includes(opponent) ||
+        !isCar(car) ||
+        !isCar(opponent) ||
         !times.includes(time) ||
         !Array.isArray(results) ||
         results.length > 4

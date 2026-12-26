@@ -229,3 +229,40 @@
 .mp-verdict [role='alert'] {
   color: #ffc262;
 }
+
+.mp-roster {
+  display: flex;
+  grid-column: 1/-1;
+  padding: 3px;
+  gap: 3px;
+  background: #071321;
+  border-radius: 9px;
+}
+.mp-menu .mp-roster button {
+  padding: 0.55em 0.45em;
+  border: 0;
+  font-size: 14px;
+  color: #afc0d4;
+  background: transparent;
+  white-space: nowrap;
+}
+.mp-menu .mp-roster button:hover {
+  color: #fff;
+}
+.mp-menu .mp-roster button[aria-pressed='true'] {
+  color: white;
+  background: #29445e;
+}
+.mp-menu .mp-roster button:last-child[aria-pressed='true'] {
+  color: #091321;
+  background: #ffcb60;
+}
+@media (max-height: 660px) {
+  .mp-menu .mp-roster button {
+    padding-block: 0.38em;
+    font-size: 13px;
+  }
+  .mp-menu fieldset {
+    row-gap: 7px;
+  }
+}

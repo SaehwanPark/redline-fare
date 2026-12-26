@@ -1,6 +1,7 @@
 import type { BattleSetup } from '../shared/circuit/battle';
 import { models, type Model } from '../shared/circuit/grid';
-import { legendPreset } from '../shared/circuit/legends';
+import { mountainPreset as stockPreset } from '../shared/mountain-cars';
+import { carId } from '../shared/fleet';
 import { courses } from '../shared/circuit/setup';
 import { SeededRng } from '../shared/math';
 import {
@@ -32,7 +33,7 @@ interface BattleCar {
 
 function stock(model: Model): BattleCar {
   return {
-    preset: isVehicleId(model) ? VEHICLE_PRESETS[model] : legendPreset(model),
+    preset: stockPreset(model),
     mode: 'Sport',
   };
 }
@@ -45,8 +46,8 @@ export function battleCars(
   mode: DrivingMode,
   setup: BattleSetup,
 ): [BattleCar, BattleCar] {
-  const own = preset.track?.model ?? preset.id;
-  const player: BattleCar = { preset, mode: preset.track ? 'Sport' : mode };
+  const own = carId(preset);
+  const player: BattleCar = { preset, mode: isVehicleId(own) ? mode : 'Sport' };
   const choice = setup.opponent;
   if (setup.rival !== undefined) {
     const fixed = stock(own);

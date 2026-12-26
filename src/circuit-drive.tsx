@@ -21,7 +21,7 @@ import { HeadlessSimulation } from './core';
 import { RendererController } from './renderer';
 import { CompetitionMusic, type MusicLevel } from './hud/CompetitionMusic';
 import { CircuitHud } from './hud/CircuitHud';
-import { readLap, writeLap, writeSetup } from './circuit-store';
+import { readLap, writeLap, writeSetup, writeEntry } from './circuit-store';
 import { loadBoundBest } from './ghost-store';
 import { STOCK_ASSISTS, type DriverSettings } from './shared/driver-settings';
 import { ghostChoice, nextGhost } from './shared/circuit/challenge';
@@ -51,7 +51,7 @@ export async function drive(
     if (event) return true;
     solo.hood = setup.hood;
     solo.guide = setup.guide;
-    if (contest) return true;
+    if (contest) return writeEntry(solo, contest);
     return writeSetup(solo);
   }
   const route =

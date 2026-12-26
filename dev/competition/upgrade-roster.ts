@@ -1,3 +1,4 @@
+import { fleet } from '../../src/shared/fleet';
 // Save each Road and Legends lap with the old production browser, then
 // reopen the whole roster on the same origin after retiring from a race.
 import assert from 'node:assert/strict';
@@ -171,7 +172,7 @@ async function verify(page: Page, url: string, release: Release, id: CourseId, b
   assert(proof);
   await page.goto(url);
   await nav.enter();
-  assert.equal(await select.locator('option').count(), 13);
+  assert.equal(await select.locator('option').count(), fleet.length);
   await page.click('.ct-race');
   await nav.launch();
   await page.evaluate(() => window.replayKeys(Array(240).fill('W')));

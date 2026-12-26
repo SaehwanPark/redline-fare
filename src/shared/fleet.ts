@@ -41,6 +41,11 @@ export function isLegend(id: unknown): id is Legend {
 export function isCar(id: unknown): id is CarId {
   return isVehicleId(id) || isSport(id) || isLegend(id);
 }
+export type CarGroup = 'road' | 'sports' | 'legends';
+export type CarFilter = 'all' | CarGroup;
+export function carGroup(id: CarId): CarGroup {
+  return isSport(id) ? 'sports' : isLegend(id) ? 'legends' : 'road';
+}
 export function carName(id: CarId) {
   if (isVehicleId(id)) return VEHICLE_PRESETS[id].name;
   return isSport(id) ? sportNames[id] : legendNames[id];

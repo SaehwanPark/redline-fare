@@ -89,7 +89,7 @@ export function RaceMenu({
   const standard = standardLaps[setup.id];
   const drivers = lineUp(setup, r);
   const max = sharedLimit(drivers);
-  const mode = setup.group === 'legends' || r.format === 'class' ? 'Sport' : setup.mode;
+  const mode = setup.group !== 'road' || r.format === 'class' ? 'Sport' : setup.mode;
   const electric = drivers.some((d) => d.model === 'idr' || d.model === 'one' || d.model === 'evo');
   const types = en ? ['One-make', 'Class', 'Custom'] : ['원메이크', '동급전', '자유 편성'];
   return (

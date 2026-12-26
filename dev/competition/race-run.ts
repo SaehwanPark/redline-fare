@@ -11,9 +11,13 @@ export interface RaceCase {
   entries: Entry[];
   laps: number;
   seed: number;
+  useCarProfile?: boolean;
 }
 const hash = (view: Float64Array) => createHash('sha256').update(view).digest('hex');
-export async function runRace({ track, entries, laps, seed }: RaceCase, tape?: Float64Array) {
+export async function runRace(
+  { track, entries, laps, seed, useCarProfile }: RaceCase,
+  tape?: Float64Array,
+) {
   const grid = entries[0]!;
   const sim = await HeadlessSimulation.create({
     layout: circuitLayout(track, grid.start),
@@ -27,7 +31,13 @@ export async function runRace({ track, entries, laps, seed }: RaceCase, tape?: F
     const { field, progress, board } = race;
     // Treat the recording pilot as an external input device. The game's
     // driver must take over on the same first tick during replay.
-    const pilot = new CircuitDriver(track, seed, grid.pace, grid.style);
+    const pilot = new CircuitDriver(
+      track,
+      seed,
+      grid.pace,
+      grid.style,
+      useCarProfile ? grid.preset : undefined,
+    );
     const size = entries.length;
     let clearance = Infinity;
     for (const [i, c] of field.cars.entries())

@@ -1,6 +1,6 @@
 import { SeededRng } from '../math';
-import { VEHICLE_PRESET_ORDER, type VehicleId } from '../presets';
-import { legends, type Legend } from '../fleet';
+import { VEHICLE_PRESET_ORDER } from '../presets';
+import { legends, sports, type CarId } from '../fleet';
 import { standardLaps, lapLimit } from './race';
 import type { Difficulty } from './difficulty';
 import type { CourseId } from './setup';
@@ -9,8 +9,9 @@ export const gridSizes = [2, 4, 6, 8] as const;
 export const formats = ['oneMake', 'class', 'open'] as const;
 export const positions = ['front', 'middle', 'back', 'draw'] as const;
 export const starts = ['standing', 'rolling'] as const;
-export const models = [...VEHICLE_PRESET_ORDER, ...legends] as const;
-export type Model = VehicleId | Legend;
+// Keep the original thirteen entries in order for directional menu navigation.
+export const models = [...VEHICLE_PRESET_ORDER, ...legends, ...sports] as const;
+export type Model = CarId;
 export interface RaceSetup {
   kind: 'race';
   laps: number;

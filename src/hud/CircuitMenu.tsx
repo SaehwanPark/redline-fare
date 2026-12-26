@@ -1,3 +1,4 @@
+import { CarFilters } from './CarFilters';
 import { MapSwitch } from './RouteMap';
 import { GuidePicker } from './GuidePicker';
 import { guidePaces } from '../shared/circuit/guide';
@@ -185,8 +186,7 @@ export function CircuitMenu({
                 {carName(id)}
               </option>
             ))}
-          {!contest &&
-            (s.filter === 'sports' || s.filter === 'all') &&
+          {(s.filter === 'sports' || s.filter === 'all') &&
             sports.map((id) => (
               <option key={id} value={id}>
                 {carName(id)}
@@ -224,11 +224,7 @@ export function CircuitMenu({
           <button class="ct-back" onClick={back} disabled={loading}>
             ← {t('메인 메뉴', 'Main menu')}
           </button>
-          <button
-            class="ct-events-link"
-            onClick={events}
-            disabled={loading || s.group === 'sports'}
-          >
+          <button class="ct-events-link" onClick={events} disabled={loading}>
             {t('챔피언십 · 라이벌', 'Cup & Rivals')}
           </button>
         </div>
@@ -238,7 +234,7 @@ export function CircuitMenu({
             {t('솔로', 'Solo')}
           </button>
           <button
-            disabled={loading || s.group === 'sports'}
+            disabled={loading}
             class="ct-battle"
             aria-pressed={contest?.kind === 'battle'}
             onClick={() => selectContest(contest?.kind === 'battle' ? contest : battleChoice)}
@@ -246,7 +242,7 @@ export function CircuitMenu({
             {t('배틀', 'Battle')}
           </button>
           <button
-            disabled={loading || s.group === 'sports'}
+            disabled={loading}
             class="ct-race"
             aria-pressed={contest?.kind === 'race'}
             onClick={() => selectContest(contest?.kind === 'race' ? contest : raceChoice(s.id))}
@@ -254,26 +250,13 @@ export function CircuitMenu({
             {t('레이스', 'Race')}
           </button>
         </div>
-        <div class="ct-roster" role="group" aria-label={t('차량 필터', 'Car filter')}>
-          {(['all', 'road', 'sports', 'legends'] as const)
-            .filter((f) => !contest || f !== 'sports')
-            .map((filter) => (
-              <button
-                key={filter}
-                disabled={loading}
-                aria-pressed={s.filter === filter}
-                onClick={() => change({ ...s, filter, group: filter === 'all' ? s.group : filter })}
-              >
-                {filter === 'all'
-                  ? t('전체', 'All') + (contest ? ' · 13' : ' · 18')
-                  : filter === 'road'
-                    ? t('일반', 'Road') + ' · 8'
-                    : filter === 'legends'
-                      ? 'Legends · 5'
-                      : t('스포츠', 'Sports') + ' · 5'}
-              </button>
-            ))}
-        </div>
+        <CarFilters
+          kind="ct"
+          en={en}
+          filter={s.filter}
+          disabled={loading}
+          change={(filter) => change({ ...s, filter, group: filter === 'all' ? s.group : filter })}
+        />
       </header>
       <div class="ct-layout">
         <section class="ct-guide">
@@ -464,11 +447,7 @@ export function CircuitMenu({
                   </label>
                 )}
                 {fixed && (section || s.attack) && (
-                  <span class="ct-access">
-                    {s.group === 'sports'
-                      ? t('스포츠 · 솔로 전용', 'Sports · solo only')
-                      : t('면허·구매 불필요', 'No license or purchase')}
-                  </span>
+                  <span class="ct-access">{t('면허·구매 불필요', 'No license or purchase')}</span>
                 )}
                 {s.attack && !fixed && (
                   <button

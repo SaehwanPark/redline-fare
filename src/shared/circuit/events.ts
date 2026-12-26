@@ -1,12 +1,13 @@
-import { isVehicleId } from '../presets';
+import { carGroup } from '../fleet';
 import type { Model } from './grid';
 import { parseSetup, type CourseId, type Setup } from './setup';
 
-// Fixed competition cars never overwrite the two solo selections or tune.
+// Fixed competition cars never overwrite the solo selections or tune.
 export function eventSetup(id: CourseId, model: Model, solo?: Setup): Setup {
   return parseSetup({
     id,
-    group: isVehicleId(model) ? 'road' : 'legends',
+    group: carGroup(model),
+    sport: model,
     car: model,
     legend: model,
     time: solo?.time,
