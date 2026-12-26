@@ -36,14 +36,9 @@ export class Cockpit {
     const layout = (this.layout = cabinLayout(preset));
     this.shell = new T.Mesh(leather(cabinShell(layout)), this.upholstery);
     this.wheel = new T.Mesh(leather(steeringWheel(layout)), this.upholstery);
-    this.wheel.position.set(0, -0.344, -0.405);
+    this.wheel.position.set(0, -layout.drop, -0.405);
     this.wheel.rotation.x = -0.285;
-    this.dials = new CabinDials(
-      layout.accent,
-      preset.track ? 400 : preset.mountain ? 320 : 240,
-      preset.drivetrain.maxRpm,
-      !!preset.track?.electric,
-    );
+    this.dials = new CabinDials(layout, preset.drivetrain.maxRpm);
     this.group.add(this.shell, this.wheel, this.dials.mesh);
     this.group.visible = false;
   }
