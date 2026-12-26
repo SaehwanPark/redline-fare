@@ -118,13 +118,16 @@ async function stored(page: Page, key: string) {
   return { record: hash(saved.record), ghost: hash(Buffer.from(saved.bytes, 'base64')) };
 }
 
-const references: Reference[] = JSON.parse(
-  gunzipSync(readFileSync('docs/data/drive/58a/solo.json.gz')).toString(),
-);
+const prior: { rows: { route: TrophyRoute; car: CarId; ticks: number; time: number }[] } =
+  JSON.parse(gunzipSync(readFileSync('docs/data/drive/58b/earn-gpu.json.gz')).toString());
 const quick = process.argv.includes('--quick');
 const gl = process.argv.includes('--gl');
 const name = 'laps-' + (gl ? 'gl' : 'gpu') + (quick ? '-quick' : '');
-const inputDir = process.env.DRIVE_INPUT_DIR ?? 'artifacts/drive/57c/solo';
+const inputDir = join(folder, 'solo');
+const references = trophyRoutes.flatMap((route): Reference[] =>
+  JSON.parse(gunzipSync(readFileSync(join(inputDir, route + '.json.gz'))).toString()),
+);
+assert.equal(references.length, 90);
 const { manifest, serve } = verifiedSite();
 const server = await serve();
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -150,6 +153,9 @@ try {
   for (const route of trophyRoutes) {
     for (const car of quick ? (['ff_compact', 'evo', 'gc8'] as const) : fleet) {
       const ref = references.find((r) => r.id === route && r.car === car)!;
+      const expected = prior.rows.find((r) => r.route === route && r.car === car)!;
+      assert.equal(ref.ticks, expected.ticks);
+      assert.deepEqual(ref.times, [expected.time]);
       const tape = gunzipSync(readFileSync(join(inputDir, route + '-' + car + '.f64.gz')));
       assert.equal(hash(tape), ref.input);
       assert.equal(tape.length, ref.ticks * 24);

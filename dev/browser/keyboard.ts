@@ -1,4 +1,5 @@
 import { issued } from './licensed';
+import type { ProgressionState } from '../../src/shared/progression';
 import { keyThrottle } from '../../src/input/key-throttle';
 import assert from 'node:assert/strict';
 import { CitySimulation } from '../../src/core';
@@ -14,19 +15,24 @@ export const saveKey = 'drive-lets-drive:progression:v1';
 
 // Record only keys from the actual spawn and default offer, including the trip
 // between each drop-off and the next pickup. No test poses or preset calls.
-export async function record(philly: boolean, minimumSeconds = 0) {
+export async function record(
+  philly: boolean,
+  minimumSeconds = 0,
+  initial: ProgressionState = issued,
+  tripsWanted = 3,
+) {
   const city = await CitySimulation.create({
     layout: philly ? PHILLY_WORLD_LAYOUT : MINI_CITY_WORLD_LAYOUT,
     roadGraph: philly ? PHILLY_GRAPH : MINI_CITY_GRAPH,
     ...(philly ? { cityPack: PHILLY_CITY_PACK } : {}),
     seed,
-    presetId: philly ? 'ff_compact' : 'fr_coupe',
+    presetId: philly ? initial.activeVehicleId : 'fr_coupe',
     autoCycleTime: philly,
     autoTroubles: philly,
     timeOfDay: 'midday',
     drivingMode: 'Comfort',
     freeVehicleMode: !philly,
-    ...(philly ? { startingProgression: issued } : {}),
+    ...(philly ? { startingProgression: initial } : {}),
   });
   let pedal = 0;
   const frames: string[] = [];
@@ -34,7 +40,7 @@ export async function record(philly: boolean, minimumSeconds = 0) {
   const milestones: Record<string, number> = {};
   try {
     const v = city.getVehicleSnapshot();
-    for (let n = 0; n < 3 || frames.length * frameMs < minimumSeconds * 1000; n++) {
+    for (let n = 0; n < tripsWanted || frames.length * frameMs < minimumSeconds * 1000; n++) {
       const offer = city.spawnCall(
         n === 0 ? { tier: 'standard_vip', autoAccept: false } : { autoAccept: true },
       );
@@ -79,10 +85,13 @@ export async function record(philly: boolean, minimumSeconds = 0) {
       const report = city.dispatch.getSnapshot().lastSettlement;
       assert(report && report.callId === offer.callId);
       assert.equal(city.sim.getPoseRevision(), 0);
-      assert.equal(city.getProgression().completedCalls, n + 1);
+      assert.equal(
+        city.getProgression().completedCalls,
+        n + 1 + (philly ? initial.completedCalls : 0),
+      );
       trips.push({ frame: frames.length, offer, report, progression: city.getProgression() });
     }
-    return { seed, frameMs, frames, trips, milestones, issued };
+    return { seed, frameMs, frames, trips, milestones, issued: initial };
   } finally {
     city.dispose();
   }
@@ -91,7 +100,7 @@ export async function record(philly: boolean, minimumSeconds = 0) {
 declare global {
   interface Window {
     nativeFrame?: typeof requestAnimationFrame;
-    replayKeys: (entries: string[]) => void;
+    replayKeys: (entries: string[], period?: number) => void;
   }
 }
 
@@ -117,7 +126,7 @@ export function installClock(frameMs: number) {
   window.cancelAnimationFrame = (n) => {
     queued.delete(n);
   };
-  window.replayKeys = (entries) => {
+  window.replayKeys = (entries, period = frameMs) => {
     for (const frame of entries) {
       for (const key of keys)
         if (!frame.includes(key))
@@ -141,7 +150,8 @@ export function installClock(frameMs: number) {
       // Respect cancellation from a callback earlier in this same frame.
       // A menu transition can dispose the session before its render turn.
       const callbacks = [...queued];
-      time += frameMs;
+      // A zero period draws a captured 120 Hz state without adding input ticks.
+      time += period;
       for (const [token, cb] of callbacks) if (queued.delete(token)) cb(time);
     }
   };

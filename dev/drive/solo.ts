@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { mountainSimulation } from '../../src/mountain-simulation';
 import { HeadlessSimulation } from '../../src/core/simulation';
 import { CircuitDriver } from '../../src/core/competition/driver';
 import { carId, sports, fleet, carGroup, type CarId } from '../../src/shared/fleet';
@@ -28,6 +29,7 @@ import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
 import { boundRecord, parseLap, storedLap } from '../../src/circuit-store';
 
 const seed = 71;
+const candidate = process.env.DRIVE_CANDIDATE;
 const routes = [...courses.map((c) => c.id), 'down', 'up'] as const;
 type Route = CourseId | 'up' | 'down';
 const wanted = process.argv.find((arg) => arg.startsWith('--route='))?.slice(8);
@@ -42,7 +44,12 @@ function hash(data: Uint8Array | Float64Array) {
 async function trial(id: Route, car: CarId, laps: number, tape: Float64Array, play: boolean) {
   const name = id === 'up' || id === 'down' ? 'haruna' : id;
   const road = parseTrack(
-    JSON.parse(readFileSync('public/circuits/' + name + '.json', 'utf8')),
+    JSON.parse(
+      readFileSync(
+        (candidate ? candidate + '/site' : 'public') + '/circuits/' + name + '.json',
+        'utf8',
+      ),
+    ),
     name,
   );
   const track = id === 'up' ? reverseRoute(road) : road;
@@ -58,21 +65,25 @@ async function trial(id: Route, car: CarId, laps: number, tape: Float64Array, pl
   const key = track.closed
     ? recordKey(setup, track.version, DEFAULT_SETTINGS)
     : mountainKey(track, car, DEFAULT_SETTINGS);
-  const sim = await HeadlessSimulation.create({
-    layout: circuitLayout(track, start),
-    seed,
-    drivingMode: 'Sport',
-    presetId: spec.id,
-  });
+  // A production mountain session starts regular cars without a second preset reset.
+  const pass = !!candidate && !track.closed;
+  const sim = pass
+    ? await mountainSimulation(track, start, car, seed)
+    : await HeadlessSimulation.create({
+        layout: circuitLayout(track, start),
+        seed,
+        drivingMode: 'Sport',
+        presetId: spec.id,
+      });
   try {
-    sim.loadPreset(spec, true);
+    if (!pass) sim.loadPreset(spec, true);
     assert.equal(carId(sim.getPreset()), car);
     const state = sim.getSnapshot(),
       revision = sim.getPoseRevision();
     const clean = new CleanRun();
     const clock = new LapClock(track, start, undefined, clean),
       recorder = new GhostRecorder(),
-      pilot = new CircuitDriver(track, seed, 1, undefined, spec);
+      pilot = new CircuitDriver(track, pass ? 41001 : seed, 1, undefined, spec);
     const field = [{ spec, state, loc: clock.loc }];
     const gates: number[] = [],
       times: number[] = [],
@@ -173,6 +184,7 @@ async function trial(id: Route, car: CarId, laps: number, tape: Float64Array, pl
       car,
       key,
       seed,
+      ...(pass ? { pilotSeed: 41001 } : {}),
       ticks,
       gates,
       times,
