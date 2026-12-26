@@ -1,0 +1,38 @@
+import { expect, it } from 'vitest';
+import { clampFov, cockpitFov, nextView, readView } from '../src/shared/drive-view';
+import { ViewStore, VIEW_KEY } from '../src/view-store';
+
+it('carries a driver choice across sessions without touching lap or input settings', () => {
+  const slots = new Map([['unrelated', 'unchanged']]);
+  const storage = () => ({
+    getItem: (k: string) => slots.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      slots.set(k, v);
+    },
+  });
+  const store = new ViewStore(storage);
+  expect(store.mode(true)).toBe('hood');
+  expect(store.mode()).toBe('chase');
+  store.change({ fov: 72 });
+  expect(new ViewStore(storage).mode(true)).toBe('hood');
+  for (let i = 0; i < 30; i++) {
+    const next = nextView(store.mode());
+    store.change({ mode: next });
+    expect(new ViewStore(storage).mode(true)).toBe(['hood', 'cockpit', 'chase'][i % 3]);
+  }
+  expect([...slots.keys()]).toEqual(['unrelated', VIEW_KEY]);
+  expect(new ViewStore(storage).current).toEqual({ mode: 'chase', fov: 72 });
+  store.change({ fov: cockpitFov.default });
+  expect(new ViewStore(storage).current.fov).toBe(64);
+});
+it('bounds the vertical field of view and isolates a malformed mode or quota error', () => {
+  expect([-1, 55.5, 90, NaN, Infinity].map(clampFov)).toEqual([54, 56, 78, 64, 64]);
+  expect(readView({ mode: 'unknown', fov: 73 })).toEqual({ mode: null, fov: 73 });
+  expect(readView({ mode: 'cockpit', fov: '80' })).toEqual({ mode: 'cockpit', fov: 64 });
+  const store = new ViewStore(() => {
+    throw Error('blocked');
+  });
+  store.change({ mode: 'cockpit', fov: 61 });
+  expect(store.temporary).toBe(true);
+  expect(store.current).toEqual({ mode: 'cockpit', fov: 61 });
+});

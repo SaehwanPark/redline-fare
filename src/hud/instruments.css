@@ -143,3 +143,22 @@
     display: block;
   }
 }
+
+.view-notice {
+  position: fixed;
+  right: 2vw;
+  bottom: calc(var(--meter-height) + 2vh);
+  z-index: 5;
+  pointer-events: none;
+  border-radius: 0.55em;
+  padding: 0.65em 1em;
+  font:
+    750 clamp(13px, 1.85vh, 19px)/1.3 Figtree,
+    system-ui,
+    sans-serif;
+  color: #ffdf76;
+  background: #081526ed;
+}
+body:has(.hud-steering) .view-notice {
+  bottom: calc(var(--meter-height) + 11vh);
+}

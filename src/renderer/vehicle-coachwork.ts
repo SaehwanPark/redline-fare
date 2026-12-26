@@ -10,6 +10,18 @@ const rubber = 0x151a24;
 const alloy = 0xc3cbd2;
 const white = 0xffffff;
 
+export function roadRoof(p: Readonly<VehiclePreset>) {
+  const stock = p.mountain;
+  const sport = p.id.startsWith('rr_') || p.id.startsWith('fr_');
+  const ride =
+    p.wheelRadiusM +
+    p.halfHeightM -
+    0.08 +
+    p.suspension.restLengthM -
+    (p.massKg * 9.81) / (4 * p.suspension.springRateNm);
+  return stock ? stock.heightM - ride : p.halfHeightM + (sport ? -0.09 : 0.056);
+}
+
 export function buildCoachwork(p: VehiclePreset) {
   const paint = new MeshBatch(),
     glass = new MeshBatch(),
@@ -24,13 +36,7 @@ export function buildCoachwork(p: VehiclePreset) {
   const rally = p.id === 'awd_rally';
   const sport = p.id.startsWith('rr_') || p.id.startsWith('fr_');
   const stock = p.mountain;
-  const ride =
-    p.wheelRadiusM +
-    p.halfHeightM -
-    0.08 +
-    p.suspension.restLengthM -
-    (p.massKg * 9.81) / (4 * p.suspension.springRateNm);
-  const roof = stock ? stock.heightM - ride : p.halfHeightM + (sport ? -0.09 : 0.056);
+  const roof = roadRoof(p);
   const mid = stock?.position === 'mid';
   const baseFront = -l * (mid ? 0.54 : sport ? 0.4 : 0.48);
   const baseRear =

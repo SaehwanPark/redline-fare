@@ -46,6 +46,10 @@ try {
       }
       await page.locator(pass ? '.mp-go' : '.ct-go').click();
       await page.locator(pass ? '.mp-route' : '.ct-clock').waitFor();
+      if (process.argv.includes('--cockpit')) {
+        await page.evaluate(() => window.driveHooks.renderer.view.select('cockpit'));
+        await page.waitForFunction(() => !!window.driveHooks.renderer.view.cabin?.group.visible);
+      }
       const result = await page.evaluate(
         ({ pass, limit }) => {
           const h = window.driveHooks,

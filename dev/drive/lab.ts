@@ -134,6 +134,7 @@ export async function capture(page: Page, folder: string, name: string, selector
       boxes,
       backend: renderer.stats.backendName,
       hood: renderer.hoodView,
+      view: renderer.view.mode,
       tick: sim.getSnapshot().tick,
       calls: renderer.stats.drawCalls,
     };

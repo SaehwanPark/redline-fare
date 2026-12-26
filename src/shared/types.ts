@@ -1,3 +1,4 @@
+import type { ViewPreferences } from './drive-view';
 import type { Trophy, TrophySelection } from './trophies';
 import type { LicenseStage } from './progression';
 import type { TireCue } from './tire-feedback';
@@ -367,6 +368,7 @@ export interface HudSnapshot extends PenaltySnapshot {
   } | null;
   unreadableSave: boolean;
   pointerLockLost: boolean;
+  view: ViewPreferences;
   settings: DriverSettings;
   settingsTemporary: boolean;
   collisions: number;

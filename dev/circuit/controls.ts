@@ -160,6 +160,10 @@ async function check(url: string, fallback: boolean) {
     await shot('hood');
     await page.keyboard.press('v');
     assert.equal((await setup()).hood, false);
+    await page.locator('.ct-view[data-view=cockpit]').waitFor();
+    await shot('cockpit');
+    await page.locator('.ct-view').click();
+    await page.locator('.ct-view[data-view=chase]').waitFor();
     assert.equal((await setup()).guide, true);
     assert.equal((await setup()).ghost, true);
     await page.keyboard.down('w');

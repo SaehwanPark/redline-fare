@@ -131,11 +131,6 @@ export async function drive(
   if (section) renderer.markPractice(section);
   if (route && route.name !== 'Full') renderer.markPractice(route);
   renderer.circuitTime = setup.time;
-  renderer.hoodView = setup.hood;
-  function toggleView() {
-    renderer.hoodView = setup.hood = !setup.hood;
-    if (!remember()) unsaved = true;
-  }
   const controls = fixed || event ? { ...settings, assists: STOCK_ASSISTS } : settings;
   const profile = guideProfile(sim.getPreset(), sim.getDrivingMode(), controls.assists);
   const guide = new CornerGuide(
@@ -266,7 +261,7 @@ export async function drive(
           !paused && (
             <RouteMap
               en={settings.language === 'en'}
-              hood={renderer.hoodView && !renderer.spectator}
+              hood={renderer.closeView}
               loc={field?.cars[0]?.loc ?? clock.loc}
               car={v}
               section={route ?? section}
@@ -281,7 +276,8 @@ export async function drive(
         ghostFailed={replay?.failed ?? false}
         retryGhost={() => replay?.select('ai')}
         toggleGhost={toggleGhost}
-        toggleView={toggleView}
+        view={renderer.view.mode}
+        toggleView={session.toggleView}
         toggleGuide={toggleGuide}
         toggleMute={session.toggleMute}
         enableAudio={blocked ? session.enableAudio : undefined}
@@ -310,6 +306,11 @@ export async function drive(
   const challenge = new DriveTrophy(game?.clean ?? soloRun, { route: setup.id, car: carId(spec) });
   const session = runCenter(controls, {
     challenge,
+    initialHood: setup.hood,
+    onViewChange() {
+      setup.hood = renderer.hoodView;
+      if (!remember()) unsaved = true;
+    },
     renderer,
     sim,
     competitors: field?.sound,
@@ -386,10 +387,6 @@ export async function drive(
         )
           restart();
         else return false;
-        return true;
-      }
-      if (e.code === 'KeyV' && !e.repeat && !practice?.done) {
-        toggleView();
         return true;
       }
       if (replay && e.code === 'KeyG' && !e.repeat) {
@@ -489,7 +486,6 @@ export async function drive(
       moveInMenu(dialog, pressed, practice?.done ? leave : primary, primary);
     } else if (pressed & 4) toggleGhost();
     else if (pressed & (1 << 5)) toggleGuide();
-    else if (pressed & (1 << 4)) toggleView();
     else if (pressed & (1 << 11)) session.toggleMute();
   };
 }

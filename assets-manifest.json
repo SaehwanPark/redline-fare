@@ -89,6 +89,51 @@
       "lazy": false
     },
     {
+      "path": "src/renderer/cabin-layout.ts",
+      "purpose": "Driver eye points and steering proportions matched to vehicle dimensions",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/cabin-shell.ts",
+      "purpose": "Windscreen, pillars, cowl, door panels and dashboard built from tinted geometry",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/cabin-wheel.ts",
+      "purpose": "Articulated steering wheel, hub, stitching, grips and controls",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/cabin-dials.ts",
+      "purpose": "Day and night instrument scales, needles and in-memory numeral atlas",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "src/renderer/cockpit.ts",
+      "purpose": "Driver interior assembly and baked cabin shading",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "src/renderer/vehicle-rig.ts",
       "purpose": "Articulated player car and original PHL 215 license plate",
       "sourceUrl": "https://github.com/SaehwanPark/redline-fare",

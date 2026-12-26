@@ -1,3 +1,6 @@
+import { changeView, restoreView } from './drive-camera';
+import { dismissView } from './hud/view-notice';
+import { viewStore } from './view-store';
 import { runSchool, schoolPage, type SchoolPage } from './driving-school';
 import { sessionSeed } from './session-seed';
 import { trophies, trophyPrefix } from './trophy-store';
@@ -196,6 +199,7 @@ async function bootstrap(): Promise<void> {
   await attachScene(activeScene);
 
   let title = activeScene === 'philly' && !issuedHere ? new TitleTraffic(PHILLY_GRAPH) : null;
+  if (!title && renderer) restoreView(renderer, settings.current.language);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const startShift = () => {
     if (!title || switching || panel) return;
@@ -204,6 +208,7 @@ async function bootstrap(): Promise<void> {
       return;
     }
     title = null;
+    if (renderer) restoreView(renderer, settings.current.language);
     cityInput = undefined;
     input?.clearKeys();
     audio.unlock();
@@ -282,6 +287,7 @@ async function bootstrap(): Promise<void> {
     handbrakeActive: false,
     backup: null,
     unreadableSave: store.unreadable,
+    view: viewStore.current,
     settings: settings.current,
     settingsTemporary: settings.temporary,
     panel,
@@ -349,6 +355,7 @@ async function bootstrap(): Promise<void> {
 
   const openPanel = (next: NonNullable<HudSnapshot['panel']>): void => {
     if (switching) return;
+    dismissView();
     returnToPause = panel === 'pause' && next !== 'pause';
     panel = next;
     if (!title) audio.setPaused(true);
@@ -492,6 +499,10 @@ async function bootstrap(): Promise<void> {
   };
 
   const inputAdapter = new InputAdapter(renderer!.getDomElement(), {
+    onView: (command) => {
+      if (renderer && !title && !panel && !switching)
+        changeView(renderer, settings.current.language, command);
+    },
     onReset: resetVehicle,
     onPauseToggle: togglePause,
     onPointerLockLost: () => {
@@ -567,6 +578,7 @@ async function bootstrap(): Promise<void> {
     audio.setPaused(true);
     inputAdapter.suspend();
     inputAdapter.dispose();
+    dismissView();
     hud.dispose();
     renderer.dispose();
     renderer = null;
@@ -605,6 +617,7 @@ async function bootstrap(): Promise<void> {
     );
     renderer.resetVisuals(citySim.getVehicleSnapshot());
     renderer.setGraphics(settings.current.graphics);
+    if (!title) restoreView(renderer, settings.current.language);
     inputAdapter.setElement(renderer.getDomElement());
     inputAdapter.attach();
     switching = false;
@@ -638,6 +651,14 @@ async function bootstrap(): Promise<void> {
     },
     onRestoreProgress: restoreProgress,
     onBackupTrophies: () => trophies.backup(),
+    onChangeView: (patch) => {
+      viewStore.change(patch);
+      if (renderer && !title) {
+        restoreView(renderer, settings.current.language);
+        redraw();
+      }
+      refreshHud(true);
+    },
     onChangeSettings: changeSettings,
     onClosePanel: closePanel,
     onSelectPreset: selectOrBuyPreset,
@@ -731,7 +752,8 @@ async function bootstrap(): Promise<void> {
     hudSnapshot.tcsActive = snap.tcsActive;
     hudSnapshot.handbrakeActive = snap.handbrakeActive;
     hudSnapshot.settings = settings.current;
-    hudSnapshot.settingsTemporary = settings.temporary;
+    hudSnapshot.view = viewStore.current;
+    hudSnapshot.settingsTemporary = settings.temporary || viewStore.temporary;
     hudSnapshot.panel = panel;
     hudSnapshot.unreadableSave = store.unreadable;
     hudSnapshot.backup =
