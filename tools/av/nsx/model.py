@@ -55,82 +55,46 @@ def assemble(spec, root, body, coach, m, variant):
   if variant in ('canopy', 'scoop'):
     import_module('nsx.' + variant).build(coach, m)
     buck(coach, m)
-  elif variant in (
-    'foil',
-    'sections',
-    'rolled',
-    'shutter',
-    'unit',
-    'bezel',
-    'wedged',
-    'folded',
-    'arcbox',
-    'stand',
-    'pod',
-    'wrap',
-    'bridge',
-    'post',
-    'frost',
-    'cheek',
-    'returning',
-    'caps',
-  ):
-    from .ends import nose, rear, wing
-    from .greenhouse import floor
-    from .pop import cover
+    return
+  from .ends import nose, rear, wing
+  from .greenhouse import floor
+  from .pop import cover
+  from . import bezel, sections
 
-    edit = import_module('nsx.' + variant) if variant in ('rolled', 'shutter', 'unit', 'bezel') else None
-    if variant in (
-      'wedged',
-      'folded',
-      'arcbox',
-      'stand',
-      'pod',
-      'wrap',
-      'bridge',
-      'post',
-      'frost',
-      'cheek',
-      'returning',
-      'caps',
-    ):
-      from . import bezel as edit
-    if edit:
-      from .sections import build
-
-      build(coach, m, edit)
-    else:
-      import_module('nsx.' + variant).build(coach, m)
-    floor(coach, m, edit is not None and hasattr(edit, 'device'))
-    nose(coach, m)
-    finish = import_module('nsx.' + variant) if variant in ('frost', 'cheek', 'returning', 'caps') else None
-    rear(coach, m, finish)
-    (finish.wing if finish else edit.wing if edit else wing)(coach, m)
-    if edit and hasattr(edit, 'device'):
-      if variant in (
-        'wedged',
-        'folded',
-        'arcbox',
-        'stand',
-        'pod',
-        'wrap',
-        'bridge',
-        'post',
-        'frost',
-        'cheek',
-        'returning',
-        'caps',
-      ):
-        actuator = variant if variant in ('wedged', 'folded', 'arcbox', 'stand') else 'arcbox'
-        edit.device(coach, m, import_module('nsx.' + actuator).device)
-      else:
-        edit.device(coach, m)
-    else:
-      cover(coach, m, edit)
-    if variant in ('pod', 'wrap', 'bridge', 'post', 'frost', 'cheek', 'returning', 'caps'):
-      from interior import cabin
-
-      dash = import_module('nsx.' + ('bridge' if finish else variant))
-      cabin(spec, body, m, dash.panel, 'lower', pillar=dash)
+  trim = ('pipes', 'stamp')
+  tails = ('frost', 'cheek', 'returning', 'caps') + trim
+  seats = ('pod', 'wrap', 'bridge', 'post') + tails
+  mechanisms = ('wedged', 'folded', 'arcbox', 'stand')
+  detail = ('rolled', 'shutter', 'unit', 'bezel')
+  module = import_module('nsx.' + variant)
+  if variant in ('foil', 'sections'):
+    edit = None
+    module.build(coach, m)
   else:
-    raise ValueError(variant)
+    if variant not in detail + seats + mechanisms:
+      raise ValueError(variant)
+    edit = module if variant in detail + trim else bezel
+    sections.build(coach, m, edit)
+  floor(coach, m, edit is not None and (hasattr(edit, 'device') or variant in trim))
+  nose(coach, m)
+  rear(coach, m, module if variant in tails else None)
+  (module.wing if variant in tails else edit.wing if edit else wing)(coach, m)
+  if variant in seats + mechanisms:
+    from . import arcbox
+
+    bezel.device(
+      coach,
+      m,
+      module.device if variant in mechanisms else arcbox.device,
+      module if variant in trim else None,
+    )
+  elif edit and hasattr(edit, 'device'):
+    edit.device(coach, m)
+  else:
+    cover(coach, m, edit)
+  if variant in seats:
+    from interior import cabin
+    from . import bridge
+
+    dash = bridge if variant in tails else module
+    cabin(spec, body, m, dash.panel, 'lower', pillar=dash)

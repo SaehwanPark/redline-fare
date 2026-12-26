@@ -4,7 +4,7 @@ from kit import block, rail, sheet, mount
 from surface import curve, steps, mix
 
 
-def reflect(p, m, s, k, lights):
+def reflect(p, m, s, k, lights, finish=None):
   lights('Brake_', 0.249, 0.665, 0.621, 0.707, 'stop', 0.003)
   lights('Signal_R', 0.676, 0.8, 0.632, 0.712, 'signal', 0.007)
   lights('Reverse_', 0.142, 0.235, 0.625, 0.706, 'reverse', 0.003)
@@ -23,13 +23,16 @@ def reflect(p, m, s, k, lights):
     y = 0.717 + 0.11 * f
     ribs.append([(s * u, y, 2.212 - 0.08 * (u / 0.776) ** 3) for u in steps(16, xl, xr)])
   sheet('CornerGlass' + k, ribs, m['lacquer'], p, flip=s < 0)
-  rail(
-    'ChamferGlass' + k,
-    [r[0] for r in ribs] + ribs[-1][1:] + [r[-1] for r in ribs[::-1][1:]],
-    0.007,
-    m['seal'],
-    p,
-  )
+  if finish:
+    finish.edges(p, m, ribs, k, False)
+  else:
+    rail(
+      'ChamferGlass' + k,
+      [r[0] for r in ribs] + ribs[-1][1:] + [r[-1] for r in ribs[::-1][1:]],
+      0.007,
+      m['seal'],
+      p,
+    )
   for j in range(14):
     x = 0.265 + 0.0285 * j
     rail(

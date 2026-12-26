@@ -5,10 +5,12 @@ from surface import steps, mix
 from .shutter import wing as wing
 
 
-def channel(p, m, rows, s, k, shoulder):
+def channel(p, m, rows, s, k, shoulder, finish=None):
   # Sample the throat along the fold. Ease the lower corner inwards to
   # preserve the narrow triangle where the door meets the sill.
   def sample(j, z, offset):
+    if finish:
+      return finish.point(rows, j, z, s, offset)
     r = min(rows, key=lambda r: abs(r[j][2] - z))[j]
     return (r[0] + s * offset, r[1], r[2])
 
@@ -18,13 +20,16 @@ def channel(p, m, rows, s, k, shoulder):
       [sample(j, mix(0.526 + 0.033 * (j - 4), 0.715 + 0.027 * (j - 4), f), 0.008) for j in range(3, 7)]
     )
   sheet('Vent' + k, grille, m['gasket'], p, flip=s < 0)
-  rail(
-    'Chamfer' + k,
-    [r[0] for r in grille] + grille[-1][1:] + [r[-1] for r in grille[-2::-1]],
-    0.009,
-    m['coat'],
-    p,
-  )
+  if finish:
+    finish.edges(p, m, grille, k, True)
+  else:
+    rail(
+      'Chamfer' + k,
+      [r[0] for r in grille] + grille[-1][1:] + [r[-1] for r in grille[-2::-1]],
+      0.009,
+      m['coat'],
+      p,
+    )
   rail(
     'Door' + k,
     [r[1] for r in rows if -0.75 < r[1][2] < 0.339]
@@ -36,7 +41,7 @@ def channel(p, m, rows, s, k, shoulder):
   block('Grip' + k, (s * 0.855, 0.703, 0.444), (0.027, 0.047, 0.047), m['dark'], p, 0.013)
 
 
-def device(p, m, assembly=None):
+def device(p, m, assembly=None, finish=None):
   for s, k in [(-1, 'L'), (1, 'R')]:
     x = s * 0.57
     # The upper boundary is a continuous closed rebate. Open space stays
@@ -53,7 +58,10 @@ def device(p, m, assembly=None):
       (-0.18, 0.022),
     ]:
       wall.append([(x + u, 0.643 + 0.21 * t + d, -1.63 + t) for d in [-0.146, -0.001, 0.002]])
-    sheet('Frame' + k, wall, m['seal'], p, wrap=True)
+    if finish:
+      finish.liner(p, m, x, k, wall)
+    else:
+      sheet('Frame' + k, wall, m['seal'], p, wrap=True)
     for j, dx in enumerate([-0.17, 0.17]):
       block(
         'Collar' + k + str(j),
