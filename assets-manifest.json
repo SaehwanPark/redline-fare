@@ -1788,6 +1788,51 @@
       "modified": true,
       "lazy": true,
       "download": "licenses/haruna.json"
+    },
+    {
+      "path": "assets/source/pilot/coupe.blend",
+      "purpose": "Blender rig and calibration coupe for the driving camera and suspension",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/pilot/grade.blend",
+      "purpose": "Blender road strip matched to nine stations of the test hill",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/pilot/grain.png",
+      "purpose": "Tileable brushed grain for the Blender calibration surface",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/pilot/finish.png",
+      "purpose": "Linear roughness for the calibration surface",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/pilot/contract.json",
+      "purpose": "Read-only axle, camera and road references for source validation",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
     }
   ]
 }
