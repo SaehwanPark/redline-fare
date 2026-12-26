@@ -131,7 +131,16 @@ export async function drive(
   }
   const controls = fixed || event ? { ...settings, assists: STOCK_ASSISTS } : settings;
   const profile = guideProfile(sim.getPreset(), sim.getDrivingMode(), controls.assists);
-  const guide = new CornerGuide(track, setup.guide, profile, setup.guidePace);
+  const guide = new CornerGuide(
+    track,
+    setup.guide,
+    profile,
+    setup.guidePace,
+    () =>
+      !!practice?.done ||
+      !!game?.results ||
+      (game instanceof Battle && (!game.judge.racing || game.progress[0]!.finish >= 0)),
+  );
   renderer.guide = guide;
   function toggleGuide() {
     guide.enabled = setup.guide = !setup.guide;
@@ -226,6 +235,7 @@ export async function drive(
         practice={practice}
         previous={previous}
         guide={guide}
+        guideTop={renderer.adviceHeight()}
         referenceTime={reference?.time}
         ghostReady={replay?.available ?? false}
         ghostUnsaved={replay?.unsaved ?? false}

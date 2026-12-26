@@ -1,3 +1,4 @@
+import './corner-advice.css';
 import { chooseGuide, guideMode, type GuideMode, type GuideOptions } from '../shared/circuit/guide';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 export function GuidePicker({ en, options, disabled, change }: Props) {
   return (
     <label class="guide-picker">
-      {en ? 'Guide' : '안내'} <kbd>N</kbd>
+      <span>{en ? 'Guide' : '안내'}</span> <kbd>N</kbd>
       <select
         class="guide-mode"
         aria-label={en ? 'Corner guide' : '코너 안내'}

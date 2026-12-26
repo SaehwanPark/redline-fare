@@ -44,6 +44,7 @@ export async function driveBattle(
     setup.guidance?.guide ?? true,
     guideProfile(sim.getPreset(), 'Sport', STOCK_ASSISTS),
     'safe',
+    () => !judge.racing || progress[0]!.finish >= 0,
   ));
   const v = sim.getSnapshot(),
     car = field.cars[0]!;
@@ -120,9 +121,11 @@ export async function driveBattle(
           {mountainDash(
             renderer.spectator ?? v,
             guide,
-            judge.started && progress[0]!.finish < 0,
+            !paused && judge.started && progress[0]!.finish < 0,
             route.to - car.loc.s,
             en,
+            !!setup.guidance?.guideDetail,
+            renderer.adviceHeight(),
           )}
           {idle && !paused && !game.over && (
             <p class="mp-tip">{en ? 'W Start · Esc Pause' : 'W 출발 · Esc 일시정지'}</p>

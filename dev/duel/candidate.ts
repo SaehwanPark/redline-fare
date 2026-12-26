@@ -106,5 +106,7 @@ export async function selectDuel(page: Page, night: boolean) {
   assert.equal(await page.locator('.ct-battle-route label:last-child select').inputValue(), '1');
   assert.equal(await page.locator('.ct-level').inputValue(), 'Pro');
   assert.equal(await page.locator('.ct-guide-pace').inputValue(), 'sport');
-  assert(await page.locator('.ct-guide-enabled').isChecked());
+  if (await page.locator('.guide-mode').count())
+    assert.equal(await page.inputValue('.guide-mode'), 'compact');
+  else assert(await page.locator('.ct-guide-enabled').isChecked());
 }

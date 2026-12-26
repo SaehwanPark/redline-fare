@@ -178,6 +178,7 @@ export class CornerGuide {
     public enabled: boolean,
     profile: GuideProfile,
     readonly pace: GuidePace,
+    private readonly finished?: () => boolean,
   ) {
     const { limits, signed } = guidePlan(track, profile, pace);
     this.limits = limits;
@@ -187,12 +188,16 @@ export class CornerGuide {
     this.extra = (profile.launch * this.reaction * this.reaction) / 2;
   }
 
+  get visible() {
+    return this.enabled && !this.finished?.();
+  }
+
   update(loc: Readonly<TrackPosition>, speed: number) {
     this.severity = this.nextSeverity = this.nextDirection = this.nextDistance = 0;
     this.direction = this.distance = this.targetKmh = 0;
     const braking = this.brake;
     this.brake = false;
-    if (!this.enabled || !this.corners.length) return;
+    if (!this.visible || !this.corners.length) return;
     const { points, length, closed } = this.track;
     let i = 0;
     while (i < this.corners.length && points[this.corners[i]!]!.s < loc.s) i++;

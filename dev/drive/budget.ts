@@ -56,6 +56,7 @@ try {
           await page.locator('.ct-battle').click();
           await page.locator('.ct-battle-route select').first().selectOption('3');
         }
+        if (args.includes('--detail')) await page.locator('.guide-mode').selectOption('detail');
         await page.locator('select:has(option[value=late_night])').selectOption('late_night');
         await page.locator(mountain ? '.mp-go' : '.ct-go').click();
         await page.locator(route === 'race' ? '.ct-race-clock' : '.ct-duel-clock').waitFor();

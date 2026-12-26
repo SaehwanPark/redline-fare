@@ -434,13 +434,6 @@
 .ct-mini {
   bottom: var(--pad);
 }
-.ct-instruments {
-  position: absolute;
-  right: var(--pad);
-  bottom: calc(var(--meter-height) + var(--pad));
-  display: grid;
-  gap: 0.5em;
-}
 .ct-mini {
   left: var(--pad);
   width: 14em;
@@ -613,6 +606,7 @@
 .ct-stop .ct-music {
   padding: 0.35em 0 0.6em;
 }
+.ct-menu .guide-mode,
 .ct-menu .ct-guide-pace,
 .ct-music .ct-music-level {
   border: none;
@@ -637,38 +631,13 @@
   .ct-guidance kbd {
     display: none;
   }
+  .ct-menu .guide-mode,
   .ct-menu .ct-guide-pace,
   .ct-music .ct-music-level {
     padding: 0.32em 0.2em;
   }
 }
-.ct-coach {
-  display: flex;
-  align-items: center;
-  gap: 0.55em;
-  width: 100%;
-  padding: 0.66em 1em;
-  color: var(--aqua);
-  background: #07182cde;
-  border-radius: 10px;
-}
-.ct-coach svg {
-  width: 2.35em;
-}
-.ct-coach b {
-  font-size: 1.42em;
-}
-.ct-coach.ct-brake {
-  background: #962a18eb;
-  color: white;
-}
-.ct-coach.ct-brake small {
-  color: #ffebba;
-}
 @media (max-height: 600px) {
-  .ct-coach {
-    font-size: 0.95em;
-  }
   .ct-drills .ct-ghost-toggle {
     font-size: 0.85em;
   }
