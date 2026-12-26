@@ -12,7 +12,7 @@ import { readTrack } from '../legends/run';
 import { prepareBattle } from './duel-field';
 import { mixedField } from './mixed-fields';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/58a',
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/58a',
   seed = 71;
 mkdirSync(dir, { recursive: true });
 const reference = JSON.parse(

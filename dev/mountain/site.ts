@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import type { Manifest } from '../art/served';
 import { productionSite } from '../browser/production';
 
-export const folder = resolve(process.env.REDLINE_CANDIDATE ?? 'artifacts/mountain/50');
+export const folder = resolve(process.env.DRIVE_CANDIDATE ?? 'artifacts/mountain/50');
 export const build = join(folder, 'site');
 export const hash = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 export const viewport = { width: 1440, height: 900 };
@@ -41,9 +41,9 @@ export function verifiedSite() {
     manifest.files['licenses/haruna.json']!.sha256,
     manifest.files['circuits/haruna.json']!.sha256,
   );
-  assert(!process.env.REDLINE_URL, 'The candidate must run on the local site');
-  process.env.REDLINE_CANDIDATE = folder;
-  process.env.REDLINE_BUILD_DIR = build;
+  assert(!process.env.DRIVE_URL, 'The candidate must run on the local site');
+  process.env.DRIVE_CANDIDATE = folder;
+  process.env.DRIVE_BUILD_DIR = build;
   return { manifest, serve: () => productionSite() };
 }
 export function asset(prefix: string) {

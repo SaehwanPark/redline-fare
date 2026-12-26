@@ -72,7 +72,7 @@ await arenaTest(
     assert.equal(await page.inputValue('.ct-count'), String(count));
     if (format === 2) assert.equal(await page.inputValue('#entry-1'), models[en ? 1 : 12]);
     const original = await page.evaluate(
-      () => JSON.parse(localStorage.getItem('redline-fare:circuit:v1')!).mode,
+      () => JSON.parse(localStorage.getItem('drive-lets-drive:circuit:v1')!).mode,
     );
     assert.equal(original, 'Comfort');
     return {

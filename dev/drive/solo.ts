@@ -34,7 +34,7 @@ const wanted = process.argv.find((arg) => arg.startsWith('--route='))?.slice(8);
 const full = routes.find((id) => id === wanted);
 if (wanted && !full) throw Error('Unknown route ' + wanted);
 const dir =
-  process.env.REDLINE_VIEWS_DIR ?? (full ? 'artifacts/drive/57c/solo' : 'artifacts/drive/57a');
+  process.env.DRIVE_VIEWS_DIR ?? (full ? 'artifacts/drive/57c/solo' : 'artifacts/drive/57a');
 mkdirSync(dir, { recursive: true });
 function hash(data: Uint8Array | Float64Array) {
   return createHash('sha256').update(data).digest('hex');

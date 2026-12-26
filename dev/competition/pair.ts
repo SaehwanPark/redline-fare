@@ -20,7 +20,7 @@ const setup = parseSetup({ id, car, legend: car, group: carGroup(car), sport: ca
 const preset = circuitPreset(setup),
   mode = setup.mode;
 const positions = [100, 125].map((m) => stationBefore(track, m));
-const out = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/28/pairs';
+const out = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/28/pairs';
 mkdirSync(out, { recursive: true });
 async function run(tape?: Float64Array) {
   const sim = await HeadlessSimulation.create({

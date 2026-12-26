@@ -53,8 +53,8 @@
 
 ```bash
 set -euo pipefail
-unset REDLINE_URL REDLINE_BUILD_DIR REDLINE_CANDIDATE REDLINE_LEGEND
-export REDLINE_VIEWS_DIR=artifacts/competition/28/verified
+unset DRIVE_URL DRIVE_BUILD_DIR DRIVE_CANDIDATE DRIVE_LEGEND
+export DRIVE_VIEWS_DIR=artifacts/competition/28/verified
 npm ci
 npm run verify
 npm run package:release
@@ -62,8 +62,8 @@ npm run test:browser:circuit-controls
 node --import tsx dev/competition/references.ts --check
 node --import tsx dev/legends/references.ts --check
 node --import tsx dev/competition/incidents.ts
-REDLINE_VIEWS_DIR="$REDLINE_VIEWS_DIR/pairs" python3 dev/competition/matrix.py
+DRIVE_VIEWS_DIR="$DRIVE_VIEWS_DIR/pairs" python3 dev/competition/matrix.py
 node --import tsx dev/competition/live.ts
 node --import tsx dev/competition/budget.ts
-node scripts/competition-live.mjs "$REDLINE_VIEWS_DIR"
+node scripts/competition-live.mjs "$DRIVE_VIEWS_DIR"
 ```

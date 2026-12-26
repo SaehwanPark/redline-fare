@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const before = process.argv.includes('--before');
-const reference = process.env.REDLINE_QUAY_PEDALS;
+const reference = process.env.DRIVE_QUAY_PEDALS;
 if (reference) assert(before, 'Only replay the pedal on the open shore');
 const build = captureBuild();
 const states = new Map<string, object>();

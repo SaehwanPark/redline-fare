@@ -44,3 +44,18 @@
 - [사용처 목록](data/drive/61a/inventory.json.gz)에서 `entries`는 파일 → 분류 → [전체 출현 수, 앞 30개 행 번호]다. 0은 파일명이다. `packages`는 배포본별 경로 → [크기, SHA-256, 같은 분류]다. 압축을 풀어 `expression`으로 전체 행을 다시 찾을 수 있다. `product`, `tool`, `storage`는 61B, `presentation`과 `manual`의 현행 지침은 61C, `link`의 현행 URL은 61C~D에서 바꾼다. `history`, `copyright`, `rpm`은 기록·저작권·엔진의 용법을 보존한다.
 - `region`이 가리키는 도심 참조 중 공용 차량 설명의 “any Philly surface”는 새 범위에 맞춘다. `inspect`의 RF는 게임에서 직접 그리는 [교통 차량 번호판](../src/renderer/traffic-plates.ts)을 확인한다. 대소문자가 같은 압축 바이트의 일부를 바꾸지 않는다. [출발선 표지](../src/renderer/circuit-signs.ts)와 [역사 코스의 채색 표지](../src/renderer/circuit-enamel.ts)에서 쓰인 이름은 회전수 용어에 해당하지 않는다.
 - 패키지명과 설명은 `package.json`에 있고 pnpm 잠금 파일의 루트 가져오기는 상대 경로다. 숨김 경로에서 두 작업 지침에는 이전 이름이 있다. 두 수동 워크플로에는 이전 이름이나 절대 배포 경로가 없다. MCP의 장면 값 `philly`는 지도 선택에 필요하고 서버·클라이언트의 제품 이름은 교체한다.
+
+## 61B · 1.83.0의 저장 및 패키지 전환
+
+1.82.0에서 사용하던 데이터를 같은 브라우저의 새 이름으로 복사한다. 접속한 주소의 프로토콜·호스트·포트가 같아야 한다. [저장 키](../src/shared/storage-keys.ts)의 제품 접두사만 바뀐다. 기록 검사값을 계산할 때는 원래의 식별자를 유지한다. 코스와 방향, 물리·사양·차량·조작은 그대로 둔다.
+
+- **일반 저장**은 정상인 현행 값이 우선이다. 이전 두 세대에서 가져올 때는 복사 직전에 원본과 목적지를 다시 읽고, 쓰고 난 뒤 저장된 문자열을 대조한다. 손상된 기본값을 발견하면 `:repair`에 저장한다. 용량 부족이나 양쪽 손상 시 원본을 남겨 재시도한다. 대회는 두 슬롯에서 검증된 최신 순번을 먼저 고른다. 다른 탭이 앞서 저장했을 때 진행과 대회 결과를 덮어쓰지 않는다.
+- **개인 기록**은 선택한 사양의 기록을 열 때만 해당 고스트를 읽는다. 복사 중단으로 데이터베이스 이름과 내부 키의 세대가 달라도 원래 데이터를 조회한다. 저장이 거부돼도 정상 원본으로 재생할 수 있다. 경기 도중 정적 AI 고스트를 이 저장소에 넣지 않는다.
+- **이전 버전으로 복귀**할 때는 먼저 백업에서 현행본을 받고, 복원할 버전을 골라 별도 파일을 받는다. 1.82.0은 트로피를 합치고 1.67.1은 진행만 복원한다. 설정·대회·고스트는 JSON 파일로 옮겨지지 않는다. 이전 버전에서 계속 운전한 뒤에는 그 버전에서 백업을 받아 다시 가져온다. 새 키에 있는 정상 진행을 자동 교체하지 않는다.
+
+### 재현 방법
+
+1. `pnpm install --frozen-lockfile`, `pnpm run dev`로 첫 메뉴와 크레딧의 버전을 확인한다. `/dev/browser/grip.html`에서 첫 측정과 입력 재생을 비교한다. `pnpm run headless:smoke`, `pnpm run test:mcp`, `pnpm run verify`와 `pnpm run package:release`를 실행한다. 새 빌드에서는 환경 변수 접두어가 `DRIVE_`다. 과거 체크아웃 자체를 실행할 때는 그 버전의 환경 변수와 파일명을 쓴다.
+2. `pnpm run check:names -- artifacts/drive-lets-drive-1.83.0.zip`으로 추적 파일·숨김 경로·압축 계측·ZIP 내부를 검사한다. 61B의 [표시 및 링크 개수](data/drive/61b/labels.json)는 61C에서 검토할 파일별 한도다. 코드의 저장 호환, 원본 검증과 녹음 정보, RPM 용어는 표시와 별도로 검사한다.
+3. `tests/storage-transfer.test.ts`로 세 세대와 0~13회 쓰기 뒤 각각 중단한 상태를 검사한다. `node --import tsx dev/drive/transfer-db.ts`로 [12개 조건](data/drive/61b/database.json)을 새 Chrome 프로필에서 확인한다. 1세대 데이터베이스만 가상으로 배치했다. 당시에는 개인 고스트 기능이 없었다.
+4. ZIP 해제 경로를 `DRIVE_BUILD_DIR`로 지정한 뒤 `node --import tsx dev/drive/restore-cars.ts`에서 [52회 읽기](data/drive/61b/restore.json.gz), `dev/drive/backup-transfer.ts`에서 [역방향 복원](data/drive/61b/rollback.json)을 대조한다. 후자는 `DRIVE_PREVIOUS` 아래의 `live/root`와 `previous`에 61A의 두 빌드가 필요하다. `dev/drive/restore-events.ts`는 별도 계측 빌드로 [대회와 산길 결과](data/drive/61b/events.json)를 검사한다. 새 프로필을 사용해 기존 브라우저 기록을 건드리지 않는다.

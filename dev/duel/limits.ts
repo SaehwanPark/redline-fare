@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { configurations, instrument, protocol, type Measurement } from './dynamometer';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/duel/36';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/duel/36';
 const plan = configurations();
 const workers = Math.min(10, availableParallelism());
 const file = (start: number) => join(dir, `limits-${start}.json`);

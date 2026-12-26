@@ -244,7 +244,7 @@ prior="$tmp/original"
 previous="$tmp/old-pair"
 (
   cd "$tmp/old"
-  export REDLINE_VIEWS_DIR="$prior"
+  export DRIVE_VIEWS_DIR="$prior"
   npm run art:contacts
   npm run art:city -- --shops --lights --boarding
   npm run art:circuit -- --lights
@@ -253,7 +253,7 @@ cp -R "$prior" "$previous"
 for name in base pavement light old; do
   (
     cd "$tmp/$name"
-    export REDLINE_VIEWS_DIR="$tmp/$name-pair"
+    export DRIVE_VIEWS_DIR="$tmp/$name-pair"
     observer=dev/browser/streets-observer.ts
     if [ "$name" = base ]; then
       sed '/installShopProbe/d' "$proof/$observer" > "$observer"
@@ -269,12 +269,12 @@ for name in old candidate; do
   (
     cd "$tmp/$name"
     cp "$proof/dev/art/boarding.ts" dev/art/
-    REDLINE_BRAKE_STILLS=1 REDLINE_VIEWS_DIR="$r/detail-$name" \
+    DRIVE_BRAKE_STILLS=1 DRIVE_VIEWS_DIR="$r/detail-$name" \
       npm run art:city -- --lights --boarding old-city
   )
 done
 cd "$tmp/candidate"
-export REDLINE_BUILD_DIR="$r/site" REDLINE_VIEWS_DIR="$r"
+export DRIVE_BUILD_DIR="$r/site" DRIVE_VIEWS_DIR="$r"
 npm run art:contacts
 npm run art:city -- --shops --lights --boarding
 npm run art:circuit -- --lights
@@ -287,11 +287,11 @@ npm run art:gate -- "$previous" "$r" --preflight
 브라우저 한 개씩 순서대로 측정한다. 버전 기록이 있는 fdf9d8e에서 원래 180초 검사도 실행한다. 이때 두 경로의 첫 정산이 없어서 실패한 결과가 남는다. 도심 관찰기만 교체한 다음 210초와 두 해상도의 서킷을 측정한다.
 
 ```bash
-if REDLINE_VIEWS_DIR="$r/initial-budget" npm run test:browser:budget; then exit 1; fi
+if DRIVE_VIEWS_DIR="$r/initial-budget" npm run test:browser:budget; then exit 1; fi
 cp "$proof"/dev/browser/budget{,-observer}.ts dev/browser/
-REDLINE_VIEWS_DIR="$r/budget" npm run test:browser:budget
-REDLINE_VIEWS_DIR="$r/1440" npm run test:browser:circuit-budget
-REDLINE_VIEWS_DIR="$r/1920" npm run test:browser:circuit-budget -- --1080p
+DRIVE_VIEWS_DIR="$r/budget" npm run test:browser:budget
+DRIVE_VIEWS_DIR="$r/1440" npm run test:browser:circuit-budget
+DRIVE_VIEWS_DIR="$r/1920" npm run test:browser:circuit-budget -- --1080p
 cd "$proof"
 cp "$tmp/candidate/artifacts/redline-fare-1.33.0.zip" artifacts/
 node --import tsx dev/headless/curb-rush.ts "$r/initial-budget"

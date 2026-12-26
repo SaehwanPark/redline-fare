@@ -171,6 +171,6 @@ const data = {
   holes: surveyHoles(),
   track: surveyTracks(),
 };
-const dest = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/paint';
+const dest = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/paint';
 mkdirSync(dest, { recursive: true });
 writeFileSync(join(dest, 'street-surfaces.json.gz'), gzipSync(JSON.stringify(data)));

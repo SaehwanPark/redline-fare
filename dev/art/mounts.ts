@@ -54,7 +54,7 @@ function compareEngines(a: unknown, b: unknown, field: string): number {
 // Render actual 120 Hz manoeuvres from a fixed three-quarter inspection
 // angle. The close-up is separate from the two normal player cameras.
 export async function wheelStudy(page: Page, out: string, track: CourseId, backend: string) {
-  const path = process.env.REDLINE_WHEEL_RUN ?? 'artifacts/art/wheels/wheels.json.gz';
+  const path = process.env.DRIVE_WHEEL_RUN ?? 'artifacts/art/wheels/wheels.json.gz';
   const reports: Report[] = JSON.parse(gunzipSync(readFileSync(path)).toString());
   await page.addStyleTag({ content: '#hud-root{visibility:hidden!important}' });
   for (const [id, event, ticks] of views) {
@@ -145,7 +145,7 @@ export async function wheelStudy(page: Page, out: string, track: CourseId, backe
       const name = event + '-' + tick + '-' + backend;
       await page.waitForTimeout(120);
       await page.screenshot({ path: join(out, name + '.png') });
-      const prior = process.env.REDLINE_COMPARE_DIR;
+      const prior = process.env.DRIVE_COMPARE_DIR;
       if (prior) {
         const old = JSON.parse(readFileSync(join(prior, name + '.json'), 'utf8'));
         assert.deepEqual(old.camera, result.camera);

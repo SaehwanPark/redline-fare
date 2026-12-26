@@ -16,7 +16,7 @@ import { recordInputs } from '../circuit/production-record';
 import { hash, recordControls } from '../legends/inputs';
 import { inspectStored } from '../legends/best';
 
-const root = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/upgrade';
+const root = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/upgrade';
 mkdirSync(root, { recursive: true });
 const old = zipSite(process.argv[2] ?? 'artifacts/legends/rc1401');
 assert.equal(old.manifest.zip, 'fa3c434951441bda55ec77065f1bcdadcdd6026ac01c7bb6b38532b760574534');

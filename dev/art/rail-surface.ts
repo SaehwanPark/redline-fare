@@ -118,8 +118,8 @@ for (const id of ['gp', 'north', 'south']) {
   });
 }
 const file = 'rail-surface.json.gz';
-const out = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/rails';
-const compare = process.env.REDLINE_COMPARE_DIR;
+const out = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/rails';
+const compare = process.env.DRIVE_COMPARE_DIR;
 const compressed = gzipSync(JSON.stringify({ radius, levels, gaps, seed, runs }));
 if (compare)
   assert(compressed.equals(readFileSync(join(compare, file))), 'Rail contact history changed');

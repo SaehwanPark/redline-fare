@@ -15,13 +15,13 @@ import type {} from '../circuit/film-probe';
 
 const linear = process.argv.includes('--linear');
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
-const folder = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/approach';
+const folder = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/approach';
 mkdirSync(folder, { recursive: true });
 const build = {
   revision: sourceRevision(),
   ...fixedCamera,
   version,
-  zip: sha(readFileSync('artifacts/redline-fare-' + version + '.zip')),
+  zip: sha(readFileSync('artifacts/drive-lets-drive-' + version + '.zip')),
 };
 
 // Isolate the front six indices of the GP 100 m board or one fixed

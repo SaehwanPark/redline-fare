@@ -27,11 +27,11 @@
 게임 코드 `7e1959d`에서 `npm run verify`의 404개 검사와 모듈 경계 검사를 통과했다. 아래 재현 절차는 해당 시점의 게임 코드에 적용한다. 기존 실행 기록은 마지막 명령에서 경로를 생략해 확인한다.
 
 ```bash
-export REDLINE_VIEWS_DIR=artifacts/duel/34/evidence
+export DRIVE_VIEWS_DIR=artifacts/duel/34/evidence
 node --import tsx dev/competition/battle-moves.ts
 node --import tsx dev/competition/battles.ts gp 1 0 71 --swaps
 node --import tsx dev/competition/battle-ui.ts
-node scripts/duel-finish.mjs "$REDLINE_VIEWS_DIR"
+node scripts/duel-finish.mjs "$DRIVE_VIEWS_DIR"
 ```
 
 <a id="roster"></a>
@@ -48,12 +48,12 @@ node scripts/duel-finish.mjs "$REDLINE_VIEWS_DIR"
 - 800×500 Chrome 두 경로의 한영·세 입력 12건에서 기본값, 편성, 재대결과 솔로 복귀를 확인했다. 이전 저장의 바이트가 같고 쓰기가 거부된 상태에서도 플레이했다. 한글 선택지는 Chrome의 문자 입력을 이용했다. 포맷·린트·타입과 409개 검사, 12.57MiB 빌드의 모듈 경계 검사를 통과했다.
 
 ```bash
-export REDLINE_VIEWS_DIR=artifacts/duel/35/evidence
+export DRIVE_VIEWS_DIR=artifacts/duel/35/evidence
 node --import tsx dev/duel/roster.ts
 node --import tsx dev/competition/battle-moves.ts
 node --import tsx dev/competition/rivals.ts 71
 node --import tsx dev/competition/battle-ui.ts
-node scripts/duel-roster.mjs "$REDLINE_VIEWS_DIR"
+node scripts/duel-roster.mjs "$DRIVE_VIEWS_DIR"
 ```
 
 <a id="limits"></a>
@@ -95,7 +95,7 @@ node scripts/duel-roster.mjs "$REDLINE_VIEWS_DIR"
 
 ```bash
 node --import tsx dev/duel/curves.ts --check
-REDLINE_VIEWS_DIR=artifacts/duel/36 node --import tsx dev/duel/limits.ts
+DRIVE_VIEWS_DIR=artifacts/duel/36 node --import tsx dev/duel/limits.ts
 node --import tsx dev/duel/curves.ts --check artifacts/duel/36/duel-limits.json.gz
 ```
 
@@ -138,14 +138,14 @@ GP 643·3,427·4,566m와 남쪽 635·3,645·5,732m에서 목표 대비 실제 �
 Chrome 양쪽의 한영 800×500에서 솔로·연습·배틀·레이스 메뉴의 넘침과 안내 끄기·복원을 검사했다. 일반 레이스도 배틀과 마찬가지로 솔로 설정을 보존한다. 가상 패드의 메뉴와 주행 중 변경, 키·마우스 인계 검사를 통과했다. 게임 코드 `d0da57f`에서 `npm run verify` 414건과 모듈 경계 검사를 통과했다. 결과 재검사는 마지막 명령에서 경로를 뺀다.
 
 ```bash
-export REDLINE_VIEWS_DIR=artifacts/duel/37/evidence
+export DRIVE_VIEWS_DIR=artifacts/duel/37/evidence
 mkdir -p artifacts/duel/37/before
 git archive b8cd553 src | tar -x -C artifacts/duel/37/before
 node --import tsx dev/duel/guide-laps.ts artifacts/duel/37/before
 npm run build
 node --import tsx dev/duel/guide-ui.ts
 npm run test:browser:circuit-controls
-node scripts/duel-guide.mjs "$REDLINE_VIEWS_DIR"
+node scripts/duel-guide.mjs "$DRIVE_VIEWS_DIR"
 ```
 
 <a id="effects"></a>
@@ -184,9 +184,9 @@ GP S1 Classic의 순정 전륜 소형차 두 대를 1.50.0과 1.51.0에서 동�
 npm run package:release
 npm run test:browser:credits
 node scripts/duel-effects.mjs --check
-export REDLINE_VIEWS_DIR=artifacts/duel/38/proof
+export DRIVE_VIEWS_DIR=artifacts/duel/38/proof
 node --import tsx dev/duel/sound.ts artifacts/duel/38/before
-node scripts/duel-sound.mjs "$REDLINE_VIEWS_DIR/evidence"
+node scripts/duel-sound.mjs "$DRIVE_VIEWS_DIR/evidence"
 ```
 
 <a id="music"></a>
@@ -215,10 +215,10 @@ node scripts/duel-sound.mjs "$REDLINE_VIEWS_DIR/evidence"
 npm run package:release
 npm run test:browser:credits
 node scripts/duel-score.mjs --check
-export REDLINE_VIEWS_DIR=artifacts/duel/39/proof
+export DRIVE_VIEWS_DIR=artifacts/duel/39/proof
 node --import tsx dev/duel/score.ts
 node --import tsx dev/duel/score-clip.ts
-node scripts/duel-music.mjs "$REDLINE_VIEWS_DIR/evidence"
+node scripts/duel-music.mjs "$DRIVE_VIEWS_DIR/evidence"
 ```
 
 보관한 계측은 `node scripts/duel-music.mjs`로 다시 대조한다. 원본을 가진 경우 `node scripts/duel-score.mjs <WAV 경로> --check`로 편집한 바이트도 검사할 수 있다.
@@ -294,14 +294,14 @@ Chrome에서 출발, 나란히 달리기, 추월과 양쪽 결승 위치로 각�
 
 ```bash
 npm run package:release
-export REDLINE_CANDIDATE=artifacts/duel/s1-replay
-npm run art:candidate -- "$REDLINE_CANDIDATE"
+export DRIVE_CANDIDATE=artifacts/duel/s1-replay
+npm run art:candidate -- "$DRIVE_CANDIDATE"
 node --import tsx dev/duel/night.ts
 node --import tsx dev/duel/accept.ts
 node scripts/duel-cut.mjs
 node scripts/duel-media.mjs
-node scripts/duel-night.mjs "$REDLINE_CANDIDATE/evidence"
-(cd "$REDLINE_CANDIDATE" && shasum -a 256 -c SHA256SUMS)
+node scripts/duel-night.mjs "$DRIVE_CANDIDATE/evidence"
+(cd "$DRIVE_CANDIDATE" && shasum -a 256 -c SHA256SUMS)
 ```
 
 마지막 검산 스크립트에 경로를 지정하면 결과가 일치할 때 저장소의 계측 자료를 갱신한다. GP와 레이스 중 한 건만 다시 확인할 때는 `accept.ts` 뒤에 `swap` 또는 `race`를 덧붙인다. 녹화는 원본 MP4가 있는 폴더에서 다시 시작하지 않는다. 편집은 같은 폴더의 원본 MP4와 48kHz 스테레오 PCM을 읽는다. GPU, 코덱이나 운영체제가 바뀌면 화면과 압축 바이트가 달라질 수 있다.

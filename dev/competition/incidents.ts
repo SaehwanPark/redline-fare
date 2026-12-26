@@ -12,7 +12,7 @@ import { yawFromQuat, clamp } from '../../src/shared/math';
 
 const tests = ['left', 'right', 'follow', 'brake', 'rear', 'spin', 'tiles'] as const;
 const preset = circuitPreset(parseSetup({}));
-const out = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/28';
+const out = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/28';
 mkdirSync(out, { recursive: true });
 async function exercise(track: Track, name: (typeof tests)[number]) {
   const seed = name === 'right' ? 72 : 71;

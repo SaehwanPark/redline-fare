@@ -58,7 +58,7 @@ const spec = { track, entries, laps: config.laps, seed };
 console.log({ config, entrants });
 const { controls, report } = await runRace(spec);
 if (!trial) assert.deepEqual((await runRace(spec, controls)).report, report);
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/31/grids';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/31/grids';
 mkdirSync(dir, { recursive: true });
 writeFileSync(
   dir + '/' + [id, count, level, seed, variant].join('-') + '.json',

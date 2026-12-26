@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 
 const server = await preview({
-  build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
+  build: { outDir: process.env.DRIVE_BUILD_DIR ?? 'dist' },
   preview: { host: '127.0.0.1', port: 4195 },
 });
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -22,7 +22,7 @@ try {
     });
     await page.addInitScript((en) => {
       if (en) {
-        localStorage.setItem('redline-fare:settings:v1', JSON.stringify({ language: 'en' }));
+        localStorage.setItem('drive-lets-drive:settings:v1', JSON.stringify({ language: 'en' }));
         Object.defineProperty(navigator, 'gpu', { value: undefined });
       }
     }, en);
@@ -38,7 +38,7 @@ try {
       await page.evaluate(() => {
         const set = Storage.prototype.setItem;
         Storage.prototype.setItem = function (k, v) {
-          if (k === 'redline-fare:mountain-rivals:v1')
+          if (k === 'drive-lets-drive:mountain-rivals:v1')
             throw new DOMException('quota', 'QuotaExceededError');
           set.call(this, k, v);
         };

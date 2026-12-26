@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const folder = resolve(process.env.REDLINE_CANDIDATE ?? 'artifacts/duel/40');
+export const folder = resolve(process.env.DRIVE_CANDIDATE ?? 'artifacts/duel/40');
 export const name = 'Redline-Fare-S1-Night';
 export const movie = (kind) => join(folder, name + '-' + kind + '.mp4');
 export const audioPath = join(folder, name + '-Full.pcm');

@@ -11,8 +11,8 @@ import { historicSpans } from '../../src/renderer/circuit-location';
 import type {} from '../circuit/film-probe';
 import type {} from './portal-probe';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/portals';
-const compare = process.env.REDLINE_COMPARE_DIR;
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/portals';
+const compare = process.env.DRIVE_COMPARE_DIR;
 mkdirSync(dir, { recursive: true });
 const names: string[] = [];
 const stamp = sourceRevision();

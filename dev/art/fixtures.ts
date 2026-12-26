@@ -290,7 +290,7 @@ console.log(
   runs.filter((r) => !r.hit).length,
   'passes',
 );
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/fixtures';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/fixtures';
 mkdirSync(dir, { recursive: true });
 writeFileSync(
   join(dir, 'fixtures.json.gz'),

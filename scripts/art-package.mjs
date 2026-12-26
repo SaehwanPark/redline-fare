@@ -1,3 +1,4 @@
+import { archiveName } from './archive-path.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,7 +16,7 @@ const gate = load(join(dir, 'gate.json'));
 assert(report.length === 20 && gate.length === 20 && gate.every((r) => r.ok));
 const build = load(join(dir, 'broad-webgpu.trace.json')).build;
 const previous = load(join(base, 'broad-webgpu.trace.json')).build;
-const zip = join('artifacts', 'redline-fare-' + build.version + '.zip');
+const zip = join('artifacts', archiveName(build.version));
 assert.equal(sha(zip), build.zip);
 assert(readFileSync(zip).length <= 50_000_000);
 assert.equal(new Set(report.map((r) => r.name)).size, 20);

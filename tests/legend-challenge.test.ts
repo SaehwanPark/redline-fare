@@ -50,7 +50,7 @@ describe('Legends record challenges', () => {
     const s = parseSetup({ id: 'north' });
     const key = recordKey(s, 1, DEFAULT_SETTINGS);
     expect(key).toBe(
-      'redline-fare:lap:north:1:3:ff_compact:Sport:0:0:0:0:100:100:100:keyboard:100:75',
+      'drive-lets-drive:lap:north:1:3:ff_compact:Sport:0:0:0:0:100:100:100:keyboard:100:75',
     );
     const ids = new Set<string>();
     for (const { id } of courses)

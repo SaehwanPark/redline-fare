@@ -62,7 +62,7 @@ const versions =
     : history;
 assert.notEqual(versions[0]!.key, versions[1]!.key);
 const url = 'http://127.0.0.1:4196/';
-const out = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/browser/circuit-versions';
+const out = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/browser/circuit-versions';
 mkdirSync(out, { recursive: true });
 const hash = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
 const frames = versions.map((v) => {

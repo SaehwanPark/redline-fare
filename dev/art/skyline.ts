@@ -31,7 +31,7 @@ if (bindingControl) {
 const sites = approaches.filter((s) => ['mirror-sky', 'mirror-dusk', 'mirror-span'].includes(s.id));
 assert.equal(sites.length, 3);
 const out =
-  process.env.REDLINE_VIEWS_DIR ??
+  process.env.DRIVE_VIEWS_DIR ??
   join(folder, bindingControl ? 'skyline-control' : isolate ? 'skyline-isolated' : 'skyline');
 mkdirSync(out, { recursive: true });
 const server = await preview({ build: { outDir: site }, preview: { host: '127.0.0.1', port: 0 } });

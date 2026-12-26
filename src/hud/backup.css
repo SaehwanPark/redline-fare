@@ -105,3 +105,21 @@
 .trophy-retry:focus-visible {
   outline: 3px solid white;
 }
+.backup-target {
+  display: flex;
+  gap: 0.7em;
+  align-items: center;
+  font-weight: 700;
+}
+.backup-target select {
+  font: inherit;
+  color: inherit;
+  border-radius: 8px;
+  border: 1px solid #8699ad;
+  background: #14243b;
+  padding: 0.36em 0.52em;
+  min-width: 0;
+}
+.backup-target select:focus-visible {
+  outline: 2px solid #ffd558;
+}

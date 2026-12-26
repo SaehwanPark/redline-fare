@@ -1,4 +1,4 @@
-// Point REDLINE_BUILD_DIR at the unpacked 1.69.1 build.
+// Point DRIVE_BUILD_DIR at the unpacked 1.69.1 build.
 import { preview } from 'vite';
 import { chromium, type Page } from 'playwright';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -19,7 +19,7 @@ export async function measureDigits(page: Page, selector: string) {
 }
 if (process.argv[1]?.endsWith('/old-dials.ts')) {
   const server = await preview({
-    build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
+    build: { outDir: process.env.DRIVE_BUILD_DIR ?? 'dist' },
     preview: { host: '127.0.0.1' },
   });
   const url = server.resolvedUrls!.local[0]!;

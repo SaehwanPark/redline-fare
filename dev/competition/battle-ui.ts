@@ -6,7 +6,7 @@ import { rest, waitFor } from '../legends/browser-input';
 await arenaTest(
   'battle',
   async ({ page, nav, pad, keys, button, select, shot, throttle, fits }, i, en) => {
-    const saved = () => page.evaluate(() => localStorage.getItem('redline-fare:circuit:v1'));
+    const saved = () => page.evaluate(() => localStorage.getItem('drive-lets-drive:circuit:v1'));
     const initial = await saved();
     if (pad) {
       for (const b of [13, 12, 12, 15]) await nav.press(b);

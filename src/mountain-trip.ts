@@ -1,3 +1,5 @@
+import { findStored, jsonValidator, saveValue } from './migrate-storage';
+import { storageKeys } from './shared/storage-keys';
 import { MountainTrip } from './shared/mountain-trip';
 import { FIXED_DT } from './shared/types';
 import type { DriverSettings } from './shared/driver-settings';
@@ -17,20 +19,34 @@ export class TimedTrip extends MountainTrip {
     this.best = this.read();
   }
 
+  private valid = jsonValidator((data) => {
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      !('key' in data) ||
+      typeof data.key !== 'string' ||
+      !storageKeys(this.key).includes(data.key) ||
+      !('down' in data) ||
+      !('up' in data) ||
+      !('total' in data)
+    )
+      return false;
+    const { down, up, total } = data;
+    return (
+      typeof down === 'number' &&
+      typeof up === 'number' &&
+      down >= this.minTicks &&
+      up >= this.minTicks &&
+      Number.isFinite(total) &&
+      total === down + up
+    );
+  });
+
   private read() {
     try {
-      const data = JSON.parse(localStorage.getItem(this.key) ?? 'null');
-      if (
-        data?.key !== this.key ||
-        !Number.isFinite(data.down) ||
-        !Number.isFinite(data.up) ||
-        data.down < this.minTicks ||
-        data.up < this.minTicks ||
-        !Number.isFinite(data.total) ||
-        data.total !== data.down + data.up
-      )
-        return null;
-      return data.total as number;
+      const { raw, temporary } = findStored(localStorage, this.key, this.valid);
+      this.unsaved = temporary;
+      return raw === null ? null : (JSON.parse(raw).total as number);
     } catch {
       return null;
     }
@@ -43,7 +59,8 @@ export class TimedTrip extends MountainTrip {
       this.best = this.read();
       if (this.best === null || total < this.best) {
         try {
-          localStorage.setItem(key, JSON.stringify({ key, down, up, total }));
+          saveValue(localStorage, key, JSON.stringify({ key, down, up, total }), this.valid);
+          this.unsaved = false;
           this.best = total;
         } catch {
           this.unsaved = true;

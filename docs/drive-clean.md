@@ -33,10 +33,10 @@
 ## 재현
 
 - `python3 dev/drive/audit-clean.py`로 보관한 결과와 [직전 입력과 궤적](data/drive/57c/field.json.gz)을 대조한다. `pnpm exec vitest run tests/clean-run.test.ts`는 정상·실패 입력과 결승 틱의 충격 경계를 반복한다.
-- `REDLINE_VIEWS_DIR=artifacts/drive/58a/solo python3 dev/drive/routes.py solo`로 솔로 주행을 다시 생성한다. `node --import tsx dev/drive/clean-contacts.ts`, `node --import tsx dev/drive/clean-slow.ts`로 접촉 10종과 저속 주행을 두 번씩 확인한다.
+- `DRIVE_VIEWS_DIR=artifacts/drive/58a/solo python3 dev/drive/routes.py solo`로 솔로 주행을 다시 생성한다. `node --import tsx dev/drive/clean-contacts.ts`, `node --import tsx dev/drive/clean-slow.ts`로 접촉 10종과 저속 주행을 두 번씩 확인한다.
 - [57C 재현 절차](drive-results.md#mixed)에 따라 1.78.0에서 `python3 dev/drive/routes.py mixed`와 `python3 dev/drive/routes.py grids`로 생성한 입력을 `artifacts/drive/57c/` 아래에 유지한다. `node --import tsx dev/drive/clean-events.ts`는 SHA-256을 대조한 뒤 1틱씩과 64틱씩 정산한다. `node --import tsx dev/drive/finish.ts`와 `node --import tsx dev/drive/places.ts`로 짧은 배틀과 레이스 순위를 검사한다. 새 결과를 보관할 때만 `python3 dev/drive/audit-clean.py --save`를 쓴다.
-- `REDLINE_VIEWS_DIR=artifacts/drive/58a/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=race,mountain,sports,legends`로 Chrome 두 렌더러의 심야 1440×900을 각각 60초 측정한다. `node --import tsx dev/drive/audit.ts docs/data/drive/58a race mountain sports legends`로 보관한 프레임을 대조한다.
-- 게임 소스 `a6fb4af`에서 솔로와 레이스를 포함해 위 8조건을 측정했다. 배틀에서 상대가 먼저 실격하는 경우를 수정한 `cefc6ab`는 `REDLINE_VIEWS_DIR=artifacts/drive/58a/final`과 `--routes=duel-gp,mountain`으로 두 경로를 다시 측정한다. `node --import tsx dev/drive/audit.ts docs/data/drive/58a/final duel-gp mountain`으로 검산한다.
+- `DRIVE_VIEWS_DIR=artifacts/drive/58a/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=race,mountain,sports,legends`로 Chrome 두 렌더러의 심야 1440×900을 각각 60초 측정한다. `node --import tsx dev/drive/audit.ts docs/data/drive/58a race mountain sports legends`로 보관한 프레임을 대조한다.
+- 게임 소스 `a6fb4af`에서 솔로와 레이스를 포함해 위 8조건을 측정했다. 배틀에서 상대가 먼저 실격하는 경우를 수정한 `cefc6ab`는 `DRIVE_VIEWS_DIR=artifacts/drive/58a/final`과 `--routes=duel-gp,mountain`으로 두 경로를 다시 측정한다. `node --import tsx dev/drive/audit.ts docs/data/drive/58a/final duel-gp mountain`으로 검산한다.
 
 <a id="save"></a>
 
@@ -58,7 +58,7 @@ GP·북쪽·남쪽·다운힐·업힐 × 18대가 각각 한 칸이다. [무충�
 2. `node --import tsx dev/drive/trophy-events.ts`는 57C의 입력 파일을 대조하고 GP·다운힐 배틀과 8대 GP 5랩, 산길 왕복을 두 렌더러에 대기 설정을 나눠 실행한다. 재접속 후 방향과 차량별 완주 시간을 대조한다.
 3. `node --import tsx dev/drive/trophy-restore.ts`는 첫 번째 단계의 WebGPU 완주 내역을 쓴다. Chrome 탭 두 개에서 같은 결과를 보내고 5초 빠른 기록과 10초 느린 기록을 동시에 추가한다. 백업 병합을 총 17칸에서 중단하고 재시도한다. 형식 2를 읽은 뒤 형식 3 다운로드, 로컬 한 칸 손상, 복원 후 원문과 90칸의 내역을 대조한다.
 4. `node --import tsx dev/drive/trophy-retry.ts`는 GP 결승 27,497틱에서 쓰기 거부, 재실패, 저장 허용, Enter 재시도와 재접속을 확인한다. 첫 800×500 추적 화면에서 버튼이 지도 하단에 겹쳐 버튼이 있을 때만 지도를 계기판 위에 둔다. `artifacts/drive/58b/retry`에서 12화면의 차량 마스크, 속도·도전 안내와 버튼 영역을 대조한다.
-5. [보관한 실측](data/drive/58b)에서 `node --import tsx dev/drive/audit-trophies.ts`로 날짜와 고유 획득, 완주 시간, 재시도와 복구를 확인한다. `REDLINE_VIEWS_DIR=artifacts/drive/58b/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=finish,race,mountain`은 심야 GP 솔로의 저장 전후, 8대 레이스와 산길 배틀 실측이다. `node --import tsx dev/drive/audit.ts docs/data/drive/58b finish race mountain`으로 프레임을 검산한다.
+5. [보관한 실측](data/drive/58b)에서 `node --import tsx dev/drive/audit-trophies.ts`로 날짜와 고유 획득, 완주 시간, 재시도와 복구를 확인한다. `DRIVE_VIEWS_DIR=artifacts/drive/58b/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=finish,race,mountain`은 심야 GP 솔로의 저장 전후, 8대 레이스와 산길 배틀 실측이다. `node --import tsx dev/drive/audit.ts docs/data/drive/58b finish race mountain`으로 프레임을 검산한다.
 
 #### 결승선의 긴 프레임
 
@@ -76,7 +76,7 @@ Chrome 159.0.8154.113, WebGL2 심야 GP에서 트로피를 받은 27,497틱 이�
 
 ### 검증
 
-1. `pnpm run build` 후 `node --import tsx dev/drive/case-links.ts`와 `node --import tsx dev/drive/case-controls.ts`를 실행한다. Chrome WebGPU와 WebGL2 각각 90칸의 차종·코스·방향·전체 경로와 취소 후 저장 원문, 800×500에서 한영·세 입력·0/1/89/90개를 확인한다. 1.79.0에서 실제 완주한 자료를 쓴다. `case-controls.ts --sync`는 다른 탭에서 90칸을 한꺼번에 복원할 때 선택이 유지되는지 확인한다. `node --import tsx dev/drive/earn.ts --case --quick`과 같은 명령에 `--gl`을 추가한 실행으로 빈칸에서 출발해 같은 칸으로 돌아온 15회씩의 완주 틱과 시간을 이전 버전과 비교한다. `REDLINE_VIEWS_DIR=artifacts/drive/59a node --import tsx dev/drive/title.ts`는 면허 세 상태의 첫 화면 진입을 대조한다.
+1. `pnpm run build` 후 `node --import tsx dev/drive/case-links.ts`와 `node --import tsx dev/drive/case-controls.ts`를 실행한다. Chrome WebGPU와 WebGL2 각각 90칸의 차종·코스·방향·전체 경로와 취소 후 저장 원문, 800×500에서 한영·세 입력·0/1/89/90개를 확인한다. 1.79.0에서 실제 완주한 자료를 쓴다. `case-controls.ts --sync`는 다른 탭에서 90칸을 한꺼번에 복원할 때 선택이 유지되는지 확인한다. `node --import tsx dev/drive/earn.ts --case --quick`과 같은 명령에 `--gl`을 추가한 실행으로 빈칸에서 출발해 같은 칸으로 돌아온 15회씩의 완주 틱과 시간을 이전 버전과 비교한다. `DRIVE_VIEWS_DIR=artifacts/drive/59a node --import tsx dev/drive/title.ts`는 면허 세 상태의 첫 화면 진입을 대조한다.
 2. `node --import tsx dev/drive/title-views.ts --trophies`와 `node --import tsx dev/drive/case-status.ts`는 800×500, 1440×900, 1920×1080에서 낮과 심야의 같은 위치를 촬영한다. 시드 71의 GP에서 884틱부터 우측으로 전타(조향 −1)하면 1,151틱에 방호벽이 첫 실패다. 1,391틱에도 같은 이유가 보이고 운전은 계속된다. 정상 주행은 27,497틱과 54,003틱에서 완주한다. 한 칸에 두 시간을 보존하고 획득 효과는 한 번만 실행한다.
-3. `node --import tsx dev/drive/trophy-events.ts --status`로 57C의 GP 8대 5랩·배틀과 다운힐 교대, 왕복을 대조한다. 대기 설정을 켜면 상대가 들어올 때까지 진행한다. 역할 교대는 계기판, 승패가 확정되면 결과창에서 확인한다. `REDLINE_VIEWS_DIR=artifacts/drive/59a/retry node --import tsx dev/drive/trophy-retry.ts`로 저장 거부와 복구를 재현한다.
-4. 원본과 차량 마스크는 로컬 `artifacts/drive/59a`에 쓴다. [보관한 결과](data/drive/59a)는 `node --import tsx dev/drive/audit-case.ts`로 검산한다. `REDLINE_VIEWS_DIR=artifacts/drive/59a/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=finish,race,mountain,title`에서 직전 세 경로와 첫 화면의 실제 프레임을 측정하고 `node --import tsx dev/drive/audit.ts docs/data/drive/59a finish race mountain title`로 확인한다.
+3. `node --import tsx dev/drive/trophy-events.ts --status`로 57C의 GP 8대 5랩·배틀과 다운힐 교대, 왕복을 대조한다. 대기 설정을 켜면 상대가 들어올 때까지 진행한다. 역할 교대는 계기판, 승패가 확정되면 결과창에서 확인한다. `DRIVE_VIEWS_DIR=artifacts/drive/59a/retry node --import tsx dev/drive/trophy-retry.ts`로 저장 거부와 복구를 재현한다.
+4. 원본과 차량 마스크는 로컬 `artifacts/drive/59a`에 쓴다. [보관한 결과](data/drive/59a)는 `node --import tsx dev/drive/audit-case.ts`로 검산한다. `DRIVE_VIEWS_DIR=artifacts/drive/59a/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=finish,race,mountain,title`에서 직전 세 경로와 첫 화면의 실제 프레임을 측정하고 `node --import tsx dev/drive/audit.ts docs/data/drive/59a finish race mountain title`로 확인한다.

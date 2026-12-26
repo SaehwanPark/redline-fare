@@ -8,7 +8,7 @@ import { installClock, saveKey } from './keyboard';
 import { installDrawCounter } from './draw-calls';
 
 const { skills, road, trip } = await mouseRecording();
-const dir = process.env.REDLINE_LICENSE_MOUSE_DIR ?? 'artifacts/browser/license-mouse';
+const dir = process.env.DRIVE_LICENSE_MOUSE_DIR ?? 'artifacts/browser/license-mouse';
 mkdirSync(dir, { recursive: true });
 writeFileSync(dir + '/input.json', JSON.stringify({ skills, road, trip }));
 await chromeBuild(async (browser, url, fallback) => {

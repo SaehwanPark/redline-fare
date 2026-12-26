@@ -86,14 +86,14 @@ node --import tsx dev/legends/references.ts --check
 for id in gp north south; do
   node --import tsx dev/legends/legacy.ts "$id" artifacts/legacy136 compare
 done
-export REDLINE_VIEWS_DIR=artifacts/legends/menu-final
+export DRIVE_VIEWS_DIR=artifacts/legends/menu-final
 node --import tsx dev/legends/drills.ts
 node --import tsx dev/legends/drills.ts --all
 node --import tsx dev/legends/controls.ts
 node --import tsx dev/legends/storage.ts
 npm run test:browser:circuit-controls
 npm run test:browser:circuit -- --track=gp --storage
-REDLINE_VIEWS_DIR=artifacts/legends/inspect141 node --import tsx dev/legends/inspect.ts evo
+DRIVE_VIEWS_DIR=artifacts/legends/inspect141 node --import tsx dev/legends/inspect.ts evo
 ```
 
 `npm run verify`는 83개 파일의 336개 검사와 타입·린트·포맷·모듈 경계를 통과했다. 기존 8대 × 3코스의 물리 3 입력 24개는 궤적·계측·고스트가 일치했다. 코스별 차량 그림은 일반 304,826바이트와 Legends 187,804바이트로 동일하게 재생성했고, 두 렌더러에서 출처 139건과 지도·고지문을 대조했다. 정적 파일은 11,625,646바이트로 1.39.5보다 701,886바이트 늘었다. 기존 Rapier 청크의 Vite 크기 경고는 남아 있다. QA ZIP은 49개 파일, 5,755,199바이트다. SHA-256은 `6e92375a2af1302478fb1a330633efdb07e957389a220068025d6b4c5edeca1b`이다. 전체 성능과 출시 후보는 [Phase 25](legends.md#phase-25)에서 별도로 확인한다.

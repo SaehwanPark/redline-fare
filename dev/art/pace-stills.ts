@@ -14,7 +14,7 @@ export async function paceStills(browser: Browser, base: string, dir: string) {
   const build = {
     revision: sourceRevision(),
     version,
-    zip: hash(readFileSync('artifacts/redline-fare-' + version + '.zip')),
+    zip: hash(readFileSync('artifacts/drive-lets-drive-' + version + '.zip')),
   };
   const viewport = { width: 1280, height: 720 };
   const rows = [];

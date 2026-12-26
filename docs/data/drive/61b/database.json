@@ -1,0 +1,18 @@
+{
+  "verified": [
+    "clean",
+    "old-key",
+    "old-database",
+    "first",
+    "quota",
+    "abort",
+    "no-list",
+    "repair",
+    "pending",
+    "physics",
+    "spec",
+    "corrupt"
+  ],
+  "bytes": 64512,
+  "time": 460.45347278364125
+}

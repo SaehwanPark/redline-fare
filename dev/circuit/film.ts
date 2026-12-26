@@ -28,10 +28,10 @@ const shots: readonly [CourseId, VehicleId, TimeOfDay, number, number, boolean, 
 const quick = process.argv.includes('--quick');
 const fullHD = process.argv.includes('--1080p');
 const dir = 'artifacts/browser/circuit-film' + (quick ? '-preview' : '');
-const scratch = mkdtempSync(join(tmpdir(), 'redline-takes-'));
+const scratch = mkdtempSync(join(tmpdir(), 'drive-takes-'));
 const viewport = fullHD ? { width: 1920, height: 1080 } : { width: 1600, height: 900 };
 mkdirSync(dir, { recursive: true });
-const path = join(dir, 'redline-fare-' + version + (fullHD ? '-1080p' : ''));
+const path = join(dir, 'drive-lets-drive-' + version + (fullHD ? '-1080p' : ''));
 
 async function shoot(browser: Browser, url: string, i: number) {
   const [track, car, time, s, seconds, hood, guide, lap] = shots[i]!;

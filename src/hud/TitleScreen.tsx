@@ -1,3 +1,4 @@
+import { transferIssue } from '../migrate-storage';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { connectedPad, moveInMenu, watchPad } from '../input/gamepad-menu';
 import { tripCount, useText } from './messages';
@@ -165,13 +166,15 @@ export function TitleScreen({
         </strong>
         <kbd aria-hidden="true">{pad ? 'LB' : 'B'}</kbd>
       </button>
-      {(issue || snapshot.unreadableSave) && (
+      {(issue || snapshot.unreadableSave || transferIssue) && (
         <div class="title-warning" role="status">
           {issue === 'changed'
             ? t('Save changed in another tab · Reload before driving')
             : issue === 'unavailable'
               ? t('Local saving unavailable · Export from Backups')
-              : t('Local save unreadable · Restore from Backups')}
+              : snapshot.unreadableSave
+                ? t('Local save unreadable · Restore from Backups')
+                : t('Older saves kept · Check Backups')}
         </div>
       )}
       <footer class="title-bottom">

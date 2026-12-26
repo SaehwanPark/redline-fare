@@ -6,8 +6,8 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 const { fetch, AbortSignal } = globalThis;
-const root = resolve(process.env.REDLINE_BUILD_DIR ?? 'dist');
-const site = new URL(process.env.REDLINE_URL ?? 'https://saehwanpark.github.io/redline-fare/');
+const root = resolve(process.env.DRIVE_BUILD_DIR ?? 'dist');
+const site = new URL(process.env.DRIVE_URL ?? 'https://saehwanpark.github.io/redline-fare/');
 if (!site.pathname.endsWith('/')) site.pathname += '/';
 const files = readdirSync(root, { recursive: true, withFileTypes: true })
   .filter((file) => file.isFile())

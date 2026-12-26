@@ -8,7 +8,7 @@ import { SETTINGS_KEY } from '../../src/settings-store';
 import { TrophyStore, trophyPrefix } from '../../src/trophy-store';
 import { readCollection } from '../../src/shared/trophies';
 import { formatTime } from '../../src/shared/circuit/timing';
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/59a';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/59a';
 mkdirSync(dir, { recursive: true });
 const items = readCollection(
   JSON.parse(gunzipSync(readFileSync('docs/data/drive/58b/earn-gpu.json.gz')).toString()).saved

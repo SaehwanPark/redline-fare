@@ -105,9 +105,9 @@ export function servedFiles(page: Page, base: string, manifest: Manifest) {
 // Ordinary local runs can still use dist/. Candidate validation opts into
 // the sidecar created by art:candidate and must serve its extracted site.
 export function candidateRun(page: Page, url: string) {
-  if (!process.env.REDLINE_CANDIDATE) return;
-  const dir = resolve(process.env.REDLINE_CANDIDATE);
-  assert.equal(resolve(process.env.REDLINE_BUILD_DIR ?? 'dist'), join(dir, 'site'));
+  if (!process.env.DRIVE_CANDIDATE) return;
+  const dir = resolve(process.env.DRIVE_CANDIDATE);
+  assert.equal(resolve(process.env.DRIVE_BUILD_DIR ?? 'dist'), join(dir, 'site'));
   const manifest: Manifest = JSON.parse(readFileSync(join(dir, 'candidate.json'), 'utf8'));
   const collect = servedFiles(page, url, manifest);
   return async () => {

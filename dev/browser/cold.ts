@@ -75,7 +75,7 @@ async function measure(url: string, fallback: boolean, source: string) {
       assets,
       errors,
     };
-    const dir = process.env.REDLINE_COLD_DIR ?? 'artifacts/browser/cold';
+    const dir = process.env.DRIVE_COLD_DIR ?? 'artifacts/browser/cold';
     mkdirSync(dir, { recursive: true });
     writeFileSync(
       dir + '/' + source + '-' + backend.toLowerCase() + '.json',
@@ -109,11 +109,11 @@ async function measure(url: string, fallback: boolean, source: string) {
   }
 }
 
-const remote = process.env.REDLINE_URL;
+const remote = process.env.DRIVE_URL;
 const server = remote
   ? null
   : await preview({
-      build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
+      build: { outDir: process.env.DRIVE_BUILD_DIR ?? 'dist' },
       preview: { host: '127.0.0.1', port: 0 },
     });
 try {

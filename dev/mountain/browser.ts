@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 
 const server = await preview({
-  build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
+  build: { outDir: process.env.DRIVE_BUILD_DIR ?? 'dist' },
   preview: { host: '127.0.0.1', port: 4195 },
 });
 const gl = process.argv.includes('--gl');

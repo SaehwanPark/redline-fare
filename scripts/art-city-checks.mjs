@@ -1,3 +1,4 @@
+import { archivePath } from './archive-path.mjs';
 import { compareMasks } from './art-shops.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -22,7 +23,7 @@ function collect() {
   const read = (name) => JSON.parse(readFileSync(join(dir, name + '.json'), 'utf8'));
   const log = (name) => readFileSync(join(dir, name + '.log'), 'utf8');
   const { build } = read('broad-webgpu.trace');
-  assert.equal(build.zip, hash('artifacts/redline-fare-' + version + '.zip'));
+  assert.equal(build.zip, hash(archivePath(version)));
   const browsers = backends.map((backend, i) => {
     const key = backend.toLowerCase(),
       prefix = i ? 'gl' : 'gpu';

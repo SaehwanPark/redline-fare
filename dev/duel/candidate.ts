@@ -11,7 +11,7 @@ import { monitorMusic } from './music';
 import { recordPage } from './recorder';
 import { useLicense } from '../browser/licensed';
 
-export const dir = resolve(process.env.REDLINE_CANDIDATE ?? 'artifacts/duel/40');
+export const dir = resolve(process.env.DRIVE_CANDIDATE ?? 'artifacts/duel/40');
 export const hash = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 type Check = 'night' | 'swap' | 'race';
 export async function candidate(
@@ -25,8 +25,8 @@ export async function candidate(
   assert.equal(hash(readFileSync(join(dir, 'sample.zip'))), manifest.zip);
   for (const [key, { sha256 }] of Object.entries(manifest.files))
     assert.equal(hash(readFileSync(join(build, key))), sha256, key);
-  process.env.REDLINE_BUILD_DIR = build;
-  process.env.REDLINE_CANDIDATE = dir;
+  process.env.DRIVE_BUILD_DIR = build;
+  process.env.DRIVE_CANDIDATE = dir;
   const server = await productionSite();
   const browser = await chromium.launch({ channel: 'chrome' });
   const viewport = name === 'night' ? { width: 1920, height: 1080 } : { width: 960, height: 540 };

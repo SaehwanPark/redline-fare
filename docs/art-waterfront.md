@@ -138,8 +138,8 @@ set -e
 mkdir -p "$run"/{site,cold,rides,license,anchors}
 cp "$proof"/dev/browser/quay{,-observer}.ts dev/browser/
 unzip -q artifacts/redline-fare-1.31.0.zip -d "$run/site"
-export REDLINE_BUILD_DIR="$run/site"
-export REDLINE_VIEWS_DIR="$run"
+export DRIVE_BUILD_DIR="$run/site"
+export DRIVE_VIEWS_DIR="$run"
 npm run verify
 npm run art:contacts
 npm run art:waterfront
@@ -149,8 +149,8 @@ npm run art:fixtures
 npm run art:architecture > "$run/facade.log"
 npm run test:contacts -- --all-poles
 cp artifacts/{all-poles,poles}.json "$run/"
-REDLINE_COMPARE_DIR="$rail" npm run art:rail-surface
-REDLINE_COMPARE_DIR="$rail" npm run art:skims -- --stress
+DRIVE_COMPARE_DIR="$rail" npm run art:rail-surface
+DRIVE_COMPARE_DIR="$rail" npm run art:skims -- --stress
 npm run test:circuit:diagnostics
 for course in gp north south; do
   npm run test:circuit -- --track="$course" --all --diagnose --record --repeat --out="$run/laps/$course"
@@ -159,12 +159,12 @@ npm run art:city -- --shops
 npm run art:circuit
 npm run art:compare -- "$base" "$run" --waterfront
 npm run art:gate -- "$base" "$run" --waterfront --preflight
-REDLINE_CAMERA_REV=b086436e2ea29a263c858c8a7395071c5d54b72e REDLINE_VIEWS_DIR="$run/fixed" npm run art:city -- --shops
+DRIVE_CAMERA_REV=b086436e2ea29a263c858c8a7395071c5d54b72e DRIVE_VIEWS_DIR="$run/fixed" npm run art:city -- --shops
 node scripts/art-shops.mjs "$mask" "$run/fixed" "$run/shops.json.gz" --waterfront
-REDLINE_VIEWS_DIR="$run/poles" npm run test:browser:poles -- --stills
-REDLINE_VIEWS_DIR="$run/quay" npm run art:quay
-REDLINE_VIEWS_DIR="$run/halls" npm run art:quay -- --halls
-REDLINE_VIEWS_DIR="$run/mirrors" npm run art:quay -- --mirrors
+DRIVE_VIEWS_DIR="$run/poles" npm run test:browser:poles -- --stills
+DRIVE_VIEWS_DIR="$run/quay" npm run art:quay
+DRIVE_VIEWS_DIR="$run/halls" npm run art:quay -- --halls
+DRIVE_VIEWS_DIR="$run/mirrors" npm run art:quay -- --mirrors
 # 위에서 지정한 1.29.0의 도심 영업 검사를 실행하고 결과를 run에 보관한다.
 npm run test:matrix
 npm run test:handling
@@ -174,9 +174,9 @@ npm run test:anchors -- --mixed
 cp -R artifacts/{mixed-pairs,mixed-pairs-summary.json} "$run/"
 npm run test:long-journeys
 cp -R artifacts/{long-journeys,long-journeys-summary.json} "$run/"
-REDLINE_VIEWS_DIR="$run/budget" npm run test:browser:budget
-REDLINE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
-REDLINE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
+DRIVE_VIEWS_DIR="$run/budget" npm run test:browser:budget
+DRIVE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
+DRIVE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
 npm run art:gate -- "$base" "$run" --waterfront --collect
 npm run art:package -- "$base" "$run"
 ```
@@ -185,23 +185,23 @@ npm run art:package -- "$base" "$run"
 
 ```bash
 # ac958bf
-REDLINE_VIEWS_DIR="$open" npm run art:waterfront -- --before
+DRIVE_VIEWS_DIR="$open" npm run art:waterfront -- --before
 # 97b0cd2
 cp "$proof"/dev/art/{water-contacts,box-depth,contact-sample}.ts dev/art/
-REDLINE_VIEWS_DIR="$depth/depth" npm run art:water-contacts -- --before
-REDLINE_VIEWS_DIR="$depth/depth" npm run art:water-contacts -- --before --stress
+DRIVE_VIEWS_DIR="$depth/depth" npm run art:water-contacts -- --before
+DRIVE_VIEWS_DIR="$depth/depth" npm run art:water-contacts -- --before --stress
 ```
 
 8b37c55, d483875, bb7efa0의 각각의 디렉터리에서 `cp "$proof"/dev/browser/quay{,-observer}.ts dev/browser/`와 `cp "$proof"/dev/art/quay-light.ts dev/art/`를 먼저 실행한다. 기존 런타임, 빌드 버전과 ZIP은 유지한다.
 
 ```bash
 # 8b37c55
-REDLINE_VIEWS_DIR="$first/quay" node --import tsx dev/browser/quay.ts --before
-REDLINE_QUAY_PEDALS="$run/quay" REDLINE_VIEWS_DIR="$first/controlled" node --import tsx dev/browser/quay.ts --before
+DRIVE_VIEWS_DIR="$first/quay" node --import tsx dev/browser/quay.ts --before
+DRIVE_QUAY_PEDALS="$run/quay" DRIVE_VIEWS_DIR="$first/controlled" node --import tsx dev/browser/quay.ts --before
 # d483875
-REDLINE_VIEWS_DIR="$portico/halls" npm run art:quay -- --halls
+DRIVE_VIEWS_DIR="$portico/halls" npm run art:quay -- --halls
 # bb7efa0
-REDLINE_VIEWS_DIR="$reflection/mirrors" npm run art:quay -- --mirrors
+DRIVE_VIEWS_DIR="$reflection/mirrors" npm run art:quay -- --mirrors
 # 19cf5c9의 ZIP을 가진 PR #124 소스에서 묶는다.
 cd "$proof"
 bad="$run/invalid-starts.json.gz"

@@ -65,7 +65,7 @@ async function drive(batch: number) {
   );
   return { events, table };
 }
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/32/test';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/32/test';
 mkdirSync(dir, { recursive: true });
 const data = await drive(500);
 assert.deepEqual(await drive(97), data);

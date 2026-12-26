@@ -1,3 +1,4 @@
+import { archivePath } from './archive-path.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { join } from 'node:path';
@@ -23,7 +24,7 @@ const reference = archive('1.25.0', 'circuit-controllers').conditions;
 // Later captures must use a frozen copy to avoid mixing separate runs.
 function collect() {
   const { build } = load(dir, 'S1-webgpu.trace.json');
-  assert.equal(hash(readFileSync('artifacts/redline-fare-' + version + '.zip')), build.zip);
+  assert.equal(hash(readFileSync(archivePath(version))), build.zip);
   const original = version === '1.28.0';
   const ui = original ? 'artifacts/browser' : join(dir, 'browser');
   const practice = load(original ? 'artifacts/circuits' : dir, 'practice.json');

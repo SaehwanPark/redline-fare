@@ -48,7 +48,7 @@ await withRelease(async (release, browser, url) => {
           await page.addInitScript(
             ({ k, setup }) => {
               localStorage.setItem(k, JSON.stringify({ language: 'en', muted: true }));
-              localStorage.setItem('redline-fare:circuit:v1', JSON.stringify(setup));
+              localStorage.setItem('drive-lets-drive:circuit:v1', JSON.stringify(setup));
             },
             { k: SETTINGS_KEY, setup },
           );

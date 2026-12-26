@@ -113,7 +113,7 @@ async function check(page: Page, car: (typeof cars)[number], fallback: boolean) 
       layers.map((s) => s.changes.length).join('/'),
     );
     frames.push({ view, image, ...info, sides: layers });
-    if (isolate && view === 'title' && car === 'awd_hatch' && process.env.REDLINE_PARKED_SIGNS)
+    if (isolate && view === 'title' && car === 'awd_hatch' && process.env.DRIVE_PARKED_SIGNS)
       await parkedSigns(page, base);
   }
   const responses = await collect();

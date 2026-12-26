@@ -1,7 +1,9 @@
-import { readStoredValue } from './migrate-storage';
+import { productId } from './shared/storage-keys';
+import { findStored, saveValue, jsonValidator } from './migrate-storage';
 import { carGroup, fleet, isCar, type CarFilter, type CarId, type CarGroup } from './shared/fleet';
 
-export const MOUNTAIN_SELECTION_KEY = 'redline-fare:mountain-selection:v1';
+export const MOUNTAIN_SELECTION_KEY = productId + ':mountain-selection:v1';
+const valid = jsonValidator((v) => !!v && typeof v === 'object' && 'car' in v && isCar(v.car));
 export class MountainSelection {
   car: CarId = 'ff_compact';
   opponent: CarId | null = null;
@@ -11,7 +13,8 @@ export class MountainSelection {
 
   constructor(private storage: () => Pick<Storage, 'getItem' | 'setItem'>) {
     try {
-      const text = readStoredValue(storage(), MOUNTAIN_SELECTION_KEY);
+      const { raw: text, temporary } = findStored(storage(), MOUNTAIN_SELECTION_KEY, valid);
+      this.temporary = temporary;
       if (!text) return;
       const value = JSON.parse(text);
       if (isCar(value?.car)) {
@@ -45,9 +48,11 @@ export class MountainSelection {
     if (this.filter !== group) this.filter = 'all';
     this.last[group] = car;
     try {
-      this.storage().setItem(
+      saveValue(
+        this.storage(),
         MOUNTAIN_SELECTION_KEY,
         JSON.stringify({ car, opponent, filter: this.filter, last: this.last }),
+        valid,
       );
       this.temporary = false;
     } catch {

@@ -11,8 +11,8 @@ import { installPad } from './gamepad';
 import { checkControllerAudio } from './controller-sound';
 import { revisit } from './revisit';
 
-const output = process.env.REDLINE_CANDIDATE
-  ? join(process.env.REDLINE_CANDIDATE, 'circuit-controls')
+const output = process.env.DRIVE_CANDIDATE
+  ? join(process.env.DRIVE_CANDIDATE, 'circuit-controls')
   : 'artifacts/browser/circuit-controls';
 mkdirSync(output, { recursive: true });
 async function checkGarage(page: Page) {
@@ -78,7 +78,7 @@ async function check(url: string, fallback: boolean) {
     );
     const save = () => page.evaluate((key) => localStorage.getItem(key), SAVE_KEY);
     const setup = () =>
-      page.evaluate(() => JSON.parse(localStorage.getItem('redline-fare:circuit:v1')!));
+      page.evaluate(() => JSON.parse(localStorage.getItem('drive-lets-drive:circuit:v1')!));
     await page.goto(url);
     await page.waitForSelector('.title-track');
     const before = await save();
@@ -215,7 +215,7 @@ async function check(url: string, fallback: boolean) {
   }
 }
 const server = await preview({
-  build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
+  build: { outDir: process.env.DRIVE_BUILD_DIR ?? 'dist' },
   preview: { host: '127.0.0.1', port: 4196 },
 });
 try {

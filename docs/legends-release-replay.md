@@ -24,7 +24,7 @@ node --import tsx scripts/legends-media.mjs
 
 ```bash
 set -euo pipefail
-unset REDLINE_URL REDLINE_REFERENCE REDLINE_VIEWS_DIR REDLINE_LEGEND
+unset DRIVE_URL DRIVE_REFERENCE DRIVE_VIEWS_DIR DRIVE_LEGEND
 npm ci
 npm run verify
 source_id=3de8b73270ac6c829c297d099bf95e2cb2452102
@@ -35,7 +35,7 @@ mkdir -p "$root/logs"
 git worktree add --detach "$game" "$source_id"
 (cd "$game" && npm ci && npm run package:release)
 npm run art:candidate -- "$root" --source "$game"
-export REDLINE_CANDIDATE="$root" REDLINE_BUILD_DIR="$root/site"
+export DRIVE_CANDIDATE="$root" DRIVE_BUILD_DIR="$root/site"
 python3 - "$root" <<'PY'
 import hashlib, json, pathlib, sys
 root = pathlib.Path(sys.argv[1])
@@ -133,17 +133,17 @@ node scripts/legends-browser-laps.mjs "$root"
 ## 메뉴, 면허, 저장과 전송
 
 ```bash
-export REDLINE_COLD_DIR="$root/cold" REDLINE_CREDITS_DIR="$root/credits"
-export REDLINE_BACKUPS_DIR="$root/backups" REDLINE_LICENSE_DIR="$root/license"
-export REDLINE_LICENSE_MOUSE_DIR="$root/license-mouse"
+export DRIVE_COLD_DIR="$root/cold" DRIVE_CREDITS_DIR="$root/credits"
+export DRIVE_BACKUPS_DIR="$root/backups" DRIVE_LICENSE_DIR="$root/license"
+export DRIVE_LICENSE_MOUSE_DIR="$root/license-mouse"
 npm run test:browser:cold
 npm run test:browser:credits
 npm run test:browser:backups
 npm run test:browser:license -- --full
 npm run test:browser:license -- --quota --full
 npm run test:browser:license-mouse
-REDLINE_VIEWS_DIR="$root/menu" node --import tsx dev/legends/controls.ts
-REDLINE_VIEWS_DIR="$root/menu" node --import tsx dev/legends/storage.ts
+DRIVE_VIEWS_DIR="$root/menu" node --import tsx dev/legends/controls.ts
+DRIVE_VIEWS_DIR="$root/menu" node --import tsx dev/legends/storage.ts
 node --import tsx dev/legends/reconnect.ts
 node scripts/legends-interface.mjs "$root"
 ```
@@ -155,8 +155,8 @@ node scripts/legends-interface.mjs "$root"
 ## 기준선과 신규 차량의 화면·음향
 
 ```bash
-REDLINE_REFERENCE=1.39.0 npm run art:zip-views -- "$root"
-REDLINE_REFERENCE=1.39.0 npm run art:zip-views -- "$root" --repeat
+DRIVE_REFERENCE=1.39.0 npm run art:zip-views -- "$root"
+DRIVE_REFERENCE=1.39.0 npm run art:zip-views -- "$root" --repeat
 node scripts/legends-stills.mjs "$root" --check
 node --import tsx dev/legends/visuals.ts --resume
 node --import tsx dev/legends/listening.ts --resume

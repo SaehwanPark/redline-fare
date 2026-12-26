@@ -13,7 +13,7 @@ type Calibration = Awaited<ReturnType<typeof runRace>>['report'] & {
   level: string;
   lapTicks: number;
 };
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/31/calibration';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/31/calibration';
 const destination = 'src/data/generated/circuit-classes.json';
 const archive = 'docs/data/drive/57c/classes.json.gz';
 const stored: Calibration[] | null = process.argv.includes('--archive')

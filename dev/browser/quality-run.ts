@@ -13,7 +13,7 @@ export async function checkChrome(
   run: (page: Page, url: string, backend: string, base: string) => Promise<void>,
 ) {
   const outDir = mkdtempSync(join(tmpdir(), 'quality-'));
-  const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/browser/' + name;
+  const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/browser/' + name;
   mkdirSync(dir, { recursive: true });
   try {
     await build({

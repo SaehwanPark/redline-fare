@@ -14,7 +14,7 @@ declare global {
     testPanners: PannerNode[];
   }
 }
-const root = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/28';
+const root = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/28';
 const battle = process.argv.includes('--battle');
 const grid = Number(process.argv.find((s) => s.startsWith('--race='))?.slice(7) ?? 0);
 assert([0, 2, 4, 6, 8].includes(grid) && !(battle && grid));

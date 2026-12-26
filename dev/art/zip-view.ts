@@ -22,7 +22,7 @@ const dir = resolve(folder);
 const { site, entry, manifest, observe } = zipSite(dir);
 // Compare the candidate directly to archived 1.39.0 inputs. Keep the two
 // identities separate and leave all measured baseline files untouched.
-const baseline = process.env.REDLINE_REFERENCE;
+const baseline = process.env.DRIVE_REFERENCE;
 const referenceDir = baseline ? resolve(baseline) : dir;
 const published = baseline === '1.39.0' ? reference139() : undefined;
 const origin = published?.manifest ?? (baseline ? zipSite(referenceDir).manifest : manifest);

@@ -20,7 +20,7 @@ import { readTrack } from '../legends/run';
 import { sourceRevision } from '../headless/revision';
 import { makeInput } from '../headless/scenarios';
 
-const output = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/duel/37';
+const output = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/duel/37';
 mkdirSync(output, { recursive: true });
 const previous = resolve(process.argv[2] ?? output + '/before', 'src');
 const old: {

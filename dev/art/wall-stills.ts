@@ -14,7 +14,7 @@ export async function wallStills(browser: Browser, url: string, dir: string) {
   const build = {
     version,
     revision: sourceRevision(),
-    zip: sha(readFileSync('artifacts/redline-fare-' + version + '.zip')),
+    zip: sha(readFileSync('artifacts/drive-lets-drive-' + version + '.zip')),
   };
   const sessions = [];
   let reference;

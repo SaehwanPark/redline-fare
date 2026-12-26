@@ -941,7 +941,7 @@ async function bootstrap(): Promise<void> {
         updateCollection();
       });
     }
-    if (event.key === SAVE_KEY || event.key === null) {
+    if (event.key === SAVE_KEY || event.key === SAVE_KEY + ':repair' || event.key === null) {
       store.checkForChange();
       refreshHud(true);
     }

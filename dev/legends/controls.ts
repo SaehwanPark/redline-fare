@@ -23,7 +23,7 @@ import { framePeriod, navigatorFor, play, rest, waitFor } from './browser-input'
 
 const args = process.argv.slice(2);
 const opt = (s: string) => args.find((a) => a.startsWith('--' + s + '='))?.split('=')[1];
-const root = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/legends/menu';
+const root = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/legends/menu';
 mkdirSync(root, { recursive: true });
 const revision = sourceRevision();
 
@@ -55,11 +55,13 @@ async function check(
   const shot = (suffix: string) => page.screenshot({ path: prefix + '-' + suffix + '.png' });
   const career = () =>
     page.evaluate(
-      (k) => [localStorage.getItem(k), localStorage.getItem('redline-fare:settings:v1')],
+      (k) => [localStorage.getItem(k), localStorage.getItem('drive-lets-drive:settings:v1')],
       saveKey,
     );
   const laps = () =>
-    page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('redline-fare:lap:')));
+    page.evaluate(() =>
+      Object.keys(localStorage).filter((k) => k.startsWith('drive-lets-drive:lap:')),
+    );
   const open = async () => {
     await page.goto(url);
     await nav.enter();
@@ -234,7 +236,7 @@ async function check(
 }
 
 const server = await preview({
-  build: { outDir: process.env.REDLINE_BUILD_DIR ?? 'dist' },
+  build: { outDir: process.env.DRIVE_BUILD_DIR ?? 'dist' },
   preview: { host: '127.0.0.1', port: 4215 },
 });
 const browser = await chromium.launch({ channel: 'chrome' });

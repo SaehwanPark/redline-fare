@@ -13,7 +13,7 @@
 
 ### 속도와 회전수 비교
 
-- 1.69.1 빌드 폴더를 `REDLINE_BUILD_DIR`로 지정해 `node --import tsx dev/drive/old-dials.ts`로 [기존 높이](data/drive/53a/baseline.json)를 측정한다. Chrome 159의 CSS 글꼴과 굵기에 맞춰 Canvas 2D의 숫자 100 잉크 높이를 구한다. 가로 중앙은 DOM Range의 숫자 영역으로 따로 계산한다.
+- 1.69.1 빌드 폴더를 `DRIVE_BUILD_DIR`로 지정해 `node --import tsx dev/drive/old-dials.ts`로 [기존 높이](data/drive/53a/baseline.json)를 측정한다. Chrome 159의 CSS 글꼴과 굵기에 맞춰 Canvas 2D의 숫자 100 잉크 높이를 구한다. 가로 중앙은 DOM Range의 숫자 영역으로 따로 계산한다.
 - `node --import tsx dev/drive/dials.ts`는 네 환경 × 주간·심야 × Chrome 두 경로 × 3개 해상도를 검사한다. 도심은 면허 발급본과 시드 71, 나머지는 기본 차량에서 첫 가속 입력을 적용한다. 조명을 해당 시각으로 고정한다. 0/R, 99/N, 100/4, 400/D는 계기판에 주입한 표시 경계값이다. 내연기관 6,900RPM과 모터 14,600RPM, 벽 접촉 출력 제한도 화면 상태로 주입한다. 실제 최고속이나 변속 성능으로 해석하지 않는다. `node --import tsx dev/drive/shift.ts`로는 배포 빌드의 GP 2대 레이스 선두에서 W를 누른다. 같은 출발 직선에서 전동차의 D·모터 회전수와 V6 하이브리드·일반 전륜차의 1→2단 변속을 읽는다. Legends 솔로의 결승 600m 전 코너는 가속만으로 2단에 도달하지 못해 직선 조건에서 비교했다.
 - `artifacts/drive/53a`에 400km/h 표시의 화면·영역·차량 마스크와 네 입력의 숫자 위치를 저장한다. [검사값](data/drive/53a/digits.json.gz)에 픽셀 수와 표시 영역도 남긴다. 3D 버퍼 해상도는 그대로 유지하고 계기판 높이를 뺀 영역에 카메라 종횡비를 맞춘다. `pnpm run test:browser:streets -- --drs`로 동적 해상도 전환 시 도심 4장면의 표시를 대조한다.
 - `node --import tsx dev/drive/budget.ts --all --drive`에서 1440×900 심야 8대 GP와 하루나산 두 대의 AI 조작 주행, 시내 첫 호출 대기와 자유 연습 정지를 각각 60초씩 기록한다. `node --import tsx dev/drive/audit.ts docs/data/drive/53a race mountain city practice`로 보관한 표본을 확인한다.
@@ -40,7 +40,7 @@
 
 - `node --import tsx dev/drive/map-laps.ts`는 GP·북쪽·남쪽에서 순정 FF, 시드 71로 각각 유효 2랩을 두 번 주행한다. 지도 켜기와 끄기의 120Hz 조작·위치·속도 해시, 랩과 섹터 시간, 최고 기록 원문, 고스트 바이트 해시가 같아야 한다. 출발선 양쪽에서 투영 방향과 경로를 확인하고 Arena·Karussell·Müllenbach 연습의 출발·결승 표식과 재시작 위치를 대조한다. [주행과 저장 표본](data/drive/54b/laps.json.gz)
 - `node --import tsx dev/drive/map-grid.ts`는 8대 레이스 후미 출발과 경기 60틱에 연출한 코너 진입을 비교한다. 상세 안내, 32m/s, 양옆 2.45m에 상대 둘과 전방 다섯 대, 출발 문구와 무전이 동시에 보이는 조건이다. Chrome 두 경로의 주야간과 세 해상도에서 차체 마스크와 안내 영역, 지도 번호별 글자·배경 픽셀을 확인한다. [영역과 번호](data/drive/54b/grid.json.gz), 원본 화면은 `artifacts/drive/54b`에 보관한다.
-- `REDLINE_VIEWS_DIR=artifacts/drive/54b/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=race`로 심야 8대 경기를 측정한다. 저장 경로를 `54b/off/perf`로 바꾸고 `--no-map`으로 반복한다. `node --import tsx dev/drive/audit.ts docs/data/drive/54b race`와 같은 명령의 `54b/off`로 두 결과를 검산한다.
+- `DRIVE_VIEWS_DIR=artifacts/drive/54b/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=race`로 심야 8대 경기를 측정한다. 저장 경로를 `54b/off/perf`로 바꾸고 `--no-map`으로 반복한다. `node --import tsx dev/drive/audit.ts docs/data/drive/54b race`와 같은 명령의 `54b/off`로 두 결과를 검산한다.
 
 <a id="title"></a>
 
@@ -89,7 +89,7 @@
 
 ### 18대 혼합 편성과 저장 복구
 
-- [동급 기준](data/drive/57c/classes.json.gz)은 `node --import tsx dev/competition/classes.ts --archive`로 대조한다. 측정 소스는 `53a7b41`이다. `REDLINE_VIEWS_DIR=artifacts/drive/57c/calibration`을 내보내고 `python3 dev/competition/matrix.py --solo`를 실행한 뒤 같은 JS 명령에서 `--archive`를 뺀다. 세 코스에서 순정 Sport, 난이도 4단계와 시드 71·607·9001을 사용한다. 실제 경주와 같은 사양별 코너링·제동 자료를 적용해 Legends의 중앙값을 갱신하고 스포츠 5대를 추가했다. 일반차 8대의 중앙값은 이전과 같다. `node scripts/competition-grids.mjs`는 [1.46.0의 468랩](competition-grids.md)과 두 기준표를 별도로 재검산한다. 현재 216개 조건 중 GP Rookie를 제외한 Volt ID-X와 Proto 919 Evolution의 22조건은 ±5% 안에 다른 차가 없어 같은 차종을 배정한다.
+- [동급 기준](data/drive/57c/classes.json.gz)은 `node --import tsx dev/competition/classes.ts --archive`로 대조한다. 측정 소스는 `53a7b41`이다. `DRIVE_VIEWS_DIR=artifacts/drive/57c/calibration`을 내보내고 `python3 dev/competition/matrix.py --solo`를 실행한 뒤 같은 JS 명령에서 `--archive`를 뺀다. 세 코스에서 순정 Sport, 난이도 4단계와 시드 71·607·9001을 사용한다. 실제 경주와 같은 사양별 코너링·제동 자료를 적용해 Legends의 중앙값을 갱신하고 스포츠 5대를 추가했다. 일반차 8대의 중앙값은 이전과 같다. `node scripts/competition-grids.mjs`는 [1.46.0의 468랩](competition-grids.md)과 두 기준표를 별도로 재검산한다. 현재 216개 조건 중 GP Rookie를 제외한 Volt ID-X와 Proto 919 Evolution의 22조건은 ±5% 안에 다른 차가 없어 같은 차종을 배정한다.
 - 위 환경 변수를 해제한 뒤 `python3 dev/drive/routes.py solo`를 실행하고 마지막 인자를 `same`, `mixed`, `grids`로 바꿔 반복한다. 시드 71의 120Hz 조작을 같은 조건에서 재생해 차량·관문·궤적·기록 또는 승패와 순위를 대조한다. 두 배틀은 전 구간 Classic의 선행·후행이다. 혼합은 스포츠 5대와 Legends 5대의 25쌍에서 플레이어 차량도 서로 바꾼다. `artifacts/drive/57c`에 원본 입력과 결과가 남는다. `python3 dev/drive/aggregate.py --save`는 원본 입력 해시를 확인한 뒤 [집계 자료](data/drive/57c/field.json.gz)를 갱신한다. `--save`를 빼면 보관한 결과를 재검산한다.
 - 솔로 90회의 관문 19,422개, 배틀 680회의 두 차량 관문 293,488개를 재생했다. 같은 차종에서는 180회 모두 교대했다. 혼합은 후행의 유효 추월 선착 108회와 교대 392회다. 집계 과정에서 산길 결승 뒤 첫 관문을 다시 세던 검증 코드의 종료 조건을 고쳐 양방향 36회를 다시 측정했다.
 - 자유 편성은 Pro, 정지 출발, 후미의 Skycrest GT-32와 [참가 순서](../dev/drive/mixed-fields.ts)대로 편성한 상대 1·3·5·7대다. 2·4·6대는 1랩, 8대는 5랩을 달린다. 6랩은 시작 전에 거절한다. 매 틱 잔량을 출력·회생·손실과 대조하고, 각 차량의 코스상 위치에서 출발·결승 시각을 별도로 계산해 순위를 확인한다. 60대가 156랩을 달렸다. 8대 경기의 마지막 선을 지날 때 각 차의 잔량은 다음과 같다.
@@ -102,7 +102,7 @@
 
 - `node --import tsx dev/drive/mixed-views.ts`는 산길·서킷 배틀과 GP 8대의 선택·재접속·출발을 확인한다. [36개 출발 화면의 수치](data/drive/57c/views.json.gz)와 `artifacts/drive/57c/views`의 JPEG·차량 마스크를 대조한다. 배포 빌드에서 `node --import tsx dev/competition/filter.ts`로 한국어·영어와 키보드·마우스·패드 전환을 확인한다.
 - `f43f9ea`를 별도로 풀고 의존성을 설치한 뒤 해당 디렉터리에 이 버전의 `dev/drive/old-events.ts`만 같은 경로로 복사한다. 거기서 `node --import tsx dev/drive/old-events.ts old-events.json`으로 생성한 [1.77.0 표본](data/drive/57c/old-events.json)은 고정 입력으로 만든 저장 예제다. 현재 버전에서 `node --import tsx dev/drive/restore-events.ts`로 양쪽 Chrome의 챔피언십 2차전·첫 라이벌 승리와 다음 상대 해금·산길 1–0 재개, [실제 출전 차](data/drive/57c/restore.json)와 세 원본 문자열을 대조한다.
-- `routes=$(printf 'mix-%s\n' {gp,north,south}-{2,4,6,8} | paste -sd, -)`로 경로를 정한다. `REDLINE_VIEWS_DIR=artifacts/drive/57c/perf node --import tsx dev/drive/budget.ts --drive --detail --routes="$routes"`는 심야 1440×900, 지도·상세 안내와 음향을 켠 상태에서 각 60초를 측정한다. `node --import tsx dev/drive/audit.ts docs/data/drive/57c mix-{gp,north,south}-{2,4,6,8}`로 저장한 24개 표본을 대조한다. `--routes=duel-gp,duel-north,duel-south,duel-down,duel-up`은 Proto 919 Evolution 후행과 Skycrest GT-32 선행의 전 구간 Classic이다. `57c/duels` 하위 폴더에 저장하고 `audit.ts`에 `docs/data/drive/57c/duels duel-{gp,north,south,down,up}`을 전달한다.
+- `routes=$(printf 'mix-%s\n' {gp,north,south}-{2,4,6,8} | paste -sd, -)`로 경로를 정한다. `DRIVE_VIEWS_DIR=artifacts/drive/57c/perf node --import tsx dev/drive/budget.ts --drive --detail --routes="$routes"`는 심야 1440×900, 지도·상세 안내와 음향을 켠 상태에서 각 60초를 측정한다. `node --import tsx dev/drive/audit.ts docs/data/drive/57c mix-{gp,north,south}-{2,4,6,8}`로 저장한 24개 표본을 대조한다. `--routes=duel-gp,duel-north,duel-south,duel-down,duel-up`은 Proto 919 Evolution 후행과 Skycrest GT-32 선행의 전 구간 Classic이다. `57c/duels` 하위 폴더에 저장하고 `audit.ts`에 `docs/data/drive/57c/duels duel-{gp,north,south,down,up}`을 전달한다.
 
 ## 51A · #203 · 1.68.0
 
@@ -179,3 +179,7 @@
 ## 61A · #221 · docs
 
 [이름·저장·전환 전 자료](drive-rename.md) · 1.82.0 `6e9c96a`의 2,806개 추적 경로(숨김 14개)와 1.67.1 공개·1.82.0 QA 파일 84·86개를 조사해 [519개 경로와 양쪽 14개씩](data/drive/61a/inventory.json.gz)을 분류했다. 첫 화면과 소개에서 세 지역과 연습 구분, 저장 세 세대·시드 71 개인 고스트 26쌍과 기존 ZIP·설정 보관, 두 주소의 3개 경로 200/404 확인. 문서와 표본만 변경했다.
+
+## 61B · #222 · 1.83.0
+
+[저장·패키지 전환](drive-rename.md) · 1.82.0 대비 `acfabdc`, Chrome 159 시드 71, `tests/storage-transfer.test.ts`의 세 저장 세대·중단 14지점과 `dev/drive/transfer-db.ts`의 고장·격리 12조건, 양쪽 렌더러에서 26대·코스 조합의 기록과 바이트 52건, 대회 6건 일치. 3해상도의 백업 선택과 1.82.0·1.67.1 복귀 시 면허·차고·117달러, 트로피 3개·0개를 각각 확인했다. `artifacts/drive/61b`와 [검사값](data/drive/61b), `pnpm run check:names`로 재검사한다.

@@ -105,8 +105,8 @@ base=artifacts/competition/32
 d="$base/verified"
 mkdir -p "$d/regression"
 unzip -qo artifacts/redline-fare-1.47.0.zip -d "$base/zip"
-export REDLINE_BUILD_DIR="$PWD/$base/zip"
-export REDLINE_VIEWS_DIR="$d"
+export DRIVE_BUILD_DIR="$PWD/$base/zip"
+export DRIVE_VIEWS_DIR="$d"
 for seed in 26001 26002 26003; do
   for model in ff_compact idr; do
     node --import tsx dev/competition/crown.ts "$model" "$seed"
@@ -118,14 +118,14 @@ node --import tsx dev/competition/score.ts
 node --import tsx dev/competition/events-ui.ts
 node --import tsx dev/competition/events-browser.ts
 for job in grid race battle; do
-  REDLINE_VIEWS_DIR="$d/regression" node --import tsx "dev/competition/$job-ui.ts"
+  DRIVE_VIEWS_DIR="$d/regression" node --import tsx "dev/competition/$job-ui.ts"
 done
-REDLINE_VIEWS_DIR="$d/regression/grids" python3 dev/competition/matrix.py --grid --size=2,4,6,8
-REDLINE_VIEWS_DIR="$d/regression/races" python3 dev/competition/matrix.py --race
-REDLINE_VIEWS_DIR="$d/regression/battles" python3 dev/competition/matrix.py --battle
+DRIVE_VIEWS_DIR="$d/regression/grids" python3 dev/competition/matrix.py --grid --size=2,4,6,8
+DRIVE_VIEWS_DIR="$d/regression/races" python3 dev/competition/matrix.py --race
+DRIVE_VIEWS_DIR="$d/regression/battles" python3 dev/competition/matrix.py --battle
 npm run test:browser:circuit-controls
 npm run test:browser:credits
-unset REDLINE_BUILD_DIR
+unset DRIVE_BUILD_DIR
 node --import tsx dev/competition/budget.ts --race=8
 node scripts/competition-events.mjs "$d"
 ```

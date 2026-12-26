@@ -19,7 +19,7 @@ await page.setViewportSize({ width: 1280, height: 720 });
 await page.addInitScript((gl) => {
   if (gl) Object.defineProperty(navigator, 'gpu', { value: undefined });
   localStorage.setItem(
-    'redline-fare:settings:v1',
+    'drive-lets-drive:settings:v1',
     JSON.stringify({ muted: false, mix: { radio: 0, guidance: 0, drive: 0.5, traffic: 0.6 } }),
   );
 }, gl);

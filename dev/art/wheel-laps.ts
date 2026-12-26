@@ -18,7 +18,7 @@ import { Driver } from '../circuit/driver';
 import { sourceRevision } from '../headless/revision';
 import { wheelEnvelope } from './wheel-fit';
 
-const output = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/wheels';
+const output = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/wheels';
 mkdirSync(output, { recursive: true });
 const revision = sourceRevision();
 const seed = 71;

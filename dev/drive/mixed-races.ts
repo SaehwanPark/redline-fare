@@ -24,7 +24,7 @@ assert.deepEqual(
 );
 const options = { track, entries, laps, seed, useCarProfile: true };
 const { controls, report } = await runRace(options);
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/57c/grids';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/57c/grids';
 mkdirSync(dir, { recursive: true });
 const prefix = dir + '/' + id + '-' + count;
 writeFileSync(prefix + '.f64.gz', gzipSync(controls));

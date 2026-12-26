@@ -9,8 +9,8 @@ import type {} from './film';
 
 const car = legends.find((k) => k === process.argv[2]);
 assert(car);
-process.env.REDLINE_LEGEND = car;
-const dir = (process.env.REDLINE_VIEWS_DIR ?? 'artifacts/legends/views') + '/' + car;
+process.env.DRIVE_LEGEND = car;
+const dir = (process.env.DRIVE_VIEWS_DIR ?? 'artifacts/legends/views') + '/' + car;
 mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
 try {

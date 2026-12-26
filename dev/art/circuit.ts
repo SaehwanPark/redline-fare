@@ -63,7 +63,7 @@ const shots = process.argv.includes('--pavement')
       ? sites
       : standard;
 const selection = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/current';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/current';
 mkdirSync(dir, { recursive: true });
 const hood = process.argv.includes('--hood');
 const floor = process.argv.includes('--floor');
@@ -71,7 +71,7 @@ const checkDrs = process.argv.includes('--drs');
 assert(!(checkDrs && floor), 'DRS keeps the adaptive preset');
 const folder = checkDrs ? join(dir, 'drs-1') : dir;
 mkdirSync(folder, { recursive: true });
-const car = process.env.REDLINE_CAR ?? 'ff_compact';
+const car = process.env.DRIVE_CAR ?? 'ff_compact';
 const viewport = { width: 1280, height: 720 };
 await withPreview(async (url) => {
   const browser = await chromium.launch({ channel: 'chrome' });

@@ -25,7 +25,7 @@ import { withRelease, type Release } from '../legends/release-site';
 
 const args = process.argv.slice(2);
 const quick = args.includes('--quick');
-const old = zipSite(process.env.REDLINE_PREVIOUS ?? 'artifacts/legends/rc1401');
+const old = zipSite(process.env.DRIVE_PREVIOUS ?? 'artifacts/legends/rc1401');
 assert.equal(old.manifest.zip, 'fa3c434951441bda55ec77065f1bcdadcdd6026ac01c7bb6b38532b760574534');
 
 async function input(id: CourseId, model: VehicleId | Legend) {

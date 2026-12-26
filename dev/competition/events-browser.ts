@@ -14,7 +14,7 @@ import { navigatorFor, play, rest, waitFor } from '../legends/browser-input';
 import { sourceRevision } from '../headless/revision';
 import { cupPad, rivalPad } from './event-pad';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/32/events';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/32/events';
 mkdirSync(dir, { recursive: true });
 const cup = await Promise.all(calendar.map((id) => cupPad(id, 'ff_compact')));
 const challenges = await Promise.all(rivals.map((_, i) => rivalPad(i, i === 0 ? 1 : 0)));
@@ -51,7 +51,7 @@ await chromeBuild(async (browser, url, fallback) => {
   const unrelated = () =>
     page.evaluate(() =>
       Object.entries(localStorage)
-        .filter(([k]) => !k.startsWith('redline-fare:competition:'))
+        .filter(([k]) => !k.startsWith('drive-lets-drive:competition:'))
         .sort(),
     );
   const reopen = async () => {
@@ -67,9 +67,9 @@ await chromeBuild(async (browser, url, fallback) => {
       ({ key, lang }) => {
         if (!localStorage.getItem(key)) {
           localStorage.setItem(key, JSON.stringify({ language: lang, muted: false }));
-          localStorage.setItem('redline-fare:lap:north:sentinel', 'previous');
+          localStorage.setItem('drive-lets-drive:lap:north:sentinel', 'previous');
           localStorage.setItem(
-            'redline-fare:circuit:v1',
+            'drive-lets-drive:circuit:v1',
             JSON.stringify({
               id: 'north',
               car: 'ff_compact',

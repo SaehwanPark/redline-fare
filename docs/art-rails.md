@@ -73,7 +73,7 @@
 [1.27.0 재현 절차](art-vehicles.md#replay)로 측정한 폴더를 `base`, 별도 체크아웃의 물리 2 스침 측정 폴더를 `old`, 1.27.1 결과 폴더를 `run`에 절대 경로로 지정한다. 이전 체크아웃에는 이 PR의 `dev/art/rail-contact.ts`, `rail-distance.ts`, `rail-skims.ts` 세 파일을 복사한다. 아래 첫 명령의 종료 코드 1은 기존 이음매 오류가 검출되면 발생한다. 압축 파일이 생성됐는지 확인한다.
 
 ```sh
-REDLINE_VIEWS_DIR="$old" node --import tsx dev/art/rail-skims.ts --stress
+DRIVE_VIEWS_DIR="$old" node --import tsx dev/art/rail-skims.ts --stress
 npm run test:circuit:diagnostics -- --holdout --record --repeat --out="$old/holdout"
 ```
 
@@ -82,36 +82,36 @@ npm run test:circuit:diagnostics -- --holdout --record --repeat --out="$old/hold
 ```sh
 npm run verify
 npm run package:release
-export REDLINE_VIEWS_DIR="$run"
+export DRIVE_VIEWS_DIR="$run"
 npm run art:contacts
 npm run art:skims -- --stress
 npm run test:circuit:diagnostics -- --fixed="$base/exercises" --record --repeat --out="$run/exercises"
 npm run test:circuit:diagnostics -- --holdout --record --repeat --out="$run/holdout"
 npm run art:city
 npm run art:circuit
-REDLINE_VIEWS_DIR="$run/repeat" npm run art:city
-REDLINE_VIEWS_DIR="$run/repeat" npm run art:circuit
+DRIVE_VIEWS_DIR="$run/repeat" npm run art:city
+DRIVE_VIEWS_DIR="$run/repeat" npm run art:circuit
 npm run art:compare -- "$run" "$run/repeat" --repeat
 npm run art:compare -- "$base" "$run" --rail-rebase
 npm run art:gate -- "$base" "$run" --rail-rebase --preflight
-unset REDLINE_VIEWS_DIR
+unset DRIVE_VIEWS_DIR
 for track in gp north south; do
   npm run test:circuit -- --track="$track" --all --diagnose --record --repeat --out="$run/laps/$track"
 done
 node scripts/art-laps.mjs 1.27.1 "$run"
 unzip -q artifacts/redline-fare-1.27.1.zip -d "$run/site"
-REDLINE_VIEWS_DIR="$run/versions" node --import tsx dev/circuit/versions.ts --rails "$base/site" "$run/site"
+DRIVE_VIEWS_DIR="$run/versions" node --import tsx dev/circuit/versions.ts --rails "$base/site" "$run/site"
 node --import tsx dev/art/rail-report.ts "$old" "$base" "$run"
 npm run test:driving
 npm run test:contacts
 npm run test:conflicts
 npm run test:continuity
 npm run test:queues
-REDLINE_BUILD_DIR="$run/site" npm run test:browser:cold
-REDLINE_BUILD_DIR="$run/site" npm run test:browser:circuit-controls
-REDLINE_VIEWS_DIR="$run/budget" npm run test:browser:budget
-REDLINE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
-REDLINE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
+DRIVE_BUILD_DIR="$run/site" npm run test:browser:cold
+DRIVE_BUILD_DIR="$run/site" npm run test:browser:circuit-controls
+DRIVE_VIEWS_DIR="$run/budget" npm run test:browser:budget
+DRIVE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
+DRIVE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
 npm run art:gate -- "$base" "$run" --rail-rebase --collect
 npm run art:package -- "$base" "$run"
 node --import tsx dev/art/rail-report.ts

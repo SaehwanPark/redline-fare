@@ -4,7 +4,7 @@ import type {} from './probe';
 
 export async function storageFaults(page: Page) {
   const key = await page.evaluate(() =>
-    Object.keys(localStorage).find((k) => k.startsWith('redline-fare:lap:')),
+    Object.keys(localStorage).find((k) => k.startsWith('drive-lets-drive:lap:')),
   );
   assert(key);
   const original = await page.evaluate(
@@ -19,7 +19,7 @@ export async function storageFaults(page: Page) {
   await page.evaluate(
     (k) =>
       new Promise<void>((resolve, reject) => {
-        const request = indexedDB.open('redline-fare-replays');
+        const request = indexedDB.open('drive-lets-drive-replays');
         request.onerror = () => reject(request.error);
         request.onsuccess = () => {
           const db = request.result;

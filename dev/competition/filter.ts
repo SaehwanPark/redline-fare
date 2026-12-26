@@ -11,9 +11,9 @@ import { installPad } from '../circuit/gamepad';
 import { devices } from '../circuit/devices';
 import { parseSetup } from '../../src/shared/circuit/setup';
 
-const root = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/filter';
+const root = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/filter';
 mkdirSync(root, { recursive: true });
-const key = 'redline-fare:circuit:v1';
+const key = 'drive-lets-drive:circuit:v1';
 const initial = JSON.stringify(
   parseSetup({
     car: 'rr_classic',

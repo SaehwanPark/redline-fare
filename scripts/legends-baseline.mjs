@@ -47,7 +47,7 @@ for (const id of courses) {
     execFileSync(execPath, ['--import', 'tsx', legacy, id, tape, mode], {
       cwd: folder,
       stdio: 'inherit',
-      env: { ...env, REDLINE_LEGACY_FIXTURES: fixtures },
+      env: { ...env, DRIVE_LEGACY_FIXTURES: fixtures },
     });
   run(base, 'capture');
   assert.equal(file(tape, id + '.json'), file('docs/data/legends/legacy', id + '.json'));

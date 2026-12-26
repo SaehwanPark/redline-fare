@@ -28,7 +28,7 @@ export function contactSheet(out, name, paths, cols, w, h, filter) {
         3 * w * (y + 1),
       );
   }
-  const temp = mkdtempSync(join(tmpdir(), 'redline-sheet-'));
+  const temp = mkdtempSync(join(tmpdir(), 'drive-sheet-'));
   try {
     const file = join(temp, 'sheet.rgb');
     writeFileSync(file, rgb);

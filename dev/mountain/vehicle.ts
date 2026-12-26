@@ -20,7 +20,7 @@ try {
   page.setDefaultTimeout(18000);
   await page.addInitScript(() => {
     localStorage.setItem(
-      'redline-fare:settings:v1',
+      'drive-lets-drive:settings:v1',
       JSON.stringify({ muted: false, mix: { radio: 0, traffic: 0, guidance: 0 } }),
     );
     const Base = window.AudioContext;

@@ -10,7 +10,7 @@ async function loadMaps(page: Page, key: string, folder: string) {
   const samples = ['6feea3db7415', 'ddd92a38bf6b'].map((suffix) =>
     readFileSync(join(folder, 'hall-' + suffix + '.png')).toString('base64'),
   );
-  const cpu = process.env.REDLINE_HALL_CPU === '1';
+  const cpu = process.env.DRIVE_HALL_CPU === '1';
   const digests = await page.evaluate((data) => window.prepareHall(data), { samples, cpu });
   writeFileSync(key + '-maps.json', JSON.stringify(digests));
 }
@@ -32,12 +32,12 @@ async function compareMaps(page: Page, key: string) {
 export async function boarding(page: Page, base: string) {
   const samples = [];
   const curves = [];
-  const compare = process.env.REDLINE_BRAKE_STILLS === '1';
-  const controls = process.env.REDLINE_HALL_CONTROLS;
-  const selection = process.env.REDLINE_HALL_PAIR;
+  const compare = process.env.DRIVE_BRAKE_STILLS === '1';
+  const controls = process.env.DRIVE_HALL_CONTROLS;
+  const selection = process.env.DRIVE_HALL_PAIR;
   if (selection) {
     assert(controls && !compare && /^[12]{2}$/.test(selection));
-    assert.notEqual(process.env.REDLINE_HALL_CPU, '1');
+    assert.notEqual(process.env.DRIVE_HALL_CPU, '1');
     assert(/-web(gpu|gl2)$/.test(base));
     const index = Number(selection[base.endsWith('-webgpu') ? 0 : 1]);
     const generated = await page.evaluate(() => window.readHall());
@@ -83,12 +83,12 @@ export async function boarding(page: Page, base: string) {
         if (!step) await loadMaps(page, key, controls);
         await compareMaps(page, key);
       }
-      if (state.tick === Number(process.env.REDLINE_PICKUP_PIXELS)) {
+      if (state.tick === Number(process.env.DRIVE_PICKUP_PIXELS)) {
         const measurements = await page.evaluate((tick) => window.pickupPixels(tick), state.tick);
         assert.equal(await page.evaluate(() => window.readStreetView().tick), state.tick);
         writeFileSync(key + '-points.json', JSON.stringify(measurements));
       }
-      if (process.env.REDLINE_BOARDING_LAYERS === '1') {
+      if (process.env.DRIVE_BOARDING_LAYERS === '1') {
         const layers = await page.evaluate(() => window.artLights(true).layers);
         assert(layers);
         for (const [part, image] of Object.entries(layers))
@@ -118,7 +118,7 @@ export async function boarding(page: Page, base: string) {
     const input = createHash('sha256').update(throughRelease).digest('hex');
     writeFileSync(base + '.braking.json', JSON.stringify({ input, curves }));
   }
-  if (process.env.REDLINE_BOARDING_TEXTURE === '1') {
+  if (process.env.DRIVE_BOARDING_TEXTURE === '1') {
     const png = await page.evaluate(() => window.readHall());
     writeFileSync(base + '-hall.png', Buffer.from(png, 'base64'));
   }

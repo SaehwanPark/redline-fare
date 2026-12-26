@@ -19,7 +19,7 @@ const only = args
   ?.slice(9)
   .split(',');
 const seconds = args.includes('--quick') ? 5 : 60;
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/budget';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/budget';
 mkdirSync(dir, { recursive: true });
 const site = await lab([
   ...(mirror ? [mirrorProbe] : []),

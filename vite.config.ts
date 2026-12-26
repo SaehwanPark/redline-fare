@@ -6,7 +6,9 @@ import { shipping } from './scripts/shipping.ts';
 export default defineConfig({
   base: './',
   plugins: [preact(), shipping()],
-  define: { __REDLINE_VERSION__: JSON.stringify(project.version) },
+  define: { __DRIVE_VERSION__: JSON.stringify(project.version) },
+  // Archived builds under artifacts/ are inputs to compatibility tests, not dev pages.
+  optimizeDeps: { entries: ['index.html', 'dev/**/*.html'] },
   build: {
     target: 'es2022',
     outDir: 'dist',

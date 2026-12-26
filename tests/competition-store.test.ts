@@ -5,8 +5,8 @@ import { isRivals, rivals, type Challenge } from '../src/shared/circuit/rivals';
 
 function device() {
   const files = new Map([
-    ['redline-fare:circuit:v1', 'solo'],
-    ['redline-fare:lap:gp', 'best'],
+    ['drive-lets-drive:circuit:v1', 'solo'],
+    ['drive-lets-drive:lap:gp', 'best'],
   ]);
   const port = {
     full: false,
@@ -39,8 +39,8 @@ describe('Competition results', () => {
       book = disk.open();
       expect(book.results.crown).toEqual({ ...series, heats: heats.slice(0, i + 1) });
     }
-    expect(disk.files.get('redline-fare:circuit:v1')).toBe('solo');
-    expect(disk.files.get('redline-fare:lap:gp')).toBe('best');
+    expect(disk.files.get('drive-lets-drive:circuit:v1')).toBe('solo');
+    expect(disk.files.get('drive-lets-drive:lap:gp')).toBe('best');
     expect(disk.files.size).toBe(4);
   });
   it('unlocks only the next opponent, once, and keeps previous victories on rematch', () => {
@@ -93,7 +93,7 @@ describe('Competition results', () => {
     book.retry();
     expect(disk.open().notice).toBe('saved');
     expect(disk.open().results).toEqual(book.results);
-    expect(disk.files.get('redline-fare:circuit:v1')).toBe('solo');
+    expect(disk.files.get('drive-lets-drive:circuit:v1')).toBe('solo');
   });
   it('keeps tab progress and can retry a failed write without rescoring', () => {
     const disk = device();

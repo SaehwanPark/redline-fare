@@ -1,57 +1,22 @@
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { gunzipSync, gzipSync } from 'node:zlib';
-import type { Page } from 'playwright';
-import { carName, type CarId } from '../../src/shared/fleet';
-import type { Setup } from '../../src/shared/circuit/setup';
-import { formatTime, type Lap } from '../../src/shared/circuit/timing';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { carName } from '../../src/shared/fleet';
+import { formatTime } from '../../src/shared/circuit/timing';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import { SAVE_KEY } from '../../src/progression-store';
 import { chromeBuild } from '../browser/production';
 import { installDrawCounter } from '../browser/draw-calls';
 
-interface Sample {
-  id: string;
-  car: CarId;
-  key: string;
-  record: Lap;
-  bound: boolean;
-  setup: Setup;
-  bytes: string;
-}
-// Stored records from a different executable, including actual personal ghost bytes.
-const dir = 'artifacts/drive/56a';
+import { archived, installPersonal, verifyPersonal, currentKey } from './previous';
+import { productId } from '../../src/shared/storage-keys';
+
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/61b';
 mkdirSync(dir, { recursive: true });
-const samples: Sample[] = JSON.parse(
-  gunzipSync(readFileSync(process.argv[2] ?? dir + '/reference/samples.json.gz')).toString(),
-);
-const setupKey = 'redline-fare:circuit:v1';
+const samples = archived(process.argv.slice(2).find((s) => !s.startsWith('--')));
+const setupKey = productId + ':circuit:v1';
 const quick = process.argv.includes('--quick');
 const results: object[] = [];
-async function install(page: Page) {
-  await page.evaluate(async (samples) => {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const req = indexedDB.open('redline-fare-replays', 1);
-      req.onupgradeneeded = () => req.result.createObjectStore('laps');
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction('laps', 'readwrite');
-      for (const row of samples) {
-        localStorage.setItem(row.key, JSON.stringify(row.record));
-        const bytes = Uint8Array.from(atob(row.bytes), (s) => s.charCodeAt(0));
-        tx.objectStore('laps').put(
-          row.bound ? { record: row.record, ghost: bytes } : bytes,
-          row.key,
-        );
-      }
-      tx.oncomplete = () => resolve();
-      tx.onabort = () => reject(tx.error);
-    });
-    db.close();
-  }, samples);
-}
 await chromeBuild(async (browser, url, gl) => {
   if (quick && gl) return;
   const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
@@ -66,7 +31,7 @@ await chromeBuild(async (browser, url, gl) => {
   );
   await page.goto(url);
   await page.locator('.title-city').waitFor();
-  await install(page);
+  await installPersonal(page, samples);
   const title = async () => {
     await page.goto(url + '?seed=71');
     await page.locator('.title-city').waitFor();
@@ -121,6 +86,8 @@ await chromeBuild(async (browser, url, gl) => {
       assert.equal(await ghost.getAttribute('title'), expected);
       if (!pass)
         assert((await page.locator('.ct-ghost').getAttribute('aria-label'))?.endsWith(expected));
+      const bytes = await verifyPersonal(page, row);
+      await page.screenshot({ path: dir + '/restore-' + name + '.jpg', quality: 90 });
       await page.keyboard.press('Escape');
       const pause = page.locator(pass ? '.mp-stop' : '.ct-stop');
       await pause.waitFor();
@@ -138,7 +105,15 @@ await chromeBuild(async (browser, url, gl) => {
       assert.equal(status.career, null);
       assert.equal(status.gpu, !gl);
       assert(status.keys.every((s) => !s.includes(expected)));
-      results.push({ name, expected, key, time: record.time, ghost: await ghost.innerText() });
+      results.push({
+        name,
+        expected,
+        key,
+        current: currentKey(key),
+        bytes,
+        time: record.time,
+        ghost: await ghost.innerText(),
+      });
       console.log(name, expected, formatTime(record.time));
     }
     assert.deepEqual(errors, []);

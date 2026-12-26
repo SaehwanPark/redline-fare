@@ -8,7 +8,7 @@ import { VEHICLE_PRESET_ORDER } from '../../src/shared/presets';
 import { makeInput } from '../headless/scenarios';
 import { sourceRevision } from '../headless/revision';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/waterfront';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/waterfront';
 const before = process.argv.includes('--before');
 const seed = 20261219;
 const gas = makeInput(1);

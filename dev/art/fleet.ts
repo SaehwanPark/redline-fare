@@ -20,7 +20,7 @@ declare global {
     circuitHooks: SessionHooks;
   }
 }
-const out = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/fleet';
+const out = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/fleet';
 const revision = sourceRevision();
 const subset = process.argv.includes('--one');
 const mounts = process.argv.includes('--mounts');
@@ -128,7 +128,7 @@ async function visit(
           ...data,
           sha256: createHash('sha256').update(png).digest('hex'),
         };
-        const prior = process.env.REDLINE_COMPARE_DIR;
+        const prior = process.env.DRIVE_COMPARE_DIR;
         if (prior) {
           const old = JSON.parse(readFileSync(join(prior, name + '.json'), 'utf8'));
           assert.deepEqual(JSON.parse(JSON.stringify(state)), old.state);

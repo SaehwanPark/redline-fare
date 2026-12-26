@@ -12,7 +12,7 @@ import { MAX_BACKUP_BYTES, decodeBackup, encodeBackup } from '../../src/shared/s
 import { installDrawCounter } from './draw-calls';
 import { chromeBuild } from './production';
 
-const dir = process.env.REDLINE_BACKUPS_DIR ?? 'artifacts/browser/backups';
+const dir = process.env.DRIVE_BACKUPS_DIR ?? 'artifacts/browser/backups';
 mkdirSync(dir, { recursive: true });
 const after = readFileSync('artifacts/progression.json', 'utf8');
 const before = readFileSync('artifacts/before-rr.json', 'utf8');
@@ -73,7 +73,7 @@ await chromeBuild(async (browser, url, fallback) => {
       page.waitForEvent('download'),
       button('Download backup').click(),
     ]);
-    assert.match(download.suggestedFilename(), /^redline-fare-.*\.json$/);
+    assert.match(download.suggestedFilename(), /^drive-lets-drive-.*\.json$/);
     const text = readFileSync(await download.path(), 'utf8');
     const parsed = await decodeBackup(text);
     assert.deepEqual(parsed, { ok: true, progress, legacy: false });
@@ -190,7 +190,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await choose(before);
     await preview.waitFor();
     const peer = await context.newPage();
-    await peer.goto(new URL('./redline-fare.svg', url).href);
+    await peer.goto(new URL('./favicon.svg', url).href);
     await peer.evaluate(({ key, value }) => localStorage.setItem(key, value), {
       key: SAVE_KEY,
       value: before,

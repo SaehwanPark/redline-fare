@@ -61,23 +61,23 @@
 
 ```bash
 set -euo pipefail
-unset REDLINE_URL REDLINE_BUILD_DIR REDLINE_CANDIDATE REDLINE_LEGEND
-export REDLINE_VIEWS_DIR=artifacts/competition/30/final
+unset DRIVE_URL DRIVE_BUILD_DIR DRIVE_CANDIDATE DRIVE_LEGEND
+export DRIVE_VIEWS_DIR=artifacts/competition/30/final
 npm ci
 npm run verify
 npm run package:release
-REDLINE_VIEWS_DIR="$REDLINE_VIEWS_DIR/races" python3 dev/competition/matrix.py --race
-REDLINE_VIEWS_DIR="$REDLINE_VIEWS_DIR/energy" python3 dev/competition/matrix.py --five
+DRIVE_VIEWS_DIR="$DRIVE_VIEWS_DIR/races" python3 dev/competition/matrix.py --race
+DRIVE_VIEWS_DIR="$DRIVE_VIEWS_DIR/energy" python3 dev/competition/matrix.py --five
 node --import tsx dev/competition/race-ui.ts
 node --import tsx dev/competition/race-browser.ts
 (
-  export REDLINE_VIEWS_DIR="$REDLINE_VIEWS_DIR/adjacent"
-  REDLINE_VIEWS_DIR="$REDLINE_VIEWS_DIR/battles" python3 dev/competition/matrix.py --battle
+  export DRIVE_VIEWS_DIR="$DRIVE_VIEWS_DIR/adjacent"
+  DRIVE_VIEWS_DIR="$DRIVE_VIEWS_DIR/battles" python3 dev/competition/matrix.py --battle
   node --import tsx dev/competition/battle-ui.ts
   node --import tsx dev/competition/battle-moves.ts
   node --import tsx dev/competition/battles.ts gp 1 0 71 --swaps
   npm run test:browser:circuit-controls
 )
 node --import tsx dev/competition/budget.ts --race=4
-node scripts/competition-races.mjs "$REDLINE_VIEWS_DIR"
+node scripts/competition-races.mjs "$DRIVE_VIEWS_DIR"
 ```

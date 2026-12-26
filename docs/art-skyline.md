@@ -142,7 +142,7 @@ old="$w/old"
 rejected="$w/rejected"
 draw="$w/draw"
 run="$w/run"
-unset REDLINE_BUILD_DIR REDLINE_VIEWS_DIR REDLINE_CANDIDATE
+unset DRIVE_BUILD_DIR DRIVE_VIEWS_DIR DRIVE_CANDIDATE
 make_site() {
   local dest=$1 rev=$2
   git worktree add --detach "$dest-src" "$rev"
@@ -162,8 +162,8 @@ for dest in "$old" "$draw" "$run"
 do
   (
     cd "$dest-src"
-    export REDLINE_VIEWS_DIR="$dest"
-    export REDLINE_BUILD_DIR="$dest/site"
+    export DRIVE_VIEWS_DIR="$dest"
+    export DRIVE_BUILD_DIR="$dest/site"
     npm run art:city -- --shops --lights --boarding --depth
     if [ "$dest" != "$draw" ]
     then
@@ -191,24 +191,24 @@ node scripts/art-rooms.mjs 1.37.0 "$draw" "$run" --preflight
 
 ### 열 장면과 해상도
 
-개발용 관찰 코드가 붙는 검사는 깨끗한 측정 커밋에서 실행한다. `REDLINE_BUILD_DIR`은 ZIP을 직접 여는 명령에 사용한다. 첫 화면 검증은 실행 로그와 원자료를 함께 남긴다.
+개발용 관찰 코드가 붙는 검사는 깨끗한 측정 커밋에서 실행한다. `DRIVE_BUILD_DIR`은 ZIP을 직접 여는 명령에 사용한다. 첫 화면 검증은 실행 로그와 원자료를 함께 남긴다.
 
 ```bash
 cd "$run-src"
-export REDLINE_BUILD_DIR="$run/site"
-export REDLINE_VIEWS_DIR="$run"
+export DRIVE_BUILD_DIR="$run/site"
+export DRIVE_VIEWS_DIR="$run"
 npm run art:paint
 npm run art:streets
-REDLINE_VIEWS_DIR="$run/mirrors" npm run art:quay -- --mirrors
+DRIVE_VIEWS_DIR="$run/mirrors" npm run art:quay -- --mirrors
 cmp "$old/impacts.json.gz" "$run/impacts.json.gz"
 node scripts/art-shops.mjs "$old" "$run" "$run/shops.json.gz"
 node scripts/art-street-depth.mjs 1.37.0 "$run" --preflight
 npm run art:compare -- "$old" "$run"
 npm run art:gate -- "$old" "$run" --preflight
 npm run art:parked -- "$run"
-REDLINE_VISIBILITY_DIR="$run/visibility" npm run test:browser:visibility
-REDLINE_IDLE_DIR="$run/idle" npm run test:browser:idle
-REDLINE_ALLOCATIONS_DIR="$run/alloc" npm run test:browser:allocations
+DRIVE_VISIBILITY_DIR="$run/visibility" npm run test:browser:visibility
+DRIVE_IDLE_DIR="$run/idle" npm run test:browser:idle
+DRIVE_ALLOCATIONS_DIR="$run/alloc" npm run test:browser:allocations
 for name in first credits cold
 do
   npm run "test:browser:$name" > "$run/$name.log" 2>&1
@@ -216,13 +216,13 @@ done
 npm run art:city -- --drs --lights --mesh
 npm run art:circuit -- --drs --lights --mesh
 mesh="$run/mesh"
-REDLINE_VIEWS_DIR="$mesh/check" npm run test:browser:streets -- --drs --hidpi
-REDLINE_VIEWS_DIR="$mesh" npm run art:city -- --mesh
-REDLINE_VIEWS_DIR="$mesh" npm run art:circuit -- --mesh
+DRIVE_VIEWS_DIR="$mesh/check" npm run test:browser:streets -- --drs --hidpi
+DRIVE_VIEWS_DIR="$mesh" npm run art:city -- --mesh
+DRIVE_VIEWS_DIR="$mesh" npm run art:circuit -- --mesh
 ln -s ../../drs-1 "$mesh/check/drs-1"
 node scripts/art-resolution.mjs 1.37.0 "$mesh" --views
 node "$proof/scripts/art-first-checks.mjs" "$run" --preflight
-unset REDLINE_VIEWS_DIR REDLINE_BUILD_DIR
+unset DRIVE_VIEWS_DIR DRIVE_BUILD_DIR
 ```
 
 ### 비용과 원자료 재구성
@@ -231,10 +231,10 @@ unset REDLINE_VIEWS_DIR REDLINE_BUILD_DIR
 
 ```bash
 cd "$run-src"
-REDLINE_VIEWS_DIR="$mesh/pressure" npm run test:browser:budget -- --drs
-REDLINE_VIEWS_DIR="$run/budget" npm run test:browser:budget
-REDLINE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
-REDLINE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
+DRIVE_VIEWS_DIR="$mesh/pressure" npm run test:browser:budget -- --drs
+DRIVE_VIEWS_DIR="$run/budget" npm run test:browser:budget
+DRIVE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
+DRIVE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
 npm run art:candidate -- "$run"
 cmp "$run/sample.zip" artifacts/redline-fare-1.37.0.zip
 cd "$proof"

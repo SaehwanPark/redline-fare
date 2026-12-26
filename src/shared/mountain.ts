@@ -1,3 +1,4 @@
+import { productId } from './storage-keys';
 import { LEGEND_PHYSICS_VERSION, LEGEND_SETUP_VERSION } from './circuit/challenge';
 import { isLegend } from './fleet';
 import type { GuideOptions } from './circuit/guide';
@@ -55,7 +56,7 @@ export function mountainKey(track: Track, car: MountainCar, settings: DriverSett
   const fixed = isLegend(car);
   const spec = fixed ? undefined : mountainPreset(car).mountain;
   return [
-    'redline-fare',
+    productId,
     'mountain',
     track.id,
     track.version,

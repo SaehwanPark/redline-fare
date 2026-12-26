@@ -10,7 +10,7 @@ import type {} from './cell-probe';
 
 // Isolate the two receivers. Keep every leaf, fence, sign and shadow caster
 // in place, so high contrast from their silhouettes cannot inflate detail.
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/rubber';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/rubber';
 const build = captureBuild();
 const settings = JSON.parse(readFileSync(join(dir, 'seams.json'), 'utf8'));
 assert.equal(settings.revision, build.revision);

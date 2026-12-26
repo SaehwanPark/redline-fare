@@ -10,8 +10,8 @@ import { sourceRevision } from '../headless/revision';
 import type {} from './cell-probe';
 import type {} from '../circuit/film-probe';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/art/transitions';
-const base = process.env.REDLINE_COMPARE_DIR;
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/art/transitions';
+const base = process.env.DRIVE_COMPARE_DIR;
 const revision = sourceRevision();
 const sample = process.argv.includes('--one');
 const peaks = process.argv.includes('--switches');

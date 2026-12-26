@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { currentKey } from './previous';
 import { lab } from './lab';
 import { carName } from '../../src/shared/fleet';
 
@@ -8,7 +9,7 @@ const file = JSON.parse(readFileSync('docs/data/drive/57c/old-events.json', 'utf
   records: Record<string, string>;
 };
 assert.equal(file.version, '1.77.0');
-const dir = 'artifacts/drive/57c/restore';
+const dir = (process.env.DRIVE_VIEWS_DIR ?? 'artifacts/drive/61b') + '/events';
 mkdirSync(dir, { recursive: true });
 const site = await lab(),
   rows = [];
@@ -67,6 +68,11 @@ try {
       rows.push({ gl, tab, cars });
       console.log(gl, tab, cars.join(','));
     }
+    const copies = await page.evaluate(
+      (keys) => keys.map((k) => localStorage.getItem(k)),
+      Object.keys(file.records).map(currentKey),
+    );
+    assert.deepEqual(copies, Object.values(file.records));
     await page.close();
   }
   writeFileSync(dir + '/restore.json', JSON.stringify(rows));

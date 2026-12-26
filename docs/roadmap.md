@@ -24,7 +24,7 @@
 | [58](drive.md#phase-58) | 무충돌 완주 판정 | [✓ 58A #216](https://github.com/SaehwanPark/redline-fare/issues/216) · [✓ 58B #217](https://github.com/SaehwanPark/redline-fare/issues/217) |
 | [59](drive.md#phase-59) | 트로피 진열장 | [✓ 59A #218](https://github.com/SaehwanPark/redline-fare/issues/218) |
 | [60](drive.md#phase-60) | 운전석 시점 | [✓ 60A #219](https://github.com/SaehwanPark/redline-fare/issues/219) · [✓ 60B #220](https://github.com/SaehwanPark/redline-fare/issues/220) |
-| [61](drive.md#phase-61) | 운전하자운전 리브랜딩 | [✓ 61A #221](https://github.com/SaehwanPark/redline-fare/issues/221) · [61B #222](https://github.com/SaehwanPark/redline-fare/issues/222) · [61C #223](https://github.com/SaehwanPark/redline-fare/issues/223) · [61D #224](https://github.com/SaehwanPark/redline-fare/issues/224) |
+| [61](drive.md#phase-61) | 운전하자운전 리브랜딩 | [✓ 61A #221](https://github.com/SaehwanPark/redline-fare/issues/221) · [✓ 61B #222](https://github.com/SaehwanPark/redline-fare/issues/222) · [61C #223](https://github.com/SaehwanPark/redline-fare/issues/223) · [61D #224](https://github.com/SaehwanPark/redline-fare/issues/224) |
 | [62](drive.md#phase-62) | 통합 후보 판정 | [62A #225](https://github.com/SaehwanPark/redline-fare/issues/225) |
 
 <a id="mountain-pass"></a>

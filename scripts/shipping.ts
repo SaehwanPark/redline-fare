@@ -29,7 +29,7 @@ export function shippingModule(id: string, root: string): boolean {
 export function shipping(): Plugin {
   let root: string;
   return {
-    name: 'redline-fare-distribution',
+    name: 'drive-lets-drive-distribution',
     configResolved(config) {
       root = config.root;
     },

@@ -1,3 +1,4 @@
+import { productId } from '../shared/storage-keys';
 import { useText } from './messages';
 import { useEffect, useState } from 'preact/hooks';
 import { assets, software } from '../../assets-manifest.json';
@@ -5,7 +6,7 @@ import { HudDialog } from './HudDialog';
 import { Icon } from './Icons';
 import './credits.css';
 
-const project = software.find((entry) => entry.package === 'redline-fare')!;
+const project = software.find((entry) => entry.package === productId)!;
 const overview = assets.filter((entry) => entry.name);
 
 type Notice = { name: string; notice: string; license: string };
@@ -41,7 +42,7 @@ function Overview({ open }: { open: OpenNotice }) {
       <article class="credit-hero">
         <img src="./redline-fare.svg" alt="" width="148" height="74" />
         <h3>
-          {project.name} <small>v{__REDLINE_VERSION__}</small>
+          {project.name} <small>v{__DRIVE_VERSION__}</small>
         </h3>
         <p>{project.author}</p>
         <div class="credit-links">

@@ -1,14 +1,25 @@
-import { readStoredValue } from './migrate-storage';
+import { productId } from './shared/storage-keys';
+import { findStored, saveValue, jsonValidator } from './migrate-storage';
 import { readView, type ViewPreferences } from './shared/drive-view';
 
-export const VIEW_KEY = 'redline-fare:camera:v1';
+export const VIEW_KEY = productId + ':camera:v1';
 
+const valid = jsonValidator((v) => {
+  if (!v || typeof v !== 'object') return false;
+  const view = readView(v);
+  return (
+    ('mode' in v && v.mode === view.mode) ||
+    ('fov' in v && v.fov === view.fov) ||
+    ('hideMeter' in v && typeof v.hideMeter === 'boolean')
+  );
+});
 export class ViewStore {
   current = readView(null);
   temporary = false;
   constructor(private readonly storage: () => Pick<Storage, 'getItem' | 'setItem'>) {
     try {
-      const raw = readStoredValue(storage(), VIEW_KEY);
+      const { raw, temporary } = findStored(storage(), VIEW_KEY, valid);
+      this.temporary = temporary;
       if (raw !== null) this.current = readView(JSON.parse(raw));
     } catch {
       this.temporary = true;
@@ -20,7 +31,7 @@ export class ViewStore {
   change(patch: Partial<ViewPreferences>) {
     this.current = readView({ ...this.current, ...patch });
     try {
-      this.storage().setItem(VIEW_KEY, JSON.stringify(this.current));
+      saveValue(this.storage(), VIEW_KEY, JSON.stringify(this.current), valid);
       this.temporary = false;
     } catch {
       this.temporary = true;

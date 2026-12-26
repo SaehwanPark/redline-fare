@@ -35,7 +35,7 @@ const spec = { track, entries, laps: limit, seed: 71 };
 const { controls, report } = await runRace(spec);
 if (!process.argv.includes('--trial'))
   assert.deepEqual((await runRace(spec, controls)).report, report);
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/31/limits';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/31/limits';
 mkdirSync(dir, { recursive: true });
 writeFileSync(
   dir + '/' + [model, id].join('-') + '.json',

@@ -92,6 +92,6 @@ for (const a of rows)
     }
 const report = { revision: sourceRevision(), single: rows.length, total, joint, byWins, byLast };
 console.log(report);
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/32/test';
+const dir = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/competition/32/test';
 mkdirSync(dir, { recursive: true });
 writeFileSync(dir + '/scores.json', JSON.stringify(report));

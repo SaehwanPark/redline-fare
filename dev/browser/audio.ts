@@ -118,13 +118,13 @@ async function check(browser: Browser, url: string) {
   await page.close();
 }
 
-const outDir = mkdtempSync(join(tmpdir(), 'redline-audio-'));
+const outDir = mkdtempSync(join(tmpdir(), 'drive-audio-'));
 try {
   await build({
     build: { outDir },
     plugins: [
       {
-        name: 'redline-audio',
+        name: 'drive-audio',
         transformIndexHtml: {
           order: 'pre',
           handler: (html) => html.replace('/src/main.ts', '/dev/browser/audio-scene.ts'),

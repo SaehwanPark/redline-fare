@@ -69,10 +69,10 @@ it('checks both cars, course version and past decisions before resuming, and sur
   let raw = '',
     fail = false;
   vi.stubGlobal('localStorage', {
-    getItem: () => raw,
+    getItem: (key: string) => (key === 'drive-lets-drive:mountain-rivals:v1' ? raw || null : null),
     setItem: (key: string, v: string) => {
       if (fail) throw new DOMException('full', 'QuotaExceededError');
-      expect(key).toBe('redline-fare:mountain-rivals:v1');
+      expect(key).toBe('drive-lets-drive:mountain-rivals:v1');
       raw = v;
     },
   });

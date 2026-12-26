@@ -37,14 +37,14 @@
 
 ```sh
 npm run package:release
-export REDLINE_VIEWS_DIR=artifacts/art/p12
+export DRIVE_VIEWS_DIR=artifacts/art/p12
 npm run art:city
 npm run art:circuit
 npm run art:contacts
-REDLINE_VIEWS_DIR=artifacts/art/p12-repeat npm run art:city
-REDLINE_VIEWS_DIR=artifacts/art/p12-repeat npm run art:circuit
+DRIVE_VIEWS_DIR=artifacts/art/p12-repeat npm run art:city
+DRIVE_VIEWS_DIR=artifacts/art/p12-repeat npm run art:circuit
 npm run art:compare -- artifacts/art/p12-repeat artifacts/art/p12 --repeat
-REDLINE_VIEWS_DIR=artifacts/art/p12/budget npm run test:browser:budget
+DRIVE_VIEWS_DIR=artifacts/art/p12/budget npm run test:browser:budget
 cp docs/metrics/1.25.0-circuit-performance.json.gz artifacts/art/p12/circuit-budget.json.gz
 npm run art:gate -- artifacts/art/p12 artifacts/art/p12
 npm run test:contacts -- --all-poles

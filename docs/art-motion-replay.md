@@ -30,7 +30,7 @@ node --import tsx --test scripts/art-replay-integrity.mjs
 
 ## 새 측정 폴더 준비
 
-먼저 `export REDLINE_REPLAY=1.39.0`을 설정하고 [후보 검증 절차](art-candidate-replay.md)의 새 측정 단계를 실행한다. 위 세 빌드와 촬영 자료가 필요하다. 이 절차도 같은 Bash 셸과 검증용 체크아웃에서 이어서 실행한다. `proof`는 검증 도구가 있는 체크아웃, `src`는 고정한 게임 소스, `run`은 1.39.0의 화면과 ZIP이 있는 폴더다. `base`와 `before`는 각각 1.26.0과 1.38.0이다. `art:zip-views`까지 통과한 뒤에 촬영한다. 검증 도구는 보관한 결과를 갱신하므로 새 체크아웃에서 실행하고, 이전의 MP4는 재인코딩할 때까지 보관한다.
+먼저 `export DRIVE_REPLAY=1.39.0`을 설정하고 [후보 검증 절차](art-candidate-replay.md)의 새 측정 단계를 실행한다. 위 세 빌드와 촬영 자료가 필요하다. 이 절차도 같은 Bash 셸과 검증용 체크아웃에서 이어서 실행한다. `proof`는 검증 도구가 있는 체크아웃, `src`는 고정한 게임 소스, `run`은 1.39.0의 화면과 ZIP이 있는 폴더다. `base`와 `before`는 각각 1.26.0과 1.38.0이다. `art:zip-views`까지 통과한 뒤에 촬영한다. 검증 도구는 보관한 결과를 갱신하므로 새 체크아웃에서 실행하고, 이전의 MP4는 재인코딩할 때까지 보관한다.
 
 게임을 실행하는 Chrome에서는 `site` 아래의 ZIP 원본을 연다. 계측은 Playwright의 페이지 초기화와 별도 관찰기로 행한다. 게임 패키지에 녹화기나 자동 입력 경로를 추가하지 않는다. 실제 60Hz 프레임 예산과 장시간 운행은 후보 검증 절차에서 별도로 측정한다. 영상의 60fps는 노출 간격을 뜻하며 렌더링 처리 속도를 나타내지 않는다.
 
@@ -41,7 +41,7 @@ mkdir "$motion"
 for site in "$base" "$before" "$run"; do
   npm run art:candidate -- "$site" --check-site
 done
-(cd "$src" && REDLINE_VIEWS_DIR="$run/shadow-proof" node --import tsx dev/art/shadow-road.ts)
+(cd "$src" && DRIVE_VIEWS_DIR="$run/shadow-proof" node --import tsx dev/art/shadow-road.ts)
 ```
 
 ### 철회한 31f17fa와 메모리 할당 비교
@@ -54,13 +54,13 @@ prepare_release "$retired-src" 31f17fa300db2cb86ab7d351d50038f8f52573f5
 freeze_site "$retired" "$retired-src" 1.39.0
 (
   cd "$retired-src"
-  export REDLINE_BUILD_DIR="$retired/site" REDLINE_CANDIDATE="$retired"
-  export REDLINE_VIEWS_DIR="$retired"
+  export DRIVE_BUILD_DIR="$retired/site" DRIVE_CANDIDATE="$retired"
+  export DRIVE_VIEWS_DIR="$retired"
   npm run art:city -- --shops --lights --boarding --depth
   npm run art:circuit -- --lights
-  REDLINE_VIEWS_DIR="$retired/shadow-proof" node --import tsx dev/art/shadow-road.ts
-  REDLINE_ALLOCATIONS_DIR="$retired/allocations" npm run test:browser:allocations -- --circuit
-  REDLINE_ALLOCATIONS_DIR="$retired/city-allocations" npm run test:browser:allocations
+  DRIVE_VIEWS_DIR="$retired/shadow-proof" node --import tsx dev/art/shadow-road.ts
+  DRIVE_ALLOCATIONS_DIR="$retired/allocations" npm run test:browser:allocations -- --circuit
+  DRIVE_ALLOCATIONS_DIR="$retired/city-allocations" npm run test:browser:allocations
 )
 for pass in 1 2; do
   order=(before after)
@@ -73,10 +73,10 @@ for pass in 1 2; do
       cd "$work"
       npm run art:candidate -- "$sample"
       diff -qr -x .vite dist "$sample/site"
-      export REDLINE_BUILD_DIR="$sample/site" REDLINE_CANDIDATE="$sample"
+      export DRIVE_BUILD_DIR="$sample/site" DRIVE_CANDIDATE="$sample"
       folder="$run/heap/$role/$pass"
-      REDLINE_ALLOCATIONS_DIR="$folder/circuit" npm run test:browser:allocations -- --circuit
-      REDLINE_ALLOCATIONS_DIR="$folder/city" npm run test:browser:allocations
+      DRIVE_ALLOCATIONS_DIR="$folder/circuit" npm run test:browser:allocations -- --circuit
+      DRIVE_ALLOCATIONS_DIR="$folder/city" npm run test:browser:allocations
     )
   done
 done
@@ -94,7 +94,7 @@ for pass in 1 2 3; do
       test ! -e dev/browser/recheck-allocations.ts
       cp "$proof/dev/browser/allocations.ts" dev/browser/recheck-allocations.ts
       trap 'rm dev/browser/recheck-allocations.ts' EXIT
-      REDLINE_ALLOCATIONS_DIR="$run/heap/$role/$pass/city" \
+      DRIVE_ALLOCATIONS_DIR="$run/heap/$role/$pass/city" \
         node --import tsx dev/browser/recheck-allocations.ts --segments
     )
   done
@@ -113,26 +113,26 @@ node --import tsx dev/art/wheel-lifts.ts "$run/vehicle/wheel-stress.json.gz"
 ```bash
 (
   cd "$src"
-  export REDLINE_CANDIDATE="$run" REDLINE_BUILD_DIR="$run/site"
+  export DRIVE_CANDIDATE="$run" DRIVE_BUILD_DIR="$run/site"
   for n in 1 2; do
-    export REDLINE_VIEWS_DIR="$run/verification-$n"
-    mkdir "$REDLINE_VIEWS_DIR"
-    cp -R "$run"/{site,candidate.json,sample.zip} "$REDLINE_VIEWS_DIR/"
+    export DRIVE_VIEWS_DIR="$run/verification-$n"
+    mkdir "$DRIVE_VIEWS_DIR"
+    cp -R "$run"/{site,candidate.json,sample.zip} "$DRIVE_VIEWS_DIR/"
     npm run art:city -- --shops --lights --boarding --depth
     npm run art:circuit -- --lights
-    npm run art:zip-views -- "$REDLINE_VIEWS_DIR"
-    npm run art:zip-views -- "$REDLINE_VIEWS_DIR" --repeat
+    npm run art:zip-views -- "$DRIVE_VIEWS_DIR"
+    npm run art:zip-views -- "$DRIVE_VIEWS_DIR" --repeat
   done
   for n in 1 2 3 4 5 6; do
-    REDLINE_VIEWS_DIR="$run/source-held/$n" npm run art:circuit -- --primary --lights --hold S4
+    DRIVE_VIEWS_DIR="$run/source-held/$n" npm run art:circuit -- --primary --lights --hold S4
   done
   for n in 1 2; do
-    REDLINE_VIEWS_DIR="$run/receiver/$n" npm run art:circuit -- --primary --lights --hold --receiver S4
+    DRIVE_VIEWS_DIR="$run/receiver/$n" npm run art:circuit -- --primary --lights --hold --receiver S4
   done
   cp "$proof"/dev/art/{circuit,hold}.ts dev/art/
   git diff --exit-code -- src public
   for n in {1..8}; do
-    REDLINE_VIEWS_DIR="$run/source-rgba/$n" npm run art:circuit -- --primary --lights --hold --rgba S4
+    DRIVE_VIEWS_DIR="$run/source-rgba/$n" npm run art:circuit -- --primary --lights --hold --rgba S4
   done
   (cd "$proof" && node scripts/art-motion-stills.mjs "$run")
 )

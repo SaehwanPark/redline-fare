@@ -1,6 +1,6 @@
 [project]
-name = "redline-fare-osm-pipeline"
+name = "drive-lets-drive-osm-pipeline"
 version = "0.1.0"
-description = "Offline deterministic OSM GeoJSON to Redline Fare City Data Pack converter"
+description = "Offline deterministic OSM GeoJSON to Drive, Let's Drive! City Data Pack converter"
 requires-python = ">=3.11"
 dependencies = []

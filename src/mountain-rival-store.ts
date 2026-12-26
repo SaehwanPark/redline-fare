@@ -1,3 +1,5 @@
+import { findStored, saveValue } from './migrate-storage';
+import { recordBinding, productId } from './shared/storage-keys';
 import { times } from './shared/circuit/setup';
 import type { Track } from './shared/circuit/track';
 import type { DriverSettings } from './shared/driver-settings';
@@ -6,7 +8,7 @@ import { isCar } from './shared/fleet';
 import { type MountainCar } from './shared/mountain-cars';
 import { RivalSeries } from './shared/mountain-rivals';
 
-const slot = 'redline-fare:mountain-rivals:v1';
+const slot = productId + ':mountain-rivals:v1';
 
 // Rebuild the score from the actual decisions, including the original roles.
 // Never write a tournament into the personal best or replay stores.
@@ -18,7 +20,15 @@ export class RivalStore {
     private settings: DriverSettings,
   ) {
     try {
-      const raw = localStorage.getItem(slot);
+      const { raw, temporary } = findStored(localStorage, slot, (value) => !!this.parse(value));
+      this.temporary = temporary;
+      if (raw !== null) this.last = this.parse(raw) ?? null;
+    } catch {
+      this.temporary = true;
+    }
+  }
+  private parse(raw: string) {
+    try {
       if (!raw || raw.length > 4096) return;
       const { car, opponent, time, results, check } = JSON.parse(raw);
       if (
@@ -34,13 +44,13 @@ export class RivalStore {
         if (series.result || !r || r.decision === 'both' || !series.settle(series.begin(), r))
           return;
       }
-      if (check === this.check(series)) this.last = series;
+      if (check === this.check(series)) return series;
     } catch {
       // A denied store or malformed event does not block starting a new one.
     }
   }
   private check(series: RivalSeries) {
-    const key = (id: MountainCar) => mountainKey(this.track, id, this.settings);
+    const key = (id: MountainCar) => recordBinding(mountainKey(this.track, id, this.settings));
     const value = JSON.stringify([
       key(series.car),
       key(series.opponent),
@@ -55,9 +65,11 @@ export class RivalStore {
     this.last = series;
     const { car, opponent, time, results } = series;
     try {
-      localStorage.setItem(
+      saveValue(
+        localStorage,
         slot,
         JSON.stringify({ car, opponent, time, results, check: this.check(series) }),
+        (value) => !!this.parse(value),
       );
       this.temporary = false;
     } catch {
