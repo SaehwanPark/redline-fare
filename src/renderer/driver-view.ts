@@ -1,3 +1,4 @@
+import { Quaternion, Euler, type PerspectiveCamera, type Vector3 } from 'three';
 import type { VehiclePreset } from '../shared/presets';
 import { cockpitFov, type DriveView } from '../shared/drive-view';
 import type { Cockpit } from './cockpit';
@@ -7,6 +8,8 @@ export class DriverView {
   mode: DriveView = 'chase';
   fov: number = cockpitFov.default;
   cabin?: Cockpit;
+  rear = false;
+  private readonly behind = new Quaternion().setFromEuler(new Euler(-0.115, Math.PI, 0, 'YXZ'));
   private serial = 0;
   private inside = false;
   private factory?: typeof Cockpit;
@@ -47,6 +50,16 @@ export class DriverView {
         this.scene.scene.add(this.cabin.group);
       }
     }
+  }
+  // Use one camera at a time. The lens clears the tail and wing, facing
+  // along local +Z with no horizontal reflection or change of steering.
+  lookBack(camera: PerspectiveCamera, body: Vector3, q: Quaternion) {
+    camera.position
+      .set(0, this.preset.halfHeightM + 0.34, this.preset.halfLengthM + 0.14)
+      .applyQuaternion(q)
+      .add(body);
+    camera.quaternion.multiplyQuaternions(q, this.behind);
+    camera.up.set(0, 1, 0).applyQuaternion(q);
   }
   display(driver: boolean) {
     const inside = driver && this.mode === 'cockpit' && !!this.cabin;

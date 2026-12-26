@@ -1,4 +1,4 @@
-import { changeView, restoreView } from './drive-camera';
+import { changeView, restoreView, lookBack } from './drive-camera';
 import { dismissView } from './hud/view-notice';
 import type { ViewCommand } from './shared/drive-view';
 import { ProceduralAudioEngine } from './audio';
@@ -66,6 +66,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     if (command === 'cycle') hooks.onViewChange?.();
   }
   const input = new InputAdapter(renderer.getDomElement(), {
+    onRear: (held) => lookBack(renderer, settings.language, held && !paused && !hooks.blocked()),
     onView: camera,
     onToggleAudioMute: toggleMute,
     ...hooks.controls,
@@ -112,7 +113,6 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   input.setControlResponse(settings.keyboard, settings.mouse, settings.freelook);
   const assist = sim.getPreset().assist;
   input.setSteeringAssist(assist);
-  renderer.reserveInstruments(true);
   renderer.setGraphics(settings.graphics);
   renderer.resetVisuals(sim.getSnapshot());
   const count = sim.getConeCount(),
@@ -138,6 +138,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
     const refresh = !paused && (!stopped || !hooks.blocked()) && hooks.settle?.();
     const still = paused || hooks.blocked();
     if (still && !stopped) input.suspend();
+    if (renderer.spectator && renderer.view.rear) lookBack(renderer, settings.language, false);
     const snap = sim.getSnapshot();
     if (!stopped || !still) {
       const physicsMs = performance.now() - t0;

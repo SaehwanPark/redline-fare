@@ -36,3 +36,21 @@ it('bounds the vertical field of view and isolates a malformed mode or quota err
   expect(store.temporary).toBe(true);
   expect(store.current).toEqual({ mode: 'cockpit', fov: 61 });
 });
+
+it('persists a hidden meter without forcing a view or a route preference', () => {
+  const slots = new Map<string, string>();
+  const storage = () => ({
+    getItem: (key: string) => slots.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      slots.set(key, value);
+    },
+  });
+  const store = new ViewStore(storage);
+  store.change({ hideMeter: true });
+  const after = new ViewStore(storage);
+  expect(after.mode(true)).toBe('hood');
+  expect(after.current.hideMeter).toBe(true);
+  after.change({ hideMeter: false });
+  expect(new ViewStore(storage).current).toEqual({ mode: null, fov: 64 });
+  expect([...slots.keys()]).toEqual([VIEW_KEY]);
+});

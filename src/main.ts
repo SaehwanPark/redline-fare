@@ -1,4 +1,4 @@
-import { changeView, restoreView } from './drive-camera';
+import { changeView, restoreView, lookBack } from './drive-camera';
 import { dismissView } from './hud/view-notice';
 import { viewStore } from './view-store';
 import { runSchool, schoolPage, type SchoolPage } from './driving-school';
@@ -499,6 +499,10 @@ async function bootstrap(): Promise<void> {
   };
 
   const inputAdapter = new InputAdapter(renderer!.getDomElement(), {
+    onRear: (held) => {
+      if (renderer)
+        lookBack(renderer, settings.current.language, held && !title && !panel && !switching);
+    },
     onView: (command) => {
       if (renderer && !title && !panel && !switching)
         changeView(renderer, settings.current.language, command);
@@ -997,7 +1001,7 @@ async function bootstrap(): Promise<void> {
         if (title) cityInput.titleTime = title.seconds;
       } else cityInput = undefined;
 
-      renderer.reserveInstruments(!title);
+      renderer.reserveInstruments(!title && !viewStore.current.hideMeter);
       const perf = renderer.renderFrame(
         sim.getSnapshot(),
         alpha,

@@ -1,4 +1,5 @@
 import { chooseGrid, chooseDuel, checkField } from './mixed-fields';
+import { mirrorProbe } from './mirror-probe';
 import { passProbe } from './pass-probe';
 import { courseProbe } from './map-circuit-probe';
 import { clickDrive } from '../browser/start-shift';
@@ -10,7 +11,9 @@ import { lab } from './lab';
 
 const args = process.argv.slice(2);
 const drive = args.includes('--drive');
-const cockpit = args.includes('--cockpit');
+const mirror = args.includes('--mirror');
+const rear = args.includes('--rear');
+const cockpit = mirror || rear || args.includes('--cockpit');
 const only = args
   .find((arg) => arg.startsWith('--routes='))
   ?.slice(9)
@@ -19,6 +22,7 @@ const seconds = args.includes('--quick') ? 5 : 60;
 const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/budget';
 mkdirSync(dir, { recursive: true });
 const site = await lab([
+  ...(mirror ? [mirrorProbe] : []),
   ...(only?.includes('sports') || only?.includes('finish') ? [courseProbe] : []),
   ...(only?.includes('legends') ? [passProbe] : []),
 ]);
@@ -67,8 +71,10 @@ try {
         await page.keyboard.press(mountain ? 'h' : 'c');
         if (duel) await chooseDuel(page, route);
         else if (route === 'legends') await page.locator('.mp-car').selectOption('evo');
-        else if (mountain) await page.locator('.mp-rule').selectOption('classic');
-        else if (route === 'sports') {
+        else if (mountain) {
+          await page.locator('.mp-rule').selectOption('classic');
+          if (rear) await page.locator('.mp-role').selectOption('0');
+        } else if (route === 'sports') {
           await page.locator('select:has(option[value=gc8])').first().selectOption('r32');
           await page.locator('.ct-setup > .ct-choice button').nth(1).click();
           await page.locator('.ct-live-option').check();
@@ -76,6 +82,7 @@ try {
         else if (route === 'race') {
           await page.locator('.ct-race').click();
           await page.locator('.ct-count').selectOption('8');
+          if (rear) await page.locator('select:has(option[value=front])').selectOption('front');
         } else if (route !== 'finish') {
           await page.locator('.ct-battle').click();
           await page.locator('.ct-battle-route select').first().selectOption('3');
@@ -122,6 +129,14 @@ try {
         assert.equal(await page.locator('.route-map').count(), Number(!args.includes('--no-map')));
       if (cockpit && !title) {
         await page.evaluate(() => window.driveHooks.renderer.view.select('cockpit'));
+      }
+      if (rear) {
+        await page.keyboard.down('z');
+        await page.locator('.rear-notice').waitFor();
+      }
+      if (args.includes('--no-meter')) {
+        await page.keyboard.press('i');
+        await page.locator('.meter-digits').waitFor({ state: 'hidden' });
       }
       await page.keyboard.press('Shift');
       const { samples, backend, elapsed, ticks } = await page.evaluate(
@@ -224,7 +239,12 @@ try {
         assert.equal(await page.locator('.title-city').count(), 1);
       }
       if (cockpit && !title)
-        assert(await page.evaluate(() => window.driveHooks.renderer.view.cabin?.group.visible));
+        assert(
+          await page.evaluate((rear) => {
+            const view = window.driveHooks.renderer.view;
+            return view.rear === rear && view.cabin?.group.visible === !rear;
+          }, rear),
+        );
       const crossing =
         route === 'finish'
           ? await page.evaluate(() => {
@@ -241,6 +261,9 @@ try {
       const summary = {
         route,
         cockpit,
+        mirror,
+        rear,
+        meter: !args.includes('--no-meter'),
         map: !args.includes('--no-map'),
         drive,
         backend,
@@ -258,7 +281,8 @@ try {
         gzipSync(JSON.stringify({ summary, samples })),
       );
       assert(backend.endsWith(gl ? 'WebGL2' : 'WebGPU'));
-      assert(summary.p95 <= 17 && summary.p99 <= 33.4 && peak > 0 && peak <= 100);
+      if (mirror) assert(peak > 0 && cockpit);
+      else assert(summary.p95 <= 17 && summary.p99 <= 33.4 && peak > 0 && peak <= 100);
     }
 } finally {
   await site.close();

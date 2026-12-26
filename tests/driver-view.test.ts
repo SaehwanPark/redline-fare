@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { Group, Scene } from 'three';
+import { Group, Scene, PerspectiveCamera, Vector3, Quaternion, Euler } from 'three';
 import { DriverView } from '../src/renderer/driver-view';
 import type { BuiltWhiteboxScene } from '../src/renderer/scene-builder';
 import { mountainPreset } from '../src/shared/mountain-cars';
@@ -77,5 +77,25 @@ it('keeps the car visible after a failed cabin and allows a new selection', asyn
   expect(vehicle.root.visible).toBe(true);
   await view.select('cockpit');
   expect(view.display(true)?.group.visible).toBe(true);
+  view.dispose();
+});
+
+it('looks past the tail in chassis coordinates during a glance without changing the selected view', async () => {
+  const { view } = session();
+  await view.select('cockpit', 73);
+  const camera = new PerspectiveCamera();
+  const q = new Quaternion().setFromEuler(new Euler(0.17, 1.89, -0.16)),
+    inv = q.clone().invert();
+  const body = new Vector3(14, 4, -12);
+  view.lookBack(camera, body, q);
+  const aim = camera.getWorldDirection(new Vector3()).applyQuaternion(inv);
+  expect(aim.x).toBeCloseTo(0);
+  expect(aim.z).toBeGreaterThan(0.99);
+  expect(aim.y).toBeLessThan(0);
+  expect(camera.position.sub(body).applyQuaternion(inv).z).toBeGreaterThan(
+    mountainPreset('ff_compact').halfLengthM,
+  );
+  expect(view.mode).toBe('cockpit');
+  expect(view.fov).toBe(73);
   view.dispose();
 });

@@ -17,6 +17,7 @@ export interface InputAdapterCallbacks {
   onAcceptOrRequestCall?: () => void;
   onToggleNav3d?: () => void;
   onToggleGarage?: () => void;
+  onRear?: (held: boolean) => void;
   onView?: (command: ViewCommand) => void;
   onCycleTimeOfDay?: () => void;
   onUserGesture?: () => void;
@@ -50,6 +51,7 @@ export class InputAdapter {
   private lastGamepadConnected = false;
   private inCircuit = false;
   private bumper = true;
+  private rear = false;
   private ignoreHeldPad = false;
 
   constructor(element: HTMLElement, callbacks: InputAdapterCallbacks = {}) {
@@ -124,7 +126,13 @@ export class InputAdapter {
     }
   }
 
+  private lookBack(held: boolean) {
+    if (held === this.rear) return;
+    this.rear = held;
+    this.callbacks.onRear?.(held);
+  }
   clearKeys(): void {
+    this.lookBack(false);
     this.keysDown.clear();
     this.pedal = this.trigger = 0;
     this.mouse.reset();
@@ -147,6 +155,7 @@ export class InputAdapter {
 
     // Optional Gamepad API polling (Xbox / PlayStation standard mapping)
     const pad = this.readActiveGamepad();
+    this.lookBack(this.keysDown.has('KeyZ') || !!pad?.buttons[10]?.pressed);
     const bumper = !!pad?.buttons[4]?.pressed;
     if (bumper && !this.bumper) this.callbacks.onView?.('cycle');
     this.bumper = bumper;
@@ -216,6 +225,7 @@ export class InputAdapter {
   }
 
   dispose(): void {
+    this.lookBack(false);
     window.removeEventListener('keydown', this.handleKeyDown);
     window.removeEventListener('keyup', this.handleKeyUp);
     window.removeEventListener('mousemove', this.handleMouseMove);
@@ -328,6 +338,9 @@ export class InputAdapter {
         break;
       case 'KeyG':
         this.callbacks.onToggleGarage?.();
+        break;
+      case 'KeyI':
+        this.callbacks.onView?.('meter');
         break;
       case 'KeyV':
         this.callbacks.onView?.('cycle');

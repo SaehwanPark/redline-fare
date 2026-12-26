@@ -15,15 +15,17 @@ export interface ViewPreferences {
   // Until the driver picks a view, keep honoring the previous circuit camera.
   readonly mode: DriveView | null;
   readonly fov: number;
+  readonly hideMeter?: boolean;
 }
 export function readView(value: unknown): ViewPreferences {
   const data = value && typeof value === 'object' ? value : {};
   const mode = 'mode' in data ? data.mode : null;
   const fov = 'fov' in data ? data.fov : null;
   return {
+    ...('hideMeter' in data && data.hideMeter === true ? { hideMeter: true } : {}),
     mode: cameraViews.find((v) => v === mode) ?? null,
     fov: typeof fov === 'number' ? clampFov(fov) : cockpitFov.default,
   };
 }
 
-export type ViewCommand = 'cycle' | 'wider' | 'narrower' | 'reset';
+export type ViewCommand = 'cycle' | 'wider' | 'narrower' | 'reset' | 'meter';

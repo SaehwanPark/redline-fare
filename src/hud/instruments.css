@@ -162,3 +162,33 @@
 body:has(.hud-steering) .view-notice {
   bottom: calc(var(--meter-height) + 11vh);
 }
+
+#canvas-root:not(.with-instruments) ~ #hud-root .drive-meter > :not(.meter-status) {
+  display: none;
+}
+#canvas-root:not(.with-instruments) ~ #hud-root .drive-meter .meter-status:not(:empty) {
+  box-sizing: border-box;
+  padding: 0.5em;
+  border-radius: 0.5em;
+  background: #081526df;
+}
+.rear-notice {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 2vh;
+  padding: 0.42em 1.1em;
+  color: #ffdf76;
+  background: #081526ed;
+  border: 1px solid #ffdf7680;
+  border-radius: 1.4em;
+  font:
+    800 clamp(13px, 1.8vh, 19px)/1.1 Figtree,
+    system-ui,
+    sans-serif;
+}
+body:has(.rear-notice) .corner-call {
+  visibility: hidden;
+}
