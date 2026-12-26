@@ -1,0 +1,52 @@
+[
+  {
+    "id": "up",
+    "reverse": 0,
+    "left": 1,
+    "order": [
+      "85452200ed16f14baae34c29eb55cd0a03676886b19e4a88efbf82eb0a21cf26",
+      "709af10f95b1ceaf96d5e6ed25369f4eb1ef3d8ea7cb48571a066dcf967e8216"
+    ],
+    "samples": [
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ],
+      [
+        84,
+        108,
+        147,
+        186,
+        208
+      ]
+    ]
+  },
+  {
+    "id": "up",
+    "reverse": 1,
+    "left": 0,
+    "order": [
+      "709af10f95b1ceaf96d5e6ed25369f4eb1ef3d8ea7cb48571a066dcf967e8216",
+      "85452200ed16f14baae34c29eb55cd0a03676886b19e4a88efbf82eb0a21cf26"
+    ],
+    "samples": [
+      [
+        84,
+        108,
+        147,
+        186,
+        208
+      ],
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ]
+    ]
+  }
+]

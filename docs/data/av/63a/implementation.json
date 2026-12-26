@@ -1,0 +1,302 @@
+[
+  {
+    "id": "city",
+    "reverse": 0,
+    "left": 0,
+    "order": [
+      "4bf4619c15f6f39e5ad5e2250b60badcbdd70090530bb5a136dfb2bb45ec9d9a",
+      "5d876bf0b833bbe9ee43c311cde049aaa5551dd50889922705520e2cb906ce6c"
+    ],
+    "samples": [
+      [
+        91,
+        115,
+        165,
+        216,
+        238
+      ],
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ]
+    ]
+  },
+  {
+    "id": "gp",
+    "reverse": 0,
+    "left": 0,
+    "order": [
+      "e47a3f6da5a4fbf4f5e688938caccddc22f89b3c118275dca693472fbb58a822",
+      "20a5d16f97d712a13d70d72ac7dc31b4b11ff1e28bac46c14587129c4460dd72"
+    ],
+    "samples": [
+      [
+        80,
+        104,
+        142,
+        180,
+        202
+      ],
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ]
+    ]
+  },
+  {
+    "id": "north",
+    "reverse": 0,
+    "left": 0,
+    "order": [
+      "aa7d7a7e26a9f08de508520f5bd31e0200601e91d2a7b61eca328abb6d238f8b",
+      "5236e4433ed6a6a9eb21dc95df50d52697b99676fce6e29f184ca8cbdcffd9d9"
+    ],
+    "samples": [
+      [
+        73,
+        97,
+        114,
+        132,
+        154
+      ],
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ]
+    ]
+  },
+  {
+    "id": "south",
+    "reverse": 0,
+    "left": 0,
+    "order": [
+      "cb9dfdcb113cbab8a83bba06af92759c6cb4fffffa43225ab3bc4daee36bef63",
+      "5bf79265c1223263e522b3962ca00adc5c533ac3b25a6035a9dc6904c9a9e532"
+    ],
+    "samples": [
+      [
+        88,
+        112,
+        152,
+        192,
+        214
+      ],
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ]
+    ]
+  },
+  {
+    "id": "down",
+    "reverse": 0,
+    "left": 1,
+    "order": [
+      "4eb9806dabe947c1c516a4a559df13caf97e33a34ba2cdba6f95ab041c9c4941",
+      "c423986e213ce5738a68d8cf5c44a65d5f481e3ee6f037911af4cef70549118e"
+    ],
+    "samples": [
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ],
+      [
+        76,
+        100,
+        140,
+        180,
+        202
+      ]
+    ]
+  },
+  {
+    "id": "practice",
+    "reverse": 0,
+    "left": 0,
+    "order": [
+      "769bf380902ee8b491d4b15fc5e8a6b633203a16b176aa10ee601334c939a82b",
+      "1c81df009b4fc3fc3af0ab36bb6837f99ce167a63af465087cecb32ee01f9f69"
+    ],
+    "samples": [
+      [
+        6,
+        30,
+        111,
+        193,
+        215
+      ],
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ]
+    ]
+  },
+  {
+    "id": "city",
+    "reverse": 1,
+    "left": 1,
+    "order": [
+      "5d876bf0b833bbe9ee43c311cde049aaa5551dd50889922705520e2cb906ce6c",
+      "4bf4619c15f6f39e5ad5e2250b60badcbdd70090530bb5a136dfb2bb45ec9d9a"
+    ],
+    "samples": [
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ],
+      [
+        91,
+        115,
+        165,
+        216,
+        238
+      ]
+    ]
+  },
+  {
+    "id": "gp",
+    "reverse": 1,
+    "left": 1,
+    "order": [
+      "20a5d16f97d712a13d70d72ac7dc31b4b11ff1e28bac46c14587129c4460dd72",
+      "e47a3f6da5a4fbf4f5e688938caccddc22f89b3c118275dca693472fbb58a822"
+    ],
+    "samples": [
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ],
+      [
+        80,
+        104,
+        142,
+        180,
+        202
+      ]
+    ]
+  },
+  {
+    "id": "north",
+    "reverse": 1,
+    "left": 1,
+    "order": [
+      "5236e4433ed6a6a9eb21dc95df50d52697b99676fce6e29f184ca8cbdcffd9d9",
+      "aa7d7a7e26a9f08de508520f5bd31e0200601e91d2a7b61eca328abb6d238f8b"
+    ],
+    "samples": [
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ],
+      [
+        73,
+        97,
+        114,
+        132,
+        154
+      ]
+    ]
+  },
+  {
+    "id": "south",
+    "reverse": 1,
+    "left": 1,
+    "order": [
+      "5bf79265c1223263e522b3962ca00adc5c533ac3b25a6035a9dc6904c9a9e532",
+      "cb9dfdcb113cbab8a83bba06af92759c6cb4fffffa43225ab3bc4daee36bef63"
+    ],
+    "samples": [
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ],
+      [
+        88,
+        112,
+        152,
+        192,
+        214
+      ]
+    ]
+  },
+  {
+    "id": "down",
+    "reverse": 1,
+    "left": 0,
+    "order": [
+      "c423986e213ce5738a68d8cf5c44a65d5f481e3ee6f037911af4cef70549118e",
+      "4eb9806dabe947c1c516a4a559df13caf97e33a34ba2cdba6f95ab041c9c4941"
+    ],
+    "samples": [
+      [
+        76,
+        100,
+        140,
+        180,
+        202
+      ],
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ]
+    ]
+  },
+  {
+    "id": "practice",
+    "reverse": 1,
+    "left": 1,
+    "order": [
+      "1c81df009b4fc3fc3af0ab36bb6837f99ce167a63af465087cecb32ee01f9f69",
+      "769bf380902ee8b491d4b15fc5e8a6b633203a16b176aa10ee601334c939a82b"
+    ],
+    "samples": [
+      [
+        0,
+        60,
+        120,
+        180,
+        239
+      ],
+      [
+        6,
+        30,
+        111,
+        193,
+        215
+      ]
+    ]
+  }
+]
