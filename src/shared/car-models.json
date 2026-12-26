@@ -1,4 +1,9 @@
 {
+  "nsx": {
+    "path": "av/cars/nsx.glb",
+    "bytes": 2962712,
+    "sha256": "43217a559c2ed46e3dcc2aebd744d880333cf51667a9d504ab8da7f1ef525e42"
+  },
   "r32": {
     "path": "av/cars/r32.glb",
     "bytes": 2759544,

@@ -9,6 +9,7 @@ function part() {
 it('selects the public vehicle, excluding donor chassis', () => {
   expect(fleet.filter((id) => mediaFor(carId(mountainPreset(id))))).toEqual(['fr_coupe']);
   expect(mountainPreset('r32').id).toBe('fr_coupe');
+  expect(modelFor('nsx')?.shell.path).toBe('av/cars/nsx.glb');
   expect(modelFor('r32')?.shell.path).toBe('av/cars/r32.glb');
   for (const id of fleet) {
     const model = modelFor(carId(mountainPreset(id)));

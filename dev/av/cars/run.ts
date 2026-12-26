@@ -163,11 +163,13 @@ try {
   await server.close();
 }
 if (choices.length === 2) {
-  const labels = ['actuator', 'pivot'].includes(stage)
-    ? ['nose', 'rise', 'return', 'open', 'dawn']
-    : options.includes('--interior')
-      ? ['driver', 'wide', 'cockpit', 'steer']
-      : ['front', 'side', 'back', 'brake', 'road', 'stop'];
+  const labels = ['deck', 'tail'].includes(stage)
+    ? ['back', 'brake', 'road', 'stop', 'stripe', 'side']
+    : ['actuator', 'pivot'].includes(stage)
+      ? ['nose', 'rise', 'return', 'open', 'dawn']
+      : options.includes('--interior')
+        ? ['driver', 'wide', 'cockpit', 'steer']
+        : ['front', 'side', 'back', 'brake', 'road', 'stop'];
   await boards(
     join(dir, gl ? 'comparison-gl' : 'comparison'),
     labels.map((v, i) => ({

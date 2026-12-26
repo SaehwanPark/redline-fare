@@ -102,7 +102,7 @@ def nose(p, m):
     )
 
 
-def rear(p, m):
+def rear(p, m, finish=None):
   band(
     p,
     'Diffuser',
@@ -185,21 +185,24 @@ def rear(p, m):
       )
       return rows
 
-    lights('Brake_', 0.209, 0.674, 0.634, 0.738, 'stop', 0)
-    lights('Signal_R', 0.681, 0.76, 0.647, 0.749, 'signal', -0.001)
-    lights('Reverse_', 0.116, 0.193, 0.632, 0.694, 'reverse', 0.002)
-    for j in range(4):
-      rail(
-        'Flute' + k + str(j),
-        [
-          (s * x, 0.641 + 0.026 * j, 2.22 - 0.093 * (x / 0.768) ** 4 - 0.002 * j)
-          for x in steps(28, 0.206, 0.673)
-        ],
-        0.0016,
-        m['lacquer'],
-        p,
-        steps=6,
-      )
+    if finish:
+      finish.reflect(p, m, s, k, lights)
+    else:
+      lights('Brake_', 0.209, 0.674, 0.634, 0.738, 'stop', 0)
+      lights('Signal_R', 0.681, 0.76, 0.647, 0.749, 'signal', -0.001)
+      lights('Reverse_', 0.116, 0.193, 0.632, 0.694, 'reverse', 0.002)
+      for j in range(4):
+        rail(
+          'Flute' + k + str(j),
+          [
+            (s * x, 0.641 + 0.026 * j, 2.22 - 0.093 * (x / 0.768) ** 4 - 0.002 * j)
+            for x in steps(28, 0.206, 0.673)
+          ],
+          0.0016,
+          m['lacquer'],
+          p,
+          steps=6,
+        )
     rail(
       'CornerLip' + k,
       [(s * t, 0.602, 2.197 - 0.093 * (t / 0.806) ** 4) for t in steps(32, 0.04, 0.801)],

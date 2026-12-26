@@ -70,13 +70,30 @@ def assemble(spec, root, body, coach, m, variant):
     'wrap',
     'bridge',
     'post',
+    'frost',
+    'cheek',
+    'returning',
+    'caps',
   ):
     from .ends import nose, rear, wing
     from .greenhouse import floor
     from .pop import cover
 
     edit = import_module('nsx.' + variant) if variant in ('rolled', 'shutter', 'unit', 'bezel') else None
-    if variant in ('wedged', 'folded', 'arcbox', 'stand', 'pod', 'wrap', 'bridge', 'post'):
+    if variant in (
+      'wedged',
+      'folded',
+      'arcbox',
+      'stand',
+      'pod',
+      'wrap',
+      'bridge',
+      'post',
+      'frost',
+      'cheek',
+      'returning',
+      'caps',
+    ):
       from . import bezel as edit
     if edit:
       from .sections import build
@@ -86,20 +103,34 @@ def assemble(spec, root, body, coach, m, variant):
       import_module('nsx.' + variant).build(coach, m)
     floor(coach, m, edit is not None and hasattr(edit, 'device'))
     nose(coach, m)
-    rear(coach, m)
-    (edit.wing if edit else wing)(coach, m)
+    finish = import_module('nsx.' + variant) if variant in ('frost', 'cheek', 'returning', 'caps') else None
+    rear(coach, m, finish)
+    (finish.wing if finish else edit.wing if edit else wing)(coach, m)
     if edit and hasattr(edit, 'device'):
-      if variant in ('wedged', 'folded', 'arcbox', 'stand', 'pod', 'wrap', 'bridge', 'post'):
+      if variant in (
+        'wedged',
+        'folded',
+        'arcbox',
+        'stand',
+        'pod',
+        'wrap',
+        'bridge',
+        'post',
+        'frost',
+        'cheek',
+        'returning',
+        'caps',
+      ):
         actuator = variant if variant in ('wedged', 'folded', 'arcbox', 'stand') else 'arcbox'
         edit.device(coach, m, import_module('nsx.' + actuator).device)
       else:
         edit.device(coach, m)
     else:
       cover(coach, m, edit)
-    if variant in ('pod', 'wrap', 'bridge', 'post'):
+    if variant in ('pod', 'wrap', 'bridge', 'post', 'frost', 'cheek', 'returning', 'caps'):
       from interior import cabin
 
-      dash = import_module('nsx.' + variant)
+      dash = import_module('nsx.' + ('bridge' if finish else variant))
       cabin(spec, body, m, dash.panel, 'lower', pillar=dash)
   else:
     raise ValueError(variant)

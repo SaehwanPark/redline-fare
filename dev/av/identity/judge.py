@@ -68,22 +68,35 @@ def plates(src, label, cases):
   return samples, cut
 
 
-def decide(images):
+def method(spacing):
+  detector = (HERE / 'search.py').read_bytes() + (HERE / 'lenses.py').read_bytes()
+  references = (BLIND / 'standards.json').read_bytes() + (HERE / 'shapes.json').read_bytes()
+  if spacing:
+    detector += (HERE / 'perspective.py').read_bytes() + b'spacing'
+    references += (HERE / 'center.json').read_bytes()
+  return dict(algorithm=digest(detector), standard=digest(references))
+
+
+def decide(images, spacing=False):
   sizes = json.loads((BLIND / 'standards.json').read_bytes())
   shapes = json.loads((HERE / 'shapes.json').read_bytes())
   require(shapes.keys() == sizes.keys() and len(sizes) == 18, 'standards')
   ids = list(shapes)
   RNG.shuffle(ids)
   refs = [sizes[i] + shapes[i] for i in ids]
+  program = [str(HERE / 'search.py')]
+  if spacing:
+    aux = json.loads((HERE / 'center.json').read_bytes())
+    require(aux.keys() == shapes.keys(), 'incomplete lighting profiles')
+    refs = [r + [aux[key]] for r, key in zip(refs, ids)]
+    program = [str(HERE / 'perspective.py'), 'spacing']
   source = list(images)
   RNG.shuffle(source)
 
   def run(pairs, names):
     with TemporaryDirectory() as blank:
       data = json.dumps([pairs, [b64encode(images[f]).decode('ascii') for f in names]])
-      result = subprocess.check_output(
-        [sys.executable, '-I', str(HERE / 'search.py')], input=data.encode(), cwd=blank
-      )
+      result = subprocess.check_output([sys.executable, '-I', *program], input=data.encode(), cwd=blank)
       answers = json.loads(result)
       require(len(answers) == len(names), 'missing answer')
       return dict(zip(names, answers))
@@ -113,15 +126,10 @@ def verify(root):
   omitted = json.loads((root / 'private/exclusions.json').read_bytes())
   require(not set(omitted).intersection(v['sha256'] for v in register.values()), 'reused view')
   require(len(register) == 14 and report['seconds'] == 3, 'sample count')
-  require(
-    report['algorithm'] == digest((HERE / 'search.py').read_bytes() + (HERE / 'lenses.py').read_bytes()),
-    'different search',
-  )
-  require(
-    report['standard']
-    == digest((BLIND / 'standards.json').read_bytes() + (HERE / 'shapes.json').read_bytes()),
-    'different reference',
-  )
+  spacing = report.get('spacing', False)
+  require(type(spacing) is bool, 'method flag')
+  for name, d in method(spacing).items():
+    require(report[name] == d, 'different ' + name)
   ghosts = []
   for file, entry in register.items():
     full = (root / 'questions' / file).read_bytes()
@@ -140,7 +148,7 @@ def verify(root):
     else (root / 'questions' / f).read_bytes()
     for f in register
   }
-  results = decide(images)
+  results = decide(images, spacing)
   old = json.loads(gzip.decompress((root / 'ratings.json.gz').read_bytes()))
   require(results == old, 'changed ranking or order')
   answers = json.loads((root / 'private/locked.json').read_bytes())['answers']
@@ -185,6 +193,8 @@ def main(folder):
   # A new random token does not make a repeated view independent.
   excluded = set()
   for earlier in sys.argv[2:]:
+    if earlier == '--spacing':
+      continue
     old = json.loads((Path(earlier) / 'private/register.json').read_bytes())
     excluded.update(item['sha256'] for item in old['register'].values())
   require(not excluded.intersection(cut), 'reused view from earlier set')
@@ -195,7 +205,8 @@ def main(folder):
   for f, image in images.items():
     if digest(image) != register[f]['sha256']:
       (root / 'private' / Path(f).name).write_bytes(image)
-  result = decide(images)
+  spacing = '--spacing' in sys.argv
+  result = decide(images, spacing)
   lock = freeze(
     root, receipt, {f: dict(choice=answer['choice'], free=None) for f, answer in result.items()}
   )
@@ -207,8 +218,8 @@ def main(folder):
     lock=lock,
     development=tape['dev'],
     seconds=3,
-    algorithm=digest((HERE / 'search.py').read_bytes() + (HERE / 'lenses.py').read_bytes()),
-    standard=digest((BLIND / 'standards.json').read_bytes() + (HERE / 'shapes.json').read_bytes()),
+    spacing=spacing,
+    **method(spacing),
   )
   (root / 'ratings.json.gz').write_bytes(gzip.compress(canonical(result), mtime=0))
   (root / 'verdict.json').write_bytes(canonical(verdict))
