@@ -115,7 +115,7 @@ export async function driveMountain(
               ? 'Finish'
               : '완주';
     render(
-      <div class="mp-hud">
+      <div class="mp-hud" data-legend={!!v.track}>
         <aside class="mp-route" aria-label={sim.getPreset().name}>
           <small>
             {trip ? (setup.uphill ? '2 / 2' : '1 / 2') : 'HARUNA'} /{' '}
