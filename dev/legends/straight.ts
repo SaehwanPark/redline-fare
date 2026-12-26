@@ -2,9 +2,9 @@ import { parseTrack } from '../../src/shared/circuit/track';
 
 // Closed test oval with a 4 km instrumented straight. A shallow vertical
 // cosine gives known opposite signs of curvature at the toe and crest.
-export function straight(hill = false) {
+export function straight(hill = false, step = 4) {
   const points: number[][] = [];
-  const length = 4000,
+  const length = 1000 * step,
     radius = 120;
   let s = 0;
   for (let i = 0; i <= 2200; i++) {
@@ -12,7 +12,7 @@ export function straight(hill = false) {
       side = index < 1100 ? 1 : -1,
       u = index % 1100;
     const a = Math.max(0, (u - 1000) / 100) * Math.PI;
-    const distance = Math.min(u * 4, length);
+    const distance = Math.min(u * step, length);
     const x = -side * radius * Math.cos(a),
       z = side * (length / 2 - distance - radius * Math.sin(a));
     const y =
