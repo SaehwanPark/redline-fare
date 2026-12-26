@@ -1,6 +1,6 @@
 # 운전하자운전으로 옮기기
 
-[전환 순서](drive.md#rename) · [단계별 판정](drive-results.md) · [기준 파일](data/drive/61a)
+[새 공개 주소와 이전 안내](drive-pages.md) · [전환 순서](drive.md#rename) · [단계별 판정](drive-results.md) · [기준 파일](data/drive/61a)
 
 ## 61A · 이름과 대상
 
@@ -46,6 +46,8 @@
 - [사용처 목록](data/drive/61a/inventory.json.gz)에서 `entries`는 파일 → 분류 → [전체 출현 수, 앞 30개 행 번호]다. 0은 파일명이다. `packages`는 배포본별 경로 → [크기, SHA-256, 같은 분류]다. 압축을 풀어 `expression`으로 전체 행을 다시 찾을 수 있다. `product`, `tool`, `storage`는 61B, `presentation`과 `manual`의 현행 지침은 61C, `link`의 현행 URL은 61C~D에서 바꾼다. `history`, `copyright`, `rpm`은 기록·저작권·엔진의 용법을 보존한다.
 - `region`이 가리키는 도심 참조 중 공용 차량 설명의 “any Philly surface”는 새 범위에 맞춘다. `inspect`의 RF는 게임에서 직접 그리는 [교통 차량 번호판](../src/renderer/traffic-plates.ts)을 확인한다. 대소문자가 같은 압축 바이트의 일부를 바꾸지 않는다. [출발선 표지](../src/renderer/circuit-signs.ts)와 [역사 코스의 채색 표지](../src/renderer/circuit-enamel.ts)에서 쓰인 이름은 회전수 용어에 해당하지 않는다.
 - 패키지명과 설명은 `package.json`에 있고 pnpm 잠금 파일의 루트 가져오기는 상대 경로다. 숨김 경로에서 두 작업 지침에는 이전 이름이 있다. 두 수동 워크플로에는 이전 이름이나 절대 배포 경로가 없다. MCP의 장면 값 `philly`는 지도 선택에 필요하고 서버·클라이언트의 제품 이름은 교체한다.
+
+<a id="storage"></a>
 
 ## 61B · 1.83.0의 저장 및 패키지 전환
 
