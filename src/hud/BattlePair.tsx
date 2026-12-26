@@ -1,4 +1,4 @@
-import { selectedCar } from '../shared/circuit/setup';
+import { competitionCar } from '../shared/circuit/setup';
 import { carName } from '../shared/fleet';
 import type { ComponentChildren } from 'preact';
 import { opponentModel } from '../data/duel';
@@ -26,7 +26,7 @@ interface Props {
 
 export function BattlePair({ setup, contest, change, en, loading, children }: Props) {
   const t = (ko: string, eng: string) => (en ? eng : ko);
-  const own = selectedCar(setup);
+  const own = competitionCar(setup);
   const ai = opponentModel(setup.id, own, contest);
   const choice = contest.opponent;
   const mode = setup.group === 'legends' || choice?.kind === 'class' ? 'Sport' : setup.mode;

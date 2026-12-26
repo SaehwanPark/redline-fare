@@ -112,7 +112,7 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 - `pnpm run art:transitions` — 주행 중 지형·수목 묶음을 바꾸는 틱의 픽셀과 제동판·안내·고스트 가림을 검사한다. `art:circuit -- --sites`와 `--boards`는 피트·계곡 6곳과 보조 표지 16곳이다. `test:browser:allocations -- --circuit`은 북쪽 패드 입력 3,920프레임을 표집한다.
 - `pnpm run art:skims -- --stress` — 세 코스의 직선 방호벽에서 3,456조건의 접촉점과 이음매 통과를 대조한다. `node --import tsx dev/circuit/versions.ts --rails <1.27.0 폴더> <1.27.1 폴더>`로 물리 2·3의 기록 격리를 확인한다.
 - `pnpm run test:browser:circuit-production -- --track=gp --refresh` — 100ms마다 갱신한 패드 입력을 20·30·60·120Hz에서 재생하고 전체 기록과 고스트를 120Hz 물리 기준 주행과 대조한다.
-- `pnpm run circuit:cars` — 게임에 쓰는 차체와 바퀴로 서킷 선택 화면의 8차종 WebP를 다시 만든다. 같은 Chrome·GPU의 원본 바이트와 대조할 때는 파일을 쓰지 않는 `-- --check`를 덧붙인다.
+- `pnpm run circuit:cars` — 게임에 쓰는 차체와 바퀴로 서킷 선택 화면의 8차종 WebP를 다시 만든다. 고정 사양 5대씩은 `-- --legends`와 `-- --sports`로 각각 생성한다. 같은 Chrome·GPU의 원본 바이트와 대조할 때는 파일을 쓰지 않는 `-- --check`를 덧붙인다.
 - `pnpm run test:circuit:practice -- --all` — 24개 코너·섹터와 8차종에서 재시작 후 시간·속도·초기 접지를 대조한다.
 - `pnpm run test:browser:circuit-controls` — 프로덕션 빌드에서 가상 표준 패드, 키보드와 마우스로 첫 화면부터 주행·복구·종료, 패드만 연결한 첫 방문의 소리 켜기와 차량별 부품 수치를 검사한다. `-- --repeat`는 렌더러별 코스 재진입 48회와 메모리 점검을 추가한다.
 - `pnpm run test:browser:circuit-production -- --track=north --minutes=30` — 배포용 빌드에서 Chrome 두 경로의 [랩과 섹터, 개인 최고 궤적과 고스트 바이트](docs/circuit-release.md)를 대조한다. `--device=pad|keyboard|mouse`로 가상 패드, 키, 드래그를 고른다. `--minutes` 생략 시 첫 유효 랩까지 빠르게 재생한다. `REDLINE_BUILD_DIR`에 ZIP을 푼 경로를 지정할 수 있다.

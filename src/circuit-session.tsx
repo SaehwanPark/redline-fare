@@ -40,6 +40,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       menu();
     }
     function selectContest(next: Contest | null) {
+      if (next && setup.group === 'sports') return;
       if (next?.kind === 'battle') {
         if (next === battleChoice) next = duel;
         else duel = next;
@@ -190,7 +191,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
           hud,
         );
       show(best?.time ?? Infinity);
-      if (!loading && !contest && setup.group === 'legends' && setup.attack)
+      if (!loading && !contest && setup.group !== 'road' && setup.attack)
         void loadBoundBest(k, map.length).then(({ lap }) => {
           if (menuId === token && lap && lap.time !== (best?.time ?? Infinity)) show(lap.time);
         });

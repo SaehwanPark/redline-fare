@@ -12,7 +12,7 @@ export interface ReferenceLap {
 }
 const catalog: Readonly<Partial<Record<string, ReferenceLap>>> = { ...entries, ...road };
 export function referenceFor(setup: Setup, trackVersion: number) {
-  if (!setup.attack || setup.practice !== null) return undefined;
+  if (setup.group === 'sports' || !setup.attack || setup.practice !== null) return undefined;
   const key =
     setup.group === 'legends'
       ? referenceId(setup.id, trackVersion, setup.legend)

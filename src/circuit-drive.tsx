@@ -63,7 +63,7 @@ export async function drive(
   const live = setup.live && !setup.attack && !practice;
   const grid = contest?.kind === 'race' ? raceGrid(track, setup, contest) : null;
   const spec = grid?.[0]?.preset ?? circuitPreset(setup);
-  const fixed = setup.group === 'legends';
+  const fixed = setup.group !== 'road';
   const seed =
     contest?.kind === 'race'
       ? contest.seed

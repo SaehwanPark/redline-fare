@@ -83,7 +83,7 @@ await withRelease(async (release, browser, url) => {
           const time = i % 2 ? 'late_night' : 'midday';
           await page
             .locator('.ct-roster button')
-            .nth(1 + Number(fixed))
+            .nth(fixed ? -1 : 1)
             .click();
           await page
             .locator('.ct-routes button')

@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.76.0] - 2026-12-25
+
+- Bring the five fixed sports cars to solo circuits with matching previews, practice, and version-bound personal ghosts.
+
 ## [1.75.0] - 2026-12-25
 
 - Use one fleet of 18 stable IDs and consistent car names across selection, opponents, results and ghosts. Remember the mountain car and opponent without changing existing records.

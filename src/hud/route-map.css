@@ -82,6 +82,15 @@
     padding-block: 0.22em;
   }
 }
+/* Leave room above the raised headlights of the two wedge-shaped cars. */
+.ct-live[data-group='sports'] .ct-mini[data-hood='true'] {
+  bottom: 36vh;
+}
+@media (max-height: 620px) {
+  .ct-live[data-group='sports'] .ct-mini[data-hood='true'] canvas {
+    height: 17vh;
+  }
+}
 /* The top of an adjacent car's front wing enters the bottom corner of
    a wide bonnet view before the player's own hood does. */
 .ct-live:has(.ct-radio) .ct-mini[data-hood='true'] {

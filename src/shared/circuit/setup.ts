@@ -1,3 +1,6 @@
+import { isSport, sports } from '../fleet';
+import { mountainPreset } from '../mountain-cars';
+import type { MountainModel } from '../types';
 import { guidePaces, type GuidePace, type GuideOptions } from './guide';
 import { ghostChoices, referenceId, type GhostChoice } from './challenge';
 import type { Track } from './track';
@@ -28,8 +31,10 @@ export const courses = [
 export type CourseId = (typeof courses)[number]['id'];
 export interface Setup extends GuideOptions {
   id: CourseId;
-  group: 'road' | 'legends';
-  filter: 'all' | 'road' | 'legends';
+  group: 'road' | 'legends' | 'sports';
+  filter: 'all' | Setup['group'];
+  sport: MountainModel;
+  sportGhost: Exclude<GhostChoice, 'ai'>;
   legend: Legend;
   legendGhost: GhostChoice;
   car: VehicleId;
@@ -44,6 +49,10 @@ export interface Setup extends GuideOptions {
   practice: number | null;
 }
 export function selectedCar(s: Setup) {
+  return s.group === 'sports' ? s.sport : competitionCar(s);
+}
+export function competitionCar(s: Setup) {
+  if (s.group === 'sports') throw RangeError('Solo entry');
   return s.group === 'legends' ? s.legend : s.car;
 }
 export const times: readonly TimeOfDay[] = ['morning_rush', 'midday', 'evening_rush', 'late_night'];
@@ -52,11 +61,21 @@ export function parseSetup(value: unknown): Setup {
   const id = courses.find((c) => c.id === r.id)?.id ?? 'gp';
   const practice = validSection(id, r.practice) ? r.practice : null;
   const legend = legends.find((c) => c === r.legend);
-  const group = r.group === 'legends' && legend ? 'legends' : 'road';
+  const group =
+    r.group === 'sports' && isSport(r.sport)
+      ? 'sports'
+      : r.group === 'legends' && legend
+        ? 'legends'
+        : 'road';
   return {
     id,
     group,
     filter: r.filter === group ? group : 'all',
+    sport: isSport(r.sport) ? r.sport : sports[0]!,
+    sportGhost:
+      r.sportGhost === 'off' || (r.sportGhost === undefined && r.ghost === false)
+        ? 'off'
+        : 'personal',
     legend: legend ?? legends[0],
     legendGhost:
       ghostChoices.find((c) => c === r.legendGhost) ?? (r.ghost === false ? 'off' : 'ai'),
@@ -76,6 +95,23 @@ export function parseSetup(value: unknown): Setup {
   };
 }
 export function recordKey(s: Setup, version: number, settings: DriverSettings) {
+  if (s.group === 'sports') {
+    const spec = mountainPreset(s.sport).mountain!;
+    return [
+      'redline-fare',
+      'lap',
+      s.id,
+      version,
+      spec.physics,
+      'sports',
+      spec.id,
+      spec.version,
+      'Sport',
+      settings.scheme,
+      settings.keyboard,
+      settings.mouse,
+    ].join(':');
+  }
   if (s.group === 'legends')
     return [
       'redline-fare',
@@ -110,6 +146,7 @@ export function recordKey(s: Setup, version: number, settings: DriverSettings) {
 }
 
 export function circuitPreset(s: Setup) {
+  if (s.group === 'sports') return mountainPreset(s.sport);
   return s.group === 'legends'
     ? legendPreset(s.legend)
     : applyUpgradeLoadout(VEHICLE_PRESETS[s.car], s.parts).preset;

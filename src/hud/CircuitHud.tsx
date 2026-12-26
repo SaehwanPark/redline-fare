@@ -104,7 +104,7 @@ export function CircuitHud({
   const course = courses.find((s) => s.id === setup.id)!;
   const attack = setup.attack;
   const live = setup.live && !attack && !practice;
-  const fixed = setup.group === 'legends',
+  const fixed = setup.group !== 'road',
     target = targetCar(setup);
   const mode = v.drivingMode;
   const source = ghostChoice(setup);
@@ -119,7 +119,7 @@ export function CircuitHud({
     ? t('W / ↑ 가속  S / ↓ 제동  A · D 조향', 'W / ↑ Throttle  S / ↓ Brake  A · D Steer')
     : null;
   return (
-    <div class="ct-live">
+    <div class="ct-live" data-group={setup.group}>
       <div class="ct-hud ct-clock" role="group" aria-label={vehicle}>
         {contest ? (
           contest.status

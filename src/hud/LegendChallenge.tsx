@@ -1,8 +1,8 @@
-import { medal, medalSteps, ghostChoices } from '../shared/circuit/challenge';
+import { medal, medalSteps, ghostChoices, ghostChoice } from '../shared/circuit/challenge';
 import { carName } from '../shared/fleet';
 import { records, type Legend } from '../shared/circuit/legends';
 import { referenceFor } from '../data/circuit-references';
-import type { Setup } from '../shared/circuit/setup';
+import { selectedCar, type Setup } from '../shared/circuit/setup';
 import { formatTime } from '../shared/circuit/timing';
 import type { VehiclePreset } from '../shared/presets';
 import './legends.css';
@@ -68,7 +68,7 @@ export function FixedSetup({
   const t = (ko: string, eng: string) => (en ? eng : ko);
   const gears = spec.drivetrain.gearRatios.length;
   const reference = referenceFor(s, version);
-  const choice = s.legendGhost;
+  const choice = ghostChoice(s);
   return (
     <>
       <div class="ct-fixed">
@@ -81,7 +81,15 @@ export function FixedSetup({
         </div>
         <div>
           <strong>
-            {Math.round(spec.track!.powerKW)} <small>kW</small>
+            {spec.track ? (
+              <>
+                {Math.round(spec.track.powerKW)} <small>kW</small>
+              </>
+            ) : (
+              <>
+                {spec.drivetrain.peakTorqueNm} <small>Nm</small>
+              </>
+            )}
           </strong>
           <strong>
             {spec.massKg} <small>kg</small>
@@ -93,6 +101,7 @@ export function FixedSetup({
           <div class="ct-reference-heading">
             <span>
               {t('고스트', 'Ghost')} <kbd>G</kbd>
+              {spec.mountain && t(' · AI 기록 없음', ' · No AI lap')}
             </span>
             <b aria-live="polite">
               {choice === 'ai'
@@ -109,16 +118,24 @@ export function FixedSetup({
           <div
             class="ct-choice"
             role="group"
-            aria-label={t('고스트 선택', 'Ghost source') + ' · ' + carName(s.legend)}
+            aria-label={t('고스트 선택', 'Ghost source') + ' · ' + carName(selectedCar(s))}
           >
-            {ghostChoices.map((id, i) => (
-              <button
-                aria-pressed={choice === id}
-                onClick={() => change({ ...s, legendGhost: id })}
-              >
-                {[t('끄기', 'Off'), t('개인 최고', 'Personal best'), t('게임 AI', 'Game AI')][i]}
-              </button>
-            ))}
+            {ghostChoices.map((id, i) =>
+              id === 'ai' && spec.mountain ? null : (
+                <button
+                  aria-pressed={choice === id}
+                  onClick={() =>
+                    change(
+                      spec.mountain && id !== 'ai'
+                        ? { ...s, sportGhost: id }
+                        : { ...s, legendGhost: id },
+                    )
+                  }
+                >
+                  {[t('끄기', 'Off'), t('개인 최고', 'Personal best'), t('게임 AI', 'Game AI')][i]}
+                </button>
+              ),
+            )}
           </div>
         </div>
       )}

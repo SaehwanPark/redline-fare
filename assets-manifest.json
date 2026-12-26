@@ -1266,6 +1266,15 @@
       "lazy": true
     },
     {
+      "path": "public/circuits/sports.webp",
+      "purpose": "Five original sports car previews rendered from playable meshes with pnpm run circuit:cars -- --sports",
+      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Redline Fare contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "public/circuits/ghosts/gp-gt2.bin",
       "purpose": "Game AI reference lap captured on gp with the fixed gt2 setup",
       "name": "Legends · gp-gt2.bin",

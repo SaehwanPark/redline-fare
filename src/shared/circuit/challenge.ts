@@ -43,9 +43,12 @@ export function medal(car: Legend, seconds: number, valid: boolean) {
 }
 
 export function ghostChoice(s: Setup): GhostChoice {
+  if (s.group === 'sports') return s.sportGhost;
   return s.group === 'legends' ? s.legendGhost : s.roadGhost;
 }
 export function nextGhost(s: Setup): Setup {
+  if (s.group === 'sports')
+    return { ...s, sportGhost: s.sportGhost === 'off' ? 'personal' : 'off' };
   const index = ghostChoices.indexOf(ghostChoice(s));
   const choice = ghostChoices[(index + 1) % ghostChoices.length]!;
   return s.group === 'road' ? { ...s, roadGhost: choice } : { ...s, legendGhost: choice };
