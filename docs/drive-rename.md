@@ -8,6 +8,8 @@
 
 1.82.0 [첫 화면](../src/hud/TitleScreen.tsx)의 네 버튼이 이 순서다. 도심 버튼 아래에만 면허와 차고를 둔다. 공용 화면 아래에 남은 Broad Street, 차량·운송 수치와 도시만 소개하는 브라우저 제목·로딩은 61C에서 바로잡는다. 필라델피아의 도로와 지명은 지도, 목적지, 배경 건물, 도심 시험, 출처와 제작자 표시에 남긴다. 미니 시티와 화이트박스는 개발용 지형이다.
 
+기존 저장소를 복제했다면 원격 주소만 바꿀 수 있다. 로컬 폴더 이름은 바꿀 필요가 없다. SSH는 `git remote set-url origin git@github.com:SaehwanPark/drive-lets-drive.git`, HTTPS는 `git remote set-url origin https://github.com/SaehwanPark/drive-lets-drive.git`을 사용한다. `git fetch origin`으로 기본 브랜치에 접근할 수 있는지 확인한다.
+
 ### 작업 구분
 
 | 대상 | 조치 | 확인 방법 |
@@ -33,7 +35,7 @@
 2026년 12월 26일 04:51 UTC의 [설정과 번호](data/drive/61a/repo.json.gz)를 기준으로 삼았다. 저장소 ID는 `1503198710`, 기본 브랜치는 `main`이다. 브랜치 보호와 규칙 집합, 등록된 저장소 웹훅, 홈페이지와 주제는 없었다. 이슈와 PR 번호 243개, 태그 `v1.0.0`과 릴리스 ID `489874295`를 보관했다. Pages는 HTTPS, 사용자 도메인 없음, `github-pages` 환경과 워크플로 배포를 쓴다. 설정 변경 `57b5613` 이후 PR 검사와 배포는 모두 수동이다. 등록된 비밀 값이나 개인 브라우저 자료는 수집하지 않았다.
 
 - `SaehwanPark` 소유 저장소 검색에서 같은 이름이 없었고 npm의 같은 이름과 예정 Pages 경로는 HTTP 404였다. npm 공개는 하지 않는다. 기존 Pages는 루트와 `?seed=71`, `?center=practice&subject=free&skip=1` 모두 200, 같은 HTTPS 호스트, HTML 1,486바이트였다. 예정 경로와 기존 경로의 origin은 `https://saehwanpark.github.io`로 같다.
-- 마지막 정상 [배포 실행 51796834740](https://github.com/SaehwanPark/redline-fare/actions/runs/51796834740)의 아티팩트 `17853336822`는 1.67.1의 `48e15ef`에서 만든 `github-pages-1.zip`이다. 9,197,996바이트, SHA-256 `5da1f7b62f3bbc91921115999a267f2e7190be042490705f49baecb8405f6334`로 확인했다. `artifact.tar`를 푼 84개 파일 중 첫 HTML과 실제 루트 응답의 SHA-256은 `1309148b0b246e6bc08e34f953251be5ab76cb30e662c970836793af7bed53de`다. 그 다음 `5c55bef`는 패키지 파일이 없어 설치 준비에서 중단됐다. #203에서 패키지 파일을 복구했다.
+- 마지막 정상 [배포 실행 51796834740](https://github.com/SaehwanPark/drive-lets-drive/actions/runs/51796834740)의 아티팩트 `17853336822`는 1.67.1의 `48e15ef`에서 만든 `github-pages-1.zip`이다. 9,197,996바이트, SHA-256 `5da1f7b62f3bbc91921115999a267f2e7190be042490705f49baecb8405f6334`로 확인했다. `artifact.tar`를 푼 84개 파일 중 첫 HTML과 실제 루트 응답의 SHA-256은 `1309148b0b246e6bc08e34f953251be5ab76cb30e662c970836793af7bed53de`다. 그 다음 `5c55bef`는 패키지 파일이 없어 설치 준비에서 중단됐다. #203에서 패키지 파일을 복구했다.
 - 공개 배포 파일은 `artifacts/drive/61a/live`에 보관했다. [게임 원본 1.67.1](haruna-candidate.md)의 ZIP 해시는 `a3f438440999b5d55eca0d558d3ba39338020955cab715c6182837cd97a6bbaf`다. 1.0.0 원본은 `c4db9c26d2edc636d4782a07457f6469ad0b5f932ca48a0012b410f88b81b014`다. 직전 1.82.0 QA ZIP은 86개 파일, 9,337,333바이트, SHA-256 `35270cb260369844e974682f429f851f8cf8b0b04f1b39e35c85f35f6aa4b79f`이고 `artifacts/drive/61a/previous`에 풀었다.
 - 1.67.1 원본과 공개 파일의 84개 중 83개는 바이트가 같다. `ASSETS_LICENSE.md` 3행의 목록 생성 명령에서 npm이 pnpm으로 바뀌었다. 복구 기준은 실제로 제공한 Pages 아티팩트다.
 
@@ -56,6 +58,19 @@
 ### 재현 방법
 
 1. `pnpm install --frozen-lockfile`, `pnpm run dev`로 첫 메뉴와 크레딧의 버전을 확인한다. `/dev/browser/grip.html`에서 첫 측정과 입력 재생을 비교한다. `pnpm run headless:smoke`, `pnpm run test:mcp`, `pnpm run verify`와 `pnpm run package:release`를 실행한다. 새 빌드에서는 환경 변수 접두어가 `DRIVE_`다. 과거 체크아웃 자체를 실행할 때는 그 버전의 환경 변수와 파일명을 쓴다.
-2. `pnpm run check:names -- artifacts/drive-lets-drive-1.83.0.zip`으로 추적 파일·숨김 경로·압축 계측·ZIP 내부를 검사한다. 61B의 [표시 및 링크 개수](data/drive/61b/labels.json)는 61C에서 검토할 파일별 한도다. 코드의 저장 호환, 원본 검증과 녹음 정보, RPM 용어는 표시와 별도로 검사한다.
+2. 1.83.0을 체크아웃한 상태에서 `pnpm run check:names -- artifacts/drive-lets-drive-1.83.0.zip`으로 추적 파일·숨김 경로·압축 계측·ZIP 내부를 검사한다. 61B의 [표시 및 링크 개수](data/drive/61b/labels.json)는 61B 당시의 검토 대상이다. 61C부터는 화면과 링크에 대한 임시 허용을 제거했다. 코드의 저장 호환, 원본 검증과 녹음 정보, RPM 용어는 표시와 별도로 검사한다.
 3. `tests/storage-transfer.test.ts`로 세 세대와 0~13회 쓰기 뒤 각각 중단한 상태를 검사한다. `node --import tsx dev/drive/transfer-db.ts`로 [12개 조건](data/drive/61b/database.json)을 새 Chrome 프로필에서 확인한다. 1세대 데이터베이스만 가상으로 배치했다. 당시에는 개인 고스트 기능이 없었다.
 4. ZIP 해제 경로를 `DRIVE_BUILD_DIR`로 지정한 뒤 `node --import tsx dev/drive/restore-cars.ts`에서 [52회 읽기](data/drive/61b/restore.json.gz), `dev/drive/backup-transfer.ts`에서 [역방향 복원](data/drive/61b/rollback.json)을 대조한다. 후자는 `DRIVE_PREVIOUS` 아래의 `live/root`와 `previous`에 61A의 두 빌드가 필요하다. `dev/drive/restore-events.ts`는 별도 계측 빌드로 [대회와 산길 결과](data/drive/61b/events.json)를 검사한다. 새 프로필을 사용해 기존 브라우저 기록을 건드리지 않는다.
+
+## 61C · 두 언어의 제목과 배포 전 확인
+
+한글과 영문 로고는 이 프로젝트에서 직접 그린 벡터다. [타이틀](../src/hud/Wordmark.tsx)과 크레딧은 선택한 언어의 SVG를 사용한다. HTML은 게임 모듈을 기다리는 동안 저장된 언어를 읽기만 한다. 기본 언어는 한국어다. 선택하지 않은 언어의 로고는 필요할 때 내려받는다. [공유 카드](../public/drive-card.jpg)는 `node --import tsx dev/drive/share.ts`에서 시드 71, 정지한 타이틀 카메라와 한글 로고, Figtree로 만든 1200×630 JPEG다. 결과는 `artifacts/drive/61c`에 쓴다. 본문에서 이 이미지를 미리 내려받지 않는다. [자산 목록](../assets-manifest.json)과 [라이선스](../ASSETS_LICENSE.md)에 원본과 등록 정보를 기록했다. 코드 저작권 원문과 과거 영상은 보존했다.
+
+- 시드 71의 도심 배경에서 공용 메뉴에는 키와 패드 안내를 두고 차고·영업·면허와 거리명은 도심 항목 안에 둔다. 비도심에서 쓰이는 차량 소개와 출발선, 역사 코스의 간판, 교통 차량의 번호판 글자도 변경했다. 저장된 차종 ID와 물리 판본은 유지했다.
+- `node --import tsx dev/drive/title-views.ts --brand`는 [첫 화면과 도심 메뉴 48장면](data/drive/61c/title.json.gz)의 실제 차량 마스크와 메뉴 경계를 비교한다. `dev/drive/title.ts`는 시드 20261219에서 [면허 3단계와 키보드·마우스·가상 패드 18건](data/drive/61c/entries.json.gz)을 검사한다. `dev/drive/wait.ts --brand`는 판정용 입력을 주입한 [결과 24장과 대기 12장](data/drive/61c/results.json.gz)에서 대기 설정 두 값과 재시작, 접근성 이름을 확인한다. 완주 판정은 별도 주행으로 확인한다.
+- `DRIVE_BUILD_DIR`에 1.84.0 ZIP을 푼 뒤 `node --import tsx dev/drive/deployment.ts`를 실행한다. 두 로컬 하위 경로에서 각각 첫 응답과 모든 파일을 대조하고, 각 언어와 렌더러에서 초기 스크립트를 지연시켜 첫 로딩을 확인한다. 시드 71, 쿼리가 없는 루트, 자유 연습 직접 진입을 검사한다. 게임 중 사용한 응답은 Chrome이 받은 본문도 대조한다. `DRIVE_URL`을 지정하면 해당 주소만 검사한다. 모든 저장 검사는 새 테스트 프로필을 사용한다.
+- [문서 링크 변경 수](data/drive/61c/links.json)는 48개 문서의 436개 주소다. GitHub 링크는 이슈·PR 번호, 태그, 커밋과 파일 경로를 보존했다. `pnpm run check:names -- artifacts/drive-lets-drive-1.84.0.zip`은 옛 이름이 남을 수 있는 저장 호환 코드, 원본 재현, RPM, 과거 기록 및 저작권을 구분한다. ZIP의 제품 키는 첫 언어 조회용 두 항목과 게임 데이터 호환용 세 항목이다.
+
+### 공개 전 점검과 복구
+
+원격과 브랜치의 SHA, 배포 환경과 마지막 정상본을 먼저 대조한다. [전환 순서](drive.md#rename)에 따라 동일한 저장소에서 이름과 원격을 바꾸고 기본 브랜치의 수동 배포만 한 번 실행한다. 공개 응답이 일치하지 않거나 진행이 사라지면 먼저 배포 상태와 파일별 응답을 보관한다. 새 진행은 현행과 1.67.1용 백업 두 가지로 보존한다. 이전 저장소 이름·원격·설정과 61A에서 검증한 정상 배포 파일을 복구하고 첫 화면·직접 링크·기존 기록을 다시 확인한 뒤 실패 원인을 기록한다. 실패가 없는 경우 실제 이름 복귀와 재배포를 실행하지 않는다.

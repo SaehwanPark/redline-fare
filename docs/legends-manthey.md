@@ -1,8 +1,8 @@
 # 만타이 두 대의 직선과 코너 · Phase 20
 
-[판정 기준](legends.md#phase-20) · [실차 자료](legends-reference.md#holdout) · [재현 절차](legends-replay.md) · [#137](https://github.com/SaehwanPark/redline-fare/issues/137)
+[판정 기준](legends.md#phase-20) · [실차 자료](legends-reference.md#holdout) · [재현 절차](legends-replay.md) · [#137](https://github.com/SaehwanPark/drive-lets-drive/issues/137)
 
-1.39.2 · 2026-12-23 · [게임 소스 0092d38](https://github.com/SaehwanPark/redline-fare/commit/0092d386185f0c55f7bdd88658a1af6da68f87ba) · macOS 27.3 arm64, Apple M3 Max, Node 26.15.1, 단일 스레드 Rapier 0.21.0, Chrome 159.0.8154.113. 개발용 선택 경로에서 검증했다. 도심 차고와 면허, 기존 서킷 메뉴와 물리 3의 저장 키는 그대로다.
+1.39.2 · 2026-12-23 · [게임 소스 0092d38](https://github.com/SaehwanPark/drive-lets-drive/commit/0092d386185f0c55f7bdd88658a1af6da68f87ba) · macOS 27.3 arm64, Apple M3 Max, Node 26.15.1, 단일 스레드 Rapier 0.21.0, Chrome 159.0.8154.113. 개발용 선택 경로에서 검증했다. 도심 차고와 면허, 기존 서킷 메뉴와 물리 3의 저장 키는 그대로다.
 
 ## 북쪽 기록
 

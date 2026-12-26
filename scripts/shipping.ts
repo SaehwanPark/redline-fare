@@ -1,3 +1,4 @@
+import { storageIds } from '../src/shared/storage-keys.ts';
 import { mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 import type { Plugin } from 'vite';
@@ -30,6 +31,9 @@ export function shipping(): Plugin {
   let root: string;
   return {
     name: 'drive-lets-drive-distribution',
+    transformIndexHtml(html) {
+      return html.replace("['__STORAGE_IDS__']", JSON.stringify(storageIds));
+    },
     configResolved(config) {
       root = config.root;
     },

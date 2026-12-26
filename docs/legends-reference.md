@@ -4,7 +4,7 @@
 
 ## 1.39.0과 거리축
 
-2026-12-23 macOS arm64에서 보관 ZIP을 직접 읽었다. 게임 소스 [298b6f0](https://github.com/SaehwanPark/redline-fare/commit/298b6f05abce9515a2ca8025327fde7881c6d733)과 조사 시작점 f404367 사이에 src와 public 변경은 없다. 서킷 물리 3, 북쪽 코스 판본 1이다.
+2026-12-23 macOS arm64에서 보관 ZIP을 직접 읽었다. 게임 소스 [298b6f0](https://github.com/SaehwanPark/drive-lets-drive/commit/298b6f05abce9515a2ca8025327fde7881c6d733)과 조사 시작점 f404367 사이에 src와 public 변경은 없다. 서킷 물리 3, 북쪽 코스 판본 1이다.
 
 ```sh
 zip=artifacts/redline-fare-1.39.0.zip

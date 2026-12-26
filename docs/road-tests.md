@@ -2,14 +2,14 @@
 
 120Hz 고정 틱을 사용한다. 별도 표기가 없는 시험은 시드 20261219다. 아래의 1.13.0 기록 이후 [1.19.0에서 저속 접지와 가속 키](driving-center.md)를 조정했다. 사람의 조작감·예측 가능성·충격 전달감은 아직 평가하지 않았다.
 
-[Chrome에서 주행](https://saehwanpark.github.io/redline-fare/) · [1.9.1과 1.13.0의 비교 원자료](metrics/1.13.0-road-tests.json.gz) · [이전 통합 검증](validation-1.9.1.md)
+[Chrome에서 주행](https://saehwanpark.github.io/drive-lets-drive/) · [1.9.1과 1.13.0의 비교 원자료](metrics/1.13.0-road-tests.json.gz) · [이전 통합 검증](validation-1.9.1.md)
 
 |이슈|실제 확인한 변화|재현 화면|
 |---|---|---|
-|[#40](https://github.com/SaehwanPark/redline-fare/issues/40) 키보드 회전|FF Compact, Comfort, 50km/h에서 좌회전 90°까지 전방 이동 33.09 → 24.57m|[키 입력과 좌회전 비교 영상](images/road-tests/turn.mp4)|
-|[#41](https://github.com/SaehwanPark/redline-fare/issues/41) 위험 예측|108km/h로 다가오는 차를 보고 제동등이 켜진 간격 2.46 → 30.55m|[제동등과 예고](images/road-tests/conflicts.mp4)|
-|[#42](https://github.com/SaehwanPark/redline-fare/issues/42) 교통 연속성|정면·회전 장면에서 가림 없는 차량의 갑작스러운 생성·삭제 0건|[시드 1의 2,046틱](images/road-tests/continuity.png)|
-|[#43](https://github.com/SaehwanPark/redline-fare/issues/43) 기둥 접촉|지도 전체 1,547곳에서 저속 정지와 고속 파손을 각각 한 번씩 확인|[주간·심야 파손과 복구](images/road-tests/poles.mp4)|
+|[#40](https://github.com/SaehwanPark/drive-lets-drive/issues/40) 키보드 회전|FF Compact, Comfort, 50km/h에서 좌회전 90°까지 전방 이동 33.09 → 24.57m|[키 입력과 좌회전 비교 영상](images/road-tests/turn.mp4)|
+|[#41](https://github.com/SaehwanPark/drive-lets-drive/issues/41) 위험 예측|108km/h로 다가오는 차를 보고 제동등이 켜진 간격 2.46 → 30.55m|[제동등과 예고](images/road-tests/conflicts.mp4)|
+|[#42](https://github.com/SaehwanPark/drive-lets-drive/issues/42) 교통 연속성|정면·회전 장면에서 가림 없는 차량의 갑작스러운 생성·삭제 0건|[시드 1의 2,046틱](images/road-tests/continuity.png)|
+|[#43](https://github.com/SaehwanPark/drive-lets-drive/issues/43) 기둥 접촉|지도 전체 1,547곳에서 저속 정지와 고속 파손을 각각 한 번씩 확인|[주간·심야 파손과 복구](images/road-tests/poles.mp4)|
 
 원자료는 gzip으로 압축한 JSON이다. 각 버전의 커밋과 키보드 조향 10건, 교통 88건 요약과 정면 접근의 틱별 기록, 차량 생애 주기, 기둥 충돌과 Chrome 관찰값을 담았다. 본문의 버전별 CPU 시간은 해당 변경 직후에 측정해 이후 재실행과 차이가 날 수 있다.
 
@@ -95,9 +95,9 @@ Chrome WebGPU의 960×540 화면에서 (535,218) 주변을 4배 확대했다. �
 
 ### 교량 위 신호등
 
-교량 아래의 수면까지 소품을 놓을 수 없는 곳으로 처리한 [초기 배치](https://github.com/SaehwanPark/redline-fare/commit/c0e0fd0ac8eaa56508c02994d1a5cb3ca1ce936c)에서 Schuylkill River 위 신호등 세 개가 강변까지 밀렸다. I-676 진입로의 정지선과 기둥 사이 종방향 거리는 94m, 본선 두 곳은 각각 36.5m였다. 난간 옆에 지지대를 연결해 `i676_ramp_w_0_f`는 0.5m, `ew_0_2_0_f`는 1m, `ew_0_2_1_r`은 0.5m가 됐다. [회귀 검사](../tests/streetscape.test.ts)는 받침 전체가 지지대에 놓이고 지지대가 교량에 이어지는지, 차도와 정차 구역을 침범하지 않는지 검사한다.
+교량 아래의 수면까지 소품을 놓을 수 없는 곳으로 처리한 [초기 배치](https://github.com/SaehwanPark/drive-lets-drive/commit/c0e0fd0ac8eaa56508c02994d1a5cb3ca1ce936c)에서 Schuylkill River 위 신호등 세 개가 강변까지 밀렸다. I-676 진입로의 정지선과 기둥 사이 종방향 거리는 94m, 본선 두 곳은 각각 36.5m였다. 난간 옆에 지지대를 연결해 `i676_ramp_w_0_f`는 0.5m, `ew_0_2_0_f`는 1m, `ew_0_2_1_r`은 0.5m가 됐다. [회귀 검사](../tests/streetscape.test.ts)는 받침 전체가 지지대에 놓이고 지지대가 교량에 이어지는지, 차도와 정차 구역을 침범하지 않는지 검사한다.
 
-`test:browser:streets`의 네 기준 장면을 두 렌더러에서 기록하고 `compare:streets`에 `--markers`를 지정했다. 교량 보정 직전과 [직후](https://github.com/SaehwanPark/redline-fare/commit/07b8d7f20ce0dd6a3bc104db5d752f4cf2a32ef1)의 차 위치·방향과 화면 크기가 같았다. I-676 합류 장면의 차이는 WebGPU 6,050픽셀, WebGL2 6,055픽셀이고 드로우 콜은 최대 76회로 같았다. Broad St·Parkway·Old City는 두 렌더러에서 모두 변경된 픽셀이 없었다. 이후 교통 배치까지 바꾼 최종판에서는 Broad St 78회, 합류 구간 77회, Parkway 77회, Old City 72회가 최대 드로우 콜이었다. 1.9.1과 비교한 Broad St 신호·거리명과 Old City 승차 표식도 일치했다.
+`test:browser:streets`의 네 기준 장면을 두 렌더러에서 기록하고 `compare:streets`에 `--markers`를 지정했다. 교량 보정 직전과 [직후](https://github.com/SaehwanPark/drive-lets-drive/commit/07b8d7f20ce0dd6a3bc104db5d752f4cf2a32ef1)의 차 위치·방향과 화면 크기가 같았다. I-676 합류 장면의 차이는 WebGPU 6,050픽셀, WebGL2 6,055픽셀이고 드로우 콜은 최대 76회로 같았다. Broad St·Parkway·Old City는 두 렌더러에서 모두 변경된 픽셀이 없었다. 이후 교통 배치까지 바꾼 최종판에서는 Broad St 78회, 합류 구간 77회, Parkway 77회, Old City 72회가 최대 드로우 콜이었다. 1.9.1과 비교한 Broad St 신호·거리명과 Old City 승차 표식도 일치했다.
 
 ![WebGPU로 본 I-676 합류 장면에서 난간 옆 받침에 붙은 신호등](images/road-tests/bridge.png)
 
@@ -146,9 +146,9 @@ Chrome WebGPU의 960×540 화면에서 (535,218) 주변을 4배 확대했다. �
 - 시드 1337의 FF Exec이 맞은편 차량에 접근했을 때 양보하던 NPC가 8.5초 타이머 때문에 0.285m/s에서 2.2m/s로 갑자기 가속했다. 위험을 보고 가속을 보류하는 동안은 교착으로 세지 않는다.
 - 시드 20261219의 FF Compact가 3rd & South에서 자동 정렬 중 앞차 위에 올라탔다. 같은 차로에 1.5m/s로 움직이는 차를 둔 재현 시험에서는 두 차체가 2.90m 겹쳤다. [두 차체의 길이·폭 방향 네 축](../src/shared/vehicle-clearance.ts)에서 다음 위치를 검사하고, 공간이 모자라면 구역 안의 마지막 안전 위치를 유지한다. 빈 구역에서는 기존 앵커에 정차한다.
 - 혼합 430번은 최초 배치 때 이미 가까이 있던 앞차가 멀어지는데도 14틱에 411N·s의 충격이 발생했다. 충돌체를 처음 켤 때 두 차체가 분리됐는지 확인하도록 바꿨다. 최종 빌드에서는 10,366틱에 충돌 감점 없이 정산했다. 분리 후 되돌아와 다시 닿는 시험에서는 실제 충돌을 1회 기록했다.
-- 개발용 운전자는 사고차가 비스듬히 가로막은 차폭과 길이, 대형차의 회전을 고려한다. [회전 중인 앞차를 따라가는 고정 시험](../tests/continuous.test.ts)에서 자동 운전자의 반응 거리는 현재 속도로 0.4초 동안 진행하는 거리를 반영한다. [수정 전 운전자](https://github.com/SaehwanPark/redline-fare/commit/9eab512267bc5519a071ca78203024700eda0d47)와 비교한 최소 중심 간격은 8.6m 대형차에서 3.50→8.76m, 통근 승용차에서 2.49→10.26m였다. 두 시험 모두 추돌이 1→0회가 됐다.
+- 개발용 운전자는 사고차가 비스듬히 가로막은 차폭과 길이, 대형차의 회전을 고려한다. [회전 중인 앞차를 따라가는 고정 시험](../tests/continuous.test.ts)에서 자동 운전자의 반응 거리는 현재 속도로 0.4초 동안 진행하는 거리를 반영한다. [수정 전 운전자](https://github.com/SaehwanPark/drive-lets-drive/commit/9eab512267bc5519a071ca78203024700eda0d47)와 비교한 최소 중심 간격은 8.6m 대형차에서 3.50→8.76m, 통근 승용차에서 2.49→10.26m였다. 두 시험 모두 추돌이 1→0회가 됐다.
 - 혼합 781번(시드 23457853, FR Grand, Drift)은 정지 후 다시 출발할 때 8.6m 차량의 뒷부분이 빠지기 전에 교차로로 진입했다. 8,876틱에 충돌하고 후진 한 번을 거친 뒤 11,655틱에 10초 정지로 실패했다. [시험 운전자](../dev/headless/route-driver.ts)는 이제 2m/s 미만으로 서행할 때 교차로 중심을 지나고 있는 긴 차량의 뒤쪽이 빠질 때까지 기다린다. 같은 시험을 최종 빌드에서 재생해 11,521틱에 충돌 감점과 후진 없이 정시 도착했다. 이 변경은 시험 운전자의 재출발 판단에만 적용했다.
-- 시드 0의 FR Coupe는 여덟 번째 운송에서 우회전하는 승용차를 따라잡아 258,316틱에 추돌했다. 한 번 후진한 뒤 261,076틱에 정지 시간 한도를 넘겼다. 직전 일곱 건의 입력을 유지하고 [승용차 감속에도 대응하도록 바꾼 운전자](https://github.com/SaehwanPark/redline-fare/commit/bcd4c344b545bbf7fee328e4da8737238ee0c58c)로 전환하면 여덟 번째 운송은 후진 없이 292,310틱에 끝났다. 이때 다른 두 접촉이 발생했다. 처음부터 다시 달리면 16건 모두 완주했다. 실제 이용자의 키 입력 처리는 그대로다.
+- 시드 0의 FR Coupe는 여덟 번째 운송에서 우회전하는 승용차를 따라잡아 258,316틱에 추돌했다. 한 번 후진한 뒤 261,076틱에 정지 시간 한도를 넘겼다. 직전 일곱 건의 입력을 유지하고 [승용차 감속에도 대응하도록 바꾼 운전자](https://github.com/SaehwanPark/drive-lets-drive/commit/bcd4c344b545bbf7fee328e4da8737238ee0c58c)로 전환하면 여덟 번째 운송은 후진 없이 292,310틱에 끝났다. 이때 다른 두 접촉이 발생했다. 처음부터 다시 달리면 16건 모두 완주했다. 실제 이용자의 키 입력 처리는 그대로다.
 
 ### 초기 교통과 첫 호출
 
@@ -156,7 +156,7 @@ Chrome WebGPU의 960×540 화면에서 (535,218) 주변을 4배 확대했다. �
 
 처음 간격을 고친 버전에서는 배치 재시도 때문에 배차의 난수 순서도 바뀌었다. 이제 최초 차량의 속도·색·정차 시간 추첨까지 기존 순서를 유지하고 추가 시도에는 별도의 난수 생성기를 쓴다. 1.9.1에서는 매번 새 교통 관리자를 만들고 1.13.0에서는 같은 관리자를 초기화했다. 네 시간대와 5,004개 시드(0~4,999, 99999, 20261219, 20261220, 4294967295)의 20,016개 시작 조건에서 배치 직후의 난수 두 개가 모두 같았다. [첫 배차 비교](metrics/1.13.0-first-offers.json.gz)는 별도로 각 버전에서 새 시뮬레이션을 연 32개 조건이다. 승객과 승하차 지점, 거리·요금·예상 시간이 모두 일치했다.
 
-[시드 20261219로 시작](https://saehwanpark.github.io/redline-fare/?seed=20261219)하면 시청 북쪽 광장(City Hall North Plaza)에서 I-676 Old City Exit까지 1,223m, 예상 172초인 첫 호출이 온다. Chrome의 두 렌더러에서 각각 26초 이상 기다린 후 확인했고, 이전 저장 기록을 불러온 한국어 화면도 같았다. 시드를 지정하지 않은 새 세션에서는 렌더러별로 8회 중 8개 경로가 나왔다. 일반 이용에서 경로가 반복될 수 있다.
+[시드 20261219로 시작](https://saehwanpark.github.io/drive-lets-drive/?seed=20261219)하면 시청 북쪽 광장(City Hall North Plaza)에서 I-676 Old City Exit까지 1,223m, 예상 172초인 첫 호출이 온다. Chrome의 두 렌더러에서 각각 26초 이상 기다린 후 확인했고, 이전 저장 기록을 불러온 한국어 화면도 같았다. 시드를 지정하지 않은 새 세션에서는 렌더러별로 8회 중 8개 경로가 나왔다. 일반 이용에서 경로가 반복될 수 있다.
 
 ### 정차 행렬과 재출발
 
@@ -168,7 +168,7 @@ Chrome WebGPU의 960×540 화면에서 (535,218) 주변을 4배 확대했다. �
 |첫 호출 뒤 75초|충돌한 세션|NPC 접촉|벽 접촉|출발점에서 가장 멀리 이동한 거리의 중앙값|
 |---|---:|---:|---:|---:|
 |1.9.1|157/192|237|6|42.18m|
-|[행렬 수정 전](https://github.com/SaehwanPark/redline-fare/commit/25d2aa3926c1f75fc75b070569b6a689d143a419)|4/192|4|0|7.06m|
+|[행렬 수정 전](https://github.com/SaehwanPark/drive-lets-drive/commit/25d2aa3926c1f75fc75b070569b6a689d143a419)|4/192|4|0|7.06m|
 |1.13.0|0/192|0|0|7.06m|
 
 퇴근 시간대 시드 0에서 RR Targa 뒤의 14번이 정상 정차했지만 17번은 8.5초 후 교착 해제를 이유로 차간거리를 무시했다. 같은 현상이 반복돼 8,094틱에 충돌했다. 이제 교착 해제 중에도 실제 앞차와 적색 신호를 지킨다. 다음 차로까지 줄이 차면 교차로에 들어가기 전에 기다린다. 진입 후 8m를 지나야 차선 변경을 예고할 수 있어 대형차의 길이와 정차 간격을 포함해 이중주차 차량을 진입부에서 최소 20m 떨어뜨렸다.
@@ -191,7 +191,7 @@ Chrome WebGPU의 960×540 화면에서 (535,218) 주변을 4배 확대했다. �
 
 ### 교통량과 빈 거리
 
-[시간대별 교통량 기록](metrics/1.13.0-traffic-density.json.gz)은 1.9.1, [시야 보호만 적용한 중간 빌드](https://github.com/SaehwanPark/redline-fare/commit/07b8d7f20ce0dd6a3bc104db5d752f4cf2a32ef1), 최종 빌드에 같은 시험 운전자를 적용한 결과다. `npm run test:density`에서 시간대 4개 × 8차종 × 시드 6개(0, 1, 1337, 99999, 20261219, 4294967295)로 5분씩 자연 배차를 주행했다. 각 버전에서 60Hz 추적 카메라를 4Hz로 표집한 230,400개 시점이다. 전방은 350m 이내 차체 중심이 16:9 화면에 투영되는 경우다. 빈 시간은 건물 가림까지 따지기 전에 전방이 0대인 시간의 비율이다. 충돌은 승객 유무와 관계없이 센다.
+[시간대별 교통량 기록](metrics/1.13.0-traffic-density.json.gz)은 1.9.1, [시야 보호만 적용한 중간 빌드](https://github.com/SaehwanPark/drive-lets-drive/commit/07b8d7f20ce0dd6a3bc104db5d752f4cf2a32ef1), 최종 빌드에 같은 시험 운전자를 적용한 결과다. `npm run test:density`에서 시간대 4개 × 8차종 × 시드 6개(0, 1, 1337, 99999, 20261219, 4294967295)로 5분씩 자연 배차를 주행했다. 각 버전에서 60Hz 추적 카메라를 4Hz로 표집한 230,400개 시점이다. 전방은 350m 이내 차체 중심이 16:9 화면에 투영되는 경우다. 빈 시간은 건물 가림까지 따지기 전에 전방이 0대인 시간의 비율이다. 충돌은 승객 유무와 관계없이 센다.
 
 |버전|100m 내 평균 대수|전방 평균 대수|전방에서 건물 가림 제외|빈 시간|충돌/100km|
 |---|---:|---:|---:|---:|---:|
@@ -234,7 +234,7 @@ Chrome WebGPU의 960×540 화면에서 (535,218) 주변을 4배 확대했다. �
 
 ### 같은 자동 운전자로 1.9.1과 비교
 
-[1.9.1 소스](https://github.com/SaehwanPark/redline-fare/commit/a6e772709cb1fa1088cd6efc3b7d9130c265ba3b)에 1.13.0의 [개발용 운전자](../dev/headless/route-driver.ts)만 복사하고 `test:anchors -- --all`과 `--mixed`를 다시 실행했다. 두 버전의 각 경로에서 시드·출발지·목적지·배정 조건이 같음을 대조했다. 자동 운전자는 순간마다 주변 차량과 안내에 반응하므로 실제 조작과 지나간 길은 다를 수 있다. 모든 경로의 성공·실패를 먼저 집계하고, 정산 비교에는 두 버전이 모두 완주한 경로만 썼다. 충돌은 승객이 탄 동안 정산에 반영된 횟수다.
+[1.9.1 소스](https://github.com/SaehwanPark/drive-lets-drive/commit/a6e772709cb1fa1088cd6efc3b7d9130c265ba3b)에 1.13.0의 [개발용 운전자](../dev/headless/route-driver.ts)만 복사하고 `test:anchors -- --all`과 `--mixed`를 다시 실행했다. 두 버전의 각 경로에서 시드·출발지·목적지·배정 조건이 같음을 대조했다. 자동 운전자는 순간마다 주변 차량과 안내에 반응하므로 실제 조작과 지나간 길은 다를 수 있다. 모든 경로의 성공·실패를 먼저 집계하고, 정산 비교에는 두 버전이 모두 완주한 경로만 썼다. 충돌은 승객이 탄 동안 정산에 반영된 횟수다.
 
 두 버전 모두 순정 1,892건과 혼합 1,892건을 완주했다. 같은 승하차 쌍을 조건별로 두 번씩 비교했으며, 아래 표의 각 행은 1,892건이다.
 
@@ -259,7 +259,7 @@ Chrome WebGPU의 960×540 화면에서 (535,218) 주변을 4배 확대했다. �
 
 ### 중복 감점 확인
 
-[기둥만 접촉을 기억하던 빌드](https://github.com/SaehwanPark/redline-fare/commit/f5f08f3e1edcea0d2b018c892122a228bfc77b01)에서 혼합 356번의 `tree_758`에 14,357틱(1,758N·s)과 14,373틱(372N·s)에 걸쳐 두 번 감점됐다. 이전 시험 운전자로 그대로 재현했다. [물체별 접촉 처리](../src/physics/street-contacts.ts)를 적용한 뒤 두 물리 충격에서 감점은 한 번만 발생했다. 차체 중심과 소품 중심의 간격이 3.6m 또는 소품 외접 반지름에 3m를 더한 값 중 더 큰 쪽에 도달해야 새 접촉으로 센다.
+[기둥만 접촉을 기억하던 빌드](https://github.com/SaehwanPark/drive-lets-drive/commit/f5f08f3e1edcea0d2b018c892122a228bfc77b01)에서 혼합 356번의 `tree_758`에 14,357틱(1,758N·s)과 14,373틱(372N·s)에 걸쳐 두 번 감점됐다. 이전 시험 운전자로 그대로 재현했다. [물체별 접촉 처리](../src/physics/street-contacts.ts)를 적용한 뒤 두 물리 충격에서 감점은 한 번만 발생했다. 차체 중심과 소품 중심의 간격이 3.6m 또는 소품 외접 반지름에 3m를 더한 값 중 더 큰 쪽에 도달해야 새 접촉으로 센다.
 
 기존 360틱 전가속에서 가로수는 3회, 벤치는 2회 집계됐다. 수정 후 두 소품 모두 1회다. 승객을 태우고 같은 소품에 두 번 따로 접근하면 매번 해당 ID의 충돌과 감점이 1회씩 발생했다. [한꺼번에 두 나무를 들이받는 시험](../tests/simulation.test.ts)에서는 두 대상이 각각 한 번씩 집계됐고, 차를 떨어뜨렸다가 다시 접근하면 두 건이 추가됐다.
 
@@ -272,9 +272,9 @@ Chrome WebGPU의 960×540 화면에서 (535,218) 주변을 4배 확대했다. �
 
 ### 배포 파일과 Chrome
 
-[검사한 코드](https://github.com/SaehwanPark/redline-fare/commit/a15045e96e266ba3928e077df72adb7e31ee3ba3)에서 `npm run verify`의 포맷·린트·타입 검사, 34개 파일의 테스트 154건, 빌드·모듈 경계 검사를 통과했다. Node.js 22.24.0과 26.15.1에서 `npm run package:release`가 같은 4,101,149바이트 ZIP을 생성했다. 압축을 푼 19개 파일은 총 8,462,266바이트로 빌드 결과와 일치했다. SHA-256은 `50db18281f44049a1356e00f218616a916843fd50169d856a16efabd7ba40489`이다.
+[검사한 코드](https://github.com/SaehwanPark/drive-lets-drive/commit/a15045e96e266ba3928e077df72adb7e31ee3ba3)에서 `npm run verify`의 포맷·린트·타입 검사, 34개 파일의 테스트 154건, 빌드·모듈 경계 검사를 통과했다. Node.js 22.24.0과 26.15.1에서 `npm run package:release`가 같은 4,101,149바이트 ZIP을 생성했다. 압축을 푼 19개 파일은 총 8,462,266바이트로 빌드 결과와 일치했다. SHA-256은 `50db18281f44049a1356e00f218616a916843fd50169d856a16efabd7ba40489`이다.
 
-[1.9.1](https://github.com/SaehwanPark/redline-fare/commit/a6e772709cb1fa1088cd6efc3b7d9130c265ba3b)의 `test:journeys`로 18건 정산·잔액 $58인 저장 파일을 만들었다. 두 렌더러에서 1.9.1을 열어 이 기록과 영어·음소거·키보드 감도(50% 또는 150%)·보조 설정을 저장하고, 같은 로컬 주소에서 1.13.0으로 교체한 뒤 새로고침했다. 잔액·차고·터보 1단계·선택 차량과 설정이 유지됐다. 교체 전후 직접 내려받은 백업은 모두 1,321바이트로 내용이 같았다.
+[1.9.1](https://github.com/SaehwanPark/drive-lets-drive/commit/a6e772709cb1fa1088cd6efc3b7d9130c265ba3b)의 `test:journeys`로 18건 정산·잔액 $58인 저장 파일을 만들었다. 두 렌더러에서 1.9.1을 열어 이 기록과 영어·음소거·키보드 감도(50% 또는 150%)·보조 설정을 저장하고, 같은 로컬 주소에서 1.13.0으로 교체한 뒤 새로고침했다. 잔액·차고·터보 1단계·선택 차량과 설정이 유지됐다. 교체 전후 직접 내려받은 백업은 모두 1,321바이트로 내용이 같았다.
 
 `test:browser:rides -- --ko`와 `--ko --webgl2`로 배포 파일에 키 입력을 재생했다. 두 경로 모두 한국어 화면에서 미니 시티 세 건의 정산 후 $129, 필라델피아 세 건의 정산 후 $344를 확인했다. 필라델피아 14,533프레임의 드로우 콜은 최대 86회였다.
 

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 464 224" role="img" aria-label="운전하자운전" fill-rule="evenodd">
+  <defs>
+    <path id="un" d="M48 0C76 0 90 7 90 21S76 42 48 42 6 35 6 21 20 0 48 0ZM48 14C34 14 27 16 27 21S34 28 48 28 69 26 69 21 62 14 48 14ZM0 47H96V62H60V76H39V62H0ZM7 68H28V84H89V100H7Z"/>
+    <path id="jeon" d="M3 3H64V19H44L66 51 49 60 34 36 16 62 0 52 23 19H3ZM75 1H95V72H75V41H58V25H75ZM11 65H32V84H96V100H11Z"/>
+  </defs>
+  <g transform="translate(42 4) skewX(-10)">
+    <g fill="#fff9e9">
+      <use href="#un"/>
+      <use href="#jeon" x="106"/>
+      <path transform="translate(216)" d="M19 2H43V13H19ZM0 18H62V34H0ZM31 39C50 39 61 50 61 68S50 97 31 97 1 86 1 68 12 39 31 39ZM31 55C24 55 20 60 20 68S24 81 31 81 42 76 42 68 38 55 31 55ZM67 1H87V38H101V56H87V100H67Z"/>
+      <path transform="translate(324)" d="M3 5H61V23H42V37L66 81 49 91 32 58 16 94 0 84 22 36V23H3ZM67 1H87V38H100V56H87V100H67Z"/>
+    </g>
+    <g fill="#ffce36" transform="translate(0 111) scale(1.24 1.08)">
+      <use href="#un"/>
+      <use href="#jeon" x="106"/>
+    </g>
+    <path fill="#ffce36" d="M275 112H334L374 165 334 218H275L315 165Z"/>
+    <path fill="#8ef5de" d="M348 112H383L423 165 383 218H348L388 165Z"/>
+  </g>
+</svg>

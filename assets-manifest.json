@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "project": "Redline Fare",
+  "project": "Drive, Let's Drive!",
   "software": [
     {
-      "name": "Redline Fare",
+      "name": "Drive, Let's Drive!",
       "package": "drive-lets-drive",
-      "author": "Saehwan Park and Redline Fare contributors",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
+      "author": "Saehwan Park and Drive, Let's Drive! contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
       "license": "MIT",
       "notice": "LICENSE"
     },
@@ -42,9 +42,9 @@
   "assets": [
     {
       "path": "public/favicon.svg",
-      "purpose": "Browser tab icon with an F and a dashed lane marking",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "purpose": "Browser tab icon with a turn cut into the letter D",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party vector graphic)",
       "modified": false,
       "lazy": false
@@ -52,8 +52,8 @@
     {
       "path": "src/data/whitebox-track.ts",
       "purpose": "Phase 0/1 procedural whitebox test track geometry and surface pads",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural data)",
       "modified": false,
       "lazy": false
@@ -61,8 +61,8 @@
     {
       "path": "src/audio/audio-engine.ts",
       "purpose": "Web Audio mix, priority ducking and streamed radio",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": false
@@ -71,7 +71,7 @@
       "path": "src/data/generated/philly-pack.json",
       "purpose": "Phase 3 compressed 2×2km Philadelphia 4-district road graph, landmarks, parks, river, potholes, and curb anchors (bbox 39.941,-75.188 to 39.969,-75.143; generated 2026-12-19 via tools/osm-pipeline/convert_osm.py)",
       "sourceUrl": "https://www.openstreetmap.org/copyright",
-      "author": "OpenStreetMap contributors (compressed & curated for Redline Fare)",
+      "author": "OpenStreetMap contributors (compressed & curated for Drive, Let's Drive!)",
       "license": "ODbL-1.0",
       "modified": true,
       "lazy": false,
@@ -82,8 +82,8 @@
     {
       "path": "src/renderer/vehicle-coachwork.ts",
       "purpose": "Body colour, trim and proportions fitted to the eight car presets",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -91,8 +91,8 @@
     {
       "path": "src/renderer/cabin-layout.ts",
       "purpose": "Driver eye points and steering proportions matched to vehicle dimensions",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -100,8 +100,8 @@
     {
       "path": "src/renderer/cabin-shell.ts",
       "purpose": "Windscreen, pillars, cowl, door panels and dashboard built from tinted geometry",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -109,8 +109,8 @@
     {
       "path": "src/renderer/cabin-wheel.ts",
       "purpose": "Articulated steering wheel, hub, stitching, grips and controls",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -118,8 +118,8 @@
     {
       "path": "src/renderer/cabin-dials.ts",
       "purpose": "Day and night instrument scales, needles and in-memory numeral atlas",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -127,8 +127,8 @@
     {
       "path": "src/renderer/cockpit.ts",
       "purpose": "Driver interior assembly and baked cabin shading",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -136,8 +136,8 @@
     {
       "path": "src/renderer/vehicle-rig.ts",
       "purpose": "Articulated player car and original PHL 215 license plate",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -145,8 +145,8 @@
     {
       "path": "src/renderer/traffic-models.ts",
       "purpose": "Instanced commuter cars and transit buses",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -154,8 +154,8 @@
     {
       "path": "src/renderer/textures.ts",
       "purpose": "Road surfaces, signs, tire contact shadows, water normals and stop markings",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -163,8 +163,8 @@
     {
       "path": "src/renderer/roadway.ts",
       "purpose": "Street deck, lane-aligned wear, worn asphalt reflections and shoulder paint",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -172,8 +172,8 @@
     {
       "path": "src/renderer/road-deck.ts",
       "purpose": "Road surfaces cut at merging streets, with curved turning aprons and shoulder joins",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -181,8 +181,8 @@
     {
       "path": "src/renderer/paint-film.ts",
       "purpose": "Worn centre lines, approach bars and crossings cut around rail grooves",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -190,8 +190,8 @@
     {
       "path": "src/renderer/embedded-track.ts",
       "purpose": "Flush trolley rails with independent running faces, grooves, bedding and slab joints",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -199,8 +199,8 @@
     {
       "path": "src/renderer/street-damage.ts",
       "purpose": "Tyre contact pothole footprints and view-dependent sidewall and aggregate relief",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -208,8 +208,8 @@
     {
       "path": "src/renderer/driveways.ts",
       "purpose": "Flush concrete aprons and drainage strips at open kerbs",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -217,8 +217,8 @@
     {
       "path": "src/renderer/traffic-signals.ts",
       "purpose": "Traffic signal masts, recessed lenses and directional emitter arrays",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -226,8 +226,8 @@
     {
       "path": "src/renderer/landmarks.ts",
       "purpose": "Architectural silhouettes and clock faces of six city landmarks",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -235,8 +235,8 @@
     {
       "path": "src/renderer/riverfront.ts",
       "purpose": "Analytic water reflections below the Schuylkill banks, bridge and boathouses with wave distortion and changing light",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -244,8 +244,8 @@
     {
       "path": "src/renderer/river-profile.ts",
       "purpose": "Height, crown clearance and lit opening profiles along both Philadelphia riverbanks for water reflections",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -253,8 +253,8 @@
     {
       "path": "src/renderer/city-skyline.ts",
       "purpose": "Distant Philadelphia rooflines and a decorative steel arch with illuminated steelwork beyond the playable river",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -262,8 +262,8 @@
     {
       "path": "src/renderer/quay.ts",
       "purpose": "Bridge decks and river banks with stone coping, amber reflectors and a continuous water boundary",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -271,8 +271,8 @@
     {
       "path": "src/renderer/boat-bays.ts",
       "purpose": "Procedural brick, stone, fanlight, joinery and lamp falloff atlas for Boathouse Row",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -280,8 +280,8 @@
     {
       "path": "src/renderer/boathouses.ts",
       "purpose": "Riverside club roofs, balconies, towers and evening lighting",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -289,8 +289,8 @@
     {
       "path": "src/renderer/friendship-gate.ts",
       "purpose": "Original Chinatown gate with swept tiled roofs, carved brackets and lamps",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -298,8 +298,8 @@
     {
       "path": "src/renderer/portico.ts",
       "purpose": "Fluted limestone columns, brass surrounds, overhangs, sculpted tympana and carved plinths for the riverfront museum and station",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -307,8 +307,8 @@
     {
       "path": "src/renderer/portico-atlas.ts",
       "purpose": "Procedural ashlar masonry, bronze entrance doors, station roundel, tower glazing and museum pennants",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -316,8 +316,8 @@
     {
       "path": "src/renderer/civic-hall.ts",
       "purpose": "Sculpted clock towers, stone arches, pilasters and roof pavilions for the historic halls",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -325,8 +325,8 @@
     {
       "path": "src/renderer/hall-atlas.ts",
       "purpose": "Metric brick courses, rusticated masonry, lanterns, fanlights and sash windows for both clock towers",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -334,8 +334,8 @@
     {
       "path": "src/renderer/hall-profile.ts",
       "purpose": "Shared dimensions aligning historic hall windows, stonework, fanlights and lamp footprints",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -343,8 +343,8 @@
     {
       "path": "src/renderer/liberty-square.ts",
       "purpose": "Clay pavers, inset stone bands and a compass rose for the square facing Independence Hall",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -352,8 +352,8 @@
     {
       "path": "src/renderer/tower-clock.ts",
       "purpose": "Hour and minute hands on both historic clock towers synchronized to the four game time settings",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -361,8 +361,8 @@
     {
       "path": "src/renderer/facades.ts",
       "purpose": "TSL stone, brick and curtain wall facades with window parallax, blinds, reflected rooflines and room lighting",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -370,8 +370,8 @@
     {
       "path": "src/renderer/shopfronts.ts",
       "purpose": "Original shopfront lettering, canopies and roof detail",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -379,8 +379,8 @@
     {
       "path": "src/renderer/opposite-wall.ts",
       "purpose": "Projections of neighbouring buildings for window reflections and lower-floor shade",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -388,8 +388,8 @@
     {
       "path": "src/renderer/urban-masonry.ts",
       "purpose": "District-specific stone piers, balconies, rooflines and chimneys",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -397,8 +397,8 @@
     {
       "path": "src/renderer/retail-atlas.ts",
       "purpose": "Original Philadelphia shop lettering, counters, pendants and display shelves",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -406,8 +406,8 @@
     {
       "path": "src/renderer/shop-glass.ts",
       "purpose": "Recessed shop interiors, doors, joinery, highlights and parallax in TSL",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -415,8 +415,8 @@
     {
       "path": "src/renderer/shop-awning.ts",
       "purpose": "Sloped, barrel and flat canopies with folded fabric and individual fasciae",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -424,8 +424,8 @@
     {
       "path": "src/renderer/streetscape.ts",
       "purpose": "Procedural trees, street lamps, benches and clock tower banners",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -433,8 +433,8 @@
     {
       "path": "src/renderer/foliage.ts",
       "purpose": "Branch and crown geometry with opaque multisample coverage on the street and track",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -442,8 +442,8 @@
     {
       "path": "src/renderer/tree-canopy.ts",
       "purpose": "Four crown profiles and attached leaf sprays for Philadelphia streets and parks",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -451,8 +451,8 @@
     {
       "path": "src/renderer/alloy-wheel.ts",
       "purpose": "Profiled tyre tread, sidewall, rim spokes and hub for each player car",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -460,8 +460,8 @@
     {
       "path": "src/renderer/vehicle-arches.ts",
       "purpose": "Pressed lower bodywork, rolled wheel openings and inset liners",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -469,8 +469,8 @@
     {
       "path": "src/renderer/vehicle-panels.ts",
       "purpose": "Fitted bonnet, shoulder, cabin, roof and bumper surfaces",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -478,8 +478,8 @@
     {
       "path": "src/renderer/vehicle-finish.ts",
       "purpose": "Rear lamp lenses, light guides and corner detailing",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -487,8 +487,8 @@
     {
       "path": "src/renderer/wheel-contact.ts",
       "purpose": "Soft tyre contact shadows with a per-wheel footprint",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -496,8 +496,8 @@
     {
       "path": "src/renderer/shadow-decal.ts",
       "purpose": "Clipped geometry and texture coordinates for the chassis shadow",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -505,8 +505,8 @@
     {
       "path": "src/renderer/circuit-shadow.ts",
       "purpose": "Chassis shadow projected onto the triangles of each circuit",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -514,8 +514,8 @@
     {
       "path": "src/renderer/opponent-shadows.ts",
       "purpose": "Shared ground shadow geometry for nearby circuit opponents",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -523,8 +523,8 @@
     {
       "path": "src/renderer/street-range.ts",
       "purpose": "Distance falloff for street details, traffic signals and lighting",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -532,8 +532,8 @@
     {
       "path": "src/renderer/traffic-panels.ts",
       "purpose": "Rounded body panels, roof and windscreen sections for urban traffic",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -541,8 +541,8 @@
     {
       "path": "src/renderer/traffic-finish.ts",
       "purpose": "Shared sky reflections and rear demister wires for nearby vehicles",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -550,8 +550,8 @@
     {
       "path": "src/renderer/traffic-plates.ts",
       "purpose": "Original raster lettering and registration strip for 48 traffic slots",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -559,8 +559,8 @@
     {
       "path": "src/renderer/traffic-coachwork.ts",
       "purpose": "Body shells, glazing, wheels and light clusters on traffic vehicles",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -568,8 +568,8 @@
     {
       "path": "src/renderer/plaza.ts",
       "purpose": "Street and building distance field, stone inlays and shaded storefront aprons",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -577,8 +577,8 @@
     {
       "path": "src/renderer/city-overlays.ts",
       "purpose": "Turn chevrons, trouble barriers, beacons and building cornices",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -586,8 +586,8 @@
     {
       "path": "src/renderer/sidewalk-light.ts",
       "purpose": "Lamp spill geometry fitted to the footway, kerb and shop frontage",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -595,8 +595,8 @@
     {
       "path": "src/renderer/skid-marks.ts",
       "purpose": "Pooled rubber marks laid down by sliding tyres",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -604,8 +604,8 @@
     {
       "path": "src/renderer/circuit-practice.ts",
       "purpose": "Corner and sector training gates and chequered finishes",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -613,8 +613,8 @@
     {
       "path": "src/renderer/circuit-projection.ts",
       "purpose": "Track width and station lookup for the asphalt edge",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -622,8 +622,8 @@
     {
       "path": "src/renderer/scene-builder.ts",
       "purpose": "Driving test pads, perimeter sections, practice cones and test block",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -631,8 +631,8 @@
     {
       "path": "src/renderer/civic-ground.ts",
       "purpose": "Procedural plaza concrete, staggered granite setts, curb joints and turf",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -640,8 +640,8 @@
     {
       "path": "src/renderer/root-beds.ts",
       "purpose": "Clipped street grilles, leaf litter, radial planting beds and bench contact shadows",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -649,8 +649,8 @@
     {
       "path": "src/renderer/street-fixtures.ts",
       "purpose": "Bark, wood and steel benches, lamp posts and coloured civic banners",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -658,8 +658,8 @@
     {
       "path": "src/renderer/street-names.ts",
       "purpose": "Directional signs using street names from the Philadelphia map (ODbL)",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -667,8 +667,8 @@
     {
       "path": "src/renderer/city-sky.ts",
       "purpose": "Procedural layered clouds, time-dependent sky radiance and city and forest reflections",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -676,8 +676,8 @@
     {
       "path": "src/renderer/curb-marker.ts",
       "purpose": "Passenger and finish markers with a curb-aligned stop outline",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -685,8 +685,8 @@
     {
       "path": "src/renderer/road-light-pools.ts",
       "purpose": "Per-lamp road light fade with a stable foreground tint",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -694,8 +694,8 @@
     {
       "path": "src/renderer/light-pools.ts",
       "purpose": "Projected low beams, light pools, lamp lenses and pavement spill",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -703,8 +703,8 @@
     {
       "path": "src/renderer/body-reflection.ts",
       "purpose": "Directional sky, actual facade window layouts and intact lamp reflections in city paint and glass",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -712,8 +712,8 @@
     {
       "path": "src/renderer/waiting-passenger.ts",
       "purpose": "Original articulated waiting passenger, coats, shoulder bag and a lit phone",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": false
@@ -721,8 +721,8 @@
     {
       "path": "src/audio/drive-sound.ts",
       "purpose": "Four RPM layers, two stages of tire friction and rolling surface noise",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": false
@@ -730,8 +730,8 @@
     {
       "path": "src/audio/traffic-sound.ts",
       "purpose": "Three spatial vehicle engines and a stereo traffic bed",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": false
@@ -739,8 +739,8 @@
     {
       "path": "src/audio/cues.ts",
       "purpose": "Directional navigation, curb stop, fare, shift, relay and impact cues",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": false
@@ -748,8 +748,8 @@
     {
       "path": "scripts/render-radio.mjs",
       "purpose": "Original instrumental score and synthesizer for After Hours",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": false
@@ -757,8 +757,8 @@
     {
       "path": "public/audio/after-hours.ogg",
       "purpose": "After Hours, an original stereo instrumental rendered with scripts/render-radio.mjs",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural audio)",
       "modified": false,
       "lazy": true
@@ -767,7 +767,7 @@
       "path": "public/audio/last-apex.ogg",
       "purpose": "Last Apex, original instrumental Eurobeat for battles and races, trimmed and crossfaded as a stereo Opus loop",
       "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
-      "author": "Redline Fare contributors using OpenAI Sound",
+      "author": "Drive, Let's Drive! contributors using OpenAI Sound",
       "license": "MIT (first-party game soundtrack)",
       "modified": true,
       "lazy": true
@@ -776,7 +776,7 @@
       "path": "public/audio/circuit-shift.ogg",
       "purpose": "Sequential gearbox engagement, trimmed transient with a short decay, filtered mono Opus",
       "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
-      "author": "Redline Fare contributors using OpenAI Sound",
+      "author": "Drive, Let's Drive! contributors using OpenAI Sound",
       "license": "MIT (first-party game sound effects)",
       "modified": true,
       "lazy": true
@@ -785,7 +785,7 @@
       "path": "public/audio/circuit-tyre.ogg",
       "purpose": "Sustained rubber slip above the grip threshold, filtered and crossfaded mono Opus loop",
       "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
-      "author": "Redline Fare contributors using OpenAI Sound",
+      "author": "Drive, Let's Drive! contributors using OpenAI Sound",
       "license": "MIT (first-party game sound effects)",
       "modified": true,
       "lazy": true
@@ -794,7 +794,7 @@
       "path": "public/audio/circuit-kerb.ogg",
       "purpose": "Wheel-well perspective on a ribbed track kerb, filtered and crossfaded mono Opus loop",
       "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
-      "author": "Redline Fare contributors using OpenAI Sound",
+      "author": "Drive, Let's Drive! contributors using OpenAI Sound",
       "license": "MIT (first-party game sound effects)",
       "modified": true,
       "lazy": true
@@ -803,7 +803,7 @@
       "path": "public/audio/circuit-wake.ogg",
       "purpose": "Passing car air turbulence at the side window, filtered and crossfaded mono Opus loop",
       "sourceUrl": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
-      "author": "Redline Fare contributors using OpenAI Sound",
+      "author": "Drive, Let's Drive! contributors using OpenAI Sound",
       "license": "MIT (first-party game sound effects)",
       "modified": true,
       "lazy": true
@@ -820,19 +820,37 @@
       "notice": "licenses/figtree/OFL.txt"
     },
     {
-      "path": "public/redline-fare.svg",
-      "purpose": "Hand-lettered Redline Fare title wordmark",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
-      "license": "MIT (first-party procedural art)",
+      "path": "public/drive-lets-drive-ko.svg",
+      "purpose": "Hand-lettered Korean title and credits wordmark",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party vector graphic)",
       "modified": false,
       "lazy": false
     },
     {
+      "path": "public/drive-lets-drive-en.svg",
+      "purpose": "Hand-lettered English title and credits wordmark",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party vector graphic)",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "public/drive-card.jpg",
+      "purpose": "Link preview captured from the live title screen at seed 71 with dev/drive/share.ts (1200 × 630 JPEG)",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party game screenshot)",
+      "modified": false,
+      "lazy": true
+    },
+    {
       "path": "tools/circuits/generate.py",
       "purpose": "Development-only 3D proving ground generated with tools/circuits/generate.py",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -840,8 +858,8 @@
     {
       "path": "src/renderer/circuit-road.ts",
       "purpose": "Track surface mesh and non-node fallback palette on the physical ribbon",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -849,8 +867,8 @@
     {
       "path": "src/renderer/circuit-asphalt.ts",
       "purpose": "Tyre contact surfaces, weathered track margins, lane paint and paired tail reflections",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -858,8 +876,8 @@
     {
       "path": "src/renderer/surface-grain.ts",
       "purpose": "Seamless multiscale grain for procedural surface materials",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -867,8 +885,8 @@
     {
       "path": "src/renderer/circuit-wear.ts",
       "purpose": "Coverage maps for tar repairs, loose rubber and crushed grass",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -876,8 +894,8 @@
     {
       "path": "src/renderer/circuit-rubber.ts",
       "purpose": "Track-aligned burnishing and faded tyre deposits",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -885,8 +903,8 @@
     {
       "path": "src/renderer/circuit-grid.ts",
       "purpose": "Checkerboard, numbered GP grid, service stains and paired launch marks embedded in the physical pavement",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -894,8 +912,8 @@
     {
       "path": "src/renderer/tyre-lines.json",
       "purpose": "Track-space tyre contact widths, wear and brake distribution derived from 72 simulated laps",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -903,8 +921,8 @@
     {
       "path": "src/renderer/track-grass.ts",
       "purpose": "Short tufts anchored in the exact track verge triangles with bank and slope correction",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -912,8 +930,8 @@
     {
       "path": "src/renderer/circuit-barrier.ts",
       "purpose": "Galvanised rails, concrete barriers and historic timber on the physical wall faces",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -956,8 +974,8 @@
     {
       "path": "src/renderer/circuit-pits.ts",
       "purpose": "Procedural pit buildings, grandstand, grid, circuit signage and timing gantry",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -965,8 +983,8 @@
     {
       "path": "src/renderer/circuit-paddock.ts",
       "purpose": "GP pit lane with numbered stalls, observation gallery, garage furniture and roof trusses",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -974,8 +992,8 @@
     {
       "path": "src/renderer/circuit-stands.ts",
       "purpose": "Seated groups on the GP grandstand with varied dress, pose and occupancy",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -983,8 +1001,8 @@
     {
       "path": "src/renderer/circuit-landscape.ts",
       "purpose": "Procedural valley terrain, tree forms and trackside vegetation",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -992,8 +1010,8 @@
     {
       "path": "src/renderer/circuit-reflection.ts",
       "purpose": "Parallax in circuit glass and clear coat from the actual tree heights, structures and overhead spans",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1001,8 +1019,8 @@
     {
       "path": "src/renderer/circuit-relief.ts",
       "purpose": "Subdivided valley terrain extending past the horizon with shared edge samples",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1010,8 +1028,8 @@
     {
       "path": "src/renderer/circuit-cut.ts",
       "purpose": "Drainage shelves and embankments joined to both edges of the circuit",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1019,8 +1037,8 @@
     {
       "path": "src/renderer/circuit-grove.ts",
       "purpose": "Deterministic species bands with clearances on both sides of each hairpin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1028,8 +1046,8 @@
     {
       "path": "src/renderer/haruna-roadside.ts",
       "purpose": "Reflective posts, prefectural road shields and convex mirrors on the Haruna pass",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1037,8 +1055,8 @@
     {
       "path": "src/renderer/haruna-valley.ts",
       "purpose": "Procedural tiled roofs, illuminated windows and timber balconies in the valley near Ikaho",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1046,8 +1064,8 @@
     {
       "path": "src/renderer/haruna-lamps.ts",
       "purpose": "Grade-aligned rival headlights and paired brake reflections for night battles on Haruna",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1055,8 +1073,8 @@
     {
       "path": "src/renderer/circuit-scree.ts",
       "purpose": "Tilted stone shelves with granular fracture seams and mottled lichen",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1064,8 +1082,8 @@
     {
       "path": "src/renderer/circuit-tree.ts",
       "purpose": "Tapered stems with forks reaching each spray, grass tufts and conifer whorls",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1073,8 +1091,8 @@
     {
       "path": "src/renderer/circuit-leaves.ts",
       "purpose": "Tapered needle sprays, leaves, bark, bracken and corresponding distant silhouettes",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1082,8 +1100,8 @@
     {
       "path": "src/renderer/circuit-planes.ts",
       "purpose": "Indexed hillside and cutting geometry with per-face receiver planes",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1091,8 +1109,8 @@
     {
       "path": "src/renderer/circuit-verge.ts",
       "purpose": "Seamless meadow and hillside ground cover",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1160,8 +1178,8 @@
     {
       "path": "src/renderer/circuit-historic.ts",
       "purpose": "Imagined 1968 timber paddock, stands, braced crossings and tied straw bales",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1169,8 +1187,8 @@
     {
       "path": "src/renderer/circuit-boards.ts",
       "purpose": "Braking, sector, distance and landmark board sightlines",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1178,8 +1196,8 @@
     {
       "path": "src/renderer/circuit-enamel.ts",
       "purpose": "Original period pit number and crossing enamel signs",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1187,8 +1205,8 @@
     {
       "path": "src/renderer/circuit-overpass.ts",
       "purpose": "Historic bridge fascia, railings and stepped masonry",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1196,8 +1214,8 @@
     {
       "path": "src/renderer/circuit-location.ts",
       "purpose": "Shared trackside station offsets and historic span profiles",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1205,8 +1223,8 @@
     {
       "path": "src/renderer/circuit-ghost.ts",
       "purpose": "Translucent replay body from player coachwork",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1214,8 +1232,8 @@
     {
       "path": "src/renderer/circuit-fence.ts",
       "purpose": "Catch mesh, steel uprights, tension wires and rail-mounted reflectors",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1223,8 +1241,8 @@
     {
       "path": "src/renderer/circuit-guide.ts",
       "purpose": "Grade-following pace chevrons with a distance-dependent rim",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1232,8 +1250,8 @@
     {
       "path": "src/renderer/circuit-signs.ts",
       "purpose": "Circuit, distance and sector boards with separate fronts, fasteners and backs",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1241,8 +1259,8 @@
     {
       "path": "src/renderer/track-body.ts",
       "purpose": "Original curved bodywork, lamps, splitters and rear wings for the two rear-engined circuit cars",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1250,8 +1268,8 @@
     {
       "path": "src/renderer/race-panels.ts",
       "purpose": "Original curved panel lofts, wing and support geometry for circuit vehicles",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1259,8 +1277,8 @@
     {
       "path": "src/renderer/track-prototype.ts",
       "purpose": "Procedural electric prototype body, wheel pods, canopy, lights and aerodynamic surfaces",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1268,8 +1286,8 @@
     {
       "path": "src/renderer/track-hybrid.ts",
       "purpose": "Original six-cylinder hybrid body, active louvres, air intake and rear spine",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1277,8 +1295,8 @@
     {
       "path": "src/renderer/track-sprint.ts",
       "purpose": "Original V4 sprint body, moving diffuser, stabiliser and rear wing",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1286,8 +1304,8 @@
     {
       "path": "src/renderer/circuit-coachwork.ts",
       "purpose": "Original circuit lamp, wheel and aero detailing",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1295,8 +1313,8 @@
     {
       "path": "public/circuits/cars.webp",
       "purpose": "Transparent menu previews of all eight procedural cars, rendered with Three.js",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1304,8 +1322,8 @@
     {
       "path": "public/circuits/legends.webp",
       "purpose": "Five original Legends previews rendered from the playable circuit meshes",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1313,8 +1331,8 @@
     {
       "path": "public/circuits/sports.webp",
       "purpose": "Five original sports car previews rendered from playable meshes with pnpm run circuit:cars -- --sports",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare",
-      "author": "Redline Fare contributors",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive",
+      "author": "Drive, Let's Drive! contributors",
       "license": "MIT (first-party procedural art)",
       "modified": false,
       "lazy": true
@@ -1323,8 +1341,8 @@
       "path": "public/circuits/ghosts/gp-gt2.bin",
       "purpose": "Game AI reference lap captured on gp with the fixed gt2 setup",
       "name": "Legends · gp-gt2.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1334,8 +1352,8 @@
       "path": "public/circuits/ghosts/north-gt2.bin",
       "purpose": "Game AI reference lap captured on north with the fixed gt2 setup",
       "name": "Legends · north-gt2.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1345,8 +1363,8 @@
       "path": "public/circuits/ghosts/south-gt2.bin",
       "purpose": "Game AI reference lap captured on south with the fixed gt2 setup",
       "name": "Legends · south-gt2.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1356,8 +1374,8 @@
       "path": "public/circuits/ghosts/gp-gt3.bin",
       "purpose": "Game AI reference lap captured on gp with the fixed gt3 setup",
       "name": "Legends · gp-gt3.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1367,8 +1385,8 @@
       "path": "public/circuits/ghosts/north-gt3.bin",
       "purpose": "Game AI reference lap captured on north with the fixed gt3 setup",
       "name": "Legends · north-gt3.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1378,8 +1396,8 @@
       "path": "public/circuits/ghosts/south-gt3.bin",
       "purpose": "Game AI reference lap captured on south with the fixed gt3 setup",
       "name": "Legends · south-gt3.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1389,8 +1407,8 @@
       "path": "public/circuits/ghosts/gp-idr.bin",
       "purpose": "Game AI reference lap captured on gp with the fixed idr setup",
       "name": "Legends · gp-idr.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1400,8 +1418,8 @@
       "path": "public/circuits/ghosts/north-idr.bin",
       "purpose": "Game AI reference lap captured on north with the fixed idr setup",
       "name": "Legends · north-idr.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1411,8 +1429,8 @@
       "path": "public/circuits/ghosts/south-idr.bin",
       "purpose": "Game AI reference lap captured on south with the fixed idr setup",
       "name": "Legends · south-idr.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1422,8 +1440,8 @@
       "path": "public/circuits/ghosts/gp-one.bin",
       "purpose": "Game AI reference lap captured on gp with the fixed one setup",
       "name": "Legends · gp-one.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1433,8 +1451,8 @@
       "path": "public/circuits/ghosts/north-one.bin",
       "purpose": "Game AI reference lap captured on north with the fixed one setup",
       "name": "Legends · north-one.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1444,8 +1462,8 @@
       "path": "public/circuits/ghosts/south-one.bin",
       "purpose": "Game AI reference lap captured on south with the fixed one setup",
       "name": "Legends · south-one.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1455,8 +1473,8 @@
       "path": "public/circuits/ghosts/gp-evo.bin",
       "purpose": "Game AI reference lap captured on gp with the fixed evo setup",
       "name": "Legends · gp-evo.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1466,8 +1484,8 @@
       "path": "public/circuits/ghosts/north-evo.bin",
       "purpose": "Game AI reference lap captured on north with the fixed evo setup",
       "name": "Legends · north-evo.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1477,8 +1495,8 @@
       "path": "public/circuits/ghosts/south-evo.bin",
       "purpose": "Game AI reference lap captured on south with the fixed evo setup",
       "name": "Legends · south-evo.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/docs/legends.md#phase-24",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/docs/legends.md#phase-24",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1488,8 +1506,8 @@
       "path": "public/circuits/ghosts/gp-ff_compact.bin",
       "purpose": "Game AI reference lap captured on gp with stock ff_compact in Comfort",
       "name": "Road · gp-ff_compact.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1499,8 +1517,8 @@
       "path": "public/circuits/ghosts/gp-ff_exec.bin",
       "purpose": "Game AI reference lap captured on gp with stock ff_exec in Comfort",
       "name": "Road · gp-ff_exec.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1510,8 +1528,8 @@
       "path": "public/circuits/ghosts/gp-fr_coupe.bin",
       "purpose": "Game AI reference lap captured on gp with stock fr_coupe in Comfort",
       "name": "Road · gp-fr_coupe.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1521,8 +1539,8 @@
       "path": "public/circuits/ghosts/gp-fr_grand.bin",
       "purpose": "Game AI reference lap captured on gp with stock fr_grand in Comfort",
       "name": "Road · gp-fr_grand.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1532,8 +1550,8 @@
       "path": "public/circuits/ghosts/gp-awd_hatch.bin",
       "purpose": "Game AI reference lap captured on gp with stock awd_hatch in Comfort",
       "name": "Road · gp-awd_hatch.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1543,8 +1561,8 @@
       "path": "public/circuits/ghosts/gp-awd_rally.bin",
       "purpose": "Game AI reference lap captured on gp with stock awd_rally in Comfort",
       "name": "Road · gp-awd_rally.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1554,8 +1572,8 @@
       "path": "public/circuits/ghosts/gp-rr_targa.bin",
       "purpose": "Game AI reference lap captured on gp with stock rr_targa in Comfort",
       "name": "Road · gp-rr_targa.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1565,8 +1583,8 @@
       "path": "public/circuits/ghosts/gp-rr_classic.bin",
       "purpose": "Game AI reference lap captured on gp with stock rr_classic in Comfort",
       "name": "Road · gp-rr_classic.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1576,8 +1594,8 @@
       "path": "public/circuits/ghosts/north-ff_compact.bin",
       "purpose": "Game AI reference lap captured on north with stock ff_compact in Comfort",
       "name": "Road · north-ff_compact.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1587,8 +1605,8 @@
       "path": "public/circuits/ghosts/north-ff_exec.bin",
       "purpose": "Game AI reference lap captured on north with stock ff_exec in Comfort",
       "name": "Road · north-ff_exec.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1598,8 +1616,8 @@
       "path": "public/circuits/ghosts/north-fr_coupe.bin",
       "purpose": "Game AI reference lap captured on north with stock fr_coupe in Comfort",
       "name": "Road · north-fr_coupe.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1609,8 +1627,8 @@
       "path": "public/circuits/ghosts/north-fr_grand.bin",
       "purpose": "Game AI reference lap captured on north with stock fr_grand in Comfort",
       "name": "Road · north-fr_grand.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1620,8 +1638,8 @@
       "path": "public/circuits/ghosts/north-awd_hatch.bin",
       "purpose": "Game AI reference lap captured on north with stock awd_hatch in Comfort",
       "name": "Road · north-awd_hatch.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1631,8 +1649,8 @@
       "path": "public/circuits/ghosts/north-awd_rally.bin",
       "purpose": "Game AI reference lap captured on north with stock awd_rally in Comfort",
       "name": "Road · north-awd_rally.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1642,8 +1660,8 @@
       "path": "public/circuits/ghosts/north-rr_targa.bin",
       "purpose": "Game AI reference lap captured on north with stock rr_targa in Comfort",
       "name": "Road · north-rr_targa.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1653,8 +1671,8 @@
       "path": "public/circuits/ghosts/north-rr_classic.bin",
       "purpose": "Game AI reference lap captured on north with stock rr_classic in Comfort",
       "name": "Road · north-rr_classic.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1664,8 +1682,8 @@
       "path": "public/circuits/ghosts/south-ff_compact.bin",
       "purpose": "Game AI reference lap captured on south with stock ff_compact in Comfort",
       "name": "Road · south-ff_compact.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1675,8 +1693,8 @@
       "path": "public/circuits/ghosts/south-ff_exec.bin",
       "purpose": "Game AI reference lap captured on south with stock ff_exec in Comfort",
       "name": "Road · south-ff_exec.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1686,8 +1704,8 @@
       "path": "public/circuits/ghosts/south-fr_coupe.bin",
       "purpose": "Game AI reference lap captured on south with stock fr_coupe in Comfort",
       "name": "Road · south-fr_coupe.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1697,8 +1715,8 @@
       "path": "public/circuits/ghosts/south-fr_grand.bin",
       "purpose": "Game AI reference lap captured on south with stock fr_grand in Comfort",
       "name": "Road · south-fr_grand.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1708,8 +1726,8 @@
       "path": "public/circuits/ghosts/south-awd_hatch.bin",
       "purpose": "Game AI reference lap captured on south with stock awd_hatch in Comfort",
       "name": "Road · south-awd_hatch.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1719,8 +1737,8 @@
       "path": "public/circuits/ghosts/south-awd_rally.bin",
       "purpose": "Game AI reference lap captured on south with stock awd_rally in Comfort",
       "name": "Road · south-awd_rally.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1730,8 +1748,8 @@
       "path": "public/circuits/ghosts/south-rr_targa.bin",
       "purpose": "Game AI reference lap captured on south with stock rr_targa in Comfort",
       "name": "Road · south-rr_targa.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,
@@ -1741,8 +1759,8 @@
       "path": "public/circuits/ghosts/south-rr_classic.bin",
       "purpose": "Game AI reference lap captured on south with stock rr_classic in Comfort",
       "name": "Road · south-rr_classic.bin",
-      "sourceUrl": "https://github.com/SaehwanPark/redline-fare/blob/main/dev/competition/references.ts",
-      "author": "Redline Fare contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/blob/main/dev/competition/references.ts",
+      "author": "Drive, Let's Drive! contributors · © OpenStreetMap contributors · ©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten bearbeitet]",
       "license": "MIT (simulation output) · ODbL-1.0 (roads) + dl-de/by-2-0 (terrain)",
       "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
       "modified": false,

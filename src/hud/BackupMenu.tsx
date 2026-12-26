@@ -24,8 +24,8 @@ interface Candidate {
 }
 
 const FILE_ERRORS = {
-  format: 'Choose a valid Redline Fare JSON backup.',
-  version: 'This backup needs a different version of Redline Fare.',
+  format: "Choose a valid Drive, Let's Drive! JSON backup.",
+  version: "This backup needs a different version of Drive, Let's Drive!",
   size: 'That file is too large. Backups can be up to 6 MiB.',
   checksum: 'This file has changed since it was downloaded. Choose another copy.',
   unavailable: 'Chrome could not verify this file. Open the game over HTTPS or localhost.',

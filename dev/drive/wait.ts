@@ -1,5 +1,8 @@
+import { mkdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { lab, capture } from './lab';
+const folder = process.argv.includes('--brand') ? '61c/results' : '52a';
+mkdirSync('artifacts/drive/' + folder, { recursive: true });
 const site = await lab();
 try {
   for (const gl of [false, true])
@@ -23,7 +26,7 @@ try {
           height: width === 800 ? 500 : width === 1440 ? 900 : 1080,
         });
         await page.screenshot({
-          path: 'artifacts/drive/52a/' + id + '-' + width + '-settings.jpg',
+          path: 'artifacts/drive/' + folder + '/' + id + '-' + width + '-settings.jpg',
         });
       }
       await page.setViewportSize({ width: 800, height: 500 });
@@ -71,7 +74,7 @@ try {
               width,
               height: width === 800 ? 500 : width === 1440 ? 900 : 1080,
             });
-            const check = await capture(page, '52a', id + '-waiting-' + width, [
+            const check = await capture(page, folder, id + '-waiting-' + width, [
               '.ct-banner',
               '.ct-duel-clock',
               '.mp-speed,.ct-speed',
@@ -82,6 +85,25 @@ try {
           await page.keyboard.press('r');
         }
         await page.locator('.ct-result').waitFor();
+        if (process.argv.includes('--brand')) {
+          const dialog = page.locator('.ct-result [role=dialog]');
+          const headline = await dialog.locator('h2').innerText();
+          assert.equal(await dialog.getAttribute('aria-label'), headline);
+          assert.match(await dialog.innerText(), en ? /pass/i : /추월/);
+          assert(!(await dialog.innerText()).match(/Philadelphia|필라델피아|Broad Street/));
+          for (const width of [800, 1440, 1920]) {
+            await page.setViewportSize({
+              width,
+              height: width === 800 ? 500 : width === 1440 ? 900 : 1080,
+            });
+            const screen = await capture(page, folder, id + '-finish-' + Number(on) + '-' + width, [
+              '.ct-result section',
+              '.ct-verdict',
+            ]);
+            assert(screen.calls <= 100);
+          }
+          await page.setViewportSize({ width: 800, height: 500 });
+        }
         assert.deepEqual(
           await page.evaluate(() => {
             const j = window.driveBattle.judge;

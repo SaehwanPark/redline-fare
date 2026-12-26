@@ -1,8 +1,8 @@
 # 필라델피아 거리와 교통 · 1.29.0
 
-[Phase 15 기준](artwork.md#phase-15) · [PR #121](https://github.com/SaehwanPark/redline-fare/pull/121) · [거리·교통·영업 원자료](metrics/1.29.0-city-checks.json.gz) · [10장면과 도심 프레임](metrics/1.29.0-art.json.gz) · [북쪽 주야간 프레임](metrics/1.29.0-circuit-performance.json.gz)
+[Phase 15 기준](artwork.md#phase-15) · [PR #121](https://github.com/SaehwanPark/drive-lets-drive/pull/121) · [거리·교통·영업 원자료](metrics/1.29.0-city-checks.json.gz) · [10장면과 도심 프레임](metrics/1.29.0-art.json.gz) · [북쪽 주야간 프레임](metrics/1.29.0-circuit-performance.json.gz)
 
-[구현 0e3ac3d](https://github.com/SaehwanPark/redline-fare/commit/0e3ac3d8463405b653ae31c189172cadca184744)과 [1.28.0](art-circuits.md)을 Apple M3 Max, Chrome 159.0.8154.108에서 비교했다. ZIP은 32파일, 5,065,266바이트, SHA-256 `ebf6b41bffb8458cc70e60e932cfd12314804cffa4b10293517885a66bdfd893`이다. 두 경로 모두 콜드 로딩 9응답, 전송 2,201,979바이트, 정적 파일 10.15MiB다. 라이선스 73개 항목, 고지문과 지도 다운로드를 원본과 대조했다.
+[구현 0e3ac3d](https://github.com/SaehwanPark/drive-lets-drive/commit/0e3ac3d8463405b653ae31c189172cadca184744)과 [1.28.0](art-circuits.md)을 Apple M3 Max, Chrome 159.0.8154.108에서 비교했다. ZIP은 32파일, 5,065,266바이트, SHA-256 `ebf6b41bffb8458cc70e60e932cfd12314804cffa4b10293517885a66bdfd893`이다. 두 경로 모두 콜드 로딩 9응답, 전송 2,201,979바이트, 정적 파일 10.15MiB다. 라이선스 73개 항목, 고지문과 지도 다운로드를 원본과 대조했다.
 
 ## #108 · 시청과 점포
 
@@ -110,7 +110,7 @@ node scripts/art-review.mjs 1.29.0
 node scripts/art-city-checks.mjs 1.29.0
 ```
 
-원본은 npm, Chrome, FFmpeg, cwebp로 만든다. [1.28.0의 10장면과 접촉 자료](art-circuits.md#replay)를 `base`로 둔다. 기준 쪽은 [관찰 도구만 추가한 c70f5cd](https://github.com/SaehwanPark/redline-fare/commit/c70f5cd62df3ca0eb41cbb04f3022f0feba0553c), 후보는 위의 구현 커밋을 각각 새 디렉터리에 둔다. 양쪽에서 `npm ci`, `npm run package:release` 후 ZIP 해시를 확인한다. 기준 쪽의 `dev/art/shop-visibility.ts`는 후보의 알파 처리 버전으로 맞추고, 아래 명령에 쓰는 `scripts/art-city-*.mjs`와 `scripts/art-shops.mjs`는 근거를 추가한 PR의 파일을 후보에 둔다. 이 도구들은 배포본에 포함되지 않는다. `base`, `masks`, `run`은 절대 경로이며 `masks`와 `run`은 새 폴더다.
+원본은 npm, Chrome, FFmpeg, cwebp로 만든다. [1.28.0의 10장면과 접촉 자료](art-circuits.md#replay)를 `base`로 둔다. 기준 쪽은 [관찰 도구만 추가한 c70f5cd](https://github.com/SaehwanPark/drive-lets-drive/commit/c70f5cd62df3ca0eb41cbb04f3022f0feba0553c), 후보는 위의 구현 커밋을 각각 새 디렉터리에 둔다. 양쪽에서 `npm ci`, `npm run package:release` 후 ZIP 해시를 확인한다. 기준 쪽의 `dev/art/shop-visibility.ts`는 후보의 알파 처리 버전으로 맞추고, 아래 명령에 쓰는 `scripts/art-city-*.mjs`와 `scripts/art-shops.mjs`는 근거를 추가한 PR의 파일을 후보에 둔다. 이 도구들은 배포본에 포함되지 않는다. `base`, `masks`, `run`은 절대 경로이며 `masks`와 `run`은 새 폴더다.
 
 ```bash
 # 1.28.0 비교 체크아웃

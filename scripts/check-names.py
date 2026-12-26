@@ -32,8 +32,16 @@ MEDIA = {
   "dev/duel/night.ts": 1, "scripts/art-reel-pair.mjs": 4,
   "scripts/art-reel-slate.mjs": 1, "scripts/duel-cut.mjs": 2, "scripts/render-radio.mjs": 2,
 }
-# Bounded 61B snapshot of the display text and links assigned to 61C.
-PRESENTATION = json.loads((ROOT / "docs/data/drive/61b/labels.json").read_text())
+# Limit historical names to reviewed works, archived releases and migration notes.
+LEGACY = ("redline-fare", "philly-fare")
+RECORDS = {
+  "CHANGELOG.md": 3, "docs/drive.md": 9, "docs/drive-rename.md": 2,
+  "docs/quality.md": 1, "docs/art-reference.md": 6, "docs/art-motion-replay.md": 1,
+  "docs/art-release.md": 2, "docs/human-playtest.md": 3,
+  "docs/validation-0.4.1.md": 7, "docs/validation-1.0.0.md": 5,
+  "docs/validation-1.9.1.md": 2, "docs/track-duel-results.md": 3,
+}
+ARCHIVE = re.compile(r"-(?:1\.\d+\.\d+|\$\w+|\*|버전)\.zip")
 counts = Counter()
 errors = []
 
@@ -56,32 +64,36 @@ def scan(path, data, bundled=False):
     del lower
   hits = []
   for m in NAME.finditer(text.lower()):
-    if RPM.search(text[max(0, m.start()-5):m.end()+5]):
+    if RPM.search(text[max(0, m.start()-5):m.end()+5]) or text[m.start()-3:m.end()] == "엔진 레드라인":
       counts["rpm"] += 1
     else:
       hits.append(m)
   if not hits:
     return
-  if not bundled and (path.startswith(("docs/data/", "docs/metrics/")) or path == "CHANGELOG.md"):
+  if not bundled and (path.startswith(("docs/data/", "docs/metrics/"))):
     counts["history"] += len(hits)
     return
-  if not bundled and path == "scripts/check-names.py" and len(hits) == 5:
-    counts["checker"] += 5
+  if not bundled and path == "scripts/check-names.py" and len(hits) == 3:
+    counts["checker"] += 3
     return
   if path == "LICENSE" and len(hits) == 1 and "Saehwan Park and Redline Fare contributors" in source:
     counts["copyright"] += 1
     return
-  if bundled and path.endswith(".js"):
+  if bundled and (path.endswith(".js") or path == "index.html"):
     # Only a quoted storage prefix, never an application symbol or title.
-    key = "zip/javascript"
-    bound = [m for m in hits if m.group() in ("redline-fare", "philly-fare")
+    key = "zip/" + path
+    bound = [m for m in hits if m.group() in LEGACY
              and text[m.start()-1] in "'\"`" and text[m.end():m.end()+1] in ("'", '"', "`", ":")]
+    if path == "index.html":
+      prefix = json.dumps(["drive-lets-drive", *LEGACY], separators=(",", ":"))
+      if "for (const id of " + prefix + ")" not in text or len(bound) != 2:
+        errors.append(("unexpected language lookup", path))
     counts["wire"] += len(bound)
     hits = [m for m in hits if m not in bound]
   else:
     key = ("zip/" if bundled else "") + path
   if not bundled and path in COMPAT:
-    valid = [m for m in hits if m.group() in ("redline-fare", "philly-fare")]
+    valid = [m for m in hits if m.group() in LEGACY]
     if len(valid) == COMPAT[path]:
       counts["compat"] += len(valid)
       hits = [m for m in hits if m not in valid]
@@ -90,8 +102,15 @@ def scan(path, data, bundled=False):
     return
   if not hits:
     return
-  if len(hits) == PRESENTATION.get(key):
-    counts["61c"] += len(hits)
+  if not bundled and path.startswith("docs/") and path.endswith(".md") and not path.startswith("docs/validation-"):
+    # Historical ZIP names are part of the reproduction command.
+    archives = [m for m in hits if m.group() in LEGACY and ARCHIVE.match(text, m.end())]
+    counts["archives"] += len(archives)
+    hits = [m for m in hits if m not in archives]
+  if not hits:
+    return
+  if not bundled and len(hits) == RECORDS.get(path):
+    counts["records"] += len(hits)
     return
   errors.append((key, len(hits), hits[0].group(), text.count('\n', 0, hits[0].start())))
 
@@ -106,7 +125,7 @@ if len(sys.argv) > 1:
   with ZipFile(archive) as bundle:
     for item in bundle.infolist():
       scan(item.filename, bundle.read(item), True)
-  if counts["wire"] != 3:
+  if counts["wire"] != 5:
     errors.append(("storage literals in ZIP", counts["wire"]))
 print(json.dumps({**counts, "unlisted": len(errors)}, sort_keys=True))
 if errors:

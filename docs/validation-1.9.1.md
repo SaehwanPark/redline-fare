@@ -1,19 +1,19 @@
 # Redline Fare 1.9.1 · 출시 후 개선 검증
 
-[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/) · [이슈별 전후 측정](quality.md) · [같은 장면과 프레임 간격](visual-comparison.md) · [최초 출시 기록](validation-1.0.0.md)
+[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/drive-lets-drive/) · [이슈별 전후 측정](quality.md) · [같은 장면과 프레임 간격](visual-comparison.md) · [최초 출시 기록](validation-1.0.0.md)
 
-2026년 12월 20일에 [#20~#28의 변경](quality.md)과 [후속 수정 #39](https://github.com/SaehwanPark/redline-fare/pull/39)를 함께 점검했다. 자동 주행으로 확인한 범위는 조작에 대한 반응, 경로, 정산과 화면이다. 손맛·재미와 실제 스크린 리더 사용 경험은 별도 평가로 남겨 두었다.
+2026년 12월 20일에 [#20~#28의 변경](quality.md)과 [후속 수정 #39](https://github.com/SaehwanPark/drive-lets-drive/pull/39)를 함께 점검했다. 자동 주행으로 확인한 범위는 조작에 대한 반응, 경로, 정산과 화면이다. 손맛·재미와 실제 스크린 리더 사용 경험은 별도 평가로 남겨 두었다.
 
 ## 실행 환경과 배포 ZIP
 
 - Apple M3 Max, macOS 27.3, Google Chrome 159.0.8154.108. 기본 WebGPU와 `navigator.gpu`를 사용할 수 없는 경우의 WebGL2 폴백을 각각 확인했다. 성능 수치는 이 기기에서 측정했다.
-- [검사한 코드](https://github.com/SaehwanPark/redline-fare/commit/f1d797fb4b864dbe8370343531df4c136f1a3a16)를 기준으로 `npm run verify`에서 포맷·린트·타입 검사, 32개 파일의 테스트 129개, 프로덕션 빌드와 모듈 경계 검사를 통과했다. 개발용 MCP와 계측 모듈의 배포 번들 유입은 0건이다.
+- [검사한 코드](https://github.com/SaehwanPark/drive-lets-drive/commit/f1d797fb4b864dbe8370343531df4c136f1a3a16)를 기준으로 `npm run verify`에서 포맷·린트·타입 검사, 32개 파일의 테스트 129개, 프로덕션 빌드와 모듈 경계 검사를 통과했다. 개발용 MCP와 계측 모듈의 배포 번들 유입은 0건이다.
 - Node.js 22.24.0과 26.15.1에서 `npm run package:release`로 만든 ZIP이 바이트까지 같았다. `philly-fare-1.9.1.zip`은 4,095,932바이트이며 SHA-256은 `571731f2cb164da65ce3b38805f4248f96654dc5a261b4d019b8bbd4c13084b7`이다.
 - 압축을 푼 19개 파일은 총 8,448,879바이트로 `dist`와 일치했다. 캐시 없는 로컬 Chrome의 첫 화면은 두 렌더러 모두 응답 9개, 전송량 2,128,539바이트였다. 라디오는 사용자 입력 후 불러온다.
 
 ## 저장 파일과 언어
 
-1. [1.0.0 출시 ZIP](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)에서 당시의 `test:journeys`로 생성한 기록을 복원했다. 20회 정산 후 잔액은 $27이고 FF Compact 터보 1단계와 RR Classic을 보유했다. 기기 설정에서 마우스 조향, 성능 우선, 안내 끄기, 음소거를 선택하고 백업을 내보냈다.
+1. [1.0.0 출시 ZIP](https://github.com/SaehwanPark/drive-lets-drive/releases/tag/v1.0.0)에서 당시의 `test:journeys`로 생성한 기록을 복원했다. 20회 정산 후 잔액은 $27이고 FF Compact 터보 1단계와 RR Classic을 보유했다. 기기 설정에서 마우스 조향, 성능 우선, 안내 끄기, 음소거를 선택하고 백업을 내보냈다.
 2. Chrome의 같은 출처에서 배포 폴더를 1.9.1로 교체하고 새로고침했다. 기존 감도는 WebGPU 50%, WebGL2 150%로 유지됐고 기기별로 저장해 둔 설정과 진행도가 같았다. 언어는 한국어, 새 보조 설정은 세 항목 모두 100%로 시작했다.
 3. 영어로 전환해 자세 안정화를 0%로 바꾼 후 조작만 초기화했다. 마우스 감도는 75%가 됐고, 새로고침 후에도 안정화 0%와 영어가 유지됐다. 두 버전에서 내보낸 백업 파일은 바이트까지 같았다.
 

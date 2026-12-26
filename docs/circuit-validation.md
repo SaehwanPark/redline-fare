@@ -1,6 +1,6 @@
 # 솔로 서킷 검증
 
-[1.25.0 통합 검증](circuit-release.md) · [자료 출처와 상업 출시 검토](circuit-sources.md) · [구현 계획](https://github.com/SaehwanPark/redline-fare/pull/70). 사람의 주행감 평가는 미실시. 수치는 자동 운전과 Chrome 동작 검사 결과다.
+[1.25.0 통합 검증](circuit-release.md) · [자료 출처와 상업 출시 검토](circuit-sources.md) · [구현 계획](https://github.com/SaehwanPark/drive-lets-drive/pull/70). 사람의 주행감 평가는 미실시. 수치는 자동 운전과 Chrome 동작 검사 결과다.
 
 ## Phase 6 · 1.20.1
 
@@ -33,7 +33,7 @@
 
 - `npm run test:circuit -- --track=gp --record` 순정 24/24 유효, 205.540~223.710초. 고정 입력 재생 포함. `tests/circuit-time.test.ts`에서 20Hz와 120Hz의 랩·구간·델타 일치, 정지·역방향·고도·누락·복구를 확인한다.
 - `npm run test:browser:circuit` Chrome 159, 800×500, 한국어 신규 WebGPU 및 영어 기취득 WebGL2. 순정 RR Classic Sport. 실제 세션에 임시 빌드에서만 120Hz 운전자 입력을 주입한다. 네트워크 오류 재시도, 일시정지 후 복구 무효, 다음 유효 랩 206.016633초 일치, 재접속, 재시작, 자유 주행 복귀와 커리어 원문 불변. `artifacts/browser/circuits/gp`에 양쪽의 출발선·헤어핀·시케인 화면과 계측을 남긴다.
-- `redline-fare:lap`은 코스·팩·물리 버전, 차종·모드·부품·보조·조작 설정으로 구분한다. 시간대는 시각 차이만 있어 통합한다. 초기 랩이나 최고 기록이 없을 때 델타를 숨긴다. 손상·용량 부족 시 해당 기록을 생략하거나 세션에만 유지한다. `tests/circuit-store.test.ts`로 검증한다.
+- `drive-lets-drive:lap`은 코스·팩·물리 버전, 차종·모드·부품·보조·조작 설정으로 구분한다. 시간대는 시각 차이만 있어 통합한다. 초기 랩이나 최고 기록이 없을 때 델타를 숨긴다. 손상·용량 부족 시 해당 기록을 생략하거나 세션에만 유지한다. `tests/circuit-store.test.ts`로 검증한다.
 
 ## Phase 8 · 1.22.0
 

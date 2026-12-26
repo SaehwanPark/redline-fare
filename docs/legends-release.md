@@ -1,6 +1,6 @@
 # Legends 1.40.1 통합 검증
 
-[Phase 25 기준](legends.md#phase-25) · [이슈 #142](https://github.com/SaehwanPark/redline-fare/issues/142) · [검증 PR #150](https://github.com/SaehwanPark/redline-fare/pull/150) · [재현 절차](legends-release-replay.md) · [구간표](legends-sectors.md)
+[Phase 25 기준](legends.md#phase-25) · [이슈 #142](https://github.com/SaehwanPark/drive-lets-drive/issues/142) · [검증 PR #150](https://github.com/SaehwanPark/drive-lets-drive/pull/150) · [재현 절차](legends-release-replay.md) · [구간표](legends-sectors.md)
 
 **1.40.1 ZIP을 출시 후보로 채택했다.** [Phase 25 필수 검사](legends.md#phase-25)에서 실패·미실행·미해결 결함은 각각 0건이다. [외부 배포와 상업 출시는 별도로 결정한다.](#scope)
 
@@ -15,7 +15,7 @@
 | 항목 | 비교 기준 | Legends 후보 |
 | --- | --- | --- |
 | 버전 | [1.39.0](art-release.md#baseline) | 1.40.1 |
-| 게임 소스 | [298b6f0](https://github.com/SaehwanPark/redline-fare/commit/298b6f05abce9515a2ca8025327fde7881c6d733) | [3de8b73](https://github.com/SaehwanPark/redline-fare/commit/3de8b73270ac6c829c297d099bf95e2cb2452102) |
+| 게임 소스 | [298b6f0](https://github.com/SaehwanPark/drive-lets-drive/commit/298b6f05abce9515a2ca8025327fde7881c6d733) | [3de8b73](https://github.com/SaehwanPark/drive-lets-drive/commit/3de8b73270ac6c829c297d099bf95e2cb2452102) |
 | ZIP | 5,145,086B | 5,755,199B |
 | 정적 파일 | 32개, 10,859,932B | 49개, 11,625,646B |
 
@@ -216,15 +216,15 @@ Apple M3 Max, macOS 27.3 arm64, Node 26.15.1, 단일 스레드 Rapier 0.21.0과 
 
 | 이슈 | 머지한 변경 | 확인할 근거 |
 | --- | --- | --- |
-| [#135](https://github.com/SaehwanPark/redline-fare/issues/135) | [#143](https://github.com/SaehwanPark/redline-fare/pull/143) · `f38df8f` | [자료·측정 지점·허용폭](legends-reference.md) |
-| [#136](https://github.com/SaehwanPark/redline-fare/issues/136) | [#144](https://github.com/SaehwanPark/redline-fare/pull/144) · `462327d` | [400km/h 시험, 물리 3 격리](legends-physics.md) |
-| [#137](https://github.com/SaehwanPark/redline-fare/issues/137) | [#145](https://github.com/SaehwanPark/redline-fare/pull/145) · `ed27b68` | [두 후륜 차량의 기록 차이](legends-manthey.md) |
-| [#138](https://github.com/SaehwanPark/redline-fare/issues/138) | [#146](https://github.com/SaehwanPark/redline-fare/pull/146) · `656a5e2` | [전동 구동과 회생·마찰 제동](legends-electric.md) |
-| [#139](https://github.com/SaehwanPark/redline-fare/issues/139) | [#147](https://github.com/SaehwanPark/redline-fare/pull/147) · `ccce78e` | [V6 에너지와 가변 공력](legends-hybrid.md) |
-| [#140](https://github.com/SaehwanPark/redline-fare/issues/140) | [#148](https://github.com/SaehwanPark/redline-fare/pull/148) · `d9b4f1d` | [V4 최고속도와 정상부 접지](legends-sprint.md) |
-| [#141](https://github.com/SaehwanPark/redline-fare/issues/141) | [#149](https://github.com/SaehwanPark/redline-fare/pull/149) · `dbb4216` | [기록 도전과 15개 AI 고스트](legends-challenge.md) |
+| [#135](https://github.com/SaehwanPark/drive-lets-drive/issues/135) | [#143](https://github.com/SaehwanPark/drive-lets-drive/pull/143) · `f38df8f` | [자료·측정 지점·허용폭](legends-reference.md) |
+| [#136](https://github.com/SaehwanPark/drive-lets-drive/issues/136) | [#144](https://github.com/SaehwanPark/drive-lets-drive/pull/144) · `462327d` | [400km/h 시험, 물리 3 격리](legends-physics.md) |
+| [#137](https://github.com/SaehwanPark/drive-lets-drive/issues/137) | [#145](https://github.com/SaehwanPark/drive-lets-drive/pull/145) · `ed27b68` | [두 후륜 차량의 기록 차이](legends-manthey.md) |
+| [#138](https://github.com/SaehwanPark/drive-lets-drive/issues/138) | [#146](https://github.com/SaehwanPark/drive-lets-drive/pull/146) · `656a5e2` | [전동 구동과 회생·마찰 제동](legends-electric.md) |
+| [#139](https://github.com/SaehwanPark/drive-lets-drive/issues/139) | [#147](https://github.com/SaehwanPark/drive-lets-drive/pull/147) · `ccce78e` | [V6 에너지와 가변 공력](legends-hybrid.md) |
+| [#140](https://github.com/SaehwanPark/drive-lets-drive/issues/140) | [#148](https://github.com/SaehwanPark/drive-lets-drive/pull/148) · `d9b4f1d` | [V4 최고속도와 정상부 접지](legends-sprint.md) |
+| [#141](https://github.com/SaehwanPark/drive-lets-drive/issues/141) | [#149](https://github.com/SaehwanPark/drive-lets-drive/pull/149) · `dbb4216` | [기록 도전과 15개 AI 고스트](legends-challenge.md) |
 
-신규 차량과 일반 차량의 마지막 [브라우저 집계와 결과](https://github.com/SaehwanPark/redline-fare/commit/bf9da28d3d11dcd43461f838810bb6edc6b1f83f)를 포함한 [검증 PR #150](https://github.com/SaehwanPark/redline-fare/pull/150)에서 이슈 #142를 마무리했다.
+신규 차량과 일반 차량의 마지막 [브라우저 집계와 결과](https://github.com/SaehwanPark/drive-lets-drive/commit/bf9da28d3d11dcd43461f838810bb6edc6b1f83f)를 포함한 [검증 PR #150](https://github.com/SaehwanPark/drive-lets-drive/pull/150)에서 이슈 #142를 마무리했다.
 
 ### 검사 중 발견한 문제
 

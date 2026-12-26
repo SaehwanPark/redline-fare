@@ -1,10 +1,12 @@
-# Redline Fare (`redline-fare`)
+# 운전하자운전 · Drive, Let's Drive!
+
+[![운전하자운전 · 필라델피아, 뉘르부르크링, 하루나산](public/drive-card.jpg)](https://saehwanpark.github.io/drive-lets-drive/)
 
 필라델피아에서는 승객을 태우고 차고를 채우세요. 뉘르부르크링에서는 기록에 도전하거나 최대 8대로 레이스를 펼칠 수 있습니다. 하루나산에서는 오르막과 내리막의 헤어핀을 공략하고 상대를 추월해 보세요. **운전 연습**에서 가속과 제동부터 익혀도 좋습니다.
 
-[운전하자운전으로 옮기기](docs/drive-rename.md)에서 영문명 **Drive, Let's Drive!**와 새 주소로 옮길 때 보관할 기록을 확인할 수 있습니다.
+**[이전 사용자 안내](docs/drive-rename.md)** · 기존 즐겨찾기를 [새 주소](https://saehwanpark.github.io/drive-lets-drive/)로 바꾸세요. 같은 Chrome 프로필로 열면 이전 기록과 설정을 읽어 옵니다. 브라우저 데이터를 지우기 전에 **백업**에서 진행과 트로피를 파일로 받아 두세요.
 
-**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/)** · [하루나산 주행](docs/haruna.md#주행-방법) · [서킷 조작과 첫 바퀴](docs/circuit-driving.md) · [첫 운행과 저장](#첫-운행과-저장)
+**[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/drive-lets-drive/)** · [하루나산 주행](docs/haruna.md#주행-방법) · [서킷 조작과 첫 바퀴](docs/circuit-driving.md) · [첫 운행과 저장](#첫-운행과-저장)
 
 **산길 주행**(`H`)에서 [일본 군마현 하루나산](docs/haruna.md) 정상과 이카호 사이 9.307km를 달려 보세요. 솔로와 배틀에서 순정 일반차 8대, [스포츠 5대](docs/haruna-cars.md)와 Legends 5대를 면허 없이 선택할 수 있습니다. 처음이라면 **솔로 → 연습 · 연속 헤어핀**에서 `N`으로 코너 안내를 켜고 제동 시점을 익혀 보세요. 타임 어택에서는 `G`로 개인 고스트를 켜고 끌 수 있습니다.
 
@@ -26,17 +28,17 @@
 
 | 필라델피아 · 올드 시티 야간 승차 | 노르트슐라이페 · 카루셀 진입 |
 | --- | --- |
-| [![거리 조명 아래 손을 든 승객 앞으로 접근하는 해치백](docs/images/art/1.39.0/old-city-webgpu.png)](https://saehwanpark.github.io/redline-fare/) | [![콘크리트 경사를 따라 좌회전하는 전륜구동 해치백](docs/images/art/1.39.0/S4-webgpu.png)](https://saehwanpark.github.io/redline-fare/) |
+| [![거리 조명 아래 손을 든 승객 앞으로 접근하는 해치백](docs/images/art/1.39.0/old-city-webgpu.png)](https://saehwanpark.github.io/drive-lets-drive/) | [![콘크리트 경사를 따라 좌회전하는 전륜구동 해치백](docs/images/art/1.39.0/S4-webgpu.png)](https://saehwanpark.github.io/drive-lets-drive/) |
 
 [같은 조작으로 달린 열 장면 비교](docs/art-release.md#views) · [게임 소리가 담긴 주행 영상 7편](docs/art-release.md#clips) · [합류로에서 만나는 차량과 등화](docs/art-traffic.md)
 
-[미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [같은 거리의 전후 화면](docs/visual-comparison.md)에서 바뀐 차체와 상점, 가로수와 야간 조명을 볼 수 있습니다.
+[미니 시티](https://saehwanpark.github.io/drive-lets-drive/?track=mini_city)에서는 차량과 부품을 무료로 바꿔 볼 수 있습니다. [회색 트랙](https://saehwanpark.github.io/drive-lets-drive/?track=whitebox)에서는 조향과 제동을 연습할 수 있습니다. [같은 거리의 전후 화면](docs/visual-comparison.md)에서 바뀐 차체와 상점, 가로수와 야간 조명을 볼 수 있습니다.
 
 **사람 주행 평가는 비동기·선택 사항입니다.** 직접 주행, 외부 평가, 차명 비공개 비교는 원할 때 별도로 진행합니다. [로드맵](docs/roadmap.md)에서 단계별 통과 조건을 확인할 수 있습니다.
 
 ## 로컬에서 실행하기
 
-설치 없이 [웹 버전](https://saehwanpark.github.io/redline-fare/)을 열 수 있습니다. 로컬에서 실행하려면 Node.js와 Python 3를 준비하고 저장소 루트에서 아래 명령을 실행한 뒤 [로컬 게임](http://127.0.0.1:8751/)을 여세요. 빌드한 ZIP은 `artifacts/`에 있습니다.
+설치 없이 [웹 버전](https://saehwanpark.github.io/drive-lets-drive/)을 열 수 있습니다. 로컬에서 실행하려면 Node.js와 Python 3를 준비하고 저장소 루트에서 아래 명령을 실행한 뒤 [로컬 게임](http://127.0.0.1:8751/)을 여세요. 빌드한 ZIP은 `artifacts/`에 있습니다.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -46,7 +48,7 @@ python3 -m zipfile -e "artifacts/drive-lets-drive-$version.zip" "artifacts/game-
 python3 -m http.server 8751 --bind 127.0.0.1 --directory "artifacts/game-$version"
 ```
 
-서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 영업 기록과 무충돌 완주 트로피는 **백업**(영어판 **Backups**)으로 옮길 수 있습니다. 산길과 서킷의 기록·고스트, 챔피언십과 라이벌 진행은 주행한 사이트에 남습니다. 이전 타이틀의 영어판 [v1.0.0](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)은 도심 주행만 포함합니다.
+서버를 종료하려면 터미널에서 `Ctrl+C`를 누르세요. 8751번 포트가 이미 사용 중이라면 명령과 주소에서 모두 같은 빈 포트로 변경하세요. GitHub Pages와 로컬 주소는 저장 공간이 다릅니다. 영업 기록과 무충돌 완주 트로피는 **백업**(영어판 **Backups**)으로 옮길 수 있습니다. 산길과 서킷의 기록·고스트, 챔피언십과 라이벌 진행은 주행한 사이트에 남습니다. 이전 타이틀의 영어판 [v1.0.0](https://github.com/SaehwanPark/drive-lets-drive/releases/tag/v1.0.0)은 도심 주행만 포함합니다.
 
 **필라델피아 거리** · [네 구역의 주행 화면](docs/art-city.md)에서 브로드의 시청과 올드 시티의 쇼윈도, 강 건너 스카이라인을 확인하세요. 기둥을 쓰러뜨리면 불빛과 거리명도 함께 사라집니다.
 
@@ -68,9 +70,11 @@ python3 -m http.server 8751 --bind 127.0.0.1 --directory "artifacts/game-$versio
 
 ### 소스에서 개발하기
 
-Node.js 22.24.0과 26.15.1에서 같은 게임 빌드를 확인했습니다.
+Node.js와 pnpm을 사용합니다. 새로 내려받을 때는 아래 주소를 사용하세요. 기존 작업본의 원격 주소는 [이전 안내](docs/drive-rename.md)에서 확인할 수 있습니다.
 
 ```bash
+git clone https://github.com/SaehwanPark/drive-lets-drive.git
+cd drive-lets-drive
 pnpm install --frozen-lockfile
 pnpm run dev
 ```
@@ -83,11 +87,11 @@ pnpm run dev
 
 처음이라면 **운전 연습**에서 자유롭게 달려 보세요. 영업 면허는 도심에서 승객을 태울 때만 필요합니다. **도심 주행**에서 `Enter`를 한 번 더 누르면 지금 응시할 시험을 시작합니다. 순정 Civic Hatch로 일곱 과목을 마치고 **도로주행 시험**에서 시험관을 태워 목적지에 내려 주면 영업 면허를 받습니다. 시간 제한은 없습니다. 실패한 구간은 `R`로 다시 도전하세요. 각 시험을 통과하면 단계가 저장됩니다. [드라이빙 센터와 면허 안내](docs/driving-center.md)에서 코스와 채점 기준을 확인할 수 있습니다.
 
-이미 유효한 기록이 있다면 면허가 있는 상태로 시작합니다. 같은 브라우저에서 같은 주소로 Redline Fare를 열면 이전 타이틀로 저장한 운행 기록과 설정을 자동으로 이어받습니다. 예전에 내려받은 JSON 백업도 **백업** 메뉴에서 불러올 수 있습니다.
+면허 기능이 생기기 전의 유효한 운송 기록은 면허 발급 상태로 이어집니다. 기존 면허가 있다면 취득 단계가 그대로 유지됩니다. **백업**에서 예전 JSON 파일을 불러와 차량·잔액을 비교한 뒤 복원할 수 있습니다. 구버전으로 옮겨야 한다면 현행 백업을 먼저 받아 두세요. 1.82.0용은 진행과 트로피를, 1.67.1용은 진행만 담습니다.
 
 첫 화면 오른쪽 위나 **설정**에서 한국어와 English를 바꿀 수 있습니다. 언어는 이 기기에 저장됩니다. 지도와 일치하도록 지명과 도로명은 현지 표기를 유지합니다.
 
-일반 접속은 새 시드로 시작합니다. [고정 시드로 시작](https://saehwanpark.github.io/redline-fare/?seed=20261219)하면 같은 첫 호출을 재현할 수 있습니다. 최근 세 운송에서 달린 길이 덜 겹치는 호출이 더 자주 나옵니다. [변경 사항과 측정값](docs/quality.md)을 참고하세요.
+일반 접속은 새 시드로 시작합니다. [고정 시드로 시작](https://saehwanpark.github.io/drive-lets-drive/?seed=20261219)하면 같은 첫 호출을 재현할 수 있습니다. 최근 세 운송에서 달린 길이 덜 겹치는 호출이 더 자주 나옵니다. [변경 사항과 측정값](docs/quality.md)을 참고하세요.
 
 1. 면허 발급 결과에서 **운행 시작**을 선택하고 첫 호출을 `F`로 수락하세요. 면허가 있다면 첫 화면의 **도심 주행 → 운행 시작**을 고르거나 `F`로 바로 수락할 수 있습니다.
 2. 미니맵과 화살표를 따라 파란 승차 지점으로 가세요. 보도에 승객이 손을 들고 기다립니다. 설 자리가 없는 곳은 파란 사람 아이콘을 찾으세요. 도로 방향에 맞춰 표시 구역에 시속 30km 이하로 들어가면 [자동으로 감속해 정차합니다](docs/art-braking.md). 가속 키를 누르고 있어도 정렬이 먼저 끝납니다. 멈춘 뒤 남은 대기를 건너뛰려면 가속 키를 계속 누르세요.
@@ -296,6 +300,6 @@ Playwright 검사에서 생성한 화면과 수치, 정산별 저장 비교 결�
 ## 배포 및 라이선스
 
 - push나 PR 생성·갱신·병합 시에는 검증과 배포가 자동으로 실행되지 않습니다. GitHub Actions에서 [Verify pull request](.github/workflows/verify-pr.yml)를 열고 **Run workflow**에서 검증할 브랜치를 선택합니다.
-- [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에 게시하려면 [Deploy GitHub Pages](.github/workflows/deploy-pages.yml)의 **Run workflow**에서 `main`을 선택합니다. 전체 검증이 통과하면 배포됩니다. itch.io 배포는 제품이 충분히 성숙한 다음 별도로 검토합니다.
+- [GitHub Pages](https://saehwanpark.github.io/drive-lets-drive/)에 게시하려면 [Deploy GitHub Pages](.github/workflows/deploy-pages.yml)의 **Run workflow**에서 `main`을 선택합니다. 전체 검증이 통과하면 배포됩니다. itch.io 배포는 제품이 충분히 성숙한 다음 별도로 검토합니다.
 - [서킷 자료와 상업 출시 검토](docs/circuit-sources.md#상업-출시-검토)에서 도로와 표고 원자료, 역사 복원 구간, 코스 명칭·윤곽과 차량 상표에 관한 확인 사항을 볼 수 있습니다.
 - 게임 코드와 자체 제작 에셋은 [MIT](LICENSE), 필라델피아 지도는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), Figtree는 [OFL 1.1](public/licenses/figtree/OFL.txt)입니다. 타이틀과 일시정지의 [제작 정보](docs/phase-5.md#credits)에서 지도·고지문을 내려받을 수 있습니다. [에셋별 출처](ASSETS_LICENSE.md)는 [매니페스트](assets-manifest.json)에서 자동 생성합니다.

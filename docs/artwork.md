@@ -1,4 +1,4 @@
-# Redline Fare 주행 화면과 몰입도 개선 계획
+# 운전하자운전 주행 화면과 몰입도 개선 계획
 
 **Phase 12~17 완료** · [1.39.0 최종 판정](art-release.md) · [열 장면 비교](art-release.md#views) · [주행 영상과 소리](art-release.md#clips) · [장면별 참고 화면과 관찰 기록](art-reference.md)
 
@@ -69,7 +69,7 @@
 
 기존 검사 · `npm run test:browser:streets` · `npm run compare:streets -- artifacts/quality/base artifacts/quality/candidate` · `npm run test:contacts -- --all-poles` · `npm run test:circuit -- --one --fault`
 
-#### [#97](https://github.com/SaehwanPark/redline-fare/issues/97) · 참고작과 실제 주행 10장면의 비교 기준 확정
+#### [#97](https://github.com/SaehwanPark/drive-lets-drive/issues/97) · 참고작과 실제 주행 10장면의 비교 기준 확정
 
 직접 선행 · 없음
 
@@ -78,16 +78,16 @@
 - 10곳 모두 비교 가능한 실게임 화면을 연결하거나 대체 출처를 확보한다. 포토 모드·홍보 렌더는 제외한다.
 - 조건이 다른 항목은 미판정으로 표시한다. 남쪽 코스의 1968년 자료와 창작 범위를 구분한다.
 
-#### [#98](https://github.com/SaehwanPark/redline-fare/issues/98) · 동일 입력으로 도심과 서킷 스크린샷 재현
+#### [#98](https://github.com/SaehwanPark/drive-lets-drive/issues/98) · 동일 입력으로 도심과 서킷 스크린샷 재현
 
-직접 선행 · [#97](https://github.com/SaehwanPark/redline-fare/issues/97)
+직접 선행 · [#97](https://github.com/SaehwanPark/drive-lets-drive/issues/97)
 
 기존 streets와 서킷 배포본 입력 재생기를 확장해 HUD 포함 무손실 화면과 촬영 조건을 저장한다. 기준 빌드와 후보를 나란히 보는 축소 비교표와 영역 확대를 지원한다.
 
 - 10장면 × Chrome 두 경로를 각각 두 번 재생해 틱·차량 상태·카메라·입력 일치를 확인하고 픽셀 편차를 남긴다.
 - 시드나 시점을 의도적으로 바꾼 입력을 비교에서 거부한다. 개발용 캡처 코드가 배포본에 포함되지 않는다.
 
-#### [#99](https://github.com/SaehwanPark/redline-fare/issues/99) · 도심 소품과 서킷 경계의 충돌·접지 기준선 감사
+#### [#99](https://github.com/SaehwanPark/drive-lets-drive/issues/99) · 도심 소품과 서킷 경계의 충돌·접지 기준선 감사
 
 직접 선행 · 없음
 
@@ -96,9 +96,9 @@
 - 기둥·나무·연석·벽·방호벽에 저속·고속, 정면·비스듬한 접근·근접 통과를 재생한다. 청크 경계와 고저차 교차부를 포함한다.
 - 차종별 반복 편차와 물체별 허용 오차를 근거와 함께 고정한다. 관통·허공 충돌·잘못된 노면 판정은 재현 입력을 남기고 해소한다.
 
-#### [#100](https://github.com/SaehwanPark/redline-fare/issues/100) · 기준 빌드와 시각·주행·성능 판정 절차 확정
+#### [#100](https://github.com/SaehwanPark/drive-lets-drive/issues/100) · 기준 빌드와 시각·주행·성능 판정 절차 확정
 
-직접 선행 · [#98](https://github.com/SaehwanPark/redline-fare/issues/98), [#99](https://github.com/SaehwanPark/redline-fare/issues/99)
+직접 선행 · [#98](https://github.com/SaehwanPark/drive-lets-drive/issues/98), [#99](https://github.com/SaehwanPark/drive-lets-drive/issues/99)
 
 1.25.0의 기존 자료와 신규 촬영을 구분하고 10장면 원본, 입력, 접촉 로그, 실제 프레임 간격과 재현 명령을 하나의 색인으로 연결한다.
 
@@ -113,27 +113,27 @@
 
 기존 검사 · `npm run test:straight` · `npm run test:cornering` · `npm run test:reaccel -- --balance` · `npm run test:circuit:diagnostics -- --case=exit`
 
-#### [#101](https://github.com/SaehwanPark/redline-fare/issues/101) · 대표 차량의 곡면·도장·유리 시안 비교
+#### [#101](https://github.com/SaehwanPark/drive-lets-drive/issues/101) · 대표 차량의 곡면·도장·유리 시안 비교
 
-직접 선행 · [#100](https://github.com/SaehwanPark/redline-fare/issues/100)
+직접 선행 · [#100](https://github.com/SaehwanPark/drive-lets-drive/issues/100)
 
 순정 FF 한 대의 후면과 펜더를 Three.js로 다듬고 동일 비례의 세미 리얼리즘과 단순화 시안을 브로드·GP·북쪽 야간에서 비교한다.
 
 - 도장과 유리의 반사 경계, 등화 식별, 패널 이음새를 확대해 채택 근거와 비용을 기록한다.
 - 차폭·축거·휠 중심·충돌 외곽과 입력 궤적이 유지된다. 양쪽 모두 보호 기준에 실패하면 재작업한다.
 
-#### [#102](https://github.com/SaehwanPark/redline-fare/issues/102) · 바퀴 접지와 서스펜션·차체 자세 동기화
+#### [#102](https://github.com/SaehwanPark/drive-lets-drive/issues/102) · 바퀴 접지와 서스펜션·차체 자세 동기화
 
-직접 선행 · [#100](https://github.com/SaehwanPark/redline-fare/issues/100)
+직접 선행 · [#100](https://github.com/SaehwanPark/drive-lets-drive/issues/100)
 
 접촉점과 현가 길이, 조향각, 피치·롤을 읽기 전용 스냅샷으로 표시한다. 급제동·연석·뱅크·정상 통과의 전후 틱을 캡처한다.
 
 - 8차종의 접지와 이륙을 구분하고 바퀴 부유·노면 파고듦·휠하우스 간섭을 기준 오차 안으로 맞춘다.
 - 동일 입력에서 바퀴별 하중·슬립·요 회전과 접촉 순서가 유지된다. 차체 연출이 물리 자세를 바꾸지 않는다.
 
-#### [#103](https://github.com/SaehwanPark/redline-fare/issues/103) · 8차종 외관·접촉 그림자 적용과 차량 검증
+#### [#103](https://github.com/SaehwanPark/drive-lets-drive/issues/103) · 8차종 외관·접촉 그림자 적용과 차량 검증
 
-직접 선행 · [#101](https://github.com/SaehwanPark/redline-fare/issues/101), [#102](https://github.com/SaehwanPark/redline-fare/issues/102)
+직접 선행 · [#101](https://github.com/SaehwanPark/drive-lets-drive/issues/101), [#102](https://github.com/SaehwanPark/drive-lets-drive/issues/102)
 
 채택한 표현을 8차종에 적용하고 추적·보닛 시점, NPC와 고스트, 차량 선택 이미지까지 점검한다.
 
@@ -150,36 +150,36 @@
 
 기존 검사 · `npm run test:circuit:practice -- --all` · `npm run test:browser:circuit -- --track=south --storage` · `npm run test:browser:circuit-budget`
 
-#### [#104](https://github.com/SaehwanPark/redline-fare/issues/104) · 세 코스 노면 재질과 연석 접지 경계 정합성 개선
+#### [#104](https://github.com/SaehwanPark/drive-lets-drive/issues/104) · 세 코스 노면 재질과 연석 접지 경계 정합성 개선
 
-직접 선행 · [#103](https://github.com/SaehwanPark/redline-fare/issues/103)
+직접 선행 · [#103](https://github.com/SaehwanPark/drive-lets-drive/issues/103)
 
 아스팔트·콘크리트·잔디·연석에 마모와 고무 흔적을 넣고 코스 공용 단면에 맞춘다.
 
 - 세 코스 좌우 경계 통과 시 화면 경계와 바퀴별 표면 태그·높이·접촉음 전환을 대조한다.
 - 카루셀과 GP 제동 구간에서 가짜 경계가 없고 노면 그립·랩 유효 판정은 동일하다.
 
-#### [#105](https://github.com/SaehwanPark/redline-fare/issues/105) · 방호벽·펜스와 시대별 서킷 시설 개선
+#### [#105](https://github.com/SaehwanPark/drive-lets-drive/issues/105) · 방호벽·펜스와 시대별 서킷 시설 개선
 
-직접 선행 · [#103](https://github.com/SaehwanPark/redline-fare/issues/103)
+직접 선행 · [#103](https://github.com/SaehwanPark/drive-lets-drive/issues/103)
 
 GP 피트와 북쪽 금속 방호벽, 남쪽 목재 벽과 볏짚 등 시설을 구분한다. 접근 가능한 면의 충돌 분류와 배치 원본을 연결한다.
 
 - 세 코스 방호벽을 정면·사선·스침으로 시험해 이음새와 청크 경계의 관통·걸림·허공 접촉이 없다.
 - 접촉 위치·충격량·충돌 후 속도와 회전이 기준을 만족한다. 남쪽 시설의 고증과 창작을 기록한다.
 
-#### [#106](https://github.com/SaehwanPark/redline-fare/issues/106) · 숲과 지형의 깊이·원경 전환 개선
+#### [#106](https://github.com/SaehwanPark/drive-lets-drive/issues/106) · 숲과 지형의 깊이·원경 전환 개선
 
-직접 선행 · [#103](https://github.com/SaehwanPark/redline-fare/issues/103)
+직접 선행 · [#103](https://github.com/SaehwanPark/drive-lets-drive/issues/103)
 
 북쪽 숲길과 남쪽 계곡의 수종·수관 높이·사면을 변주하고 거리별 표현과 가시 범위를 조정한다.
 
 - 고속 접근과 헤어핀 양방향의 연속 틱 정지 화면에서 나무의 차로 침범·지형 구멍·거리 전환 시 물체 소실이 없다.
 - 제동 표지·정상 너머 출구·고스트 가림이 늘지 않고 접근 가능한 나무의 충돌 분류가 누락되지 않는다.
 
-#### [#107](https://github.com/SaehwanPark/redline-fare/issues/107) · 서킷 6장면과 기록·연습·고스트 통합 검증
+#### [#107](https://github.com/SaehwanPark/drive-lets-drive/issues/107) · 서킷 6장면과 기록·연습·고스트 통합 검증
 
-직접 선행 · [#104](https://github.com/SaehwanPark/redline-fare/issues/104), [#105](https://github.com/SaehwanPark/redline-fare/issues/105), [#106](https://github.com/SaehwanPark/redline-fare/issues/106)
+직접 선행 · [#104](https://github.com/SaehwanPark/drive-lets-drive/issues/104), [#105](https://github.com/SaehwanPark/drive-lets-drive/issues/105), [#106](https://github.com/SaehwanPark/drive-lets-drive/issues/106)
 
 세 코스의 주행 화면과 24개 연습 구간을 대조하고 순정·전 부품 2단계의 AI 완주 결과를 수집한다.
 
@@ -196,27 +196,27 @@ GP 피트와 북쪽 금속 방호벽, 남쪽 목재 벽과 볏짚 등 시설을 
 
 기존 검사 · `npm run test:browser:poles` · `npm run test:browser:continuity -- --routes` · `npm run test:queues` · `npm run test:anchors` · `npm run test:browser:license -- --full`
 
-#### [#108](https://github.com/SaehwanPark/redline-fare/issues/108) · 필라델피아 상점과 건물의 구역별 입체감 개선
+#### [#108](https://github.com/SaehwanPark/drive-lets-drive/issues/108) · 필라델피아 상점과 건물의 구역별 입체감 개선
 
-직접 선행 · [#107](https://github.com/SaehwanPark/redline-fare/issues/107)
+직접 선행 · [#107](https://github.com/SaehwanPark/drive-lets-drive/issues/107)
 
 브로드의 1층 모듈을 먼저 비교한 뒤 올드 시티, 파크웨이, I-676 주변의 창틀·차양·지붕선과 원경을 구분한다.
 
 - 고정 4장면에서 연속 동일 점포의 최대 반복 수와 랜드마크 가림을 전후 비교한다. 대상 거리의 반복을 줄인다.
 - 시청·합류 차선·거리명·승차 표식의 가시성을 보존하고 돌출부가 통행 공간이나 충돌 경계를 침범하지 않는다.
 
-#### [#109](https://github.com/SaehwanPark/redline-fare/issues/109) · 가로수·등주·신호기·거리 소품의 배치와 파손 일치
+#### [#109](https://github.com/SaehwanPark/drive-lets-drive/issues/109) · 가로수·등주·신호기·거리 소품의 배치와 파손 일치
 
-직접 선행 · [#107](https://github.com/SaehwanPark/redline-fare/issues/107)
+직접 선행 · [#107](https://github.com/SaehwanPark/drive-lets-drive/issues/107)
 
 공용 도시 좌표로 줄기와 기둥, 벤치 등 소품의 외형과 접촉면을 정렬한다. 파손·복구 상태의 그림자와 등화를 맞춘다.
 
 - 전체 기둥 저속·고속 검사와 8차종 파손 경계에서 누락·중복 충격·잔존 충돌체가 없다.
 - 주야간과 청크 재진입에서 파손 상태·불빛·소리가 일치하고 나무와 소품의 근접 통과가 가능하다.
 
-#### [#110](https://github.com/SaehwanPark/redline-fare/issues/110) · 도심 4장면과 교통·면허·운송 회귀 검증
+#### [#110](https://github.com/SaehwanPark/drive-lets-drive/issues/110) · 도심 4장면과 교통·면허·운송 회귀 검증
 
-직접 선행 · [#108](https://github.com/SaehwanPark/redline-fare/issues/108), [#109](https://github.com/SaehwanPark/redline-fare/issues/109)
+직접 선행 · [#108](https://github.com/SaehwanPark/drive-lets-drive/issues/108), [#109](https://github.com/SaehwanPark/drive-lets-drive/issues/109)
 
 주간 교차로, 합류, 역광, 심야 승차를 같은 입력으로 재현하고 혼잡 시간대 NPC와 실제 호출을 점검한다.
 
@@ -231,27 +231,27 @@ GP 피트와 북쪽 금속 방호벽, 남쪽 목재 벽과 볏짚 등 시설을 
 
 기존 검사 · `npm run test:browser:visibility` · `npm run test:browser:streets -- --camera` · `npm run test:browser:budget -- --drs` · `npm run test:browser:circuit-budget -- --1080p`
 
-#### [#111](https://github.com/SaehwanPark/redline-fare/issues/111) · 시간대별 조명·반사·대기와 야간 가독성 조정
+#### [#111](https://github.com/SaehwanPark/drive-lets-drive/issues/111) · 시간대별 조명·반사·대기와 야간 가독성 조정
 
-직접 선행 · [#110](https://github.com/SaehwanPark/redline-fare/issues/110)
+직접 선행 · [#110](https://github.com/SaehwanPark/drive-lets-drive/issues/110)
 
 도심의 보도·점포와 서킷의 노면·가드레일을 구분하고 역광과 심야의 반사·안개·헤드라이트를 조정한다.
 
 - 두 렌더러에서 신호·후미등·흰선·표지와 배경의 명도 대비 및 밝기 포화 영역을 비교해 사전 허용폭을 지킨다.
 - 야간 승객과 고스트 식별, 터널 진출입의 가시성을 유지하고 광원·그림자 비용을 기록한다.
 
-#### [#112](https://github.com/SaehwanPark/redline-fare/issues/112) · 속도별 추적·보닛 시야와 카메라 반응 조정
+#### [#112](https://github.com/SaehwanPark/drive-lets-drive/issues/112) · 속도별 추적·보닛 시야와 카메라 반응 조정
 
-직접 선행 · [#110](https://github.com/SaehwanPark/redline-fare/issues/110)
+직접 선행 · [#110](https://github.com/SaehwanPark/drive-lets-drive/issues/110)
 
 같은 거리의 40·80·120km/h와 다른 거리의 60km/h를 구분한다. 카메라 거리·시야각·추종을 한 번에 하나씩 변경한다.
 
 - 고정 틱 화면에서 제동점·출구·정차점 최초 가시 거리와 가림 비율을 비교한다. 같은 입력의 차량 자세·속도는 유지된다.
 - 저속 복귀·충돌·언덕에서 카메라 관통과 안내 이탈이 없다. 동작 줄이기를 보존하고 속도감 영상 판정은 Phase 17에 남긴다.
 
-#### [#113](https://github.com/SaehwanPark/redline-fare/issues/113) · 주야간 화면·HUD·동적 해상도 통합 검증
+#### [#113](https://github.com/SaehwanPark/drive-lets-drive/issues/113) · 주야간 화면·HUD·동적 해상도 통합 검증
 
-직접 선행 · [#111](https://github.com/SaehwanPark/redline-fare/issues/111), [#112](https://github.com/SaehwanPark/redline-fare/issues/112)
+직접 선행 · [#111](https://github.com/SaehwanPark/drive-lets-drive/issues/111), [#112](https://github.com/SaehwanPark/drive-lets-drive/issues/112)
 
 10장면에서 조명과 카메라를 합치고 Chrome 두 경로, DRS 100%·80%에서 화면과 HUD를 비교한다.
 
@@ -288,27 +288,27 @@ GP 피트와 북쪽 금속 방호벽, 남쪽 목재 벽과 볏짚 등 시설을 
 
 기존 검사 · `npm run package:release` · `npm run test:browser:circuit-production -- --track=north --minutes=30` · `npm run test:browser:endurance -- chrome` · `npm run capture:circuit` · `npm run test:browser:pace`
 
-#### [#114](https://github.com/SaehwanPark/redline-fare/issues/114) · 최종 후보의 화면·물리·기록과 배포 예산 재검증
+#### [#114](https://github.com/SaehwanPark/drive-lets-drive/issues/114) · 최종 후보의 화면·물리·기록과 배포 예산 재검증
 
-직접 선행 · [#113](https://github.com/SaehwanPark/redline-fare/issues/113)
+직접 선행 · [#113](https://github.com/SaehwanPark/drive-lets-drive/issues/113)
 
 동일 후보 ZIP에서 10장면과 Phase 12 기준선, 전체 접촉 시험, 서킷과 도심 장거리 주행, 세 입력 장치와 이전 저장을 대조한다.
 
 - 세 코스 × 패드·키·마우스 × 두 경로의 기록·고스트와 두 경로 각각 북쪽·도심 30분 주행이 오류 없이 완료된다.
 - Phase 14·15 통합 검사와 주야간 성능·로딩·패키지 검사를 재통과한다. 버전·해시·시드와 실패 재현 입력을 보관한다.
 
-#### [#115](https://github.com/SaehwanPark/redline-fare/issues/115) · 최종 후보의 대표 주행 영상과 동기 음향 검토
+#### [#115](https://github.com/SaehwanPark/drive-lets-drive/issues/115) · 최종 후보의 대표 주행 영상과 동기 음향 검토
 
-직접 선행 · [#114](https://github.com/SaehwanPark/redline-fare/issues/114)
+직접 선행 · [#114](https://github.com/SaehwanPark/drive-lets-drive/issues/114)
 
 검증한 후보로 도심 합류·야간 승차, GP 제동, 북쪽 고속 숲길·카루셀, 남쪽 경사 장면을 전후 각 10~20초씩 60fps로 기록한다.
 
 - 시간 코드를 붙여 팝인·그림자 떨림·카메라 급변·바퀴 접지·충돌 및 타이어음 동기를 대조한다. 의도한 접촉 장면을 포함한다.
 - 미해결 시간축 결함 0건을 확인한다. 결함 수정 시 후보 해시를 바꾸고 관련 정지 화면·회귀·영상을 다시 검증한다.
 
-#### [#116](https://github.com/SaehwanPark/redline-fare/issues/116) · 최종 판정과 재현 자료 공개 및 다음 기준선 확정
+#### [#116](https://github.com/SaehwanPark/drive-lets-drive/issues/116) · 최종 판정과 재현 자료 공개 및 다음 기준선 확정
 
-직접 선행 · [#115](https://github.com/SaehwanPark/redline-fare/issues/115)
+직접 선행 · [#115](https://github.com/SaehwanPark/drive-lets-drive/issues/115)
 
 10장면 비교표, 영상 구간, 측정 원본과 명령, 후보 해시, 채택·기각 근거를 보고서에 묶고 로드맵과 재현 안내를 갱신한다.
 

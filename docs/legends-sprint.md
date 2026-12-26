@@ -1,8 +1,8 @@
 # V4 프로토타입의 고속 접지와 전륜 보조 · Phase 23
 
-[통과 기준](legends.md#phase-23) · [검증 전용 구간](legends-reference.md#holdout) · [재현 절차](legends-replay.md#v4-프로토타입) · [#140](https://github.com/SaehwanPark/redline-fare/issues/140)
+[통과 기준](legends.md#phase-23) · [검증 전용 구간](legends-reference.md#holdout) · [재현 절차](legends-replay.md#v4-프로토타입) · [#140](https://github.com/SaehwanPark/drive-lets-drive/issues/140)
 
-1.39.5 · 2026-12-23 · [게임 소스 b898d25](https://github.com/SaehwanPark/redline-fare/commit/b898d25ff918a5531ffa3a199f788e5f96d5f03a) · Apple M3 Max, macOS 27.3 arm64, Node 26.15.1, 단일 스레드 Rapier 0.21.0, Chrome 159.0.8154.113. 개발용 서킷 선택으로 확인했다.
+1.39.5 · 2026-12-23 · [게임 소스 b898d25](https://github.com/SaehwanPark/drive-lets-drive/commit/b898d25ff918a5531ffa3a199f788e5f96d5f03a) · Apple M3 Max, macOS 27.3 arm64, Node 26.15.1, 단일 스레드 Rapier 0.21.0, Chrome 159.0.8154.113. 개발용 서킷 선택으로 확인했다.
 
 ## 북쪽 20.832km
 
@@ -19,12 +19,12 @@
 
 ## 기각한 시안과 별도 실험
 
-- [첫 시안 6348d9b](data/legends/evo/initial.json)은 세 랩의 총시간이 목표에 가까웠지만 B가 115.45km/h 부근으로 하한 118에 못 미쳤다. [첫 판정](https://github.com/SaehwanPark/redline-fare/issues/140#issuecomment-7981056034)을 남겼다.
-- [두 번째 시안 5219b3e](data/legends/evo/second.json)도 기각했다. B가 116.97km/h였고 F도 약 225.1km/h로 하한 232 미만이었다. [두 번째 판정](https://github.com/SaehwanPark/redline-fare/issues/140#issuecomment-7981190341) 뒤 검증 구간, 허용폭과 세 시드를 유지했다. 두 차례의 결과를 본 뒤 재검사했으므로 최초 미관측 시험과 구분한다.
+- [첫 시안 6348d9b](data/legends/evo/initial.json)은 세 랩의 총시간이 목표에 가까웠지만 B가 115.45km/h 부근으로 하한 118에 못 미쳤다. [첫 판정](https://github.com/SaehwanPark/drive-lets-drive/issues/140#issuecomment-7981056034)을 남겼다.
+- [두 번째 시안 5219b3e](data/legends/evo/second.json)도 기각했다. B가 116.97km/h였고 F도 약 225.1km/h로 하한 232 미만이었다. [두 번째 판정](https://github.com/SaehwanPark/drive-lets-drive/issues/140#issuecomment-7981190341) 뒤 검증 구간, 허용폭과 세 시드를 유지했다. 두 차례의 결과를 본 뒤 재검사했으므로 최초 미관측 시험과 구분한다.
 - [스파의 Pouhon 주행](https://newsroom.porsche.com/christophorus/en/2018/387/porsche-laptime-neel-jani-919-hybrid-evo-spa-francorchamps-2018-christophorus-387-15656.html)에서 소개한 260km/h·5.5g를 별도 평지의 설계 하중으로 삼았다. 같은 속력과 원심가속도에 대응하는 반지름 96.674m의 원을 만들었다. 스파 지형을 복원한 것은 아니다. 정적 계산에서 앞뒤 요구 마찰계수 2.518/2.245를 2.379/2.372로 좁혔다. 하중 면적의 합 4.23㎡를 유지하면서 앞뒤 1.95/2.28을 2.16/2.07로 바꾼 결과다.
 - [좌우 14회 원선회](data/legends/evo/grip.json)에서 초기 사양은 양쪽 모두 1,069틱에 이탈했다. 각 4,800틱의 마지막 2,400틱 평균을 봤다. 정점 계수 2.44는 한 방향에서만 260±2km/h와 5.5±0.1g에 들어왔다. 2.46은 양쪽 모두 259.19km/h, 5.532g로 조건을 만족한 최소 표본이다. 슬릭의 실제 마찰계수는 미공개다.
 - [스파의 전기 보조 8.49MJ](https://newsroom.porsche.com/en/motorsports/919-hybrid-evo-spa-francorchamps-track-record-drive-neel-jani-15184.html)를 7,004m당 참고량으로 썼다. [두 번째 사양의 상시 전동 보조](data/legends/evo/previous-assist.json)에서 GP·남쪽의 환산 전달량은 계수 0.922에서 24.46/24.66MJ, 최종과 같은 0.99에서는 24.91/24.83MJ였다. 임시 보조로 바꾼 뒤 개발 시드 731의 별도 주행에서 각각 7.59/9.77MJ였다. 배터리 한도와 항력·타이어도 함께 바꿔 보조 방식만의 차이로 해석하기 어렵다. 코스와 가감속 비중이 달라 동일한 에너지 제한을 강제하지 않았다.
-- [운전자](../dev/legends/driver.ts)는 V4의 진입 속력에서 양쪽 공력 장치의 개방에 따른 하중 감소와 제동 시 복귀를 고려한다. 개발 시드 731로 [사양과 입력 계획을 고정한 ae975e3](https://github.com/SaehwanPark/redline-fare/commit/ae975e3) 이후에는 외형·음향과 검사 도구만 추가했다. 구간 좌표에 따른 가속이나 접지 보정, 실패 시드 제외, 계측 배율 변경은 없다.
+- [운전자](../dev/legends/driver.ts)는 V4의 진입 속력에서 양쪽 공력 장치의 개방에 따른 하중 감소와 제동 시 복귀를 고려한다. 개발 시드 731로 [사양과 입력 계획을 고정한 ae975e3](https://github.com/SaehwanPark/drive-lets-drive/commit/ae975e3) 이후에는 외형·음향과 검사 도구만 추가했다. 구간 좌표에 따른 가속이나 접지 보정, 실패 시드 제외, 계측 배율 변경은 없다.
 
 ## 보조와 에너지
 

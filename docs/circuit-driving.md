@@ -1,6 +1,6 @@
 # 서킷 주행
 
-[Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/) · [코스 제작과 출처](circuit-sources.md) · [솔로 주행 검증](circuit-release.md) · [대회 통합 검증](competition-release.md)
+[Chrome에서 플레이](https://saehwanpark.github.io/drive-lets-drive/) · [코스 제작과 출처](circuit-sources.md) · [솔로 주행 검증](circuit-release.md) · [대회 통합 검증](competition-release.md)
 
 공개판에 반영하기 전에는 [로컬 빌드](../README.md#로컬에서-실행하기)에서 최신 기능을 쓸 수 있습니다. 대회 진행은 같은 브라우저와 같은 주소에 저장됩니다.
 

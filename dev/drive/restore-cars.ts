@@ -79,9 +79,9 @@ await chromeBuild(async (browser, url, gl) => {
       await clock.waitFor();
       assert.equal(await clock.getAttribute('aria-label'), expected, name);
       assert((await clock.innerText()).includes(formatTime(record.time)), name);
-      const ghost = page
-        .locator(pass ? '.mp-ghost' : '.ct-ghost-source')
-        .filter({ hasText: /개인 (최고 )?고스트|Personal ghost|Ghost · ON/ });
+      const ghost = page.locator(pass ? '.mp-ghost' : '.ct-ghost-source').filter({
+        hasText: pass ? /^(개인 고스트|Ghost) · ON\b/ : /^(개인 최고 고스트|Personal ghost)$/,
+      });
       await ghost.waitFor();
       assert.equal(await ghost.getAttribute('title'), expected);
       if (!pass)

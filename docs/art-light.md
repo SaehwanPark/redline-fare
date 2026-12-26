@@ -2,9 +2,9 @@
 
 [비교 대상](art-reference.md) · [변경 전 도심과 서킷](art-city.md) · [공통 기준](art-baseline.md#100-이후-판정)
 
-[PR #122](https://github.com/SaehwanPark/redline-fare/pull/122) · [조명 단독](metrics/1.30.0-light.json.gz) · [카메라 단독](metrics/1.30.0-camera.json.gz) · [통합 결과](metrics/1.30.0-integrated.json.gz) · [화면과 도심 프레임](metrics/1.30.0-art.json.gz) · [북쪽 주야간](metrics/1.30.0-circuit-performance.json.gz)
+[PR #122](https://github.com/SaehwanPark/drive-lets-drive/pull/122) · [조명 단독](metrics/1.30.0-light.json.gz) · [카메라 단독](metrics/1.30.0-camera.json.gz) · [통합 결과](metrics/1.30.0-integrated.json.gz) · [화면과 도심 프레임](metrics/1.30.0-art.json.gz) · [북쪽 주야간](metrics/1.30.0-circuit-performance.json.gz)
 
-[구현 1f1753f](https://github.com/SaehwanPark/redline-fare/commit/1f1753ffd83954bc9fae2315644af635f83b05e3)의 ZIP은 5,069,936바이트, SHA-256은 `261a6551678809ce86232ba12bfb2278b323f0bba5fcab34e146d42841c851f4`다. Apple M3 Max, Chrome 159.0.8154.113, WebGPU 및 같은 렌더러의 WebGL2 폴백을 사용했다. 도심은 시드 20261219의 순정 FF·Comfort, 서킷은 시드 71의 순정 FF·Sport, 기본 보조, 1280×720, DPR 1, 적응형 100%, 한국어 HUD다.
+[구현 1f1753f](https://github.com/SaehwanPark/drive-lets-drive/commit/1f1753ffd83954bc9fae2315644af635f83b05e3)의 ZIP은 5,069,936바이트, SHA-256은 `261a6551678809ce86232ba12bfb2278b323f0bba5fcab34e146d42841c851f4`다. Apple M3 Max, Chrome 159.0.8154.113, WebGPU 및 같은 렌더러의 WebGL2 폴백을 사용했다. 도심은 시드 20261219의 순정 FF·Comfort, 서킷은 시드 71의 순정 FF·Sport, 기본 보조, 1280×720, DPR 1, 적응형 100%, 한국어 HUD다.
 
 ## #111 · 시각 단서와 광원
 
@@ -16,7 +16,7 @@
 
 실험 도중 Chrome이 159.0.8154.108에서 .113으로 갱신됐다. 다른 브라우저 버전 사이의 비교를 중단하고 두 단계 모두 .113에서 새로 측정했다. 기존 1.29.0 주행 화면 20장은 .108과 .113 사이에도 PNG 바이트가 모두 일치했다. 조명 변경 후 S6 WebGPU는 두 버전 사이 11픽셀에 최대 6단계 차이가 있어 두 버전을 섞지 않는다. .113에서 S5·S6을 두 경로로 세 차례 더 재생해 확인했다.
 
-[기준 63181af](https://github.com/SaehwanPark/redline-fare/commit/63181afecd841762f03f095d6110e96b2f4c1a67)의 배포 파일은 1.29.0과 같다. [조명 caef69c](https://github.com/SaehwanPark/redline-fare/commit/caef69c521ed6b1c0a86262574ac4e2bc79099e3)의 ZIP은 `2f62ebc67d995d3f3206f323a12c8321b0ed4c128310b7e8298036fc55001591`이다. [계측 원본](metrics/1.30.0-light.json.gz)에서 20쌍의 차량, 입력, 카메라와 광원 수가 같다. 안개를 114m부터 적용한 초안은 C1의 표식 영역 범위가 159에서 125로, S3은 173에서 154로 떨어져 제외했다. 177m부터 적용한 결과는 10장면 모두 허용폭에 든다.
+[기준 63181af](https://github.com/SaehwanPark/drive-lets-drive/commit/63181afecd841762f03f095d6110e96b2f4c1a67)의 배포 파일은 1.29.0과 같다. [조명 caef69c](https://github.com/SaehwanPark/drive-lets-drive/commit/caef69c521ed6b1c0a86262574ac4e2bc79099e3)의 ZIP은 `2f62ebc67d995d3f3206f323a12c8321b0ed4c128310b7e8298036fc55001591`이다. [계측 원본](metrics/1.30.0-light.json.gz)에서 20쌍의 차량, 입력, 카메라와 광원 수가 같다. 안개를 114m부터 적용한 초안은 C1의 표식 영역 범위가 159에서 125로, S3은 173에서 154로 떨어져 제외했다. 177m부터 적용한 결과는 10장면 모두 허용폭에 든다.
 
 | 명도 차이 | WebGPU 전 → 후 | WebGL2 전 → 후 |
 | --- | --- | --- |

@@ -6,7 +6,7 @@
 
 ## 분리와 재생
 
-[7e581ea](https://github.com/SaehwanPark/redline-fare/commit/7e581ea)에서 기존 [운전자](../dev/circuit/driver.ts)로 시드 71, Sport, 순정 8대, 아날로그 입력을 기록했다. [f66279c](https://github.com/SaehwanPark/redline-fare/commit/f66279c)에서 같은 테이프를 다시 넣었다. GP 210,459틱, 북쪽 763,284틱, 남쪽 273,981틱이다. 24건 전체에서 매 틱 위치·사원수, 랩·섹터, 10m 시간표와 10Hz 고스트 바이트가 일치했다. 도심 파서는 여전히 6단만 받고 서킷 전용 필드를 거부한다. 도심 8대, 부품, 면허와 저장 키는 그대로다.
+[7e581ea](https://github.com/SaehwanPark/drive-lets-drive/commit/7e581ea)에서 기존 [운전자](../dev/circuit/driver.ts)로 시드 71, Sport, 순정 8대, 아날로그 입력을 기록했다. [f66279c](https://github.com/SaehwanPark/drive-lets-drive/commit/f66279c)에서 같은 테이프를 다시 넣었다. GP 210,459틱, 북쪽 763,284틱, 남쪽 273,981틱이다. 24건 전체에서 매 틱 위치·사원수, 랩·섹터, 10m 시간표와 10Hz 고스트 바이트가 일치했다. 도심 파서는 여전히 6단만 받고 서킷 전용 필드를 거부한다. 도심 8대, 부품, 면허와 저장 키는 그대로다.
 
 ```sh
 # 같은 절대경로를 두 리비전에서 사용한다. capture는 7e581ea에서만 실행한다.

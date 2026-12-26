@@ -89,7 +89,7 @@ S4의 12,024.24m 지점에서 카메라를 고정하고 앞쪽 약 6~32m를 확�
 
 ![위부터 GP 두 곳, 북쪽 세 곳과 남쪽 경사의 전후. 왼쪽이 이전 모습](images/art/1.35.0/approach-webgpu.jpg)
 
-[같은 순서의 WebGL2](images/art/1.35.0/approach-webgl2.jpg)와 WebGPU에서 100%·80% 해상도를 각각 두 번 불러왔다. 1.31.0부터의 화면 차이와 표시 자체의 효과를 분리하려고 1.35.0의 같은 노면에 [1.31.0의 표시](https://github.com/SaehwanPark/redline-fare/blob/19cf5c97c39882395eb5fbd56b4df94b34d13a9a/src/renderer/circuit-guide.ts)를 올린 대조군도 따로 그렸다.
+[같은 순서의 WebGL2](images/art/1.35.0/approach-webgl2.jpg)와 WebGPU에서 100%·80% 해상도를 각각 두 번 불러왔다. 1.31.0부터의 화면 차이와 표시 자체의 효과를 분리하려고 1.35.0의 같은 노면에 [1.31.0의 표시](https://github.com/SaehwanPark/drive-lets-drive/blob/19cf5c97c39882395eb5fbd56b4df94b34d13a9a/src/renderer/circuit-guide.ts)를 올린 대조군도 따로 그렸다.
 
 | 비교 항목 | 1.31.0 | 기존 표시와 새 노면 | 새 표시와 새 노면 |
 | --- | ---: | ---: | ---: |

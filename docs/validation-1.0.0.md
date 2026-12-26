@@ -2,9 +2,9 @@
 
 > 이 기록은 제목 변경 전 버전을 기준으로 한다. 당시 빌드를 재현할 수 있도록 파일명과 저장 키, 환경 변수는 원래 표기를 유지했다. 현재 빌드 명령은 [README](../README.md)를 참고한다.
 
-[플레이](https://saehwanpark.github.io/redline-fare/) · [운행과 저장 안내](phase-5.md) · [시청각 비교](phase-4.md) · [로드맵](roadmap.md) · [작업 기록](https://github.com/SaehwanPark/redline-fare/issues/6) · [릴리스와 측정 원본](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)
+[플레이](https://saehwanpark.github.io/drive-lets-drive/) · [운행과 저장 안내](phase-5.md) · [시청각 비교](phase-4.md) · [로드맵](roadmap.md) · [작업 기록](https://github.com/SaehwanPark/drive-lets-drive/issues/6) · [릴리스와 측정 원본](https://github.com/SaehwanPark/drive-lets-drive/releases/tag/v1.0.0)
 
-[출시 후보 bf553d7](https://github.com/SaehwanPark/redline-fare/commit/bf553d732c3c3042983c89f409ae013a80b5563f)의 게임·의존성·배포 파일을 고정했다. [PR #19](https://github.com/SaehwanPark/redline-fare/pull/19)에서 프레임 간격과 실제 시간 연속 재생을 별도로 검증했다. 개발용 시뮬레이션과 계측용 빌드의 결과는 배포 ZIP에서 확인한 동작과 구분했다.
+[출시 후보 bf553d7](https://github.com/SaehwanPark/drive-lets-drive/commit/bf553d732c3c3042983c89f409ae013a80b5563f)의 게임·의존성·배포 파일을 고정했다. [PR #19](https://github.com/SaehwanPark/drive-lets-drive/pull/19)에서 프레임 간격과 실제 시간 연속 재생을 별도로 검증했다. 개발용 시뮬레이션과 계측용 빌드의 결과는 배포 ZIP에서 확인한 동작과 구분했다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 이번에는 실시하지 않았다. 손맛, 체감 속도, 피로, 재미, 첫 이용자의 이해도는 미판정이다. [평가 기록지](human-playtest.md)는 나중에 사용할 수 있다. 다른 브라우저와 itch.io 배포는 범위에서 제외했다.
 
@@ -106,11 +106,11 @@
 
 ## 공개 배포 확인
 
-[GitHub 릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)에 최종 배포 커밋, Actions 실행, 공개 주소의 검사 결과와 `philly-fare-1.0.0-evidence.zip`을 함께 제공한다. 압축을 풀면 `evidence/v1.0.0/package.json`에서 정적 파일의 해시를, `published/published.json`에서 루트와 개별 파일의 공개 응답 해시를 확인할 수 있다. `headless`의 경로별 기록과 `instrumented/budget`의 프레임 CSV, `zip/endurance`의 실시간 정산·저장 대조도 포함한다.
+[GitHub 릴리스](https://github.com/SaehwanPark/drive-lets-drive/releases/tag/v1.0.0)에 최종 배포 커밋, Actions 실행, 공개 주소의 검사 결과와 `philly-fare-1.0.0-evidence.zip`을 함께 제공한다. 압축을 풀면 `evidence/v1.0.0/package.json`에서 정적 파일의 해시를, `published/published.json`에서 루트와 개별 파일의 공개 응답 해시를 확인할 수 있다. `headless`의 경로별 기록과 `instrumented/budget`의 프레임 CSV, `zip/endurance`의 실시간 정산·저장 대조도 포함한다.
 
 ## 재현 순서
 
-[저장소](https://github.com/SaehwanPark/redline-fare)에서 v1.0.0 소스를 받아 Node.js 22.24.0 또는 26.15.1, Python 3, 데스크톱 Google Chrome으로 확인한다. 아래 명령은 저장소 루트에서 순서대로 실행한다. `test:driving`이 만들어 둔 저장 파일을 Chrome 구매·복구 검사에 사용한다.
+[저장소](https://github.com/SaehwanPark/drive-lets-drive)에서 v1.0.0 소스를 받아 Node.js 22.24.0 또는 26.15.1, Python 3, 데스크톱 Google Chrome으로 확인한다. 아래 명령은 저장소 루트에서 순서대로 실행한다. `test:driving`이 만들어 둔 저장 파일을 Chrome 구매·복구 검사에 사용한다.
 
 ```bash
 npm ci
@@ -161,7 +161,7 @@ npm run test:browser:budget -- --drs
 배포 뒤에는 [공개 파일 대조](../scripts/check-pages.mjs)로 루트 주소와 파일을 확인한다. 공개 사이트는 이후 `main`에 반영된 변경에 따라 달라질 수 있다. 로컬과 공개 주소의 결과를 모두 보관하려면 다시 실행하기 전에 `artifacts/browser`를 따로 복사한다.
 
 ```bash
-export PHILLY_URL=https://saehwanpark.github.io/redline-fare/
+export PHILLY_URL=https://saehwanpark.github.io/drive-lets-drive/
 npm run check:pages
 npm run test:browser:cold
 npm run test:browser:first

@@ -4,7 +4,7 @@
 
 2026-12-19 현지 실행 · [로드맵](roadmap.md) · [주행 가설과 순정값](project-proposal.md#71-같은-조작에서-달라지는-차량-반응)
 
-**v0.4.1 당시 판정은 Phase 3 기능 동결 유지였다.** 초기 배치 뒤 위치를 보정하지 않고 필라델피아의 승하차 순서쌍 1,892개를 순정 FF와 혼합 조건에서 각각 모두 운송했다. 별도 256회 비교와 8차종의 장거리 운송 684건에서도 미해결 교착은 없었다. 잔액 $0부터 실제 정산으로 터보와 최종 차량을 구매하고 다음 호출까지 완료했다. [공개 게임](https://saehwanpark.github.io/redline-fare/)의 1분 내 배포를 확인했다. 당시 직접 주행과 외부 참가자의 평가, 차명 비공개 비교는 미실시였다. [현행 로드맵](roadmap.md)에서 사람 주행 평가는 비동기·선택 사항이며 Phase 4 진입을 막지 않는다.
+**v0.4.1 당시 판정은 Phase 3 기능 동결 유지였다.** 초기 배치 뒤 위치를 보정하지 않고 필라델피아의 승하차 순서쌍 1,892개를 순정 FF와 혼합 조건에서 각각 모두 운송했다. 별도 256회 비교와 8차종의 장거리 운송 684건에서도 미해결 교착은 없었다. 잔액 $0부터 실제 정산으로 터보와 최종 차량을 구매하고 다음 호출까지 완료했다. [공개 게임](https://saehwanpark.github.io/drive-lets-drive/)의 1분 내 배포를 확인했다. 당시 직접 주행과 외부 참가자의 평가, 차명 비공개 비교는 미실시였다. [현행 로드맵](roadmap.md)에서 사람 주행 평가는 비동기·선택 사항이며 Phase 4 진입을 막지 않는다.
 
 | 항목 | 실제 확인한 범위 | 아직 확인할 사항 |
 | --- | --- | --- |
@@ -158,7 +158,7 @@ FF→RR→FF 선택과 저장 복원 후 같은 480틱 입력에서 30틱 간격
 
 ### 이전 버전에서 진행하던 게임 재개
 
-이전 `main`의 [`e11a47b`](https://github.com/SaehwanPark/redline-fare/commit/e11a47b5ad6f8c9f46ffcf8d62df1610c64cd002)를 별도 폴더에 풀어 그때의 소스와 같은 버전의 실행 라이브러리로 빌드했다. 한 로컬 주소에서 처음에는 v0.4.0을, 다음 새로고침부터는 v0.4.1을 제공했다. Chrome의 새 프로필에서 입력과 저장값을 확인했다. 두 빌드의 HTML 해시는 서로 다르다.
+이전 `main`의 [`e11a47b`](https://github.com/SaehwanPark/drive-lets-drive/commit/e11a47b5ad6f8c9f46ffcf8d62df1610c64cd002)를 별도 폴더에 풀어 그때의 소스와 같은 버전의 실행 라이브러리로 빌드했다. 한 로컬 주소에서 처음에는 v0.4.0을, 다음 새로고침부터는 v0.4.1을 제공했다. Chrome의 새 프로필에서 입력과 저장값을 확인했다. 두 빌드의 HTML 해시는 서로 다르다.
 
 - v0.4.0에서 기본 FF로 3건을 정산해 $5·$88·$133을 받았다. 합계 $226 중 차고에서 터보 1단계를 $140에 구매했다.
 - v0.4.1로 새로고침한 직후에도 $86, 3건과 FF 터보가 유지됐다. 이전 저장값은 첫 정산 전까지 바뀌지 않았고 과거 평점은 미기록으로 표시됐다.
@@ -381,7 +381,7 @@ WebGL2에서 16.7ms와 33.3ms가 섞여 느려진 구간에도 해상도 배율�
 
 ### 공개 배포와 Chrome 주행
 
-[이전 실행](https://github.com/SaehwanPark/redline-fare/actions/runs/50521561882)은 Pages 배포 생성 시 404로 끝났다. 저장소의 Pages 소스를 GitHub Actions로 활성화하고 두 번 실행되던 타입 검사를 한 번으로 줄였다. [PR #4](https://github.com/SaehwanPark/redline-fare/pull/4)에서 병합한 [`e56a5fa`](https://github.com/SaehwanPark/redline-fare/commit/e56a5fac991f9416ddb9c538ef09b10807fcd228)와 검증을 마친 `b705dd4`의 차이는 문서 다섯 개다. [배포 실행](https://github.com/SaehwanPark/redline-fare/actions/runs/50581419635)은 `main` 푸시로 시작해 전체 검증과 Pages 배포를 마쳤다.
+[이전 실행](https://github.com/SaehwanPark/drive-lets-drive/actions/runs/50521561882)은 Pages 배포 생성 시 404로 끝났다. 저장소의 Pages 소스를 GitHub Actions로 활성화하고 두 번 실행되던 타입 검사를 한 번으로 줄였다. [PR #4](https://github.com/SaehwanPark/drive-lets-drive/pull/4)에서 병합한 [`e56a5fa`](https://github.com/SaehwanPark/drive-lets-drive/commit/e56a5fac991f9416ddb9c538ef09b10807fcd228)와 검증을 마친 `b705dd4`의 차이는 문서 다섯 개다. [배포 실행](https://github.com/SaehwanPark/drive-lets-drive/actions/runs/50581419635)은 `main` 푸시로 시작해 전체 검증과 Pages 배포를 마쳤다.
 
 **1분 이내 자동 배포를 확인했다.** 기준 시각은 GitHub가 기록한 병합 시각인 2026-12-20 04:34:13 UTC다. GitHub의 시각은 초 단위다. 표의 소수점은 로컬 시계로 기록한 경과 시간을 반올림한 값이다. 한 번의 관측이며 모든 배포의 속도를 보장하지 않는다.
 
@@ -391,15 +391,15 @@ WebGL2에서 16.7ms와 33.3ms가 섞여 느려진 구간에도 해상도 배율�
 | 36초 | 설치, 포맷·린트·타입·테스트·빌드·경계 검증 완료 |
 | 40.1초 | 버전과 일련번호를 쿼리에 붙인 확인 요청에 마지막 404 응답 |
 | 41.7초 | 같은 방식의 확인 요청에 빌드와 일치하는 HTML이 처음 반환됨 |
-| 42.5초 | Chrome 159의 새 세션에서 쿼리 없는 [게임 주소](https://saehwanpark.github.io/redline-fare/)의 HTML 일치 |
+| 42.5초 | Chrome 159의 새 세션에서 쿼리 없는 [게임 주소](https://saehwanpark.github.io/drive-lets-drive/)의 HTML 일치 |
 | 42.8초 | `F`로 제안을 수락해 승차 안내 표시 |
 | 46.6초 | `W`로 가속해 속도계에서 21km/h 확인 |
 | 47.7초 | 일시정지·OSM 출처·재개와 파일 15개 대조 완료 |
 | 48초 | 워크플로 성공 상태로 갱신 |
 
-Chrome 1280×720에서 첫 주행까지 탐색·리소스 전송량 합계는 2,075,977바이트(약 2.08MB)였다. 파일 비교용 요청은 합계에서 제외했다. 교차 출처 격리를 사용하지 않았다. HTML과 게임 자산, 별도 제공하는 [출처](https://saehwanpark.github.io/redline-fare/ASSETS_LICENSE.md)와 [지도 데이터](https://saehwanpark.github.io/redline-fare/licenses/philly-pack.json)를 포함한 15개 파일이 모두 HTTP 200을 반환했다. 압축을 푼 응답의 SHA-256은 각 파일에서 로컬 `dist/` 및 QA ZIP과 일치했다.
+Chrome 1280×720에서 첫 주행까지 탐색·리소스 전송량 합계는 2,075,977바이트(약 2.08MB)였다. 파일 비교용 요청은 합계에서 제외했다. 교차 출처 격리를 사용하지 않았다. HTML과 게임 자산, 별도 제공하는 [출처](https://saehwanpark.github.io/drive-lets-drive/ASSETS_LICENSE.md)와 [지도 데이터](https://saehwanpark.github.io/drive-lets-drive/licenses/philly-pack.json)를 포함한 15개 파일이 모두 HTTP 200을 반환했다. 압축을 푼 응답의 SHA-256은 각 파일에서 로컬 `dist/` 및 QA ZIP과 일치했다.
 
-- [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서 마우스 조향, 포인터 잠금과 잠금 해제 후 자동 정지, 키보드 복귀를 확인했다. [미니 시티](https://saehwanpark.github.io/redline-fare/?track=mini_city)와 기본 필라델피아 지도도 각각 열었다. 필라델피아에서는 WebGPU를 끄고 WebGL2 폴백을 한 번 더 확인했다. 네 경우 모두 25km/h까지 가속, 성능 표시, 일시정지·재개·리셋을 확인했다.
+- [회색 트랙](https://saehwanpark.github.io/drive-lets-drive/?track=whitebox)에서 마우스 조향, 포인터 잠금과 잠금 해제 후 자동 정지, 키보드 복귀를 확인했다. [미니 시티](https://saehwanpark.github.io/drive-lets-drive/?track=mini_city)와 기본 필라델피아 지도도 각각 열었다. 필라델피아에서는 WebGPU를 끄고 WebGL2 폴백을 한 번 더 확인했다. 네 경우 모두 25km/h까지 가속, 성능 표시, 일시정지·재개·리셋을 확인했다.
 - [빈 지갑에서 시작하는 주행](#chrome에서-빈-지갑으로-시작해-최종-차량-구매하기)을 공개 주소에서 다시 실행했다. 첫 6건을 가속 재생한 검사에서는 재접속 후 $1,563이었다. 별도의 FF 9건·RR 1건 검사에서는 재접속 후 $169가 표시됐고 새 탭도 같은 저장값을 읽었다. 두 검사에서 첫 6건의 입력은 같다.
 - 로컬 상위 페이지에 공개 게임을 삽입하고 포인터 잠금과 게임패드를 제한했다. Chrome 기본 저장 설정에서 2건 정산 후 $331이 새로고침 뒤에도 유지됐다. 이 관측의 대상은 GitHub Pages다. 브라우저별 호환성 및 실제 itch.io의 저장 동작과 장시간 검사는 별도 작업이다.
 
@@ -435,7 +435,7 @@ npm run test:browser:endurance -- chrome
 [사람 주행 기록지](human-playtest.md)에 각 주행의 환경과 직접 받은 평가를 기록한다. 자동 검사 수치와는 별도로 판정한다. 검증 묶음의 `philly-fare-field-notes.html`에서는 직접 적은 시간, 도움 없는 연속 정산 수와 비교 페이지에서 받은 JSON을 모아 파일로 저장할 수 있다. Chrome·Firefox·WebKit 각각 320~1,360픽셀의 10개 너비에서 입력, 도움을 받은 경우의 연속 기록 초기화, 저장과 다시 열기, 잘못된 파일 거부, 인쇄용 출력 구성을 확인했다. 각 브라우저에서 차종 비교 4개와 영상 비교 2개의 실제 내보내기 파일을 첨부한 뒤 저장·재접속을 거쳐 6개의 내용이 모두 같은지 확인했다. 이 검사에는 시험용 값만 사용했다. 첨부 후에도 사람의 정산 건수와 직접 운전 시간은 0이었다.
 
 1. **원격 배포 확인 완료** — [공개 주소와 배포 기록](#공개-배포와-chrome-주행)에서 빌드와 전송량, 단계별 시각을 확인할 수 있다.
-2. **직접 주행** — [회색 트랙](https://saehwanpark.github.io/redline-fare/?track=whitebox)에서 차를 유지하고 10분 이상 운전한다. 키보드와 마우스에서 제동 시작, 하중 이동, 탈출 가속의 재미와 의도치 않은 회전·조향 지연을 각각 적는다.
-3. **외부 플레이** — 처음 접하는 사람에게 [공개 게임 주소](https://saehwanpark.github.io/redline-fare/)만 전달한다. 조작을 설명하기 전에 수락·승차·하차·정산을 3회 연속 달성했는지 확인하고, 재미있던 점과 막힌 지점을 본인의 표현으로 기록한다.
+2. **직접 주행** — [회색 트랙](https://saehwanpark.github.io/drive-lets-drive/?track=whitebox)에서 차를 유지하고 10분 이상 운전한다. 키보드와 마우스에서 제동 시작, 하중 이동, 탈출 가속의 재미와 의도치 않은 회전·조향 지연을 각각 적는다.
+3. **외부 플레이** — 처음 접하는 사람에게 [공개 게임 주소](https://saehwanpark.github.io/drive-lets-drive/)만 전달한다. 조작을 설명하기 전에 수락·승차·하차·정산을 3회 연속 달성했는지 확인하고, 재미있던 점과 막힌 지점을 본인의 표현으로 기록한다.
 4. **차종 비교** — `npm run dev` 후 `/dev/browser/blind.html`에서 FF·FR·AWD·RR을 각각 선택한다. 순정 두 차의 순서를 섞어 한 번씩 주행하고 역순으로 반복한다. 각 기록을 마친 뒤 차명을 공개한다. 키 사용 시간과 최고 속도는 보조 자료이며 마우스 조향은 키 사용 시간에 잡히지 않는다. 기록은 브라우저 메모리에만 두며 마지막에 JSON으로 내려받을 수 있다. Chrome 자동 검사에서는 구동 방식 4종 모두 차명 가림, 순서 교대, 네 번의 기록과 JSON 저장을 확인했다. 사람의 체감 판정은 남아 있다.
 5. **후속 판정** — 위 사람 평가는 [Phase 4와 5](roadmap.md)의 통과 조건에서 제외한다. Chrome에서 실제 시간으로 30분 이상 재생하는 자동 검사는 유지한다. itch.io는 제품 성숙 후 별도 검토한다.

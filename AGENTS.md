@@ -1,6 +1,8 @@
-# AGENTS.md — Redline Fare (`redline-fare`)
+# AGENTS.md — 운전하자운전 · Drive, Let's Drive! (`drive-lets-drive`)
 
-웹 브라우저용 2×2km 압축 필라델피아 오픈월드 심케이드 라이드셰어 드라이빙 게임(Three.js + Rapier WASM). **Chrome v1.0.0 · Phase 5 완료**. [검증 기록](docs/validation-1.0.0.md), [로드맵](docs/roadmap.md), [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)를 함께 확인한다. Phase 3 기능 동결을 유지한 채 Phase 4의 시청각 개선과 Phase 5의 출시 작업을 마쳤다.
+필라델피아 도심 운송, 뉘르부르크링 서킷, 하루나산 산길과 운전 연습을 제공하는 브라우저 심케이드 드라이빙 게임(Three.js + Rapier WASM)이다. 도심 면허·구매가 다른 주행을 제한하지 않는다. [이름과 저장 이전](docs/drive-rename.md)을 변경할 때는 이전 데이터와 고스트를 보존한다. 배포와 PR 검증은 수동으로 유지한다.
+
+**도심 출시 기준 · Chrome v1.0.0 · Phase 5 완료**. [검증 기록](docs/validation-1.0.0.md), [로드맵](docs/roadmap.md), [릴리스](https://github.com/SaehwanPark/drive-lets-drive/releases/tag/v1.0.0)를 함께 확인한다. Phase 3 기능 동결을 유지한 채 Phase 4의 시청각 개선과 Phase 5의 출시 작업을 마쳤다.
 
 출시 이후 #20~#28의 동작과 재현 조건은 [주행·설정·언어 개선 검증](docs/quality.md), [화면·성능 비교](docs/visual-comparison.md), [1.9.1 통합 검증](docs/validation-1.9.1.md)을 확인한다. #40~#43의 키보드 조향·교통·기둥 충돌과 1.13.0 통합 결과는 [도심 주행 검증](docs/road-tests.md)에 있다.
 
@@ -74,7 +76,7 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 ## 브라우저 검증 순서
 
-주 대상은 데스크톱 Google Chrome이다. Chrome 기본 동작과 WebGL2 폴백을 v1.0 기준으로 검증하고 Safari·Firefox·WebKit 호환성 검사 및 보강은 별도 작업으로 남긴다. 공개 배포 대상은 [GitHub Pages](https://saehwanpark.github.io/redline-fare/)다.
+주 대상은 데스크톱 Google Chrome이다. Chrome 기본 동작과 WebGL2 폴백을 v1.0 기준으로 검증하고 Safari·Firefox·WebKit 호환성 검사 및 보강은 별도 작업으로 남긴다. 공개 배포 대상은 [GitHub Pages](https://saehwanpark.github.io/drive-lets-drive/)다.
 
 ## 명령어
 
@@ -101,6 +103,7 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 - `pnpm run lint` — ESLint 검사
 - `pnpm run format` / `pnpm run format:check` — Prettier 포맷 / 검사
 - `pnpm run test` — Vitest 유닛/계약 테스트 (`tests/**/*.test.ts`)
+- `pnpm run check:names -- artifacts/drive-lets-drive-<버전>.zip` — 추적 파일·생성 원본·배포 ZIP에서 호환용 표기와 기록 자료를 제외한 이전 이름을 확인한다.
 - `pnpm run check:boundaries` — 모듈 경계·개발 전용 패키지/MCP 번들 격리·COOP/COEP·초기 번들 예산(≤20MiB) 검사
 - `pnpm run licenses:generate` — `assets-manifest.json` → `ASSETS_LICENSE.md` 생성
 - `node scripts/legends-browser-laps.mjs` · `node scripts/legends-interface.mjs` · `node scripts/legends-budget.mjs` · `node --import tsx scripts/legends-media.mjs` — [통합 자료 재검사](docs/legends-release-replay.md#저장소에-보관한-결과-확인)에서 Chrome 양쪽의 랩·고스트, 면허·크레딧·복구, 실제 프레임 간격과 화면·소리·차량 교체를 대조한다.

@@ -13,6 +13,7 @@ export class CircuitReplay implements GhostPlayback {
   private pending: AbortController | null = null;
   private active = false;
   private usingAI = false;
+  private reading = false;
   enabled = false;
   elapsed = -1;
   unsaved = false;
@@ -28,14 +29,20 @@ export class CircuitReplay implements GhostPlayback {
   ) {
     if (restored !== undefined) {
       this.best = restored?.time === prior ? restored : null;
-    } else if (prior !== undefined)
+    } else if (prior !== undefined) {
+      this.reading = true;
       void loadGhost(key, prior).then((lap) => {
-        if (!this.best) this.best = lap;
+        if (this.reading) this.best = lap;
+        this.reading = false;
       });
+    }
     this.select(choice);
   }
   get lap() {
     return this.enabled && this.active ? (this.usingAI ? this.ai : this.best) : null;
+  }
+  get loadingPersonal() {
+    return !this.usingAI && this.reading;
   }
   get available() {
     return (this.usingAI ? this.ai : this.best) !== null;
@@ -86,6 +93,7 @@ export class CircuitReplay implements GhostPlayback {
     this.active = c.lap > 0 && !c.fault && !c.finished;
     this.elapsed = c.elapsed;
     if (c.lastTick !== v.tick || !c.personal || !c.best) return;
+    this.reading = false;
     this.best = lap;
     this.unsaved = !lap;
     this.backedUp = null;

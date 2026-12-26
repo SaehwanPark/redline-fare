@@ -33,6 +33,7 @@ interface Props {
   routeMap: ComponentChildren;
   referenceTime: number | undefined;
   ghostReady: boolean;
+  loadingPersonal: boolean;
   ghostFailed: boolean;
   retryGhost: () => void;
   ghostUnsaved: boolean;
@@ -69,6 +70,7 @@ export function CircuitHud({
   routeMap,
   referenceTime,
   ghostReady,
+  loadingPersonal,
   ghostFailed,
   retryGhost,
   ghostUnsaved,
@@ -199,11 +201,13 @@ export function CircuitHud({
                         ' · ' +
                         formatTime(referenceTime)
                       : t('게임 AI 준비 중…', 'Loading game AI…')
-                    : ghostReady
-                      ? t('개인 최고 고스트', 'Personal ghost')
-                      : c.best
-                        ? t('개인 고스트 없음', 'Personal ghost unavailable')
-                        : t('첫 유효 랩부터 표시', 'After a valid lap')}
+                    : loadingPersonal
+                      ? t('개인 고스트 불러오는 중…', 'Loading personal ghost…')
+                      : ghostReady
+                        ? t('개인 최고 고스트', 'Personal ghost')
+                        : c.best
+                          ? t('개인 고스트 없음', 'Personal ghost unavailable')
+                          : t('첫 유효 랩부터 표시', 'After a valid lap')}
               </small>
             )}
             {backup !== undefined && (

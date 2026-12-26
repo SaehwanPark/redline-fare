@@ -31,7 +31,7 @@
 
 ## Phase 18 · 실차 자료와 코스 기준선
 
-[#135](https://github.com/SaehwanPark/redline-fare/issues/135) · 선행 [Phase 17](art-release.md#baseline)
+[#135](https://github.com/SaehwanPark/drive-lets-drive/issues/135) · 선행 [Phase 17](art-release.md#baseline)
 
 [1.39.0 ZIP](art-release.md#replay)을 해시로 확인한다. 제조사 제원표·기록 영상·사진의 출처와 시점을 보관하고, OSM·고도 자료 기반 코스의 T13 위치, 뱅크, 연석과 교량 보간을 대조한다. 입력·영상 시계와 거리 좌표를 맞추는 표를 만든다.
 
@@ -46,7 +46,7 @@
 
 ## Phase 19 · 서킷 물리와 한계 주행 AI
 
-[#136](https://github.com/SaehwanPark/redline-fare/issues/136) · 선행 [Phase 18](#phase-18)
+[#136](https://github.com/SaehwanPark/drive-lets-drive/issues/136) · 선행 [Phase 18](#phase-18)
 
 [프리셋](../src/shared/presets.ts)의 고정 6단 구조를 확장해 단일 감속기와 다단 기어를 구분한다. [차량 물리](../src/physics/vehicle-rig.ts)에 전후 공력 작용점, 항력, 타이어 하중 민감도, 차고·댐핑·범프 스톱, 제동 배분·ABS를 추가한다. 기존 경로와 신규 사양의 속도 보호값을 분리한다.
 
@@ -63,7 +63,7 @@
 
 ## Phase 20 · 포르쉐 911 만타이 두 대
 
-[#137](https://github.com/SaehwanPark/redline-fare/issues/137) · 선행 [Phase 19](#phase-19)
+[#137](https://github.com/SaehwanPark/drive-lets-drive/issues/137) · 선행 [Phase 19](#phase-19)
 
 991.2의 카본 보닛·플랩·후륜 디스크와 992.1의 펜더 루버·샤크핀·스완넥 윙을 별도 모델링한다. 터보 토크 상승과 자연흡기 고회전 응답을 구동력과 합성음에 함께 반영한다. 기록 사양의 타이어와 변속비를 고정한다.
 
@@ -77,7 +77,7 @@
 
 ## Phase 21 · Volkswagen ID.R
 
-[#138](https://github.com/SaehwanPark/redline-fare/issues/138) · 선행 [Phase 20](#phase-20)
+[#138](https://github.com/SaehwanPark/drive-lets-drive/issues/138) · 선행 [Phase 20](#phase-20)
 
 북쪽 사양의 캐노피·휠 아치·가변 리어윙을 제작한다. 앞뒤 모터의 회전수별 토크, 단일 감속기, 회생 한계와 마찰 제동 보충을 구현한다. 자동 DRS의 윙 각도와 항력을 연결하고 모터·회생·풍절음을 분리한다.
 
@@ -91,7 +91,7 @@
 
 ## Phase 22 · Mercedes-AMG ONE
 
-[#139](https://github.com/SaehwanPark/redline-fare/issues/139) · 선행 [Phase 21](#phase-21)
+[#139](https://github.com/SaehwanPark/drive-lets-drive/issues/139) · 선행 [Phase 21](#phase-21)
 
 루프 흡기구·수직 핀·전륜 벤트·가변 윙을 제작한다. Race Plus 차고와 V6·전동기별 역할을 정의하고 전륜 구동 보조, 회수와 출력 배분을 자동화한다. 엔진음과 모터음을 각 동력원의 실제 상태에 연결한다.
 
@@ -105,7 +105,7 @@
 
 ## Phase 23 · Porsche 919 Hybrid Evo
 
-[#140](https://github.com/SaehwanPark/redline-fare/issues/140) · 선행 [Phase 22](#phase-22)
+[#140](https://github.com/SaehwanPark/drive-lets-drive/issues/140) · 선행 [Phase 22](#phase-22)
 
 Evo의 좁은 캐노피, 스플리터·디퓨저·샤크핀·리어윙을 반영한다. 후륜 V4 터보와 전륜 전기 구동, 회수·배분, 고속 공력 균형을 조정한다. 모터 보조와 터보 응답을 소리로 구분한다.
 
@@ -119,7 +119,7 @@ Evo의 좁은 캐노피, 스플리터·디퓨저·샤크핀·리어윙을 반영
 
 ## Phase 24 · Legends 선택과 기록 도전
 
-[#141](https://github.com/SaehwanPark/redline-fare/issues/141) · 선행 [Phase 23](#phase-23)
+[#141](https://github.com/SaehwanPark/drive-lets-drive/issues/141) · 선행 [Phase 23](#phase-23)
 
 기존 8대와 Legends 5대를 분리하고 신규 차량은 구매 없이 기록 세팅으로 세 코스의 연습·타임 어택에 제공한다. 북쪽에서만 역사적 기록·개인 최고·시간차와 메달을 표시한다. 고스트는 끄기·개인 최고·게임 AI 기준 랩 중 선택한다. 기준 고스트에는 실제 재생한 랩타임과 출처를 표시한다.
 
@@ -133,7 +133,7 @@ Evo의 좁은 캐노피, 스플리터·디퓨저·샤크핀·리어윙을 반영
 
 ## Phase 25 · 통합 검증과 출시 후보
 
-[#142](https://github.com/SaehwanPark/redline-fare/issues/142) · 선행 [Phase 24](#phase-24) · [1.40.1 후보 채택](legends-release.md) · [같은 ZIP으로 재현](legends-release-replay.md)
+[#142](https://github.com/SaehwanPark/drive-lets-drive/issues/142) · 선행 [Phase 24](#phase-24) · [1.40.1 후보 채택](legends-release.md) · [같은 ZIP으로 재현](legends-release-replay.md)
 
 후보 ZIP의 SHA-256과 대응 소스를 고정하고 모든 브라우저 검사는 같은 압축 해제본에서 실행한다. 개발용 상세 계측은 대응 소스에서 별도 실행해 배포본 입력 결과와 맞춘다. 변경 시 새 후보로 영향받는 검사를 다시 수행한다.
 

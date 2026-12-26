@@ -39,7 +39,7 @@ done
 
 ## 기준선 · 1.24.1 · #87
 
-[계측 코드 f090b57](https://github.com/SaehwanPark/redline-fare/commit/f090b578f60dac766b716890ce303e67bd14b6eb), 물리 1. [144회 랩](metrics/1.24.1-matrix.json.gz)과 [720회 기동](metrics/1.24.1-exercises.json.gz)의 `groups`에 분모·실패수·실패율, `runs`에 재현 키와 개별 수치를 담았다. `analysis.corners`에는 2,208개 구간이 있다. `section`은 기동 시작 이후 전 구간, `response`는 그중 첫 180틱 이내다. `totals`에는 한 바퀴라도 슬립률이 −0.16 미만 또는 +0.16 초과인 틱 수가 있다. 이 값은 타이어 모델의 요구력 추정치다. 실제 바퀴 회전을 센서로 측정한 값과 구별해야 한다.
+[계측 코드 f090b57](https://github.com/SaehwanPark/drive-lets-drive/commit/f090b578f60dac766b716890ce303e67bd14b6eb), 물리 1. [144회 랩](metrics/1.24.1-matrix.json.gz)과 [720회 기동](metrics/1.24.1-exercises.json.gz)의 `groups`에 분모·실패수·실패율, `runs`에 재현 키와 개별 수치를 담았다. `analysis.corners`에는 2,208개 구간이 있다. `section`은 기동 시작 이후 전 구간, `response`는 그중 첫 180틱 이내다. `totals`에는 한 바퀴라도 슬립률이 −0.16 미만 또는 +0.16 초과인 틱 수가 있다. 이 값은 타이어 모델의 요구력 추정치다. 실제 바퀴 회전을 센서로 측정한 값과 구별해야 한다.
 
 - 준비 주행 후 GP·북쪽·남쪽 각 48/48 유효. 속도 최고 199.02·229.46·220.48km/h. 중심선에서 최대 1.17·1.00·0.80m. 실제 보호 상한 개입과 접지 손실 0. 144회 중 차종마다 0/18, 구동계 0/36, 모드 0/48, 아날로그 0/144 실패.
 - 다섯 기동 각 144/144 성공. 차종마다 0/90, 구동계 0/180, 모드·입력별 0/240 실패. 864조건 모두 고정 입력 재생과 AI 재주행 각각 1회 추가로 확인했다. 같은 환경에서 틱·입력·보고 수치 차이 0. 분포는 최초 실행만 반영한다.
@@ -77,7 +77,7 @@ done
 
 ## 채택과 기각 · 1.25.0 · #88
 
-[사전 기준 fbe01d4](https://github.com/SaehwanPark/redline-fare/commit/fbe01d4)를 먼저 병합하고 [주행 설정 0b233f8](https://github.com/SaehwanPark/redline-fare/commit/0b233f86f8d83164916703a9c7e6479c9926db9e)을 고정한 뒤 별도 시드를 열었다. 시드 71에서 한 번에 제동 또는 구동력만 바꿨다. 순정 엔진·기어비·공기저항·감쇠·조향률과 운전자의 목표 속도는 고정했다. 229km/h 이상에서도 속도 보호 개입이나 이륙이 없어 상한을 더 높이지 않았다.
+[사전 기준 fbe01d4](https://github.com/SaehwanPark/drive-lets-drive/commit/fbe01d4)를 먼저 병합하고 [주행 설정 0b233f8](https://github.com/SaehwanPark/drive-lets-drive/commit/0b233f86f8d83164916703a9c7e6479c9926db9e)을 고정한 뒤 별도 시드를 열었다. 시드 71에서 한 번에 제동 또는 구동력만 바꿨다. 순정 엔진·기어비·공기저항·감쇠·조향률과 운전자의 목표 속도는 고정했다. 229km/h 이상에서도 속도 보호 개입이나 이륙이 없어 상한을 더 높이지 않았다.
 
 [후보 17종 비교 CSV](metrics/1.25.0-candidates.csv.gz)의 17,280행에 매번 바꾼 계열, 입력 방법, 실패, 속도와 슬립 등의 원자료가 있다. 장치별 시험은 조합당 144회다. `replay=1`은 1.24.1의 같은 틱 입력, 0은 운전자 재판단이다. 기동 중 슬립 시간 비중은 `brakeSlipTicks` 또는 `driveSlipTicks`를 `ticks - eventTick`으로 나눈 백분율이다. 코너 탈출의 고정 입력은 같은 시간 뒤의 속도, 재주행은 같은 위치의 속도다.
 

@@ -4,7 +4,7 @@
 
 ## 같은 ZIP으로 확인한 범위
 
-[게임 소스 7b4e69c](https://github.com/SaehwanPark/redline-fare/commit/7b4e69c9923eff36d096caa2e9cd8c41bf657b86)와 [해당 소스의 CI](https://github.com/SaehwanPark/redline-fare/actions/runs/51540893181)를 기준으로 삼았다. 이후 변경은 검증 도구와 기록에 한정했다. `npm run package:release`로 한 번 만든 `artifacts/redline-fare-1.67.1.zip`은 9,140,974바이트다. SHA-256은 `a3f438440999b5d55eca0d558d3ba39338020955cab715c6182837cd97a6bbaf`다.
+[게임 소스 7b4e69c](https://github.com/SaehwanPark/drive-lets-drive/commit/7b4e69c9923eff36d096caa2e9cd8c41bf657b86)와 [해당 소스의 CI](https://github.com/SaehwanPark/drive-lets-drive/actions/runs/51540893181)를 기준으로 삼았다. 이후 변경은 검증 도구와 기록에 한정했다. `npm run package:release`로 한 번 만든 `artifacts/redline-fare-1.67.1.zip`은 9,140,974바이트다. SHA-256은 `a3f438440999b5d55eca0d558d3ba39338020955cab715c6182837cd97a6bbaf`다.
 
 빌드·ZIP·해제본 84개 파일은 총 15,730,661바이트로 모두 일치했다. `artifacts/mountain/50/site`를 로컬에서 제공하고 [Chrome 응답](../dev/art/served.ts)의 경로와 바이트를 해제본 목록에 대조했다. WebGPU는 21개, WebGL2는 18개 경로를 읽었다. 첫 화면에서 요청한 파일의 압축 전 크기 합계는 양쪽 모두 6,629,743바이트였다. 산길 도로 파일은 선택 후에만 요청했다. 초기 20MB와 ZIP 50MB 예산을 지켰다.
 
@@ -48,7 +48,7 @@ Classic에서 선행 Evo VI가 4.692초 먼저 들어왔다. 후행 GC8의 유�
 
 첫 계측 시도에서 경기 시작 전 브라우저에 전달한 개발용 함수가 tsx의 `__name`을 참조해 중단됐다. 객체 메서드로 바꾸고 같은 ZIP에서 다시 시작했다.
 
-새로 측정하려면 1.67.1의 게임 소스와 [PR #202](https://github.com/SaehwanPark/redline-fare/pull/202)의 검증 도구를 함께 사용한다. Node.js 26.15.1, npm 12.2.3, Python 3.15.3과 Chrome을 사용했다. 같은 ZIP과 해제본, `candidate.json`과 `sample.zip`이 있으면 첫 두 명령을 생략한다.
+새로 측정하려면 1.67.1의 게임 소스와 [PR #202](https://github.com/SaehwanPark/drive-lets-drive/pull/202)의 검증 도구를 함께 사용한다. Node.js 26.15.1, npm 12.2.3, Python 3.15.3과 Chrome을 사용했다. 같은 ZIP과 해제본, `candidate.json`과 `sample.zip`이 있으면 첫 두 명령을 생략한다.
 
 ```bash
 npm run package:release

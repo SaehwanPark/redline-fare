@@ -7,9 +7,47 @@
     <meta name="theme-color" content="#0a1322" />
     <meta
       name="description"
-      content="필라델피아 거리를 달리고 승객을 만나며 차고를 채우는 브라우저 드라이빙 게임입니다."
+      content="필라델피아에서 승객을 태우고, 뉘르부르크링에서 레이스를 펼치고, 하루나산에서 배틀에 도전하세요. 브라우저에서 자유롭게 운전 연습도 할 수 있습니다."
     />
-    <title>Redline Fare · 필라델피아를 달리세요</title>
+    <title>운전하자운전</title>
+    <meta name="application-name" content="운전하자운전" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="운전하자운전 · Drive, Let's Drive!" />
+    <meta
+      property="og:description"
+      content="필라델피아 도심 주행, 뉘르부르크링 레이스, 하루나산 배틀과 자유 연습을 브라우저에서 즐기세요."
+    />
+    <meta property="og:url" content="https://saehwanpark.github.io/drive-lets-drive/" />
+    <meta
+      property="og:image"
+      content="https://saehwanpark.github.io/drive-lets-drive/drive-card.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="운전하자운전 · Drive, Let's Drive! · 노을 진 필라델피아 시청 앞의 파란 해치백"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <script>
+      // Read the preferred language before the game bundle arrives. Never write here.
+      for (const id of ['__STORAGE_IDS__']) {
+        let language;
+        for (const suffix of ['', ':repair']) {
+          try {
+            language = JSON.parse(localStorage.getItem(id + ':settings:v1' + suffix))?.language;
+          } catch {}
+          if (language === 'ko' || language === 'en') break;
+        }
+        if (language === 'en') {
+          document.documentElement.lang = 'en';
+          document.title = "Drive, Let's Drive!";
+        }
+        if (language === 'ko' || language === 'en') break;
+      }
+    </script>
     <style>
       body {
         margin: 0;
@@ -27,6 +65,16 @@
           600 16px system-ui,
           sans-serif;
       }
+      #loading .mark {
+        width: min(52vw, 32vh, 320px);
+        aspect-ratio: 464/224;
+        background: url('/drive-lets-drive-ko.svg') center / contain no-repeat;
+      }
+      html:lang(en) #loading .mark {
+        background-image: url('/drive-lets-drive-en.svg');
+      }
+      html:lang(en) #loading [lang='ko'],
+      html:lang(ko) #loading [lang='en'],
       #canvas-root:not(:empty) ~ #loading {
         display: none;
       }
@@ -35,8 +83,9 @@
   <body>
     <div id="canvas-root" role="img" aria-label="3D 주행 화면"></div>
     <div id="loading" role="status">
-      <img src="/redline-fare.svg" alt="Redline Fare" width="220" height="110" />
-      <span>필라델피아를 불러오는 중…</span>
+      <div class="mark" aria-hidden="true"></div>
+      <span lang="ko">주행 준비 중…</span>
+      <span lang="en">Preparing your drive…</span>
     </div>
     <div id="hud-root"></div>
     <script type="module" src="/src/main.ts"></script>

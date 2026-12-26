@@ -272,6 +272,7 @@ export async function drive(
         }
         referenceTime={reference?.time}
         ghostReady={replay?.available ?? false}
+        loadingPersonal={replay?.loadingPersonal ?? false}
         ghostUnsaved={replay?.unsaved ?? false}
         ghostFailed={replay?.failed ?? false}
         retryGhost={() => replay?.select('ai')}

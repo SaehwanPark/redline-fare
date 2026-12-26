@@ -32,7 +32,7 @@ export function enamel({ points }: Track, scene: THREE.Scene, resources: Disposa
   g.textAlign = 'center';
   g.fillStyle = paper;
   g.fillRect(0, 0, 1024, 1024);
-  for (const [i, text] of ['SÜDSCHLEIFE', 'REDLINE  •  1968', 'MOTORSPORT'].entries()) {
+  for (const [i, text] of ['SÜDSCHLEIFE', 'EIFEL  •  1968', 'MOTORSPORT'].entries()) {
     const y = i * 144;
     const bg = [pine, red, dark][i]!;
     g.fillStyle = bg;

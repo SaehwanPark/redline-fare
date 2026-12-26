@@ -1,6 +1,6 @@
 # Phase 5 · Chrome에서 첫 운행과 복귀
 
-[플레이](https://saehwanpark.github.io/redline-fare/) · [개발 기록](https://github.com/SaehwanPark/redline-fare/issues/6) · [로드맵](roadmap.md) · [v1.0.0 검증 기록](validation-1.0.0.md) · [거리와 주행 화면 비교](phase-4.md)
+[플레이](https://saehwanpark.github.io/drive-lets-drive/) · [개발 기록](https://github.com/SaehwanPark/drive-lets-drive/issues/6) · [로드맵](roadmap.md) · [v1.0.0 검증 기록](validation-1.0.0.md) · [거리와 주행 화면 비교](phase-4.md)
 
 데스크톱 Chrome의 WebGPU와 WebGL2 폴백을 확인한다. **사람 주행 평가는 비동기·선택 사항이다.** 자동화로 확인한 화면, 입력과 정산을 기록하고 주관적 재미와 조작감은 미판정으로 둔다. 다른 브라우저와 itch.io 배포는 별도 검토한다.
 
@@ -27,7 +27,7 @@
 
 ### 재현 조건
 
-[PR #14](https://github.com/SaehwanPark/redline-fare/pull/14)에서 시드 20261219의 기본 호출과 순정 FF Compact로 확인했다. 그림은 Chrome 159.0.8154.108의 WebGPU 경로를 WebP로 변환한 것이다. 시간과 금액은 특정 입력의 결과다.
+[PR #14](https://github.com/SaehwanPark/drive-lets-drive/pull/14)에서 시드 20261219의 기본 호출과 순정 FF Compact로 확인했다. 그림은 Chrome 159.0.8154.108의 WebGPU 경로를 WebP로 변환한 것이다. 시간과 금액은 특정 입력의 결과다.
 
 - `npm run test:browser:first`는 첫 화면에서 26초 이상 기다린다. 두 경로 모두 첫 25초짜리 제안은 시작 후에만 줄었고, 그 전에 음원 요청이나 게임 저장이 없었다. 120프레임의 타이틀 표본에서 최대 62드로우를 기록했다. 시스템의 모션 줄이기를 켠 화면은 750ms 간격으로 두 번 캡처해 픽셀이 일치했다.
 - `npm run test:browser:rides`와 `-- --webgl2`는 실제 키 입력을 50ms씩 재생한다. 접근·정렬·만족도·정산 항목과 재접속을 확인한다. 자동 운전자는 정렬 중 이미 가속해 대기를 건너뛴다. 대기 중 출발 안내는 별도 재생에서 가속을 풀고 확인했다. 정산 비교용 키 순서는 바꾸지 않았다.
@@ -41,7 +41,7 @@
 
 ## 설정과 복귀 · v0.10.0
 
-[PR #15](https://github.com/SaehwanPark/redline-fare/pull/15)의 **Settings**는 타이틀과 일시정지에서 연다. 선택 즉시 바뀌고 **Reset**은 현재 탭만 초기화한다. `redline-fare:settings:v1`은 이 기기의 브라우저에 저장하며, 진행 기록과 분리한다. 저장할 수 없을 때는 **Session only**가 표시된다.
+[PR #15](https://github.com/SaehwanPark/drive-lets-drive/pull/15)의 **Settings**는 타이틀과 일시정지에서 연다. 선택 즉시 바뀌고 **Reset**은 현재 탭만 초기화한다. `drive-lets-drive:settings:v1`은 이 기기의 브라우저에 저장하며, 진행 기록과 분리한다. 저장할 수 없을 때는 **Session only**가 표시된다.
 
 | 화면 | 조작 |
 | --- | --- |
@@ -69,7 +69,7 @@
 
 ## 진행 기록 옮기기 · v0.11.0
 
-[PR #16](https://github.com/SaehwanPark/redline-fare/pull/16)에서 필라델피아 타이틀과 일시정지에 **Backups**를 추가했다.
+[PR #16](https://github.com/SaehwanPark/drive-lets-drive/pull/16)에서 필라델피아 타이틀과 일시정지에 **Backups**를 추가했다.
 
 1. **Download backup**으로 이 탭의 기록을 내려받는다. 수입과 잔액, 완료·평가 횟수와 별점 합계, 차량·부품과 현재 선택 차량을 포함한다. 1.18.0부터는 면허 진행 단계도 포함한다. 1.79.0부터는 [무충돌 완주 트로피](drive-clean.md#save)도 포함하며 복원할 때 기존 트로피와 합친다. 이전 버전 파일은 트로피를 변경하지 않는다. 기기 설정과 진행 중인 운행은 포함하지 않는다.
 2. 다른 기기에서 **Choose file**로 JSON을 연다. 두 기록을 비교한다. **Cancel**이나 Esc로 닫으면 현재 운행과 저장값을 유지한다.
@@ -79,7 +79,7 @@
 | --- | --- |
 | [![두 차의 잔액과 운송 기록 비교](images/phase-5/backup-compare.webp)](images/phase-5/backup-compare.webp) | [![복원한 차량과 이전 기록 확인 버튼](images/phase-5/backup-restored.webp)](images/phase-5/backup-restored.webp) |
 
-Redline Fare는 처음 실행할 때 [기존 저장 데이터](../src/migrate-storage.ts)를 새 키로 옮긴다. 진행 기록(`redline-fare:progression:v1`), 직전 기록(`:previous`), 손상된 원본(`:recovery`), 설정을 각각 처리하며 새 키에 값이 있으면 그대로 사용한다. 예전 타이틀에서 내보낸 버전 1 백업도 같은 방식으로 검증한다.
+운전하자운전은 [이전 두 세대의 저장](drive-rename.md)을 복사한다. 진행 기록(`drive-lets-drive:progression:v1`), 직전 기록(`:previous`), 손상된 원본(`:recovery`), 설정을 각각 처리한다. 정상인 새 값이 우선이고, 손상된 기본 키를 보존할 때는 `:repair`를 쓴다. 예전 타이틀의 버전 1 백업도 불러올 수 있다.
 
 [파일 검사](../src/shared/save-backup.ts)는 완주 식별자를 포함하는 버전 3부터 6MiB로 크기를 제한하고, 차량·부품·금액·평점 형식과 버전을 확인한다. SHA-256은 정규화한 내용의 변경을 감지한다. 작성자를 인증하지는 않는다. 진행 기록만 담은 JSON은 체크섬이 없다고 안내하고, 평점이 없던 시절의 기록은 평가 0건으로 읽는다. HTTPS 또는 localhost에서 이용한다.
 
@@ -93,7 +93,7 @@ Redline Fare는 처음 실행할 때 [기존 저장 데이터](../src/migrate-st
 
 ## 출처와 배포 파일 · v0.12.0
 
-[PR #17](https://github.com/SaehwanPark/redline-fare/pull/17)에서 타이틀이나 `P` 화면의 **Credits**로 들어가 배포한 자료를 확인할 수 있게 했다. **Overview**는 제작자, [지도](https://www.openstreetmap.org/copyright)와 Figtree, **Assets**는 [매니페스트](../assets-manifest.json)의 에셋 25개, **Software**는 게임과 배포 코드의 고지문을 표시한다. 라이선스 원문은 선택할 때만 읽고 **Download**로 내려받는다. **Download map**은 이 버전에 들어간 [필라델피아 데이터](../src/data/generated/philly-pack.json)를 제공한다.
+[PR #17](https://github.com/SaehwanPark/drive-lets-drive/pull/17)에서 타이틀이나 `P` 화면의 **Credits**로 들어가 배포한 자료를 확인할 수 있게 했다. **Overview**는 제작자, [지도](https://www.openstreetmap.org/copyright)와 Figtree, **Assets**는 [매니페스트](../assets-manifest.json)의 에셋 25개, **Software**는 게임과 배포 코드의 고지문을 표시한다. 라이선스 원문은 선택할 때만 읽고 **Download**로 내려받는다. **Download map**은 이 버전에 들어간 [필라델피아 데이터](../src/data/generated/philly-pack.json)를 제공한다.
 
 | 제작자와 지도 | 에셋별 출처 | 소프트웨어 고지 |
 | --- | --- | --- |
@@ -111,7 +111,7 @@ Redline Fare는 처음 실행할 때 [기존 저장 데이터](../src/migrate-st
 
 ## 정지 화면과 복귀 · v0.12.1
 
-[PR #18](https://github.com/SaehwanPark/redline-fare/pull/18)에서 일시정지·메뉴와 동작을 줄인 타이틀은 화면을 유지한 채 다음 3D 프레임 요청을 중단한다. 캔버스 크기, 그래픽·길 안내, 차량 변경이나 복원 때는 다시 그린다. 복귀 시 타임스탬프를 갱신하고 대기 시간을 120Hz 물리나 DRS에 누적하지 않는다. 일반 타이틀의 교통과 카메라는 계속 움직인다.
+[PR #18](https://github.com/SaehwanPark/drive-lets-drive/pull/18)에서 일시정지·메뉴와 동작을 줄인 타이틀은 화면을 유지한 채 다음 3D 프레임 요청을 중단한다. 캔버스 크기, 그래픽·길 안내, 차량 변경이나 복원 때는 다시 그린다. 복귀 시 타임스탬프를 갱신하고 대기 시간을 120Hz 물리나 DRS에 누적하지 않는다. 일반 타이틀의 교통과 카메라는 계속 움직인다.
 
 [Chrome 검사](../dev/browser/idle.ts)는 먼저 각 상태에서 브라우저 표시 주기 6개를 보낸 뒤, 다음 주기 동안 실제로 제출한 그리기 명령의 합계를 센다. 창 크기는 960×540, DPR 1이다. v0.12.0 압축 해제본에는 `DRIVE_BUILD_DIR=경로 npm run test:browser:idle -- --baseline`, 수정본에는 `npm run test:browser:idle`을 사용했다.
 

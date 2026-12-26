@@ -1,6 +1,6 @@
 # 1.39.0 주행 영상과 소리
 
-[개선 계획](artwork.md#phase-17) · [이슈 #115](https://github.com/SaehwanPark/redline-fare/issues/115) · [PR #132](https://github.com/SaehwanPark/redline-fare/pull/132) · [촬영 절차와 파일](art-motion-replay.md) · [이전 후보](art-candidate.md) · [최종 판정과 다음 기준](art-release.md#baseline)
+[개선 계획](artwork.md#phase-17) · [이슈 #115](https://github.com/SaehwanPark/drive-lets-drive/issues/115) · [PR #132](https://github.com/SaehwanPark/drive-lets-drive/pull/132) · [촬영 절차와 파일](art-motion-replay.md) · [이전 후보](art-candidate.md) · [최종 판정과 다음 기준](art-release.md#baseline)
 
 **#115 통과** · 검토한 일곱 주행 구간에서 남은 시간축 결함은 0건이다. [1.38.0에서 발견한 문제](#영상으로-발견한-문제)를 수정한 뒤 같은 1.39.0으로 정지 화면 10곳, 도심과 서킷의 장거리 운행, 충돌·기록·저장과 [실시간 성능](#실시간-성능과-전송량)을 다시 검증했다. 촬영 순서와 고정 화면에서 나타난 작은 편차, 이전 후보의 실패와 추가 실험의 한계는 아래에 구분해 남겼다.
 
@@ -216,7 +216,7 @@
 
 [배포 후보의 재검증 절차](art-candidate-replay.md) · [각 결과의 원본](metrics/) · [재촬영 방법](art-motion-replay.md)
 
-검증한 게임 소스는 [298b6f0](https://github.com/SaehwanPark/redline-fare/commit/298b6f05abce9515a2ca8025327fde7881c6d733), ZIP SHA-256은 `784954ef387bd531e82b9e02f59ba2ce86d2b0a565575234f6eba64dbd515ec1`이다. 1.38.0의 [검사 항목](art-candidate.md)을 적용했다. 측정 도구와 HUD를 포함한 주행 영상은 배포용 게임과 별도로 관리한다.
+검증한 게임 소스는 [298b6f0](https://github.com/SaehwanPark/drive-lets-drive/commit/298b6f05abce9515a2ca8025327fde7881c6d733), ZIP SHA-256은 `784954ef387bd531e82b9e02f59ba2ce86d2b0a565575234f6eba64dbd515ec1`이다. 1.38.0의 [검사 항목](art-candidate.md)을 적용했다. 측정 도구와 HUD를 포함한 주행 영상은 배포용 게임과 별도로 관리한다.
 
 | 확인할 동작 | 1.39.0에서 확인한 내용 | 원본 |
 | --- | --- | --- |
@@ -300,7 +300,7 @@
 
 [화면과 실제 프레임 간격](metrics/1.39.0-art.json.gz) · [해상도 제어와 HUD](metrics/1.39.0-drs.json.gz) · [첫 화면과 배포 파일](metrics/1.39.0-release-runs.json.gz)
 
-측정 환경은 Apple M3 Max, 메모리 64GiB, Chrome 159.0.8154.113이다. 주행 녹화와 다른 자동 검사를 중단하고 소스 [298b6f0](https://github.com/SaehwanPark/redline-fare/commit/298b6f05abce9515a2ca8025327fde7881c6d733)에서 한 조건씩 실행했다. 아래 표의 프레임 간격은 실제 화면 갱신 간격이다. 드로우 콜과 삼각형, JS 힙은 항목별 최댓값이다.
+측정 환경은 Apple M3 Max, 메모리 64GiB, Chrome 159.0.8154.113이다. 주행 녹화와 다른 자동 검사를 중단하고 소스 [298b6f0](https://github.com/SaehwanPark/drive-lets-drive/commit/298b6f05abce9515a2ca8025327fde7881c6d733)에서 한 조건씩 실행했다. 아래 표의 프레임 간격은 실제 화면 갱신 간격이다. 드로우 콜과 삼각형, JS 힙은 항목별 최댓값이다.
 
 | 구간 | 경로 | 프레임 | p95 / p99 / 최대 ms | 최대 콜 / 삼각형 | 힙 MiB | DRS % |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
