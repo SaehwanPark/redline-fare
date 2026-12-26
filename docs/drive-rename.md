@@ -61,3 +61,16 @@
 2. 1.83.0을 체크아웃한 상태에서 `pnpm run check:names -- artifacts/drive-lets-drive-1.83.0.zip`으로 추적 파일·숨김 경로·압축 계측·ZIP 내부를 검사한다. 61B의 [표시 및 링크 개수](data/drive/61b/labels.json)는 61B 당시의 검토 대상이다. 61C부터는 화면과 링크에 대한 임시 허용을 제거했다. 코드의 저장 호환, 원본 검증과 녹음 정보, RPM 용어는 표시와 별도로 검사한다.
 3. `tests/storage-transfer.test.ts`로 세 세대와 0~13회 쓰기 뒤 각각 중단한 상태를 검사한다. `node --import tsx dev/drive/transfer-db.ts`로 [12개 조건](data/drive/61b/database.json)을 새 Chrome 프로필에서 확인한다. 1세대 데이터베이스만 가상으로 배치했다. 당시에는 개인 고스트 기능이 없었다.
 4. ZIP 해제 경로를 `DRIVE_BUILD_DIR`로 지정한 뒤 `node --import tsx dev/drive/restore-cars.ts`에서 [52회 읽기](data/drive/61b/restore.json.gz), `dev/drive/backup-transfer.ts`에서 [역방향 복원](data/drive/61b/rollback.json)을 대조한다. 후자는 `DRIVE_PREVIOUS` 아래의 `live/root`와 `previous`에 61A의 두 빌드가 필요하다. `dev/drive/restore-events.ts`는 별도 계측 빌드로 [대회와 산길 결과](data/drive/61b/events.json)를 검사한다. 새 프로필을 사용해 기존 브라우저 기록을 건드리지 않는다.
+
+## 61C · 두 언어의 제목과 배포 전 확인
+
+한글과 영문 로고는 이 프로젝트에서 직접 그린 벡터다. [타이틀](../src/hud/Wordmark.tsx)과 크레딧은 선택한 언어의 SVG를 사용한다. HTML은 게임 모듈을 기다리는 동안 저장된 언어를 읽기만 한다. 기본 언어는 한국어다. 선택하지 않은 언어의 로고는 필요할 때 내려받는다. [공유 카드](../public/drive-card.jpg)는 `node --import tsx dev/drive/share.ts`에서 시드 71, 정지한 타이틀 카메라와 한글 로고, Figtree로 만든 1200×630 JPEG다. 결과는 `artifacts/drive/61c`에 쓴다. 본문에서 이 이미지를 미리 내려받지 않는다. [자산 목록](../assets-manifest.json)과 [라이선스](../ASSETS_LICENSE.md)에 원본과 등록 정보를 기록했다. 코드 저작권 원문과 과거 영상은 보존했다.
+
+- 시드 71의 도심 배경에서 공용 메뉴에는 키와 패드 안내를 두고 차고·영업·면허와 거리명은 도심 항목 안에 둔다. 비도심에서 쓰이는 차량 소개와 출발선, 역사 코스의 간판, 교통 차량의 번호판 글자도 변경했다. 저장된 차종 ID와 물리 판본은 유지했다.
+- `node --import tsx dev/drive/title-views.ts --brand`는 [첫 화면과 도심 메뉴 48장면](data/drive/61c/title.json.gz)의 실제 차량 마스크와 메뉴 경계를 비교한다. `dev/drive/title.ts`는 시드 20261219에서 [면허 3단계와 키보드·마우스·가상 패드 18건](data/drive/61c/entries.json.gz)을 검사한다. `dev/drive/wait.ts --brand`는 판정용 입력을 주입한 [결과 24장과 대기 12장](data/drive/61c/results.json.gz)에서 대기 설정 두 값과 재시작, 접근성 이름을 확인한다. 완주 판정은 별도 주행으로 확인한다.
+- `DRIVE_BUILD_DIR`에 1.84.0 ZIP을 푼 뒤 `node --import tsx dev/drive/deployment.ts`를 실행한다. 두 로컬 하위 경로에서 각각 첫 응답과 모든 파일을 대조하고, 각 언어와 렌더러에서 초기 스크립트를 지연시켜 첫 로딩을 확인한다. 시드 71, 쿼리가 없는 루트, 자유 연습 직접 진입을 검사한다. 게임 중 사용한 응답은 Chrome이 받은 본문도 대조한다. `DRIVE_URL`을 지정하면 해당 주소만 검사한다. 모든 저장 검사는 새 테스트 프로필을 사용한다.
+- [문서 링크 변경 수](data/drive/61c/links.json)는 48개 문서의 436개 주소다. GitHub 링크는 이슈·PR 번호, 태그, 커밋과 파일 경로를 보존했다. `pnpm run check:names -- artifacts/drive-lets-drive-1.84.0.zip`은 옛 이름이 남을 수 있는 저장 호환 코드, 원본 재현, RPM, 과거 기록 및 저작권을 구분한다. ZIP의 제품 키는 첫 언어 조회용 두 항목과 게임 데이터 호환용 세 항목이다.
+
+### 공개 전 점검과 복구
+
+원격과 브랜치의 SHA, 배포 환경과 마지막 정상본을 먼저 대조한다. [전환 순서](drive.md#rename)에 따라 동일한 저장소에서 이름과 원격을 바꾸고 기본 브랜치의 수동 배포만 한 번 실행한다. 공개 응답이 일치하지 않거나 진행이 사라지면 먼저 배포 상태와 파일별 응답을 보관한다. 새 진행은 현행과 1.67.1용 백업 두 가지로 보존한다. 이전 저장소 이름·원격·설정과 61A에서 검증한 정상 배포 파일을 복구하고 첫 화면·직접 링크·기존 기록을 다시 확인한 뒤 실패 원인을 기록한다. 실패가 없는 경우 실제 이름 복귀와 재배포를 실행하지 않는다.

@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.84.0] - 2026-12-26
+
+- Introduce 운전하자운전 and Drive, Let's Drive! across the game, loading screen, circuit signs, share card, credits and manuals. Show garage and earnings on the city menu.
+
 ## [1.83.0] - 2026-12-26
 
 - Move the package, developer tools and browser storage to drive-lets-drive. Recover legacy records without replacing their originals and export backups for both previous builds.

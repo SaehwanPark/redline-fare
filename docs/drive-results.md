@@ -183,3 +183,7 @@
 ## 61B · #222 · 1.83.0
 
 [저장·패키지 전환](drive-rename.md) · 1.82.0 대비 `acfabdc`, Chrome 159 시드 71, `tests/storage-transfer.test.ts`의 세 저장 세대·중단 14지점과 `dev/drive/transfer-db.ts`의 고장·격리 12조건, 양쪽 렌더러에서 26대·코스 조합의 기록과 바이트 52건, 대회 6건 일치. 3해상도의 백업 선택과 1.82.0·1.67.1 복귀 시 면허·차고·117달러, 트로피 3개·0개를 각각 확인했다. `artifacts/drive/61b`와 [검사값](data/drive/61b), `pnpm run check:names`로 재검사한다.
+
+## 61C · #223 · 1.84.0
+
+[제품 표기와 전환 사전 검사](drive-rename.md) · 1.83.0 대비 `b622caf`, 시드 71·20261219. Chrome 159 양쪽의 한영·3해상도·주야간 48장면에서 차체·메뉴 겹침 0, 입력 18건, 대기 12장·결과 24장의 안내와 접근성 이름, 백업 오류·크레딧과 저작권 원문, 로컬 두 경로에서 루트와 88개 파일·고스트·연습 직접 링크를 확인했다. `artifacts/drive/61c`와 [비교 자료](data/drive/61c), `node --import tsx dev/drive/deployment.ts`로 대조한다.
