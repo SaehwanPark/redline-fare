@@ -5,7 +5,7 @@ import { chromeBuild } from '../browser/production';
 import { installDrawCounter } from '../browser/draw-calls';
 import { installPad } from '../circuit/gamepad';
 import { SETTINGS_KEY } from '../../src/settings-store';
-import { TrophyStore } from '../../src/trophy-store';
+import { TrophyStore, trophyPrefix } from '../../src/trophy-store';
 import { readCollection } from '../../src/shared/trophies';
 import { formatTime } from '../../src/shared/circuit/timing';
 const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/59a';
@@ -28,7 +28,52 @@ const store = new TrophyStore(
 assert(await store.merge(items));
 const stored = [...data];
 const rows: object[] = [];
+const sync = process.argv.includes('--sync');
+declare global {
+  interface Window {
+    caseReads: number;
+    caseWrites: number;
+  }
+}
 await chromeBuild(async (browser, url, gl) => {
+  if (sync) {
+    const context = await browser.newContext({ viewport: { width: 800, height: 500 } });
+    const peer = await context.newPage();
+    await peer.goto(url + 'ASSETS_LICENSE.md');
+    const page = await context.newPage();
+    await page.addInitScript(installDrawCounter, gl);
+    await page.goto(url + '?seed=71');
+    await page.locator('.title-trophies').click();
+    const focused = page.locator('[data-pick="evo:up"]');
+    await focused.click();
+    await page.evaluate((prefix) => {
+      const get = Storage.prototype.getItem;
+      window.caseReads = window.caseWrites = 0;
+      window.addEventListener('storage', (e) => {
+        if (e.key?.startsWith(prefix)) window.caseWrites++;
+      });
+      Storage.prototype.getItem = function (key) {
+        if (key.startsWith(prefix)) window.caseReads++;
+        return get.call(this, key);
+      };
+    }, trophyPrefix);
+    await peer.evaluate((entries) => {
+      for (const [key, value] of entries) localStorage.setItem(key, value);
+    }, stored);
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll('[data-pick][data-owned=true]').length === 90 &&
+        window.caseWrites === 90,
+    );
+    assert.equal(await page.locator('[data-pick]:focus').getAttribute('data-pick'), 'evo:up');
+    assert.equal(await page.locator('.title-trophies strong').textContent(), '90/90');
+    const reads = await page.evaluate(() => window.caseReads);
+    assert(reads >= 90 && reads < 90 * 90);
+    console.log(gl, reads, 'reads on 90 updates');
+    rows.push({ gl, reads });
+    await context.close();
+    return;
+  }
   for (const en of [false, true]) {
     for (const kind of ['keyboard', 'pad', 'mouse']) {
       const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
@@ -163,4 +208,4 @@ await chromeBuild(async (browser, url, gl) => {
     }
   }
 });
-writeFileSync(dir + '/controls.json.gz', gzipSync(JSON.stringify(rows)));
+writeFileSync(dir + (sync ? '/sync.json.gz' : '/controls.json.gz'), gzipSync(JSON.stringify(rows)));

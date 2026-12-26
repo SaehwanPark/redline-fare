@@ -899,8 +899,22 @@ async function bootstrap(): Promise<void> {
     }
   };
   trophies.subscribe(updateCollection);
+  // An import in another tab can change all 90 slots in one transaction.
+  // Read the latest collection once per frame, keeping the current selection.
+  let syncingCollection = false;
   window.addEventListener('storage', (event) => {
-    if (event.key === null || event.key.startsWith(trophyPrefix)) updateCollection();
+    if (
+      title &&
+      !switching &&
+      !syncingCollection &&
+      (event.key === null || event.key.startsWith(trophyPrefix))
+    ) {
+      syncingCollection = true;
+      requestAnimationFrame(() => {
+        syncingCollection = false;
+        updateCollection();
+      });
+    }
     if (event.key === SAVE_KEY || event.key === null) {
       store.checkForChange();
       refreshHud(true);

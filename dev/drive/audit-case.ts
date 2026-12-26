@@ -29,6 +29,26 @@ const events = load('events');
 const prior = load('../58b/events');
 const { runs, views } = load('status');
 const titles = load('title');
+const tabs = load('sync');
+assert.equal(tabs.length, 2);
+for (const row of tabs) {
+  assert(row.reads >= 90 && row.reads < 90 * 90);
+  const backend = row.gl ? 'gl' : 'gpu';
+  const { rows, saved } = load('earn-' + backend + '-quick');
+  assert.equal(saved.items.length, 15);
+  const previous = load('../58b/earn-' + backend).rows;
+  assert.deepEqual(
+    rows.map((r: { route: string; car: string; ticks: number; time: number }) => {
+      const original = previous.find(
+        (t: { route: string; car: string }) => t.route === r.route && t.car === r.car,
+      );
+      assert.equal(original.time, r.time);
+      assert.equal(original.ticks, r.ticks);
+      return r.car;
+    }),
+    trophyRoutes.flatMap(() => ['ff_compact', 'evo', 'gc8']),
+  );
+}
 assert.equal(links.length, 180);
 assert.equal(controls.length, 48);
 assert.equal(events.length, 8);
@@ -112,5 +132,5 @@ for (const list of [views, titles] as View[][]) {
   }
 }
 console.log(
-  '59A · 180 menu returns, 48 collection states, 96 views, 8 races / trips, 2 repeat laps',
+  '59A · 180 menu returns, 30 full drives, 2 tabs, 48 collection states, 96 views, 8 races / trips, 2 repeat laps',
 );
