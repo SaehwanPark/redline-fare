@@ -1,9 +1,9 @@
 import { useContext } from 'preact/hooks';
-import { Locale, useText } from './messages';
+import { Locale, textFor } from './messages';
 
 export function Wordmark({ small = false }: { small?: boolean }) {
-  const t = useText();
   const language = useContext(Locale);
+  const t = textFor(language);
   return (
     <img
       src={'./drive-lets-drive-' + language + '.svg'}

@@ -61,6 +61,24 @@ it('retains a faster write from another tab even when the new attempt has no quo
   expect(write).toHaveBeenCalledOnce();
 });
 
+it('distinguishes an outstanding personal read from a missing ghost', async () => {
+  vi.stubGlobal('indexedDB', {
+    open() {
+      throw new DOMException('Disabled', 'SecurityError');
+    },
+  });
+  const road = recordKey(parseSetup({ car: 'ff_compact' }), 1, DEFAULT_SETTINGS);
+  const replay = new CircuitReplay(road, 'personal', 150);
+  expect(replay.loadingPersonal).toBe(true);
+  expect(replay.available).toBe(false);
+  replay.select('ai');
+  expect(replay.loadingPersonal).toBe(false);
+  replay.select('personal');
+  expect(replay.loadingPersonal).toBe(true);
+  await vi.waitFor(() => expect(replay.loadingPersonal).toBe(false));
+  expect(replay.available).toBe(false);
+});
+
 it('drops late AI responses and preserves the personal source on failure and retry', async () => {
   let finish!: (response: Response) => void;
   const request = vi
