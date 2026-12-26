@@ -8,7 +8,7 @@
 
 ## Phase 51~62 · 운전하자운전
 
-[단계별 검증 기록](drive-results.md) · [상세 계획과 공통 Pass Gate](drive.md#criteria) · [차량과 트로피 규칙](drive.md#rules) · [리브랜딩 전환표](drive.md#rename)
+**[1.84.1 통합 검증](drive-candidate.md)** · [단계별 검증 기록](drive-results.md) · [상세 계획과 공통 Pass Gate](drive.md#criteria) · [차량과 트로피 규칙](drive.md#rules) · [리브랜딩 전환표](drive.md#rename)
 
 필라델피아 도심·뉘르부르크링 서킷·하루나산을 동등한 주행 모드로 제공하고 운전 연습을 분리한다. [1.67.1 후보](haruna-candidate.md)를 기준으로 아래 순서대로 검증한다. 각 행의 모든 슬라이스가 통과해야 다음 단계에 진입한다.
 
@@ -25,7 +25,7 @@
 | [59](drive.md#phase-59) | 트로피 진열장 | [✓ 59A #218](https://github.com/SaehwanPark/drive-lets-drive/issues/218) |
 | [60](drive.md#phase-60) | 운전석 시점 | [✓ 60A #219](https://github.com/SaehwanPark/drive-lets-drive/issues/219) · [✓ 60B #220](https://github.com/SaehwanPark/drive-lets-drive/issues/220) |
 | [61](drive.md#phase-61) | 운전하자운전 리브랜딩 | [✓ 61A #221](https://github.com/SaehwanPark/drive-lets-drive/issues/221) · [✓ 61B #222](https://github.com/SaehwanPark/drive-lets-drive/issues/222) · [✓ 61C #223](https://github.com/SaehwanPark/drive-lets-drive/issues/223) · [✓ 61D #224](https://github.com/SaehwanPark/drive-lets-drive/issues/224) |
-| [62](drive.md#phase-62) | 통합 후보 판정 | [62A #225](https://github.com/SaehwanPark/drive-lets-drive/issues/225) |
+| [62](drive.md#phase-62) | 통합 후보 판정 | [✓ 62A #225](https://github.com/SaehwanPark/drive-lets-drive/issues/225) |
 
 <a id="mountain-pass"></a>
 

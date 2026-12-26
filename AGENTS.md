@@ -50,7 +50,7 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [Phase 50 통합 판정](docs/haruna-candidate.md)에서 게임 소스 `7b4e69c`의 **1.67.1 ZIP**을 하루나산 통합 후보로 채택했다. `node --import tsx dev/mountain/audit.ts`로 보관한 두 경기와 저장 호환성, 1440×900 각 60초의 실시간 표본을 다시 집계한다. [재현 절차](docs/haruna-candidate.md#재현)와 [차량별 사양](docs/haruna-cars.md)을 확인한다.
 
-[Phase 51~62 운전하자운전](docs/drive.md)은 [단계별 검증 기록](docs/drive-results.md)을 확인하고 순서대로 진행한다. 1.67.1과 직전 통과본을 구분한다.
+[Phase 51~62 운전하자운전](docs/drive.md)은 [단계별 검증 기록](docs/drive-results.md)을 확인하고 순서대로 진행한다. 1.67.1과 직전 통과본을 구분한다. [1.84.1 통합 검증](docs/drive-candidate.md)에서 이전 사용자 복원, 90개 무충돌 트로피와 두 렌더러의 심야 8대 레이스·산길 배틀을 대조한다. `python3 dev/drive/candidate.py`와 [프레임 재집계](docs/drive-candidate.md#replay)로 보관한 결과를 확인한다.
 
 [1.78.0 혼합 편성](docs/drive-results.md#mixed)은 서킷 3개와 산길 양방향에서 18대를 확인한다. `python3 dev/drive/aggregate.py`로 솔로·배틀·레이스의 관문과 승패·순위·에너지를, `node --import tsx dev/competition/classes.ts --archive`로 동급 기준을 재검산한다.
 

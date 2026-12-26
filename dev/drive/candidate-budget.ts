@@ -186,6 +186,10 @@ try {
       if (cockpit) {
         await page.keyboard.press('v');
         await page.keyboard.press('v');
+      } else if (!race) {
+        // The pass waits for a gesture to enable sound. In the cockpit
+        // run the camera keys above already supply that gesture.
+        await page.keyboard.press('w');
       }
       await page.locator('.meter-digits').waitFor();
       await page.waitForFunction(

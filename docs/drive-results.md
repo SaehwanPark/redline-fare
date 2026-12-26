@@ -1,11 +1,11 @@
 # 운전하자운전 검증 기록
 
-[공통 기준](drive.md#criteria) · [1.67.1 기준선](haruna-candidate.md) · 각 항목의 직전 통과본과 별도로 비교한다. macOS arm64, Node 26.15.1, pnpm 12.30.1.
+[1.84.1 통합 검증](drive-candidate.md) · [공통 기준](drive.md#criteria) · [1.67.1 기준선](haruna-candidate.md) · 각 항목의 직전 통과본과 별도로 비교한다. macOS arm64, Node 26.15.1, pnpm 12.30.1.
 
 ## 재현 환경
 
 1. 검증할 행의 PR에서 최종 커밋을 선택하고 `pnpm install --frozen-lockfile`로 의존성을 맞춘다. 저장소의 기준선은 [1.67.1 후보 ZIP과 해시](haruna-candidate.md)다. 판정에 대한 이전 코드의 최소 상태열은 #203에 기록했다.
-2. `pnpm run build` 후 `node --import tsx dev/mountain/duel.ts`로 배포 빌드의 실제 메뉴와 키 입력을 검사한다. `dev/drive`의 Chrome 검사는 매번 별도 개발용 빌드를 만든다. 게임의 120Hz 물리와 HUD를 사용하며 결승 상태를 주입한 화면은 실제 출발부터 완주한 결과와 구분한다. 개발용 연결은 배포본에 포함하지 않는다.
+2. `pnpm run build` 후 `node --import tsx dev/mountain/duel.ts`로 배포 빌드의 실제 메뉴와 키 입력을 검사한다. `dev/drive`에서 개발용 빌드로 상태를 관찰하는 검사와 배포용 빌드를 여는 검사를 구분한다. [62A의 Chrome 검사](drive-candidate.md#replay)는 고정한 ZIP의 해제본을 연다. 게임의 120Hz 물리와 HUD를 사용하며 결승 상태를 주입한 화면은 실제 출발부터 완주한 결과와 구분한다. 개발용 연결은 배포본에 포함하지 않는다.
 3. `node --import tsx dev/drive/verdict.ts`와 `node --import tsx dev/drive/wait.ts`로 GP와 하루나산 화면·안내 영역·깊이 검사를 통과한 차량 마스크를 저장한다. `node --import tsx dev/drive/regions.ts 51b 52a`는 FFmpeg로 프레임을 읽어 겹침을 계산한다. 51B의 우측 계기판이 보닛과 겹친 면적은 최대 4,130픽셀이다. 이 값은 53A에서 비교할 기존 패널 전체의 면적이며 속도 숫자만 측정한 값과 구분한다.
 4. 52A의 `node --import tsx dev/drive/budget.ts`는 심야 GP와 산길에서 관전 중의 카메라·경관·양쪽 차량을 측정한다. 브라우저에서 플레이어의 완료 상태만 주입하고 AI가 달리는 동안 360틱을 준비한 뒤, 1440×900에서 실제 60초와 7,200틱을 모두 채운다. `artifacts/drive/budget`의 각 표본은 프레임 간격(ms), 물리 틱, 렌더러 통계와 네이티브 호출 중 큰 값 순이다. `node --import tsx dev/drive/audit.ts`는 [보관한 표본](data/drive/52a)을 다시 집계한다.
 
@@ -191,3 +191,7 @@
 ## 61D · #224 · docs
 
 [공개 주소와 복구](drive-pages.md) · `c729ffc` 1.84.0, [단일 수동 배포](https://github.com/SaehwanPark/drive-lets-drive/actions/runs/51905203747). 저장소 ID와 `main`·태그·릴리스·247개 번호, 새 복제와 기존 원격 두 곳, 옛 Pages 404와 새 200, 동일 origin과 ZIP 88파일을 확인했다. 시드 71, Chrome 159 두 렌더러·두 언어, 첫 방문과 1.82.0 저장에서 네 메뉴·직접 링크·고스트·복구를 확인했다. `pnpm run check:pages`와 `dev/drive/deployment.ts`, `artifacts/drive/61d`와 [대조표](data/drive/61d)에서 재검사한다.
+
+## 62A · #225 · 1.84.1
+
+[1.84.1 통합 후보](drive-candidate.md) · `a6af6ff` ZIP 88파일과 Chrome 159 응답 일치. 시드 20261219와 71, 산길 검증 전용 41001에서 WebGPU·WebGL2 각각 트로피 90/90, 이전 기록·고스트 총 52건을 확인했다. 자동·파일 복원부터 차고·운송·연습, 8대 GP 7위와 산길 추월 승리(대기 끔 다운힐 40,385틱, 켬 업힐 40,960틱), 재접속까지 일치했다. 심야 14건의 p95·p99는 각각 최대 16.8ms, 최대 97콜이었다. `python3 dev/drive/candidate.py`로 [저장 자료](data/drive/62a)를 대조한다. 공개본은 1.84.0을 유지했다.

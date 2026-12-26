@@ -150,7 +150,7 @@ pnpm run dev
 
 ## 로드맵 개요
 
-1. **Phase 0:** 엔진 스캐폴딩, 120Hz 루프, 헤드리스 시뮬레이션 경계, `LICENSE` / `assets-manifest.json`, GitHub Pages 자동 배포
+1. **Phase 0:** 엔진 스캐폴딩, 120Hz 루프, 헤드리스 시뮬레이션 경계, `LICENSE` / `assets-manifest.json`, GitHub Pages 배포 구성
 2. **Phase 1:** 화이트박스 테스트 트랙에서 차량 물리·입력 어시스트 동작 검증 + 최소 헤드리스 MCP 서버
 3. **Phase 2:** 미니 시티 코어 루프(도로 그래프, 동적 A*, IDM 교통 AI, 자동 정차, 승객 티어 3종) + MCP 시나리오 자동 검증
 4. **Phase 3:** 필라델피아 2×2km 압축 맵·차량 8종·시간대·랜덤 트러블·전 구역 소크 스위프 (**Feature Freeze**)
@@ -163,11 +163,13 @@ pnpm run dev
 11. **Phase 18~25** · [자료와 계측 기준](docs/legends-reference.md)을 정하고, [고정 사양 5대와 기록 도전](docs/legends-challenge.md)을 추가했습니다. [북쪽 15랩의 구간별 기록](docs/legends-sectors.md)과 [두 렌더러의 주행 성능](docs/legends-performance.md)을 확인할 수 있습니다.
 12. **Phase 26~40** · [서킷 대회](docs/competition-release.md)에 고스트, 배틀, 레이스와 챔피언십을 추가하고 [심야 추격전](docs/track-duel-results.md#night)에서 판정과 코너 안내를 확인했습니다.
 13. **Phase 41~50** · [하루나산](docs/haruna.md)에서 양방향 타임 어택과 배틀, 왕복, 라이벌 종합전을 추가했습니다. [일본차 5대](docs/haruna-cars.md)의 사양과 [단계별 검사](docs/mountain-results.md)를 기록했습니다.
+14. **Phase 51~62** · 세 지역과 운전 연습을 첫 화면에서 고를 수 있습니다. 배틀 판정과 결승 대기, 계기와 지도, 18대의 [운전석](docs/drive-camera.md), [무충돌 트로피 90개](docs/drive-clean.md#case)를 검증하고 [새 주소](docs/drive-pages.md)로 옮겼습니다.
 
 ## 문서 안내
 
 - [docs/project-proposal.md](docs/project-proposal.md) — 기획 비전, 승객 루프, 물리·조작, 필라델피아 월드, 교통·내비게이션, 벤치마크
 - [드라이빙 센터와 면허](docs/driving-center.md) — 접지 측정, 연습, 기능 시험과 도로주행, 저장 호환과 첫 영업
+- [1.84.1 통합 검증](docs/drive-candidate.md) · [단계별 결과](docs/drive-results.md) · [이름과 저장 이전](docs/drive-rename.md) · [같은 ZIP으로 재현](docs/drive-candidate.md#replay)
 - [하루나산 1.67.1 통합 검증](docs/haruna-candidate.md) · [노선과 기록](docs/haruna.md) · [차량별 제원과 주행](docs/haruna-cars.md) · [단계별 결과](docs/mountain-results.md)
 - [1.52.1 심야 배틀](docs/track-duel-results.md#night) · [추월 판정과 상대 편성](docs/track-duel.md) · [차량별 안내 검증](docs/track-duel-results.md#guide) · [효과음과 대회 음악](docs/track-duel-results.md#effects)
 - [1.47.1 대회 후보](docs/competition-release.md) · [48조건과 장시간 경기](docs/competition-performance.md) · [동일 ZIP 검증 절차](docs/competition-release-replay.md) · [미해결 목록과 배포 범위](docs/competition-release.md#open)
