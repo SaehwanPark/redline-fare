@@ -207,6 +207,13 @@ export interface PenaltySnapshot {
   penaltyTicks?: number;
 }
 
+export interface ImpactSample {
+  vehicle: number;
+  wall: number;
+  fixture: number;
+  cone: number;
+}
+
 export interface VehicleSnapshot extends PenaltySnapshot {
   mountain?: Readonly<MountainSpec> | undefined;
   frontTorqueShare?: number;
@@ -250,6 +257,8 @@ export interface VehicleSnapshot extends PenaltySnapshot {
   groundedWheels: number;
   uprightDot: number; // dot(chassisUp, worldUp): 1 = upright, <= 0 = inverted
   antiFlipTorqueActive: boolean;
+  /** Per-pair peak impulse this tick, in N·s, before contact cooldowns. */
+  readonly impact: ImpactSample;
   lastImpulseNs: number;
   totalCollisions: number;
   destructiblesHit: number;
