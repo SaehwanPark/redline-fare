@@ -9,7 +9,7 @@ export const messages = {
   ...catalog,
 
   "Drive, Let's Drive!": '운전하자운전',
-  'Navigate': '이동',
+  Navigate: '이동',
   Select: '선택',
   'Drive passengers in Philadelphia, race the Nürburgring, battle on Mount Haruna or practice at your own pace in this browser game.':
     '필라델피아에서 승객을 태우고, 뉘르부르크링에서 레이스를 펼치고, 하루나산에서 배틀에 도전하세요. 브라우저에서 자유롭게 운전 연습도 할 수 있습니다.',
