@@ -27,6 +27,7 @@ export function mask(renderer: RendererController) {
     });
   }
   paint(vehicle.root, player);
+  if (renderer.view.cabin?.group.visible) paint(renderer.view.cabin.group, player);
   for (const r of renderer['rivals']) paint(r['chassis'], rival);
   try {
     renderer['renderer'].render(scene, camera);

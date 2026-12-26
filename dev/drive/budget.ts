@@ -10,6 +10,7 @@ import { lab } from './lab';
 
 const args = process.argv.slice(2);
 const drive = args.includes('--drive');
+const cockpit = args.includes('--cockpit');
 const only = args
   .find((arg) => arg.startsWith('--routes='))
   ?.slice(9)
@@ -119,6 +120,9 @@ try {
         ['race', 'mountain', 'gp', 'sports', 'legends', 'finish'].includes(route)
       )
         assert.equal(await page.locator('.route-map').count(), Number(!args.includes('--no-map')));
+      if (cockpit && !title) {
+        await page.evaluate(() => window.driveHooks.renderer.view.select('cockpit'));
+      }
       await page.keyboard.press('Shift');
       const { samples, backend, elapsed, ticks } = await page.evaluate(
         async ({ seconds, drive, title }) => {
@@ -219,6 +223,8 @@ try {
         assert.equal(ticks, 0);
         assert.equal(await page.locator('.title-city').count(), 1);
       }
+      if (cockpit && !title)
+        assert(await page.evaluate(() => window.driveHooks.renderer.view.cabin?.group.visible));
       const crossing =
         route === 'finish'
           ? await page.evaluate(() => {
@@ -234,6 +240,7 @@ try {
       const peak = Math.max(...samples.filter((_, i) => i % 3 === 2));
       const summary = {
         route,
+        cockpit,
         map: !args.includes('--no-map'),
         drive,
         backend,
