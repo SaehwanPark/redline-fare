@@ -223,18 +223,18 @@ tapes="$work/laps/artifacts/circuits"
 )
 (
   cd "$work/banks"
-  REDLINE_VIEWS_DIR="$work/transitions" npm run art:transitions
+  DRIVE_VIEWS_DIR="$work/transitions" npm run art:transitions
 )
 (
   cd "$verge"
-  export REDLINE_VIEWS_DIR="$rejected"
+  export DRIVE_VIEWS_DIR="$rejected"
   npm run art:grid
   cp "$run/dev/art/verge-hold.ts" dev/art/
   node --import tsx dev/art/verge-hold.ts
 )
 (
   cd "$work/slope"
-  export REDLINE_VIEWS_DIR="$work/flicker"
+  export DRIVE_VIEWS_DIR="$work/flicker"
   npm run art:grid
   npm run art:verges
   cp "$run/dev/art/verge-detail.ts" dev/art/
@@ -242,22 +242,22 @@ tapes="$work/laps/artifacts/circuits"
 )
 (
   cd "$work/grass"
-  export REDLINE_VIEWS_DIR="$work/bankflicker"
+  export DRIVE_VIEWS_DIR="$work/bankflicker"
   npm run art:grid
   cp "$run/dev/art/verge-hold.ts" dev/art/
   npm run art:verges -- --bank --stress
   # 이 기각판의 원래 중단 지점까지 기록한 세 PNG가 필요하다.
-  out="$REDLINE_VIEWS_DIR/transitions"
-  REDLINE_VIEWS_DIR="$out" REDLINE_COMPARE_DIR="$work/transitions" npm run art:transitions ||
+  out="$DRIVE_VIEWS_DIR/transitions"
+  DRIVE_VIEWS_DIR="$out" DRIVE_COMPARE_DIR="$work/transitions" npm run art:transitions ||
     test -s "$out/bank-ground-in-webgpu-repeat.png"
 )
 (
   cd "$low"
-  REDLINE_VIEWS_DIR="$middle" npm run art:circuit -- --lights S4
+  DRIVE_VIEWS_DIR="$middle" npm run art:circuit -- --lights S4
 )
 (
   cd "$work/rim"
-  REDLINE_VIEWS_DIR="$contrast" npm run art:circuit -- --lights S6
+  DRIVE_VIEWS_DIR="$contrast" npm run art:circuit -- --lights S6
 )
 cp "$run/dev/art/circuit.ts" "$old/dev/art/"
 for src in "$old" "$run"
@@ -266,19 +266,19 @@ do
     cd "$src"
     out="$first"
     if [ "$src" = "$run" ]; then out="$last"; fi
-    export REDLINE_VIEWS_DIR="$out"
+    export DRIVE_VIEWS_DIR="$out"
     npm run art:contacts
     npm run art:city -- --shops --lights --boarding
     npm run art:circuit -- --lights
-    REDLINE_VIEWS_DIR="$out/hood" npm run art:circuit -- --pavement --hood --hold --lights
+    DRIVE_VIEWS_DIR="$out/hood" npm run art:circuit -- --pavement --hood --hold --lights
   )
 done
 
 cd "$run"
-export REDLINE_VIEWS_DIR="$last"
-REDLINE_VIEWS_DIR="$work/maps" npm run art:tyre-lines
+export DRIVE_VIEWS_DIR="$last"
+DRIVE_VIEWS_DIR="$work/maps" npm run art:tyre-lines
 git diff --exit-code src/renderer/tyre-lines.json
-REDLINE_VIEWS_DIR="$work/maps" npm run art:tyre-lines -- --check
+DRIVE_VIEWS_DIR="$work/maps" npm run art:tyre-lines -- --check
 node scripts/art-track-wear.mjs "$work/maps" "$tapes"
 cmp "$first/impacts.json.gz" "$last/impacts.json.gz"
 npm run art:compare -- "$first" "$last"
@@ -295,31 +295,31 @@ npm run art:verges -- --stress
 npm run art:verges -- --bank --stress
 node --import tsx dev/art/verge-detail.ts
 npm run art:skims -- --stress
-REDLINE_VIEWS_DIR="$last/boards" npm run art:circuit -- --boards
-REDLINE_VIEWS_DIR="$last/sites" npm run art:circuit -- --sites
-REDLINE_VIEWS_DIR="$last/transitions" REDLINE_COMPARE_DIR="$work/transitions" npm run art:transitions
+DRIVE_VIEWS_DIR="$last/boards" npm run art:circuit -- --boards
+DRIVE_VIEWS_DIR="$last/sites" npm run art:circuit -- --sites
+DRIVE_VIEWS_DIR="$last/transitions" DRIVE_COMPARE_DIR="$work/transitions" npm run art:transitions
 for variant in now old
 do
   (
-    if [ "$variant" = old ]; then export REDLINE_GUIDE_REV="$guide"; fi
+    if [ "$variant" = old ]; then export DRIVE_GUIDE_REV="$guide"; fi
     for round in . regions
     do
-      REDLINE_VIEWS_DIR="$last/arrows/$variant/$round" npm run art:circuit -- --drs --lights --mesh
+      DRIVE_VIEWS_DIR="$last/arrows/$variant/$round" npm run art:circuit -- --drs --lights --mesh
     done
   )
 done
 
 node scripts/art-crest.mjs "$contrast" "$last" --preflight
 unzip -q artifacts/redline-fare-1.35.0.zip -d "$last/site"
-export REDLINE_BUILD_DIR="$last/site"
+export DRIVE_BUILD_DIR="$last/site"
 npm run test:browser:cold
 npm run test:browser:credits
 npm run test:browser:circuit-controls -- --repeat
-REDLINE_ALLOCATIONS_DIR="$last/alloc" npm run test:browser:allocations -- --circuit
-unset REDLINE_BUILD_DIR
-REDLINE_VIEWS_DIR="$last/budget" npm run test:browser:budget
-REDLINE_VIEWS_DIR="$last/1440" npm run test:browser:circuit-budget
-REDLINE_VIEWS_DIR="$last/1920" npm run test:browser:circuit-budget -- --1080p
+DRIVE_ALLOCATIONS_DIR="$last/alloc" npm run test:browser:allocations -- --circuit
+unset DRIVE_BUILD_DIR
+DRIVE_VIEWS_DIR="$last/budget" npm run test:browser:budget
+DRIVE_VIEWS_DIR="$last/1440" npm run test:browser:circuit-budget
+DRIVE_VIEWS_DIR="$last/1920" npm run test:browser:circuit-budget -- --1080p
 npm run art:gate -- "$first" "$last" --collect
 npm run art:package -- "$first" "$last"
 node scripts/art-review.mjs 1.35.0

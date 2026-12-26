@@ -72,7 +72,7 @@ async function capture(browser: Browser, base: string, clip: PaceClip) {
       '-color_primaries',
       'bt709',
       '-metadata',
-      'title=Drive, Let\'s Drive! · ' + clip,
+      "title=Drive, Let's Drive! · " + clip,
       '-metadata',
       'comment=Map data © OpenStreetMap contributors, ODbL 1.0 · https://www.openstreetmap.org/copyright',
       path + '.mp4',

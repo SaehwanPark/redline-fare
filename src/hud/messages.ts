@@ -283,6 +283,8 @@ export const messages = {
   'Older saves kept · Check Backups': '이전 저장 보존됨 · 백업에서 확인하세요',
   'Older saves kept. Download a backup, check free space and reopen the game to retry.':
     '이전 저장은 그대로 두었습니다. 백업을 다운로드하고 여유 공간을 확인한 뒤 게임을 다시 열면 이전을 재시도합니다.',
+  'This copy excludes trophies. Download a current backup as well to keep your trophies.':
+    '이 파일에는 트로피가 없습니다. 트로피를 보관하려면 현재 버전의 백업도 다운로드하세요.',
   'Export for': '내보낼 버전',
   'Current version · progress and trophies': '현재 버전 · 진행과 트로피',
   '1.82.0 · progress and trophies': '1.82.0 · 진행과 트로피',

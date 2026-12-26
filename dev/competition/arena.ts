@@ -124,7 +124,8 @@ export async function arenaTest(
             Object.entries(localStorage)
               .filter(
                 ([k]) =>
-                  k !== 'drive-lets-drive:circuit:v1' && !k.startsWith('drive-lets-drive:competition:'),
+                  k !== 'drive-lets-drive:circuit:v1' &&
+                  !k.startsWith('drive-lets-drive:competition:'),
               )
               .sort(),
           );

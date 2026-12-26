@@ -176,21 +176,21 @@ camera=b086436e2ea29a263c858c8a7395071c5d54b72e
 old="$base/road-control"
 capture() {
   local out="$1"
-  REDLINE_VIEWS_DIR="$out/stripes" npm run art:quay -- --stripes
-  REDLINE_VIEWS_DIR="$out" npm run art:circuit -- --drs --lights --mesh
-  REDLINE_VIEWS_DIR="$out/regions" npm run art:circuit -- --drs --lights --mesh
-  REDLINE_VIEWS_DIR="$out" npm run art:city -- --drs --lights --mesh
-  REDLINE_CAMERA_REV="$camera" REDLINE_VIEWS_DIR="$out/fixed" npm run art:city -- --shops
-  REDLINE_CAMERA_REV="$camera" REDLINE_VIEWS_DIR="$out/fixed" npm run art:circuit
+  DRIVE_VIEWS_DIR="$out/stripes" npm run art:quay -- --stripes
+  DRIVE_VIEWS_DIR="$out" npm run art:circuit -- --drs --lights --mesh
+  DRIVE_VIEWS_DIR="$out/regions" npm run art:circuit -- --drs --lights --mesh
+  DRIVE_VIEWS_DIR="$out" npm run art:city -- --drs --lights --mesh
+  DRIVE_CAMERA_REV="$camera" DRIVE_VIEWS_DIR="$out/fixed" npm run art:city -- --shops
+  DRIVE_CAMERA_REV="$camera" DRIVE_VIEWS_DIR="$out/fixed" npm run art:circuit
 }
 
 # 1.31.0 · 19cf5c9
 cp "$proof"/dev/browser/quay{,-observer}.ts dev/browser/
 cp "$proof"/dev/art/{guide-mask,light-probe,street-paint,drs-probe,transitions}.ts dev/art/
 mkdir -p "$old"
-REDLINE_VIEWS_DIR="$old" node --import tsx dev/art/street-paint.ts --before
+DRIVE_VIEWS_DIR="$old" node --import tsx dev/art/street-paint.ts --before
 capture "$old"
-REDLINE_VIEWS_DIR="$base/live/transitions" npm run art:transitions
+DRIVE_VIEWS_DIR="$base/live/transitions" npm run art:transitions
 ```
 
 다음은 1e29e51에서 실행한다. 동일한 결과 폴더에 재촬영할 때는 실패한 파일을 먼저 별도 보관한다. `test:browser:continuity`의 가림 재현은 같은 시점에 차량 유무를 교대로 바꾼다. 1픽셀 차이의 재발 빈도는 GPU 실행마다 다를 수 있다.
@@ -202,8 +202,8 @@ cp "$proof"/dev/art/{boarding,guide-mask,light-probe,occlusion-repeat}.ts dev/ar
 cp "$proof"/scripts/art-{guide-views,transitions,street-checks,street-views}.mjs scripts/
 mkdir -p "$run"/{site,cold,rides,license,anchors}
 unzip -q artifacts/redline-fare-1.32.0.zip -d "$run/site"
-export REDLINE_BUILD_DIR="$run/site"
-export REDLINE_VIEWS_DIR="$run"
+export DRIVE_BUILD_DIR="$run/site"
+export DRIVE_VIEWS_DIR="$run"
 npm run verify
 npm run art:paint
 npm run art:streets
@@ -215,8 +215,8 @@ npm run art:fixtures
 npm run art:architecture > "$run/facade.log"
 npm run test:contacts -- --all-poles
 cp artifacts/{all-poles,poles}.json "$run/"
-REDLINE_COMPARE_DIR="$rail" npm run art:rail-surface
-REDLINE_COMPARE_DIR="$rail" npm run art:skims -- --stress
+DRIVE_COMPARE_DIR="$rail" npm run art:rail-surface
+DRIVE_COMPARE_DIR="$rail" npm run art:skims -- --stress
 npm run test:circuit:diagnostics
 for course in gp north south; do
   npm run test:circuit -- --track="$course" --all --diagnose --record --repeat --out="$run/laps/$course"
@@ -227,23 +227,23 @@ npm run art:compare -- "$base" "$run"
 npm run art:gate -- "$base" "$run" --preflight
 capture "$run"
 for pass in 1 2; do
-  REDLINE_VIEWS_DIR="$run/boarding-$pass" npm run art:city -- --shops --lights --boarding old-city
+  DRIVE_VIEWS_DIR="$run/boarding-$pass" npm run art:city -- --shops --lights --boarding old-city
 done
 node scripts/art-light.mjs "$old/fixed" "$run/fixed" "$run/surface-light.json.gz"
-REDLINE_VIEWS_DIR="$run/live/transitions" REDLINE_COMPARE_DIR="$base/live/transitions" npm run art:transitions
+DRIVE_VIEWS_DIR="$run/live/transitions" DRIVE_COMPARE_DIR="$base/live/transitions" npm run art:transitions
 node scripts/art-shops.mjs "$mask" "$run/fixed" "$run/shops.json.gz" --waterfront
 node scripts/art-street-checks.mjs 1.32.0 "$run" "$old"
-REDLINE_VIEWS_DIR="$run/poles" npm run test:browser:poles -- --stills
-REDLINE_VIEWS_DIR="$run/quay" npm run art:quay
-REDLINE_VIEWS_DIR="$run/halls" npm run art:quay -- --halls
-REDLINE_VIEWS_DIR="$run/mirrors" npm run art:quay -- --mirrors
+DRIVE_VIEWS_DIR="$run/poles" npm run test:browser:poles -- --stills
+DRIVE_VIEWS_DIR="$run/quay" npm run art:quay
+DRIVE_VIEWS_DIR="$run/halls" npm run art:quay -- --halls
+DRIVE_VIEWS_DIR="$run/mirrors" npm run art:quay -- --mirrors
 ```
 
 도심 운송·저장·교통은 [1.29.0 재현 명령](art-city.md#replay) 중 `npm run test:journeys`부터 `test:browser:allocations`까지 같은 순서로 실행한다. 각 검사 직후에 파일을 복사한다. 이전 도심 검증용 결과를 읽을 때는 `base`의 `city-allocations`를 쓴다.
 
 ```bash
 set -e
-REDLINE_VIEWS_DIR="$run/trace-car" node --import tsx dev/art/occlusion-repeat.ts "$run/traffic/blocked-examples.json" 4
+DRIVE_VIEWS_DIR="$run/trace-car" node --import tsx dev/art/occlusion-repeat.ts "$run/traffic/blocked-examples.json" 4
 npm run test:matrix
 npm run test:handling
 npm run test:anchors -- --all
@@ -255,9 +255,9 @@ cp -R artifacts/{long-journeys,long-journeys-summary.json} "$run/"
 node scripts/art-city-checks.mjs 1.32.0 "$run" "$base/city-allocations"
 node scripts/art-laps.mjs 1.32.0 "$run"
 node scripts/art-waterfront-checks.mjs 1.32.0 "$run"
-REDLINE_VIEWS_DIR="$run/budget" npm run test:browser:budget
-REDLINE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
-REDLINE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
+DRIVE_VIEWS_DIR="$run/budget" npm run test:browser:budget
+DRIVE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
+DRIVE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
 npm run art:gate -- "$base" "$run" --collect
 npm run art:package -- "$base" "$run"
 ```

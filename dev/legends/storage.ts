@@ -112,7 +112,10 @@ async function check(browser: Browser, url: string, fallback: boolean) {
           label,
           problem === 'primary' ? 'Personal ghost' : 'Personal ghost unavailable',
         );
-        if (problem === 'primary') assert.deepEqual(await inspectStored(page, prior), original);
+        if (problem === 'primary') {
+          assert.equal(await primary(), '{');
+          assert.deepEqual(await inspectStored(page, prior, prior.key + ':repair'), original);
+        }
       }
       await nav.ghost();
       await until(ai);

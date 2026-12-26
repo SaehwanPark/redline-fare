@@ -7,8 +7,11 @@ import { hash, type Controls } from './inputs';
 type Expected = Pick<Controls, 'id' | 'key' | 'ghost'> &
   (Pick<Controls, 'best'> | { time: number; splits: readonly number[]; trace: string });
 
-export async function inspectStored(page: Page, t: Expected) {
-  const raw = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null'), t.key);
+export async function inspectStored(page: Page, t: Expected, localKey = t.key) {
+  const raw = await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key) ?? 'null'),
+    localKey,
+  );
   const best = parseLap(t.key, index[t.id].length, raw);
   assert(best, 'Missing best ' + t.key);
   const trace = hash(Float64Array.from(best.trace));

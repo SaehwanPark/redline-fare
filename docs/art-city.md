@@ -114,15 +114,15 @@ node scripts/art-city-checks.mjs 1.29.0
 
 ```bash
 # 1.28.0 비교 체크아웃
-REDLINE_VIEWS_DIR="$masks" npm run art:city -- --shops
-REDLINE_ALLOCATIONS_DIR="$masks/city-allocations" npm run test:browser:allocations
+DRIVE_VIEWS_DIR="$masks" npm run art:city -- --shops
+DRIVE_ALLOCATIONS_DIR="$masks/city-allocations" npm run test:browser:allocations
 
 # 1.29.0 구현 체크아웃
 set -e
 mkdir -p "$run"/{site,cold,rides,license,anchors}
 unzip -q artifacts/redline-fare-1.29.0.zip -d "$run/site"
-export REDLINE_BUILD_DIR="$run/site"
-export REDLINE_VIEWS_DIR="$run"
+export DRIVE_BUILD_DIR="$run/site"
+export DRIVE_VIEWS_DIR="$run"
 npm run verify
 npm run art:architecture > "$run/facade.log"
 npm run art:fixtures
@@ -132,7 +132,7 @@ npm run art:circuit
 npm run art:contacts
 npm run test:contacts -- --all-poles
 cp artifacts/{all-poles,poles}.json "$run/"
-REDLINE_VIEWS_DIR="$run/poles" npm run test:browser:poles -- --stills
+DRIVE_VIEWS_DIR="$run/poles" npm run test:browser:poles -- --stills
 node scripts/art-city-images.mjs "$base" "$run"
 npm run art:compare -- "$base" "$run"
 npm run art:gate -- "$base" "$run" --preflight
@@ -147,21 +147,21 @@ cp artifacts/conflicts/summary.json "$run/conflicts.json"
 cp artifacts/anchors/*.json "$run/anchors/"
 npm run test:browser:cold
 cp artifacts/browser/cold/local-*.json "$run/cold/"
-REDLINE_CREDITS_DIR="$run/credits" npm run test:browser:credits
-REDLINE_VIEWS_DIR="$run/traffic" npm run test:browser:continuity -- --routes
+DRIVE_CREDITS_DIR="$run/credits" npm run test:browser:credits
+DRIVE_VIEWS_DIR="$run/traffic" npm run test:browser:continuity -- --routes
 cp artifacts/browser/{route-continuity,blocked-examples}.json "$run/traffic/"
-REDLINE_VIEWS_DIR="$run/conflicts" npm run test:browser:conflicts -- --stills
+DRIVE_VIEWS_DIR="$run/conflicts" npm run test:browser:conflicts -- --stills
 npm run test:browser:license -- --full > "$run/issue.log"
 cp artifacts/browser/license/*.png "$run/license/"
-REDLINE_BACKUPS_DIR="$run/backups" npm run test:browser:backups
+DRIVE_BACKUPS_DIR="$run/backups" npm run test:browser:backups
 npm run test:browser:rides -- --ko > "$run/rides-gpu.log"
 npm run test:browser:rides -- --ko --webgl2 > "$run/rides-gl.log"
 cp artifacts/browser/{philly,mini_city}-*draws.json "$run/rides/"
-REDLINE_ALLOCATIONS_DIR="$run/city-allocations" npm run test:browser:allocations
+DRIVE_ALLOCATIONS_DIR="$run/city-allocations" npm run test:browser:allocations
 node scripts/art-city-checks.mjs 1.29.0 "$run" "$masks/city-allocations"
-REDLINE_VIEWS_DIR="$run/budget" npm run test:browser:budget
-REDLINE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
-REDLINE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
+DRIVE_VIEWS_DIR="$run/budget" npm run test:browser:budget
+DRIVE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
+DRIVE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
 npm run art:gate -- "$base" "$run" --collect
 npm run art:package -- "$base" "$run"
 ```

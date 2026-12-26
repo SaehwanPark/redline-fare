@@ -53,18 +53,18 @@
 
 ```bash
 set -euo pipefail
-unset REDLINE_URL REDLINE_BUILD_DIR REDLINE_CANDIDATE REDLINE_LEGEND
-export REDLINE_VIEWS_DIR=artifacts/competition/29/final
+unset DRIVE_URL DRIVE_BUILD_DIR DRIVE_CANDIDATE DRIVE_LEGEND
+export DRIVE_VIEWS_DIR=artifacts/competition/29/final
 npm ci
 npm run verify
 npm run package:release
-REDLINE_VIEWS_DIR="$REDLINE_VIEWS_DIR/battles" python3 dev/competition/matrix.py --battle
+DRIVE_VIEWS_DIR="$DRIVE_VIEWS_DIR/battles" python3 dev/competition/matrix.py --battle
 node --import tsx dev/competition/battles.ts gp 1 0 71 --swaps
 node --import tsx dev/competition/battle-moves.ts
 node --import tsx dev/competition/battle-ui.ts
-REDLINE_VIEWS_DIR=artifacts/competition/29/solo node --import tsx dev/competition/filter.ts
+DRIVE_VIEWS_DIR=artifacts/competition/29/solo node --import tsx dev/competition/filter.ts
 npm run test:browser:circuit-controls
 npm run test:browser:circuit -- --track=gp
 node --import tsx dev/competition/budget.ts --battle
-node scripts/competition-battles.mjs "$REDLINE_VIEWS_DIR"
+node scripts/competition-battles.mjs "$DRIVE_VIEWS_DIR"
 ```

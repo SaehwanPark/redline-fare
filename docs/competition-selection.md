@@ -35,8 +35,8 @@
 ```bash
 set -euo pipefail
 node scripts/competition-selection.mjs
-unset REDLINE_URL REDLINE_BUILD_DIR REDLINE_CANDIDATE REDLINE_LEGEND
-export REDLINE_VIEWS_DIR=artifacts/competition/26
+unset DRIVE_URL DRIVE_BUILD_DIR DRIVE_CANDIDATE DRIVE_LEGEND
+export DRIVE_VIEWS_DIR=artifacts/competition/26
 npm ci
 npm run package:release
 for step in selection filter upgrade
@@ -46,6 +46,6 @@ done
 node --import tsx dev/legends/controls.ts
 node --import tsx dev/legends/storage.ts
 npm run test:browser:circuit-controls
-REDLINE_VIEWS_DIR="$REDLINE_VIEWS_DIR/budget" npm run test:browser:circuit-budget -- --quick
-node scripts/competition-selection.mjs "$REDLINE_VIEWS_DIR"
+DRIVE_VIEWS_DIR="$DRIVE_VIEWS_DIR/budget" npm run test:browser:circuit-budget -- --quick
+node scripts/competition-selection.mjs "$DRIVE_VIEWS_DIR"
 ```

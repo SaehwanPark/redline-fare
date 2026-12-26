@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { carId, carName, fleet, isCar, isLegend, isSport } from '../src/shared/fleet';
-import { MountainSelection } from '../src/mountain-selection';
+import { MountainSelection, MOUNTAIN_SELECTION_KEY } from '../src/mountain-selection';
 import { VEHICLE_PRESET_ORDER, VEHICLE_PRESETS, isVehicleId } from '../src/shared/presets';
 import { mountainPreset, mountainOrder } from '../src/shared/mountain-cars';
 import { legendPreset } from '../src/shared/circuit/legends';
@@ -29,13 +29,14 @@ it('keeps public IDs and names unique, even across donor chassis', () => {
 });
 
 it('restores stable IDs only and keeps a failed change local to the menu', () => {
-  let data = '{"car":"Skycrest GT-32","opponent":"__proto__"}',
-    full = false;
+  const damaged = '{"car":"Skycrest GT-32","opponent":"__proto__"}';
+  const data = new Map([[MOUNTAIN_SELECTION_KEY, damaged]]);
+  let full = false;
   const storage = () => ({
-    getItem: () => data,
-    setItem: (_k: string, v: string) => {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (key: string, v: string) => {
       if (full) throw Error('quota');
-      data = v;
+      data.set(key, v);
     },
   });
   const prefs = new MountainSelection(storage);
@@ -45,6 +46,10 @@ it('restores stable IDs only and keeps a failed change local to the menu', () =>
   prefs.save('ff_exec', null);
   expect(prefs.temporary).toBe(true);
   expect(prefs.car).toBe('ff_exec');
-  expect(JSON.parse(data)).toMatchObject({ car: 'gc8', opponent: 'r32' });
+  expect(data.get(MOUNTAIN_SELECTION_KEY)).toBe(damaged);
+  expect(JSON.parse(data.get(MOUNTAIN_SELECTION_KEY + ':repair')!)).toMatchObject({
+    car: 'gc8',
+    opponent: 'r32',
+  });
   expect(new MountainSelection(storage)).toMatchObject({ car: 'gc8', opponent: 'r32' });
 });

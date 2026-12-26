@@ -116,7 +116,7 @@ Node, npm, 데스크톱 Chrome과 FFmpeg를 사용한다. 다음 명령의 `base
 base="$PWD/artifacts/art/p12"
 run="$PWD/artifacts/art/p13f"
 simple="$PWD/artifacts/art/simple"
-export REDLINE_VIEWS_DIR="$run"
+export DRIVE_VIEWS_DIR="$run"
 npm run art:city
 npm run art:circuit
 npm run art:contacts
@@ -133,23 +133,23 @@ npm run test:continuity
 npm run test:circuit:diagnostics -- --case=exit
 npm run test:circuit:diagnostics -- --repeat --record --out="$run/exercises"
 npm run test:circuit:diagnostics -- --repeat --record --holdout --out="$run/holdout"
-unset REDLINE_VIEWS_DIR
+unset DRIVE_VIEWS_DIR
 ```
 
-단순화 시안은 `1c04441`을 별도 폴더에 풀어 `patch -p1 < /경로/dev/art/low-gloss.patch`를 적용한 뒤 패키지를 만든다. 이 시안의 ZIP은 `8475ed15107ae1ddc9bc72c2a2399f89145c30c6b0a4dc44bef4b7b173585210`이다. 그 폴더에서 `REDLINE_VIEWS_DIR="$simple" npm run art:city -- broad`와 `REDLINE_VIEWS_DIR="$simple" npm run art:circuit -- S1 S5`를 실행한다.
+단순화 시안은 `1c04441`을 별도 폴더에 풀어 `patch -p1 < /경로/dev/art/low-gloss.patch`를 적용한 뒤 패키지를 만든다. 이 시안의 ZIP은 `8475ed15107ae1ddc9bc72c2a2399f89145c30c6b0a4dc44bef4b7b173585210`이다. 그 폴더에서 `DRIVE_VIEWS_DIR="$simple" npm run art:city -- broad`와 `DRIVE_VIEWS_DIR="$simple" npm run art:circuit -- S1 S5`를 실행한다.
 
 차량·추가 가림 검사는 패치하지 않은 `1c04441`과 1.27.0에서 순서대로 한다. 이전 버전에는 이 PR의 `dev/art/{fleet,mounts,trace,sight,circuit}.ts`와 `dev/browser/{streets,quality-run,conflicts}.ts`만 복사한다. Git 메타데이터가 없는 소스에는 루트의 `SOURCE_REVISION`에 원본 커밋 전체 해시를 쓴다. 각 버전에서 만든 ZIP을 해당 체크아웃의 `artifacts`에 둔다. 아래 첫 블록을 기존·후보 순으로 한 번씩 실행한다. `run`과 `base`는 처음 지정한 절대 경로를 쓴다.
 
 ```sh
 out="$base"
-unset REDLINE_COMPARE_DIR
-# 후보 폴더에서는 위 두 줄 다음에 out="$run" 과 export REDLINE_COMPARE_DIR="$base/fleet" 를 실행한다.
-export REDLINE_WHEEL_RUN="$run/wheels.json.gz"
-REDLINE_VIEWS_DIR="$out/fleet" node --import tsx dev/art/fleet.ts
-REDLINE_VIEWS_DIR="$out/fleet" node --import tsx dev/art/fleet.ts --mounts
-REDLINE_VIEWS_DIR="$out/npc" npm run test:browser:conflicts -- --stills
-REDLINE_VIEWS_DIR="$out/mesh" npm run art:city -- --mesh
-REDLINE_VIEWS_DIR="$out/mesh" npm run art:circuit -- --mesh
+unset DRIVE_COMPARE_DIR
+# 후보 폴더에서는 위 두 줄 다음에 out="$run" 과 export DRIVE_COMPARE_DIR="$base/fleet" 를 실행한다.
+export DRIVE_WHEEL_RUN="$run/wheels.json.gz"
+DRIVE_VIEWS_DIR="$out/fleet" node --import tsx dev/art/fleet.ts
+DRIVE_VIEWS_DIR="$out/fleet" node --import tsx dev/art/fleet.ts --mounts
+DRIVE_VIEWS_DIR="$out/npc" npm run test:browser:conflicts -- --stills
+DRIVE_VIEWS_DIR="$out/mesh" npm run art:city -- --mesh
+DRIVE_VIEWS_DIR="$out/mesh" npm run art:circuit -- --mesh
 npm run test:browser:allocations
 mkdir -p "$out/allocations"
 cp artifacts/browser/allocations/*.json "$out/allocations/"
@@ -158,7 +158,7 @@ cp artifacts/browser/allocations/*.json "$out/allocations/"
 후보 폴더에서 가림과 생산 빌드를 비교한다. 서버에 별도로 올리지 않고 ZIP을 풀어 재생한다.
 
 ```sh
-unset REDLINE_COMPARE_DIR REDLINE_WHEEL_RUN
+unset DRIVE_COMPARE_DIR DRIVE_WHEEL_RUN
 npm run art:compare -- "$run" "$run/mesh" --repeat
 npm run art:compare -- "$base/mesh" "$run/mesh"
 node scripts/art-silhouette.mjs "$base" "$run"
@@ -167,22 +167,22 @@ npm run circuit:cars -- --check
 npm run test:browser:circuit-controls -- --repeat
 npm run test:browser:circuit -- --track=gp --storage
 unzip -q artifacts/redline-fare-1.27.0.zip -d "$run/site"
-export REDLINE_BUILD_DIR="$run/site"
+export DRIVE_BUILD_DIR="$run/site"
 npm run test:browser:rides -- --ko
 npm run test:browser:rides -- --webgl2
 npm run test:browser:circuit-production -- --track=gp --refresh --out="$run/refresh"
 npm run test:browser:circuit-production -- --track=north --device=keyboard --out="$run/north"
 npm run test:browser:circuit-production -- --track=south --device=mouse --out="$run/south"
-unset REDLINE_BUILD_DIR
+unset DRIVE_BUILD_DIR
 node scripts/art-vehicles.mjs "$base" "$simple" "$run"
 ```
 
 모든 구현 PR에서 사전 검사 뒤 실제 시간으로 측정한다. `art:gate`는 주행·시야와 비용을 검사하고 `art:package`는 검증한 측정과 ZIP 해시를 대조해 축소 비교표와 원자료를 만든다. 저장소만 있을 때는 마지막 명령으로 공개한 프레임 원자료와 20개 화면의 기록을 확인할 수 있다.
 
 ```sh
-REDLINE_VIEWS_DIR="$run/budget" npm run test:browser:budget
-REDLINE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
-REDLINE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
+DRIVE_VIEWS_DIR="$run/budget" npm run test:browser:budget
+DRIVE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
+DRIVE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
 npm run test:browser:cold
 npm run verify
 npm run art:gate -- "$base" "$run" --collect

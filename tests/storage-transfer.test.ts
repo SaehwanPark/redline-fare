@@ -216,10 +216,12 @@ it('migrates setup, entries and both timed legs with the same inner identity', (
   const disk = device({
     [from(trip)]: data,
     [from(battle)]: JSON.stringify({ car: 'r32', setup, field: { kind: 'class' } }),
+    [productId + ':circuit:v1']: JSON.stringify({ id: 'north', car: 'damaged' }),
     [previousId + ':circuit:v1']: JSON.stringify(setup),
   });
   vi.stubGlobal('localStorage', disk.port);
   expect(readSetup()).toEqual(setup);
+  expect(disk.read(productId + ':circuit:v1:repair')).toBe(JSON.stringify(setup));
   expect(readEntry('battle')?.contest).toMatchObject({ opponent: { kind: 'class' } });
   expect(new TimedTrip(track, 'gc8', DEFAULT_SETTINGS).best).toBe(111000);
   expect(disk.read(trip)).toBe(data);

@@ -59,7 +59,9 @@ async function check(
       saveKey,
     );
   const laps = () =>
-    page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('drive-lets-drive:lap:')));
+    page.evaluate(() =>
+      Object.keys(localStorage).filter((k) => k.startsWith('drive-lets-drive:lap:')),
+    );
   const open = async () => {
     await page.goto(url);
     await nav.enter();

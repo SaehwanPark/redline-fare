@@ -122,23 +122,23 @@ do
     npm ci
     npm run package:release
     python3 "$run/scripts/art-candidate.py" "$out" --source "$src"
-    export REDLINE_VIEWS_DIR="$out"
-    export REDLINE_BUILD_DIR="$out/site"
-    REDLINE_VISIBILITY_DIR="$out/visibility" npm run test:browser:visibility
+    export DRIVE_VIEWS_DIR="$out"
+    export DRIVE_BUILD_DIR="$out/site"
+    DRIVE_VISIBILITY_DIR="$out/visibility" npm run test:browser:visibility
     if [ "$src" = "$old" ]
     then
-      REDLINE_ALLOCATIONS_DIR="$out/alloc" npm run test:browser:allocations
+      DRIVE_ALLOCATIONS_DIR="$out/alloc" npm run test:browser:allocations
     fi
     npm run art:contacts
     npm run art:city -- --shops --lights --boarding "${extra[@]}"
     npm run art:circuit -- --lights
-    REDLINE_VIEWS_DIR="$out/second" npm run art:circuit -- --lights S1
+    DRIVE_VIEWS_DIR="$out/second" npm run art:circuit -- --lights S1
   )
 done
 
 cd "$run"
-export REDLINE_BUILD_DIR="$after/site"
-export REDLINE_VIEWS_DIR="$after"
+export DRIVE_BUILD_DIR="$after/site"
+export DRIVE_VIEWS_DIR="$after"
 npm run test -- tests/vehicle-rig.test.ts tests/street-paint.test.ts
 npm run art:parked -- "$before"
 npm run art:parked -- "$after"
@@ -150,15 +150,15 @@ cmp "$before/impacts.json.gz" "$after/impacts.json.gz"
 node scripts/art-shops.mjs "$before" "$after" "$after/shops.json.gz"
 npm run art:compare -- "$before" "$after"
 npm run art:gate -- "$before" "$after" --preflight
-REDLINE_IDLE_DIR="$after/idle" npm run test:browser:idle
+DRIVE_IDLE_DIR="$after/idle" npm run test:browser:idle
 npm run test:browser:credits
 npm run test:browser:cold
-REDLINE_ALLOCATIONS_DIR="$after/alloc" npm run test:browser:allocations
+DRIVE_ALLOCATIONS_DIR="$after/alloc" npm run test:browser:allocations
 npm run test:browser:first
-unset REDLINE_BUILD_DIR
-REDLINE_VIEWS_DIR="$after/budget" npm run test:browser:budget
-REDLINE_VIEWS_DIR="$after/1440" npm run test:browser:circuit-budget
-REDLINE_VIEWS_DIR="$after/1920" npm run test:browser:circuit-budget -- --1080p
+unset DRIVE_BUILD_DIR
+DRIVE_VIEWS_DIR="$after/budget" npm run test:browser:budget
+DRIVE_VIEWS_DIR="$after/1440" npm run test:browser:circuit-budget
+DRIVE_VIEWS_DIR="$after/1920" npm run test:browser:circuit-budget -- --1080p
 npm run art:gate -- "$before" "$after" --collect
 npm run art:package -- "$before" "$after"
 node scripts/art-review.mjs 1.36.1
@@ -180,10 +180,10 @@ git worktree add --detach "$bad/biased" a3375aac07536dd0e7db548f8319ce2ded24c3f4
   cd "$bad/biased"
   npm ci
   npm run package:release
-  export REDLINE_VIEWS_DIR="$bad/failed"
-  npm run art:candidate -- "$REDLINE_VIEWS_DIR"
+  export DRIVE_VIEWS_DIR="$bad/failed"
+  npm run art:candidate -- "$DRIVE_VIEWS_DIR"
   npm run art:city -- --shops --lights --boarding --depth
-  node scripts/art-street-depth.mjs 1.36.1 "$REDLINE_VIEWS_DIR" --preflight
+  node scripts/art-street-depth.mjs 1.36.1 "$DRIVE_VIEWS_DIR" --preflight
 )
 ```
 

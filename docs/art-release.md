@@ -142,11 +142,11 @@
 ```bash
 set -e
 npm ci
-export REDLINE_REPLAY=1.39.0
-node scripts/art-review.mjs "$REDLINE_REPLAY"
-node scripts/art-release-views.mjs "$REDLINE_REPLAY"
-node scripts/art-release-runs.mjs "$REDLINE_REPLAY"
-node scripts/art-curb-rides.mjs --version="$REDLINE_REPLAY"
+export DRIVE_REPLAY=1.39.0
+node scripts/art-review.mjs "$DRIVE_REPLAY"
+node scripts/art-release-views.mjs "$DRIVE_REPLAY"
+node scripts/art-release-runs.mjs "$DRIVE_REPLAY"
+node scripts/art-curb-rides.mjs --version="$DRIVE_REPLAY"
 node scripts/art-motion-stills.mjs
 node scripts/art-motion-heap.mjs
 node scripts/art-motion.mjs
@@ -168,7 +168,7 @@ git worktree add --detach "$game" 298b6f05abce9515a2ca8025327fde7881c6d733
   npm ci
   npm run package:release
   python3 -m zipfile -e artifacts/redline-fare-1.39.0.zip artifacts/site-1.39.0
-  REDLINE_BUILD_DIR="$game/artifacts/site-1.39.0" npm run check:pages
+  DRIVE_BUILD_DIR="$game/artifacts/site-1.39.0" npm run check:pages
 )
 ```
 

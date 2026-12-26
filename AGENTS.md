@@ -24,13 +24,13 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [1.42.0 AI 고스트](docs/competition-ghosts.md)는 `node --import tsx dev/competition/references.ts --check`로 순정 일반차 24개의 입력을 재생한다. `dev/competition/ghosts.ts`는 Chrome에서 전체 39개의 파일 선택을 확인하고 `ghost-faults.ts`는 손상·지연과 재시도를 확인한다.
 
-[1.43.0 실시간 상대](docs/competition-live.md)는 `REDLINE_VIEWS_DIR`를 정해 `python3 dev/competition/matrix.py`로 117회 입력과 재생을 대조한다. `node scripts/competition-live.mjs`로 두 차량의 게이트와 21개 기동, Chrome 주행과 프레임 간격을 재집계한다.
+[1.43.0 실시간 상대](docs/competition-live.md)는 `DRIVE_VIEWS_DIR`를 정해 `python3 dev/competition/matrix.py`로 117회 입력과 재생을 대조한다. `node scripts/competition-live.mjs`로 두 차량의 게이트와 21개 기동, Chrome 주행과 프레임 간격을 재집계한다.
 
 [1.44.0 배틀](docs/competition-battle.md)은 `python3 dev/competition/matrix.py --battle`로 12개 경로의 양쪽 역할을 대조한다. `node scripts/competition-battles.mjs`로 72조건, 100회 교대와 별도 추월·격차 판정 12건을 다시 확인한다.
 
 [1.45.0 원메이크 레이스](docs/competition-race.md)는 `python3 dev/competition/matrix.py --race`로 117조건을, `--five`로 세 전동·하이브리드의 연속 5랩을 검사한다. `node scripts/competition-races.mjs`로 출발선·결승 틱과 순위, 충전량과 Chrome 두 경로를 대조한다.
 
-[1.46.0 참가 차량과 난이도](docs/competition-grids.md)는 `REDLINE_VIEWS_DIR`을 지정한 뒤 `python3 dev/competition/matrix.py --grid --size=2,4,6,8`로 144경기를 확인한다. `--solo --validation`은 난이도별 검증, `--limits`는 5랩 상한이다. `node scripts/competition-grids.mjs`와 `node scripts/competition-grid-timing.mjs`로 보관한 결과와 규모별 실행 예산을 대조한다.
+[1.46.0 참가 차량과 난이도](docs/competition-grids.md)는 `DRIVE_VIEWS_DIR`을 지정한 뒤 `python3 dev/competition/matrix.py --grid --size=2,4,6,8`로 144경기를 확인한다. `--solo --validation`은 난이도별 검증, `--limits`는 5랩 상한이다. `node scripts/competition-grids.mjs`와 `node scripts/competition-grid-timing.mjs`로 보관한 결과와 규모별 실행 예산을 대조한다.
 
 [1.47.0 챔피언십과 라이벌](docs/competition-events.md)은 `node --import tsx dev/competition/score.ts`로 세 경기의 순위 조합 3,375,000개를 확인한다. `node scripts/competition-events.mjs`로 시리즈 6개와 라이벌 90경기, 별도 저장과 접속 복구, 인접 회귀 333건을 대조한다.
 
@@ -82,10 +82,10 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 - `pnpm run dev` — Vite 개발 서버 실행
 - `pnpm run build` — `typecheck` + 프로덕션 `vite build` + 지도·라이선스 동봉 + 모듈 경계/번들 격리 검사(`check:boundaries`)
-- `pnpm run package:release` — 같은 검사를 거쳐 `artifacts/redline-fare-<버전>.zip`과 SHA-256을 생성한다. `REDLINE_BUILD_DIR`에 압축 해제 경로를 지정하고 `pnpm run check:pages`로 공개 응답과 대조한다.
+- `pnpm run package:release` — 같은 검사를 거쳐 `artifacts/drive-lets-drive-<버전>.zip`과 SHA-256을 생성한다. `DRIVE_BUILD_DIR`에 압축 해제 경로를 지정하고 `pnpm run check:pages`로 공개 응답과 대조한다.
 - `pnpm run package:qa` — 빌드 후 Python 3 표준 라이브러리로 파일 목록과 내용을 대조한 QA용 ZIP과 SHA-256 파일 생성
 - `pnpm run typecheck` — 프로덕션(`tsconfig.json`) 및 개발/테스트(`tsconfig.dev.json`) 타입 체크
-- `pnpm run art:city` / `pnpm run art:circuit` / `pnpm run art:contacts` — `REDLINE_VIEWS_DIR`에 두 Chrome 경로의 10장면과 충돌 1,056조건을 저장한다. `art:compare -- <이전> <이후>`로 대조하고 [성능 계측과 검증](docs/art-vehicles.md#replay) 뒤 `art:gate`와 `art:package`를 실행한다.
+- `pnpm run art:city` / `pnpm run art:circuit` / `pnpm run art:contacts` — `DRIVE_VIEWS_DIR`에 두 Chrome 경로의 10장면과 충돌 1,056조건을 저장한다. `art:compare -- <이전> <이후>`로 대조하고 [성능 계측과 검증](docs/art-vehicles.md#replay) 뒤 `art:gate`와 `art:package`를 실행한다.
 - `pnpm run art:waterfront` / `pnpm run art:water-contacts` / `pnpm run art:water-contacts -- --stress` — [교량과 건물의 접촉 검사](docs/art-waterfront.md#replay)에서 8차종의 통행과 14,528회 충격 전후의 겹침을 대조한다. `art:quay`와 `-- --halls`, `-- --mirrors`는 강변·차이나타운·역·미술관 및 야간 반사 비교다.
 - `pnpm run art:quay -- --clocks` — [시계탑 검증](docs/art-depth.md#replay) 5개 시점의 네 시간대와 두 렌더러를 기록한다. `node scripts/art-depth.mjs`로 80쌍의 입력·궤적, 시계 바늘의 명암과 표식 가림을 대조한다.
 - `pnpm run art:tyre-lines` / `pnpm run art:grid` / `pnpm run art:transitions -- --verges` / `pnpm run art:verges` — [출발선·갓길 검증](docs/art-track-wear.md#replay)의 72랩 자국, 도색 1,760점과 최대 구역 교체, 남쪽 고정 화면 1,920프레임을 검사한다. `pnpm run art:verges -- --stress`는 남쪽에서 6,240프레임을 더 확인하고 `--bank --stress`는 북쪽 카루셀에서 같은 횟수를 검사한다. `node --import tsx dev/art/verge-detail.ts`는 지형과 사면의 세부 명암을 대조할 화면을 기록한다. `art:tyre-lines -- --check`는 기존 표본과 코드의 압축 자료를 대조한다.
@@ -117,7 +117,7 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 - `pnpm run circuit:cars` — 게임에 쓰는 차체와 바퀴로 서킷 선택 화면의 8차종 WebP를 다시 만든다. 고정 사양 5대씩은 `-- --legends`와 `-- --sports`로 각각 생성한다. 같은 Chrome·GPU의 원본 바이트와 대조할 때는 파일을 쓰지 않는 `-- --check`를 덧붙인다.
 - `pnpm run test:circuit:practice -- --all` — 24개 코너·섹터와 8차종에서 재시작 후 시간·속도·초기 접지를 대조한다.
 - `pnpm run test:browser:circuit-controls` — 프로덕션 빌드에서 가상 표준 패드, 키보드와 마우스로 첫 화면부터 주행·복구·종료, 패드만 연결한 첫 방문의 소리 켜기와 차량별 부품 수치를 검사한다. `-- --repeat`는 렌더러별 코스 재진입 48회와 메모리 점검을 추가한다.
-- `pnpm run test:browser:circuit-production -- --track=north --minutes=30` — 배포용 빌드에서 Chrome 두 경로의 [랩과 섹터, 개인 최고 궤적과 고스트 바이트](docs/circuit-release.md)를 대조한다. `--device=pad|keyboard|mouse`로 가상 패드, 키, 드래그를 고른다. `--minutes` 생략 시 첫 유효 랩까지 빠르게 재생한다. `REDLINE_BUILD_DIR`에 ZIP을 푼 경로를 지정할 수 있다.
+- `pnpm run test:browser:circuit-production -- --track=north --minutes=30` — 배포용 빌드에서 Chrome 두 경로의 [랩과 섹터, 개인 최고 궤적과 고스트 바이트](docs/circuit-release.md)를 대조한다. `--device=pad|keyboard|mouse`로 가상 패드, 키, 드래그를 고른다. `--minutes` 생략 시 첫 유효 랩까지 빠르게 재생한다. `DRIVE_BUILD_DIR`에 ZIP을 푼 경로를 지정할 수 있다.
 - `pnpm run test:browser:circuit-budget` — Chrome 주야간 두 경로에서 고스트와 음향을 켠 북쪽 코스 3분씩의 프레임·힙·로딩·콜을 기록한다. `-- --quick`은 10초 사전 검사, `-- --1080p`는 1920×1080이다.
 - `pnpm run capture:circuit` — Chrome과 FFmpeg로 세 코스 8차종의 AI 주행과 게임 음향을 60fps로 녹화한다. `-- --1080p`로 1920×1080을 선택하고 `-- --quick`으로 장면별 24프레임만 확인할 수 있다.
 - `pnpm run test:browser:circuit` — [서킷 주행](docs/circuit-validation.md) 800×500에서 무효 랩, 정상 기록, 재접속과 저장 격리를 검증한다. 두 서킷 명령에 `--track=gp|north|south`로 코스를 지정한다. 남쪽에서 방호벽 충돌과 경사 복구도 확인한다. `--storage`는 IndexedDB 손상·용량 초과와 패드 결과 메뉴를 추가한다.
@@ -159,12 +159,12 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 - `pnpm run test:browser:license-mouse` — Chrome 두 경로에서 마우스 드래그와 W·S로 두 시험의 점수, 발급과 첫 정산을 확인한다.
 - `pnpm run test:browser:first` — 기취득 상태에서 Chrome 두 경로의 시작 전 26초 대기, 모션 줄이기, 조작 안내와 첫 호출을 확인한다. [첫 운송 검증](docs/phase-5.md)에 근거 화면을 남긴다.
 - `pnpm run test:browser:idle` — 동작 줄이기, 창 크기 변경, 일시정지·메뉴와 복귀 시 그리기와 정지 화면을 검사한다.
-- `pnpm run test:browser:credits` — Chrome 두 경로에서 에셋별 출처, 고지문과 지도 다운로드를 원본과 대조한다. `REDLINE_BUILD_DIR`로 압축 해제 경로를 지정할 수 있다.
+- `pnpm run test:browser:credits` — Chrome 두 경로에서 에셋별 출처, 고지문과 지도 다운로드를 원본과 대조한다. `DRIVE_BUILD_DIR`로 압축 해제 경로를 지정할 수 있다.
 - `pnpm run test:browser:backups` — `test:journeys`에서 생성한 두 저장 파일을 비교하고 실제 다운로드·불러오기·손상·용량 부족·탭 간 변경·이전 기록 복원을 검사한다.
 - `pnpm run test:browser:settings` — 프리셋별 캔버스와 HUD, 실측 조향 반응, 음소거·복귀·리스폰·설정 저장을 확인한다.
 - `pnpm run test:browser -- chrome fallback` / `pnpm run test:browser:rides` — 프로덕션 빌드와 `test:journeys`의 저장 파일로 UI·입력·정산을 확인한다. 개발 서버 `/dev/browser/blind.html`은 사람의 차종 비교 전용이다.
 - `pnpm run test:browser:streets` — [Phase 4](docs/phase-4.md)의 네 장면을 Chrome 두 렌더링 경로에서 같은 입력으로 재현한다.
-- `pnpm run compare:streets -- <이전 폴더> <이후 폴더>` — `REDLINE_VIEWS_DIR`로 남긴 두 빌드의 기본 장면과 차량 위치·카메라를 맞춰 픽셀과 비용을 대조한다. FFmpeg가 필요하다. `--markers`는 신호·거리명·승차 표식, `--light`는 조명 변경 전후의 심야·주간 픽셀을 검사한다.
+- `pnpm run compare:streets -- <이전 폴더> <이후 폴더>` — `DRIVE_VIEWS_DIR`로 남긴 두 빌드의 기본 장면과 차량 위치·카메라를 맞춰 픽셀과 비용을 대조한다. FFmpeg가 필요하다. `--markers`는 신호·거리명·승차 표식, `--light`는 조명 변경 전후의 심야·주간 픽셀을 검사한다.
 - `pnpm run test:browser:streets -- --camera` — 4개 장면의 기본·시야각·추적 거리·방향 추종별 안내 가림을 대조한다.
 - `pnpm run test:browser:pace` — Chrome과 FFmpeg(`ffmpeg`, `ffprobe`)로 거리별 60km/h와 구간별 40·80·120km/h 영상을 만든다.
 - `pnpm run test:browser:audio` — Chrome 임시 빌드에서 음원 수·좌우 신호·일시정지·재개·라디오 지연 전송을 확인한다. `pnpm run radio:render`는 FFmpeg와 libopus로 원곡을 다시 합성한다.

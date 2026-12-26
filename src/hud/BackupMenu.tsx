@@ -198,12 +198,16 @@ export function BackupMenu({
           </button>
         </header>
         <p>
-          {t(
-            'Back up license, earnings, garage, ratings and trophies. Restoring merges trophies and keeps settings.',
-          )}
+          {target === '1.67' && !candidate
+            ? t(
+                'This copy excludes trophies. Download a current backup as well to keep your trophies.',
+              )
+            : t(
+                'Back up license, earnings, garage, ratings and trophies. Restoring merges trophies and keeps settings.',
+              )}
         </p>
         {transferIssue && (
-          <p class="transfer-notice" role="alert">
+          <p class="transfer-notice">
             {t(
               'Older saves kept. Download a backup, check free space and reopen the game to retry.',
             )}

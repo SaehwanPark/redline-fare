@@ -2,7 +2,7 @@
 
 [1.39.0 최종 판정](art-release.md#baseline) · [1.38.0 주행과 화면](art-candidate.md) · [공통 기준](artwork.md#criteria) · [도심](art-city.md#replay) · [서킷](art-circuits.md#replay) · [카메라·조명](art-light-replay.md)
 
-아래 명령의 기본값은 **1.39.0**이다. 이전 후보인 #114의 1.38.0을 재현하려면 같은 Bash에서 먼저 `export REDLINE_REPLAY=1.38.0`을 실행한다. 1.39.0으로 돌아오려면 `unset REDLINE_REPLAY`를 실행하고 처음부터 다시 진행한다. 버전마다 다른 폴더에서 측정한다. 1.39.0의 검사를 마치면 [주행 영상과 소리](art-motion-replay.md)를 대조한다.
+아래 명령의 기본값은 **1.39.0**이다. 이전 후보인 #114의 1.38.0을 재현하려면 같은 Bash에서 먼저 `export DRIVE_REPLAY=1.38.0`을 실행한다. 1.39.0으로 돌아오려면 `unset DRIVE_REPLAY`를 실행하고 처음부터 다시 진행한다. 버전마다 다른 폴더에서 측정한다. 1.39.0의 검사를 마치면 [주행 영상과 소리](art-motion-replay.md)를 대조한다.
 
 ## 저장소에서 기록 확인
 
@@ -10,7 +10,7 @@
 
 ```bash
 set -e
-v=${REDLINE_REPLAY:-1.39.0}
+v=${DRIVE_REPLAY:-1.39.0}
 for k in review city-checks laps waterfront-checks street-checks circuit-checks \
   landscape release-views release-runs release-camera release-fleet release-handling release-surfaces street-depth resolution skyline rooms ramp traffic-lamps
 do
@@ -39,7 +39,7 @@ Bash로 저장소 루트에서 시작한다. 아래 블록은 같은 셸에서 �
 ```bash
 set -e
 proof=$PWD
-v=${REDLINE_REPLAY:-1.39.0}
+v=${DRIVE_REPLAY:-1.39.0}
 initial=bffd063f33499f99e7bef6d44fd77ca4f38b5baf
 case "$v" in
   1.38.0) build="$initial" ;;
@@ -172,12 +172,12 @@ PY
 prepare_release "$root/vehicle-src" b4770a53244a93d26e19c4099358ac0cafb3eb2c
 (
   cd "$root/vehicle-src"
-  REDLINE_VIEWS_DIR="$root/vehicle" npm run art:wheels
+  DRIVE_VIEWS_DIR="$root/vehicle" npm run art:wheels
 )
 wheel="$root/vehicle/wheels.json.gz"
 (
   cd "$base-src"
-  export REDLINE_VIEWS_DIR="$base"
+  export DRIVE_VIEWS_DIR="$base"
   npm run art:city
   npm run art:circuit
   npm run test:courses -- --out="$run/career/1.26.0"
@@ -190,13 +190,13 @@ wheel="$root/vehicle/wheels.json.gz"
   do
     git show "$rev:$f" > "$f"
   done
-  export REDLINE_VIEWS_DIR="$rail"
+  export DRIVE_VIEWS_DIR="$rail"
   npm run art:circuit -- S1
-  REDLINE_VIEWS_DIR="$rail/sites" npm run art:circuit -- --sites
-  REDLINE_VIEWS_DIR="$rail/boards" npm run art:circuit -- --boards
-  REDLINE_VIEWS_DIR="$rail/front" REDLINE_WHEEL_RUN="$wheel" npm run art:fleet -- --mounts --front
-  REDLINE_VIEWS_DIR="$rail/transitions" node --import tsx dev/art/transitions.ts --baseline
-  REDLINE_ALLOCATIONS_DIR="$rail/allocations" npm run test:browser:allocations -- --circuit
+  DRIVE_VIEWS_DIR="$rail/sites" npm run art:circuit -- --sites
+  DRIVE_VIEWS_DIR="$rail/boards" npm run art:circuit -- --boards
+  DRIVE_VIEWS_DIR="$rail/front" DRIVE_WHEEL_RUN="$wheel" npm run art:fleet -- --mounts --front
+  DRIVE_VIEWS_DIR="$rail/transitions" node --import tsx dev/art/transitions.ts --baseline
+  DRIVE_ALLOCATIONS_DIR="$rail/allocations" npm run test:browser:allocations -- --circuit
   node --import tsx dev/art/rail-surface.ts
   npm run art:skims -- --stress
   git diff --exit-code -- src public
@@ -204,19 +204,19 @@ wheel="$root/vehicle/wheels.json.gz"
 (
   cd "$shops-src"
   git show 0e3ac3d8463405b653ae31c189172cadca184744:dev/art/shop-visibility.ts > dev/art/shop-visibility.ts
-  REDLINE_VIEWS_DIR="$shops" npm run art:city -- --shops
+  DRIVE_VIEWS_DIR="$shops" npm run art:city -- --shops
 )
 (
   cd "$light-src"
-  export REDLINE_VIEWS_DIR="$light"
+  export DRIVE_VIEWS_DIR="$light"
   npm run art:city -- --shops --lights --boarding
   node --import tsx dev/art/portals.ts
   cp "$legacy"/dev/art/{fleet,ghost-opacity}.ts dev/art/
-  REDLINE_VIEWS_DIR="$run/vehicle/previous" npm run art:fleet
+  DRIVE_VIEWS_DIR="$run/vehicle/previous" npm run art:fleet
 )
 (
   cd "$stance-src"
-  export REDLINE_VIEWS_DIR="$stance"
+  export DRIVE_VIEWS_DIR="$stance"
   npm run art:contacts
   npm run art:city -- --shops --lights --boarding
   npm run art:circuit -- --lights
@@ -224,7 +224,7 @@ wheel="$root/vehicle/wheels.json.gz"
 )
 (
   cd "$sky-src"
-  export REDLINE_VIEWS_DIR="$sky"
+  export DRIVE_VIEWS_DIR="$sky"
   npm run art:contacts
   npm run art:city -- --shops --lights --boarding --depth
   npm run art:circuit -- --lights
@@ -233,7 +233,7 @@ wheel="$root/vehicle/wheels.json.gz"
 if [ "$v" = 1.39.0 ]; then
 (
   cd "$original"
-  export REDLINE_VIEWS_DIR="$before"
+  export DRIVE_VIEWS_DIR="$before"
   npm run art:contacts
   npm run art:city -- --shops --lights --boarding --depth
   npm run art:circuit -- --lights
@@ -253,22 +253,22 @@ do
     if [ "$group" = "$base" ]
     then
       sed '/installShopProbe/d' "$proof/$observer" > "$observer"
-      REDLINE_VIEWS_DIR="$base" npm run art:city -- merge parkway
+      DRIVE_VIEWS_DIR="$base" npm run art:city -- merge parkway
     else
       cp "$proof/$observer" "$observer"
       if [ "$group" = "$bank" ]
       then
-        REDLINE_CAMERA_REV="$camera" REDLINE_VIEWS_DIR="$bank/fixed" npm run art:city -- --shops merge parkway
+        DRIVE_CAMERA_REV="$camera" DRIVE_VIEWS_DIR="$bank/fixed" npm run art:city -- --shops merge parkway
       elif [ "$group" = "$light" ]
       then
-        REDLINE_VIEWS_DIR="$light" npm run art:city -- --mesh merge parkway
-        REDLINE_VIEWS_DIR="$light/reduced" npm run art:city -- --mesh --reduced merge parkway
+        DRIVE_VIEWS_DIR="$light" npm run art:city -- --mesh merge parkway
+        DRIVE_VIEWS_DIR="$light/reduced" npm run art:city -- --mesh --reduced merge parkway
         git archive "$end16" dev scripts | tar -x
         cp "$proof/$observer" "$observer"
-        REDLINE_VIEWS_DIR="$light/axes" npm run test:browser:streets -- --camera --pins
-        REDLINE_VIEWS_DIR="$light" node --import tsx dev/art/portals.ts
+        DRIVE_VIEWS_DIR="$light/axes" npm run test:browser:streets -- --camera --pins
+        DRIVE_VIEWS_DIR="$light" node --import tsx dev/art/portals.ts
       else
-        REDLINE_VIEWS_DIR="$shops" npm run art:city -- --shops merge parkway
+        DRIVE_VIEWS_DIR="$shops" npm run art:city -- --shops merge parkway
       fi
     fi
     git diff --exit-code -- src public
@@ -318,13 +318,13 @@ git worktree add --detach "$root/controls-src" 55aaab9c731a4c44b9fc77d4d96383484
 
 ## 후보의 정지 화면·바퀴·접촉
 
-이제 `src`에서 실행한다. `REDLINE_CAMERA_REV`는 차량과 노면을 같은 시점에서 다시 볼 때만 설정한다. `fixed`가 과거 시점, `live`가 지금의 추적 카메라다. `--stills`는 충돌 전후 정지 화면만 남긴다.
+이제 `src`에서 실행한다. `DRIVE_CAMERA_REV`는 차량과 노면을 같은 시점에서 다시 볼 때만 설정한다. `fixed`가 과거 시점, `live`가 지금의 추적 카메라다. `--stills`는 충돌 전후 정지 화면만 남긴다.
 
 ```bash
 cd "$src"
-export REDLINE_CANDIDATE="$run"
-export REDLINE_BUILD_DIR="$run/site"
-export REDLINE_VIEWS_DIR="$run"
+export DRIVE_CANDIDATE="$run"
+export DRIVE_BUILD_DIR="$run/site"
+export DRIVE_VIEWS_DIR="$run"
 npm run art:contacts
 cmp "$run/impacts.json.gz" "$bank/impacts.json.gz"
 npm run art:grid
@@ -333,14 +333,14 @@ npm run art:verges
 npm run art:verges -- --stress
 npm run art:verges -- --bank --stress
 node --import tsx dev/art/verge-detail.ts
-REDLINE_VIEWS_DIR="$run/lines" npm run art:tyre-lines
+DRIVE_VIEWS_DIR="$run/lines" npm run art:tyre-lines
 git diff --exit-code -- src/renderer/tyre-lines.json
-REDLINE_VIEWS_DIR="$run/lines" npm run art:tyre-lines -- --check
+DRIVE_VIEWS_DIR="$run/lines" npm run art:tyre-lines -- --check
 npm run art:waterfront
 npm run art:water-contacts
 npm run art:water-contacts -- --stress
-REDLINE_COMPARE_DIR="$rail" npm run art:rail-surface
-REDLINE_COMPARE_DIR="$rail" npm run art:skims -- --stress
+DRIVE_COMPARE_DIR="$rail" npm run art:rail-surface
+DRIVE_COMPARE_DIR="$rail" npm run art:skims -- --stress
 cmp "$run/skims.json.gz" "$rail/skims.json.gz"
 npm run art:forest
 npm run art:pavement
@@ -404,7 +404,7 @@ if [ "$v" = 1.39.0 ]; then
           if [ "$test_name" = tyre-check ]; then
             npm run art:parked -- "$sample" --isolate
           else
-            REDLINE_PARKED_SIGNS=1 npm run art:parked -- "$sample" --isolate awd_hatch
+            DRIVE_PARKED_SIGNS=1 npm run art:parked -- "$sample" --isolate awd_hatch
           fi
         done
       done
@@ -431,11 +431,11 @@ node scripts/art-ramp.mjs "$v" "$base" "$sky" "$run" --preflight
 node scripts/art-traffic-lamps.mjs "$v" "$sky" "$run" --preflight
 npm run art:circuit -- --drs --lights --mesh
 npm run art:city -- --drs --lights --mesh
-REDLINE_VIEWS_DIR="$run/regions" npm run art:circuit -- --drs --lights --mesh
+DRIVE_VIEWS_DIR="$run/regions" npm run art:circuit -- --drs --lights --mesh
 for phase in old-arrows old-arrows/regions; do
-  REDLINE_GUIDE_REV="$guide" REDLINE_VIEWS_DIR="$run/$phase" npm run art:circuit -- --drs --mesh --lights
+  DRIVE_GUIDE_REV="$guide" DRIVE_VIEWS_DIR="$run/$phase" npm run art:circuit -- --drs --mesh --lights
 done
-REDLINE_VIEWS_DIR="$run/grid" npm run art:circuit -- --pavement --hood --hold --lights
+DRIVE_VIEWS_DIR="$run/grid" npm run art:circuit -- --pavement --hood --hold --lights
 submissions=()
 if [ "$v" = 1.39.0 ]; then
   submissions=(--submissions)
@@ -444,23 +444,23 @@ if [ "$v" = 1.39.0 ]; then
     cp "$proof/dev/art/"{street-submissions,trace}.ts dev/art/
     cp "$proof/dev/browser/streets.ts" dev/browser/
     git diff --exit-code -- src public
-    export REDLINE_BUILD_DIR="$before/site" REDLINE_CANDIDATE="$before"
-    REDLINE_VIEWS_DIR="$run/control-lineup" npm run art:city -- --lineup --lights --reflections --submissions
+    export DRIVE_BUILD_DIR="$before/site" DRIVE_CANDIDATE="$before"
+    DRIVE_VIEWS_DIR="$run/control-lineup" npm run art:city -- --lineup --lights --reflections --submissions
   )
 fi
-REDLINE_VIEWS_DIR="$run/lineup" npm run art:city -- --lineup --lights --reflections "${submissions[@]}"
+DRIVE_VIEWS_DIR="$run/lineup" npm run art:city -- --lineup --lights --reflections "${submissions[@]}"
 (
   cd "$sky-src"
-  export REDLINE_BUILD_DIR="$sky/site" REDLINE_CANDIDATE="$sky"
-  REDLINE_VIEWS_DIR="$run/previous-lineup" npm run art:city -- --lineup --lights --reflections
+  export DRIVE_BUILD_DIR="$sky/site" DRIVE_CANDIDATE="$sky"
+  DRIVE_VIEWS_DIR="$run/previous-lineup" npm run art:city -- --lineup --lights --reflections
 )
-REDLINE_VIEWS_DIR="$run/repeat-lineup" npm run art:city -- --lineup --lights --reflections "${submissions[@]}"
-REDLINE_VIEWS_DIR="$run/dial" npm run art:quay -- --clocks
+DRIVE_VIEWS_DIR="$run/repeat-lineup" npm run art:city -- --lineup --lights --reflections "${submissions[@]}"
+DRIVE_VIEWS_DIR="$run/dial" npm run art:quay -- --clocks
 groups=("$run/first-boarding" "$run")
 if [ "$v" = 1.39.0 ]; then groups+=("$run/boarding-3" "$run/boarding-4"); fi
 for dir in "${groups[@]}"; do
   for pass in 1 2; do
-    REDLINE_VIEWS_DIR="$dir/boarding-$pass" npm run art:city -- --shops --lights --boarding old-city
+    DRIVE_VIEWS_DIR="$dir/boarding-$pass" npm run art:city -- --shops --lights --boarding old-city
   done
 done
 if [ "$v" = 1.39.0 ]; then
@@ -468,11 +468,11 @@ if [ "$v" = 1.39.0 ]; then
     local source="$1" site="$2" target="$3" count="$4"
     (
       cd "$source"
-      export REDLINE_BUILD_DIR="$site/site" REDLINE_CANDIDATE="$site"
+      export DRIVE_BUILD_DIR="$site/site" DRIVE_CANDIDATE="$site"
       for pair in $(seq 1 "$count"); do
         for pass in 1 2; do
-          export REDLINE_VIEWS_DIR="$target/$pair/boarding-$pass"
-          test ! -d "$REDLINE_VIEWS_DIR"
+          export DRIVE_VIEWS_DIR="$target/$pair/boarding-$pass"
+          test ! -d "$DRIVE_VIEWS_DIR"
           npm run art:city -- --shops --lights --boarding old-city
         done
       done
@@ -489,24 +489,24 @@ if [ "$v" = 1.39.0 ]; then
       cmp artifacts/redline-fare-*.zip "$site/sample.zip"
       cp "$proof/dev/art/"{boarding,boarding-layers,light-probe,street-submissions}.ts dev/art/
       git diff --exit-code -- src public
-      export REDLINE_BUILD_DIR="$site/site" REDLINE_CANDIDATE="$site"
-      REDLINE_BOARDING_LAYERS=1 REDLINE_VIEWS_DIR="$run/district-wide/$role" \
+      export DRIVE_BUILD_DIR="$site/site" DRIVE_CANDIDATE="$site"
+      DRIVE_BOARDING_LAYERS=1 DRIVE_VIEWS_DIR="$run/district-wide/$role" \
         npm run art:city -- --shops --lights --boarding old-city
       for pass in $(seq 1 24); do
         test ! -d "$run/ink/$role/$pass"
-        REDLINE_BOARDING_TEXTURE=1 REDLINE_VIEWS_DIR="$run/ink/$role/$pass" \
+        DRIVE_BOARDING_TEXTURE=1 DRIVE_VIEWS_DIR="$run/ink/$role/$pass" \
           npm run art:city -- --shops --lights --boarding old-city
       done
       for test in pickup-isolation pickup-align; do
         if [ "$test" = pickup-isolation ]; then tick=410; else tick=658; fi
-        REDLINE_PICKUP_PIXELS="$tick" REDLINE_BOARDING_TEXTURE=1 REDLINE_VIEWS_DIR="$run/$test/$role" \
+        DRIVE_PICKUP_PIXELS="$tick" DRIVE_BOARDING_TEXTURE=1 DRIVE_VIEWS_DIR="$run/$test/$role" \
           npm run art:city -- --shops --lights --boarding old-city
       done
-      export REDLINE_HALL_CONTROLS="$proof/docs/images/art/1.39.0/probes"
-      export REDLINE_BOARDING_TEXTURE=1
+      export DRIVE_HALL_CONTROLS="$proof/docs/images/art/1.39.0/probes"
+      export DRIVE_BOARDING_TEXTURE=1
       for test in map-swap map-canvas map-confirm; do
         if [ "$test" = map-swap ]; then cpu=1; else cpu=0; fi
-        REDLINE_HALL_CPU="$cpu" REDLINE_VIEWS_DIR="$run/$test/$role" \
+        DRIVE_HALL_CPU="$cpu" DRIVE_VIEWS_DIR="$run/$test/$role" \
           npm run art:city -- --shops --lights --boarding old-city
       done
       if [ "$role" = live ]; then
@@ -515,7 +515,7 @@ if [ "$v" = 1.39.0 ]; then
           for pair in 21 11 11 21 21 21 11 22; do
             pass=$((pass + 1))
             test ! -d "$run/mapped/$series/$pass"
-            REDLINE_HALL_PAIR="$pair" REDLINE_VIEWS_DIR="$run/mapped/$series/$pass" \
+            DRIVE_HALL_PAIR="$pair" DRIVE_VIEWS_DIR="$run/mapped/$series/$pass" \
               npm run art:city -- --shops --lights --boarding old-city
           done
         done
@@ -524,28 +524,28 @@ if [ "$v" = 1.39.0 ]; then
   done
 fi
 for variant in stripes halls mirrors; do
-  REDLINE_VIEWS_DIR="$run/$variant" npm run art:quay -- "--$variant"
+  DRIVE_VIEWS_DIR="$run/$variant" npm run art:quay -- "--$variant"
 done
-REDLINE_VIEWS_DIR="$run/quay" npm run art:quay
-REDLINE_VIEWS_DIR="$run/poles" npm run test:browser:poles -- --stills
+DRIVE_VIEWS_DIR="$run/quay" npm run art:quay
+DRIVE_VIEWS_DIR="$run/poles" npm run test:browser:poles -- --stills
 
 car="$run/vehicle"
-REDLINE_VIEWS_DIR="$car" npm run art:wheels
-REDLINE_VIEWS_DIR="$car" node --import tsx dev/art/wheel-laps.ts --stress
-REDLINE_WHEEL_RUN="$car/wheels.json.gz" REDLINE_VIEWS_DIR="$car/mounts" npm run art:fleet -- --mounts
-REDLINE_VIEWS_DIR="$car/live" npm run art:fleet
-REDLINE_VIEWS_DIR="$run/live/transitions" REDLINE_COMPARE_DIR="$bank/live/transitions" npm run art:transitions
+DRIVE_VIEWS_DIR="$car" npm run art:wheels
+DRIVE_VIEWS_DIR="$car" node --import tsx dev/art/wheel-laps.ts --stress
+DRIVE_WHEEL_RUN="$car/wheels.json.gz" DRIVE_VIEWS_DIR="$car/mounts" npm run art:fleet -- --mounts
+DRIVE_VIEWS_DIR="$car/live" npm run art:fleet
+DRIVE_VIEWS_DIR="$run/live/transitions" DRIVE_COMPARE_DIR="$bank/live/transitions" npm run art:transitions
 (
-  export REDLINE_CAMERA_REV="$camera"
-  export REDLINE_VIEWS_DIR="$run/fixed"
+  export DRIVE_CAMERA_REV="$camera"
+  export DRIVE_VIEWS_DIR="$run/fixed"
   npm run art:city -- --shops
   npm run art:circuit
-  REDLINE_VIEWS_DIR="$car/fixed" npm run art:fleet
-  REDLINE_VIEWS_DIR="$run/fixed/front" REDLINE_COMPARE_DIR="$rail/front" \
-    REDLINE_WHEEL_RUN="$wheel" npm run art:fleet -- --mounts --front
-  REDLINE_VIEWS_DIR="$run/fixed/sites" npm run art:circuit -- --sites
-  REDLINE_VIEWS_DIR="$run/fixed/boards" npm run art:circuit -- --boards
-  REDLINE_VIEWS_DIR="$run/fixed/transitions" REDLINE_COMPARE_DIR="$rail/transitions" npm run art:transitions
+  DRIVE_VIEWS_DIR="$car/fixed" npm run art:fleet
+  DRIVE_VIEWS_DIR="$run/fixed/front" DRIVE_COMPARE_DIR="$rail/front" \
+    DRIVE_WHEEL_RUN="$wheel" npm run art:fleet -- --mounts --front
+  DRIVE_VIEWS_DIR="$run/fixed/sites" npm run art:circuit -- --sites
+  DRIVE_VIEWS_DIR="$run/fixed/boards" npm run art:circuit -- --boards
+  DRIVE_VIEWS_DIR="$run/fixed/transitions" DRIVE_COMPARE_DIR="$rail/transitions" npm run art:transitions
 )
 node "$proof/scripts/art-shops.mjs" "$shops" "$run/fixed" "$run/shops.json.gz" --waterfront
 node "$proof/scripts/art-light.mjs" "$bank/joined" "$run/fixed" "$run/surface-light.json.gz"
@@ -579,8 +579,8 @@ npm run art:zip-views -- "$run" --repeat
     done
   fi
 )
-REDLINE_VIEWS_DIR="$run/previous" node --import tsx dev/circuit/versions.ts --art "$base" "$light" "$run"
-unset REDLINE_VIEWS_DIR
+DRIVE_VIEWS_DIR="$run/previous" node --import tsx dev/circuit/versions.ts --art "$base" "$light" "$run"
+unset DRIVE_VIEWS_DIR
 ```
 
 [창 대조 화면 28장의 원본 RGB](metrics/1.38.0-room-controls.rgb.gz)는 1.37.0에서 외벽과 반사의 방 번호를 모두 올리거나 내린 결과다. [검사기](../scripts/art-room-reference.mjs)가 각 PNG의 SHA-256을 당시 대조군과 확인하고 1280×720의 RGB 77,414,400바이트를 보관했다. 주행 ZIP에는 포함하지 않는다. 압축 해제와 차분 복원 후 SHA-256은 `914812a41fbd0fef53767fb938cfd5e1a2420b62fc30d6cef5e3a48670918bec`다. 일곱 시점마다 WebGPU 올림·내림, WebGL2 올림·내림 순이다. [1.37.0의 원래 촬영](art-skyline.md#replay)에서 바이트가 일치하는 PNG를 갖고 있다면 아래 명령으로 압축 자료를 다시 만들 수 있다. 재검사만 할 경우 저장소의 원본을 읽는다.
@@ -620,23 +620,23 @@ fi
 mesh="$run/mesh"
 mkdir -p "$mesh/check"
 ln -s ../../drs-1 "$mesh/check/drs-1"
-REDLINE_VIEWS_DIR="$mesh" npm run art:city -- --mesh
-REDLINE_VIEWS_DIR="$mesh" npm run art:circuit -- --mesh
-REDLINE_VIEWS_DIR="$mesh/check" npm run test:browser:streets -- --drs --hidpi
-REDLINE_VIEWS_DIR="$mesh/hood" npm run art:circuit -- --mesh --hood
-REDLINE_VIEWS_DIR="$mesh/reduced" npm run art:city -- --mesh --reduced
-REDLINE_VIEWS_DIR="$mesh/reduced" npm run art:circuit -- --mesh --reduced
-REDLINE_VIEWS_DIR="$mesh/reduced-hood" npm run art:circuit -- --mesh --hood --reduced
+DRIVE_VIEWS_DIR="$mesh" npm run art:city -- --mesh
+DRIVE_VIEWS_DIR="$mesh" npm run art:circuit -- --mesh
+DRIVE_VIEWS_DIR="$mesh/check" npm run test:browser:streets -- --drs --hidpi
+DRIVE_VIEWS_DIR="$mesh/hood" npm run art:circuit -- --mesh --hood
+DRIVE_VIEWS_DIR="$mesh/reduced" npm run art:city -- --mesh --reduced
+DRIVE_VIEWS_DIR="$mesh/reduced" npm run art:circuit -- --mesh --reduced
+DRIVE_VIEWS_DIR="$mesh/reduced-hood" npm run art:circuit -- --mesh --hood --reduced
 for set in still repeated; do
-  REDLINE_VIEWS_DIR="$mesh/$set" npm run art:circuit -- --drs --mesh --lights --hold S2
+  DRIVE_VIEWS_DIR="$mesh/$set" npm run art:circuit -- --drs --mesh --lights --hold S2
 done
-REDLINE_VIEWS_DIR="$mesh/aim" node --import tsx dev/art/approach.ts
-REDLINE_VIEWS_DIR="$mesh/depth" node --import tsx dev/art/approach.ts --linear
-REDLINE_VIEWS_DIR="$mesh" REDLINE_COMPARE_DIR="$light" node --import tsx dev/art/portals.ts
-REDLINE_VIEWS_DIR="$mesh/axes" npm run test:browser:streets -- --camera --pins
-REDLINE_VISIBILITY_DIR="$mesh/visibility" npm run test:browser:visibility
-REDLINE_IDLE_DIR="$mesh/idle" npm run test:browser:idle
-REDLINE_SETTINGS_DIR="$mesh/settings" npm run test:browser:settings
+DRIVE_VIEWS_DIR="$mesh/aim" node --import tsx dev/art/approach.ts
+DRIVE_VIEWS_DIR="$mesh/depth" node --import tsx dev/art/approach.ts --linear
+DRIVE_VIEWS_DIR="$mesh" DRIVE_COMPARE_DIR="$light" node --import tsx dev/art/portals.ts
+DRIVE_VIEWS_DIR="$mesh/axes" npm run test:browser:streets -- --camera --pins
+DRIVE_VISIBILITY_DIR="$mesh/visibility" npm run test:browser:visibility
+DRIVE_IDLE_DIR="$mesh/idle" npm run test:browser:idle
+DRIVE_SETTINGS_DIR="$mesh/settings" npm run test:browser:settings
 npm run test:browser:audio
 cp artifacts/browser/audio.json "$mesh/"
 (cd "$proof" && node scripts/art-resolution.mjs "$v" "$mesh" --views)
@@ -757,17 +757,17 @@ npm run test:browser -- chrome fallback
 ```bash
 npm run test:browser:cold
 cp artifacts/browser/cold/local-*.json "$run/cold/"
-REDLINE_CREDITS_DIR="$run/credits" npm run test:browser:credits
-REDLINE_VIEWS_DIR="$run/traffic" npm run test:browser:continuity -- --routes
+DRIVE_CREDITS_DIR="$run/credits" npm run test:browser:credits
+DRIVE_VIEWS_DIR="$run/traffic" npm run test:browser:continuity -- --routes
 cp artifacts/browser/{route-continuity,blocked-examples}.json "$run/traffic/"
-REDLINE_VIEWS_DIR="$run/conflicts" npm run test:browser:conflicts -- --stills
+DRIVE_VIEWS_DIR="$run/conflicts" npm run test:browser:conflicts -- --stills
 npm run test:browser:license -- --full > "$run/issue.log"
 cp artifacts/browser/license/*.png "$run/license/"
-REDLINE_BACKUPS_DIR="$run/backups" npm run test:browser:backups
+DRIVE_BACKUPS_DIR="$run/backups" npm run test:browser:backups
 npm run test:browser:rides -- --ko > "$run/rides-gpu.log"
 npm run test:browser:rides -- --ko --webgl2 > "$run/rides-gl.log"
 cp artifacts/browser/{philly,mini_city}-*draws.json "$run/rides/"
-REDLINE_ALLOCATIONS_DIR="$run/city-allocations" npm run test:browser:allocations
+DRIVE_ALLOCATIONS_DIR="$run/city-allocations" npm run test:browser:allocations
 for k in languages first distribution turns center steering pedal road license-mouse; do
   npm run "test:browser:$k"
 done
@@ -776,7 +776,7 @@ mkdir -p "$career/records/browser"/{center,license-mouse}
 for f in center/pedal.json license-mouse/input.json; do
   cp "artifacts/browser/$f" "$career/records/browser/$f"
 done
-REDLINE_LICENSE_MOUSE_DIR="$career/mouse" npm run test:browser:license-mouse
+DRIVE_LICENSE_MOUSE_DIR="$career/mouse" npm run test:browser:license-mouse
 for id in gp south north; do
   npm run test:browser:circuit -- --track="$id" --storage
   mkdir -p "$run/browser/$id"
@@ -784,7 +784,7 @@ for id in gp south north; do
 done
 npm run test:browser:circuit-controls -- --repeat
 cp artifacts/browser/circuit-controls/{gpu,gl}-revisit.json "$run/browser/circuit-controls/"
-REDLINE_ALLOCATIONS_DIR="$run/allocations" npm run test:browser:allocations -- --circuit
+DRIVE_ALLOCATIONS_DIR="$run/allocations" npm run test:browser:allocations -- --circuit
 for id in gp south north; do
   for input in pad keyboard mouse; do
     out="$run/production/$id"
@@ -808,10 +808,10 @@ for id in chrome chrome-webgl2; do
   cp artifacts/browser/endurance/inputs.json "$run/endurance/$id-inputs.json"
 done
 npm run test:browser:circuit-production -- --track=north --minutes=30 --out="$run/production/north-30min"
-REDLINE_VIEWS_DIR="$mesh/pressure" npm run test:browser:budget -- --drs
-REDLINE_VIEWS_DIR="$run/budget" npm run test:browser:budget
-REDLINE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
-REDLINE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
+DRIVE_VIEWS_DIR="$mesh/pressure" npm run test:browser:budget -- --drs
+DRIVE_VIEWS_DIR="$run/budget" npm run test:browser:budget
+DRIVE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
+DRIVE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
 ```
 
 ## 판정 묶기
@@ -820,7 +820,7 @@ REDLINE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
 
 ```bash
 cd "$proof"
-unset REDLINE_BUILD_DIR REDLINE_CANDIDATE
+unset DRIVE_BUILD_DIR DRIVE_CANDIDATE
 npm run art:candidate -- "$run" --source "$src"
 for which in "$base" "$light" "$run" "$revoked" "$brake" "$stance" "$sky"; do
   npm run art:candidate -- "$which" --check-site
@@ -892,7 +892,7 @@ WebGPU는 네 번 모두 PNG가 같았다. WebGL2는 첫 번째와 네 번째, �
 
 1. 브라우저가 직접 배경을 그리는 검사에는 처음 8회 뒤의 48·144·48·48·48·48회, 총 384회를 전부 쓴다. [검사기](../scripts/art-boarding-repeats.mjs)는 기존 1.38.0에서처럼 연속 두 번씩 짝지어 비교한다. 양쪽 API가 함께 원래 순서이거나 둘 다 역순이어야 한다. 처음 네 쌍이 순서대로 다시 나오고 실제 시간이 겹치지 않아야 한다. 두 실행 대기열에 걸친 짝을 만들지 않는다. 더 긴 네 번씩의 자연 발생 여부는 별도로 남긴다.
 2. [건물 텍스처 검사](../scripts/art-boarding-atlas.mjs)는 두 버전에서 각각 24회씩 승차 직후 독립기념관 텍스처를 읽는다. 두 배경이 모두 각 API의 일반 촬영과 같아야 한다. 일반 촬영에서 두 API의 네 조합도 각각 두 번 이상 다섯 장 전체가 일치해야 한다. [두 원본을 교체하는 검사](../scripts/art-boarding-swaps.mjs)는 한 틱에 A·B·A·B와 원래 텍스처를 같은 메시로 그린다. `map-swap`은 CPU 읽기에 최적화된 캔버스를 일부러 쓰는 대조군이다. 이 경로는 기각했으며 채택한 화면의 기준으로 쓰지 않는다.
-3. [순서 검사](../scripts/art-boarding-maps.mjs)에는 실제로 관측한 [A](images/art/1.39.0/probes/hall-6feea3db7415.png)와 [B](images/art/1.39.0/probes/hall-ddd92a38bf6b.png)를 쓴다. `REDLINE_HALL_PAIR`의 첫째 자리는 WebGPU, 둘째는 WebGL2이고 1은 A, 2는 B다. 처음 여덟 번의 순서를 고정하고 매번 새 브라우저에서 다섯 시점을 끝까지 재생한다. 이 절차를 두 번 반복하며 160장의 PNG와 상태가 원본과 정확히 같아야 한다. 생성된 텍스처, 지정한 텍스처, 원래 상태로 돌린 텍스처를 따로 확인한다.
+3. [순서 검사](../scripts/art-boarding-maps.mjs)에는 실제로 관측한 [A](images/art/1.39.0/probes/hall-6feea3db7415.png)와 [B](images/art/1.39.0/probes/hall-ddd92a38bf6b.png)를 쓴다. `DRIVE_HALL_PAIR`의 첫째 자리는 WebGPU, 둘째는 WebGL2이고 1은 A, 2는 B다. 처음 여덟 번의 순서를 고정하고 매번 새 브라우저에서 다섯 시점을 끝까지 재생한다. 이 절차를 두 번 반복하며 160장의 PNG와 상태가 원본과 정확히 같아야 한다. 생성된 텍스처, 지정한 텍스처, 원래 상태로 돌린 텍스처를 따로 확인한다.
 4. 모든 일반 촬영의 픽셀 차이를 가능한 모든 조합에 대해 원래 RGB로 복원한다. 두 이미지 사이의 허용폭은 그대로 128픽셀 이내, 채널당 1단계다. [같은 틱의 최초 화면과 재렌더링](../scripts/art-boarding-repaint.mjs)이 다르면 양쪽 원본을 보존한다. [승객·건물·지면을 뺀 대조](../scripts/art-boarding-detail.mjs)와 [거리 시설물 17개 층 검사](../scripts/art-boarding-isolation.mjs)에서 영향을 확인할 수 없는 지점은 실패한다.
 
 묶음 수와 날짜가 달라지면 브라우저가 두 배경을 생성하는 순서나 희귀한 픽셀 차이의 재현을 보장할 수 없다. 위 순서와 검증기는 이 후보의 기록을 대조하기 위한 것이다. 새 표본의 처음 여덟 번이나 차이가 난 위치가 다르면 원본과 별도로 보존하고 원인을 먼저 확인한다. 이미 측정한 기록은 이 문서 맨 위의 명령으로 브라우저 없이 다시 판정할 수 있다.

@@ -49,8 +49,9 @@ def check_site(folder):
 
 
 def check_candidate(folder, root):
-  version = json.loads((root / "package.json").read_text())["version"]
-  archive = root / "artifacts" / f"drive-lets-drive-{version}.zip"
+  project = json.loads((root / "package.json").read_text())
+  version = project["version"]
+  archive = root / "artifacts" / f"{project['name']}-{version}.zip"
   data = archive.read_bytes()
   digest = sha256(data).hexdigest()
   if archive.with_suffix(".zip.sha256").read_text().split() != [digest, archive.name]:

@@ -31,7 +31,7 @@ tmp="$(mktemp -d)"
 base="$top/artifacts/replay-$(basename "$tmp")"
 root="$base/rc"
 mkdir -p "$root/logs"
-unset REDLINE_URL REDLINE_CANDIDATE REDLINE_VIEWS_DIR REDLINE_BUILD_DIR REDLINE_REFERENCE
+unset DRIVE_URL DRIVE_CANDIDATE DRIVE_VIEWS_DIR DRIVE_BUILD_DIR DRIVE_REFERENCE
 game_id=b5b31c973effadbfbfd88cce94780583e9650c22
 old_id=97fb02f9faefe548598b533e4b3720c498f6f114
 legacy_id=3de8b73270ac6c829c297d099bf95e2cb2452102
@@ -61,8 +61,8 @@ diff -qr "$tmp/game/dist" "$tmp/rebuild/dist"
 diff -qr "$root/site" "$base/second/site"
 npm run art:candidate -- "$root" --source "$tmp/rebuild"
 shasum -a 256 "$root/sample.zip" "$base/before/sample.zip" "$base/legacy/sample.zip"
-export REDLINE_CANDIDATE="$root" REDLINE_BUILD_DIR="$root/site"
-export REDLINE_PREVIOUS="$base/legacy"
+export DRIVE_CANDIDATE="$root" DRIVE_BUILD_DIR="$root/site"
+export DRIVE_PREVIOUS="$base/legacy"
 ```
 
 | 용도 | SHA-256 |
@@ -87,10 +87,10 @@ cp dev/competition/release-headless.sh "$tmp/matrix.sh"
 )
 (
   cd "$tmp/control"
-  REDLINE_VIEWS_DIR="$root/check1470/energy" python3 dev/competition/matrix.py --five
-  REDLINE_VIEWS_DIR="$root/check1470/passing" python3 dev/competition/matrix.py --grid --trial --size=6
+  DRIVE_VIEWS_DIR="$root/check1470/energy" python3 dev/competition/matrix.py --five
+  DRIVE_VIEWS_DIR="$root/check1470/passing" python3 dev/competition/matrix.py --grid --trial --size=6
 )
-REDLINE_VIEWS_DIR="$root/geometry" node --import tsx dev/competition/wheel-poses.ts
+DRIVE_VIEWS_DIR="$root/geometry" node --import tsx dev/competition/wheel-poses.ts
 npm run test:journeys > "$root/logs/journeys.log" 2>&1
 npm run test:license > "$root/logs/issue-license.log" 2>&1
 npm run test:mcp > "$root/logs/mcp.log" 2>&1
@@ -110,8 +110,8 @@ node --import tsx dev/competition/upgrade-roster.ts --resume
 node --import tsx dev/legends/road-cars.ts --resume
 node --import tsx dev/legends/production.ts --resume
 node --import tsx dev/legends/limit-replay.ts
-REDLINE_CANDIDATE="$base/before" REDLINE_BUILD_DIR="$base/before/site" \
-  REDLINE_VIEWS_DIR="$base/before/controls" node --import tsx dev/competition/grid-ui.ts
+DRIVE_CANDIDATE="$base/before" DRIVE_BUILD_DIR="$base/before/site" \
+  DRIVE_VIEWS_DIR="$base/before/controls" node --import tsx dev/competition/grid-ui.ts
 node scripts/competition-interface.mjs "$root"
 node scripts/competition-solo.mjs "$root"
 node scripts/competition-starts.mjs "$root" "$base/before"
@@ -131,7 +131,7 @@ node scripts/competition-site.mjs "$root" "$base/second"
 ```bash
 (
   cd "$tmp/control"
-  export REDLINE_CANDIDATE="$base/before" REDLINE_BUILD_DIR="$base/before/site"
+  export DRIVE_CANDIDATE="$base/before" DRIVE_BUILD_DIR="$base/before/site"
   for module in budget observer stats tape; do
     cp "$top/dev/competition/release-$module.ts" dev/competition/
   done

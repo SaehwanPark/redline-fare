@@ -29,7 +29,7 @@ async function main(): Promise<void> {
 
   server.tool(
     'reset',
-    'Reset the headless 120Hz Drive, Let\'s Drive! simulation (scene: philly | mini_city | whitebox) with optional seed, vehicle preset, driving mode, and timeOfDay.',
+    "Reset the headless 120Hz Drive, Let's Drive! simulation (scene: philly | mini_city | whitebox) with optional seed, vehicle preset, driving mode, and timeOfDay.",
     {
       scene: sceneSchema.optional(),
       seed: z.number().int().optional(),

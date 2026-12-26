@@ -14,6 +14,7 @@ function validSetup(v: unknown) {
   return (
     (('id' in v && v.id === setup.id) || ('car' in v && v.car === setup.car)) &&
     (!('id' in v) || v.id === setup.id) &&
+    (!('car' in v) || v.car === setup.car) &&
     (!('group' in v) || setup.group === v.group)
   );
 }
@@ -174,7 +175,7 @@ export function parseLap(k: string, length: number, data: unknown): Lap | null {
     !trace.every((n, i) => Number.isFinite(n) && (!i || n > trace[i - 1]))
   )
     return null;
-  const lap = { time, trace, splits };
+  const lap = { time, splits, trace };
   if (boundRecord(k) && (!('stamp' in data) || data.stamp !== stamp(k, lap))) return null;
   return lap;
 }

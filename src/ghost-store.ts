@@ -105,6 +105,9 @@ export async function saveBoundBest(key: string, length: number, lap: Lap, ghost
     const written = await storeReplay(key, copy, (data) => {
       const prior = backup(key, length, data);
       if (!prior) return 'damaged';
+      // Null is a legitimate split-only backup. Invalid bytes need a separate repair slot.
+      const trace = data && typeof data === 'object' && 'ghost' in data ? data.ghost : null;
+      if (!prior.ghost && (trace ?? null) !== null) return 'damaged';
       return prior.lap.time > lap.time || (prior.lap.time === lap.time && !prior.ghost && ghost)
         ? 'put'
         : 'keep';

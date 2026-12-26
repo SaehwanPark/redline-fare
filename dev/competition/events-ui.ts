@@ -97,7 +97,8 @@ await arenaTest(
     assert.equal(await page.locator('.ct-saving[role=alert]').count(), i === 2 ? 1 : 0);
     const saved = await page.evaluate(
       () =>
-        Object.keys(localStorage).filter((k) => k.startsWith('drive-lets-drive:competition:')).length,
+        Object.keys(localStorage).filter((k) => k.startsWith('drive-lets-drive:competition:'))
+          .length,
     );
     assert.equal(saved, i === 2 ? 0 : 2);
     if (i === 2) {

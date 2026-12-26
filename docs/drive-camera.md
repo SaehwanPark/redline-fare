@@ -19,9 +19,9 @@
 ```sh
 node --import tsx dev/drive/view-controls.ts
 node --import tsx dev/drive/cabin-views.ts
-REDLINE_VIEWS_DIR=artifacts/drive/60a node --import tsx dev/drive/earn.ts --case --quick --cockpit
-REDLINE_VIEWS_DIR=artifacts/drive/60a node --import tsx dev/drive/earn.ts --case --quick --cockpit --gl
-REDLINE_VIEWS_DIR=artifacts/drive/60a/perf node --import tsx dev/drive/budget.ts --detail --drive --cockpit --routes=city,practice,race,mountain
+DRIVE_VIEWS_DIR=artifacts/drive/60a node --import tsx dev/drive/earn.ts --case --quick --cockpit
+DRIVE_VIEWS_DIR=artifacts/drive/60a node --import tsx dev/drive/earn.ts --case --quick --cockpit --gl
+DRIVE_VIEWS_DIR=artifacts/drive/60a/perf node --import tsx dev/drive/budget.ts --detail --drive --cockpit --routes=city,practice,race,mountain
 node --import tsx dev/drive/audit-cabin.ts
 node --import tsx dev/drive/audit.ts docs/data/drive/60a city practice race mountain
 ```
@@ -58,9 +58,9 @@ node --import tsx dev/drive/cabin-views.ts --fleet
 node --import tsx dev/drive/cabin-memory.ts
 node --import tsx dev/drive/cabin-controls.ts
 node --import tsx dev/drive/rear.ts
-REDLINE_VIEWS_DIR=artifacts/drive/60b node --import tsx dev/drive/view-controls.ts --rear
-REDLINE_VIEWS_DIR=artifacts/drive/60b/rear-time/perf node --import tsx dev/drive/budget.ts --detail --drive --rear --routes=city,race,mountain
-REDLINE_VIEWS_DIR=artifacts/drive/60b/perf node --import tsx dev/drive/budget.ts --detail --drive --cockpit --no-meter --routes=city,practice,mix-south-8,duel-down
+DRIVE_VIEWS_DIR=artifacts/drive/60b node --import tsx dev/drive/view-controls.ts --rear
+DRIVE_VIEWS_DIR=artifacts/drive/60b/rear-time/perf node --import tsx dev/drive/budget.ts --detail --drive --rear --routes=city,race,mountain
+DRIVE_VIEWS_DIR=artifacts/drive/60b/perf node --import tsx dev/drive/budget.ts --detail --drive --cockpit --no-meter --routes=city,practice,mix-south-8,duel-down
 node --import tsx dev/drive/audit-interiors.ts
 node --import tsx dev/drive/audit.ts docs/data/drive/60b/rear-time city race mountain
 node --import tsx dev/drive/audit.ts docs/data/drive/60b city practice mix-south-8 duel-down
@@ -69,7 +69,7 @@ node --import tsx dev/drive/audit.ts docs/data/drive/60b city practice mix-south
 - GP 시드 71의 각 차량을 2,020틱까지 주행한 뒤 같은 위치에서 낮과 심야를 비교한다. 좁은 V4 모델은 첫 1440×900 측정에서 오른쪽 앞바퀴 덮개가 중앙을 2,286픽셀 가렸다. 덮개와 앞쪽을 연결하고 경사를 바로잡아 같은 입력으로 재검사했다.
 - 실내 교체는 18대 순환과 차고용 8대 외형·실내 교체를 분리한다. 두 경로를 각각 다섯 번 반복해 직전 실내 형상 3개, 재질 2개와 텍스처 1개의 해제 이벤트, GPU 제출 뒤 살아 있는 자원 수와 버퍼·텍스처 바이트를 대조한다.
 - 도심은 정차 표본을 첫 승차 지점 18m 앞에 한 번 배치한다. 승차 카드와 표식 가림을 확인하기 위한 장면이다. 혼합 레이스는 GP 선두의 Skycrest GT-32, 산길은 다운힐 선행의 Proto 919 Evolution으로 뒤차의 차체 상대 좌표와 실제 화면상 픽셀을 비교한다. 주행 방향이나 차량 위치를 조작하지 않는다.
-- `artifacts/drive/60b`에 화면, 표식·계기 영역과 마스크를 기록한다. 마지막 세 명령은 [저장소에 남긴 수치](data/drive/60b)를 재검사한다. 전방은 하단 계기를 끄고 도심 첫 호출, 자유 연습, 남쪽 8대 혼합 레이스와 하루나산 다운힐 배틀을 심야에 측정한다. 후방은 하단 계기를 켜고 도심, GP 8대, 산길에서 측정한다. 미러 실험의 원본은 커밋 `10f9842`에서 `--rear`를 `--mirror`로 바꿔 실행한다. 각각 별도 폴더를 `REDLINE_VIEWS_DIR`에 지정한다.
+- `artifacts/drive/60b`에 화면, 표식·계기 영역과 마스크를 기록한다. 마지막 세 명령은 [저장소에 남긴 수치](data/drive/60b)를 재검사한다. 전방은 하단 계기를 끄고 도심 첫 호출, 자유 연습, 남쪽 8대 혼합 레이스와 하루나산 다운힐 배틀을 심야에 측정한다. 후방은 하단 계기를 켜고 도심, GP 8대, 산길에서 측정한다. 미러 실험의 원본은 커밋 `10f9842`에서 `--rear`를 `--mirror`로 바꿔 실행한다. 각각 별도 폴더를 `DRIVE_VIEWS_DIR`에 지정한다.
 
 ### 측정 결과
 

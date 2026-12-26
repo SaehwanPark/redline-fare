@@ -12,6 +12,7 @@
     "build:dist": "vite build --manifest && node scripts/generate-licenses.mjs --dist && node scripts/pack-assets.mjs --check && pnpm run check:boundaries",
     "package:qa": "pnpm run build && python3 scripts/package-qa.py",
     "package:release": "pnpm run build && python3 scripts/package-qa.py --release",
+    "check:names": "python3 scripts/check-names.py",
     "check:pages": "node scripts/check-pages.mjs",
     "build:vite": "vite build",
     "preview": "vite preview",

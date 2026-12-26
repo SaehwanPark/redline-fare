@@ -113,21 +113,21 @@ do
     cd "$src"
     out="$first"
     if [ "$src" = "$new" ]; then out="$last"; fi
-    export REDLINE_VIEWS_DIR="$out"
+    export DRIVE_VIEWS_DIR="$out"
     npm run art:contacts
     npm run art:city -- --shops --lights --boarding
     npm run art:circuit -- --lights
-    REDLINE_VIEWS_DIR="$out/dial" npm run art:quay -- --clocks
+    DRIVE_VIEWS_DIR="$out/dial" npm run art:quay -- --clocks
     cp "$tools"/dev/art/steady{,-probe}.ts dev/art/
     cp "$tools"/dev/browser/streets.ts dev/browser/
-    REDLINE_VIEWS_DIR="$out/steps" npm run art:city -- old-city --clock-steps
+    DRIVE_VIEWS_DIR="$out/steps" npm run art:city -- old-city --clock-steps
   )
 done
 cd "$new"
-export REDLINE_VIEWS_DIR="$last"
+export DRIVE_VIEWS_DIR="$last"
 for round in A B
 do
-  REDLINE_VIEWS_DIR="$last/check-$round" npm run art:circuit -- S6 --hold
+  DRIVE_VIEWS_DIR="$last/check-$round" npm run art:circuit -- S6 --hold
 done
 npm run art:compare -- "$first" "$last"
 npm run art:gate -- "$first" "$last" --preflight
@@ -135,15 +135,15 @@ node scripts/art-shops.mjs "$first" "$last" "$last/shops.json.gz"
 npm run art:architecture
 npm run art:fixtures
 unzip -q artifacts/redline-fare-1.34.0.zip -d "$last/site"
-export REDLINE_BUILD_DIR="$last/site"
-REDLINE_VISIBILITY_DIR="$last/visibility" npm run test:browser:visibility
+export DRIVE_BUILD_DIR="$last/site"
+DRIVE_VISIBILITY_DIR="$last/visibility" npm run test:browser:visibility
 npm run test:browser:credits
 npm run test:browser:cold
-REDLINE_VIEWS_DIR="$last/poles" npm run test:browser:poles -- --stills
-REDLINE_ALLOCATIONS_DIR="$last/alloc" npm run test:browser:allocations
-REDLINE_VIEWS_DIR="$last/budget" npm run test:browser:budget
-REDLINE_VIEWS_DIR="$last/1440" npm run test:browser:circuit-budget
-REDLINE_VIEWS_DIR="$last/1920" npm run test:browser:circuit-budget -- --1080p
+DRIVE_VIEWS_DIR="$last/poles" npm run test:browser:poles -- --stills
+DRIVE_ALLOCATIONS_DIR="$last/alloc" npm run test:browser:allocations
+DRIVE_VIEWS_DIR="$last/budget" npm run test:browser:budget
+DRIVE_VIEWS_DIR="$last/1440" npm run test:browser:circuit-budget
+DRIVE_VIEWS_DIR="$last/1920" npm run test:browser:circuit-budget -- --1080p
 npm run art:gate -- "$first" "$last" --collect
 npm run art:package -- "$first" "$last"
 node scripts/art-review.mjs 1.34.0

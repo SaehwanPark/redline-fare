@@ -77,7 +77,7 @@ function readSlot(raw: string | null): RecordSlot | null {
 // generation. The driver's next result goes to the other logical slot.
 function address(values: (string | null)[], index: number) {
   const primary = values[index]!;
-  if (readSlot(primary)) return index;
+  if (readSlot(primary) || (primary === null && !readSlot(values[index + 2]!))) return index;
   return primary !== null || values[index + 2] !== null ? index + 2 : index;
 }
 
@@ -141,14 +141,17 @@ export class CompetitionBook {
           break;
         }
       }
+      // An explicit restart saves an empty first result in a repair slot.
+      // The old unreadable pair is retained for recovery after that restart.
+      const restarted =
+        this.sequence === 1 &&
+        latest.index >= 2 &&
+        latest.index < 4 &&
+        !this.current.crown &&
+        !this.current.rivals.last.length;
       for (const i of [0, 1]) {
         const primary = this.saved[i]!;
-        if (
-          primary !== null &&
-          !readSlot(primary) &&
-          !readSlot(this.saved[i + 2]!) &&
-          !(this.sequence === 1 && latest.index >= 2 && latest.index < 4)
-        )
+        if (primary !== null && !readSlot(primary) && !readSlot(this.saved[i + 2]!) && !restarted)
           this.notice = 'recovered';
       }
     } catch {

@@ -43,7 +43,7 @@ node --import tsx dev/legends/gap.ts
 
 [정투영](../dev/legends/showroom.ts)은 실제 렌더 메시와 정적 평지 압축량으로 전장·전폭·전고와 차축 중심 간 길이를 측정한다. 원본 촬영은 1280×640이다. 거울 장착부를 제외한 폭과 거울을 편 전체 폭을 따로 보고한다. 실제 부품 사진은 문서로 연결하고, 게임 차체는 코드로 만든 독자 디자인이다. 사진·원음·제조사 모델 파일은 배포하지 않는다.
 
-[임시 빌드](../dev/circuit/preview.ts)에서만 `REDLINE_LEGEND`에 지정한 고정 프리셋과 [촬영 도구](../dev/legends/film.ts)를 연결한다. 주간과 심야, WebGPU와 WebGL2 각각 1280×720 DPR 1, 추적·보닛 시점으로 북쪽 4720·4824·4887·11812·11905·19107m 통과 직후를 그린다. 각 시점에서 시야 안의 제동판 중심 주변 1×0.4m에 15개 광선을 보낸다. 차체 메시와 가장 먼저 만나는지, 판 중심이 HUD 판이나 버튼에 덮이는지 대조한다. 이는 자기 차와 HUD가 만드는 가림 검사다. 수목과 지형 모두를 대상으로 한 최초 가시 거리 검사는 [환경 검증](art-circuits.md)을 참조한다. 정지 화면의 비용은 워밍업을 마친 다른 애니메이션 프레임에서 읽는다.
+[임시 빌드](../dev/circuit/preview.ts)에서만 `DRIVE_LEGEND`에 지정한 고정 프리셋과 [촬영 도구](../dev/legends/film.ts)를 연결한다. 주간과 심야, WebGPU와 WebGL2 각각 1280×720 DPR 1, 추적·보닛 시점으로 북쪽 4720·4824·4887·11812·11905·19107m 통과 직후를 그린다. 각 시점에서 시야 안의 제동판 중심 주변 1×0.4m에 15개 광선을 보낸다. 차체 메시와 가장 먼저 만나는지, 판 중심이 HUD 판이나 버튼에 덮이는지 대조한다. 이는 자기 차와 HUD가 만드는 가림 검사다. 수목과 지형 모두를 대상으로 한 최초 가시 거리 검사는 [환경 검증](art-circuits.md)을 참조한다. 정지 화면의 비용은 워밍업을 마친 다른 애니메이션 프레임에서 읽는다.
 
 [녹음](../dev/legends/recording.ts)은 별도 평지에서 0~1초 대기, 1~10초 전개, 1초 타력, 11초부터 제동 후 정지다. 60Hz로 같은 물리 스냅샷을 두 Web Audio 그래프에 전달하고 24kHz 스테레오를 21초 기록한다. 한쪽만 5초에 정지 후 재개해 PCM 차이와 생성한 루프 수를 확인한다. 10km/h 초과에서 1/60초 RMS가 0.00001 미만이면 누락, 절댓값이 1 이상이면 클리핑이다. `audio.json`의 각 행은 틱·속도·기어·rpm·부하·두 페달·과급·앞뒤 토크와 RMS를 0.2초마다 남긴다. Opus는 청취용이며 수치는 압축 전 PCM에서 잰다.
 
@@ -121,12 +121,12 @@ for car in $models; do
   for h in 900 1080; do
     flag=""
     if [ "$h" = 1080 ]; then flag="--1080p"; fi
-    REDLINE_LEGEND="$car" REDLINE_VIEWS_DIR="$root/budget/$car-$h" \
+    DRIVE_LEGEND="$car" DRIVE_VIEWS_DIR="$root/budget/$car-$h" \
       node --import tsx dev/circuit/budget.ts $flag
   done
 done
 first=${models%% *}
-REDLINE_VIEWS_DIR="$root/budget/city-$first" node --import tsx dev/browser/budget.ts
+DRIVE_VIEWS_DIR="$root/budget/city-$first" node --import tsx dev/browser/budget.ts
 node --import tsx dev/legends/cost.ts $models
 ```
 

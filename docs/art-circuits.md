@@ -202,26 +202,26 @@ node scripts/art-circuit-checks.mjs 1.28.0
 
 ```sh
 # 1.27.1
-REDLINE_ALLOCATIONS_DIR="$base/allocations" npm run test:browser:allocations -- --circuit
-REDLINE_VIEWS_DIR="$base" node --import tsx dev/art/rail-surface.ts
-REDLINE_VIEWS_DIR="$base/sites" npm run art:circuit -- --sites
-REDLINE_VIEWS_DIR="$base/boards" npm run art:circuit -- --boards
-REDLINE_VIEWS_DIR="$base/front" REDLINE_WHEEL_RUN="$wheel" npm run art:fleet -- --mounts --front
-REDLINE_VIEWS_DIR="$base/transitions" node --import tsx dev/art/transitions.ts --baseline
+DRIVE_ALLOCATIONS_DIR="$base/allocations" npm run test:browser:allocations -- --circuit
+DRIVE_VIEWS_DIR="$base" node --import tsx dev/art/rail-surface.ts
+DRIVE_VIEWS_DIR="$base/sites" npm run art:circuit -- --sites
+DRIVE_VIEWS_DIR="$base/boards" npm run art:circuit -- --boards
+DRIVE_VIEWS_DIR="$base/front" DRIVE_WHEEL_RUN="$wheel" npm run art:fleet -- --mounts --front
+DRIVE_VIEWS_DIR="$base/transitions" node --import tsx dev/art/transitions.ts --baseline
 
 # 1.28.0
 run="$PWD/artifacts/art/p14"
-export REDLINE_VIEWS_DIR="$run"
+export DRIVE_VIEWS_DIR="$run"
 npm run verify
 npm run art:forest
 npm run art:pavement
-REDLINE_COMPARE_DIR="$base" npm run art:rail-surface
-REDLINE_COMPARE_DIR="$base" npm run art:skims -- --stress
+DRIVE_COMPARE_DIR="$base" npm run art:rail-surface
+DRIVE_COMPARE_DIR="$base" npm run art:skims -- --stress
 npm run art:contacts
-REDLINE_VIEWS_DIR="$run/front" REDLINE_COMPARE_DIR="$base/front" REDLINE_WHEEL_RUN="$wheel" npm run art:fleet -- --mounts --front
-REDLINE_VIEWS_DIR="$run/sites" npm run art:circuit -- --sites
-REDLINE_VIEWS_DIR="$run/boards" npm run art:circuit -- --boards
-REDLINE_VIEWS_DIR="$run/transitions" REDLINE_COMPARE_DIR="$base/transitions" npm run art:transitions
+DRIVE_VIEWS_DIR="$run/front" DRIVE_COMPARE_DIR="$base/front" DRIVE_WHEEL_RUN="$wheel" npm run art:fleet -- --mounts --front
+DRIVE_VIEWS_DIR="$run/sites" npm run art:circuit -- --sites
+DRIVE_VIEWS_DIR="$run/boards" npm run art:circuit -- --boards
+DRIVE_VIEWS_DIR="$run/transitions" DRIVE_COMPARE_DIR="$base/transitions" npm run art:transitions
 npm run art:city
 npm run art:circuit
 npm run art:compare -- "$base" "$run"
@@ -233,10 +233,10 @@ npm run art:gate -- "$base" "$run" --preflight
 ```sh
 mkdir -p "$run/site"
 unzip -q artifacts/redline-fare-1.28.0.zip -d "$run/site"
-export REDLINE_BUILD_DIR="$run/site"
+export DRIVE_BUILD_DIR="$run/site"
 npm run test:browser:cold
-REDLINE_CREDITS_DIR="$run/credits" npm run test:browser:credits
-REDLINE_ALLOCATIONS_DIR="$run/allocations" npm run test:browser:allocations -- --circuit
+DRIVE_CREDITS_DIR="$run/credits" npm run test:browser:credits
+DRIVE_ALLOCATIONS_DIR="$run/allocations" npm run test:browser:allocations -- --circuit
 npm run test:browser:circuit-controls -- --repeat
 for t in gp north south; do
   npm run test:circuit -- --track="$t" --all --diagnose --record --repeat --out="$run/laps/$t"
@@ -244,9 +244,9 @@ for t in gp north south; do
   npm run test:browser:circuit-production -- --track="$t" --out="$run/production/$t"
 done
 npm run test:circuit:practice -- --all
-REDLINE_VIEWS_DIR="$run/budget" npm run test:browser:budget
-REDLINE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
-REDLINE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
+DRIVE_VIEWS_DIR="$run/budget" npm run test:browser:budget
+DRIVE_VIEWS_DIR="$run/1440" npm run test:browser:circuit-budget
+DRIVE_VIEWS_DIR="$run/1920" npm run test:browser:circuit-budget -- --1080p
 npm run art:gate -- "$base" "$run" --collect
 npm run art:package -- "$base" "$run"
 node scripts/art-laps.mjs 1.28.0 "$run"

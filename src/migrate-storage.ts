@@ -36,6 +36,7 @@ export function putVerified(port: Port, key: string, value: string) {
 export function findStored(port: Port, key: string, valid: Validator, copy = true): Slot {
   let target: string | null = null;
   let damaged: string | null = null;
+  let unreadableArchive = false;
   for (const name of storageKeys(key)) {
     for (const source of [name, name + ':repair']) {
       const raw = port.getItem(source) ?? null;
@@ -45,6 +46,7 @@ export function findStored(port: Port, key: string, valid: Validator, copy = tru
       }
       if (!valid(raw)) {
         damaged ??= raw;
+        if (name !== key) unreadableArchive = true;
         continue;
       }
       if (name === key) return { raw, key: source, damaged, temporary: false };
@@ -66,6 +68,7 @@ export function findStored(port: Port, key: string, valid: Validator, copy = tru
       return { raw, key: target, damaged, temporary: true };
     }
   }
+  if (unreadableArchive) reportTransferIssue();
   return { raw: null, key: target, damaged, temporary: false };
 }
 

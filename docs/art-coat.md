@@ -135,43 +135,43 @@ do
     npm ci
     npm run package:release
     unzip -q artifacts/redline-fare-*.zip -d "$out/site"
-    REDLINE_BUILD_DIR="$out/site" REDLINE_VISIBILITY_DIR="$out/visibility" npm run test:browser:visibility
-    export REDLINE_VIEWS_DIR="$out"
+    DRIVE_BUILD_DIR="$out/site" DRIVE_VISIBILITY_DIR="$out/visibility" npm run test:browser:visibility
+    export DRIVE_VIEWS_DIR="$out"
     npm run art:contacts
     npm run art:city -- --shops --lights --boarding
     npm run art:circuit -- --lights
     if [ "$src" = "$old" ]
     then
-      REDLINE_ALLOCATIONS_DIR="$first/sample-a" npm run test:browser:allocations
-      REDLINE_ALLOCATIONS_DIR="$first/sample-b" npm run test:browser:allocations
+      DRIVE_ALLOCATIONS_DIR="$first/sample-a" npm run test:browser:allocations
+      DRIVE_ALLOCATIONS_DIR="$first/sample-b" npm run test:browser:allocations
       cp "$run/dev/browser/streets.ts" dev/browser/streets.ts
-      REDLINE_VIEWS_DIR="$out/lineup" npm run art:city -- --lineup --lights
+      DRIVE_VIEWS_DIR="$out/lineup" npm run art:city -- --lineup --lights
     else
-      REDLINE_VIEWS_DIR="$out/lineup" npm run art:city -- --lineup --lights --reflections
+      DRIVE_VIEWS_DIR="$out/lineup" npm run art:city -- --lineup --lights --reflections
     fi
   )
 done
 
 cd "$run"
 npm run test -- tests/body-reflection.test.ts
-export REDLINE_VIEWS_DIR="$last"
+export DRIVE_VIEWS_DIR="$last"
 cmp "$first/impacts.json.gz" "$last/impacts.json.gz"
 npm run art:compare -- "$first" "$last"
 npm run art:gate -- "$first" "$last" --preflight
 node scripts/art-shops.mjs "$first" "$last" "$last/shops.json.gz"
 node scripts/art-coat.mjs "$first" "$last" --preflight
-REDLINE_VIEWS_DIR="$last/dial" npm run art:quay -- --clocks
-REDLINE_VIEWS_DIR="$last/steady" npm run art:city -- --steady old-city
-export REDLINE_BUILD_DIR="$last/site"
+DRIVE_VIEWS_DIR="$last/dial" npm run art:quay -- --clocks
+DRIVE_VIEWS_DIR="$last/steady" npm run art:city -- --steady old-city
+export DRIVE_BUILD_DIR="$last/site"
 npm run test:browser:credits
 npm run test:browser:cold
-REDLINE_VIEWS_DIR="$last/poles" npm run test:browser:poles -- --stills
-REDLINE_ALLOCATIONS_DIR="$last/sample-a" npm run test:browser:allocations
-REDLINE_ALLOCATIONS_DIR="$last/sample-b" npm run test:browser:allocations
-unset REDLINE_BUILD_DIR
-REDLINE_VIEWS_DIR="$last/budget" npm run test:browser:budget
-REDLINE_VIEWS_DIR="$last/1440" npm run test:browser:circuit-budget
-REDLINE_VIEWS_DIR="$last/1920" npm run test:browser:circuit-budget -- --1080p
+DRIVE_VIEWS_DIR="$last/poles" npm run test:browser:poles -- --stills
+DRIVE_ALLOCATIONS_DIR="$last/sample-a" npm run test:browser:allocations
+DRIVE_ALLOCATIONS_DIR="$last/sample-b" npm run test:browser:allocations
+unset DRIVE_BUILD_DIR
+DRIVE_VIEWS_DIR="$last/budget" npm run test:browser:budget
+DRIVE_VIEWS_DIR="$last/1440" npm run test:browser:circuit-budget
+DRIVE_VIEWS_DIR="$last/1920" npm run test:browser:circuit-budget -- --1080p
 npm run art:gate -- "$first" "$last" --collect
 npm run art:package -- "$first" "$last"
 node scripts/art-review.mjs 1.36.0
@@ -190,7 +190,7 @@ cd "$failed"
 npm ci
 npm run package:release
 unzip -q artifacts/redline-fare-1.36.0.zip -d "$work/dusk"
-REDLINE_BUILD_DIR="$work/dusk" REDLINE_VISIBILITY_DIR="$work/observed" npm run test:browser:visibility
+DRIVE_BUILD_DIR="$work/dusk" DRIVE_VISIBILITY_DIR="$work/observed" npm run test:browser:visibility
 ```
 
 [최종 회귀](artwork.md#phase-17)에서 같은 표면을 다시 검사한다. 이 단계에서는 정지 화면만 사용했다. 파일 바이트와 세부 픽셀은 브라우저·GPU·글꼴·압축 도구에 따라 달라질 수 있다.

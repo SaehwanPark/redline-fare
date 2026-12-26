@@ -227,8 +227,8 @@ npm run test:license
 npm run test:driving
 npm run package:release
 python3 scripts/package-qa.py
-export REDLINE_BUILD_DIR="$(mktemp -d)"
-python3 -m zipfile -e artifacts/redline-fare-1.25.0.zip "$REDLINE_BUILD_DIR"
+export DRIVE_BUILD_DIR="$(mktemp -d)"
+python3 -m zipfile -e artifacts/redline-fare-1.25.0.zip "$DRIVE_BUILD_DIR"
 npm run test:browser:cold
 npm run test:browser:credits
 npm run test:browser:circuit-controls -- --repeat
@@ -251,7 +251,7 @@ npm run test:browser:rides -- --ko
 npm run test:browser:license -- --full
 npm run test:browser:license -- --quota
 npm run test:browser -- chrome fallback
-unset REDLINE_BUILD_DIR
+unset DRIVE_BUILD_DIR
 npm run test:browser:audio
 npm run test:browser:allocations
 npm run test:browser:circuit -- --track=gp --storage

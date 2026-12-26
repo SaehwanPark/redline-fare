@@ -106,31 +106,31 @@
 
 ```bash
 set -euo pipefail
-unset REDLINE_URL REDLINE_BUILD_DIR REDLINE_CANDIDATE REDLINE_LEGEND
+unset DRIVE_URL DRIVE_BUILD_DIR DRIVE_CANDIDATE DRIVE_LEGEND
 npm ci
 npm run verify
 npm run package:release
 base=artifacts/competition/31
-REDLINE_VIEWS_DIR="$base/calibration" python3 dev/competition/matrix.py --solo
-REDLINE_VIEWS_DIR="$base/calibration" node --import tsx dev/competition/classes.ts
+DRIVE_VIEWS_DIR="$base/calibration" python3 dev/competition/matrix.py --solo
+DRIVE_VIEWS_DIR="$base/calibration" node --import tsx dev/competition/classes.ts
 unzip -q artifacts/redline-fare-1.46.0.zip -d "$base/unpacked"
-export REDLINE_BUILD_DIR="$PWD/$base/unpacked"
-export REDLINE_VIEWS_DIR="$base/final"
-REDLINE_VIEWS_DIR="$base/final/grids" python3 dev/competition/matrix.py --grid --size=2,4,6,8
-REDLINE_VIEWS_DIR="$base/final/levels" python3 dev/competition/matrix.py --solo --validation
-REDLINE_VIEWS_DIR="$base/final/limits" python3 dev/competition/matrix.py --limits
+export DRIVE_BUILD_DIR="$PWD/$base/unpacked"
+export DRIVE_VIEWS_DIR="$base/final"
+DRIVE_VIEWS_DIR="$base/final/grids" python3 dev/competition/matrix.py --grid --size=2,4,6,8
+DRIVE_VIEWS_DIR="$base/final/levels" python3 dev/competition/matrix.py --solo --validation
+DRIVE_VIEWS_DIR="$base/final/limits" python3 dev/competition/matrix.py --limits
 node --import tsx dev/competition/mixed.ts
 node --import tsx dev/competition/grid-ui.ts
 node --import tsx dev/competition/race-ui.ts
 node --import tsx dev/competition/race-browser.ts
 node --import tsx dev/competition/race-browser.ts --mixed
-REDLINE_VIEWS_DIR="$base/final/adjacent/races" python3 dev/competition/matrix.py --race
-REDLINE_VIEWS_DIR="$base/final/adjacent/battles" python3 dev/competition/matrix.py --battle
-REDLINE_VIEWS_DIR="$base/final/adjacent" node --import tsx dev/competition/battle-ui.ts
+DRIVE_VIEWS_DIR="$base/final/adjacent/races" python3 dev/competition/matrix.py --race
+DRIVE_VIEWS_DIR="$base/final/adjacent/battles" python3 dev/competition/matrix.py --battle
+DRIVE_VIEWS_DIR="$base/final/adjacent" node --import tsx dev/competition/battle-ui.ts
 npm run test:browser:circuit-controls
 npm run test:browser:credits
-node scripts/competition-grids.mjs "$REDLINE_VIEWS_DIR"
-unset REDLINE_BUILD_DIR
+node scripts/competition-grids.mjs "$DRIVE_VIEWS_DIR"
+unset DRIVE_BUILD_DIR
 for n in 2 4 6 8; do
   case "$n" in
     2) name=two ;;
@@ -138,9 +138,9 @@ for n in 2 4 6 8; do
     6) name=six ;;
     8) name=eight ;;
   esac
-  export REDLINE_VIEWS_DIR="$base/stages/$name"
+  export DRIVE_VIEWS_DIR="$base/stages/$name"
   node --import tsx dev/competition/budget.ts --race="$n"
-  REDLINE_VIEWS_DIR="$base/stages/$name/night" node --import tsx dev/competition/budget.ts --race="$n" --night
+  DRIVE_VIEWS_DIR="$base/stages/$name/night" node --import tsx dev/competition/budget.ts --race="$n" --night
 done
 node scripts/competition-grid-timing.mjs "$base/stages"
 ```
@@ -163,7 +163,7 @@ for step in before after; do
   git rev-parse "$ref" >"$work/7acdc4a_REVISION"
   (
     cd "$work"
-    REDLINE_VIEWS_DIR="$project/artifacts/competition/31/passing/$step" python3 dev/competition/matrix.py --grid --trial --size=6
+    DRIVE_VIEWS_DIR="$project/artifacts/competition/31/passing/$step" python3 dev/competition/matrix.py --grid --trial --size=6
   )
 done
 node scripts/competition-passing.mjs artifacts/competition/31/passing

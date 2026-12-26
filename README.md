@@ -42,7 +42,7 @@
 pnpm install --frozen-lockfile
 pnpm run package:release
 version=$(node -p "require('./package.json').version")
-python3 -m zipfile -e "artifacts/redline-fare-$version.zip" "artifacts/game-$version"
+python3 -m zipfile -e "artifacts/drive-lets-drive-$version.zip" "artifacts/game-$version"
 python3 -m http.server 8751 --bind 127.0.0.1 --directory "artifacts/game-$version"
 ```
 
@@ -263,7 +263,7 @@ pnpm run test:browser:rides                         # 두 도시의 연속 3건,
 pnpm run test:browser:rides -- --webgl2              # 각 경로에 --ko를 추가하면 한국어로 정산
 pnpm run test:browser:streets                       # 같은 위치에서 네 장면 재촬영
 pnpm run test:browser:streets -- --camera           # 시야각·추적 거리·이동 방향 추종 비교
-pnpm run compare:streets -- 이전폴더 이후폴더          # REDLINE_VIEWS_DIR에 담은 장면 대조
+pnpm run compare:streets -- 이전폴더 이후폴더          # DRIVE_VIEWS_DIR에 담은 장면 대조
 pnpm run test:browser:pace                          # FFmpeg로 속도별 60fps 영상 녹화
 pnpm run test:browser:audio                         # 실제 Chrome에서 채널 방향·음량·재생·음원 수 검사
 pnpm run radio:render                               # 선택 사항. FFmpeg와 libopus로 원곡 다시 합성
@@ -271,7 +271,7 @@ pnpm run test:browser:visibility                    # 네 시간대의 도로·�
 pnpm run test:browser:budget                        # 도심 두 경로에서 첫 180초와 정산 포함 210초 비교
 pnpm run test:browser:budget -- --drs               # DRS 입력을 바꿔 최저 배율과 복귀 프레임 확인
 pnpm run test:browser:streets -- --drs              # HUD 픽셀 비교. --hidpi로 DPR 2 적용
-pnpm run test:browser:cold                          # 첫 화면 전송량. REDLINE_URL로 공개 빌드도 지원
+pnpm run test:browser:cold                          # 첫 화면 전송량. DRIVE_URL로 공개 빌드도 지원
 pnpm run test:browser:allocations                   # 직전 빌드와 동일한 JS의 Chrome 힙 할당 표본
 pnpm run assets:pack                                # 등록된 정규화 GLB와 텍스처 압축
 pnpm run test:browser:endurance -- chrome --fast    # 6건 가속 재생

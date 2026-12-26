@@ -34,8 +34,8 @@
 
 ```bash
 set -euo pipefail
-unset REDLINE_URL REDLINE_BUILD_DIR REDLINE_CANDIDATE REDLINE_LEGEND
-export REDLINE_VIEWS_DIR=artifacts/competition/27/final
+unset DRIVE_URL DRIVE_BUILD_DIR DRIVE_CANDIDATE DRIVE_LEGEND
+export DRIVE_VIEWS_DIR=artifacts/competition/27/final
 npm ci
 node --import tsx dev/competition/references.ts --check
 node --import tsx dev/legends/references.ts --check
@@ -46,5 +46,5 @@ for step in filter ghosts ghost-faults
 do
   node --import tsx "dev/competition/$step.ts"
 done
-REDLINE_VIEWS_DIR="$REDLINE_VIEWS_DIR/budget" npm run test:browser:circuit-budget -- --quick --ai
+DRIVE_VIEWS_DIR="$DRIVE_VIEWS_DIR/budget" npm run test:browser:circuit-budget -- --quick --ai
 ```
