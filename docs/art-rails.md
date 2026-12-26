@@ -1,6 +1,6 @@
 # 방호벽 이음매와 서킷 물리 3 · 1.27.1
 
-[PR #120](https://github.com/SaehwanPark/redline-fare/pull/120) · [수정 전 1.27.0](art-vehicles.md) · [스침 전후](metrics/1.27.1-rail-skims.json.gz) · [기동·저장 결과](metrics/1.27.1-rail-regression.json.gz) · [일반 충돌](metrics/1.27.1-art-impacts.json.gz) · [화면·도심](metrics/1.27.1-art.json.gz) · [북쪽 실시간 프레임](metrics/1.27.1-circuit-performance.json.gz)
+[PR #120](https://github.com/SaehwanPark/drive-lets-drive/pull/120) · [수정 전 1.27.0](art-vehicles.md) · [스침 전후](metrics/1.27.1-rail-skims.json.gz) · [기동·저장 결과](metrics/1.27.1-rail-regression.json.gz) · [일반 충돌](metrics/1.27.1-art-impacts.json.gz) · [화면·도심](metrics/1.27.1-art.json.gz) · [북쪽 실시간 프레임](metrics/1.27.1-circuit-performance.json.gz)
 
 [#105 시설물 확인](artwork.md#phase-14) 중 직선 방호벽을 스칠 때 앞으로 달리던 차체가 갑자기 멈췄다. 기존 평행 통과 시험은 35cm를 띄워서 이 현상을 검출할 수 없었다. 화면 수정과 분리해 1.27.1에서 해결하고, 이후 시각 변경에 사용하는 기준을 다시 측정했다. 1.26.0과 1.27.0 기록은 당시 물리 2 기준으로 남겨 둔다.
 

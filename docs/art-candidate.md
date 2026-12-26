@@ -1,16 +1,16 @@
 # 1.38.0 배포 후보의 주행과 화면
 
-[개선 계획](artwork.md#phase-17) · [이슈 #114](https://github.com/SaehwanPark/redline-fare/issues/114) · [PR #123](https://github.com/SaehwanPark/redline-fare/pull/123) · [재현과 원자료](art-candidate-replay.md)
+[개선 계획](artwork.md#phase-17) · [이슈 #114](https://github.com/SaehwanPark/drive-lets-drive/issues/114) · [PR #123](https://github.com/SaehwanPark/drive-lets-drive/pull/123) · [재현과 원자료](art-candidate-replay.md)
 
 | 항목 | 검증한 값 |
 | --- | --- |
-| 버전과 코드 | 1.38.0 · [`bffd063f33499f99e7bef6d44fd77ca4f38b5baf`](https://github.com/SaehwanPark/redline-fare/commit/bffd063f33499f99e7bef6d44fd77ca4f38b5baf) |
+| 버전과 코드 | 1.38.0 · [`bffd063f33499f99e7bef6d44fd77ca4f38b5baf`](https://github.com/SaehwanPark/drive-lets-drive/commit/bffd063f33499f99e7bef6d44fd77ca4f38b5baf) |
 | ZIP SHA-256 | `504f56cb89b0e963b4e163a3b899eddf6709db04085a69abc776fbb7014a19ce` |
 | 크기 | 정적 파일 32개 10,850,870바이트 · ZIP 5,142,683바이트 |
 | 실행 환경 | macOS arm64, Apple M3 Max, 64GiB, Chrome 159.0.8154.113 · WebGPU와 WebGL2 |
 | 시간 기준 | 물리 120Hz · 도심과 서킷의 성능 측정은 실제 시계 · 화면과 입력 재생은 별도 시계 |
 
-**#114 통과.** 10장면을 두 렌더러에서 각각 재현했다. 네 번의 장거리 주행, 기록·저장과 접촉 검사, 전송량과 성능 예산을 통과한 위 ZIP으로 [#115의 영상과 음향 검사](art-motion.md)를 시작했다. 움직일 때 먼 등화가 한꺼번에 나타나고 경사면에서 그림자가 뛰어 1.39.0으로 교체했다. [#116](https://github.com/SaehwanPark/redline-fare/issues/116)에서 [1.39.0 ZIP](art-release.md#baseline)을 다음 비교 기준으로 정했다. 이 문서의 검사를 재현할 때는 먼저 `export DRIVE_REPLAY=1.38.0`을 실행한다.
+**#114 통과.** 10장면을 두 렌더러에서 각각 재현했다. 네 번의 장거리 주행, 기록·저장과 접촉 검사, 전송량과 성능 예산을 통과한 위 ZIP으로 [#115의 영상과 음향 검사](art-motion.md)를 시작했다. 움직일 때 먼 등화가 한꺼번에 나타나고 경사면에서 그림자가 뛰어 1.39.0으로 교체했다. [#116](https://github.com/SaehwanPark/drive-lets-drive/issues/116)에서 [1.39.0 ZIP](art-release.md#baseline)을 다음 비교 기준으로 정했다. 이 문서의 검사를 재현할 때는 먼저 `export DRIVE_REPLAY=1.38.0`을 실행한다.
 
 ## 철회한 세 후보와 재현 입력
 
@@ -91,7 +91,7 @@
 
 [같은 순서의 보닛](images/art/1.38.0/fleet-hood.jpg) · [차체·고스트 계측](metrics/1.38.0-release-fleet.json.gz) · [첫 8차종 검증](art-vehicles.md)
 
-추가 검사에서 `art:fleet`이 심야 첫 고스트에 실패했다. [조명 변경 095721a](https://github.com/SaehwanPark/redline-fare/commit/095721a)에서 색조와 불투명도를 바꿨지만 1.27.0 관찰기는 0.44를 상한으로 유지하고 있었다. 이전 빌드의 0.44를 그대로 검증하고 1.30.0, 후보의 같은 시점, 후보의 현재 시점에서 각각 64장을 새로 찍었다. 카메라와 고스트 불투명도 외에는 1.27.0의 입력·차체·바퀴 상태와 일치했다.
+추가 검사에서 `art:fleet`이 심야 첫 고스트에 실패했다. [조명 변경 095721a](https://github.com/SaehwanPark/drive-lets-drive/commit/095721a)에서 색조와 불투명도를 바꿨지만 1.27.0 관찰기는 0.44를 상한으로 유지하고 있었다. 이전 빌드의 0.44를 그대로 검증하고 1.30.0, 후보의 같은 시점, 후보의 현재 시점에서 각각 64장을 새로 찍었다. 카메라와 고스트 불투명도 외에는 1.27.0의 입력·차체·바퀴 상태와 일치했다.
 
 심야 32장면에서 고스트의 불투명도는 1.30.0과 후보 모두 0.49였다. 깊이 쓰기를 끄고 접촉이 없음을 확인했다. [고스트를 숨긴 화면](../dev/art/ghost-opacity.ts)과 비교해 한 채널이라도 8단계 이상 달라진 픽셀을 골랐다. 후보의 이 픽셀 중 최소 96.83%는 완전히 불투명한 대조군과도 8단계 이상 달랐다. 이렇게 배경이 비치는 픽셀 수는 같은 장면 1.30.0의 98.68% 이상이었다. 원래 설정으로 되돌렸을 때 한 채널이라도 1단계를 넘게 달라진 픽셀은 없었다.
 

@@ -2,11 +2,11 @@
 
 [대회 이용법](circuit-driving.md#배틀) · [Phase 33 통과 기준](competition.md#phase-33) · [성능표](competition-performance.md) · [검증 재현](competition-release-replay.md) · [미해결 목록](#open)
 
-**Phase 33 통과. 1.47.1 ZIP을 서킷 대회 후보로 채택했다.** [#159](https://github.com/SaehwanPark/redline-fare/issues/159)의 검증 대상은 아래 ZIP 하나다. 외부 배포와 상업 출시는 별도 결정이다.
+**Phase 33 통과. 1.47.1 ZIP을 서킷 대회 후보로 채택했다.** [#159](https://github.com/SaehwanPark/drive-lets-drive/issues/159)의 검증 대상은 아래 ZIP 하나다. 외부 배포와 상업 출시는 별도 결정이다.
 
 | 항목 | 고정값 |
 | --- | --- |
-| 게임 소스 | [`b5b31c973effadbfbfd88cce94780583e9650c22`](https://github.com/SaehwanPark/redline-fare/commit/b5b31c973effadbfbfd88cce94780583e9650c22) |
+| 게임 소스 | [`b5b31c973effadbfbfd88cce94780583e9650c22`](https://github.com/SaehwanPark/drive-lets-drive/commit/b5b31c973effadbfbfd88cce94780583e9650c22) |
 | 파일 | `redline-fare-1.47.1.zip` · 6,926,849바이트 |
 | SHA-256 | `7e62d5cd903e564c699e54ff0d9cb4ffd20a35a36a987ff67374aa172b04be83` |
 | 배포 내용 | 73개 · 13,173,372바이트 · [파일별 근거](data/competition/release/site.json.gz) |
@@ -36,7 +36,7 @@
 ### 초기 단계와 달라진 기록
 
 - [1.45.0의 5랩](competition-race.md) 이후 병렬 주행과 추월 판단이 바뀌었다. GP에서 전동·V6·V4의 완주 틱은 각각 115,971 → 115,949, 117,894 → 117,864, 116,652 → 116,640이었다. 세 경기 모두 차량 슬롯 순서로 본 순위가 3·2·1·4에서 4·1·2·3으로 바뀌었다. 새 9경기를 1.47.0과 각각 다시 대조해 조작·궤적·통과 틱·잔량·순위가 같음을 확인했다.
-- 6대 주행 개발 표본은 [기록 운전자와 결승 후 자동 운전의 분리](https://github.com/SaehwanPark/redline-fare/commit/7acdc4a) 전 자료다. 36건 중 26건의 입력 해시와 1건의 경로 해시가 달라졌다. 기존 통과 로그와 접촉·순위는 그대로이며 1.47.0에서 재실행한 36건과 따로 비교했다.
+- 6대 주행 개발 표본은 [기록 운전자와 결승 후 자동 운전의 분리](https://github.com/SaehwanPark/drive-lets-drive/commit/7acdc4a) 전 자료다. 36건 중 26건의 입력 해시와 1건의 경로 해시가 달라졌다. 기존 통과 로그와 접촉·순위는 그대로이며 1.47.0에서 재실행한 36건과 따로 비교했다.
 
 ## 조작과 저장
 
@@ -113,9 +113,9 @@
 - Chrome이 문자셋 없는 CSS를 변환하거나 새로고침 직전 글꼴 본문을 폐기하는 경우를 처리했다. 브라우저가 받은 응답을 보관하고 원본의 해시와 변환 결과를 검산했다. 저장 이전, 백업과 면허·도심을 다시 실행했고 73개 파일을 별도 탭에서도 모두 원본 바이트로 읽었다.
 - 첫 헤드리스 검사 중 실행 목록을 편집해 일부 셸이 기록을 끝낸 뒤 구문 오류로 종료했다. 목록을 고정해 다시 실행하고 정상 종료를 확인했다. 대회·난이도 1,038개, 별도 기동·시리즈 등 15개, Legends 입력과 고스트 등 196개 파일이 첫 실행과 바이트 단위로 같았다. 세 코스의 혼합 5랩과 6대 36경기는 별도 실행했다. 전체 대회 보고서 1,092개와 기준을 대조한 결과도 일치했다.
 
-[검증 PR #167](https://github.com/SaehwanPark/redline-fare/pull/167)에 게임과 도구 변경을 구분해 기록했다. [실행 절차](competition-release-replay.md)에서 게임 소스와 작업 트리, 초기 상태와 입력, 재현 명령을 확인할 수 있다.
+[검증 PR #167](https://github.com/SaehwanPark/drive-lets-drive/pull/167)에 게임과 도구 변경을 구분해 기록했다. [실행 절차](competition-release-replay.md)에서 게임 소스와 작업 트리, 초기 상태와 입력, 재현 명령을 확인할 수 있다.
 
-[검사 도구](https://github.com/SaehwanPark/redline-fare/tree/9a41214/dev/competition)와 [확정 자료](https://github.com/SaehwanPark/redline-fare/tree/e486d53/docs/data/competition/release)를 구분했다. 단계별 검사 8종과 통합 검사 6종을 다시 실행했다. 원본에서 다시 만든 압축 보고서 6개와 66행 성능 CSV가 저장소의 파일과 바이트 단위로 같았다.
+[검사 도구](https://github.com/SaehwanPark/drive-lets-drive/tree/9a41214/dev/competition)와 [확정 자료](https://github.com/SaehwanPark/drive-lets-drive/tree/e486d53/docs/data/competition/release)를 구분했다. 단계별 검사 8종과 통합 검사 6종을 다시 실행했다. 원본에서 다시 만든 압축 보고서 6개와 66행 성능 CSV가 저장소의 파일과 바이트 단위로 같았다.
 
 <a id="open"></a>
 

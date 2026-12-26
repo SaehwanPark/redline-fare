@@ -1,19 +1,19 @@
 # Redline Fare 1.39.0 주행 화면 최종 판정
 
-[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/redline-fare/) · [열 장면 비교](#views) · [주행 영상](#clips) · [이슈별 근거](#issues) · [원본과 재현 방법](#replay)
+[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/drive-lets-drive/) · [열 장면 비교](#views) · [주행 영상](#clips) · [이슈별 근거](#issues) · [원본과 재현 방법](#replay)
 
 <a id="baseline"></a>
 
 ## 다음 비교의 기준
 
-**Phase 12~17 통과. 다음 비교에는 아래 1.39.0 ZIP 한 개만 사용한다.** [PR #29](https://github.com/SaehwanPark/redline-fare/pull/29)에서 정한 [필수 판정](artwork.md#criteria)에 남은 실패, 미실행 항목, 검토 구간의 미해결 결함은 각각 0건이다. 판정은 도심과 서킷의 주행 단서, 충돌·접지, 시간에 따른 화면과 음향, 데스크톱 Chrome의 성능에 한정한다. [기각한 시안과 측정 한계](#limits)도 함께 공개한다.
+**Phase 12~17 통과. 다음 비교에는 아래 1.39.0 ZIP 한 개만 사용한다.** [PR #29](https://github.com/SaehwanPark/drive-lets-drive/pull/29)에서 정한 [필수 판정](artwork.md#criteria)에 남은 실패, 미실행 항목, 검토 구간의 미해결 결함은 각각 0건이다. 판정은 도심과 서킷의 주행 단서, 충돌·접지, 시간에 따른 화면과 음향, 데스크톱 Chrome의 성능에 한정한다. [기각한 시안과 측정 한계](#limits)도 함께 공개한다.
 
 | 구분 | 고정한 값 |
 | --- | --- |
-| 게임 소스 | [`298b6f05abce9515a2ca8025327fde7881c6d733`](https://github.com/SaehwanPark/redline-fare/commit/298b6f05abce9515a2ca8025327fde7881c6d733) · 서킷 물리 3 |
+| 게임 소스 | [`298b6f05abce9515a2ca8025327fde7881c6d733`](https://github.com/SaehwanPark/drive-lets-drive/commit/298b6f05abce9515a2ca8025327fde7881c6d733) · 서킷 물리 3 |
 | ZIP | `redline-fare-1.39.0.zip` · 5,145,086바이트 |
 | ZIP SHA-256 | `784954ef387bd531e82b9e02f59ba2ce86d2b0a565575234f6eba64dbd515ec1` |
-| 배포 | [PR #132 병합 9472dbf](https://github.com/SaehwanPark/redline-fare/commit/9472dbf8c57fe2b1736028cb684a440ba9b2cb14) · [Pages 빌드와 배포](https://github.com/SaehwanPark/redline-fare/actions/runs/51192856945) |
+| 배포 | [PR #132 병합 9472dbf](https://github.com/SaehwanPark/drive-lets-drive/commit/9472dbf8c57fe2b1736028cb684a440ba9b2cb14) · [Pages 빌드와 배포](https://github.com/SaehwanPark/drive-lets-drive/actions/runs/51192856945) |
 | 공개 응답 | [루트 주소와 32개 파일](metrics/1.39.0-pages/published.json) · [Chrome WebGPU](metrics/1.39.0-pages/pages-webgpu.json) · [Chrome WebGL2](metrics/1.39.0-pages/pages-webgl2.json) |
 
 2026년 12월 22일 23시 04분(UTC)에 공개 사이트에서 첫 화면을 열었다. [WebGPU](images/art/1.39.0/pages-webgpu.png)와 [WebGL2](images/art/1.39.0/pages-webgl2.png)에서 실제 그리기가 시작됐고 페이지 오류는 없었다. 두 경로에서 각각 루트와 파일 32개의 크기와 해시가 [검증 ZIP의 목록](metrics/1.39.0-release-runs.json.gz)과 일치했다. 루트 응답은 `index.html`과 같은 내용이다. 배포 후에 생길 수 있는 변경은 이 시점의 기록과 구분한다.
@@ -67,11 +67,11 @@
 
 ## 어떤 후보를 남기고 왜 교체했나
 
-- **방호벽 스침** · 1.27.0에서 직선 이음매를 통과하지 못한 경우가 3,456건 중 653건이었다. [PR #120](https://github.com/SaehwanPark/redline-fare/pull/120)에서 [삼각형 내부 모서리의 접촉](art-rails.md)을 고쳐 0건으로 줄였다. 이때 서킷 물리가 2에서 3으로 바뀌었다. 이전 고스트와 기록을 섞지 않는다.
-- **강변과 교차로** · 1.30.1은 차량이 물과 구조물을 통과해 기각했다. [교량 상판과 접근로](https://github.com/SaehwanPark/redline-fare/pull/124)의 [접촉 실험](art-waterfront.md)을 거쳐 [도로와 신호](https://github.com/SaehwanPark/redline-fare/pull/125)의 [중복 도색과 선로 간격](art-streets.md)을 고쳤다.
-- **정차 제동** · 1.32.1에서 멈추던 차가 0.3초 만에 약 18km/h에서 39km/h까지 빨라졌다. [PR #126](https://github.com/SaehwanPark/redline-fare/pull/126)에서 [제동 거리와 바퀴 회전](art-braking.md)을 맞췄다. 1.32.0에 비해 3,784건 중 탑승 중 접촉은 1,005건에서 453건으로 줄었고 정시 도착도 3,651건에서 3,623건으로 **28건 줄었다**. 이 차이는 1.39.0에도 남는다. 운송 완료와 정시 도착을 따로 집계했다.
-- **시야와 노면** · [시계탑과 창 반사](https://github.com/SaehwanPark/redline-fare/pull/127)는 [거리의 실제 위치](art-depth.md)를, [출발선과 갓길](https://github.com/SaehwanPark/redline-fare/pull/128)은 [72랩의 바퀴 경로](art-track-wear.md)를 기준으로 삼았다. [도심 차체](https://github.com/SaehwanPark/redline-fare/pull/129)의 [유리와 도장 반사](art-coat.md), [출발 전 타이어](https://github.com/SaehwanPark/redline-fare/pull/130)의 [접지와 노면 깊이](art-stance.md)를 따로 대조했다.
-- **강 건너 원경** · 1.36.2에서 WebGL2로 그린 다리와 건물이 빠졌다. [PR #131](https://github.com/SaehwanPark/redline-fare/pull/131)에서 [정점 형식과 창 점등 위치](art-skyline.md)를 고쳤다. [최종 철교 검사](metrics/1.39.0-skyline.json.gz) 318프레임에서 누락이 없었다. [합류 차량의 채택·기각 근거](art-traffic.md)는 근접 통과와 등화를 나눠 기록했다.
+- **방호벽 스침** · 1.27.0에서 직선 이음매를 통과하지 못한 경우가 3,456건 중 653건이었다. [PR #120](https://github.com/SaehwanPark/drive-lets-drive/pull/120)에서 [삼각형 내부 모서리의 접촉](art-rails.md)을 고쳐 0건으로 줄였다. 이때 서킷 물리가 2에서 3으로 바뀌었다. 이전 고스트와 기록을 섞지 않는다.
+- **강변과 교차로** · 1.30.1은 차량이 물과 구조물을 통과해 기각했다. [교량 상판과 접근로](https://github.com/SaehwanPark/drive-lets-drive/pull/124)의 [접촉 실험](art-waterfront.md)을 거쳐 [도로와 신호](https://github.com/SaehwanPark/drive-lets-drive/pull/125)의 [중복 도색과 선로 간격](art-streets.md)을 고쳤다.
+- **정차 제동** · 1.32.1에서 멈추던 차가 0.3초 만에 약 18km/h에서 39km/h까지 빨라졌다. [PR #126](https://github.com/SaehwanPark/drive-lets-drive/pull/126)에서 [제동 거리와 바퀴 회전](art-braking.md)을 맞췄다. 1.32.0에 비해 3,784건 중 탑승 중 접촉은 1,005건에서 453건으로 줄었고 정시 도착도 3,651건에서 3,623건으로 **28건 줄었다**. 이 차이는 1.39.0에도 남는다. 운송 완료와 정시 도착을 따로 집계했다.
+- **시야와 노면** · [시계탑과 창 반사](https://github.com/SaehwanPark/drive-lets-drive/pull/127)는 [거리의 실제 위치](art-depth.md)를, [출발선과 갓길](https://github.com/SaehwanPark/drive-lets-drive/pull/128)은 [72랩의 바퀴 경로](art-track-wear.md)를 기준으로 삼았다. [도심 차체](https://github.com/SaehwanPark/drive-lets-drive/pull/129)의 [유리와 도장 반사](art-coat.md), [출발 전 타이어](https://github.com/SaehwanPark/drive-lets-drive/pull/130)의 [접지와 노면 깊이](art-stance.md)를 따로 대조했다.
+- **강 건너 원경** · 1.36.2에서 WebGL2로 그린 다리와 건물이 빠졌다. [PR #131](https://github.com/SaehwanPark/drive-lets-drive/pull/131)에서 [정점 형식과 창 점등 위치](art-skyline.md)를 고쳤다. [최종 철교 검사](metrics/1.39.0-skyline.json.gz) 318프레임에서 누락이 없었다. [합류 차량의 채택·기각 근거](art-traffic.md)는 근접 통과와 등화를 나눠 기록했다.
 - **움직이는 화면** · [1.38.0](art-candidate.md)은 정지 화면과 운행을 통과했으나, 소품이 구역 경계에서 한꺼번에 나타났고 경사면의 그림자가 한 프레임 사이에 솟았다. [1.39.0 수정](art-motion.md#영상으로-발견한-문제) 후 두 경로에서 소품 전체 6회, 개별 층 78회, 신호 30회의 교체를 대조했다. 최종 교체 차이는 0픽셀이다. 중간안 `31f17fa`도 [그림자 계산 중 할당 증가](art-motion.md#화면을-유지하면서-줄인-할당)로 철회했다. 새 후보에서 해당 경로의 V8 할당 표본은 세 차례 모두 0이었다. 표집 결과로 모든 브라우저 할당이 0이라고 단정할 수 없다.
 
 ### 반복 편차와 남은 한계
@@ -85,30 +85,30 @@
 
 ## 작업 20건과 직접 선행관계
 
-[기획 당시 목록](https://github.com/SaehwanPark/redline-fare/blob/27dffdcf5770a79b5f37a9f35d4a7ad24b4c8d18/docs/artwork.md), [현재 계획](artwork.md), 이슈 본문과 GitHub의 차단 목록에서 24개 관계가 일치했다. 같은 PR 안의 12개는 선행 이슈가 먼저 닫혔다. 서로 다른 PR에 걸친 12개는 선행 이슈가 닫힌 뒤에 다음 PR이 열렸다. [대조 기록](metrics/1.39.0-pages/issues.json)에는 선행 번호·PR·병합 커밋·종료 답글을 연결했다. `opened`는 PR을 연 시각이고 `closed`는 이슈를 닫은 시각이다. 기록을 남길 당시 검토 중이던 [#116](https://github.com/SaehwanPark/redline-fare/issues/116)의 병합 커밋과 종료 시각은 비워 뒀다.
+[기획 당시 목록](https://github.com/SaehwanPark/drive-lets-drive/blob/27dffdcf5770a79b5f37a9f35d4a7ad24b4c8d18/docs/artwork.md), [현재 계획](artwork.md), 이슈 본문과 GitHub의 차단 목록에서 24개 관계가 일치했다. 같은 PR 안의 12개는 선행 이슈가 먼저 닫혔다. 서로 다른 PR에 걸친 12개는 선행 이슈가 닫힌 뒤에 다음 PR이 열렸다. [대조 기록](metrics/1.39.0-pages/issues.json)에는 선행 번호·PR·병합 커밋·종료 답글을 연결했다. `opened`는 PR을 연 시각이고 `closed`는 이슈를 닫은 시각이다. 기록을 남길 당시 검토 중이던 [#116](https://github.com/SaehwanPark/drive-lets-drive/issues/116)의 병합 커밋과 종료 시각은 비워 뒀다.
 
 | 단계 | 이슈 | 직접 선행 | PR | 근거 |
 | --- | --- | --- | --- | --- |
-| 12 | [#97](https://github.com/SaehwanPark/redline-fare/issues/97) | 없음 | [#117](https://github.com/SaehwanPark/redline-fare/pull/117) | [기준 화면](art-reference.md) · 실기 출처와 자체 주행 대체본을 구분했다. 10곳의 단서와 미판정 조건을 명시했다. |
-| 12 | [#98](https://github.com/SaehwanPark/redline-fare/issues/98) | #97 | [#117](https://github.com/SaehwanPark/redline-fare/pull/117) | [입력 재생](art-baseline.md#97--98-촬영) · 20쌍의 차량 상태와 카메라가 같았다. 한 쌍에서 4픽셀이 한 단계씩 달랐다. |
-| 12 | [#99](https://github.com/SaehwanPark/redline-fare/issues/99) | 없음 | [#117](https://github.com/SaehwanPark/redline-fare/pull/117) | [충돌 경계](art-baseline.md#99-접촉) · 난간·벤치·나무를 수정하고 접촉 1,056조건, 기둥 3,094건과 상하판을 대조했다. |
-| 12 | [#100](https://github.com/SaehwanPark/redline-fare/issues/100) | #98, #99 | [#117](https://github.com/SaehwanPark/redline-fare/pull/117) | [판정 절차](art-baseline.md#100-이후-판정) · 같은 빌드는 통과하고 가림·잘못된 접촉·예산 초과 표본은 실패했다. |
-| 13 | [#101](https://github.com/SaehwanPark/redline-fare/issues/101) | #100 | [#118](https://github.com/SaehwanPark/redline-fare/pull/118) | [차체 선택](art-vehicles.md#101--순정-ff의-세-가지-후면) · 순정 FF의 세 시안에서 유리·지붕 반사와 등화가 구분되는 곡면을 채택했다. |
-| 13 | [#102](https://github.com/SaehwanPark/redline-fare/issues/102) | #100 | [#118](https://github.com/SaehwanPark/redline-fare/pull/118) | [바퀴 접지](art-vehicles.md#102--네-바퀴와-접지-그림자) · 32기동의 바퀴와 지면 틈은 최대 1.637mm였다. 공중에서는 그림자가 빠진다. |
-| 13 | [#103](https://github.com/SaehwanPark/redline-fare/issues/103) | #101, #102 | [#118](https://github.com/SaehwanPark/redline-fare/pull/118) | [8차종](art-vehicles.md#103--8차종-교통과-고스트) · 추적·보닛 64쌍과 NPC, 선택 이미지, 고스트, 구동 방식별 주행을 확인했다. |
-| 14 | [#104](https://github.com/SaehwanPark/redline-fare/issues/104) | #103 | [#119](https://github.com/SaehwanPark/redline-fare/pull/119) | [노면과 연석](art-circuits.md#104--타이어가-밟는-면과-운전자가-보는-선) · 렌더러마다 185,404개 표본에서 노면이 일치했다. 바퀴 높이와 접촉음도 대조했다. |
-| 14 | [#105](https://github.com/SaehwanPark/redline-fare/issues/105) | #103 | [#119](https://github.com/SaehwanPark/redline-fare/pull/119) | [방호벽](art-circuits.md#105--맞닿는-방호벽과-뒤쪽-시설) · 물리 3에서 10,509개 이음매와 3,456개 스침 조건을 대조했다. |
-| 14 | [#106](https://github.com/SaehwanPark/redline-fare/issues/106) | #103 | [#119](https://github.com/SaehwanPark/redline-fare/pull/119) | [숲과 계곡](art-circuits.md#106--계곡과-수관의-연결) · 52구간 364프레임과 가림 42쌍에서 수관의 차로 침범과 새 가림이 없었다. |
-| 14 | [#107](https://github.com/SaehwanPark/redline-fare/issues/107) | #104, #105, #106 | [#119](https://github.com/SaehwanPark/redline-fare/pull/119) | [서킷 통합](art-circuits.md#107--통합-주행) · 144조건 유효 랩, 연습 192쌍, 코스별 저장과 고스트 재생을 확인했다. |
-| 15 | [#108](https://github.com/SaehwanPark/redline-fare/issues/108) | #107 | [#121](https://github.com/SaehwanPark/redline-fare/pull/121) | [도심 건축](art-city.md#108--시청과-점포) · 브로드의 이웃 점포 14쌍 중 외형 반복이 6쌍에서 0쌍으로 줄었다. |
-| 15 | [#109](https://github.com/SaehwanPark/redline-fare/issues/109) | #107 | [#121](https://github.com/SaehwanPark/redline-fare/pull/121) | [파손과 복구](art-city.md#109--도로와-맞닿는-소품) · 소품 3,897개와 차량별 파손 경계 48조건, 근접 통과 768건을 확인했다. |
-| 15 | [#110](https://github.com/SaehwanPark/redline-fare/issues/110) | #108, #109 | [#121](https://github.com/SaehwanPark/redline-fare/pull/121) | [도심 통합](art-city.md#110--안내와-교통-영업) · 64경로에서 시야 안의 생성·소실 오류가 없었다. 대기한 차량 181대가 모두 다시 출발했다. |
-| 16 | [#111](https://github.com/SaehwanPark/redline-fare/issues/111) | #110 | [#122](https://github.com/SaehwanPark/redline-fare/pull/122) | [주야간 조명](art-light.md#111--시각-단서와-광원) · 24쌍에서 밝기 포화가 늘지 않았다. 보도가 확보된 36곳에는 승객, 나머지 8곳에는 표식만 놓았다. |
-| 16 | [#112](https://github.com/SaehwanPark/redline-fare/issues/112) | #110 | [#122](https://github.com/SaehwanPark/redline-fare/pull/122) | [카메라](art-light.md#112--고개-너머의-안내와-차체-움직임) · 추적 시점에서 GP 제동판의 최초 식별 거리가 159.81m에서 170.09m로 늘었다. 건물 관통을 해소했다. |
-| 16 | [#113](https://github.com/SaehwanPark/redline-fare/issues/113) | #111, #112 | [#122](https://github.com/SaehwanPark/redline-fare/pull/122) | [HUD와 해상도](art-light.md#113--조명과-카메라-통합) · 두 경로에서 100%·80% 안내와 동작 줄이기를 확인하고 10조건의 실제 간격을 측정했다. |
-| 17 | [#114](https://github.com/SaehwanPark/redline-fare/issues/114) | #113 | [#123](https://github.com/SaehwanPark/redline-fare/pull/123) | [후보 검증](art-motion.md#수정-후-다시-확인한-운행과-화면) · 1.38.0의 저장·기록·접촉과 30분 이상 주행을 확인했다. 영상에서 결함을 찾아 1.39.0으로 다시 검사했다. |
-| 17 | [#115](https://github.com/SaehwanPark/redline-fare/issues/115) | #114 | [#132](https://github.com/SaehwanPark/redline-fare/pull/132) | [동기 영상](art-motion.md) · 7구간에서 소품 교체, 접지, 카메라와 충격음을 대조했다. 남은 시간축 결함은 0건이다. |
-| 17 | [#116](https://github.com/SaehwanPark/redline-fare/issues/116) | #115 | [#133](https://github.com/SaehwanPark/redline-fare/pull/133) | [최종 판정](#baseline) · 선행관계·측정 원본·기각 이유·공개 응답을 대조하고 다음 비교에 쓸 ZIP을 하나로 정했다. |
+| 12 | [#97](https://github.com/SaehwanPark/drive-lets-drive/issues/97) | 없음 | [#117](https://github.com/SaehwanPark/drive-lets-drive/pull/117) | [기준 화면](art-reference.md) · 실기 출처와 자체 주행 대체본을 구분했다. 10곳의 단서와 미판정 조건을 명시했다. |
+| 12 | [#98](https://github.com/SaehwanPark/drive-lets-drive/issues/98) | #97 | [#117](https://github.com/SaehwanPark/drive-lets-drive/pull/117) | [입력 재생](art-baseline.md#97--98-촬영) · 20쌍의 차량 상태와 카메라가 같았다. 한 쌍에서 4픽셀이 한 단계씩 달랐다. |
+| 12 | [#99](https://github.com/SaehwanPark/drive-lets-drive/issues/99) | 없음 | [#117](https://github.com/SaehwanPark/drive-lets-drive/pull/117) | [충돌 경계](art-baseline.md#99-접촉) · 난간·벤치·나무를 수정하고 접촉 1,056조건, 기둥 3,094건과 상하판을 대조했다. |
+| 12 | [#100](https://github.com/SaehwanPark/drive-lets-drive/issues/100) | #98, #99 | [#117](https://github.com/SaehwanPark/drive-lets-drive/pull/117) | [판정 절차](art-baseline.md#100-이후-판정) · 같은 빌드는 통과하고 가림·잘못된 접촉·예산 초과 표본은 실패했다. |
+| 13 | [#101](https://github.com/SaehwanPark/drive-lets-drive/issues/101) | #100 | [#118](https://github.com/SaehwanPark/drive-lets-drive/pull/118) | [차체 선택](art-vehicles.md#101--순정-ff의-세-가지-후면) · 순정 FF의 세 시안에서 유리·지붕 반사와 등화가 구분되는 곡면을 채택했다. |
+| 13 | [#102](https://github.com/SaehwanPark/drive-lets-drive/issues/102) | #100 | [#118](https://github.com/SaehwanPark/drive-lets-drive/pull/118) | [바퀴 접지](art-vehicles.md#102--네-바퀴와-접지-그림자) · 32기동의 바퀴와 지면 틈은 최대 1.637mm였다. 공중에서는 그림자가 빠진다. |
+| 13 | [#103](https://github.com/SaehwanPark/drive-lets-drive/issues/103) | #101, #102 | [#118](https://github.com/SaehwanPark/drive-lets-drive/pull/118) | [8차종](art-vehicles.md#103--8차종-교통과-고스트) · 추적·보닛 64쌍과 NPC, 선택 이미지, 고스트, 구동 방식별 주행을 확인했다. |
+| 14 | [#104](https://github.com/SaehwanPark/drive-lets-drive/issues/104) | #103 | [#119](https://github.com/SaehwanPark/drive-lets-drive/pull/119) | [노면과 연석](art-circuits.md#104--타이어가-밟는-면과-운전자가-보는-선) · 렌더러마다 185,404개 표본에서 노면이 일치했다. 바퀴 높이와 접촉음도 대조했다. |
+| 14 | [#105](https://github.com/SaehwanPark/drive-lets-drive/issues/105) | #103 | [#119](https://github.com/SaehwanPark/drive-lets-drive/pull/119) | [방호벽](art-circuits.md#105--맞닿는-방호벽과-뒤쪽-시설) · 물리 3에서 10,509개 이음매와 3,456개 스침 조건을 대조했다. |
+| 14 | [#106](https://github.com/SaehwanPark/drive-lets-drive/issues/106) | #103 | [#119](https://github.com/SaehwanPark/drive-lets-drive/pull/119) | [숲과 계곡](art-circuits.md#106--계곡과-수관의-연결) · 52구간 364프레임과 가림 42쌍에서 수관의 차로 침범과 새 가림이 없었다. |
+| 14 | [#107](https://github.com/SaehwanPark/drive-lets-drive/issues/107) | #104, #105, #106 | [#119](https://github.com/SaehwanPark/drive-lets-drive/pull/119) | [서킷 통합](art-circuits.md#107--통합-주행) · 144조건 유효 랩, 연습 192쌍, 코스별 저장과 고스트 재생을 확인했다. |
+| 15 | [#108](https://github.com/SaehwanPark/drive-lets-drive/issues/108) | #107 | [#121](https://github.com/SaehwanPark/drive-lets-drive/pull/121) | [도심 건축](art-city.md#108--시청과-점포) · 브로드의 이웃 점포 14쌍 중 외형 반복이 6쌍에서 0쌍으로 줄었다. |
+| 15 | [#109](https://github.com/SaehwanPark/drive-lets-drive/issues/109) | #107 | [#121](https://github.com/SaehwanPark/drive-lets-drive/pull/121) | [파손과 복구](art-city.md#109--도로와-맞닿는-소품) · 소품 3,897개와 차량별 파손 경계 48조건, 근접 통과 768건을 확인했다. |
+| 15 | [#110](https://github.com/SaehwanPark/drive-lets-drive/issues/110) | #108, #109 | [#121](https://github.com/SaehwanPark/drive-lets-drive/pull/121) | [도심 통합](art-city.md#110--안내와-교통-영업) · 64경로에서 시야 안의 생성·소실 오류가 없었다. 대기한 차량 181대가 모두 다시 출발했다. |
+| 16 | [#111](https://github.com/SaehwanPark/drive-lets-drive/issues/111) | #110 | [#122](https://github.com/SaehwanPark/drive-lets-drive/pull/122) | [주야간 조명](art-light.md#111--시각-단서와-광원) · 24쌍에서 밝기 포화가 늘지 않았다. 보도가 확보된 36곳에는 승객, 나머지 8곳에는 표식만 놓았다. |
+| 16 | [#112](https://github.com/SaehwanPark/drive-lets-drive/issues/112) | #110 | [#122](https://github.com/SaehwanPark/drive-lets-drive/pull/122) | [카메라](art-light.md#112--고개-너머의-안내와-차체-움직임) · 추적 시점에서 GP 제동판의 최초 식별 거리가 159.81m에서 170.09m로 늘었다. 건물 관통을 해소했다. |
+| 16 | [#113](https://github.com/SaehwanPark/drive-lets-drive/issues/113) | #111, #112 | [#122](https://github.com/SaehwanPark/drive-lets-drive/pull/122) | [HUD와 해상도](art-light.md#113--조명과-카메라-통합) · 두 경로에서 100%·80% 안내와 동작 줄이기를 확인하고 10조건의 실제 간격을 측정했다. |
+| 17 | [#114](https://github.com/SaehwanPark/drive-lets-drive/issues/114) | #113 | [#123](https://github.com/SaehwanPark/drive-lets-drive/pull/123) | [후보 검증](art-motion.md#수정-후-다시-확인한-운행과-화면) · 1.38.0의 저장·기록·접촉과 30분 이상 주행을 확인했다. 영상에서 결함을 찾아 1.39.0으로 다시 검사했다. |
+| 17 | [#115](https://github.com/SaehwanPark/drive-lets-drive/issues/115) | #114 | [#132](https://github.com/SaehwanPark/drive-lets-drive/pull/132) | [동기 영상](art-motion.md) · 7구간에서 소품 교체, 접지, 카메라와 충격음을 대조했다. 남은 시간축 결함은 0건이다. |
+| 17 | [#116](https://github.com/SaehwanPark/drive-lets-drive/issues/116) | #115 | [#133](https://github.com/SaehwanPark/drive-lets-drive/pull/133) | [최종 판정](#baseline) · 선행관계·측정 원본·기각 이유·공개 응답을 대조하고 다음 비교에 쓸 ZIP을 하나로 정했다. |
 
 ## 출처와 공개 범위
 
@@ -161,7 +161,7 @@ node scripts/art-reel-pair-checks.mjs
 
 ```bash
 set -e
-game="$(mktemp -d)/redline-fare"
+game="$(mktemp -d)/game"
 git worktree add --detach "$game" 298b6f05abce9515a2ca8025327fde7881c6d733
 (
   cd "$game"

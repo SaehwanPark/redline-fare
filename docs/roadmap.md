@@ -14,18 +14,18 @@
 
 | Phase | 목표 | 구현 순서 |
 | --- | --- | --- |
-| [51](drive.md#phase-51) | 배틀 승패와 역할 교대 | [✓ 51A #203](https://github.com/SaehwanPark/redline-fare/issues/203) · [✓ 51B #204](https://github.com/SaehwanPark/redline-fare/issues/204) |
-| [52](drive.md#phase-52) | 결승 뒤 대기 설정 | [✓ 52A #205](https://github.com/SaehwanPark/redline-fare/issues/205) · [✓ 52B #206](https://github.com/SaehwanPark/redline-fare/issues/206) |
-| [53](drive.md#phase-53) | 전방 시야와 계기판 | [✓ 53A #207](https://github.com/SaehwanPark/redline-fare/issues/207) · [✓ 53B #208](https://github.com/SaehwanPark/redline-fare/issues/208) |
-| [54](drive.md#phase-54) | 산길과 서킷 미니맵 | [✓ 54A #209](https://github.com/SaehwanPark/redline-fare/issues/209) · [✓ 54B #210](https://github.com/SaehwanPark/redline-fare/issues/210) |
-| [55](drive.md#phase-55) | 세 주행과 운전 연습 | [✓ 55A #211](https://github.com/SaehwanPark/redline-fare/issues/211) |
-| [56](drive.md#phase-56) | 공용 차량 목록과 가명 | [✓ 56A #212](https://github.com/SaehwanPark/redline-fare/issues/212) |
-| [57](drive.md#phase-57) | 서킷·산길 차량 통합 | [✓ 57A #213](https://github.com/SaehwanPark/redline-fare/issues/213) · [✓ 57B #214](https://github.com/SaehwanPark/redline-fare/issues/214) · [✓ 57C #215](https://github.com/SaehwanPark/redline-fare/issues/215) |
-| [58](drive.md#phase-58) | 무충돌 완주 판정 | [✓ 58A #216](https://github.com/SaehwanPark/redline-fare/issues/216) · [✓ 58B #217](https://github.com/SaehwanPark/redline-fare/issues/217) |
-| [59](drive.md#phase-59) | 트로피 진열장 | [✓ 59A #218](https://github.com/SaehwanPark/redline-fare/issues/218) |
-| [60](drive.md#phase-60) | 운전석 시점 | [✓ 60A #219](https://github.com/SaehwanPark/redline-fare/issues/219) · [✓ 60B #220](https://github.com/SaehwanPark/redline-fare/issues/220) |
-| [61](drive.md#phase-61) | 운전하자운전 리브랜딩 | [✓ 61A #221](https://github.com/SaehwanPark/redline-fare/issues/221) · [✓ 61B #222](https://github.com/SaehwanPark/redline-fare/issues/222) · [61C #223](https://github.com/SaehwanPark/redline-fare/issues/223) · [61D #224](https://github.com/SaehwanPark/redline-fare/issues/224) |
-| [62](drive.md#phase-62) | 통합 후보 판정 | [62A #225](https://github.com/SaehwanPark/redline-fare/issues/225) |
+| [51](drive.md#phase-51) | 배틀 승패와 역할 교대 | [✓ 51A #203](https://github.com/SaehwanPark/drive-lets-drive/issues/203) · [✓ 51B #204](https://github.com/SaehwanPark/drive-lets-drive/issues/204) |
+| [52](drive.md#phase-52) | 결승 뒤 대기 설정 | [✓ 52A #205](https://github.com/SaehwanPark/drive-lets-drive/issues/205) · [✓ 52B #206](https://github.com/SaehwanPark/drive-lets-drive/issues/206) |
+| [53](drive.md#phase-53) | 전방 시야와 계기판 | [✓ 53A #207](https://github.com/SaehwanPark/drive-lets-drive/issues/207) · [✓ 53B #208](https://github.com/SaehwanPark/drive-lets-drive/issues/208) |
+| [54](drive.md#phase-54) | 산길과 서킷 미니맵 | [✓ 54A #209](https://github.com/SaehwanPark/drive-lets-drive/issues/209) · [✓ 54B #210](https://github.com/SaehwanPark/drive-lets-drive/issues/210) |
+| [55](drive.md#phase-55) | 세 주행과 운전 연습 | [✓ 55A #211](https://github.com/SaehwanPark/drive-lets-drive/issues/211) |
+| [56](drive.md#phase-56) | 공용 차량 목록과 가명 | [✓ 56A #212](https://github.com/SaehwanPark/drive-lets-drive/issues/212) |
+| [57](drive.md#phase-57) | 서킷·산길 차량 통합 | [✓ 57A #213](https://github.com/SaehwanPark/drive-lets-drive/issues/213) · [✓ 57B #214](https://github.com/SaehwanPark/drive-lets-drive/issues/214) · [✓ 57C #215](https://github.com/SaehwanPark/drive-lets-drive/issues/215) |
+| [58](drive.md#phase-58) | 무충돌 완주 판정 | [✓ 58A #216](https://github.com/SaehwanPark/drive-lets-drive/issues/216) · [✓ 58B #217](https://github.com/SaehwanPark/drive-lets-drive/issues/217) |
+| [59](drive.md#phase-59) | 트로피 진열장 | [✓ 59A #218](https://github.com/SaehwanPark/drive-lets-drive/issues/218) |
+| [60](drive.md#phase-60) | 운전석 시점 | [✓ 60A #219](https://github.com/SaehwanPark/drive-lets-drive/issues/219) · [✓ 60B #220](https://github.com/SaehwanPark/drive-lets-drive/issues/220) |
+| [61](drive.md#phase-61) | 운전하자운전 리브랜딩 | [✓ 61A #221](https://github.com/SaehwanPark/drive-lets-drive/issues/221) · [✓ 61B #222](https://github.com/SaehwanPark/drive-lets-drive/issues/222) · [61C #223](https://github.com/SaehwanPark/drive-lets-drive/issues/223) · [61D #224](https://github.com/SaehwanPark/drive-lets-drive/issues/224) |
+| [62](drive.md#phase-62) | 통합 후보 판정 | [62A #225](https://github.com/SaehwanPark/drive-lets-drive/issues/225) |
 
 <a id="mountain-pass"></a>
 
@@ -35,16 +35,16 @@
 
 | 단계 | 산출물 | 통과 기준 요약 | 수직 슬라이스 |
 | --- | --- | --- | --- |
-| [41](mountain-pass.md#phase-41) | 비순환 시험로 | 양 끝의 연결 오류 없이 양방향으로 완주하고 기존 GP 입력 1개를 재현한다. | [#173](https://github.com/SaehwanPark/redline-fare/issues/173) |
-| [42](mountain-pass.md#phase-42) | 하루나산과 개인 기록 | 실제 선형과 충돌면을 대조하고 연습 2구간과 고스트 1개를 확인한다. | [#174](https://github.com/SaehwanPark/redline-fare/issues/174) · [#175](https://github.com/SaehwanPark/redline-fare/issues/175) |
-| [43](mountain-pass.md#phase-43) | 경사별 AI와 코너 안내 | 일반차 2대의 양방향 Pro 4회에서 이탈과 벽 접촉이 없다. | [#176](https://github.com/SaehwanPark/redline-fare/issues/176) |
-| [44](mountain-pass.md#phase-44) | 1대1 추격전 | 기동 4건과 2라운드, Classic 교대와 Breakaway 3초 경계를 확인한다. | [#177](https://github.com/SaehwanPark/redline-fare/issues/177) · [#178](https://github.com/SaehwanPark/redline-fare/issues/178) |
-| [45](mountain-pass.md#phase-45) | Subaru Impreza WRX STi GC8 | Schuylkill AWD와 방향 전환·재가속을 비교한다. | [#179](https://github.com/SaehwanPark/redline-fare/issues/179) |
-| [46](mountain-pass.md#phase-46) | Mitsubishi Lancer Evolution VI GSR | GC8과 헤어핀 탈출을 비교하고 좌우 구동력과 총 토크를 검증한다. | [#180](https://github.com/SaehwanPark/redline-fare/issues/180) |
-| [47](mountain-pass.md#phase-47) | Skyline GT-R R32 · AE86 · NSX NA1 | 세 차의 구동 배분·관성 주행·미드십 하중 이동과 차종별 공통 검사를 통과한다. | [#181](https://github.com/SaehwanPark/redline-fare/issues/181) · [#182](https://github.com/SaehwanPark/redline-fare/issues/182) · [#183](https://github.com/SaehwanPark/redline-fare/issues/183) |
-| [48](mountain-pass.md#phase-48) | 왕복과 라이벌 | 솔로 1회와 4구간 대회 1회, 승점 81조합과 재접속을 확인한다. | [#184](https://github.com/SaehwanPark/redline-fare/issues/184) · [#185](https://github.com/SaehwanPark/redline-fare/issues/185) |
-| [49](mountain-pass.md#phase-49) | 산림과 심야 시야 | 주간·심야 2장면의 경계·등화·가림과 음향을 대조한다. | [#186](https://github.com/SaehwanPark/redline-fare/issues/186) |
-| [50](mountain-pass.md#phase-50) | 통합 후보 판정 | 같은 ZIP에서 두 렌더러 각 1경기의 결과·60초 표본과 기존 모드 회귀를 확인한다. | [#187](https://github.com/SaehwanPark/redline-fare/issues/187) |
+| [41](mountain-pass.md#phase-41) | 비순환 시험로 | 양 끝의 연결 오류 없이 양방향으로 완주하고 기존 GP 입력 1개를 재현한다. | [#173](https://github.com/SaehwanPark/drive-lets-drive/issues/173) |
+| [42](mountain-pass.md#phase-42) | 하루나산과 개인 기록 | 실제 선형과 충돌면을 대조하고 연습 2구간과 고스트 1개를 확인한다. | [#174](https://github.com/SaehwanPark/drive-lets-drive/issues/174) · [#175](https://github.com/SaehwanPark/drive-lets-drive/issues/175) |
+| [43](mountain-pass.md#phase-43) | 경사별 AI와 코너 안내 | 일반차 2대의 양방향 Pro 4회에서 이탈과 벽 접촉이 없다. | [#176](https://github.com/SaehwanPark/drive-lets-drive/issues/176) |
+| [44](mountain-pass.md#phase-44) | 1대1 추격전 | 기동 4건과 2라운드, Classic 교대와 Breakaway 3초 경계를 확인한다. | [#177](https://github.com/SaehwanPark/drive-lets-drive/issues/177) · [#178](https://github.com/SaehwanPark/drive-lets-drive/issues/178) |
+| [45](mountain-pass.md#phase-45) | Subaru Impreza WRX STi GC8 | Schuylkill AWD와 방향 전환·재가속을 비교한다. | [#179](https://github.com/SaehwanPark/drive-lets-drive/issues/179) |
+| [46](mountain-pass.md#phase-46) | Mitsubishi Lancer Evolution VI GSR | GC8과 헤어핀 탈출을 비교하고 좌우 구동력과 총 토크를 검증한다. | [#180](https://github.com/SaehwanPark/drive-lets-drive/issues/180) |
+| [47](mountain-pass.md#phase-47) | Skyline GT-R R32 · AE86 · NSX NA1 | 세 차의 구동 배분·관성 주행·미드십 하중 이동과 차종별 공통 검사를 통과한다. | [#181](https://github.com/SaehwanPark/drive-lets-drive/issues/181) · [#182](https://github.com/SaehwanPark/drive-lets-drive/issues/182) · [#183](https://github.com/SaehwanPark/drive-lets-drive/issues/183) |
+| [48](mountain-pass.md#phase-48) | 왕복과 라이벌 | 솔로 1회와 4구간 대회 1회, 승점 81조합과 재접속을 확인한다. | [#184](https://github.com/SaehwanPark/drive-lets-drive/issues/184) · [#185](https://github.com/SaehwanPark/drive-lets-drive/issues/185) |
+| [49](mountain-pass.md#phase-49) | 산림과 심야 시야 | 주간·심야 2장면의 경계·등화·가림과 음향을 대조한다. | [#186](https://github.com/SaehwanPark/drive-lets-drive/issues/186) |
+| [50](mountain-pass.md#phase-50) | 통합 후보 판정 | 같은 ZIP에서 두 렌더러 각 1경기의 결과·60초 표본과 기존 모드 회귀를 확인한다. | [#187](https://github.com/SaehwanPark/drive-lets-drive/issues/187) |
 
 <a id="track-duel"></a>
 
@@ -70,14 +70,14 @@
 
 | 단계 | 산출물 | Pass Gate 요약 | 이슈 |
 | --- | --- | --- | --- |
-| [Phase 26](competition.md#phase-26) · [1.41.0](competition-selection.md) | 13대 공통 메뉴 | 39조합에서 기존 사양과 기록 보존 | [#152](https://github.com/SaehwanPark/redline-fare/issues/152) |
-| [Phase 27](competition.md#phase-27) · [1.42.0](competition-ghosts.md) | 순정 기준 24개 추가 | 39개 재생 및 실패 복구 | [#153](https://github.com/SaehwanPark/redline-fare/issues/153) |
-| [Phase 28](competition.md#phase-28) · [1.43.0](competition-live.md) | 공유 물리와 경쟁 AI | 117회 대결 주행과 접촉·복구 검증 | [#154](https://github.com/SaehwanPark/redline-fare/issues/154) |
-| [Phase 29](competition.md#phase-29) · [1.44.0](competition-battle.md) | Classic과 선택형 Breakaway | 교대·유효 추월·무제한 반복 판정 | [#155](https://github.com/SaehwanPark/redline-fare/issues/155) |
-| [Phase 30](competition.md#phase-30) · [1.45.0](competition-race.md) | 정지 출발과 순위·완주 | 기본 대회 117회와 랩 경계 검증 | [#156](https://github.com/SaehwanPark/redline-fare/issues/156) |
-| [Phase 31](competition.md#phase-31) · [1.46.0](competition-grids.md) | 2·4·6·8대와 네 난이도 | 대수별 예산과 난이도 순서 검증 | [#157](https://github.com/SaehwanPark/redline-fare/issues/157) |
-| [Phase 32](competition.md#phase-32) · [1.47.0](competition-events.md) | 3전 종합 순위와 배틀 도전 | 득점·동률·저장 복구 검증 | [#158](https://github.com/SaehwanPark/redline-fare/issues/158) |
-| [Phase 33](competition.md#phase-33) · [1.47.1](competition-release.md) | 동일 ZIP의 회귀와 재현 자료 | 모든 필수 조건 통과 후 후보 채택 | [#159](https://github.com/SaehwanPark/redline-fare/issues/159) |
+| [Phase 26](competition.md#phase-26) · [1.41.0](competition-selection.md) | 13대 공통 메뉴 | 39조합에서 기존 사양과 기록 보존 | [#152](https://github.com/SaehwanPark/drive-lets-drive/issues/152) |
+| [Phase 27](competition.md#phase-27) · [1.42.0](competition-ghosts.md) | 순정 기준 24개 추가 | 39개 재생 및 실패 복구 | [#153](https://github.com/SaehwanPark/drive-lets-drive/issues/153) |
+| [Phase 28](competition.md#phase-28) · [1.43.0](competition-live.md) | 공유 물리와 경쟁 AI | 117회 대결 주행과 접촉·복구 검증 | [#154](https://github.com/SaehwanPark/drive-lets-drive/issues/154) |
+| [Phase 29](competition.md#phase-29) · [1.44.0](competition-battle.md) | Classic과 선택형 Breakaway | 교대·유효 추월·무제한 반복 판정 | [#155](https://github.com/SaehwanPark/drive-lets-drive/issues/155) |
+| [Phase 30](competition.md#phase-30) · [1.45.0](competition-race.md) | 정지 출발과 순위·완주 | 기본 대회 117회와 랩 경계 검증 | [#156](https://github.com/SaehwanPark/drive-lets-drive/issues/156) |
+| [Phase 31](competition.md#phase-31) · [1.46.0](competition-grids.md) | 2·4·6·8대와 네 난이도 | 대수별 예산과 난이도 순서 검증 | [#157](https://github.com/SaehwanPark/drive-lets-drive/issues/157) |
+| [Phase 32](competition.md#phase-32) · [1.47.0](competition-events.md) | 3전 종합 순위와 배틀 도전 | 득점·동률·저장 복구 검증 | [#158](https://github.com/SaehwanPark/drive-lets-drive/issues/158) |
+| [Phase 33](competition.md#phase-33) · [1.47.1](competition-release.md) | 동일 ZIP의 회귀와 재현 자료 | 모든 필수 조건 통과 후 후보 채택 | [#159](https://github.com/SaehwanPark/drive-lets-drive/issues/159) |
 
 <a id="legends"></a>
 
@@ -89,20 +89,20 @@
 
 | 단계 | 산출물 | 다음 단계 진입 또는 후보 채택 기준 | 이슈 |
 | --- | --- | --- | --- |
-| [Phase 18](legends.md#phase-18) | 실차 자료와 코스 기준선 | 5대 × 10지점의 자료와 결측, 독립 검증 구간·허용폭·권리 범위를 확정한다. | [#135](https://github.com/SaehwanPark/redline-fare/issues/135) |
-| [Phase 19](legends.md#phase-19) | 서킷 물리와 한계 주행 AI | 400km/h 시험과 물리 3의 기존 24개 입력 재생을 통과한다. | [#136](https://github.com/SaehwanPark/redline-fare/issues/136) |
-| [Phase 20](legends.md#phase-20) | 포르쉐 911 만타이 두 대 | GT2 RS와 GT3 RS의 공력과 구간 성능, 실차 2.089초 차이를 대조한다. | [#137](https://github.com/SaehwanPark/redline-fare/issues/137) |
-| [Phase 21](legends.md#phase-21) | Volkswagen ID.R | 모터 출력·회생 한계·가변 윙과 기준 랩을 검증한다. | [#138](https://github.com/SaehwanPark/redline-fare/issues/138) |
-| [Phase 22](legends.md#phase-22) | Mercedes-AMG ONE | Race Plus 차고·하이브리드 배분·공력 전환과 기준 랩을 검증한다. | [#139](https://github.com/SaehwanPark/redline-fare/issues/139) |
-| [Phase 23](legends.md#phase-23) | Porsche 919 Hybrid Evo | 369.4km/h 실측값과 최고속도·정상부 접지·기준 랩을 대조한다. | [#140](https://github.com/SaehwanPark/redline-fare/issues/140) |
-| [Phase 24](legends.md#phase-24) | Legends 선택과 기록 도전 | 메달 경계, 세 입력, 한영 화면과 개인·기준 고스트 격리를 확인한다. | [#141](https://github.com/SaehwanPark/redline-fare/issues/141) |
-| [Phase 25](legends.md#phase-25) | 통합 검증과 출시 후보 | 동일 후보의 신규 225랩, 기존 72조건, 도심 회귀와 성능·배포 예산을 확인한다. | [#142](https://github.com/SaehwanPark/redline-fare/issues/142) |
+| [Phase 18](legends.md#phase-18) | 실차 자료와 코스 기준선 | 5대 × 10지점의 자료와 결측, 독립 검증 구간·허용폭·권리 범위를 확정한다. | [#135](https://github.com/SaehwanPark/drive-lets-drive/issues/135) |
+| [Phase 19](legends.md#phase-19) | 서킷 물리와 한계 주행 AI | 400km/h 시험과 물리 3의 기존 24개 입력 재생을 통과한다. | [#136](https://github.com/SaehwanPark/drive-lets-drive/issues/136) |
+| [Phase 20](legends.md#phase-20) | 포르쉐 911 만타이 두 대 | GT2 RS와 GT3 RS의 공력과 구간 성능, 실차 2.089초 차이를 대조한다. | [#137](https://github.com/SaehwanPark/drive-lets-drive/issues/137) |
+| [Phase 21](legends.md#phase-21) | Volkswagen ID.R | 모터 출력·회생 한계·가변 윙과 기준 랩을 검증한다. | [#138](https://github.com/SaehwanPark/drive-lets-drive/issues/138) |
+| [Phase 22](legends.md#phase-22) | Mercedes-AMG ONE | Race Plus 차고·하이브리드 배분·공력 전환과 기준 랩을 검증한다. | [#139](https://github.com/SaehwanPark/drive-lets-drive/issues/139) |
+| [Phase 23](legends.md#phase-23) | Porsche 919 Hybrid Evo | 369.4km/h 실측값과 최고속도·정상부 접지·기준 랩을 대조한다. | [#140](https://github.com/SaehwanPark/drive-lets-drive/issues/140) |
+| [Phase 24](legends.md#phase-24) | Legends 선택과 기록 도전 | 메달 경계, 세 입력, 한영 화면과 개인·기준 고스트 격리를 확인한다. | [#141](https://github.com/SaehwanPark/drive-lets-drive/issues/141) |
+| [Phase 25](legends.md#phase-25) | 통합 검증과 출시 후보 | 동일 후보의 신규 225랩, 기존 72조건, 도심 회귀와 성능·배포 예산을 확인한다. | [#142](https://github.com/SaehwanPark/drive-lets-drive/issues/142) |
 
 <a id="post-launch"></a>
 
 ## Phase 12~17 · 도심과 서킷 주행 품질 개선 완료
 
-[1.39.0 최종 판정](art-release.md)에서 [20개 작업의 근거와 직접 선행관계 24개](art-release.md#issues)를 대조했다. 다음 비교는 [공개 사이트](https://saehwanpark.github.io/redline-fare/)와 내용이 일치한 **1.39.0 ZIP**을 기준으로 삼는다. [게임 소스와 SHA-256](art-release.md#baseline)으로 판본을 확인한다.
+[1.39.0 최종 판정](art-release.md)에서 [20개 작업의 근거와 직접 선행관계 24개](art-release.md#issues)를 대조했다. 다음 비교는 [공개 사이트](https://saehwanpark.github.io/drive-lets-drive/)와 내용이 일치한 **1.39.0 ZIP**을 기준으로 삼는다. [게임 소스와 SHA-256](art-release.md#baseline)으로 판본을 확인한다.
 
 [Phase 12 기준선](art-baseline.md)을 1.26.0에서 확정했다. [고정 장면 10곳과 공통 판정 기준](artwork.md#criteria)을 사용한다. 시각 변경마다 실제 주행 스크린샷을 비교하고 영상은 Phase 17의 최종 검토에만 사용한다. 충돌·접지·시야·성능 기준을 모두 지켜야 한다.
 
@@ -138,16 +138,16 @@
 
 | 단계 | 범위 | 단계 통과 조건 | 통과한 검증 이슈 |
 | --- | --- | --- | --- |
-| [Phase 12](artwork.md#phase-12) | 비교 도구와 충돌 기준선 | 10장면 반복 촬영과 접촉 감사에서 정상 사례와 실패 사례를 구별한다. | [#100](https://github.com/SaehwanPark/redline-fare/issues/100) |
-| [Phase 13](artwork.md#phase-13) | 차량과 바퀴의 움직임 | 8차종의 외관과 접지 표현을 개선하고 동일 입력의 차체 반응을 유지한다. | [#103](https://github.com/SaehwanPark/redline-fare/issues/103) |
-| [Phase 14](artwork.md#phase-14) | 세 서킷의 노면과 주변 환경 | 6장면, 144조건 완주, 192건 연습 재시작과 고스트 검증을 통과한다. | [#107](https://github.com/SaehwanPark/redline-fare/issues/107) |
-| [Phase 15](artwork.md#phase-15) | 필라델피아 거리와 교통 | 4장면과 기둥 파손·교통·면허·정산을 확인한다. | [#110](https://github.com/SaehwanPark/redline-fare/issues/110) |
-| [Phase 16](artwork.md#phase-16) | 빛과 카메라 | 주야간 가독성과 HUD를 보존하고 양쪽 렌더러에서 프레임 예산을 지킨다. | [#113](https://github.com/SaehwanPark/redline-fare/issues/113) |
-| [Phase 17](artwork.md#phase-17) | 최종 후보와 검증 보고서 | 동일 후보의 화면·장거리 회귀·음향 포함 영상과 배포 자료를 대조한다. | [#116](https://github.com/SaehwanPark/redline-fare/issues/116) |
+| [Phase 12](artwork.md#phase-12) | 비교 도구와 충돌 기준선 | 10장면 반복 촬영과 접촉 감사에서 정상 사례와 실패 사례를 구별한다. | [#100](https://github.com/SaehwanPark/drive-lets-drive/issues/100) |
+| [Phase 13](artwork.md#phase-13) | 차량과 바퀴의 움직임 | 8차종의 외관과 접지 표현을 개선하고 동일 입력의 차체 반응을 유지한다. | [#103](https://github.com/SaehwanPark/drive-lets-drive/issues/103) |
+| [Phase 14](artwork.md#phase-14) | 세 서킷의 노면과 주변 환경 | 6장면, 144조건 완주, 192건 연습 재시작과 고스트 검증을 통과한다. | [#107](https://github.com/SaehwanPark/drive-lets-drive/issues/107) |
+| [Phase 15](artwork.md#phase-15) | 필라델피아 거리와 교통 | 4장면과 기둥 파손·교통·면허·정산을 확인한다. | [#110](https://github.com/SaehwanPark/drive-lets-drive/issues/110) |
+| [Phase 16](artwork.md#phase-16) | 빛과 카메라 | 주야간 가독성과 HUD를 보존하고 양쪽 렌더러에서 프레임 예산을 지킨다. | [#113](https://github.com/SaehwanPark/drive-lets-drive/issues/113) |
+| [Phase 17](artwork.md#phase-17) | 최종 후보와 검증 보고서 | 동일 후보의 화면·장거리 회귀·음향 포함 영상과 배포 자료를 대조한다. | [#116](https://github.com/SaehwanPark/drive-lets-drive/issues/116) |
 
 ## 1. 마일스톤 기반 6단계 로드맵
 
-**v1.0.0 · 데스크톱 Chrome** — [Phase 4](phase-4.md)와 [Phase 5](phase-5.md)를 마쳤다. [GitHub Pages](https://saehwanpark.github.io/redline-fare/)에서 실행할 수 있다. [출시 검증](validation-1.0.0.md)은 WebGPU·WebGL2의 주행과 정산, [릴리스](https://github.com/SaehwanPark/redline-fare/releases/tag/v1.0.0)는 배포 파일과 공개 주소의 대조 결과를 담는다.
+**v1.0.0 · 데스크톱 Chrome** — [Phase 4](phase-4.md)와 [Phase 5](phase-5.md)를 마쳤다. [GitHub Pages](https://saehwanpark.github.io/drive-lets-drive/)에서 실행할 수 있다. [출시 검증](validation-1.0.0.md)은 WebGPU·WebGL2의 주행과 정산, [릴리스](https://github.com/SaehwanPark/drive-lets-drive/releases/tag/v1.0.0)는 배포 파일과 공개 주소의 대조 결과를 담는다.
 
 **출시 이후 변경 사항**은 [주행·설정·언어 개선 검증](quality.md)과 [차체·거리·야간 조명 전후 비교](visual-comparison.md)에 기록했다. [1.9.1 통합 검증](validation-1.9.1.md)에서 기존 저장 파일과 전체 경로, 실제 시간 주행 결과를 확인할 수 있다. [1.10.0~1.13.0 도심 주행 검증](road-tests.md)에 #40~#43의 키보드 회전, 위험 접근 대응, 화면 내 교통 유지와 기둥 파손 결과를 정리했다.
 
@@ -175,7 +175,7 @@
 
 **v0.4.1 당시 판정** — Phase 3에서 게임 시스템을 동결했다. 미니 시티 27건, 필라델피아 256조건과 전체 1,892쌍의 순정 FF·혼합 조건 주행, 자연 배차 24회에서 684건 정산, 실제 정산 기반 최종 차량 구매와 재접속을 확인했다. [검증 기록](validation-0.4.1.md)에 조건·수치·반례·재현 명령을 남겼다. 아래 버전별 수치는 각 버전 당시의 기록이다.
 
-**Chrome v1.0 범위** — [개발 기록과 PR](https://github.com/SaehwanPark/redline-fare/issues/6)을 공개했다. 데스크톱 Google Chrome의 WebGPU 기본 경로와 WebGL2 폴백, GitHub Pages 및 동일한 정적 ZIP을 대상으로 한다. Safari·Firefox는 별도 호환성 작업이다. itch.io 배포·스토어 자료·플랫폼 QA는 제품이 충분히 성숙한 뒤 별도로 검토한다.
+**Chrome v1.0 범위** — [개발 기록과 PR](https://github.com/SaehwanPark/drive-lets-drive/issues/6)을 공개했다. 데스크톱 Google Chrome의 WebGPU 기본 경로와 WebGL2 폴백, GitHub Pages 및 동일한 정적 ZIP을 대상으로 한다. Safari·Firefox는 별도 호환성 작업이다. itch.io 배포·스토어 자료·플랫폼 QA는 제품이 충분히 성숙한 뒤 별도로 검토한다.
 
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행, 외부 참가자 평가, 차종·영상 비교와 주관적 손맛·재미·멀미는 [선택 기록지](human-playtest.md)에 따로 남긴다. 미실시 상태로도 다음 Phase 진입·병합·v1.0 배포가 가능하다. 자동 검사를 사람 평가로 집계하지 않는다. 과거 버전의 `Human Check`는 당시 기록이다.
 
@@ -192,7 +192,7 @@
 * **Pass Gate (통과 기준):** 빈 3D 씬에서 물리 박스가 120Hz로 안정 작동하고, 동일 시뮬레이션 코어가 헤드리스 스모크 러너에서도 브라우저 없이 안정 스텝을 완료하며, `main` 푸시 시 GitHub Pages에 1분 내 자동 배포되고 FPS/메모리 디버그 오버레이가 정상 출력됨.
   * *당시 상태 (`v0.2.0`):* 로컬 코드·120Hz 물리 박스/헤드리스 스모크·실브라우저(`WebGPU→WebGL2`) FPS/드로우 콜/메모리 오버레이·배포 워크플로(`.github/workflows/deploy-pages.yml`) 구현 완료. 원격 `main` 푸시 및 GitHub Pages 활성화(Actions 소스) 후 실배포 시간 확인 필요.
 
-**v0.4.1 확인 결과** — Phase 0 배포 기준을 충족했다. [PR #4](https://github.com/SaehwanPark/redline-fare/pull/4)의 `main` 반영 후 [Pages 공개 주소](https://saehwanpark.github.io/redline-fare/)에서 Chrome으로 42.8초에 호출 수락, 46.6초에 21km/h 주행을 확인했다. [배포 작업](https://github.com/SaehwanPark/redline-fare/actions/runs/50581419635)은 48초에 끝났다. [배포 기록](validation-0.4.1.md#공개-배포와-chrome-주행)에 빌드와 시각, 전송량을 남겼다.
+**v0.4.1 확인 결과** — Phase 0 배포 기준을 충족했다. [PR #4](https://github.com/SaehwanPark/drive-lets-drive/pull/4)의 `main` 반영 후 [Pages 공개 주소](https://saehwanpark.github.io/drive-lets-drive/)에서 Chrome으로 42.8초에 호출 수락, 46.6초에 21km/h 주행을 확인했다. [배포 작업](https://github.com/SaehwanPark/drive-lets-drive/actions/runs/50581419635)은 48초에 끝났다. [배포 기록](validation-0.4.1.md#공개-배포와-chrome-주행)에 빌드와 시각, 전송량을 남겼다.
 
 ---
 
@@ -280,7 +280,7 @@
   * **개발용 실브라우저 어댑터 연계 점검(선택):** 헤드리스가 검증할 수 없는 렌더링·UX 항목(드로우 콜, DRS 동작, 시간대별 명도 대비, DOM HUD 가독성, 3D 쉐브론/커브 존 시인성)을 Playwright/CDP 등 개발 전용 브라우저 브리지로 자동 캡처·계측해 실기기 프로파일링과 병행.
 * **Pass Gate (통과 기준):** 내장 GPU 노트북에서 혼잡 시간대 60fps 목표, 프레임당 드로우 콜 최대 100회, 첫 진입 전송량 20MB 이하. DRS 작동 중에도 같은 기준을 적용한다.
   * **측정안:** 기기·브라우저·해상도·DPR·시드를 고정하고 WebGPU와 WebGL2 각각에서 예열 후 퇴근길 도심→청크 경계→승하차를 3분씩 주행한다. 60Hz 화면 기준 프레임 간격 p95 ≤17ms, p99 ≤33.4ms를 제안한다. [HUD 평균](../src/renderer/perf-stats.ts#L35)은 500ms 초과 프레임을 제외하므로 원본 프레임 간격에서 최댓값과 끊김 위치도 기록한다. 콜드 로드 전송량과 [dist 전체 20MiB 검사](../scripts/check-boundaries.mjs)는 따로 보고한다.
-  * **할당 점검** — v0.4.1에서 [매 틱 시간대 갱신](../src/core/city-simulation.ts#L275)에 [출력 버퍼](../src/shared/time-cycle.ts#L173)를 쓰고 [매 프레임 렌더 입력](https://github.com/SaehwanPark/redline-fare/blob/652c882/src/main.ts#L662)을 재사용한다. 강체 물리와 교통 처리를 수정한 뒤 [동일 입력 36,000틱의 Node 측정](validation-0.4.1.md#물리와-교통의-할당-비용)에서 틱당 할당량 중앙값은 190,841바이트에서 16,144바이트로 줄었다. 차량 상태와 거리 계산을 추가로 정리한 [별도 비교](validation-0.4.1.md#차량-상태-재사용과-교통-거리-계산)에서 15,921바이트에서 13,905바이트로 줄었다. [브라우저 표본](validation-0.4.1.md#브라우저에서-발생한-할당)에서 렌더링·HUD·오디오를 포함한 할당이 여전히 관측된다.
+  * **할당 점검** — v0.4.1에서 [매 틱 시간대 갱신](../src/core/city-simulation.ts#L275)에 [출력 버퍼](../src/shared/time-cycle.ts#L173)를 쓰고 [매 프레임 렌더 입력](https://github.com/SaehwanPark/drive-lets-drive/blob/652c882/src/main.ts#L662)을 재사용한다. 강체 물리와 교통 처리를 수정한 뒤 [동일 입력 36,000틱의 Node 측정](validation-0.4.1.md#물리와-교통의-할당-비용)에서 틱당 할당량 중앙값은 190,841바이트에서 16,144바이트로 줄었다. 차량 상태와 거리 계산을 추가로 정리한 [별도 비교](validation-0.4.1.md#차량-상태-재사용과-교통-거리-계산)에서 15,921바이트에서 13,905바이트로 줄었다. [브라우저 표본](validation-0.4.1.md#브라우저에서-발생한-할당)에서 렌더링·HUD·오디오를 포함한 할당이 여전히 관측된다.
   * **시각적 비교:** 네 장면의 가독성과 매력을 제안서 §8.1 제안 기준으로 각각 판정한다. 포르자에서 참고한 표현이 개선됐는지 전후 화면으로 확인한다. 사람의 선호도와 조건이 다른 비교는 미판정으로 두고 가독성 결함은 우선 수정한다. 개선 컷을 얻은 설정에서 프레임·드로우 콜 예산도 다시 확인한다.
   * **속도감 비교:** [제안서 §3.4](project-proposal.md#34-풍경과-시야로-전달하는-속도감)의 기준으로 같은 구간의 40·80·120km/h 영상을 같은 시점·배속으로 녹화한다. 선택 평가에서는 속도계를 가리고 무음으로 순서를 섞어 체감 속도 순위와 근거를 묻는다. 음향을 켠 10분 이상 직접 주행에서 가속·제동·코너 탈출·저속 정차를 반복한다. 변경 전보다 제동 지점을 더 자주 놓치거나 조향 보정·시야 가림·멀미가 늘면 해당 연출을 재조정한다.
   * **시청각 판정:** 자동 주행에서 같은 시점의 주간·노을·심야 화면을 남긴다. DRS 최저 배율에서도 HUD가 선명하고, 혼잡 시 공간 음원은 최대 16개 이내이며 타이어 한계·회전 안내가 각각 동작하고 엔진·교통음에 묻히지 않도록 믹스를 점검한다. [제안서 §9.1](project-proposal.md#91-사람-주행에서-확인할-품질-기준)의 체감 판정은 선택 사항이다.
@@ -289,7 +289,7 @@
 
 ### Phase 5: Chrome v1.0 패키징 및 GitHub Pages 공개
 
-**v1.0.0 · Chrome 통과** — [출시 검증](validation-1.0.0.md) · [PR #19](https://github.com/SaehwanPark/redline-fare/pull/19). 회귀 검사 113개, 기본·혼합 전체 경로 각각 1,892건, 장기 주행 24회와 MCP 9개 도구가 통과했다. 출시 ZIP 4,080,834바이트에서 WebGPU 34분 33.698초, WebGL2 34분 33.424초 동안 실제 시간으로 주행했다. 각각 6건의 정산·저장과 새로고침 후 상태가 일치했다. [측정 기기에서 43,204프레임](validation-1.0.0.md#퇴근길-실시간-성능)의 p99는 16.8ms였다. 힙 할당과 보급형 기기 성능은 별도로 추적한다.
+**v1.0.0 · Chrome 통과** — [출시 검증](validation-1.0.0.md) · [PR #19](https://github.com/SaehwanPark/drive-lets-drive/pull/19). 회귀 검사 113개, 기본·혼합 전체 경로 각각 1,892건, 장기 주행 24회와 MCP 9개 도구가 통과했다. 출시 ZIP 4,080,834바이트에서 WebGPU 34분 33.698초, WebGL2 34분 33.424초 동안 실제 시간으로 주행했다. 각각 6건의 정산·저장과 새로고침 후 상태가 일치했다. [측정 기기에서 43,204프레임](validation-1.0.0.md#퇴근길-실시간-성능)의 p99는 16.8ms였다. 힙 할당과 보급형 기기 성능은 별도로 추적한다.
 
 > **목표:** 첫인상, 편의성, Chrome 호환성과 출처 표시를 마무리하고 재현 가능한 정적 패키지를 공개한다.
 
@@ -299,7 +299,7 @@
   * **릴리즈 전 AI 회귀 스위트 및 프로덕션 격리 확인:** 헤드리스/MCP 시나리오 회귀 테스트와 실브라우저 스모크(인트로 콜, 리스폰, 세이브 내보내기/불러오기, 크레딧 모달)를 실행하고, 최종 빌드/ZIP에 MCP·테스트 브리지 코드가 포함되지 않았음을 확인.
   * Chrome 두 렌더링 경로에서 타이틀·주행·복구를 검사하고, 공개 주소 및 압축 해제본으로 배포 누락을 확인한다. 조작 가이드와 검증 기록을 저장소에 남긴다.
 * **Pass Gate (통과 기준):** AI 회귀 스위트 통과, 최종 ZIP 50MB 이하, 라이선스 대조와 프로덕션 격리 확인. 배포용 빌드를 데스크톱 Chrome에서 실제 시간으로 30분 이상 연속 재생해 치명적 오류 없이 정산·저장·재접속을 확인한다. 가속 재생은 이 시간을 대체하지 않는다.
-  * v0.4.1에서 [디버그 튜닝 패널](https://github.com/SaehwanPark/redline-fare/blob/652c882/src/main.ts#L437)과 단축키를 개발 환경으로 한정했다. [브라우저 검사](../dev/browser/smoke.ts)에서 프로덕션의 패널 부재와 정상적인 차고 구매·튜닝 경로를 계속 확인한다.
+  * v0.4.1에서 [디버그 튜닝 패널](https://github.com/SaehwanPark/drive-lets-drive/blob/652c882/src/main.ts#L437)과 단축키를 개발 환경으로 한정했다. [브라우저 검사](../dev/browser/smoke.ts)에서 프로덕션의 패널 부재와 정상적인 차고 구매·튜닝 경로를 계속 확인한다.
   * Chrome에서 잠금 해제 즉시 일시정지, 클릭 복귀 후 입력·음향 재개, 리스폰과 저장 복구를 확인한다. 손상된 백업을 불러와도 기존 진행 상태가 유지되어야 한다.
 
 ---

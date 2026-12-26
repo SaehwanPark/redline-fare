@@ -54,7 +54,7 @@
 
 ### 1. 실측 자료와 역사 지도 사용 범위 조사
 
-Phase 6 · [#71](https://github.com/SaehwanPark/redline-fare/issues/71) · 선행 없음
+Phase 6 · [#71](https://github.com/SaehwanPark/drive-lets-drive/issues/71) · 선행 없음
 
 GP·북쪽 코스의 OSM과 DGM1 표본을 대조하고 남쪽 코스는 1960년대 후반 후보 연도의 지도를 비교한다.
 
@@ -63,7 +63,7 @@ GP·북쪽 코스의 OSM과 DGM1 표본을 대조하고 남쪽 코스는 1960년
 
 ### 2. Circuit Data Pack과 3D 시험 트랙 생성
 
-Phase 6 · [#72](https://github.com/SaehwanPark/redline-fare/issues/72) · 선행 없음
+Phase 6 · [#72](https://github.com/SaehwanPark/drive-lets-drive/issues/72) · 선행 없음
 
 uv 기반 오프라인 변환기로 1~2km 폐곡선을 만든다. 거리별 XYZ·좌우 폭·뱅킹·노면·경계·게이트·복구점·버전을 정의한다.
 
@@ -72,7 +72,7 @@ uv 기반 오프라인 변환기로 1~2km 폐곡선을 만든다. 거리별 XYZ�
 
 ### 3. 경사와 뱅킹에 맞춰 네 바퀴 접지와 충돌 처리
 
-Phase 6 · [#73](https://github.com/SaehwanPark/redline-fare/issues/73) · 선행 [#72](https://github.com/SaehwanPark/redline-fare/issues/72)
+Phase 6 · [#73](https://github.com/SaehwanPark/drive-lets-drive/issues/73) · 선행 [#72](https://github.com/SaehwanPark/drive-lets-drive/issues/72)
 
 평면 지면을 교체 가능한 충돌 지형으로 확장한다. 접촉면 기준 타이어 힘, 서스펜션, 노면 판정과 복구 자세를 계산한다.
 
@@ -81,7 +81,7 @@ Phase 6 · [#73](https://github.com/SaehwanPark/redline-fare/issues/73) · 선�
 
 ### 4. 시험 트랙에서 독립 서킷 세션 주행
 
-Phase 6 · [#74](https://github.com/SaehwanPark/redline-fare/issues/74) · 선행 [#73](https://github.com/SaehwanPark/redline-fare/issues/73)
+Phase 6 · [#74](https://github.com/SaehwanPark/drive-lets-drive/issues/74) · 선행 [#73](https://github.com/SaehwanPark/drive-lets-drive/issues/73)
 
 드라이빙 센터의 입력·오디오·일시정지·재시작 흐름을 공유하고 개발용 시험 트랙에서 차량과 노면을 렌더링한다.
 
@@ -90,7 +90,7 @@ Phase 6 · [#74](https://github.com/SaehwanPark/redline-fare/issues/74) · 선�
 
 ### 5. 120Hz AI 서킷 주행과 실패 리플레이 구축
 
-Phase 6 · [#75](https://github.com/SaehwanPark/redline-fare/issues/75) · 선행 [#73](https://github.com/SaehwanPark/redline-fare/issues/73)
+Phase 6 · [#75](https://github.com/SaehwanPark/drive-lets-drive/issues/75) · 선행 [#73](https://github.com/SaehwanPark/drive-lets-drive/issues/73)
 
 개발 전용 Node 러너가 곡률·제동거리로 목표 속도를 정하고 실제 조향·가속·제동 입력을 보낸다. 고정 입력 재생도 지원한다.
 
@@ -99,7 +99,7 @@ Phase 6 · [#75](https://github.com/SaehwanPark/redline-fare/issues/75) · 선�
 
 ### 6. GP-Strecke 전체 코스와 피트 주변 제작
 
-Phase 7 · [#76](https://github.com/SaehwanPark/redline-fare/issues/76) · 선행 [#71](https://github.com/SaehwanPark/redline-fare/issues/71), [#72](https://github.com/SaehwanPark/redline-fare/issues/72), [#74](https://github.com/SaehwanPark/redline-fare/issues/74), [#75](https://github.com/SaehwanPark/redline-fare/issues/75)
+Phase 7 · [#76](https://github.com/SaehwanPark/drive-lets-drive/issues/76) · 선행 [#71](https://github.com/SaehwanPark/drive-lets-drive/issues/71), [#72](https://github.com/SaehwanPark/drive-lets-drive/issues/72), [#74](https://github.com/SaehwanPark/drive-lets-drive/issues/74), [#75](https://github.com/SaehwanPark/drive-lets-drive/issues/75)
 
 5.148km 기준 레이아웃을 선택하고 분기·시케인·교량을 확인한다. 지형에 맞춰 노폭·고도·연석·런오프·방호벽과 피트 건물을 제작한다.
 
@@ -108,7 +108,7 @@ Phase 7 · [#76](https://github.com/SaehwanPark/redline-fare/issues/76) · 선�
 
 ### 7. 서킷 선택과 자유 주행을 첫 화면에 연결
 
-Phase 7 · [#77](https://github.com/SaehwanPark/redline-fare/issues/77) · 선행 [#76](https://github.com/SaehwanPark/redline-fare/issues/76)
+Phase 7 · [#77](https://github.com/SaehwanPark/drive-lets-drive/issues/77) · 선행 [#76](https://github.com/SaehwanPark/drive-lets-drive/issues/76)
 
 면허 없이 8차종·3모드·부품·시간대를 선택한다. 선택한 팩만 불러오고 서킷 설정을 커리어에서 분리한다.
 
@@ -117,7 +117,7 @@ Phase 7 · [#77](https://github.com/SaehwanPark/redline-fare/issues/77) · 선�
 
 ### 8. 플라잉 랩과 섹터 계측 및 무효 판정
 
-Phase 7 · [#78](https://github.com/SaehwanPark/redline-fare/issues/78) · 선행 [#76](https://github.com/SaehwanPark/redline-fare/issues/76)
+Phase 7 · [#78](https://github.com/SaehwanPark/drive-lets-drive/issues/78) · 선행 [#76](https://github.com/SaehwanPark/drive-lets-drive/issues/76)
 
 120Hz 틱 사이의 출발선 통과를 보간한다. 순서·방향·고도를 포함한 게이트와 바퀴별 경계로 유효성을 판정한다.
 
@@ -126,7 +126,7 @@ Phase 7 · [#78](https://github.com/SaehwanPark/redline-fare/issues/78) · 선�
 
 ### 9. 타임 어택 HUD와 조건별 개인 기록 저장
 
-Phase 7 · [#79](https://github.com/SaehwanPark/redline-fare/issues/79) · 선행 [#77](https://github.com/SaehwanPark/redline-fare/issues/77), [#78](https://github.com/SaehwanPark/redline-fare/issues/78)
+Phase 7 · [#79](https://github.com/SaehwanPark/drive-lets-drive/issues/79) · 선행 [#77](https://github.com/SaehwanPark/drive-lets-drive/issues/77), [#78](https://github.com/SaehwanPark/drive-lets-drive/issues/78)
 
 미니맵·진행 거리·랩·섹터·최고 기록과 동일 거리 기준 델타를 표시한다. 유효 랩만 저장한다.
 
@@ -135,7 +135,7 @@ Phase 7 · [#79](https://github.com/SaehwanPark/redline-fare/issues/79) · 선�
 
 ### 10. Nordschleife 전체 경로와 T13 계측 구현
 
-Phase 8 · [#80](https://github.com/SaehwanPark/redline-fare/issues/80) · 선행 [#79](https://github.com/SaehwanPark/redline-fare/issues/79)
+Phase 8 · [#80](https://github.com/SaehwanPark/drive-lets-drive/issues/80) · 선행 [#79](https://github.com/SaehwanPark/drive-lets-drive/issues/79)
 
 20.832km 단독 코스를 구성한다. T13 플라잉 랩, 고도별 교차부, 안전 복귀점, 전방 청크 로딩을 연결한다.
 
@@ -144,7 +144,7 @@ Phase 8 · [#80](https://github.com/SaehwanPark/redline-fare/issues/80) · 선�
 
 ### 11. 북쪽 코스의 고저차와 Karussell 접지 보정
 
-Phase 8 · [#81](https://github.com/SaehwanPark/redline-fare/issues/81) · 선행 [#80](https://github.com/SaehwanPark/redline-fare/issues/80)
+Phase 8 · [#81](https://github.com/SaehwanPark/drive-lets-drive/issues/81) · 선행 [#80](https://github.com/SaehwanPark/drive-lets-drive/issues/80)
 
 Flugplatz·Fuchsröhre·Adenauer Forst·Karussell·Pflanzgarten을 구간별로 보정하고 숲·방호벽·표지판을 배치한다.
 
@@ -153,7 +153,7 @@ Flugplatz·Fuchsröhre·Adenauer Forst·Karussell·Pflanzgarten을 구간별로 
 
 ### 12. Südschleife의 기준 연도와 소실 구간 복원
 
-Phase 9 · [#82](https://github.com/SaehwanPark/redline-fare/issues/82) · 선행 [#71](https://github.com/SaehwanPark/redline-fare/issues/71), [#81](https://github.com/SaehwanPark/redline-fare/issues/81)
+Phase 9 · [#82](https://github.com/SaehwanPark/drive-lets-drive/issues/82) · 선행 [#71](https://github.com/SaehwanPark/drive-lets-drive/issues/71), [#81](https://github.com/SaehwanPark/drive-lets-drive/issues/81)
 
 7.747km를 기준으로 옛 출발·도착 구간과 남아 있는 도로를 연결한다. 연도별 차이는 근거와 함께 하나의 판본으로 정리한다.
 
@@ -162,7 +162,7 @@ Phase 9 · [#82](https://github.com/SaehwanPark/redline-fare/issues/82) · 선�
 
 ### 13. 역사 코스 환경과 솔로 주행 완성
 
-Phase 9 · [#83](https://github.com/SaehwanPark/redline-fare/issues/83) · 선행 [#82](https://github.com/SaehwanPark/redline-fare/issues/82)
+Phase 9 · [#83](https://github.com/SaehwanPark/drive-lets-drive/issues/83) · 선행 [#82](https://github.com/SaehwanPark/drive-lets-drive/issues/82)
 
 시대에 맞춘 방호 시설과 표지를 만들고 Historic Reconstruction 안내, 계측과 복구를 연결한다.
 
@@ -171,7 +171,7 @@ Phase 9 · [#83](https://github.com/SaehwanPark/redline-fare/issues/83) · 선�
 
 ### 14. 세 코스의 구간 반복 연습 제공
 
-Phase 10 · [#84](https://github.com/SaehwanPark/redline-fare/issues/84) · 선행 [#83](https://github.com/SaehwanPark/redline-fare/issues/83)
+Phase 10 · [#84](https://github.com/SaehwanPark/drive-lets-drive/issues/84) · 선행 [#83](https://github.com/SaehwanPark/drive-lets-drive/issues/83)
 
 대표 코너와 섹터를 선택하고 진입 준비 거리부터 반복 주행한다. 구간 시간과 진입·최저·탈출 속도를 보여 준다.
 
@@ -180,7 +180,7 @@ Phase 10 · [#84](https://github.com/SaehwanPark/redline-fare/issues/84) · 선�
 
 ### 15. 개인 최고 랩 고스트와 재생 호환성 관리
 
-Phase 10 · [#85](https://github.com/SaehwanPark/redline-fare/issues/85) · 선행 [#83](https://github.com/SaehwanPark/redline-fare/issues/83)
+Phase 10 · [#85](https://github.com/SaehwanPark/drive-lets-drive/issues/85) · 선행 [#83](https://github.com/SaehwanPark/drive-lets-drive/issues/83)
 
 유효 최고 랩의 시각용 궤적을 압축 저장하고 보간해 재생한다. 고스트 표시를 끌 수 있게 한다.
 
@@ -189,7 +189,7 @@ Phase 10 · [#85](https://github.com/SaehwanPark/redline-fare/issues/85) · 선�
 
 ### 16. 서킷 환경·음향과 Chrome 성능 예산 검증
 
-Phase 10 · [#86](https://github.com/SaehwanPark/redline-fare/issues/86) · 선행 [#84](https://github.com/SaehwanPark/redline-fare/issues/84), [#85](https://github.com/SaehwanPark/redline-fare/issues/85)
+Phase 10 · [#86](https://github.com/SaehwanPark/drive-lets-drive/issues/86) · 선행 [#84](https://github.com/SaehwanPark/drive-lets-drive/issues/84), [#85](https://github.com/SaehwanPark/drive-lets-drive/issues/85)
 
 노면별 타이어음, 경사 추종 카메라, 근경 수목과 펜스의 LOD를 다듬고 고스트를 켠 최악 구간을 측정한다.
 
@@ -198,7 +198,7 @@ Phase 10 · [#86](https://github.com/SaehwanPark/redline-fare/issues/86) · 선�
 
 ### 17. AI 완주 기준선과 코너별 주행 진단 수집
 
-Phase 11 · [#87](https://github.com/SaehwanPark/redline-fare/issues/87) · 선행 [#86](https://github.com/SaehwanPark/redline-fare/issues/86)
+Phase 11 · [#87](https://github.com/SaehwanPark/drive-lets-drive/issues/87) · 선행 [#86](https://github.com/SaehwanPark/drive-lets-drive/issues/86)
 
 세 코스 144조건을 고정 운전자와 시드로 주행한다. 별도 구간에서 늦은 제동·급조향·재가속·연석 이탈을 재현한다.
 
@@ -207,7 +207,7 @@ Phase 11 · [#87](https://github.com/SaehwanPark/redline-fare/issues/87) · 선�
 
 ### 18. AI 비교 주행으로 고속 제동과 코너 탈출 최적화
 
-Phase 11 · [#88](https://github.com/SaehwanPark/redline-fare/issues/88) · 선행 [#87](https://github.com/SaehwanPark/redline-fare/issues/87)
+Phase 11 · [#88](https://github.com/SaehwanPark/drive-lets-drive/issues/88) · 선행 [#87](https://github.com/SaehwanPark/drive-lets-drive/issues/87)
 
 공기저항·기어비·접지·감쇠·조향 복귀·구동력 보조 중 진단된 원인을 한 계열씩 조정한다. 고정 입력과 동일 AI의 재주행을 병행한다.
 
@@ -216,7 +216,7 @@ Phase 11 · [#88](https://github.com/SaehwanPark/redline-fare/issues/88) · 선�
 
 ### 19. 세 코스 최종 회귀와 기존 영업·면허 호환성 검증
 
-Phase 11 · [#89](https://github.com/SaehwanPark/redline-fare/issues/89) · 선행 [#88](https://github.com/SaehwanPark/redline-fare/issues/88)
+Phase 11 · [#89](https://github.com/SaehwanPark/drive-lets-drive/issues/89) · 선행 [#88](https://github.com/SaehwanPark/drive-lets-drive/issues/88)
 
 채택한 설정으로 전체 행렬과 장거리 반복 주행을 다시 실행하고 Chrome 양 경로에서 입력·기록·고스트를 대조한다.
 

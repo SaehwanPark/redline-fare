@@ -1,8 +1,8 @@
 # 전동 프로토타입의 에너지와 가변 윙 · Phase 21
 
-[통과 기준](legends.md#phase-21) · [실차 자료](legends-reference.md#holdout) · [재현 절차](legends-replay.md) · [#138](https://github.com/SaehwanPark/redline-fare/issues/138)
+[통과 기준](legends.md#phase-21) · [실차 자료](legends-reference.md#holdout) · [재현 절차](legends-replay.md) · [#138](https://github.com/SaehwanPark/drive-lets-drive/issues/138)
 
-1.39.3 · 2026-12-23 · [게임 소스 b91811d](https://github.com/SaehwanPark/redline-fare/commit/b91811ddd20ba99174b302fad3237d8bb27bf2f9) · Apple M3 Max, macOS 27.3 arm64, Node 26.15.1, 단일 스레드 Rapier 0.21.0, Chrome 159.0.8154.113. 개발용 서킷 선택으로 검사했다.
+1.39.3 · 2026-12-23 · [게임 소스 b91811d](https://github.com/SaehwanPark/drive-lets-drive/commit/b91811ddd20ba99174b302fad3237d8bb27bf2f9) · Apple M3 Max, macOS 27.3 arm64, Node 26.15.1, 단일 스레드 Rapier 0.21.0, Chrome 159.0.8154.113. 개발용 서킷 선택으로 검사했다.
 
 ## 북쪽 20.832km
 

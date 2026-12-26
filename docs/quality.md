@@ -6,21 +6,21 @@
 
 |버전|변경|이슈|PR|
 |---|---|---|---|
-|1.1.0|마우스 위치·앞바퀴 각도와 감도|[#20](https://github.com/SaehwanPark/redline-fare/issues/20)|[#30](https://github.com/SaehwanPark/redline-fare/pull/30)|
-|1.2.0|도심 조향과 고속 회복|[#21](https://github.com/SaehwanPark/redline-fare/issues/21)|[#31](https://github.com/SaehwanPark/redline-fare/pull/31)|
-|1.3.0|도로변 시설물 충돌과 연석|[#22](https://github.com/SaehwanPark/redline-fare/issues/22)|[#32](https://github.com/SaehwanPark/redline-fare/pull/32)|
-|1.4.0|첫 호출과 최근 운송 경로|[#23](https://github.com/SaehwanPark/redline-fare/issues/23)|[#33](https://github.com/SaehwanPark/redline-fare/pull/33)|
-|1.5.0|주행 보조 설정|[#24](https://github.com/SaehwanPark/redline-fare/issues/24)|[#34](https://github.com/SaehwanPark/redline-fare/pull/34)|
-|1.6.0|한국어 기본과 영어 전환|[#25](https://github.com/SaehwanPark/redline-fare/issues/25)|[#35](https://github.com/SaehwanPark/redline-fare/pull/35)|
-|1.7.0|차량 후면의 곡면과 반사|[#26](https://github.com/SaehwanPark/redline-fare/issues/26)|[#36](https://github.com/SaehwanPark/redline-fare/pull/36)|
-|1.8.0|점포·창틀·가로수|[#27](https://github.com/SaehwanPark/redline-fare/issues/27)|[#37](https://github.com/SaehwanPark/redline-fare/pull/37)|
-|1.9.0|야간 보도와 점포의 빛|[#28](https://github.com/SaehwanPark/redline-fare/issues/28)|[#38](https://github.com/SaehwanPark/redline-fare/pull/38)|
-|1.9.1|접근성 이름과 배차·화면 회귀 검사|[#25](https://github.com/SaehwanPark/redline-fare/issues/25) · [#23](https://github.com/SaehwanPark/redline-fare/issues/23)|[#39](https://github.com/SaehwanPark/redline-fare/pull/39)|
-|1.10.0|[가속을 유지한 키보드 코너링](road-tests.md)|[#40](https://github.com/SaehwanPark/redline-fare/issues/40)|[#44](https://github.com/SaehwanPark/redline-fare/pull/44)|
-|1.11.0|[위험 접근 예측과 차로 내 감속·회피](road-tests.md)|[#41](https://github.com/SaehwanPark/redline-fare/issues/41)|[#45](https://github.com/SaehwanPark/redline-fare/pull/45)|
-|1.12.0|[시야 내 차량 유지와 사고차 정리](road-tests.md)|[#42](https://github.com/SaehwanPark/redline-fare/issues/42)|[#46](https://github.com/SaehwanPark/redline-fare/pull/46)|
-|1.13.0|[신호등·가로등의 충돌·파손·복구와 교통 밀도](road-tests.md)|[#43](https://github.com/SaehwanPark/redline-fare/issues/43)|[#47](https://github.com/SaehwanPark/redline-fare/pull/47)|
-|1.14.0|Redline Fare 명칭 전환과 기존 저장·백업 호환|[#48](https://github.com/SaehwanPark/redline-fare/issues/48)|[#49](https://github.com/SaehwanPark/redline-fare/pull/49)|
+|1.1.0|마우스 위치·앞바퀴 각도와 감도|[#20](https://github.com/SaehwanPark/drive-lets-drive/issues/20)|[#30](https://github.com/SaehwanPark/drive-lets-drive/pull/30)|
+|1.2.0|도심 조향과 고속 회복|[#21](https://github.com/SaehwanPark/drive-lets-drive/issues/21)|[#31](https://github.com/SaehwanPark/drive-lets-drive/pull/31)|
+|1.3.0|도로변 시설물 충돌과 연석|[#22](https://github.com/SaehwanPark/drive-lets-drive/issues/22)|[#32](https://github.com/SaehwanPark/drive-lets-drive/pull/32)|
+|1.4.0|첫 호출과 최근 운송 경로|[#23](https://github.com/SaehwanPark/drive-lets-drive/issues/23)|[#33](https://github.com/SaehwanPark/drive-lets-drive/pull/33)|
+|1.5.0|주행 보조 설정|[#24](https://github.com/SaehwanPark/drive-lets-drive/issues/24)|[#34](https://github.com/SaehwanPark/drive-lets-drive/pull/34)|
+|1.6.0|한국어 기본과 영어 전환|[#25](https://github.com/SaehwanPark/drive-lets-drive/issues/25)|[#35](https://github.com/SaehwanPark/drive-lets-drive/pull/35)|
+|1.7.0|차량 후면의 곡면과 반사|[#26](https://github.com/SaehwanPark/drive-lets-drive/issues/26)|[#36](https://github.com/SaehwanPark/drive-lets-drive/pull/36)|
+|1.8.0|점포·창틀·가로수|[#27](https://github.com/SaehwanPark/drive-lets-drive/issues/27)|[#37](https://github.com/SaehwanPark/drive-lets-drive/pull/37)|
+|1.9.0|야간 보도와 점포의 빛|[#28](https://github.com/SaehwanPark/drive-lets-drive/issues/28)|[#38](https://github.com/SaehwanPark/drive-lets-drive/pull/38)|
+|1.9.1|접근성 이름과 배차·화면 회귀 검사|[#25](https://github.com/SaehwanPark/drive-lets-drive/issues/25) · [#23](https://github.com/SaehwanPark/drive-lets-drive/issues/23)|[#39](https://github.com/SaehwanPark/drive-lets-drive/pull/39)|
+|1.10.0|[가속을 유지한 키보드 코너링](road-tests.md)|[#40](https://github.com/SaehwanPark/drive-lets-drive/issues/40)|[#44](https://github.com/SaehwanPark/drive-lets-drive/pull/44)|
+|1.11.0|[위험 접근 예측과 차로 내 감속·회피](road-tests.md)|[#41](https://github.com/SaehwanPark/drive-lets-drive/issues/41)|[#45](https://github.com/SaehwanPark/drive-lets-drive/pull/45)|
+|1.12.0|[시야 내 차량 유지와 사고차 정리](road-tests.md)|[#42](https://github.com/SaehwanPark/drive-lets-drive/issues/42)|[#46](https://github.com/SaehwanPark/drive-lets-drive/pull/46)|
+|1.13.0|[신호등·가로등의 충돌·파손·복구와 교통 밀도](road-tests.md)|[#43](https://github.com/SaehwanPark/drive-lets-drive/issues/43)|[#47](https://github.com/SaehwanPark/drive-lets-drive/pull/47)|
+|1.14.0|Redline Fare 명칭 전환과 기존 저장·백업 호환|[#48](https://github.com/SaehwanPark/drive-lets-drive/issues/48)|[#49](https://github.com/SaehwanPark/drive-lets-drive/pull/49)|
 
 ## #48 · 게임 이름 변경과 저장 이전
 

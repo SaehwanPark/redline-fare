@@ -1,10 +1,10 @@
 # 강변과 교량의 경계 · 1.31.0
 
-[PR #124](https://github.com/SaehwanPark/redline-fare/pull/124) · [1.30.0 조명과 카메라](art-light.md) · [화면 판정 기준](art-baseline.md) · [도심 주행과 강변 원자료](metrics/1.31.0-waterfront.json.gz)
+[PR #124](https://github.com/SaehwanPark/drive-lets-drive/pull/124) · [1.30.0 조명과 카메라](art-light.md) · [화면 판정 기준](art-baseline.md) · [도심 주행과 강변 원자료](metrics/1.31.0-waterfront.json.gz)
 
-I-676 합류로에서 강 쪽으로 가속하면 차가 수면 위를 달렸다. 보트하우스와 차이나타운 문기둥도 통과했다. [첫 검사](https://github.com/SaehwanPark/redline-fare/pull/123)에 쓴 1.30.1을 후보에서 제외했다. 이 문서는 도심의 수정과 재검사까지만 다룬다.
+I-676 합류로에서 강 쪽으로 가속하면 차가 수면 위를 달렸다. 보트하우스와 차이나타운 문기둥도 통과했다. [첫 검사](https://github.com/SaehwanPark/drive-lets-drive/pull/123)에 쓴 1.30.1을 후보에서 제외했다. 이 문서는 도심의 수정과 재검사까지만 다룬다.
 
-[구현 19cf5c9](https://github.com/SaehwanPark/redline-fare/commit/19cf5c97c39882395eb5fbd56b4df94b34d13a9a)의 ZIP은 5,084,489바이트, SHA-256은 `7d4d487ee13482431edf60e41c83f8c2267196a179a6887b4f11991416af1ec4`다. Apple M3 Max, Chrome 159.0.8154.113, WebGPU와 WebGL2에서 1280×720, DPR 1, 품질 설정, DRS 100%, 한국어 HUD로 촬영했다.
+[구현 19cf5c9](https://github.com/SaehwanPark/drive-lets-drive/commit/19cf5c97c39882395eb5fbd56b4df94b34d13a9a)의 ZIP은 5,084,489바이트, SHA-256은 `7d4d487ee13482431edf60e41c83f8c2267196a179a6887b4f11991416af1ec4`다. Apple M3 Max, Chrome 159.0.8154.113, WebGPU와 WebGL2에서 1280×720, DPR 1, 품질 설정, DRS 100%, 한국어 HUD로 촬영했다.
 
 ![합류로의 강변과 교량, 왼쪽은 1.30.0 오른쪽은 1.31.0](images/art/1.31.0/merge-webgpu.jpg)
 

@@ -28,7 +28,7 @@ unset DRIVE_URL DRIVE_REFERENCE DRIVE_VIEWS_DIR DRIVE_LEGEND
 npm ci
 npm run verify
 source_id=3de8b73270ac6c829c297d099bf95e2cb2452102
-game="$(mktemp -d)/redline-fare"
+game="$(mktemp -d)/game"
 mkdir -p "$PWD/artifacts/legends"
 root="$(mktemp -d "$PWD/artifacts/legends/rc1401-XXXXXXXX")"
 mkdir -p "$root/logs"

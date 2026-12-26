@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
+All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
 ## [1.83.0] - 2026-12-26
@@ -611,7 +611,7 @@ Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) fo
 - Added separate tests for continuous driving and assisted scenarios. Finished all 1,892 ordered curb routes twice, first with a stock FF and then with 864 combinations of vehicle, time, mode, passenger and parts distributed across the routes. Completed 256 setup trials and 684 rides across 24 sessions lasting at least two hours each. Verified the starter-to-RR purchase sequence with actual payouts, then reloaded the garage and earned another fare.
 - Compared 768 fares across 128 conditions, three passenger tiers and two pedal input policies. Three missed the 240-second cutoff on one route. All three settled after 265.12 seconds in a diagnostic replay.
 - Added controlled handling and passenger-rating comparisons, nine MCP tool checks, browser keyboard replays, embedded input tests with pointer lock enabled and denied, lighting and frame measurements, and a development-only blind comparison page.
-- Published the [development build](https://saehwanpark.github.io/redline-fare/) to GitHub Pages. Chrome accepted a ride 42.8 seconds after the merge and reached 21 km/h at 46.6 seconds. All 15 deployed files matched the QA ZIP.
+- Published the [development build](https://saehwanpark.github.io/drive-lets-drive/) to GitHub Pages. Chrome accepted a ride 42.8 seconds after the merge and reached 21 km/h at 46.6 seconds. All 15 deployed files matched the QA ZIP.
 - Started with empty Chrome storage on the live build. Nine FF trips paid $2,018. After a turbo and RR purchase, a reload and a tenth trip, the wallet held $169. A fresh tab recovered the car and earnings.
 - Confirmed that a Chrome save from v0.4.0 kept its purchases, wallet and trip count after upgrading. A separate 34-minute Chrome replay of the local QA build retained six rides and $1,563 after a reload.
 - [Validation results and remaining gates](docs/validation-0.4.1.md) cover the build and deployment. Phase 3 remains under feature freeze pending human driving checks. Further cross-browser testing is a separate task.

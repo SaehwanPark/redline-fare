@@ -1,8 +1,8 @@
 # 솔로 서킷 1.25.0 통합 검증
 
-[플레이](https://saehwanpark.github.io/redline-fare/) · [첫 주행과 조작](circuit-driving.md) · [코스와 계측 판정](circuit-validation.md) · [조정 전후 비교](circuit-tuning.md) · [자료 권리와 복원 범위](circuit-sources.md)
+[플레이](https://saehwanpark.github.io/drive-lets-drive/) · [첫 주행과 조작](circuit-driving.md) · [코스와 계측 판정](circuit-validation.md) · [조정 전후 비교](circuit-tuning.md) · [자료 권리와 복원 범위](circuit-sources.md)
 
-2026-12-21 · [#88](https://github.com/SaehwanPark/redline-fare/issues/88) · [#89](https://github.com/SaehwanPark/redline-fare/issues/89) · [PR #96](https://github.com/SaehwanPark/redline-fare/pull/96)
+2026-12-21 · [#88](https://github.com/SaehwanPark/drive-lets-drive/issues/88) · [#89](https://github.com/SaehwanPark/drive-lets-drive/issues/89) · [PR #96](https://github.com/SaehwanPark/drive-lets-drive/pull/96)
 
 검증 대상은 데스크톱 Chrome용 웹 게임이다. Apple M3 Max, 메모리 64GiB, macOS 27.3, Chrome 159.0.8154.108, Node 26.15.1에서 검사했다. 세 코스, 8차종, 네 구동 방식과 세 주행 모드의 검증 결과를 아래에 나눠 기록했다. 주행 판단은 개발용 자동 운전자가 했고, 배포본에는 이 운전자가 없다.
 
@@ -32,7 +32,7 @@
 
 ### 검사 도구에서 발견한 차이
 
-북쪽 순정 RR Classic, Sport, 키보드, 시드 71에서 전체 랩 일괄 검사와 배포본용 기준 운전자의 기록이 각각 773.683333초와 773.877797초였다. [6ed2d0c의 러너](https://github.com/SaehwanPark/redline-fare/blob/6ed2d0c/dev/circuit/run.ts)는 출발 전 첫 틱에 인덱스만 설정한 투영점의 거리 0을 참조했다. 브라우저·구간 검사에서는 계측기가 20,716.894m로 초기화한 위치를 읽었다. [55aaab9](https://github.com/SaehwanPark/redline-fare/commit/55aaab9)에서 전체 랩 운전자도 같은 계측기의 위치를 사용한다. 주행 중 위치를 바꾸거나 게임의 기록을 수정하지 않았다. 초기값이 달라진 전체 랩 러너를 v3로 구분하고, 처음 설정한 채택 기준과 v2 결과도 남겼다.
+북쪽 순정 RR Classic, Sport, 키보드, 시드 71에서 전체 랩 일괄 검사와 배포본용 기준 운전자의 기록이 각각 773.683333초와 773.877797초였다. [6ed2d0c의 러너](https://github.com/SaehwanPark/drive-lets-drive/blob/6ed2d0c/dev/circuit/run.ts)는 출발 전 첫 틱에 인덱스만 설정한 투영점의 거리 0을 참조했다. 브라우저·구간 검사에서는 계측기가 20,716.894m로 초기화한 위치를 읽었다. [55aaab9](https://github.com/SaehwanPark/drive-lets-drive/commit/55aaab9)에서 전체 랩 운전자도 같은 계측기의 위치를 사용한다. 주행 중 위치를 바꾸거나 게임의 기록을 수정하지 않았다. 초기값이 달라진 전체 랩 러너를 v3로 구분하고, 처음 설정한 채택 기준과 v2 결과도 남겼다.
 
 ### 세 입력 방식 비교
 
@@ -175,7 +175,7 @@
 ## 배포 파일과 한계
 
 - Node 22.24.0과 26.15.1에서 `npm run verify`로 47개 파일, 207개 테스트를 통과했다. 개발 도구·MCP·모듈 경계 위반은 0건이다. 빌드 예산 검사 10.03MiB/20MiB, Chrome의 캐시를 끈 첫 화면은 양쪽 모두 HTTP 응답 9건, 네트워크 전송 2,170,489바이트였다. 첫 화면에서 코스 JSON과 라디오를 요청하지 않았다. Vite의 2,500kB 초과 청크 경고가 남는다.
-- [게임 코드 e15ea5a](https://github.com/SaehwanPark/redline-fare/commit/e15ea5a)로 만든 배포용 ZIP과 별도 Python QA ZIP은 파일 32개, 5,001,898바이트/50MiB다. SHA-256 `e34708733369f1f7d792c06b93b03d69df0f065a7ea1d12c69e71382c9795e84`로 두 ZIP 자체가 같았다. 별도 폴더에 9ef83d8을 풀고 Node 22에서 새로 설치해 만든 ZIP도 일치했다. JS·CSS 누락, 등록하지 않은 JS·CSS·WASM, 연결되지 않은 청크와 깨진 의존성 등 변형 7건을 거부했다.
+- [게임 코드 e15ea5a](https://github.com/SaehwanPark/drive-lets-drive/commit/e15ea5a)로 만든 배포용 ZIP과 별도 Python QA ZIP은 파일 32개, 5,001,898바이트/50MiB다. SHA-256 `e34708733369f1f7d792c06b93b03d69df0f065a7ea1d12c69e71382c9795e84`로 두 ZIP 자체가 같았다. 별도 폴더에 9ef83d8을 풀고 Node 22에서 새로 설치해 만든 ZIP도 일치했다. JS·CSS 누락, 등록하지 않은 JS·CSS·WASM, 연결되지 않은 청크와 깨진 의존성 등 변형 7건을 거부했다.
 - Chrome 두 경로에서 에셋 44건, 고지 6종, 지도·자료 목록과 라이선스 다운로드를 원본과 대조했다. [원자료 이용 조건](circuit-sources.md)을 참고한다. 화면에 쓰는 차량 미리보기는 주행용 메시에서 생성한 WebP다.
 - 42초의 주행 영상은 1920×1080, 60fps, 2,520프레임이다. 각 차종으로 한 장면씩 주행하고 120Hz 물리 두 틱당 한 프레임을 캡처했다. 엔진·노면음을 같은 계측값으로 합성한 48kHz 스테레오다. 이 영상의 인코딩 속도는 성능 판정에 사용하지 않았다.
 - 작업 범위는 Chrome과 웹 배포다. 실제 컨트롤러·휠, 다른 GPU와 운영체제, Steam 클라이언트·Steam Deck, Safari·Firefox, 실차 비교와 사람의 손맛·재미는 평가하지 않았다. 남쪽 복원판에는 소실 구간과 옛 시설의 추정이 포함된다. [코스 명칭·윤곽 및 차량 권리](circuit-sources.md#상업-출시-검토)의 판매 허락이나 Steam 심사·상점 등록은 진행하지 않았다.

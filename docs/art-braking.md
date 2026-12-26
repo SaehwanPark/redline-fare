@@ -1,8 +1,8 @@
 # 승차 때의 가속과 바퀴 회전 · 1.33.0
 
-[PR #126](https://github.com/SaehwanPark/redline-fare/pull/126) · [도시와 서킷의 노면](art-streets.md) · [판정 기준](artwork.md#criteria) · [직접 확인](#replay)
+[PR #126](https://github.com/SaehwanPark/drive-lets-drive/pull/126) · [도시와 서킷의 노면](art-streets.md) · [판정 기준](artwork.md#criteria) · [직접 확인](#replay)
 
-올드 시티에서 18km/h로 정차를 시작한 차가 0.3초 뒤 39km/h까지 빨라졌다. 실제 차체가 움직이는 동안 타이어는 멈춰 있었다. [#114](https://github.com/SaehwanPark/redline-fare/issues/114)의 1.32.1 후보를 거두고, 승차·하차와 기능 시험의 마지막 정차 동작을 함께 고쳤다.
+올드 시티에서 18km/h로 정차를 시작한 차가 0.3초 뒤 39km/h까지 빨라졌다. 실제 차체가 움직이는 동안 타이어는 멈춰 있었다. [#114](https://github.com/SaehwanPark/drive-lets-drive/issues/114)의 1.32.1 후보를 거두고, 승차·하차와 기능 시험의 마지막 정차 동작을 함께 고쳤다.
 
 ![올드 시티의 같은 승차 입력. 위는 1.32.0, 아래는 1.33.0. 각 줄의 세 화면은 0.3초 간격이다.](images/art/1.33.0/braking-webgpu.jpg)
 
@@ -15,7 +15,7 @@
 | 기존 계기판 km/h | 18 | 39 | 3 | 출발 후 | 출발 후 | 출발 후 |
 | 수정 후 km/h | 18 | 17 | 13 | 11 | 7 | 0 |
 
-[배포 코드 fdf9d8e](https://github.com/SaehwanPark/redline-fare/commit/fdf9d8e81a42de52cfb287c72160d1b90b875992)의 ZIP은 5,093,802바이트이며 SHA-256은 `3ea0218f0bee4ca732bc06d42315c80804f7715a3431d5a4fc92bc028ea9e0ac`이다. 뒤이은 자동 운전자와 재생 도구 변경 후에도 같은 ZIP을 얻었다. [시각 비교 20개](metrics/1.33.0-art.json.gz)와 [서킷 측정 원본](metrics/1.33.0-circuit-performance.json.gz)을 함께 보관한다.
+[배포 코드 fdf9d8e](https://github.com/SaehwanPark/drive-lets-drive/commit/fdf9d8e81a42de52cfb287c72160d1b90b875992)의 ZIP은 5,093,802바이트이며 SHA-256은 `3ea0218f0bee4ca732bc06d42315c80804f7715a3431d5a4fc92bc028ea9e0ac`이다. 뒤이은 자동 운전자와 재생 도구 변경 후에도 같은 ZIP을 얻었다. [시각 비교 20개](metrics/1.33.0-art.json.gz)와 [서킷 측정 원본](metrics/1.33.0-circuit-performance.json.gz)을 함께 보관한다.
 
 ## 2초 안에 어디까지 움직이는가
 

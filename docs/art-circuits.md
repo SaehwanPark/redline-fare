@@ -1,8 +1,8 @@
 # 노면과 서킷 환경 · 1.28.0
 
-[Phase 14 통과 조건](artwork.md#phase-14) · [PR #119](https://github.com/SaehwanPark/redline-fare/pull/119) · [물리 3 기준](art-rails.md) · [10장면과 도심 성능](metrics/1.28.0-art.json.gz) · [북쪽 성능](metrics/1.28.0-circuit-performance.json.gz) · [144조건 완주](metrics/1.28.0-art-laps.json.gz) · [노면·숲과 연속 틱](metrics/1.28.0-landscape.json.gz)
+[Phase 14 통과 조건](artwork.md#phase-14) · [PR #119](https://github.com/SaehwanPark/drive-lets-drive/pull/119) · [물리 3 기준](art-rails.md) · [10장면과 도심 성능](metrics/1.28.0-art.json.gz) · [북쪽 성능](metrics/1.28.0-circuit-performance.json.gz) · [144조건 완주](metrics/1.28.0-art-laps.json.gz) · [노면·숲과 연속 틱](metrics/1.28.0-landscape.json.gz)
 
-구현 [739b7f1](https://github.com/SaehwanPark/redline-fare/commit/739b7f16873e3d6fb3ed4dcad46fbbd96ebf62fc), Chrome 159.0.8154.108, Apple M3 Max, WebGPU·WebGL2. 서킷에서 1.27.1과 1.28.0 모두 물리 3, 시드 71을 사용했다. 첫 전송량 2,192,994바이트, 정적 파일 10.13MiB, ZIP 5,055,345바이트, SHA-256 `13f3a017f3529f62337708ce510d8134271e9fa7bf512f25685283027dc42392`. `npm run verify`에서 52개 파일의 221건과 모듈 경계·배포 분리 검사를 통과했다.
+구현 [739b7f1](https://github.com/SaehwanPark/drive-lets-drive/commit/739b7f16873e3d6fb3ed4dcad46fbbd96ebf62fc), Chrome 159.0.8154.108, Apple M3 Max, WebGPU·WebGL2. 서킷에서 1.27.1과 1.28.0 모두 물리 3, 시드 71을 사용했다. 첫 전송량 2,192,994바이트, 정적 파일 10.13MiB, ZIP 5,055,345바이트, SHA-256 `13f3a017f3529f62337708ce510d8134271e9fa7bf512f25685283027dc42392`. `npm run verify`에서 52개 파일의 221건과 모듈 경계·배포 분리 검사를 통과했다.
 
 [![Wippermann의 이름판과 150m 제동판을 양쪽에 설치한 주행 화면](images/art/1.28.0/wippermann.webp)](images/art/1.28.0/north-rise-webgpu.jpg)
 
@@ -38,7 +38,7 @@
 
 ### 접촉면과 실제 충격
 
-[물리 3을 분리한 PR #120](https://github.com/SaehwanPark/redline-fare/pull/120)에서 이음매에 걸리는 문제를 해결했다. 이번 PR의 기준은 그 뒤의 1.27.1이다. 8차종 일반 충돌 1,056조건과 직선 스침 3,456조건은 [기준 기록](art-rails.md)과 최초 접촉 틱·충격량·이후 속도와 자세·바퀴별 상태까지 같았다. 두 압축 파일 모두 바이트가 일치했다.
+[물리 3을 분리한 PR #120](https://github.com/SaehwanPark/drive-lets-drive/pull/120)에서 이음매에 걸리는 문제를 해결했다. 이번 PR의 기준은 그 뒤의 1.27.1이다. 8차종 일반 충돌 1,056조건과 직선 스침 3,456조건은 [기준 기록](art-rails.md)과 최초 접촉 틱·충격량·이후 속도와 자세·바퀴별 상태까지 같았다. 두 압축 파일 모두 바이트가 일치했다.
 
 [전체 벽의 거리 검사](../dev/art/rail-surface.ts)에서 세 코스의 10,509개 이음매마다 양쪽을 높이 18·61·101cm에서 검사했다. 200m 격자가 바뀌는 217곳에서는 양옆 1.2cm, 36cm 지점에도 표본을 두었다. 반지름 6cm인 구를 도로 쪽에서 벽까지 1cm 또는 벽 안쪽 4mm에 맞춘 뒤 가장 가까운 삼각형까지 거리를 실측했다. 오목한 코너에서는 옆 삼각형이 먼저 닿을 수 있다. 예상 거리를 한쪽 면의 법선만으로 정한 초기 검사에서 GP 11건과 북쪽 65건을 잘못 분류해 양쪽 실제 삼각형을 모두 대조했다.
 

@@ -1,6 +1,6 @@
 # 차량과 바퀴 · 1.27.0
 
-[계획과 통과 조건](artwork.md#phase-13) · [기준 1.26.0](art-baseline.md) · [PR #118](https://github.com/SaehwanPark/redline-fare/pull/118) · [차량별 기록](metrics/1.27.0-vehicles.json.gz) · [휠 이벤트](metrics/1.27.0-wheel-events.json.gz) · [10장면과 도심 성능](metrics/1.27.0-art.json.gz) · [북쪽 성능](metrics/1.27.0-circuit-performance.json.gz)
+[계획과 통과 조건](artwork.md#phase-13) · [기준 1.26.0](art-baseline.md) · [PR #118](https://github.com/SaehwanPark/drive-lets-drive/pull/118) · [차량별 기록](metrics/1.27.0-vehicles.json.gz) · [휠 이벤트](metrics/1.27.0-wheel-events.json.gz) · [10장면과 도심 성능](metrics/1.27.0-art.json.gz) · [북쪽 성능](metrics/1.27.0-circuit-performance.json.gz)
 
 2026-12-21에 Apple M3 Max와 Chrome 159.0.8154.108에서 측정했다. 구현 b4770a5, ZIP 5,038,124바이트, SHA-256 `6aa14c13b20c3a50949b5d470eefeb7ecc3e252b1743091d2e1c335e33939652`다. 도심 충돌체, 타이어·현가 설정, 120Hz 물리와 서킷 기록 버전 2는 그대로다.
 

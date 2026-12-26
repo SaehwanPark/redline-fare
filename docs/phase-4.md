@@ -1,6 +1,6 @@
 # Phase 4 · 같은 거리에서 비교한 주행 화면
 
-[개발 현황](https://github.com/SaehwanPark/redline-fare/issues/6) · [로드맵](roadmap.md) · [비교 방법](project-proposal.md#81-주행-스크린샷으로-비교하는-시각적-완성도)
+[개발 현황](https://github.com/SaehwanPark/drive-lets-drive/issues/6) · [로드맵](roadmap.md) · [비교 방법](project-proposal.md#81-주행-스크린샷으로-비교하는-시각적-완성도)
 
 **사람 주행 평가는 비동기·선택 사항이다.** 여기서는 Chrome 화면, 자동 주행과 렌더링 비용을 기록한다. 재미·멀미·선호도는 미판정이다. 사진과 비교작은 구도 참고용이며 배포물에 포함하지 않는다.
 
@@ -82,7 +82,7 @@ Chrome에서 아래 네 자료를 같은 표시 크기로 나란히 놓고 비�
 
 ## 주행 영상과 회전 시야
 
-[브로드와 파크웨이 60km/h 비교](https://github.com/SaehwanPark/redline-fare/releases/download/v1.0.0/broad-parkway-60.mp4) · [브로드 40·80·120km/h 비교](https://github.com/SaehwanPark/redline-fare/releases/download/v1.0.0/broad-40-80-120.mp4)
+[브로드와 파크웨이 60km/h 비교](https://github.com/SaehwanPark/drive-lets-drive/releases/download/v1.0.0/broad-parkway-60.mp4) · [브로드 40·80·120km/h 비교](https://github.com/SaehwanPark/drive-lets-drive/releases/download/v1.0.0/broad-40-80-120.mp4)
 
 두 영상은 v0.7.1의 동일 조건 비교용 무음 자료다. [v1.0.0 출시 검사](validation-1.0.0.md)와 구분한다.
 
@@ -146,7 +146,7 @@ Chrome에서 아래 네 자료를 같은 표시 크기로 나란히 놓고 비�
 
 ### 처음 여는 화면
 
-`npm run test:browser:cold`는 새 브라우저·빈 저장소에서 캐시와 서비스 워커를 끄고 첫 화면까지 Chrome의 `Network.loadingFinished.encodedDataLength`를 합산한다. 같은 실행에서 Resource Timing도 기록한다. v0.8.0에서 두 경로가 각각 7개 파일을 요청했고 Opus 요청은 없었다. 사용한 빌드가 같은지 확인할 때는 [공개 페이지](https://saehwanpark.github.io/redline-fare/)의 첨부 파일을 별도로 비교한다.
+`npm run test:browser:cold`는 새 브라우저·빈 저장소에서 캐시와 서비스 워커를 끄고 첫 화면까지 Chrome의 `Network.loadingFinished.encodedDataLength`를 합산한다. 같은 실행에서 Resource Timing도 기록한다. v0.8.0에서 두 경로가 각각 7개 파일을 요청했고 Opus 요청은 없었다. 사용한 빌드가 같은지 확인할 때는 [공개 페이지](https://saehwanpark.github.io/drive-lets-drive/)의 첨부 파일을 별도로 비교한다.
 
 | v0.8.0 | WebGPU 전송량(B) | WebGL2 전송량(B) | Resource Timing(B) |
 | --- | ---: | ---: | ---: |

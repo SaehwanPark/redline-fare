@@ -1,8 +1,8 @@
 # Legends 기록 도전 · Phase 24
 
-[이용법](circuit-driving.md#legends) · [통과 기준](legends.md#phase-24) · [원자료와 사양](legends-reference.md) · [검사 결과](data/legends/menu/) · [#141](https://github.com/SaehwanPark/redline-fare/issues/141)
+[이용법](circuit-driving.md#legends) · [통과 기준](legends.md#phase-24) · [원자료와 사양](legends-reference.md) · [검사 결과](data/legends/menu/) · [#141](https://github.com/SaehwanPark/drive-lets-drive/issues/141)
 
-1.40.0 · 2026-12-23 · [게임과 검사 18f6d7d](https://github.com/SaehwanPark/redline-fare/commit/18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8) · Apple M3 Max, macOS 27.3 arm64, Node 26.15.1, Rapier 0.21.0 단일 스레드, 데스크톱 Chrome 159.0.8154.113.
+1.40.0 · 2026-12-23 · [게임과 검사 18f6d7d](https://github.com/SaehwanPark/drive-lets-drive/commit/18f6d7dbbb971d5609c06b367dbf9b5cdda26bf8) · Apple M3 Max, macOS 27.3 arm64, Node 26.15.1, Rapier 0.21.0 단일 스레드, 데스크톱 Chrome 159.0.8154.113.
 
 ## 선택과 기록
 
@@ -53,7 +53,7 @@
 
 ![한국어 800×500 북쪽 완주 시 개인 최고와 메달, 실차와의 차이](data/legends/menu/finish.webp)
 
-[구간 검증](data/legends/menu/sections.json)은 GP 7곳, 북쪽 9곳, 남쪽 8곳의 24개 코너·섹터를 5대와 세 입력으로 각각 두 번 달렸다. 360쌍 모두 계측값과 틱, 입력과 차체 궤적 해시가 일치했다. 충돌·상한 개입·위치 보정과 개인 최고 기록 생성은 0건이다. [구간 전체 검사 3f6ed60](https://github.com/SaehwanPark/redline-fare/commit/3f6ed602f2d6a04087ed90956afa10f3f850cb43)은 검사 범위만 넓힌 커밋이다. 게임은 같다.
+[구간 검증](data/legends/menu/sections.json)은 GP 7곳, 북쪽 9곳, 남쪽 8곳의 24개 코너·섹터를 5대와 세 입력으로 각각 두 번 달렸다. 360쌍 모두 계측값과 틱, 입력과 차체 궤적 해시가 일치했다. 충돌·상한 개입·위치 보정과 개인 최고 기록 생성은 0건이다. [구간 전체 검사 3f6ed60](https://github.com/SaehwanPark/drive-lets-drive/commit/3f6ed602f2d6a04087ed90956afa10f3f850cb43)은 검사 범위만 넓힌 커밋이다. 게임은 같다.
 
 Chrome 800×500에서 WebGPU·WebGL2와 한국어·영어, 가상 표준 패드·키보드·마우스를 교차했다. 이 12건에 차종과 코스를 나눴다. 한국어는 면허 취득 전, 영어는 발급 후로 시작했다. 두 경우 모두 표준과 다른 개인 보조 설정을 넣어 고정 세팅과 분리되는지 확인했다. 첫 화면부터 차량과 연습 구간 선택, 유효 완주 2회, 같은 차로 타임 어택, 고스트 3종 전환, 일시정지와 종료, 다시 접속한 뒤 복구로 무효 처리하는 순서다.
 

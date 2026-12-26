@@ -1,10 +1,10 @@
 # 차선·전차 선로·서킷 안내 · 1.32.0
 
-[PR #125](https://github.com/SaehwanPark/redline-fare/pull/125) · [1.31.0의 강변과 교량](art-waterfront.md) · [10장면 판정 기준](art-baseline.md) · [도면·실측·입력과 화면 해시](metrics/1.32.0-streets.json.gz)
+[PR #125](https://github.com/SaehwanPark/drive-lets-drive/pull/125) · [1.31.0의 강변과 교량](art-waterfront.md) · [10장면 판정 기준](art-baseline.md) · [도면·실측·입력과 화면 해시](metrics/1.32.0-streets.json.gz)
 
 1.31.0의 파크웨이 역광 화면에서 보도 한쪽이 차로를 향해 뾰족하게 튀어나왔다. 브로드의 직선 구간에는 갈림길이나 신호가 없는 자리에도 횡단보도가 반복됐다. 같은 도로의 차로, 보도, 레일과 바퀴 자국을 함께 대조했다.
 
-[1e29e51](https://github.com/SaehwanPark/redline-fare/commit/1e29e514b338eee1713b599f49db6c1b07a1ff57)의 ZIP은 5,092,934바이트다. SHA-256은 `e7175bf0053e0acfbfc13da5644377b374505693dfb7ddd54e24b22b667dd244`이다. Apple M3 Max, Chrome 159.0.8154.113에서 두 경로 모두 품질 설정, 1280×720, DPR 1, 한국어 HUD를 사용했다. 비교 대상은 [19cf5c9](https://github.com/SaehwanPark/redline-fare/commit/19cf5c97c39882395eb5fbd56b4df94b34d13a9a)의 1.31.0이다.
+[1e29e51](https://github.com/SaehwanPark/drive-lets-drive/commit/1e29e514b338eee1713b599f49db6c1b07a1ff57)의 ZIP은 5,092,934바이트다. SHA-256은 `e7175bf0053e0acfbfc13da5644377b374505693dfb7ddd54e24b22b667dd244`이다. Apple M3 Max, Chrome 159.0.8154.113에서 두 경로 모두 품질 설정, 1280×720, DPR 1, 한국어 HUD를 사용했다. 비교 대상은 [19cf5c9](https://github.com/SaehwanPark/drive-lets-drive/commit/19cf5c97c39882395eb5fbd56b4df94b34d13a9a)의 1.31.0이다.
 
 ## 직선과 교차로
 
@@ -27,7 +27,7 @@
 - 비스듬히 만나는 다섯 곳에서 도색을 교차각의 이등분선 안쪽으로 제한했다. 흰 줄 58개가 줄었다. 각 접근로의 횡단보도와 정지선의 진행 방향 위치는 [회귀 검사](../tests/street-paint.test.ts)로 확인한다. [배수 띠와 진입부](../src/renderer/driveways.ts) 2,280조각의 윗면은 평지에서 1.8mm다. 틈으로 차가 드나드는 곳에 솟은 연석을 그리지 않는다.
 - [교차로](../src/renderer/road-deck.ts)마다 넓은 도로의 아스팔트를 유지하고 나머지 면을 잘라 맞췄다. 모서리는 접선과 곡면을 잇는다. [면적 대조](../dev/art/asphalt-audit.ts)는 완성된 다각형의 교집합을 별도로 계산한다. 306개 도로 사각형을 다시 덮었을 때 최대 오차는 6.83×10⁻¹²㎡ 미만이다. 이전 직사각형끼리 겹친 53,883.06㎡는 쌍별 합계라 한 지점을 여러 번 셀 수 있다.
 
-첫 시안 [f531e95](https://github.com/SaehwanPark/redline-fare/commit/f531e95d310283bad91d3f34ca440ddda6907333)는 13cm의 중앙선을 썼다. WebGL2의 합류로에서 명암 폭이 164.27에서 132.96으로 줄어 [시야 기준](art-baseline.md)을 통과하지 못했다. 고속도로의 선폭과 마모 후 남기는 반사 성분을 조정해 166.68로 회복했다. WebGPU는 156.32로 이전보다 약 4.8% 낮다.
+첫 시안 [f531e95](https://github.com/SaehwanPark/drive-lets-drive/commit/f531e95d310283bad91d3f34ca440ddda6907333)는 13cm의 중앙선을 썼다. WebGL2의 합류로에서 명암 폭이 164.27에서 132.96으로 줄어 [시야 기준](art-baseline.md)을 통과하지 못했다. 고속도로의 선폭과 마모 후 남기는 반사 성분을 조정해 166.68로 회복했다. WebGPU는 156.32로 이전보다 약 4.8% 낮다.
 
 ## 전차 선로와 포트홀
 

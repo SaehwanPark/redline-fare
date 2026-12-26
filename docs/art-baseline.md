@@ -1,6 +1,6 @@
 # 운전 화면과 충돌 기준선 · 1.26.0
 
-[계획](artwork.md) · [관찰 대상과 출처](art-reference.md) · [PR #117](https://github.com/SaehwanPark/redline-fare/pull/117) · [주행·카메라·프레임 원자료](metrics/1.26.0-art.json.gz) · [접촉 원자료](metrics/1.26.0-art-impacts.json.gz)
+[계획](artwork.md) · [관찰 대상과 출처](art-reference.md) · [PR #117](https://github.com/SaehwanPark/drive-lets-drive/pull/117) · [주행·카메라·프레임 원자료](metrics/1.26.0-art.json.gz) · [접촉 원자료](metrics/1.26.0-art-impacts.json.gz)
 
 ## #97 · #98 촬영
 
