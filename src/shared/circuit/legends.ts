@@ -1,9 +1,9 @@
+import { carName, type Legend } from '../fleet';
 import { cloneVehiclePreset, VEHICLE_PRESETS, type VehiclePreset } from '../presets';
 
 // The ID of the donor selects existing chassis defaults only. Circuit records
 // and the body builder use the independent, fixed specification below.
-export const legends = ['gt2', 'gt3', 'idr', 'one', 'evo'] as const;
-export type Legend = (typeof legends)[number];
+export { legends, type Legend } from '../fleet';
 export const records: Record<Legend, number> = {
   gt2: 403.3,
   gt3: 405.389,
@@ -17,7 +17,7 @@ export function legendPreset(model: Legend): VehiclePreset {
   if (model === 'idr') return electricPrototype();
   const turbo = model === 'gt2';
   const p = cloneVehiclePreset(VEHICLE_PRESETS.rr_classic);
-  p.name = turbo ? 'Flat Six Turbo · 2021' : 'Flat Six RS · 2026';
+  p.name = carName(model);
   p.massKg = turbo ? 1550 : 1530;
   p.halfWidthM = turbo ? 0.94 : 0.95;
   p.halfHeightM = 0.39;
@@ -82,7 +82,7 @@ export function legendPreset(model: Legend): VehiclePreset {
 
 function electricPrototype(): VehiclePreset {
   const p = cloneVehiclePreset(VEHICLE_PRESETS.awd_hatch);
-  p.name = 'Electric Prototype · 2019';
+  p.name = carName('idr');
   p.massKg = 1090;
   p.halfWidthM = 1.175;
   p.halfHeightM = 0.33;
@@ -158,7 +158,7 @@ function electricPrototype(): VehiclePreset {
 
 function sixHybrid(): VehiclePreset {
   const p = cloneVehiclePreset(VEHICLE_PRESETS.awd_rally);
-  p.name = 'V6 Hybrid · 2024';
+  p.name = carName('one');
   p.massKg = 1770;
   p.halfWidthM = 1.005;
   p.halfHeightM = 0.38;
@@ -249,7 +249,7 @@ function sixHybrid(): VehiclePreset {
 // describe mechanical output, not the electrical energy recovered on overrun.
 function sprintPrototype(): VehiclePreset {
   const p = cloneVehiclePreset(VEHICLE_PRESETS.awd_rally);
-  p.name = 'V4 Sprint · 2018';
+  p.name = carName('evo');
   p.massKg = 949;
   p.halfWidthM = 0.95;
   p.halfHeightM = 0.314;

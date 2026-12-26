@@ -1,3 +1,4 @@
+import { carName, sports } from './fleet';
 import {
   cloneVehiclePreset,
   VEHICLE_PRESET_ORDER,
@@ -11,7 +12,6 @@ export type MountainCar = VehicleId | MountainModel;
 
 interface Stock {
   base: VehicleId;
-  name: string;
   color: number;
   // Published dimensions in millimetres. Use separate tracks for the staggered wheel rig.
   body: readonly [number, number, number];
@@ -40,7 +40,6 @@ interface Stock {
 const specs: Record<MountainModel, Stock> = {
   gc8: {
     base: 'awd_rally',
-    name: 'Impreza WRX STi VI · GC8',
     color: 0x1449bd,
     body: [4350, 1690, 1405],
     wheelbase: 2520,
@@ -73,7 +72,6 @@ const specs: Record<MountainModel, Stock> = {
   },
   evo6: {
     base: 'awd_rally',
-    name: 'Lancer Evolution VI GSR',
     color: 0xe5e7e8,
     body: [4350, 1770, 1415],
     wheelbase: 2510,
@@ -107,7 +105,6 @@ const specs: Record<MountainModel, Stock> = {
   },
   r32: {
     base: 'fr_coupe',
-    name: 'Skyline GT-R · BNR32',
     color: 0x4a5263,
     body: [4545, 1755, 1340],
     wheelbase: 2615,
@@ -141,7 +138,6 @@ const specs: Record<MountainModel, Stock> = {
   },
   ae86: {
     base: 'fr_grand',
-    name: 'Trueno GT APEX · AE86',
     color: 0xc62e21,
     body: [4205, 1625, 1335],
     wheelbase: 2400,
@@ -175,7 +171,6 @@ const specs: Record<MountainModel, Stock> = {
   },
   nsx: {
     base: 'fr_coupe',
-    name: 'NSX · NA1',
     color: 0xf4bd17,
     body: [4430, 1810, 1170],
     wheelbase: 2530,
@@ -242,8 +237,8 @@ function build(id: MountainModel): VehiclePreset {
         }
       : {}),
   };
-  p.name = s.name;
-  p.description = s.name + ' · 5MT';
+  p.name = carName(id);
+  p.description = p.name + ' · 5MT';
   p.massKg = s.mass;
   p.halfLengthM = length / 2000;
   p.halfWidthM = width / 2000;
@@ -287,7 +282,7 @@ function build(id: MountainModel): VehiclePreset {
   return p;
 }
 
-export const mountainModels = Object.keys(specs) as MountainModel[];
+export const mountainModels = sports;
 export const mountainOrder: readonly MountainCar[] = [...VEHICLE_PRESET_ORDER, ...mountainModels];
 const fleet = new Map<MountainCar, VehiclePreset>();
 for (const id of VEHICLE_PRESET_ORDER) fleet.set(id, VEHICLE_PRESETS[id]);
