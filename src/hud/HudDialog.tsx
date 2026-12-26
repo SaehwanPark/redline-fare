@@ -1,3 +1,4 @@
+import { moveInMenu, watchPad } from '../input/gamepad-menu';
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 
@@ -9,6 +10,8 @@ interface HudDialogProps {
 
 export function HudDialog({ titleId, children, onDismiss }: HudDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const dismiss = useRef(onDismiss);
+  dismiss.current = onDismiss;
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -16,7 +19,18 @@ export function HudDialog({ titleId, children, onDismiss }: HudDialogProps) {
     dialog.showModal();
     // A scrollable garage is itself focusable in some browsers.
     dialog.querySelector('button')?.focus({ preventScroll: true });
-    return () => dialog.close();
+    const unwatch = watchPad((pressed) =>
+      moveInMenu(
+        dialog,
+        pressed,
+        () => dismiss.current(),
+        () => dialog.querySelector('button')?.focus(),
+      ),
+    );
+    return () => {
+      unwatch();
+      dialog.close();
+    };
   }, []);
 
   return (

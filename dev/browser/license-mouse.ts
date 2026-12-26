@@ -70,6 +70,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await page.screenshot({ path: dir + (fallback ? '/gl' : '/gpu') + '-instructions.png' });
     await press('.dc-panel .dc-actions button:last-child');
     await ready('[data-license=learner]');
+    await press('.title-city');
     await press('.title-drive');
     await ready('[data-section=launch]');
     await play(skills.frames);

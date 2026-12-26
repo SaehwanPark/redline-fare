@@ -18,15 +18,13 @@
     linear-gradient(0deg, rgba(7, 12, 24, 0.86), transparent 25%);
 }
 .title-content {
-  --title-width: min(39vw, 69vh, 650px);
-  width: max-content;
-  max-width: 88vw;
-  min-width: var(--title-width);
-  margin-bottom: 3vh;
+  --title-width: min(42vw, 66vh, 525px);
+  width: var(--title-width);
+  margin-bottom: 5vh;
 }
 .title-content h1 {
-  width: var(--title-width);
-  margin: 0 0 clamp(24px, 7vh, 80px);
+  width: min(96%, 46vh);
+  margin: 0 0 3.6vh;
   line-height: 0;
 }
 .title-content img {
@@ -34,81 +32,115 @@
   height: auto;
   filter: drop-shadow(0 0.045em 0 #11182c) drop-shadow(0 0.16em 0.34em #07142a4d);
 }
-.title-menu {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-.title-license {
-  font-size: clamp(14px, 2vh, 19px);
-  font-weight: 750;
-  color: #bffff0;
-  text-shadow: 0 1px 5px #061324;
+.title-menu,
+.title-routes {
+  display: grid;
+  gap: clamp(6px, 1vh, 12px);
 }
 .title-menu button {
+  cursor: pointer;
   font-family: inherit;
   display: flex;
   align-items: center;
-  gap: 14px;
-  line-height: 1;
-  cursor: pointer;
   border: 0;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-.title-drive {
-  color: #111b2a;
-  background: #ffce36;
-  border-radius: 8px;
-  width: min(100%, clamp(246px, 38vh, 320px));
-  white-space: nowrap;
-  height: clamp(50px, 8vh, 75px);
-  padding: 0 18px;
-  box-shadow:
-    0 4px 0 #ce8418,
-    0 12px 32px #0004;
-  font-size: clamp(19px, 2.8vh, 28px);
+.title-routes h2 {
+  font-size: clamp(20px, 3.5vh, 37px);
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+  text-shadow: 0 2px 5px #051022;
+  margin: 0;
 }
-.title-drive:hover,
-.title-drive:focus-visible {
-  background: #ffdf71;
+.title-routes h2 span {
+  font-size: 0.65em;
+  font-weight: 650;
 }
-.title-drive:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #ce8418;
+.title-license {
+  color: #97ffed;
+  font-size: clamp(14px, 1.85vh, 20px);
+  font-weight: 750;
+  text-shadow: 0 2px 4px #061324;
+  margin-bottom: 0.4em;
 }
-.title-drive svg {
-  width: 24px;
+.title-routes button {
+  color: #fffcf1;
+  background: linear-gradient(105deg, #0f2035f7, #101e35ed);
+  border: 1px solid #cfeaff55;
+  border-radius: 9px;
+  width: 100%;
+  min-height: clamp(51px, 8.2vh, 91px);
+  padding: 0.36em 0.83em;
+  gap: 0.8em;
+  text-align: left;
+  font-size: clamp(18px, 2.65vh, 29px);
+  line-height: 1.1;
+  box-shadow: 0 3px 10px #05122b40;
+}
+.title-routes svg {
+  width: 1.4em;
+  color: #8ef5de;
+  flex-shrink: 0;
+}
+.title-routes small {
+  display: block;
+  margin-top: 0.27em;
+  color: #bed3ea;
+  font-size: clamp(12px, 1.63vh, 18px);
+  font-weight: 650;
 }
 .title-menu kbd {
   margin-left: auto;
   font:
-    700 13px/1 Figtree,
+    750 clamp(12px, 1.65vh, 18px)/1 Figtree,
     sans-serif;
   border: 1px solid currentColor;
-  padding: 5px 7px;
+  padding: 0.4em 0.6em;
+  min-width: 2em;
   border-radius: 5px;
-  opacity: 0.8;
+  text-align: center;
+}
+.title-routes .title-center,
+.title-routes .title-back {
+  background: #061226c9;
+  margin-top: 1.4vh;
+  font-size: clamp(16px, 2.18vh, 24px);
+  min-height: clamp(44px, 6.9vh, 76px);
+  padding-inline: 1em;
+}
+.title-center svg,
+.title-back svg {
+  color: #ffd563;
+}
+.title-routes button:hover,
+.title-routes button:focus {
+  background: #ffd053;
+  color: #0e1a2e;
+  border-color: #ffe9a6;
+}
+.title-routes button:is(:hover, :focus) :is(small, svg) {
+  color: #213450;
+}
+.title-menu button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 .title-links {
   display: flex;
-  gap: clamp(12px, 1.5vw, 32px);
   align-items: center;
+  gap: clamp(10px, 2vw, 34px);
 }
 .title-link {
   color: #fff9e9;
-  padding: 15px 4px;
+  padding: 0.65em 3px;
   background: transparent;
-  font-size: clamp(17px, 2.4vh, 24px);
+  font-size: clamp(15px, 2.05vh, 23px);
+  text-shadow: 0 2px 5px #051022;
 }
-.title-link:hover,
-.title-link:focus-visible {
-  color: #ffce36;
-}
-.title-menu button:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 6px;
+.title-link:is(:hover, :focus) {
+  color: #ffdb68;
 }
 .title-warning {
   position: absolute;
@@ -157,80 +189,45 @@
   background: #ffce36;
   height: 2px;
 }
-@media (max-width: 800px) {
-  .title-drive {
-    width: var(--title-width);
-    padding: 0 14px;
+@media (max-width: 900px), (max-height: 590px) {
+  .title-content {
+    --title-width: min(47vw, 66vh);
   }
-  .title-drive kbd {
-    display: none;
+  .title-bottom {
+    bottom: 2.8vh;
   }
   .title-location {
     display: none;
   }
-  .title-content {
-    --title-width: min(54vw, 65vh);
-  }
-}
-
-@media (max-width: 970px), (max-height: 550px) {
-  .title-links {
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .title-links .title-link {
-    font-size: 16px;
-    gap: 6px;
-    padding-inline: 2px;
-  }
-}
-.title-secondary .title-link {
-  font-size: clamp(16px, 2.2vh, 21px);
-  padding: 10px 14px;
-  border: 1px solid #fff6;
-  background: #0c1729cc;
-  border-radius: 8px;
-}
-@media (max-height: 600px) {
-  .title-menu {
-    gap: 6px;
-  }
   .title-content h1 {
-    margin-bottom: 16px;
+    width: min(85%, 42vh);
+    margin-bottom: 2.2vh;
   }
 }
-.title-secondary {
-  display: flex;
-  max-width: 100%;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  white-space: nowrap;
-}
-.title-menu .title-track {
-  color: #86f4db;
-  border-color: #72dbc9;
-  gap: 9px;
-}
-.title-track i {
-  display: block;
-  width: 1.3em;
-  height: 0.9em;
-  transform: skew(-12deg);
-  background: repeating-conic-gradient(currentColor 0 25%, transparent 25% 50%) 0 0/0.45em 0.45em;
-}
-@media (max-width: 900px) {
-  .title-secondary .title-link {
-    padding-inline: 10px;
+@media (max-height: 490px) {
+  .title-content h1 {
+    width: 32vh;
+    margin-bottom: 7px;
+  }
+  .title-routes button {
+    min-height: 0;
+    padding-block: 4px;
+  }
+  .title-bottom {
+    display: none;
+  }
+  .title-content {
+    margin: 0;
+  }
+  .title-screen {
+    overflow: auto;
+    align-items: safe center;
   }
 }
-.title-menu .title-pass {
-  color: #ffdc8c;
-  border-color: #ffca5c;
-}
-@media (max-width: 900px) {
-  .title-secondary .title-link {
-    font-size: 15px;
-    gap: 6px;
-  }
+.title-screen [data-pad]:focus,
+.hud-modal-backdrop [data-pad]:focus,
+.mp-menu [data-pad]:focus,
+.dc-panel [data-pad]:focus {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }

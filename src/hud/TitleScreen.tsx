@@ -1,5 +1,5 @@
-import { useLayoutEffect } from 'preact/hooks';
-import { connectedPad, watchPad } from '../input/gamepad-menu';
+import { useLayoutEffect, useRef } from 'preact/hooks';
+import { connectedPad, moveInMenu, watchPad } from '../input/gamepad-menu';
 import { tripCount, useText } from './messages';
 import { LanguagePicker } from './LanguagePicker';
 import type { HudSnapshot } from '../shared/types';
@@ -13,77 +13,129 @@ export function TitleScreen({
   snapshot: Readonly<HudSnapshot>;
   actions: HudActions;
 }) {
-  const panel = snapshot.panel;
-  useLayoutEffect(() => {
-    if (!panel)
-      return watchPad((pressed) => {
-        if (pressed & 4) actions.onCircuit();
-      });
-  }, [actions, panel]);
+  const { panel, titleEntry, license } = snapshot;
+  const menu = useRef<HTMLElement>(null);
+  const lastPanel = useRef(panel);
+  const city = titleEntry === 'drive' || titleEntry === 'garage';
   const t = useText();
+  const pad = !!connectedPad();
+  const stage =
+    license === 'issued' ? t('Licensed') : license === 'skills' ? t('Skills passed') : t('Learner');
+  const next =
+    license === 'issued'
+      ? t('Start shift')
+      : license === 'skills'
+        ? t('Road test')
+        : t('Start skills test');
+  useLayoutEffect(() => {
+    const root = menu.current;
+    const prior = lastPanel.current;
+    lastPanel.current = panel;
+    if (!root || panel) return;
+    // The controller recreates the title after a drive. A modal, on the
+    // other hand, can restore its own opener while the title stays mounted.
+    if (!prior || prior === 'garage' || !root.contains(document.activeElement))
+      root.querySelector<HTMLButtonElement>('.title-' + titleEntry)?.focus({ preventScroll: true });
+    return watchPad((pressed) => {
+      if (pressed & 4) actions.onCircuit();
+      else if (pressed & 8) actions.onMountain();
+      else
+        moveInMenu(root, pressed, actions.onTitleBack, city ? actions.onStart : actions.onCityMenu);
+    });
+  }, [actions, panel, titleEntry, city]);
   const issue = snapshot.phase2?.progression?.saveIssue;
   const rides = snapshot.phase2?.dispatch.completedCalls ?? 0;
   return (
-    <main class="title-screen hud-interactive" aria-label={t('Main menu')}>
+    <main ref={menu} class="title-screen hud-interactive" aria-label={t('Main menu')}>
       <LanguagePicker value={snapshot.settings.language} change={actions.onChangeSettings} />
       <div class="title-content" data-license={snapshot.license}>
         <h1>
           <img src="./redline-fare.svg" alt="Redline Fare" width="439" height="220" />
         </h1>
         <nav class="title-menu" aria-label={t('Driving menu')}>
-          {snapshot.license !== 'issued' && (
-            <div class="title-license">
-              {t('Driver license')} · {snapshot.license === 'learner' ? 1 : 2} / 2
+          {city ? (
+            <div key="city" class="title-routes">
+              <h2>
+                {t('City driving')} <span>{t('Philadelphia')}</span>
+              </h2>
+              <div class="title-license">
+                {t('Driver license')} · {stage}
+                {license !== 'issued' && ' · ' + (license === 'learner' ? '1 / 2' : '2 / 2')}
+              </div>
+              <button
+                class="title-drive"
+                aria-label={next}
+                onClick={actions.onStart}
+                aria-keyshortcuts="Enter"
+              >
+                <RouteIcon name="drive" />
+                <span>
+                  {next}
+                  <small>{license === 'issued' ? t('Passenger trips') : t('Driving center')}</small>
+                </span>
+                <kbd aria-hidden="true">{pad ? 'A' : 'Enter'}</kbd>
+              </button>
+              <button
+                class="title-garage"
+                aria-label={t('Garage')}
+                onClick={actions.onToggleGarage}
+                aria-keyshortcuts="G"
+              >
+                <RouteIcon name="garage" />
+                <span>
+                  {t('Garage')}
+                  <small>{t('Vehicles & upgrades')}</small>
+                </span>
+                <kbd aria-hidden="true">G</kbd>
+              </button>
+              <button class="title-back" onClick={actions.onTitleBack} aria-keyshortcuts="Escape">
+                <RouteIcon name="back" />
+                {t('Main menu')} <kbd aria-hidden="true">{pad ? 'B' : 'Esc'}</kbd>
+              </button>
+            </div>
+          ) : (
+            <div key="routes" class="title-routes">
+              <button
+                class="title-city"
+                aria-label={t('City driving')}
+                aria-keyshortcuts="Enter"
+                onClick={actions.onCityMenu}
+              >
+                <RouteIcon name="city" />
+                <span>
+                  {t('City driving')}
+                  <small>{t('Philadelphia')}</small>
+                </span>
+                <kbd aria-hidden="true">{pad ? 'A' : 'Enter'}</kbd>
+              </button>
+              <button class="title-track" aria-keyshortcuts="C" onClick={actions.onCircuit}>
+                <RouteIcon name="track" />
+                <span>
+                  {t('Circuit driving')}
+                  <small>{t('Nürburgring')}</small>
+                </span>
+                <kbd aria-hidden="true">{pad ? 'X' : 'C'}</kbd>
+              </button>
+              <button class="title-pass" aria-keyshortcuts="H" onClick={actions.onMountain}>
+                <RouteIcon name="pass" />
+                <span>
+                  {t('Mountain Pass')}
+                  <small>{t('Mount Haruna')}</small>
+                </span>
+                <kbd aria-hidden="true">{pad ? 'Y' : 'H'}</kbd>
+              </button>
+              <button class="title-center" onClick={actions.onPractice}>
+                <RouteIcon name="center" />
+                <span>
+                  {t('Driving practice')}
+                  <small>
+                    {t('Free practice')} · {stage}
+                  </small>
+                </span>
+              </button>
             </div>
           )}
-          <button
-            type="button"
-            class="title-drive"
-            onClick={actions.onStart}
-            aria-keyshortcuts="Enter"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 4h5l7 8-7 8H3l7-8zm8 0h5l7 8-7 8h-5l7-8z" fill="currentColor" />
-            </svg>
-            {snapshot.license === 'issued'
-              ? t('Start shift')
-              : snapshot.license === 'skills'
-                ? t('Road test')
-                : t('Start skills test')}{' '}
-            <kbd aria-hidden="true">Enter</kbd>
-          </button>
-          <div class="title-secondary">
-            <button type="button" class="title-link title-center" onClick={actions.onPractice}>
-              {snapshot.license === 'issued' ? t('Driving center') : t('Free practice')}
-            </button>
-            <button
-              type="button"
-              class="title-link title-track"
-              onClick={actions.onCircuit}
-              aria-keyshortcuts="C"
-            >
-              <i aria-hidden="true" />
-              {snapshot.settings.language === 'ko' ? '서킷 주행' : 'Circuit driving'}{' '}
-              <kbd aria-hidden="true">{connectedPad() ? 'X' : 'C'}</kbd>
-            </button>
-            <button
-              class="title-link title-pass"
-              type="button"
-              aria-keyshortcuts="H"
-              onClick={actions.onMountain}
-            >
-              {snapshot.settings.language === 'ko' ? '산길 주행' : 'Mountain Pass'} <kbd>H</kbd>
-            </button>
-          </div>
           <div class="title-links">
-            <button
-              type="button"
-              class="title-link"
-              onClick={actions.onToggleGarage}
-              aria-keyshortcuts="G"
-            >
-              {t('Garage')} <kbd aria-hidden="true">G</kbd>
-            </button>
             <button type="button" class="title-link" onClick={actions.onOpenSettings}>
               {t('Settings')}
             </button>
@@ -129,5 +181,30 @@ export function TitleScreen({
         </div>
       </footer>
     </main>
+  );
+}
+
+const signs = {
+  city: 'M2 21h24M4 21V8h7v13m0-17h8v17m0-10h5v10M7 12h1m-1 4h1m7-8h1m-1 4h1m-1 4h1',
+  track: 'M4 23V3m0 1h19l-4 5 4 5H4M10 4v10m6-10v10M4 9h15',
+  pass: 'M1 21 11 4l10 17H1Zm14-10 4-5 8 15h-6M7 11l4 2 4-2',
+  drive: 'm4 5 8 8-8 8m10-16 8 8-8 8',
+  garage: 'M2 22V10l12-7 12 7v12M7 22V11h14v11M7 15h14M7 19h14',
+  center: 'M3 22h22M7 22 12 4h4l5 18M11 9h6M9 16h10',
+  back: 'm11 5-8 8 8 8M3 13h21',
+};
+function RouteIcon({ name }: { name: keyof typeof signs }) {
+  return (
+    <svg
+      viewBox="0 0 28 26"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d={signs[name]} />
+    </svg>
   );
 }

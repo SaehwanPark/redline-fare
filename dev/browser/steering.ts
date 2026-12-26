@@ -126,6 +126,7 @@ export async function checkMouseGauge(
       );
       await useLicense(page);
       await page.goto(url);
+      await page.locator('.title-city').click();
       await page.locator('.title-drive').click();
       const gauge = page.locator('.hud-steering');
       await gauge.waitFor();
@@ -164,7 +165,12 @@ export async function checkMouseGauge(
           return Array.from(document.querySelectorAll('.hud-tacho,.hud-map,.hud-top-row')).every(
             (other) => {
               const b = other.getBoundingClientRect();
-              return b.right <= box.left || b.left >= box.right || b.bottom <= box.top;
+              return (
+                b.right <= box.left ||
+                b.left >= box.right ||
+                b.bottom <= box.top ||
+                b.top >= box.bottom
+              );
             },
           );
         }),

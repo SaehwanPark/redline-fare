@@ -74,4 +74,5 @@ export async function start(page: Page, url: string) {
   await page.goto(url);
   await page.locator('.title-menu').waitFor({ state: 'attached' });
   await page.keyboard.press('Enter');
+  await page.locator('.title-drive').press('Enter');
 }

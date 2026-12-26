@@ -1,3 +1,4 @@
+import { clickDrive } from './start-shift';
 import { graphicsError } from './graphics-errors';
 import { useLicense } from './licensed';
 import assert from 'node:assert/strict';
@@ -32,7 +33,7 @@ async function run(
   await page.addInitScript(installClock, 1000 / 60);
   await useLicense(page);
   await page.goto(url + '?view=' + view.id + '&camera=' + variant + (backend ? '&pins' : ''));
-  await page.locator('.title-drive').evaluate((button: HTMLButtonElement) => button.click());
+  await clickDrive(page);
   await page.locator('.hud-speed').waitFor({ state: 'attached' });
   const samples: Frame[] = [];
   const pins = [];

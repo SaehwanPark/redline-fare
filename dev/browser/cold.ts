@@ -48,7 +48,7 @@ async function measure(url: string, fallback: boolean, source: string) {
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
     await page.goto(url);
     await page.locator('#canvas-root canvas').waitFor();
-    await page.locator('.title-drive').waitFor();
+    await page.locator('.title-city,.title-drive').waitFor();
     await page.waitForLoadState('networkidle');
     const { backend, timingBytes, isolated } = await page.evaluate(() => {
       const canvas = document.querySelector<HTMLCanvasElement>('#canvas-root canvas')!;

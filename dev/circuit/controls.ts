@@ -90,6 +90,15 @@ async function check(url: string, fallback: boolean) {
     await tap(15);
     assert.equal(await page.textContent('.ct-track-name h1'), 'Nordschleife');
     await tap(13);
+    const map = page.locator('.map-switch input');
+    if (await map.count()) {
+      assert(await map.evaluate((el) => el === document.activeElement));
+      await tap(0);
+      assert(!(await map.isChecked()));
+      await tap(0);
+      assert(await map.isChecked());
+      await tap(13);
+    }
     await tap(14);
     await page.waitForSelector('.ct-drills');
     await tap(13);

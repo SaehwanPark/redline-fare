@@ -39,11 +39,11 @@ const probe: Plugin = {
         src.replace(
           '      const perf = renderer.renderFrame(',
           `
-      if (!title && (!window.driveCity || window.driveHooks.renderer!==renderer)) {
+      if (window.driveHooks?.renderer!==renderer) {
         window.driveHooks={sim,renderer,draw:()=>refreshHud(true)};
         window.driveMask=()=>mask(renderer);
-        window.driveCity={time:stage=>citySim.setTimeOfDay(stage)};
       }
+      if(!title&&!window.driveCity)window.driveCity={time:stage=>citySim.setTimeOfDay(stage)};
       const perf = renderer.renderFrame(`,
         )
       );

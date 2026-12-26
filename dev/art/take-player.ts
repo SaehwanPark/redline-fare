@@ -1,3 +1,4 @@
+import { clickDrive } from '../browser/start-shift';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { courses } from '../../src/shared/circuit/setup';
@@ -38,7 +39,7 @@ export async function player(page: Page, url: string, archive: Archive, take: Re
   const done = await observe(page, url, !!view, true);
   await page.goto(url);
   if (view) {
-    await page.locator('.title-drive').evaluate((button: HTMLButtonElement) => button.click());
+    await clickDrive(page);
     await page.locator('.hud-speed').waitFor({ state: 'attached' });
   } else {
     await page.click('.title-track');

@@ -1,3 +1,4 @@
+import { moveInMenu, watchPad } from './input/gamepad-menu';
 import { render } from 'preact';
 import { openCenter } from './center';
 import { openRoad } from './road-session';
@@ -51,12 +52,32 @@ export async function runSchool(
       license: read().license,
       pausedShift,
     };
-    const dispose =
+    const session =
       page === 'road'
         ? await openRoad(canvas, hud, settings, actions)
         : await openCenter(canvas, hud, settings, read(), page === 'practice', actions);
+    // Both exams and practice share the same panel. Only let the
+    // controller navigate it when driving inputs are suspended.
+    const back = () => go('home');
+    const unwatch = watchPad((pressed) => {
+      const panel = hud.querySelector('.dc-panel');
+      if (panel)
+        moveInMenu(panel, pressed, back, () =>
+          panel.querySelector<HTMLButtonElement>('.dc-main')?.click(),
+        );
+      else if (pressed & (1 << 9)) session.toggle();
+    });
+    const dismiss = (e: KeyboardEvent) => {
+      if (e.code === 'Escape' && !e.repeat && hud.querySelector('.dc-panel')) {
+        e.preventDefault();
+        back();
+      }
+    };
+    window.addEventListener('keydown', dismiss, true);
     page = await next;
-    dispose();
+    window.removeEventListener('keydown', dismiss, true);
+    unwatch();
+    session.dispose();
     render(null, hud);
   }
   const url = new URL(location.href);

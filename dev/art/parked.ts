@@ -1,3 +1,4 @@
+import { clickDrive } from '../browser/start-shift';
 import { graphicsError } from '../browser/graphics-errors';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -77,7 +78,7 @@ async function check(page: Page, car: (typeof cars)[number], fallback: boolean) 
   await page.addInitScript(installClock, 1000 / 60);
   const stop = await observe(page, url, true);
   await page.goto(url);
-  await page.locator('.title-drive').waitFor({ state: 'attached' });
+  await page.locator('.title-city,.title-drive').waitFor({ state: 'attached' });
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => window.replayKeys(['']));
   assert(await page.evaluate(() => !!window.zipRenderer && !!window.stanceCity), 'Lost car probe');
@@ -85,7 +86,7 @@ async function check(page: Page, car: (typeof cars)[number], fallback: boolean) 
   const frames = [];
   for (const view of ['title', 'drive']) {
     if (view === 'drive') {
-      await page.locator('.title-drive').evaluate((el: HTMLButtonElement) => el.click());
+      await clickDrive(page);
       await page.locator('.hud-speed').waitFor({ state: 'attached' });
       for (let i = 0; i < 4; i++) await page.evaluate(() => window.replayKeys(Array(16).fill('')));
     }

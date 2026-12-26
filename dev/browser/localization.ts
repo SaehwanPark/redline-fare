@@ -52,7 +52,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await page.screenshot({ path: prefix + '-' + name + '.png' });
   };
   async function checkLanguage(ko: boolean) {
-    await button(ko ? '기능 시험 시작' : 'Start skills test').waitFor();
+    await button(ko ? '도심 주행' : 'City driving').waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), ko ? 'ko' : 'en');
     await page.getByRole('img', { name: ko ? '3D 주행 화면' : '3D driving viewport' }).waitFor();
     assert.equal(await button(ko ? '한국어' : 'English').getAttribute('aria-pressed'), 'true');
@@ -85,6 +85,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await button('완료').click();
     await page.reload();
     await checkLanguage(true);
+    await button('도심 주행').click();
     await button('차고').click();
     await dialog.getByText('스포츠 스프링', { exact: true }).waitFor();
     await snap('garage');

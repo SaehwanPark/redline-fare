@@ -248,6 +248,7 @@ async function bootstrap(): Promise<void> {
   const hudSnapshot: HudSnapshot = {
     license: savedProgression.license,
     onTitle: !!title,
+    titleEntry: 'city',
     mousePosition: 0,
     frontWheelRad: 0,
     speedKmh: 0,
@@ -360,10 +361,18 @@ async function bootstrap(): Promise<void> {
     refreshHud(true);
   };
 
+  const selectTitle = (entry: HudSnapshot['titleEntry']) => {
+    hudSnapshot.titleEntry = entry;
+    refreshHud(true);
+  };
+
   const toggleGarage = (): void => {
     if (!citySim) return;
     if (panel === 'garage') closePanel();
-    else if (!panel || panel === 'pause') openPanel('garage');
+    else if (!panel || panel === 'pause') {
+      if (title) hudSnapshot.titleEntry = 'garage';
+      openPanel('garage');
+    }
   };
 
   function applyControls(value: DriverSettings) {
@@ -490,19 +499,25 @@ async function bootstrap(): Promise<void> {
     onMenuKey: (event) => {
       if (switching) return true;
       if (!title && !panel) return false;
-      if (event.repeat) return true;
+      if (event.repeat) {
+        if (event.code === 'Enter') event.preventDefault();
+        return true;
+      }
       if (event.code === 'KeyG') toggleGarage();
       else if (panel) {
         if (event.code === 'KeyP') closePanel();
         else if (panel === 'pause' && event.code === 'KeyR') resetVehicle();
         else if (panel === 'pause' && event.code === 'KeyM') toggleMute();
-      } else if (event.code === 'KeyH') void visitSchool('mountain');
+      } else if (event.code === 'Escape') selectTitle('city');
+      else if (event.code === 'KeyH') void visitSchool('mountain');
       else if (event.code === 'KeyC') void visitSchool('circuit');
-      else if (event.code === 'KeyF') {
+      else if (event.code === 'KeyF' && licensed()) {
         startShift();
         acceptOrRequestCall();
-      } else if (event.code === 'Enter' && !(event.target instanceof HTMLButtonElement))
-        startShift();
+      } else if (event.code === 'Enter' && !(event.target instanceof HTMLButtonElement)) {
+        if (hudSnapshot.titleEntry === 'drive' || hudSnapshot.titleEntry === 'garage') startShift();
+        else selectTitle('drive');
+      }
       return true;
     },
     onUserGesture: () => {
@@ -516,6 +531,16 @@ async function bootstrap(): Promise<void> {
   // Keep the shift simulation frozen, including the original offer and its RNG.
   const visitSchool = async (page: SchoolPage | 'circuit' | 'mountain', skip = false) => {
     if (switching || !citySim || activeScene !== 'philly' || !renderer) return;
+    if (title) {
+      hudSnapshot.titleEntry =
+        page === 'circuit'
+          ? 'track'
+          : page === 'mountain'
+            ? 'pass'
+            : page === 'practice'
+              ? 'center'
+              : 'drive';
+    }
     const before = savedProgression;
     switching = true;
     audio.setPaused(true);
@@ -572,6 +597,8 @@ async function bootstrap(): Promise<void> {
   };
 
   const hud = new HudController(hudRoot, {
+    onCityMenu: () => selectTitle('drive'),
+    onTitleBack: () => selectTitle('city'),
     onStart: startShift,
     onMountain: () => void visitSchool('mountain'),
     onCircuit: () => void visitSchool('circuit'),

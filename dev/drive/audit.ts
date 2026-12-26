@@ -28,11 +28,15 @@ for (const name of readdirSync(dir).filter((f) => f.endsWith('-60.json.gz'))) {
   dt.sort((a, b) => a - b);
   const at = (q: number) => +dt[Math.ceil(dt.length * q) - 1]!.toFixed(3);
   assert(total >= 60000 - 1e-6 && Math.abs(total - summary.elapsed) < 1e-6);
-  assert(
-    summary.ticks >= 7200 &&
-      last - frames[1]! <= summary.ticks &&
-      last - frames[1]! >= summary.ticks - 6,
-  );
+  if (summary.route === 'title') {
+    assert.equal(summary.ticks, 0);
+    assert.equal(last, 0);
+  } else
+    assert(
+      summary.ticks >= 7200 &&
+        last - frames[1]! <= summary.ticks &&
+        last - frames[1]! >= summary.ticks - 6,
+    );
   assert(summary.ticks <= total * 0.12 + 1.01);
   assert.deepEqual([at(0.95), at(0.99), calls], [summary.p95, summary.p99, summary.peak]);
   assert(at(0.95) <= 17 && at(0.99) <= 33.4);

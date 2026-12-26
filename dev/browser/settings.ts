@@ -33,7 +33,7 @@ function observeTrack() {
 // The initial WebGPU title settles once after the first queue submission.
 // Measure changes separately from the initial PMREM and title draws.
 async function waitForTitle(page: Page) {
-  await page.locator('.title-drive').waitFor();
+  await page.locator('.title-city,.title-drive').waitFor();
   await page.evaluate(async () => {
     for (let i = 0; i < 12; i++) await new Promise(requestAnimationFrame);
   });
@@ -113,7 +113,12 @@ await chromeBuild(async (browser, url, fallback) => {
     assert.equal(performance.hudHeight, quality.hudHeight);
     await radio('Performance').check();
     await page.keyboard.press('n');
-    assert(!(await page.getByRole('checkbox').isChecked()));
+    assert(
+      !(await page.getByRole('checkbox', { name: 'Show route arrows on the road' }).isChecked()),
+    );
+    const waitChoice = page.locator('input[name=waitForFinish]');
+    assert(!(await waitChoice.isChecked()));
+    await waitChoice.check();
 
     await button('Controls').click();
     await fits();
@@ -144,6 +149,7 @@ await chromeBuild(async (browser, url, fallback) => {
       assists: { response: 150, countersteer: 0, stability: 99 },
       graphics: 'performance',
       guide: false,
+      waitForFinish: true,
       scheme: 'mouse_freelook',
       keyboard: 150,
       mouse: 50,
@@ -157,6 +163,7 @@ await chromeBuild(async (browser, url, fallback) => {
     assert.deepEqual(await sample(page), { ...performance, drawCalls: 0 });
     await button('Settings').click();
     assert(await radio('Performance').isChecked());
+    assert(await waitChoice.isChecked());
     await button('Assists').click();
     assert.equal(await slider('Countersteering').inputValue(), '0');
     assert.equal(await slider('Stability assist').inputValue(), '99');
@@ -168,6 +175,7 @@ await chromeBuild(async (browser, url, fallback) => {
     assert(await page.getByRole('checkbox').isChecked());
     assert.equal(await slider('Radio').inputValue(), '0');
     await page.keyboard.press('Escape');
+    await button('City driving').click();
     await button('Start shift').click();
     await button('Accept (F)').click();
     await button('Unmute').click();
@@ -236,6 +244,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await button('Assists').click();
     await slider('Countersteering').press('Home');
     await button('Done').click();
+    await button('City driving').click();
     await button('Start shift').click();
     await button('Garage').click();
     await page.locator('.hud-vehicle-card').nth(2).click();

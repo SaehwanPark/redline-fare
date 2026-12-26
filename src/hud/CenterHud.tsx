@@ -212,6 +212,19 @@ export function CenterHud({
                     ? t('일시정지', 'Paused')
                     : name}
             </h1>
+            {practice && intro && (
+              <p class="dc-license">
+                {t('영업 면허', 'Driver license')} ·{' '}
+                {actions.license === 'issued'
+                  ? t('면허 보유', 'Licensed')
+                  : actions.license === 'skills'
+                    ? t('기능 합격 · 다음은 도로주행 시험', 'Skills passed · Next up, road test')
+                    : t(
+                        '기능 시험 1 / 2 · 도로주행 시험 2 / 2',
+                        'Skills test 1 / 2 · Road test 2 / 2',
+                      )}
+              </p>
+            )}
             {intro && (
               <p>
                 {settings.scheme === 'mouse_steer'

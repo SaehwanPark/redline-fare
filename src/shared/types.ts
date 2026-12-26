@@ -322,6 +322,7 @@ export interface RenderPerfStats {
 export interface HudSnapshot extends PenaltySnapshot {
   license: LicenseStage;
   onTitle: boolean;
+  titleEntry: 'city' | 'track' | 'pass' | 'center' | 'drive' | 'garage';
   mousePosition: number;
   frontWheelRad: number;
   speedKmh: number;

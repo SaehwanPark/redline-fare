@@ -21,6 +21,8 @@ import { Minimap, type MinimapData } from './Minimap';
 import { Icon } from './Icons';
 
 export interface HudActions {
+  onCityMenu(): void;
+  onTitleBack(): void;
   onStart(): void;
   onPractice(): void;
   onMountain(): void;

@@ -1,3 +1,4 @@
+import { clickDrive } from '../browser/start-shift';
 import { graphicsError } from '../browser/graphics-errors';
 import { zipSite } from './zip-site';
 import { servedFiles } from './served';
@@ -76,7 +77,7 @@ async function replay(page: Page, url: string, key: string) {
   const stop = await observe(page, url, !!view);
   await page.goto(url);
   if (view) {
-    await page.locator('.title-drive').evaluate((el: HTMLButtonElement) => el.click());
+    await clickDrive(page);
     await page.locator('.hud-speed').waitFor({ state: 'attached' });
   } else {
     await page.click('.title-track');

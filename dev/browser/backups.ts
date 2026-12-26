@@ -241,6 +241,7 @@ await chromeBuild(async (browser, url, fallback) => {
     assert.equal(JSON.parse((await read(PREVIOUS_SAVE_KEY))!).license, 'skills');
     await button('Close backups').click();
     await page.locator('[data-license=issued]').waitFor();
+    await page.locator('.title-city').press('Enter');
     await page.locator('.title-drive').press('Enter');
     await button('Accept (F)').waitFor();
     const draws = await page.evaluate(() => window.drawCount);
