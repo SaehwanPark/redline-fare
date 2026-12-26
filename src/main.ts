@@ -1,8 +1,8 @@
 import { runSchool, schoolPage, type SchoolPage } from './driving-school';
 import { sessionSeed } from './session-seed';
-import { trophies } from './trophy-store';
+import { trophies, trophyPrefix } from './trophy-store';
 import { trophyNotice } from './hud/trophy-notice';
-import type { Trophy } from './shared/trophies';
+import { trophyMode, type Trophy, type TrophySelection } from './shared/trophies';
 import { SettingsStore } from './settings-store';
 import { CONTROL_SCHEMES, type DriverSettings } from './shared/driver-settings';
 import { TitleTraffic } from './title-traffic';
@@ -257,6 +257,8 @@ async function bootstrap(): Promise<void> {
     license: savedProgression.license,
     onTitle: !!title,
     titleEntry: 'city',
+    trophySelection: null,
+    collection: trophies.read(),
     mousePosition: 0,
     frontWheelRad: 0,
     speedKmh: 0,
@@ -356,6 +358,7 @@ async function bootstrap(): Promise<void> {
 
   const closePanel = (): void => {
     if (switching) return;
+    if (panel === 'trophies') hudSnapshot.trophySelection = null;
     panel = returnToPause ? 'pause' : null;
     returnToPause = false;
     input?.clearKeys();
@@ -522,6 +525,7 @@ async function bootstrap(): Promise<void> {
         else if (panel === 'pause' && event.code === 'KeyR') resetVehicle();
         else if (panel === 'pause' && event.code === 'KeyM') toggleMute();
       } else if (event.code === 'Escape') selectTitle('city');
+      else if (event.code === 'KeyB') openPanel('trophies');
       else if (event.code === 'KeyH') void visitSchool('mountain');
       else if (event.code === 'KeyC') void visitSchool('circuit');
       else if (event.code === 'KeyF' && licensed()) {
@@ -542,9 +546,13 @@ async function bootstrap(): Promise<void> {
   syncMouseParams();
 
   // Keep the shift simulation frozen, including the original offer and its RNG.
-  const visitSchool = async (page: SchoolPage | 'circuit' | 'mountain', skip = false) => {
+  const visitSchool = async (
+    page: SchoolPage | 'circuit' | 'mountain',
+    skip = false,
+    pick?: TrophySelection,
+  ) => {
     if (switching || !citySim || activeScene !== 'philly' || !renderer) return;
-    if (title) {
+    if (title && !pick) {
       hudSnapshot.titleEntry =
         page === 'circuit'
           ? 'track'
@@ -565,7 +573,7 @@ async function bootstrap(): Promise<void> {
     const destination =
       page === 'mountain'
         ? await import('./mountain-session')
-            .then((m) => m.visitMountain(canvasRoot, hudRoot, settings.current))
+            .then((m) => m.visitMountain(canvasRoot, hudRoot, settings.current, pick))
             .catch(() =>
               window.alert(
                 settings.current.language === 'ko'
@@ -575,7 +583,7 @@ async function bootstrap(): Promise<void> {
             )
         : page === 'circuit'
           ? await import('./circuit-session')
-              .then((m) => m.visitCircuit(canvasRoot, hudRoot, settings.current))
+              .then((m) => m.visitCircuit(canvasRoot, hudRoot, settings.current, pick))
               .catch(() =>
                 window.alert(
                   settings.current.language === 'ko'
@@ -602,6 +610,7 @@ async function bootstrap(): Promise<void> {
     switching = false;
     dirty = firstFrame = true;
     alpha = 1;
+    hudSnapshot.collection = trophies.read();
     if (destination === 'shift' && title) startShift();
     else {
       resumeFrames();
@@ -616,6 +625,12 @@ async function bootstrap(): Promise<void> {
     onMountain: () => void visitSchool('mountain'),
     onCircuit: () => void visitSchool('circuit'),
     onPractice: () => void visitSchool('practice'),
+    onOpenTrophies: () => openPanel('trophies'),
+    onPrepareTrophy: (pick) => {
+      if (panel !== 'trophies' || !title || switching) return;
+      hudSnapshot.trophySelection = pick;
+      void visitSchool(trophyMode(pick), false, pick);
+    },
     onOpenSettings: () => openPanel('settings'),
     onOpenCredits: () => openPanel('credits'),
     onOpenBackup: () => {
@@ -877,7 +892,29 @@ async function bootstrap(): Promise<void> {
     hud.update(hudSnapshot, minimapData);
   }
 
+  const updateCollection = () => {
+    if (!switching && title) {
+      hudSnapshot.collection = trophies.read();
+      refreshHud(true);
+    }
+  };
+  trophies.subscribe(updateCollection);
+  // An import in another tab can change all 90 slots in one transaction.
+  // Read the latest collection once per frame, keeping the current selection.
+  let syncingCollection = false;
   window.addEventListener('storage', (event) => {
+    if (
+      title &&
+      !switching &&
+      !syncingCollection &&
+      (event.key === null || event.key.startsWith(trophyPrefix))
+    ) {
+      syncingCollection = true;
+      requestAnimationFrame(() => {
+        syncingCollection = false;
+        updateCollection();
+      });
+    }
     if (event.key === SAVE_KEY || event.key === null) {
       store.checkForChange();
       refreshHud(true);

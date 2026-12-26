@@ -26,7 +26,8 @@ const site = await lab([
     },
   },
 ]);
-const dir = 'artifacts/drive/55a';
+const folder = process.argv.includes('--trophies') ? '59a/title' : '55a';
+const dir = 'artifacts/drive/' + folder;
 const rows = [];
 try {
   for (const gl of quick ? [false] : [false, true]) {
@@ -63,12 +64,13 @@ try {
                   '.title-back',
                 ]
               : ['.title-city', '.title-track', '.title-pass', '.title-center'];
-            const data = await capture(page, '55a', stem, [
+            const data = await capture(page, folder, stem, [
               '.language-picker',
               '.title-content h1',
               ...items,
               '.title-links',
               '.title-bottom',
+              '.title-trophies',
             ]);
             const { pixels } = inspect(dir, stem);
             const total = pixels();

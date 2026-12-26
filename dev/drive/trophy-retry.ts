@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { lab, capture } from './lab';
 import { trophyProbe } from './trophy-probe';
 import { courseProbe } from './map-circuit-probe';
 import { trophyPrefix } from '../../src/trophy-store';
 import { inspect, intersect } from './regions';
-const folder = '58b/retry';
-const dir = 'artifacts/drive/' + folder;
+const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/58b/retry';
+const folder = relative('artifacts/drive', dir);
 mkdirSync(dir, { recursive: true });
 const site = await lab([courseProbe, trophyProbe]);
 const rows = [];
@@ -76,6 +77,7 @@ try {
           '.ct-buttons',
           '.ct-banner>div',
           '.ct-hint',
+          '.clean-status',
         ]);
         const retry = data.boxes[0]!;
         const { pixels } = inspect(dir, stem);

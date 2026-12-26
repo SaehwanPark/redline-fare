@@ -1,3 +1,5 @@
+import type { TrophyPlace } from './shared/trophies';
+import { trophyCircuit } from './shared/trophy-setup';
 import { courseMap } from './course-map-store';
 import { render } from 'preact';
 import { CompetitionLobby } from './competition-session';
@@ -14,9 +16,15 @@ import { recordKey, type Setup } from './shared/circuit/setup';
 import { parseTrack } from './shared/circuit/track';
 import index from './data/generated/circuit-index.json';
 
-export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: DriverSettings) {
+export function visitCircuit(
+  canvas: HTMLElement,
+  hud: HTMLElement,
+  settings: DriverSettings,
+  pick?: TrophyPlace,
+) {
   return new Promise<void>((resolve) => {
-    let setup = readSetup(),
+    const prior = readSetup();
+    let setup = pick ? trophyCircuit(prior, pick) : prior,
       loading = false,
       failed = false;
     let contest: Contest | null = null;
@@ -109,8 +117,12 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
         e.altKey
       )
         return;
-      if (e.code === 'Escape') back();
-      else if (!lobby && courseMap.shortcut(e)) {
+      if (e.code === 'Escape') {
+        // Cancel only the setup menu, even if the trophy dialog remounts in this task.
+        e.preventDefault();
+        back();
+        return;
+      } else if (!lobby && courseMap.shortcut(e)) {
         e.preventDefault();
         menu();
       } else if (

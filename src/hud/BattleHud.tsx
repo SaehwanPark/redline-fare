@@ -19,6 +19,7 @@ export interface ContestPanels {
 }
 export interface ContestActions {
   menuLabel?: string;
+  trophy?: ComponentChildren;
   waitForFinish: boolean;
   music: ComponentChildren;
   series: Crown | null;
@@ -194,6 +195,7 @@ export function battlePanels(
               {player} / {opponent}
             </small>
             <h2>{headline}</h2>
+            {judge.over && actions.trophy}
             {judge.over ? (
               <>
                 <p class="ct-verdict">

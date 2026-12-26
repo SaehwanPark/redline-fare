@@ -1,0 +1,15 @@
+.ct-showroom {
+  position: absolute;
+  bottom: -0.5%;
+  right: -1%;
+  width: 44%;
+  aspect-ratio: 9/4;
+  background: url('/circuits/cars.webp') center 0 / 100% auto no-repeat;
+  pointer-events: none;
+}
+.ct-showroom.ct-sport-car {
+  background-image: url('/circuits/sports.webp');
+}
+.ct-showroom.ct-legend-car {
+  background-image: url('/circuits/legends.webp');
+}

@@ -6,9 +6,12 @@ import { trophyProbe } from './trophy-probe';
 import { courseProbe } from './map-circuit-probe';
 import { passProbe } from './pass-probe';
 import { trophyRoutes } from '../../src/shared/trophies';
+import { formatTime } from '../../src/shared/circuit/timing';
 import { fleet } from '../../src/shared/fleet';
 
-const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/58b';
+const viaCase = process.argv.includes('--case');
+const dir =
+  process.env.REDLINE_VIEWS_DIR ?? (viaCase ? 'artifacts/drive/59a' : 'artifacts/drive/58b');
 const quick = process.argv.includes('--quick');
 const gl = process.argv.includes('--gl');
 const reference: { id: string; car: string; ticks: number; times: number[] }[] = JSON.parse(
@@ -24,8 +27,12 @@ try {
     const pass = index >= 3;
     for (const car of quick ? (['ff_compact', 'evo', 'gc8'] as const) : fleet) {
       const expected = reference.find((r) => r.id === route && r.car === car)!;
-      await page.keyboard.press(pass ? 'h' : 'c');
-      if (pass) {
+      const target = '[data-pick="' + car + ':' + route + '"]';
+      await page.keyboard.press(viaCase ? 'b' : pass ? 'h' : 'c');
+      if (viaCase) {
+        await page.locator(target + '[data-owned=false]').click();
+        await page.locator('.tc-go').click();
+      } else if (pass) {
         if (route === 'up') await page.locator('.mp-tabs button').nth(1).click();
         await page.locator('.mp-rule').selectOption('solo');
         await page.locator('.mp-car').selectOption(car);
@@ -90,6 +97,23 @@ try {
         second: 'duplicate',
       });
       rows.push({ ...result, ...current });
+      if (viaCase) {
+        if (pass) await page.locator('.mp-stop .mp-tabs button:last-child').click();
+        else {
+          await page.keyboard.press('Escape');
+          await page.locator('.ct-stop button:last-child').click();
+        }
+        await page.locator(pass ? '.mp-menu .mp-car' : '.ct-menu').waitFor();
+        await page.keyboard.press('Escape');
+        await page.locator(target + '[data-owned=true]:focus').waitFor();
+        assert((await page.locator('.tc-detail').innerText()).includes(formatTime(result.time)));
+        await page.keyboard.press('Escape');
+        await page.locator('.title-trophies:focus').waitFor();
+        assert.equal(
+          await page.locator('.title-trophies strong').textContent(),
+          rows.length + '/90',
+        );
+      }
       await page.reload();
       await page.locator('.title-pass').waitFor();
       assert.equal(await page.evaluate(() => window.awards.read().items.length), rows.length);

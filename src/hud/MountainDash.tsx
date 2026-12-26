@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { CornerAdvice } from './CornerAdvice';
 import { DriveMeter } from './DriveMeter';
 import type { CornerGuide } from '../shared/circuit/guide';
@@ -11,12 +12,14 @@ export function mountainDash(
   en: boolean,
   detail: boolean,
   top: number,
+  trophy: ComponentChildren,
   tip: string | false,
 ) {
   return (
     <>
       {active && <CornerAdvice en={en} guide={guide} detail={detail} top={top} left={left} />}
       <DriveMeter kind="mp-speed" language={en ? 'en' : 'ko'} source={v}>
+        {trophy}
         {v.penalty && <div class="is-red">{en ? 'Power limited' : '출력 제한'}</div>}
         {tip ? (
           <p class="mp-tip">{tip}</p>

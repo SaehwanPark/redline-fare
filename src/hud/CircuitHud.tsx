@@ -22,6 +22,7 @@ import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
 
 interface Props {
+  trophy: ComponentChildren;
   contest?: ContestPanels | undefined;
   setup: Setup;
   practice: PracticeTimer | null;
@@ -57,6 +58,7 @@ interface Props {
 }
 export function CircuitHud({
   contest,
+  trophy,
   setup,
   practice,
   guide,
@@ -344,6 +346,7 @@ export function CircuitHud({
         <CornerAdvice en={en} guide={guide} detail={setup.guideDetail} top={guideTop} />
       )}
       <DriveMeter kind="ct-speed" language={settings.language} source={v}>
+        {!(contest?.over && contest.dialog) && trophy}
         <TireStatus language={settings.language} cue={v.tireCue} />
         <small>
           {v.drivetrain} · {mode}

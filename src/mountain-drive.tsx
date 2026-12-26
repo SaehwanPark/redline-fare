@@ -1,3 +1,4 @@
+import { CleanStatus } from './hud/CleanStatus';
 import { DriveTrophy } from './drive-trophy';
 import { courseMap } from './course-map-store';
 import { RouteMap } from './hud/RouteMap';
@@ -171,6 +172,7 @@ export async function driveMountain(
           en,
           !!setup.guidance?.guideDetail,
           renderer.adviceHeight(),
+          !done && <CleanStatus challenge={challenge} en={en} />,
           !paused &&
             (trip?.stage === 'braking'
               ? en
@@ -190,6 +192,7 @@ export async function driveMountain(
             <section class="mp-menu">
               <small>GUNMA 33 / {sim.getPreset().name}</small>
               <h1>{heading}</h1>
+              {done && <CleanStatus challenge={challenge} en={en} report />}
               {trip && done && !paused ? (
                 <div class="mp-times">
                   <p>
@@ -337,6 +340,7 @@ export async function driveMountain(
           reset = false;
           sim.reset();
           run.restart();
+          challenge.restart();
           clock = run.clock;
         } else recover();
       },
