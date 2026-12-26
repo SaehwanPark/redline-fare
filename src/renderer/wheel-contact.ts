@@ -1,3 +1,4 @@
+import type { GridContact } from './grid-contact';
 import * as THREE from 'three';
 import type { WheelSnapshot } from '../shared/types';
 import type { Disposable } from './mesh-batch';
@@ -60,7 +61,7 @@ export function wheelContacts(root: THREE.Group, resources: Disposable[]) {
     rest: number,
     radius: number,
     wheel: Readonly<WheelContact>,
-    parked = false,
+    parked: boolean | GridContact = false,
   ) {
     const centre = pivot.position;
     centre.copy(offset);
@@ -74,6 +75,10 @@ export function wheelContacts(root: THREE.Group, resources: Disposable[]) {
     up.copy(localY).applyQuaternion(root.quaternion);
     if (wheel.grounded) normal.copy(wheel.contactNormal).normalize();
     else normal.copy(localY);
+    const distance =
+      !wheel.grounded && typeof parked !== 'boolean'
+        ? parked.distance(centre, up, normal)
+        : centre.y;
     const cosine = normal.dot(up);
     // A ray starting inside an obstacle can return a zero normal. Never
     // project a wheel along a near-horizontal ray onto a vertical wall.
@@ -81,8 +86,8 @@ export function wheelContacts(root: THREE.Group, resources: Disposable[]) {
     if (!wheel.grounded) {
       // Tick zero has no contact data yet. Only compress a tyre that can
       // physically reach the start plane within its suspension travel.
-      const lift = (radius - centre.y) / cosine;
-      if (lift < 0 || lift > rest - 0.02) return;
+      const lift = (radius - distance) / cosine;
+      if (!Number.isFinite(lift) || lift < 0 || lift > rest - 0.02) return;
       centre.addScaledVector(up, lift);
     } else {
       // The contact is sampled before the 120 Hz step. Reproject the current

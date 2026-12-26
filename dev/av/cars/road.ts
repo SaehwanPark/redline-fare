@@ -1,3 +1,6 @@
+import { tangent } from './tangent';
+import { clearance } from './floor';
+import { until } from '../load/check';
 import * as T from 'three';
 import { render, h } from 'preact';
 import type { CarId } from '../../../src/shared/fleet';
@@ -13,7 +16,14 @@ import { straight } from '../../legends/straight';
 import { pixels } from '../chase/pixels';
 import '../../../src/hud/styles.css';
 
-export async function road(id: CarId, file: string, live = false, at = 0, night = false) {
+export async function road(
+  id: CarId,
+  file: string,
+  live = false,
+  at = 0,
+  night = false,
+  broken = false,
+) {
   const p = mountainPreset(id);
   const track = at
     ? reverseRoute(parseTrack(await (await fetch('/circuits/haruna.json')).json(), 'haruna'))
@@ -46,11 +56,11 @@ export async function road(id: CarId, file: string, live = false, at = 0, night 
       await slot.replace(async () => art);
     }
   } else {
-    for (let i = 0; i < 500 && !slot.current; i++)
-      await new Promise((resolve) => setTimeout(resolve, 20));
-    if (!slot.current) throw Error('Model did not load');
+    await until(() => !slot['pending'], 'model');
+    if (broken ? !slot['failed'] || slot.current : slot.current?.id !== id)
+      throw Error('Model did not load as expected');
   }
-  r.resetVisuals(v);
+  if (!broken) r.resetVisuals(v);
   const hud = document.querySelector('#hud-root')!;
   const trace: number[][] = [],
     shifts: number[] = [];
@@ -164,7 +174,35 @@ export async function road(id: CarId, file: string, live = false, at = 0, night 
     render(h(DriveMeter, { source: v, language: 'ko', kind: 'ct-speed' }), hud);
     return detail();
   }
+  const grid = vehicle.circuitShadow!.grid;
+  const sample = grid.distance;
   return {
+    async stage(plan: boolean) {
+      grid.distance = plan ? tangent(vehicle.blobShadow) : sample;
+      const status = await shot('launch');
+      return {
+        ...status,
+        miss: clearance(track, j, vehicle, p),
+        patches: vehicle.tyreShadows.geometry.drawRange.count / 6,
+      };
+    },
+    async retry() {
+      r.resetVisuals(v);
+      await until(() => !slot['pending'], 'retry');
+      if (slot.current?.id !== id) throw Error('Failed to recover');
+      frame();
+      return detail();
+    },
+    async switchCar(other: CarId) {
+      const spec = mountainPreset(other);
+      sim.loadPreset(spec, true);
+      r.applyPresetVisuals(spec);
+      r.resetVisuals(v);
+      await until(() => !slot['pending'], 'switch');
+      await r.view.select('cockpit');
+      frame();
+      return { id: slot.current?.id, ...detail() };
+    },
     drive,
     shot,
     photo,

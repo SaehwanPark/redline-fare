@@ -237,7 +237,7 @@ export function buildVehicleMeshes(
         restLength,
         radii[i]!,
         wheels[i]!,
-        parked,
+        parked && circuitShadow ? circuitShadow.grid : parked,
       );
     }
     blobMat.opacity = 0.39 + 0.132 * contact.finish();

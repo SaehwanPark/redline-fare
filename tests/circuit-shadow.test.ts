@@ -137,3 +137,36 @@ it('keeps all seven intersections and the road plane for a banked triangle', () 
     geometry.dispose();
   }
 });
+
+it('measures the surface below an uncompressed tyre on both sides of a crest', () => {
+  const track = parseTrack(lab, 'lab');
+  const i = 5;
+  const a = track.points[i]!;
+  const car = new THREE.Object3D();
+  car.position.set(a.x, a.y + 1, a.z);
+  const loc = new TrackPosition(track, i);
+  loc.update(car.position);
+  const patch = new CircuitShadow();
+  const shadow = new THREE.Mesh(patch.geometry, new THREE.MeshBasicMaterial());
+  const normal = new THREE.Vector3(),
+    up = new THREE.Vector3(0, 1, 0);
+  const center = new THREE.Vector3();
+  try {
+    patch.update(shadow, car, loc, true);
+    for (const j of [i - 1, i + 1]) {
+      const b = track.points[j]!;
+      center.set(
+        (Math.fround(a.x) + Math.fround(b.x)) / 2,
+        0.2 + (Math.fround(a.y) + Math.fround(b.y)) / 2,
+        (Math.fround(a.z) + Math.fround(b.z)) / 2,
+      );
+      const distance = patch.grid.distance(center, up, normal);
+      expect(normal.y).toBeGreaterThan(0.95);
+      expect(distance).toBeCloseTo(0.2 * normal.y, 5);
+    }
+    expect(patch.grid.distance(center.set(1e6, 2e6, 3e6), up, normal)).toBe(Infinity);
+  } finally {
+    shadow.material.dispose();
+    shadow.geometry.dispose();
+  }
+});

@@ -382,15 +382,16 @@ export class RendererController {
     const road = this.road?.update(this.interpPos);
     if (road) this.marks?.update(target ? null : this.guide, road, snapshot.speedMs);
     const station = road?.track.points[road.index];
-    const roadY = road ? veh.circuitShadow!.update(veh.blobShadow, veh.root, road) : 0;
+    const roadY = road
+      ? veh.circuitShadow!.update(veh.blobShadow, veh.root, road, snapshot.tick === 0)
+      : 0;
     if (!road) {
       veh.blobShadow.position.set(this.interpPos.x, 0.035, this.interpPos.z);
       veh.blobShadow.quaternion.setFromEuler(this.tiltEuler.set(0, yawOfQuat(this.interpQuat), 0));
     }
 
-    // The street is flat at the parked spawn. There is no wheel sample
-    // until the first physics step, which the title intentionally defers.
-    veh.positionWheels(snapshot.wheels, !!city && snapshot.tick === 0);
+    // Use the rendered road under each wheel only until the first physics sample.
+    veh.positionWheels(snapshot.wheels, (!!city || !!road) && snapshot.tick === 0);
 
     // Phase 0 test box sync
     this.built.testBoxMesh.position.set(
