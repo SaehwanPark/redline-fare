@@ -4,6 +4,7 @@ import { tripCount, useText } from './messages';
 import { LanguagePicker } from './LanguagePicker';
 import type { HudSnapshot } from '../shared/types';
 import type { HudActions } from './App';
+import { Cup } from './Cup';
 import './title.css';
 
 export function TitleScreen({
@@ -34,10 +35,13 @@ export function TitleScreen({
     if (!root || panel) return;
     // The controller recreates the title after a drive. A modal, on the
     // other hand, can restore its own opener while the title stays mounted.
-    if (!prior || prior === 'garage' || !root.contains(document.activeElement))
+    if (prior === 'trophies')
+      root.querySelector<HTMLButtonElement>('.title-trophies')?.focus({ preventScroll: true });
+    else if (!prior || prior === 'garage' || !root.contains(document.activeElement))
       root.querySelector<HTMLButtonElement>('.title-' + titleEntry)?.focus({ preventScroll: true });
     return watchPad((pressed) => {
-      if (pressed & 4) actions.onCircuit();
+      if (pressed & 16) actions.onOpenTrophies();
+      else if (pressed & 4) actions.onCircuit();
       else if (pressed & 8) actions.onMountain();
       else
         moveInMenu(root, pressed, actions.onTitleBack, city ? actions.onStart : actions.onCityMenu);
@@ -148,6 +152,19 @@ export function TitleScreen({
           </div>
         </nav>
       </div>
+      <button
+        type="button"
+        class="title-trophies"
+        aria-keyshortcuts="B"
+        onClick={actions.onOpenTrophies}
+      >
+        <Cup /> {t('Trophies')}{' '}
+        <strong>
+          {snapshot.collection.items.length}
+          <span>/90</span>
+        </strong>
+        <kbd aria-hidden="true">{pad ? 'LB' : 'B'}</kbd>
+      </button>
       {(issue || snapshot.unreadableSave) && (
         <div class="title-warning" role="status">
           {issue === 'changed'

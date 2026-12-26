@@ -1,3 +1,5 @@
+import type { TrophyPlace } from './shared/trophies';
+import { trophyMountain } from './shared/trophy-setup';
 import { moveInMenu, watchPad } from './input/gamepad-menu';
 import { courseMap } from './course-map-store';
 import { MapSwitch } from './hud/RouteMap';
@@ -17,17 +19,24 @@ import { driveMountain } from './mountain-drive';
 import { times } from './shared/circuit/setup';
 import './hud/mountain.css';
 
-export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: DriverSettings) {
+export function visitMountain(
+  canvas: HTMLElement,
+  hud: HTMLElement,
+  settings: DriverSettings,
+  pick?: TrophyPlace,
+) {
   const en = settings.language === 'en';
   const guidance = { guide: true, guideDetail: false };
   const selection = new MountainSelection(() => localStorage);
-  const setup: MountainSetup = {
+  const initial: MountainSetup = {
     guidance,
     drill: null,
     uphill: false,
     car: selection.car,
     time: 'midday',
   };
+  if (pick) selection.filter = 'all';
+  const setup = pick ? trophyMountain(initial, pick) : initial;
   return new Promise<void>((resolve) => {
     let track: Track | undefined,
       loading = false,
@@ -51,7 +60,12 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
     }
     function key(e: KeyboardEvent) {
       if (e.repeat) return;
-      if (e.code === 'Escape') close();
+      if (e.code === 'Escape') {
+        // Cancel only the setup menu, even if the trophy dialog remounts in this task.
+        e.preventDefault();
+        close();
+        return;
+      }
       if (!loading && courseMap.shortcut(e)) {
         e.preventDefault();
         draw();

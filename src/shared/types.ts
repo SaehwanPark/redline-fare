@@ -1,3 +1,4 @@
+import type { Trophy, TrophySelection } from './trophies';
 import type { LicenseStage } from './progression';
 import type { TireCue } from './tire-feedback';
 /**
@@ -331,7 +332,13 @@ export interface RenderPerfStats {
 export interface HudSnapshot extends PenaltySnapshot {
   license: LicenseStage;
   onTitle: boolean;
-  titleEntry: 'city' | 'track' | 'pass' | 'center' | 'drive' | 'garage';
+  titleEntry: 'city' | 'track' | 'pass' | 'center' | 'drive' | 'garage' | 'trophies';
+  trophySelection: TrophySelection | null;
+  collection: {
+    readonly items: readonly Trophy[];
+    readonly unavailable: boolean;
+    readonly damaged: number;
+  };
   mousePosition: number;
   frontWheelRad: number;
   speedKmh: number;
@@ -353,7 +360,7 @@ export interface HudSnapshot extends PenaltySnapshot {
   absActive: boolean;
   tcsActive: boolean;
   handbrakeActive: boolean;
-  panel: 'garage' | 'pause' | 'settings' | 'backup' | 'credits' | null;
+  panel: 'garage' | 'pause' | 'settings' | 'backup' | 'credits' | 'trophies' | null;
   backup: {
     readonly current: Readonly<ProgressionState>;
     readonly previous: Readonly<ProgressionState> | null;

@@ -4,7 +4,8 @@ import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
 import { useText } from './messages';
 import type { DrivingMode, DrivetrainType, VehicleId } from '../shared/presets';
-import type { Trophy } from '../shared/trophies';
+import type { Trophy, TrophySelection } from '../shared/trophies';
+import { TrophyCase } from './TrophyCase';
 import type { ProgressionState } from '../shared/progression';
 import type { SceneId, SaveIssue } from '../shared/phase2-types';
 import type { DriverSettings } from '../shared/driver-settings';
@@ -28,6 +29,8 @@ export interface HudActions {
   onPractice(): void;
   onMountain(): void;
   onCircuit(): void;
+  onOpenTrophies(): void;
+  onPrepareTrophy(pick: TrophySelection): void;
   onOpenSettings(): void;
   onOpenBackup(): void;
   onOpenCredits(): void;
@@ -131,6 +134,16 @@ function ActiveMenu({
   actions: HudActions;
 }) {
   switch (snapshot.panel) {
+    case 'trophies':
+      return (
+        <TrophyCase
+          collection={snapshot.collection}
+          initial={snapshot.trophySelection}
+          en={snapshot.settings.language === 'en'}
+          close={actions.onClosePanel}
+          prepare={actions.onPrepareTrophy}
+        />
+      );
     case 'settings':
       return <SettingsMenu snapshot={snapshot} actions={actions} />;
     case 'pause':

@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import { parseSetup, circuitPreset, selectedCar } from '../src/shared/circuit/setup';
 import { fleet, carId } from '../src/shared/fleet';
-import { trophyRoutes } from '../src/shared/trophies';
-import { trophyCircuit, trophyMode, trophyMountain } from '../src/shared/trophy-setup';
+import { trophyRoutes, trophyMode } from '../src/shared/trophies';
+import { trophyCircuit, trophyMountain } from '../src/shared/trophy-setup';
 import { mountainPreset } from '../src/shared/mountain-cars';
 import { drills, type MountainSetup } from '../src/shared/mountain';
 

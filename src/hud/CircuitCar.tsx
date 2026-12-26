@@ -1,3 +1,4 @@
+import './showroom.css';
 import { carName, legends, sports, isSport, isLegend, type CarId } from '../shared/fleet';
 import { VEHICLE_PRESET_ORDER } from '../shared/presets';
 

@@ -117,15 +117,6 @@
   height: 76%;
   filter: drop-shadow(0 9px 10px #02071499);
 }
-.ct-showroom {
-  position: absolute;
-  bottom: -0.5%;
-  right: -1%;
-  width: 44%;
-  aspect-ratio: 9/4;
-  background: url('/circuits/cars.webp') center 0 / 100% auto no-repeat;
-  pointer-events: none;
-}
 .ct-stamp,
 .ct-track-name small {
   font-size: 0.78em;

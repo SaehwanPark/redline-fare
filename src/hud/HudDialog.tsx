@@ -6,26 +6,34 @@ interface HudDialogProps {
   readonly titleId: string;
   readonly children: ComponentChildren;
   onDismiss(): void;
+  initialFocus?: string;
+  onPad?(dialog: HTMLDialogElement, pressed: number): void;
 }
 
-export function HudDialog({ titleId, children, onDismiss }: HudDialogProps) {
+export function HudDialog({ titleId, children, onDismiss, initialFocus, onPad }: HudDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const dismiss = useRef(onDismiss);
   dismiss.current = onDismiss;
+  const navigation = useRef(onPad);
+  navigation.current = onPad;
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     // Native modal focus makes the scene switcher and driving controls inert.
     dialog.showModal();
     // A scrollable garage is itself focusable in some browsers.
-    dialog.querySelector('button')?.focus({ preventScroll: true });
+    dialog
+      .querySelector<HTMLElement>(initialFocus ?? 'button')
+      ?.focus({ preventScroll: !initialFocus });
     const unwatch = watchPad((pressed) =>
-      moveInMenu(
-        dialog,
-        pressed,
-        () => dismiss.current(),
-        () => dialog.querySelector('button')?.focus(),
-      ),
+      navigation.current
+        ? navigation.current(dialog, pressed)
+        : moveInMenu(
+            dialog,
+            pressed,
+            () => dismiss.current(),
+            () => dialog.querySelector('button')?.focus(),
+          ),
     );
     return () => {
       unwatch();

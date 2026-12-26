@@ -1,16 +1,7 @@
 import { parseSetup, type Setup } from './circuit/setup';
 import { carGroup, isLegend, isSport } from './fleet';
 import type { MountainSetup } from './mountain';
-import type { TrophyPlace } from './trophies';
-
-export interface TrophySelection extends TrophyPlace {
-  readonly oneRoute: boolean;
-  readonly oneCar: boolean;
-}
-
-export function trophyMode({ route }: TrophyPlace) {
-  return route === 'up' || route === 'down' ? 'mountain' : 'circuit';
-}
+import { trophyMode, type TrophyPlace } from './trophies';
 
 // Apply the shortcut to the temporary solo setup. Browsing and backing out
 // must not select a different car for the next visit to the regular menu.

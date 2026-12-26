@@ -95,3 +95,12 @@ export function readCollection(data: unknown): Trophy[] | null {
   }
   return [...items.values()];
 }
+
+export interface TrophySelection extends TrophyPlace {
+  readonly oneRoute: boolean;
+  readonly oneCar: boolean;
+}
+
+export function trophyMode({ route }: TrophyPlace) {
+  return route === 'up' || route === 'down' ? 'mountain' : 'circuit';
+}
