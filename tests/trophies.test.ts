@@ -1,3 +1,7 @@
+import { TrophyStore, trophyPrefix } from '../src/trophy-store';
+import { decodeBackup, encodeBackup } from '../src/shared/save-backup';
+import { createInitialProgression } from '../src/shared/progression';
+import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { fleet } from '../src/shared/fleet';
 import {
@@ -49,11 +53,6 @@ it('rejects inconsistent totals, conflicting finish IDs, invalid routes and non-
   for (const t of [NaN, Infinity, 0, -1])
     expect(() => trophy(place, [[first[0], first[1], t]])).toThrow();
 });
-
-import { TrophyStore, trophyPrefix } from '../src/trophy-store';
-import { decodeBackup, encodeBackup } from '../src/shared/save-backup';
-import { createInitialProgression } from '../src/shared/progression';
-import { createHash } from 'node:crypto';
 
 function storage() {
   const data = new Map<string, string>();
@@ -150,4 +149,25 @@ it('validates v3 trophy histories and accepts the original checksummed v2 withou
   const sha256 = createHash('sha256').update(JSON.stringify(progress)).digest('hex');
   const old = JSON.stringify({ format: 'redline-fare', version: 2, progress, sha256 });
   expect(await decodeBackup(old)).toEqual({ ok: true, progress, legacy: false });
+});
+
+it('preserves a tied first timestamp and can export failures even when site storage cannot be read', async () => {
+  const earlierId: Finish = ['0'.repeat(32), first[1], 94];
+  expect(trophy(place, [first, earlierId])).toMatchObject({
+    firstSeconds: first[2],
+    count: 2,
+    bestSeconds: 94,
+  });
+  const tab = new TrophyStore(
+    () => {
+      throw Error('Disabled');
+    },
+    async (work) => work(),
+  );
+  expect(await tab.save(trophy(place, [first]))).toBe('failed');
+  const { items, unavailable } = tab.backup();
+  expect(unavailable).toBe(true);
+  expect(items).toEqual([trophy(place, [first])]);
+  expect(await tab.retry()).toBe(false);
+  expect(tab.unsaved).toBe(1);
 });

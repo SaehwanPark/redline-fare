@@ -37,3 +37,25 @@
 - [57C 재현 절차](drive-results.md#mixed)에 따라 1.78.0에서 `python3 dev/drive/routes.py mixed`와 `python3 dev/drive/routes.py grids`로 생성한 입력을 `artifacts/drive/57c/` 아래에 유지한다. `node --import tsx dev/drive/clean-events.ts`는 SHA-256을 대조한 뒤 1틱씩과 64틱씩 정산한다. `node --import tsx dev/drive/finish.ts`와 `node --import tsx dev/drive/places.ts`로 짧은 배틀과 레이스 순위를 검사한다. 새 결과를 보관할 때만 `python3 dev/drive/audit-clean.py --save`를 쓴다.
 - `REDLINE_VIEWS_DIR=artifacts/drive/58a/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=race,mountain,sports,legends`로 Chrome 두 렌더러의 심야 1440×900을 각각 60초 측정한다. `node --import tsx dev/drive/audit.ts docs/data/drive/58a race mountain sports legends`로 보관한 프레임을 대조한다.
 - 게임 소스 `a6fb4af`에서 솔로와 레이스를 포함해 위 8조건을 측정했다. 배틀에서 상대가 먼저 실격하는 경우를 수정한 `cefc6ab`는 `REDLINE_VIEWS_DIR=artifacts/drive/58a/final`과 `--routes=duel-gp,mountain`으로 두 경로를 다시 측정한다. `node --import tsx dev/drive/audit.ts docs/data/drive/58a/final duel-gp mountain`으로 검산한다.
+
+<a id="save"></a>
+
+## 1.79.0 · 완주 저장과 복원
+
+GP·북쪽·남쪽·다운힐·업힐 × 18대가 각각 한 칸이다. [무충돌 판정](../src/shared/circuit/clean-run.ts)이 확정한 실제 완주만 반영한다. 예전 개인 기록이나 고스트를 가져와도 트로피가 생기지 않는다. 랩마다, 왕복에서는 방향마다 별개로 기록한다. 같은 차와 코스로 다시 달리면 **최초 날짜와 시간**은 유지하고 횟수와 최고 시간만 갱신한다.
+
+- [완주 내역](../src/shared/trophies.ts)은 브라우저 시계의 획득 시각과 보간한 주행 시간, 한 번 생성한 식별자를 함께 보관한다. 기기 간 파일을 합칠 때는 가장 이른 시각을 최초로 택한다. 기기 시계가 정확해야 날짜를 비교할 수 있다.
+- [기록 저장](../src/trophy-store.ts)은 물리 연산 후 화면 갱신 시점에 처리한다. HTTPS 또는 localhost에서 Web Locks로 탭 사이 쓰기 순서를 정하고 최신 기록과 합친다. 저장 직후 다시 읽어 일치 여부를 확인한다. 완료 후 재호출, 이전 탭, 같은 백업을 다시 읽는 경우 모두 같은 식별자는 한 번만 센다.
+- **트로피 미저장**이 표시되면 탭을 유지한 채 저장 공간을 확보하거나 사이트 저장을 허용하고 **다시 저장**을 누른다. 탭을 닫기 전 [백업](phase-5.md#backups)으로 내려받을 수도 있다. 브라우저가 기존 기록을 읽지 못하면 복구 가능한 항목만 파일에 들어간다.
+- 한 칸의 JSON·합계·검사값이 손상되면 나머지 칸을 유지한다. 정상 백업을 불러오거나 해당 차와 코스로 다시 완주하면 손상 원본을 유지한 채 별도 복구 칸을 사용한다.
+- 백업 형식 3은 도심 기록과 트로피를 함께 검증한다. 내려받은 파일의 크기 제한은 6MiB다. **기록 교체**는 트로피부터 합친 후 도심 진행을 교체한다. 중간에 공간이 부족하면 도심 기록은 그대로이고 이미 합쳐진 트로피는 남는다. 같은 파일로 이어서 복원한다. 형식 1·2와 이전 도심 저장 원문, **이전 기록 보기**는 트로피에 영향을 주지 않는다. 코스 개인 기록·고스트와 대회·라이벌 진행, 기기 설정은 이 파일에 포함되지 않는다.
+
+### 재현 절차
+
+직전 판정은 1.78.1, 최초 기준은 1.67.1 ZIP이다. `dev/drive` 아래 도구는 별도 검사 빌드를 쓰며 계측용 인터페이스를 배포 빌드에 남기지 않는다.
+
+1. `node --import tsx dev/drive/earn.ts`와 같은 명령에 `--gl`을 붙여 양쪽 Chrome에서 차종·코스 선택부터 90회씩 순정 완주한다. 솔로 서킷 시드 71, 산길 검증 시드 41001, 매 완주 직후 같은 결과를 다시 보내고 새로고침한다. `artifacts/drive/58b`에 두 모음과 틱을 저장한다.
+2. `node --import tsx dev/drive/trophy-events.ts`는 57C의 입력 파일을 대조하고 GP·다운힐 배틀과 8대 GP 5랩, 산길 왕복을 두 렌더러에 대기 설정을 나눠 실행한다. 재접속 후 방향과 차량별 완주 시간을 대조한다.
+3. `node --import tsx dev/drive/trophy-restore.ts`는 첫 번째 단계의 WebGPU 완주 내역을 쓴다. Chrome 탭 두 개에서 같은 결과를 보내고 5초 빠른 기록과 10초 느린 기록을 동시에 추가한다. 백업 병합을 총 17칸에서 중단하고 재시도한다. 형식 2를 읽은 뒤 형식 3 다운로드, 로컬 한 칸 손상, 복원 후 원문과 90칸의 내역을 대조한다.
+4. `node --import tsx dev/drive/trophy-retry.ts`는 GP 결승 27,497틱에서 쓰기 거부, 재실패, 저장 허용, Enter 재시도와 재접속을 확인한다. 첫 800×500 추적 화면에서 버튼이 지도 하단에 겹쳐 버튼이 있을 때만 지도를 계기판 위에 둔다. `artifacts/drive/58b/retry`에서 12화면의 차량 마스크, 속도·도전 안내와 버튼 영역을 대조한다.
+5. [보관한 실측](data/drive/58b)에서 `node --import tsx dev/drive/audit-trophies.ts`로 날짜와 고유 획득, 완주 시간, 재시도와 복구를 확인한다. `REDLINE_VIEWS_DIR=artifacts/drive/58b/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=finish,race,mountain`은 심야 GP 솔로의 저장 전후, 8대 레이스와 산길 배틀 실측이다. `node --import tsx dev/drive/audit.ts docs/data/drive/58b finish race mountain`으로 프레임을 검산한다.

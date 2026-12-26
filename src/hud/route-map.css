@@ -106,3 +106,7 @@
 .ct-live:has(.ct-radio) .ct-mini[data-hood='true'] {
   bottom: 31vh;
 }
+
+body:has(.trophy-retry) .route-map:not([data-hood='true']) {
+  bottom: calc(var(--meter-height) + 6px);
+}

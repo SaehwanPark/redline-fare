@@ -46,9 +46,8 @@ export function trophy({ route, car }: TrophyPlace, results: readonly Finish[]):
     if (old && (old[1] !== result[1] || old[2] !== result[2])) throw Error('Conflicting finish');
     if (!old) unique.set(result[0], result);
   }
-  const finishes = [...unique.values()].sort(
-    (a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0),
-  );
+  // The existing result stays first on a clock tie, even if the new ID sorts earlier.
+  const finishes = [...unique.values()].sort((a, b) => a[1] - b[1]);
   const [, firstAt, firstSeconds] = finishes[0]!;
   let bestSeconds = firstSeconds;
   for (const finish of finishes) bestSeconds = Math.min(bestSeconds, finish[2]);
