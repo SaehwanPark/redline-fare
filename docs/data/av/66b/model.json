@@ -1,0 +1,87 @@
+{
+  "car": "nsx",
+  "chosen": "pipes",
+  "master": "2797a4c4bd13c704fd4d95b0f6f76efa2f1299dd1850fafd7f0f46c8df300fb7",
+  "contract": {
+    "id": "nsx",
+    "steer": 35,
+    "wheels": [
+      {
+        "label": "FL",
+        "center": [
+          -0.755,
+          -0.6472814350797267,
+          -1.265
+        ],
+        "radius": 0.293,
+        "width": 0.205
+      },
+      {
+        "label": "FR",
+        "center": [
+          0.755,
+          -0.6472814350797267,
+          -1.265
+        ],
+        "radius": 0.293,
+        "width": 0.205
+      },
+      {
+        "label": "RL",
+        "center": [
+          -0.765,
+          -0.6245814350797266,
+          1.265
+        ],
+        "radius": 0.3157,
+        "width": 0.22499999999999998
+      },
+      {
+        "label": "RR",
+        "center": [
+          0.765,
+          -0.6245814350797266,
+          1.265
+        ],
+        "radius": 0.3157,
+        "width": 0.22499999999999998
+      }
+    ],
+    "halfLength": 2.215,
+    "halfWidth": 0.905,
+    "ride": 0.9402814350797266,
+    "height": 1.17,
+    "drop": 0.344,
+    "rim": 0.173,
+    "cameras": {
+      "Eye": [
+        0.344,
+        0.0707185649202732,
+        0.025
+      ],
+      "Hood": [
+        0,
+        0.615,
+        -0.8549999999999998
+      ],
+      "Chase": [
+        0,
+        1.65,
+        6.906176639233708
+      ]
+    }
+  },
+  "normalized": {
+    "sha256": "73391011c94880ac9414b781e813c06dc13d249453add07ef27889f0fbab906e",
+    "nodes": 553,
+    "vertices": 227437,
+    "triangles": 306740,
+    "images": {}
+  },
+  "packed": {
+    "path": "av/cars/nsx.glb",
+    "bytes": 2985628,
+    "sha256": "92ed8ddcc2a9510ab98d5874da00534e30d6b4f4f9a271496a45284988b7ee62"
+  },
+  "preview": "a001f93883d14c8a7a79e5bd1d4f1926ee2ca9540eb833acfd45b49b552b7f7c"
+}
