@@ -4,12 +4,12 @@ import { circuitLayout, parseTrack } from '../../../src/shared/circuit/track';
 import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { makeInput } from '../../headless/scenarios';
 import type { CarId } from '../../../src/shared/fleet';
-import { skillsLayout } from '../../../src/data/skills-course';
 
 export async function scene(entry: CarId, holdout = false) {
-  const layout = holdout
-    ? skillsLayout('asphalt')
-    : circuitLayout(parseTrack(await (await fetch('circuits/gp.json')).json(), 'gp'), 0);
+  const layout = circuitLayout(
+    parseTrack(await (await fetch('circuits/gp.json')).json(), 'gp'),
+    holdout ? 72 : 0,
+  );
   const spec = mountainPreset(entry);
   const sim = await HeadlessSimulation.create({
     layout,
