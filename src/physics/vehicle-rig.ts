@@ -518,7 +518,7 @@ export class VehiclePhysicsRig {
     this.scratchPrevLinVel.z = 0;
     this.resetWheelBuffers();
     if (station || !this.terrain) {
-      this.lastImpulseNs = 0;
+      this.clearImpacts();
       this.collisionCooldownSec = 0;
       this.clearContactState();
     }
@@ -700,7 +700,7 @@ export class VehiclePhysicsRig {
     this.scratchPrevLinVel.y = 0;
     this.scratchPrevLinVel.z = 0;
     this.lastDominantSurface = this.layout.baseSurface;
-    this.lastImpulseNs = 0;
+    this.clearImpacts();
     this.totalCollisions = 0;
     this.destructiblesHit = 0;
     this.streetContacts.reset();
@@ -752,7 +752,7 @@ export class VehiclePhysicsRig {
     for (let i = 0; i < cars.length; i++) {
       if (i === waiting) continue;
       const car = cars[i]!;
-      car.lastImpulseNs = 0;
+      car.clearImpacts();
       car.racingContact.mask = car.racingContact.began = 0;
       car.prepare(inputs[i]!, FIXED_DT);
     }
@@ -773,6 +773,8 @@ export class VehiclePhysicsRig {
   };
 
   private touchCar(other: number, impulse: number) {
+    const impact = this.snapshot.impact;
+    impact.vehicle = Math.max(impact.vehicle, impulse);
     const state = this.racingContact;
     state.mask |= 1 << other;
     const first = this.tick - this.lastContact[other]! > 8;
@@ -1826,8 +1828,14 @@ export class VehiclePhysicsRig {
     }
   }
 
-  private drainCollisionEvents(): void {
+  private clearImpacts() {
     this.lastImpulseNs = 0;
+    const h = this.snapshot.impact;
+    h.vehicle = h.wall = h.fixture = h.cone = 0;
+  }
+
+  private drainCollisionEvents(): void {
+    this.clearImpacts();
     this.breakLoss = 0;
     this.solidImpact = false;
     this.eventQueue.drainContactForceEvents(this.handleContactForce);
@@ -1857,6 +1865,13 @@ export class VehiclePhysicsRig {
     if (!meta || meta.kind === 'ground') return;
 
     const impulse = ev.totalForceMagnitude() * FIXED_DT;
+    const impact = this.snapshot.impact;
+    if (meta.kind === 'npc' || meta.kind === 'chassis')
+      impact.vehicle = Math.max(impact.vehicle, impulse);
+    else if (meta.kind === 'cone') impact.cone = Math.max(impact.cone, impulse);
+    else if (meta.prop || meta.pole || meta.kind === 'test_box')
+      impact.fixture = Math.max(impact.fixture, impulse);
+    else if (meta.kind === 'wall') impact.wall = Math.max(impact.wall, impulse);
     if (
       impulse > 220 &&
       !meta.pole &&
@@ -2647,6 +2662,7 @@ export class VehiclePhysicsRig {
       groundedWheels: 0,
       uprightDot: 1,
       antiFlipTorqueActive: false,
+      impact: { vehicle: 0, wall: 0, fixture: 0, cone: 0 },
       lastImpulseNs: 0,
       totalCollisions: 0,
       destructiblesHit: 0,

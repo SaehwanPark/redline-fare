@@ -1,3 +1,4 @@
+import { CleanRun } from '../../shared/circuit/clean-run';
 import type { HeadlessSimulation } from '../simulation';
 import type { DrivingMode, VehiclePreset } from '../../shared/presets';
 import type { RawInputFrame } from '../../shared/types';
@@ -19,6 +20,7 @@ export function battleGrid(track: Track, route: Section) {
 export class Battle {
   readonly field: CircuitField;
   readonly judge: BattleJudge;
+  readonly clean?: CleanRun;
   readonly progress: GateProgress[];
   ticks = 0;
   private delay = 0;
@@ -69,8 +71,16 @@ export class Battle {
       setup.leader,
     );
     this.judge = new BattleJudge(setup, this.field.cars[0]!.duelClearance);
+    if (route.from === 0 && route.to === track.length) this.clean = new CleanRun();
     this.progress = this.field.cars.map(
-      () => new GateProgress(track, route.from, route.to - route.from),
+      (_, i) =>
+        new GateProgress(
+          track,
+          route.from,
+          route.to - route.from,
+          1,
+          i === 0 ? this.clean : undefined,
+        ),
     );
     this.begin();
   }
@@ -97,6 +107,7 @@ export class Battle {
     return true;
   }
   withdraw(reason: 'retire' | 'recovery') {
+    this.clean?.stop(reason, this.ticks);
     this.judge.concede(0, reason);
   }
   restart() {
@@ -134,5 +145,7 @@ export class Battle {
         a.state.lastImpulseNs > 0 ||
         b.state.lastImpulseNs > 0,
     );
+    // A rival can be disqualified while the player is still on course.
+    if (!judge.racing && this.clean?.active) this.clean.stop('retire', this.ticks);
   }
 }

@@ -28,6 +28,7 @@ import { ghostChoice, nextGhost } from './shared/circuit/challenge';
 import { referenceFor } from './data/circuit-references';
 import { circuitPreset, circuitStart, recordKey, type Setup } from './shared/circuit/setup';
 import { PracticeTimer, sections } from './shared/circuit/practice';
+import { CleanRun } from './shared/circuit/clean-run';
 import { LapClock } from './shared/circuit/timing';
 import { circuitLayout, type Track } from './shared/circuit/track';
 import index from './data/generated/circuit-index.json';
@@ -154,10 +155,16 @@ export async function drive(
     unsaved = !remember(),
     lapFailed = false,
     reset = false;
+  const soloRun = game || practice ? undefined : new CleanRun();
   function fresh() {
-    const c = new LapClock(track, start, (lap) => {
-      if (setup.attack) lapFailed = !writeLap(key, track.length, lap);
-    });
+    const c = new LapClock(
+      track,
+      start,
+      (lap) => {
+        if (setup.attack) lapFailed = !writeLap(key, track.length, lap);
+      },
+      soloRun,
+    );
     if (setup.attack) c.best = readLap(key, track.length);
     return c;
   }
@@ -179,6 +186,7 @@ export async function drive(
   let displayedFinish = false,
     pausedNow = false;
   function leave() {
+    (game?.clean ?? soloRun)?.stop('retire');
     replay?.cancel();
     session.dispose();
     menu();
@@ -403,13 +411,9 @@ export async function drive(
       }
       if (field) field.step(raw);
       else sim.step(raw);
-      if (practice) {
-        clock.tick(v);
-        practice.advance(v.tick, clock.loc.s, v.speedKmh, clock.fault);
-      } else if (setup.attack) {
-        clock.tick(v);
-        replay!.tick(v, clock);
-      } else clock.loc.update(v.position);
+      clock.tick(v);
+      if (practice) practice.advance(v.tick, clock.loc.s, v.speedKmh, clock.fault);
+      else if (setup.attack) replay!.tick(v, clock);
     },
     restart() {
       if (game) {
@@ -429,6 +433,7 @@ export async function drive(
       idle = true;
       replay?.reset();
       if (reset || practice || field) {
+        soloRun?.stop(reset ? 'reset' : 'recovery');
         if (practice) {
           if (practice.done && !practice.fault) previous = practice;
           practice = new PracticeTimer(track, practice.section);

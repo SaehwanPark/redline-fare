@@ -3,6 +3,7 @@ import { CircuitReplay } from './circuit-replay';
 import { loadBoundBest } from './ghost-store';
 import { writeLap } from './circuit-store';
 import { PracticeTimer } from './shared/circuit/practice';
+import { CleanRun } from './shared/circuit/clean-run';
 import { LapClock, type Lap } from './shared/circuit/timing';
 import type { Track } from './shared/circuit/track';
 import type { VehicleSnapshot } from './shared/types';
@@ -28,7 +29,8 @@ export async function mountainRun(
   function save(lap: Lap) {
     unsaved = !writeLap(key, track.length, lap);
   }
-  const fresh = () => new LapClock(track, start, replay ? save : undefined);
+  const clean = setup.drill ? undefined : new CleanRun();
+  const fresh = () => new LapClock(track, start, replay ? save : undefined, clean);
   let clock = fresh();
   clock.best = prior?.lap ?? null;
   return {
@@ -54,6 +56,7 @@ export async function mountainRun(
       return !!replay && (replay.unsaved || (unsaved && !replay.backedUp));
     },
     restart() {
+      clean?.stop('reset');
       const best = clock.best;
       clock = fresh();
       clock.best = best;

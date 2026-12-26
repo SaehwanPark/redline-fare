@@ -1,0 +1,12 @@
+{
+  "seed": 71,
+  "assists": {
+    "response": 90,
+    "countersteer": 100,
+    "stability": 100
+  },
+  "ticks": 64224,
+  "seconds": 521.0841786944972,
+  "max": 36.04135626425931,
+  "clean": 1
+}

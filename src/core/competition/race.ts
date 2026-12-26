@@ -1,3 +1,4 @@
+import { CleanRun } from '../../shared/circuit/clean-run';
 import type { HeadlessSimulation } from '../simulation';
 import type { DrivingMode, VehiclePreset } from '../../shared/presets';
 import type { RawInputFrame } from '../../shared/types';
@@ -18,12 +19,15 @@ export function oneMake(track: Track, preset: VehiclePreset, mode: DrivingMode):
 export class Race {
   readonly field: CircuitField;
   readonly board: RaceBoard;
+  readonly clean = new CleanRun();
   readonly progress: GateProgress[];
   countdown = 360;
   ticks = 0;
   private stalled = 0;
   constructor(sim: HeadlessSimulation, track: Track, entries: Entry[], laps: number, seed: number) {
-    this.progress = entries.map(() => new GateProgress(track, 0, track.length, laps));
+    this.progress = entries.map(
+      (_, i) => new GateProgress(track, 0, track.length, laps, i === 0 ? this.clean : undefined),
+    );
     this.board = new RaceBoard(this.progress, laps);
     this.field = new CircuitField(sim, track, entries, seed);
     this.place();
@@ -53,7 +57,10 @@ export class Race {
   }
   withdraw(reason: 'retire' | 'recovery') {
     const p = this.progress[0]!;
-    if (p.finish < 0 && !p.fault) p.fault = reason;
+    if (p.finish < 0 && !p.fault) {
+      p.fault = reason;
+      this.clean.stop(reason, this.ticks);
+    }
     this.board.update();
   }
   step(input: Readonly<RawInputFrame>) {

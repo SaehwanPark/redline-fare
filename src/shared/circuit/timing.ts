@@ -1,4 +1,5 @@
-import { FIXED_DT, type VehicleSnapshot } from '../types';
+import type { CleanRun } from './clean-run';
+import { FIXED_DT, type VehicleSnapshot, type ImpactSample } from '../types';
 import { TrackPosition, type Track } from './track';
 
 export const PHYSICS_VERSION = 3;
@@ -53,6 +54,7 @@ export class LapClock {
     readonly track: Track,
     index: number,
     readonly save?: (lap: Lap) => void,
+    readonly clean?: CleanRun,
   ) {
     this.loc = new TrackPosition(track, index);
     this.wheel = new TrackPosition(track, index);
@@ -79,6 +81,7 @@ export class LapClock {
     return actual === null || !this.best ? null : actual - this.best.splits[i]!;
   }
   recover(index: number) {
+    this.clean?.stop('recovery');
     this.loc.index = index;
     this.previous = this.loc.s = this.track.points[index]!.s;
     this.fault = 'recovery';
@@ -103,10 +106,17 @@ export class LapClock {
       p.s,
       inside || (!v.groundedWheels && this.air < 72 && Math.abs(p.lateral) <= p.width),
       p.height,
+      v.impact,
     );
   }
   // Open routes pass zero on entry and length on exit without a seam.
-  advance(tick: number, s: number, inside: boolean, height: number) {
+  advance(
+    tick: number,
+    s: number,
+    inside: boolean,
+    height: number,
+    impacts?: Readonly<ImpactSample>,
+  ) {
     if (this.finished) return;
     const { length, points, gates, sectors, closed } = this.track;
     if (closed && s === length) s = 0;
@@ -115,11 +125,16 @@ export class LapClock {
     const ds = closed ? s - from - Math.round((s - from) / length) * length : s - from;
     const atHeight = height > 0.25 && height < 3;
     const continuous = Math.abs(ds) < 2.5;
+    const clean = this.clean;
+    clean?.sample(tick, inside, impacts);
     this.reverse = Math.max(0, this.reverse - ds);
+    if (!continuous || !atHeight) clean?.reject(tick, 'shortcut');
+    const reversing = this.reverse > 3 || (ds < 0 && s > from);
+    if (reversing) clean?.reject(tick, 'reverse');
     if (!continuous) this.fault ??= 'shortcut';
     if (!atHeight) this.fault ??= 'height';
     if (!inside) this.fault ??= 'outside';
-    if (this.reverse > 3 || (ds < 0 && s > from)) this.fault ??= 'reverse';
+    if (reversing) this.fault ??= 'reverse';
     if (this.start >= 0) this.elapsed = (tick - this.start) * FIXED_DT;
     if (ds <= 0 || !continuous) return;
     const end = closed ? from + ds : s;
@@ -127,8 +142,13 @@ export class LapClock {
       const g = gates[this.gate];
       if (g !== undefined) {
         const d = points[g]!.s;
-        if (from < d && end >= d && inside && atHeight) this.gate++;
-        else if (from >= d) this.fault ??= 'shortcut';
+        // A short excursion already invalidates the personal best. Keep
+        // counting sequential crossings for the independent clean run.
+        if (from < d && end >= d && atHeight) this.gate++;
+        else if (from >= d) {
+          this.fault ??= 'shortcut';
+          clean?.reject(tick, 'shortcut');
+        }
       }
       const sector = sectors[this.sector];
       if (sector !== undefined) {
@@ -142,11 +162,21 @@ export class LapClock {
       }
     }
     const line = this.lap && !closed ? length : 0;
+    // Missing a line off course must not turn two laps into one clean lap.
+    if (closed && s < from && (!atHeight || !inside)) clean?.stop('shortcut', tick);
     if (closed ? s >= from || !atHeight || !inside : from >= line || s < line) return;
     const crossing = tick - (s - line) / ds;
     if (this.lap) {
-      if (this.gate !== gates.length || this.sector !== 2 || this.sample !== this.trace.length - 1)
+      if (
+        this.gate !== gates.length ||
+        this.sector !== 2 ||
+        this.sample !== this.trace.length - 1
+      ) {
         this.fault ??= 'shortcut';
+        clean?.reject(tick, 'shortcut');
+      }
+      if (!inside || !atHeight) clean?.reject(tick, 'shortcut');
+      clean?.finish(tick, crossing);
       this.last = (crossing - this.start) * FIXED_DT;
       this.lastFault = this.fault;
       this.lastTick = tick;
@@ -166,6 +196,11 @@ export class LapClock {
           this.save?.(this.best);
         }
       }
+    }
+    if (clean && (!this.lap || closed)) {
+      clean.begin(crossing);
+      if (!this.lap) clean.sample(tick, inside, impacts);
+      if (!inside || !atHeight) clean.reject(tick, 'shortcut');
     }
     this.lap++;
     this.start = crossing;

@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.78.1] - 2026-12-25
+
+- Track clean finishes separately from lap records and race results, including last-tick contact, recoveries and each lap or direction.
+
 ## [1.78.0] - 2026-12-25
 
 - Choose from 18 cars for circuit races and battles on three circuits or either mountain route. Restore custom opponents separately from solo settings and match class grids to measured vehicle pace.

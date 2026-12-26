@@ -68,6 +68,7 @@ export async function driveMountain(
   function leave() {
     if (leaving) return;
     leaving = true;
+    clock.clean?.stop('retire');
     trip?.close();
     if (run.replay) delete run.replay.onStored;
     run.replay?.cancel();
@@ -77,7 +78,10 @@ export async function driveMountain(
   function changeLeg(restart: boolean) {
     if (!journey || leaving) return;
     if (!restart && !journey.trip.confirm(pausedNow)) return;
-    if (restart) journey.trip.close();
+    if (restart) {
+      clock.clean?.stop('reset');
+      journey.trip.close();
+    }
     leaving = true;
     session.dispose();
     journey.change(restart);
