@@ -65,3 +65,18 @@ GP·북쪽·남쪽·다운힐·업힐 × 18대가 각각 한 칸이다. [무충�
 Chrome 159.0.8154.113, WebGL2 심야 GP에서 트로피를 받은 27,497틱 이후 27,513틱에 50.0ms 한 프레임을 관측했다. [원본 60초](data/drive/58b/finish-gl-60.json.gz)의 p95 16.7ms·p99 16.8ms, 7,202틱과 획득 결과는 정상이다. WebGPU의 최장 간격은 16.8ms였다.
 
 `node --import tsx dev/drive/line-frames.ts`로 매번 빈 저장 공간에서 26,700틱까지 같은 입력을 재생한 뒤 실시간으로 결승을 통과했다. 트로피 저장과 개인 고스트 표시를 각각 켜고 끈 네 조합을 순서를 바꿔 세 번씩 실행했다. [추가 12회](data/drive/58b/line-frames.json.gz)에서 트로피 쓰기는 27,497~27,498틱, 최초 고스트 표시는 27,507~27,508틱이었다. 쓰기 호출은 최대 0.1ms, 결승 구간의 프레임 간격은 최대 16.8ms였다. 처음 측정한 긴 프레임의 원인은 확인되지 않았다.
+
+<a id="case"></a>
+
+## 1.80.0 · 진열장과 주행 중 표시
+
+첫 화면의 트로피를 클릭하거나 키보드 `B`, 패드 `LB`를 누른다. 표의 행은 차량 18대, 열은 서킷 세 곳과 산길 두 방향이다. 화살표나 십자키로 움직이면 해당 칸의 차량, 첫 획득일, 최초·최고 기록과 완주 횟수가 보인다. `Enter` 또는 패드 A로 주행 준비 버튼을 선택하고 한 번 더 누르면 출발 설정이 열린다. 취소하면 두 필터, 선택 칸과 초점이 돌아온다. 진열장을 닫으면 첫 화면이나 도심 하위 메뉴의 트로피 버튼으로 돌아온다.
+
+계기판 오른쪽의 컵은 전체 코스에서 출발 대기, 도전 중, 첫 실패 사유를 구분한다. 다음 랩이 바로 시작되면 이전 결과를 5초간 표시한다. 새 실패가 발생하면 즉시 그 이유를 보여 준다. 첫 트로피는 저장이 확인된 후 금색으로 표시한다. 재완주 때는 첫 획득 효과를 다시 재생하지 않는다. 여러 랩을 달릴 때는 마지막 랩보다 먼저 얻은 트로피도 경기 결과에 남는다. 구간 연습은 수집 대상에서 제외한다.
+
+### 검증
+
+1. `pnpm run build` 후 `node --import tsx dev/drive/case-links.ts`와 `node --import tsx dev/drive/case-controls.ts`를 실행한다. Chrome WebGPU와 WebGL2 각각 90칸의 차종·코스·방향·전체 경로와 취소 후 저장 원문, 800×500에서 한영·세 입력·0/1/89/90개를 확인한다. 1.79.0에서 실제 완주한 자료를 쓴다. `case-controls.ts --sync`는 다른 탭에서 90칸을 한꺼번에 복원할 때 선택이 유지되는지 확인한다. `node --import tsx dev/drive/earn.ts --case --quick`과 같은 명령에 `--gl`을 추가한 실행으로 빈칸에서 출발해 같은 칸으로 돌아온 15회씩의 완주 틱과 시간을 이전 버전과 비교한다. `REDLINE_VIEWS_DIR=artifacts/drive/59a node --import tsx dev/drive/title.ts`는 면허 세 상태의 첫 화면 진입을 대조한다.
+2. `node --import tsx dev/drive/title-views.ts --trophies`와 `node --import tsx dev/drive/case-status.ts`는 800×500, 1440×900, 1920×1080에서 낮과 심야의 같은 위치를 촬영한다. 시드 71의 GP에서 884틱부터 좌측으로 전타하면 1,151틱에 방호벽이 첫 실패다. 1,391틱에도 같은 이유가 보이고 운전은 계속된다. 정상 주행은 27,497틱과 54,003틱에서 완주한다. 한 칸에 두 시간을 보존하고 획득 효과는 한 번만 실행한다.
+3. `node --import tsx dev/drive/trophy-events.ts --status`로 57C의 GP 8대 5랩·배틀과 다운힐 교대, 왕복을 대조한다. 대기 설정을 켜면 상대가 들어올 때까지 진행한다. 역할 교대는 계기판, 승패가 확정되면 결과창에서 확인한다. `REDLINE_VIEWS_DIR=artifacts/drive/59a/retry node --import tsx dev/drive/trophy-retry.ts`로 저장 거부와 복구를 재현한다.
+4. 원본과 차량 마스크는 로컬 `artifacts/drive/59a`에 쓴다. [보관한 결과](data/drive/59a)는 `node --import tsx dev/drive/audit-case.ts`로 검산한다. `REDLINE_VIEWS_DIR=artifacts/drive/59a/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=finish,race,mountain,title`에서 직전 세 경로와 첫 화면의 실제 프레임을 측정하고 `node --import tsx dev/drive/audit.ts docs/data/drive/59a finish race mountain title`로 확인한다.

@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.80.0] - 2026-12-25
+
+- Browse clean driving trophies by car or course from the main menu (B or LB), launch a full drive from any slot, and see the first incident or new award during a run and in results.
+
 ## [1.79.0] - 2026-12-25
 
 - Save clean finishes across 90 car and route combinations. Merge trophies in backups, keep earlier saves readable and retry failed writes.
