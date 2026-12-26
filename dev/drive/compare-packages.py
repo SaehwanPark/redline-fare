@@ -32,6 +32,8 @@ def chunks(files):
   return result
 
 
+if not __debug__:
+  raise SystemExit('Run this comparison without optimization, so assertions are enabled.')
 if len(sys.argv) != 3:
   raise SystemExit('usage: python3 dev/drive/compare-packages.py <1.84.0.zip> <1.84.1.zip>')
 before = package(Path(sys.argv[1]), 'published')
@@ -52,7 +54,7 @@ for name, data in before.items():
   for left, right in changed.items():
     data = data.replace(left.encode(), right.encode())
   if name == 'assets/' + old['index']:
-    assert data.count(b'1.84.0') == 1
+    assert data.count(b'1.84.0') == 1 and b'[`v`,`1.84.0`]' in data
     data = data.replace(b'1.84.0', b'1.84.1')
   assert data == actual, name
 assert identical == 81 and not after

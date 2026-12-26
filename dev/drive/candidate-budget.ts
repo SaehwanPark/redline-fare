@@ -76,6 +76,7 @@ async function drive({
               (gpu ? counters.webgl2 : counters.webgpu) !== 0 ||
               n * 3 >= samples.length ||
               voices <= 0 ||
+              voices > 16 ||
               !!renderer.view.cabin?.group.visible !== cockpit
             )
               throw Error('Unexpected renderer, camera or sound at ' + g.ticks);
@@ -125,9 +126,6 @@ async function drive({
   };
 }
 
-const { manifest, serve } = verifiedSite();
-const server = await serve();
-const browser = await chromium.launch({ channel: 'chrome' });
 const args = process.argv.slice(2);
 const seconds = args.includes('--quick') ? 5 : 60;
 const cockpit = !args.includes('--chase');
@@ -135,8 +133,14 @@ const cockpit = !args.includes('--chase');
 const routes = cockpit
   ? ['mix-gp-8', 'mix-north-8', 'mix-south-8', 'duel-down', 'duel-up']
   : ['mix-south-8', 'duel-down'];
+const allowed = new Set(['--quick', '--gl', '--gpu', '--chase', ...routes]);
+for (const arg of args) assert(allowed.has(arg), 'Unknown route or flag ' + arg);
+assert(!(args.includes('--gl') && args.includes('--gpu')), 'Omit both flags to test both backends');
+const { manifest, serve } = verifiedSite();
 const dir = join(folder, seconds === 5 ? 'preview' : '', cockpit ? 'timing' : 'chase');
 mkdirSync(dir, { recursive: true });
+const server = await serve();
+const browser = await chromium.launch({ channel: 'chrome' });
 try {
   for (const gl of [false, true]) {
     if (args.includes(gl ? '--gpu' : '--gl')) continue;
