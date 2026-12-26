@@ -295,8 +295,8 @@ export function TrophyCase({ collection, en, initial, close, prepare }: Props) {
           ) : (
             <p>
               {en
-                ? 'Complete the full route without a crash. Speed and finishing position don’t matter.'
-                : '충돌 없이 코스 전체를 완주하세요. 속도와 순위는 상관없습니다.'}
+                ? 'Avoid impacts and stay on course. A full second off track ends the challenge. Any pace or position counts.'
+                : '충돌 없이 완주하세요. 1초 이상 연속 이탈하면 도전이 끝납니다. 속도와 순위는 상관없습니다.'}
             </p>
           )}
           <button class="tc-go" type="button" onClick={() => prepare(pick)}>

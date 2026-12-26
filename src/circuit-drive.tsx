@@ -1,3 +1,4 @@
+import { CleanStatus } from './hud/CleanStatus';
 import { DriveTrophy } from './drive-trophy';
 import { carId, carName } from './shared/fleet';
 import { alongside } from './shared/circuit/race';
@@ -214,6 +215,7 @@ export async function drive(
       waitForFinish: watch,
       en: settings.language === 'en',
       paused,
+      trophy: <CleanStatus challenge={challenge} en={settings.language === 'en'} report />,
       music:
         game && paused ? (
           <CompetitionMusic
@@ -253,6 +255,7 @@ export async function drive(
     render(
       <CircuitHud
         contest={panels}
+        trophy={<CleanStatus challenge={challenge} en={settings.language === 'en'} />}
         setup={setup}
         practice={practice}
         previous={previous}
@@ -424,6 +427,7 @@ export async function drive(
           if (event?.series && game.results) return;
           event?.rematch();
           game.restart();
+          challenge.restart();
           watch = settings.waitForFinish;
           displayedFinish = false;
           renderer.watchFinisher(0, v);
@@ -436,6 +440,7 @@ export async function drive(
       idle = true;
       replay?.reset();
       if (reset || practice || field) {
+        if (reset) challenge.restart();
         soloRun?.stop(reset ? 'reset' : 'recovery');
         if (practice) {
           if (practice.done && !practice.fault) previous = practice;

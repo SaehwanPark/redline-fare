@@ -332,7 +332,7 @@ export interface RenderPerfStats {
 export interface HudSnapshot extends PenaltySnapshot {
   license: LicenseStage;
   onTitle: boolean;
-  titleEntry: 'city' | 'track' | 'pass' | 'center' | 'drive' | 'garage' | 'trophies';
+  titleEntry: 'city' | 'track' | 'pass' | 'center' | 'drive' | 'garage';
   trophySelection: TrophySelection | null;
   collection: {
     readonly items: readonly Trophy[];

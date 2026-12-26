@@ -1,3 +1,4 @@
+import { CleanStatus } from './hud/CleanStatus';
 import { DriveTrophy } from './drive-trophy';
 import { courseMap } from './course-map-store';
 import { RouteMap } from './hud/RouteMap';
@@ -84,6 +85,7 @@ export async function driveBattle(
   function draw(paused: boolean) {
     pausedNow = paused;
     guide.update(car.loc, v.speedMs);
+    const trophy = <CleanStatus challenge={challenge} en={en} report />;
     const panels = battlePanels(
       judge,
       progress,
@@ -104,6 +106,7 @@ export async function driveBattle(
         paused,
         pad: false,
         music: null,
+        trophy,
         series: null,
         temporary: false,
         unlocked: false,
@@ -143,11 +146,21 @@ export async function driveBattle(
             en,
             !!setup.guidance?.guideDetail,
             renderer.adviceHeight(),
+            !settled && !judge.over && <CleanStatus challenge={challenge} en={en} />,
             idle && !paused && !game.over && (en ? 'W Start · Esc Pause' : 'W 출발 · Esc 일시정지'),
           )}
         </div>
         {match && settled
-          ? rivalResult(match.series, match.leg, judge, match.store.temporary, en, next, leave)
+          ? rivalResult(
+              match.series,
+              match.leg,
+              judge,
+              match.store.temporary,
+              en,
+              next,
+              leave,
+              trophy,
+            )
           : panels.dialog}
       </div>,
       hud,
@@ -211,6 +224,7 @@ export async function driveBattle(
           settle();
         } else {
           game.restart();
+          challenge.restart();
           idle = true;
         }
       },

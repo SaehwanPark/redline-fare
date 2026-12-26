@@ -66,6 +66,10 @@ await chromeBuild(async (browser, url, gl) => {
             await page.locator('.title-trophies').waitFor();
           }
           prev = count;
+          if (count === 89) {
+            await page.locator('.title-city').click();
+            await page.locator('.title-drive').waitFor();
+          }
           const title = await page.locator('.title-trophies strong').textContent();
           assert.equal(title, count + '/90');
           const before = await page.evaluate(() =>
@@ -140,6 +144,7 @@ await chromeBuild(async (browser, url, gl) => {
           await activate('.trophy-case .menu-close', 'Escape', 1);
           await page.locator('.trophy-case').waitFor({ state: 'detached' });
           await focused('.title-trophies');
+          if (count === 89) await page.locator('.title-drive').waitFor();
           rows.push({ gl, en, kind, count, title, selected, dim });
         }
         assert.deepEqual(errors, []);

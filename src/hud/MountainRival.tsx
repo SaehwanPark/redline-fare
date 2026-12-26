@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { carName } from '../shared/fleet';
 import { nextRole, passReason } from './BattleHud';
 import type { RivalLeg, RivalSeries } from '../shared/mountain-rivals';
@@ -12,6 +13,7 @@ export function rivalResult(
   en: boolean,
   next: () => void,
   leave: () => void,
+  trophy: ComponentChildren,
 ) {
   const t = (ko: string, eng: string) => (en ? eng : ko);
   const reasons: Record<Decision, string> = {
@@ -53,6 +55,7 @@ export function rivalResult(
           {carName(series.car)} / {carName(series.opponent)}
         </small>
         <h1>{heading}</h1>
+        {trophy}
         <p>
           {reasons[decision]}
           {decision === 'swap' && passReason(judge, en) && ' · ' + passReason(judge, en)}

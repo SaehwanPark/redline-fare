@@ -1,0 +1,47 @@
+.clean-status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4em;
+  font-size: clamp(12px, 1.82vh, 20px);
+  font-weight: 800;
+  line-height: 1.28;
+  color: #7bf4da;
+}
+.clean-status svg {
+  width: 1.24em;
+  height: 1.24em;
+  flex-shrink: 0;
+}
+.clean-status[data-tone='gold'] {
+  color: #ffd758;
+}
+.clean-status[data-tone='lost'] {
+  color: #ffab98;
+}
+.clean-status[data-tone='muted'] {
+  color: #becee1;
+}
+.clean-status.clean-report {
+  justify-content: flex-start;
+  font-size: 1em;
+  padding-block: 0.15em;
+}
+.clean-report[data-tone='gold'] {
+  background: linear-gradient(to right, #fabe3821, transparent);
+  padding: 0.35em 0.6em;
+  border-left: 3px solid;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .meter-status .clean-status[data-state='first'] svg {
+    animation: cup-arrival 500ms ease-out;
+  }
+}
+@keyframes cup-arrival {
+  0% {
+    transform: scale(0.5) rotate(-24deg);
+  }
+  55% {
+    transform: scale(1.4) rotate(6deg);
+  }
+}

@@ -358,6 +358,7 @@ async function bootstrap(): Promise<void> {
 
   const closePanel = (): void => {
     if (switching) return;
+    if (panel === 'trophies') hudSnapshot.trophySelection = null;
     panel = returnToPause ? 'pause' : null;
     returnToPause = false;
     input?.clearKeys();
@@ -551,10 +552,9 @@ async function bootstrap(): Promise<void> {
     pick?: TrophySelection,
   ) => {
     if (switching || !citySim || activeScene !== 'philly' || !renderer) return;
-    if (title) {
-      hudSnapshot.titleEntry = pick
-        ? 'trophies'
-        : page === 'circuit'
+    if (title && !pick) {
+      hudSnapshot.titleEntry =
+        page === 'circuit'
           ? 'track'
           : page === 'mountain'
             ? 'pass'
