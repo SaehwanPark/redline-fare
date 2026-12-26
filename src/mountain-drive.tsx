@@ -116,7 +116,7 @@ export async function driveMountain(
               : '완주';
     render(
       <div class="mp-hud">
-        <aside class="mp-route">
+        <aside class="mp-route" aria-label={sim.getPreset().name}>
           <small>
             {trip ? (setup.uphill ? '2 / 2' : '1 / 2') : 'HARUNA'} /{' '}
             {setup.uphill ? (en ? 'UPHILL' : '업힐') : en ? 'DOWNHILL' : '다운힐'}
@@ -133,7 +133,12 @@ export async function driveMountain(
             </span>
           )}
           {run.replay?.available && (
-            <small class="mp-ghost">
+            <small
+              class="mp-ghost"
+              role="status"
+              title={sim.getPreset().name}
+              aria-label={sim.getPreset().name}
+            >
               {en ? 'Ghost' : '개인 고스트'} · {run.replay.enabled ? 'ON' : 'OFF'} [G]
             </small>
           )}

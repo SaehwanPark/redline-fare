@@ -56,6 +56,7 @@ export function battlePanels(
   cars: readonly BattlePosition[],
   section: Section,
   actions: ContestActions,
+  player: string,
   opponent: string,
 ): ContestPanels {
   const { en, paused, pad, resume, retry, retire, leave } = actions;
@@ -189,6 +190,8 @@ export function battlePanels(
           <section role="dialog" aria-modal="true" aria-label={headline}>
             <small>
               {mode} · {label}
+              <br />
+              {player} / {opponent}
             </small>
             <h2>{headline}</h2>
             {judge.over ? (

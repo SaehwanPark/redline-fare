@@ -3,9 +3,11 @@ import { DriveMeter } from './DriveMeter';
 import { penaltyText } from './penalty';
 import type { ContestPanels } from './BattleHud';
 import { focusPrimary } from './circuit-focus';
-import { LapAward, legendNames } from './LegendChallenge';
+import { carName } from '../shared/fleet';
+import { selectedCar } from '../shared/circuit/setup';
+import { LapAward } from './LegendChallenge';
 import { ghostChoice, targetCar } from '../shared/circuit/challenge';
-import { legends, records } from '../shared/circuit/legends';
+import { records } from '../shared/circuit/legends';
 import { Icon } from './Icons';
 import { Sectors, LapTable, SplitNotice } from './LapFeedback';
 import type { CornerGuide } from '../shared/circuit/guide';
@@ -106,6 +108,7 @@ export function CircuitHud({
     target = targetCar(setup);
   const mode = v.drivingMode;
   const source = ghostChoice(setup);
+  const vehicle = carName(selectedCar(setup));
   const ghostLabel =
     source === 'ai'
       ? t('게임 AI', 'Game AI')
@@ -117,7 +120,7 @@ export function CircuitHud({
     : null;
   return (
     <div class="ct-live">
-      <div class="ct-hud ct-clock">
+      <div class="ct-hud ct-clock" role="group" aria-label={vehicle}>
         {contest ? (
           contest.status
         ) : (
@@ -180,7 +183,7 @@ export function CircuitHud({
               </>
             )}
             {attack && source !== 'off' && (
-              <small class="ct-ghost-source" role="status">
+              <small class="ct-ghost-source" role="status" title={vehicle}>
                 {ghostFailed
                   ? t('AI 고스트 불러오기 실패', 'AI ghost unavailable')
                   : source === 'ai' && referenceTime !== undefined
@@ -280,10 +283,10 @@ export function CircuitHud({
         {attack && (
           <button
             class="ct-ghost"
-            aria-label={t('고스트 전환', 'Cycle ghost') + ' · ' + ghostLabel}
+            aria-label={t('고스트 전환', 'Cycle ghost') + ' · ' + ghostLabel + ' · ' + vehicle}
             aria-pressed={source !== 'off'}
             onClick={toggleGhost}
-            title={t('고스트 전환', 'Cycle ghost') + ' · ' + ghostLabel}
+            title={t('고스트 전환', 'Cycle ghost') + ' · ' + ghostLabel + ' · ' + vehicle}
           >
             {ghostLabel} {gamepad ? 'X' : 'G'}
           </button>
@@ -369,6 +372,7 @@ export function CircuitHud({
       )}
       {practice?.done && (
         <PracticeResult
+          vehicle={vehicle}
           en={en}
           pad={gamepad}
           run={practice}
@@ -385,7 +389,8 @@ export function CircuitHud({
             <div class="ct-stop">
               <section role="dialog" aria-modal="true" aria-label={t('일시정지', 'Paused')}>
                 <small>
-                  {course.name} / {fixed ? legendNames[legends.indexOf(setup.legend)] : mode}
+                  {course.name} / {vehicle}
+                  {!fixed && ' · ' + mode}
                 </small>
                 <h2>{t('일시정지', 'Paused')}</h2>
                 {target && (

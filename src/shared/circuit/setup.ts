@@ -43,6 +43,9 @@ export interface Setup extends GuideOptions {
   hood: boolean;
   practice: number | null;
 }
+export function selectedCar(s: Setup) {
+  return s.group === 'legends' ? s.legend : s.car;
+}
 export const times: readonly TimeOfDay[] = ['morning_rush', 'midday', 'evening_rush', 'late_night'];
 export function parseSetup(value: unknown): Setup {
   const r = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};

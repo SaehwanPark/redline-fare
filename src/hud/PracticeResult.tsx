@@ -2,6 +2,7 @@ import type { PracticeTimer } from '../shared/circuit/practice';
 import { formatTime } from '../shared/circuit/timing';
 
 interface Props {
+  vehicle: string;
   pad: boolean;
   en: boolean;
   run: PracticeTimer;
@@ -12,7 +13,17 @@ interface Props {
   attack: () => void;
 }
 
-export function PracticeResult({ pad, en, run, previous, fault, leave, restart, attack }: Props) {
+export function PracticeResult({
+  vehicle,
+  pad,
+  en,
+  run,
+  previous,
+  fault,
+  leave,
+  restart,
+  attack,
+}: Props) {
   const t = (ko: string, eng: string) => (en ? eng : ko);
   const delta = previous && !fault ? run.elapsed - previous.elapsed : null;
   function change(speed: number) {
@@ -23,7 +34,7 @@ export function PracticeResult({ pad, en, run, previous, fault, leave, restart, 
     <div class="ct-stop ct-result">
       <section role="dialog" aria-modal="true" aria-label={t('연습 결과', 'Practice result')}>
         <small>
-          {t('구간 연습', 'Practice')} / {run.section.name} · {Math.round(run.length)} m
+          {t('구간 연습', 'Practice')} / {run.section.name} · {Math.round(run.length)} m · {vehicle}
         </small>
         <h2>
           {formatTime(run.elapsed)}{' '}

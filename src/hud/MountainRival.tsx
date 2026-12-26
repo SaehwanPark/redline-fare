@@ -1,3 +1,4 @@
+import { carName } from '../shared/fleet';
 import { nextRole, passReason } from './BattleHud';
 import type { RivalLeg, RivalSeries } from '../shared/mountain-rivals';
 import type { BattleJudge, Decision } from '../shared/circuit/battle';
@@ -48,6 +49,8 @@ export function rivalResult(
           {t('라이벌 종합전', 'Rival series')} · {leg.index + 1}/4 ·{' '}
           {leg.uphill ? t('업힐', 'Uphill') : t('다운힐', 'Downhill')} ·{' '}
           {leg.duel.leader ? t('후행', 'Chaser') : t('선행', 'Leader')}
+          <br />
+          {carName(series.car)} / {carName(series.opponent)}
         </small>
         <h1>{heading}</h1>
         <p>

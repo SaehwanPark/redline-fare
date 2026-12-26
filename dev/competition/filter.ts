@@ -54,7 +54,13 @@ await chromeBuild(async (browser, url, fallback) => {
         const proof = candidateRun(page, url);
         await page.goto(url);
         await nav.enter();
-        if (pad) for (let i = 0; i < 3; i++) await nav.press(13);
+        if (pad)
+          for (
+            let i = 0;
+            i < 8 && !(await vehicle.evaluate((el) => el === document.activeElement));
+            i++
+          )
+            await nav.press(13);
         if (keyboard)
           for (
             let i = 0;
@@ -67,7 +73,7 @@ await chromeBuild(async (browser, url, fallback) => {
           else if (keyboard) {
             // Chrome groups letters typed within one second into a single search.
             if (i) await page.waitForTimeout(1100);
-            await page.keyboard.type(i === 1 ? '911' : 'Flat Six Turbo');
+            await page.keyboard.type(i === 1 ? '911' : 'Flat Six GT2-R');
           } else await vehicle.selectOption(car);
           assert.equal(await vehicle.inputValue(), car);
           if (pad || keyboard)

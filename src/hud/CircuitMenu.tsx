@@ -8,13 +8,20 @@ import { RaceLineup, RaceMenu } from './RaceMenu';
 import { BattleMenu } from './BattleMenu';
 import { battleChoice, raceChoice, type Contest } from '../shared/circuit/contest';
 import { battleRoutes } from '../shared/circuit/battle';
-import { FixedSetup, RecordSummary, legendNames } from './LegendChallenge';
-import { legends } from '../shared/circuit/legends';
+import { FixedSetup, RecordSummary } from './LegendChallenge';
+import { legends, carName } from '../shared/fleet';
 import { nextGhost, targetCar } from '../shared/circuit/challenge';
 import { sections, type Section } from '../shared/circuit/practice';
 import index from '../data/generated/circuit-index.json';
-import { circuitPreset, courses, times, type Setup, type CourseId } from '../shared/circuit/setup';
-import { isVehicleId, VEHICLE_PRESET_ORDER, VEHICLE_PRESETS } from '../shared/presets';
+import {
+  circuitPreset,
+  selectedCar,
+  courses,
+  times,
+  type Setup,
+  type CourseId,
+} from '../shared/circuit/setup';
+import { isVehicleId, VEHICLE_PRESET_ORDER } from '../shared/presets';
 import { CircuitTuning } from './CircuitTuning';
 import type { Language } from '../shared/driver-settings';
 import { formatTime } from '../shared/circuit/timing';
@@ -128,6 +135,7 @@ export function CircuitMenu({
       ? null
       : practice[s.practice]!;
   const spec = circuitPreset(s);
+  const selected = selectedCar(s);
   const fixed = s.group === 'legends',
     challenge = contest ? null : targetCar(s);
   const light = [t('아침', 'Morning'), t('낮', 'Midday'), t('노을', 'Sunset'), t('심야', 'Night')];
@@ -153,7 +161,8 @@ export function CircuitMenu({
       <label>
         {t('차량', 'Vehicle')}
         <select
-          value={fixed ? s.legend : s.car}
+          value={selected}
+          title={carName(selected)}
           onChange={(e) => {
             const value = e.currentTarget.value;
             if (isVehicleId(value)) change({ ...s, group: 'road', car: value });
@@ -166,13 +175,13 @@ export function CircuitMenu({
           {s.filter !== 'legends' &&
             VEHICLE_PRESET_ORDER.map((id) => (
               <option key={id} value={id}>
-                {VEHICLE_PRESETS[id].name}
+                {carName(id)}
               </option>
             ))}
           {s.filter !== 'road' &&
-            legends.map((id, i) => (
+            legends.map((id) => (
               <option key={id} value={id}>
-                {legendNames[i]}
+                {carName(id)}
               </option>
             ))}
         </select>
@@ -287,7 +296,7 @@ export function CircuitMenu({
               <div class="ct-art">
                 <div class="ct-stamp">EIFEL / DE</div>
                 <CourseMap id={s.id} section={section} />
-                <Showroom model={fixed ? s.legend : s.car} />
+                <Showroom model={selected} />
                 <div class="ct-track-name">
                   <small>
                     {course.year}
@@ -314,7 +323,7 @@ export function CircuitMenu({
           {challenge ? (
             <RecordSummary car={challenge} best={best} en={en} />
           ) : (
-            <div class="ct-measures">
+            <div class="ct-measures" role="group" aria-label={carName(selected)}>
               <div>
                 <small>{t('한 바퀴', 'Length')}</small>
                 <b>
@@ -444,6 +453,7 @@ export function CircuitMenu({
                 {s.attack && !fixed && (
                   <button
                     class="ct-ghost-toggle ct-road-ghost"
+                    title={carName(selected)}
                     onClick={() => change(nextGhost(s))}
                     aria-keyshortcuts="G"
                     aria-pressed={s.roadGhost !== 'off'}

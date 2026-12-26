@@ -1,12 +1,11 @@
 import { medal, medalSteps, ghostChoices } from '../shared/circuit/challenge';
-import { legendPreset, legends, records, type Legend } from '../shared/circuit/legends';
+import { carName } from '../shared/fleet';
+import { records, type Legend } from '../shared/circuit/legends';
 import { referenceFor } from '../data/circuit-references';
 import type { Setup } from '../shared/circuit/setup';
 import { formatTime } from '../shared/circuit/timing';
 import type { VehiclePreset } from '../shared/presets';
 import './legends.css';
-
-export const legendNames = legends.map((id) => legendPreset(id).name);
 
 export function recordGap(car: Legend, seconds: number) {
   if (!Number.isFinite(seconds)) return '—';
@@ -19,7 +18,7 @@ export function RecordSummary({ car, best, en }: { car: Legend; best: number; en
   const earned = medal(car, best, true);
   return (
     <div class="ct-challenge" aria-live="polite">
-      <div class="ct-measures">
+      <div class="ct-measures" role="group" aria-label={carName(car)}>
         <div>
           <small>{en ? 'Real record' : '실차 기록'}</small>
           <b>{formatTime(records[car])}</b>
@@ -107,7 +106,11 @@ export function FixedSetup({
                   : t('표시 안 함', 'Hidden')}
             </b>
           </div>
-          <div class="ct-choice" role="group" aria-label={t('고스트 선택', 'Ghost source')}>
+          <div
+            class="ct-choice"
+            role="group"
+            aria-label={t('고스트 선택', 'Ghost source') + ' · ' + carName(s.legend)}
+          >
             {ghostChoices.map((id, i) => (
               <button
                 aria-pressed={choice === id}
