@@ -1833,6 +1833,77 @@
       "license": "MIT (first-party procedural data)",
       "modified": false,
       "lazy": false
+    },
+    {
+      "path": "public/av/pilot/coupe.glb",
+      "purpose": "Meshopt coupe with independent suspension pivots and lights",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/pilot",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "public/av/pilot/grain.ktx2",
+      "purpose": "Ground metal grain in sRGB",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/pilot",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true,
+      "colorSpace": "srgb"
+    },
+    {
+      "path": "public/av/pilot/finish.ktx2",
+      "purpose": "Linear roughness data for calibration coupe",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/pilot",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true,
+      "colorSpace": "linear"
+    },
+    {
+      "path": "public/av/pilot/intake.ogg",
+      "purpose": "Original intake resonator impulse for the road coupe",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/scripts/vehicle-assets.mjs",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural audio)",
+      "modified": true,
+      "lazy": true
+    },
+    {
+      "path": "node_modules/three/examples/jsm/libs/meshopt_decoder.module.js",
+      "name": "Meshoptimizer",
+      "purpose": "Meshopt geometry decoding",
+      "sourceUrl": "https://github.com/zeux/meshoptimizer",
+      "author": "Arseny Kapoulkine",
+      "license": "MIT",
+      "notice": "licenses/decoder/meshopt.md",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "node_modules/three/examples/jsm/libs/basis/basis_transcoder.js",
+      "name": "Basis Universal · JS",
+      "purpose": "Worker glue for local texture transcoding",
+      "sourceUrl": "https://github.com/BinomialLLC/basis_universal",
+      "author": "Binomial LLC",
+      "license": "Apache-2.0",
+      "notice": "licenses/decoder/basis.txt",
+      "modified": false,
+      "lazy": true
+    },
+    {
+      "path": "node_modules/three/examples/jsm/libs/basis/basis_transcoder.wasm",
+      "name": "Basis Universal · WASM",
+      "purpose": "KTX2 BasisLZ texture transcoding",
+      "sourceUrl": "https://github.com/BinomialLLC/basis_universal",
+      "author": "Binomial LLC",
+      "license": "Apache-2.0",
+      "notice": "licenses/decoder/basis.txt",
+      "modified": false,
+      "lazy": true
     }
   ]
 }
