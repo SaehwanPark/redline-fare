@@ -1904,6 +1904,33 @@
       "notice": "licenses/decoder/basis.txt",
       "modified": false,
       "lazy": true
+    },
+    {
+      "path": "assets/source/cars/r32/r32.blend",
+      "purpose": "Original Skycrest GT-32 coachwork, driver compartment and independent wheel assemblies",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "assets/source/cars/r32/contract.json",
+      "purpose": "Skycrest GT-32 axle, ride height and camera guides in metres",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/tools/av",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural data)",
+      "modified": false,
+      "lazy": false
+    },
+    {
+      "path": "public/av/cars/r32.glb",
+      "purpose": "Skycrest GT-32 body, running gear, cockpit and lighting for the driving and selection views",
+      "sourceUrl": "https://github.com/SaehwanPark/drive-lets-drive/tree/main/assets/source/cars/r32",
+      "author": "Drive, Let's Drive! contributors",
+      "license": "MIT (first-party procedural art)",
+      "modified": true,
+      "lazy": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { modelFor } from '../../../src/shared/vehicle-media';
 import { scene } from './scene';
 import { ensure, inspect, inject, tick, until } from './check';
 import { ProceduralAudioEngine } from '../../../src/audio/audio-engine';
@@ -123,10 +124,9 @@ export async function exercise() {
       await until(() => faults.waiting === 4, 'held');
       faults.set();
       choose(other);
-      ensure(
-        !model.current && !reply.current && !model['pending'] && !reply['pending'],
-        'Same donor',
-      );
+      await until(() => !model['pending'], 'Sibling model');
+      ensure(model.current?.id === (modelFor(other) ? other : undefined), 'Wrong donor body');
+      ensure(!reply.current && !reply['pending'], 'Same donor audio');
       captures[other] = s.draw();
       choose('fr_coupe');
       await settle();

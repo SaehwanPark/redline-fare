@@ -13,7 +13,8 @@ export async function compare(policy: Policy) {
   controller['media'].clear();
   const media = mediaFor('fr_coupe')!;
   const req = new AbortController();
-  const build = (signal: AbortSignal) => prepareVehicle(media, vehicle, renderer, signal);
+  const build = (signal: AbortSignal) =>
+    prepareVehicle(media, vehicle, renderer, signal, 'fr_coupe');
   const owner = new MediaSlot<VehicleParts>();
   const captures: Record<string, string> = {};
   let partial: VehicleParts | undefined;
@@ -88,7 +89,9 @@ export async function compare(policy: Policy) {
           if (!(error instanceof Error) || error.message !== 'Vehicle file mismatch') throw error;
         }
       } else {
-        await owner.replace((signal) => prepareVehicle(broken, vehicle, renderer, signal));
+        await owner.replace((signal) =>
+          prepareVehicle(broken, vehicle, renderer, signal, 'fr_coupe'),
+        );
         if (owner.current) throw Error('Defective pack attached');
       }
       grid();

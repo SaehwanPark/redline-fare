@@ -1,3 +1,4 @@
+import cars from './car-models.json';
 import pilot from './pilot-media.json';
 import type { CarId } from './fleet';
 
@@ -7,6 +8,15 @@ export function mediaFor(id: CarId) {
 
 export type VehicleMedia = typeof pilot;
 type FileInfo = VehicleMedia[keyof VehicleMedia];
+type VisualMedia = Pick<VehicleMedia, 'shell' | 'grain' | 'finish'>;
+const models: Partial<Record<CarId, FileInfo>> = cars;
+
+// Resolve the public identity before considering a donor's visual or audio
+// resources. Only the neutral surface maps are shared across these cars.
+export function modelFor(id: CarId): VisualMedia | undefined {
+  const shell = models[id];
+  return shell ? { shell, grain: pilot.grain, finish: pilot.finish } : mediaFor(id);
+}
 
 export async function readMedia(info: FileInfo, signal: AbortSignal) {
   const response = await fetch(new URL(info.path, document.baseURI), { signal, cache: 'no-cache' });

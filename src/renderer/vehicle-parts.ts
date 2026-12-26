@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Cockpit } from './cockpit';
 import type { CarId } from '../shared/fleet';
 import { readMedia, type VehicleMedia } from '../shared/vehicle-media';
 import type { BuiltVehicleMeshes } from './vehicle-rig';
@@ -71,13 +72,32 @@ export function parts(
     original.set(part, part.visible);
     part.visible = false;
   }
-  function animate() {
+  const cabin = root.getObjectByName('Cabin');
+  const parent = cabin?.parent;
+  const trim = cabin?.getObjectByName('InnerTrim');
+  if (trim) trim.visible = false;
+  const wheel = cabin?.getObjectByName('Handwheel');
+  if (cabin && (!parent || !wheel)) throw Error('Missing driver assembly');
+  let installed: Cockpit | undefined;
+  function display(inside?: Cockpit) {
+    if (!cabin || !wheel || !parent || installed === inside) return;
+    if (installed) {
+      installed.useStock();
+      parent.add(cabin);
+    }
+    if (trim) trim.visible = !!inside;
+    if (inside) inside.useModel(cabin, wheel);
+    installed = inside;
+  }
+  function animate(inside?: Cockpit) {
+    display(inside);
     for (let i = 0; i < 4; i++) {
       const w = wheels[i]!;
       w.spin.rotation.x = w.base.rotation.x;
     }
   }
   return {
+    id: expected,
     finish(textures: SurfaceMaps) {
       maps = textures;
       ground.map = textures.grain;
@@ -101,6 +121,7 @@ export function parts(
     },
     animate,
     dispose() {
+      display();
       for (const [part, visible] of original) part.visible = visible;
       for (const [mesh, source] of borrowed) mesh.material = source;
       plate.removeFromParent();
@@ -115,10 +136,11 @@ export function parts(
 export type VehicleParts = ReturnType<typeof parts>;
 
 export async function prepareVehicle(
-  media: VehicleMedia,
+  media: Pick<VehicleMedia, 'shell' | 'grain' | 'finish'>,
   vehicle: BuiltVehicleMeshes,
   renderer: ActiveRenderer,
   signal: AbortSignal,
+  id: CarId,
 ) {
   const [geometry, color, roughness] = await Promise.all([
     readMedia(media.shell, signal),
@@ -128,7 +150,9 @@ export async function prepareVehicle(
   const root = await decodeModel(geometry);
   try {
     signal.throwIfAborted();
-    const prepared = parts(root, vehicle);
+    if (id !== 'fr_coupe' && !root.getObjectByName('Cabin')?.getObjectByName('InnerTrim'))
+      throw Error('Missing cockpit');
+    const prepared = parts(root, vehicle, id);
     prepared.finish(await decodeMaps(renderer, color, roughness, signal));
     return prepared;
   } catch (error) {

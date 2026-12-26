@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { mediaFor, MediaSlot, type Attachment } from '../src/shared/vehicle-media';
+import { mediaFor, modelFor, MediaSlot, type Attachment } from '../src/shared/vehicle-media';
 import { carId, fleet } from '../src/shared/fleet';
 import { mountainPreset } from '../src/shared/mountain-cars';
 
@@ -9,6 +9,11 @@ function part() {
 it('selects the public vehicle, excluding donor chassis', () => {
   expect(fleet.filter((id) => mediaFor(carId(mountainPreset(id))))).toEqual(['fr_coupe']);
   expect(mountainPreset('r32').id).toBe('fr_coupe');
+  expect(modelFor('r32')?.shell.path).toBe('av/cars/r32.glb');
+  for (const id of fleet) {
+    const model = modelFor(carId(mountainPreset(id)));
+    if (model && id !== 'fr_coupe') expect(model.shell.path).toBe('av/cars/' + id + '.glb');
+  }
   expect(mountainPreset('nsx').id).toBe('fr_coupe');
 });
 

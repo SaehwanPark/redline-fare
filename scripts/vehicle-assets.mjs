@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const files = {
@@ -90,20 +90,28 @@ export function intake(path) {
 }
 
 export function inventory(root, stage, check) {
-  const directory = 'av/pilot/';
-  const registry = join(root, 'src/shared/pilot-media.json');
-  const samples = {};
-  for (const [key, name] of Object.entries(files)) {
-    const path = directory + name;
+  function info(path) {
     const bytes = readFileSync(join(root, stage, path));
-    samples[key] = {
+    return {
       path,
       bytes: bytes.length,
       sha256: createHash('sha256').update(bytes).digest('hex'),
     };
   }
-  const data = JSON.stringify(samples, null, 2) + '\n';
-  if (check) {
-    if (data !== readFileSync(registry, 'utf8')) throw Error('Vehicle asset hash mismatch');
-  } else writeFileSync(registry, data);
+  function register(name, entries) {
+    const registry = join(root, 'src/shared', name + '.json');
+    const data = JSON.stringify(entries, null, 2) + '\n';
+    if (check) {
+      if (data !== readFileSync(registry, 'utf8'))
+        throw Error('Vehicle asset hash mismatch ' + name);
+    } else writeFileSync(registry, data);
+  }
+  const samples = {};
+  for (const [key, name] of Object.entries(files)) samples[key] = info('av/pilot/' + name);
+  register('pilot-media', samples);
+  const shells = {};
+  for (const name of readdirSync(join(root, stage, 'av/cars')).sort()) {
+    if (/^[a-z0-9_]+\.glb$/.test(name)) shells[name.slice(0, -4)] = info('av/cars/' + name);
+  }
+  register('car-models', shells);
 }
