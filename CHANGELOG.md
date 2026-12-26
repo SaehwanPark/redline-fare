@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.77.0] - 2026-12-25
+
+- Enable Legends time attacks, practice and round trips on Mount Haruna with direction-bound records and charge readouts.
+
 ## [1.76.0] - 2026-12-25
 
 - Bring the five fixed sports cars to solo circuits with matching previews, practice, and version-bound personal ghosts.
