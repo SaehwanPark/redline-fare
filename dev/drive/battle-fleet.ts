@@ -2,14 +2,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { HeadlessSimulation } from '../../src/core/simulation';
-import { Battle, battleGrid } from '../../src/core/competition/battle';
 import { CircuitDriver } from '../../src/core/competition/driver';
-import { mountainBattle } from '../../src/mountain-battle';
-import { circuitLayout, reverseRoute } from '../../src/shared/circuit/track';
-import { eventSetup } from '../../src/shared/circuit/events';
-import { circuitPreset, courses } from '../../src/shared/circuit/setup';
-import { DEFAULT_UPGRADE_LOADOUT } from '../../src/shared/upgrades';
+import { courses } from '../../src/shared/circuit/setup';
+import { prepareBattle } from './duel-field';
+import { reverseRoute } from '../../src/shared/circuit/track';
 import { carId, isCar, isLegend, legends, sports, type CarId } from '../../src/shared/fleet';
 import { readTrack } from '../legends/run';
 
@@ -17,53 +13,14 @@ const [id, model, mode, opponent] = process.argv.slice(2);
 const course = courses.find((c) => c.id === id);
 const mountain = readTrack(course?.id ?? 'haruna');
 const track = id === 'up' ? reverseRoute(mountain) : mountain;
-const route = { name: 'Full', from: 0, to: track.length };
 const seed = 71,
   dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/57c/battle';
 mkdirSync(dir, { recursive: true });
 assert(isCar(model));
 assert(course || id === 'up' || id === 'down');
 
-async function prepare(car: CarId, other: CarId, leader: 0 | 1) {
-  if (!course) {
-    const duel = { rule: 'classic', leader, opponent: other === car ? null : other } as const;
-    return mountainBattle(
-      track,
-      { uphill: id === 'up', time: 'midday', drill: null, car, duel },
-      duel,
-      seed,
-    );
-  }
-  const spec = circuitPreset(eventSetup(course.id, car));
-  const sim = await HeadlessSimulation.create({
-    layout: circuitLayout(track, battleGrid(track, route)),
-    presetId: spec.id,
-    seed,
-    drivingMode: 'Sport',
-  });
-  sim.loadPreset(spec, true);
-  const game = new Battle(
-    sim,
-    track,
-    route,
-    spec,
-    'Sport',
-    {
-      rule: 'classic',
-      route: 3,
-      level: 'Pro',
-      leader,
-      opponent:
-        car === other
-          ? { kind: 'oneMake' }
-          : { kind: 'open', mode: 'Sport', model: other, parts: DEFAULT_UPGRADE_LOADOUT },
-    },
-    seed,
-  );
-  return { sim, game };
-}
 async function round(car: CarId, other: CarId, leader: 0 | 1, input?: Float64Array) {
-  const { sim, game } = await prepare(car, other, leader);
+  const { sim, game } = await prepareBattle(track, seed, car, other, leader);
   try {
     const { judge, field, progress } = game;
     const { cars } = field;

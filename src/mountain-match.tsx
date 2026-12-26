@@ -70,6 +70,7 @@ export async function driveBattle(
   function leave() {
     if (leaving) return;
     leaving = true;
+    game.clean?.stop('retire');
     session.dispose();
     menu();
   }

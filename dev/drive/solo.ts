@@ -20,6 +20,7 @@ import {
   sampleGhost,
   type GhostLap,
 } from '../../src/shared/circuit/ghost';
+import { CleanRun } from '../../src/shared/circuit/clean-run';
 import { LapClock } from '../../src/shared/circuit/timing';
 import { mountainKey } from '../../src/shared/mountain';
 import { circuitLayout, parseTrack, reverseRoute } from '../../src/shared/circuit/track';
@@ -68,7 +69,8 @@ async function trial(id: Route, car: CarId, laps: number, tape: Float64Array, pl
     assert.equal(carId(sim.getPreset()), car);
     const state = sim.getSnapshot(),
       revision = sim.getPoseRevision();
-    const clock = new LapClock(track, start),
+    const clean = new CleanRun();
+    const clock = new LapClock(track, start, undefined, clean),
       recorder = new GhostRecorder(),
       pilot = new CircuitDriver(track, seed, 1, undefined, spec);
     const field = [{ spec, state, loc: clock.loc }];
@@ -147,6 +149,9 @@ async function trial(id: Route, car: CarId, laps: number, tape: Float64Array, pl
       ghost = recorder.tick(state, clock) ?? ghost;
     }
     assert.equal(clock.valid, laps);
+    assert.equal(clean.completed, laps);
+    assert.equal(clean.lastSeconds, clock.last);
+    assert.equal(clean.lastFinish, clock.lastTick);
     assert.equal(gates.length, track.gates.length * laps + Number(track.closed));
     assert(gates.every((t, i) => t > (gates[i - 1] ?? 0)));
     assert(ghost && clock.best);
@@ -171,6 +176,9 @@ async function trial(id: Route, car: CarId, laps: number, tape: Float64Array, pl
       ticks,
       gates,
       times,
+      clean: clean.clean,
+      firstFault: clean.lastFault,
+      failedAt: clean.lastFailedAt,
       brake,
       low,
       exit,

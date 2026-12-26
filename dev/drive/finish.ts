@@ -26,6 +26,7 @@ async function play(track: Track, rule: BattleSetup['rule'], leader: 0 | 1, wait
       seed,
       track.closed ? undefined : VEHICLE_PRESETS.ff_compact,
     );
+    assert.equal(game.clean, undefined);
     const { judge, field, progress } = game;
     const me = field.cars[0]!;
     let fast = 0;

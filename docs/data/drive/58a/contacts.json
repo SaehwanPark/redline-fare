@@ -1,0 +1,160 @@
+{
+  "seed": 71,
+  "rows": [
+    {
+      "kind": "curb",
+      "rise": 1.097743034362793,
+      "peakSpeed": 63.94379468403345,
+      "fault": null,
+      "failed": -1,
+      "awards": 1,
+      "peak": {
+        "vehicle": 0,
+        "wall": 0,
+        "fixture": 0,
+        "cone": 0
+      },
+      "first": null
+    },
+    {
+      "kind": "wall",
+      "rise": 0,
+      "peakSpeed": 38.230475718862905,
+      "fault": "wall",
+      "failed": 281,
+      "awards": 0,
+      "peak": {
+        "vehicle": 0,
+        "wall": 14957.50625,
+        "fixture": 0,
+        "cone": 0
+      },
+      "first": {
+        "vehicle": 0,
+        "wall": 14957.50625,
+        "fixture": 0,
+        "cone": 0
+      }
+    },
+    {
+      "kind": "fixture",
+      "rise": 0,
+      "peakSpeed": 38.230475718862905,
+      "fault": "fixture",
+      "failed": 281,
+      "awards": 0,
+      "peak": {
+        "vehicle": 0,
+        "wall": 0,
+        "fixture": 14957.50625,
+        "cone": 0
+      },
+      "first": {
+        "vehicle": 0,
+        "wall": 0,
+        "fixture": 14957.50625,
+        "cone": 0
+      }
+    },
+    {
+      "kind": "lamp",
+      "rise": 0,
+      "peakSpeed": 38.230475718862905,
+      "fault": "fixture",
+      "failed": 281,
+      "awards": 0,
+      "peak": {
+        "vehicle": 0,
+        "wall": 0,
+        "fixture": 14957.50625,
+        "cone": 0
+      },
+      "first": {
+        "vehicle": 0,
+        "wall": 0,
+        "fixture": 14957.50625,
+        "cone": 0
+      }
+    },
+    {
+      "kind": "cone",
+      "rise": 1.0324974060058594,
+      "peakSpeed": 65.4360318790149,
+      "fault": "cone",
+      "failed": 281,
+      "awards": 0,
+      "peak": {
+        "vehicle": 0,
+        "wall": 0,
+        "fixture": 0,
+        "cone": 15.52915547688802
+      },
+      "first": {
+        "vehicle": 0,
+        "wall": 0,
+        "fixture": 0,
+        "cone": 15.52915547688802
+      }
+    },
+    {
+      "kind": "rear-ai",
+      "contacts": 1,
+      "firstContact": 31,
+      "fault": "vehicle",
+      "failed": 31,
+      "awards": 0,
+      "peak": {
+        "vehicle": 5378.233854166667,
+        "wall": 0,
+        "fixture": 0,
+        "cone": 0
+      },
+      "first": {
+        "vehicle": 5378.233854166667,
+        "wall": 0,
+        "fixture": 0,
+        "cone": 0
+      }
+    },
+    {
+      "kind": "rear-player",
+      "contacts": 1,
+      "firstContact": 32,
+      "fault": "vehicle",
+      "failed": 32,
+      "awards": 0,
+      "peak": {
+        "vehicle": 5309.4515625,
+        "wall": 0,
+        "fixture": 0,
+        "cone": 0
+      },
+      "first": {
+        "vehicle": 5309.4515625,
+        "wall": 0,
+        "fixture": 0,
+        "cone": 0
+      }
+    },
+    {
+      "kind": "barrier",
+      "contacts": 0,
+      "firstContact": -1,
+      "fault": "wall",
+      "failed": 241,
+      "awards": 0,
+      "peak": {
+        "vehicle": 0,
+        "wall": 12149.8875,
+        "fixture": 0,
+        "cone": 0
+      },
+      "first": {
+        "vehicle": 0,
+        "wall": 12149.8875,
+        "fixture": 0,
+        "cone": 0
+      }
+    }
+  ]
+}

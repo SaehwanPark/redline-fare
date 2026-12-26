@@ -1,3 +1,5 @@
+import type { CleanRun } from '../../shared/circuit/clean-run';
+import type { ImpactSample } from '../../shared/types';
 import type { Disqualification } from '../../shared/circuit/battle';
 import { TrackPosition, type Track } from '../../shared/circuit/track';
 import type { RunningCar } from './driver';
@@ -25,6 +27,7 @@ export class GateProgress {
     readonly from: number,
     readonly length: number,
     readonly laps = 1,
+    readonly clean?: CleanRun,
   ) {
     this.wheel = new TrackPosition(track, 0);
     this.gates = [0];
@@ -39,6 +42,7 @@ export class GateProgress {
     this.gates.push(length * laps);
   }
   reset(s: number) {
+    this.clean?.stop('reset');
     this.previous = s;
     this.distance = this.track.closed ? gap(this.from, s, this.track.length) : s - this.from;
     this.backwards = this.air = this.gate = 0;
@@ -57,20 +61,29 @@ export class GateProgress {
       const q = this.wheel.update(w.worldPos, p.index);
       inside = Math.abs(q.lateral) <= q.width && Math.abs(q.height) < 1;
     }
-    this.advance(tick, p.s, inside, p.height);
+    this.advance(tick, p.s, inside, p.height, v.impact);
   }
-  advance(tick: number, s: number, inside: boolean, height: number) {
+  advance(
+    tick: number,
+    s: number,
+    inside: boolean,
+    height: number,
+    impacts?: Readonly<ImpactSample>,
+  ) {
     if (this.fault || this.finish >= 0) return;
     const ds = this.track.closed ? gap(this.previous, s, this.track.length) : s - this.previous;
     this.previous = s;
     this.inside = inside && height > 0.25 && height < 3;
 
+    this.clean?.sample(tick, this.inside, impacts);
     this.backwards = Math.max(0, this.backwards - ds);
     if (!Number.isFinite(ds + height) || Math.abs(ds) >= 2.5 || height <= 0.25 || height >= 3) {
+      this.clean?.stop('shortcut', tick);
       this.fault = 'shortcut';
       return;
     }
     if (this.backwards > 3) {
+      this.clean?.stop('reverse', tick);
       this.fault = 'reverse';
       return;
     }
@@ -85,14 +98,22 @@ export class GateProgress {
     // Intermediate gates follow continuous progress through the runoff.
     // Start, lap and finish lines still require a wheel on the course.
     if (!this.inside && (this.gate % this.perLap === 0 || this.gate === this.gates.length - 1)) {
+      this.clean?.stop('shortcut', tick);
       this.fault = 'shortcut';
       return;
     }
     const crossing = tick - (this.distance - gate) / ds;
     if (this.gate % this.perLap === 0) {
       this.lastLine = crossing;
-      if (this.gate === 0) this.start = crossing;
-      else this.completed++;
+      if (this.gate === 0) {
+        this.start = crossing;
+        this.clean?.begin(crossing);
+        this.clean?.sample(tick, this.inside, impacts);
+      } else {
+        this.completed++;
+        this.clean?.finish(tick, crossing);
+        if (this.completed < this.laps) this.clean?.begin(crossing);
+      }
     }
     if (++this.gate === this.gates.length) this.finish = crossing;
   }

@@ -1,0 +1,148 @@
+{
+  "seed": 71,
+  "rows": [
+    {
+      "id": "gp",
+      "car": "ae86",
+      "other": "evo",
+      "leader": 0,
+      "decision": "pass",
+      "winner": 1,
+      "clean": 1,
+      "finish": 26895,
+      "time": 221.6457247534361
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "other": "ae86",
+      "leader": 1,
+      "decision": "pass",
+      "winner": 0,
+      "clean": 1,
+      "finish": 17302,
+      "time": 140.6991048091682
+    },
+    {
+      "id": "north",
+      "car": "ae86",
+      "other": "evo",
+      "leader": 0,
+      "decision": "pass",
+      "winner": 1,
+      "clean": 1,
+      "finish": 95904,
+      "time": 796.7307632922841
+    },
+    {
+      "id": "north",
+      "car": "evo",
+      "other": "ae86",
+      "leader": 1,
+      "decision": "pass",
+      "winner": 0,
+      "clean": 1,
+      "finish": 55212,
+      "time": 456.62556801863326
+    },
+    {
+      "id": "south",
+      "car": "ae86",
+      "other": "evo",
+      "leader": 0,
+      "decision": "pass",
+      "winner": 1,
+      "clean": 1,
+      "finish": 34568,
+      "time": 285.597552774916
+    },
+    {
+      "id": "south",
+      "car": "evo",
+      "other": "ae86",
+      "leader": 1,
+      "decision": "pass",
+      "winner": 0,
+      "clean": 1,
+      "finish": 20673,
+      "time": 168.80252109268008
+    },
+    {
+      "id": "down",
+      "car": "ae86",
+      "other": "evo",
+      "leader": 0,
+      "decision": "swap",
+      "winner": -1,
+      "clean": 1,
+      "finish": 60597,
+      "time": 502.4747268116506
+    },
+    {
+      "id": "down",
+      "car": "evo",
+      "other": "ae86",
+      "leader": 1,
+      "decision": "swap",
+      "winner": -1,
+      "clean": 1,
+      "finish": 60684,
+      "time": 502.20050250550884
+    },
+    {
+      "id": "up",
+      "car": "ae86",
+      "other": "evo",
+      "leader": 0,
+      "decision": "swap",
+      "winner": -1,
+      "clean": 1,
+      "finish": 60903,
+      "time": 505.0266372220801
+    },
+    {
+      "id": "up",
+      "car": "evo",
+      "other": "ae86",
+      "leader": 1,
+      "decision": "swap",
+      "winner": -1,
+      "clean": 1,
+      "finish": 60958,
+      "time": 504.48756864159964
+    }
+  ],
+  "result": {
+    "id": "gp",
+    "laps": 5,
+    "rank": 6,
+    "ticks": 133455,
+    "finishes": [
+      {
+        "tick": 27467,
+        "seconds": 219.84240552792164,
+        "reason": null
+      },
+      {
+        "tick": 53942,
+        "seconds": 220.6280461064797,
+        "reason": null
+      },
+      {
+        "tick": 79698,
+        "seconds": 214.62920514466512,
+        "reason": null
+      },
+      {
+        "tick": 104436,
+        "seconds": 206.14994360303777,
+        "reason": null
+      },
+      {
+        "tick": 129189,
+        "seconds": 206.27593583997017,
+        "reason": null
+      }
+    ]
+  }
+}
