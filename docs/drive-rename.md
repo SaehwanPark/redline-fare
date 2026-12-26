@@ -35,3 +35,12 @@
 - `SaehwanPark` 소유 저장소 검색에서 같은 이름이 없었고 npm의 같은 이름과 예정 Pages 경로는 HTTP 404였다. npm 공개는 하지 않는다. 기존 Pages는 루트와 `?seed=71`, `?center=practice&subject=free&skip=1` 모두 200, 같은 HTTPS 호스트, HTML 1,486바이트였다. 예정 경로와 기존 경로의 origin은 `https://saehwanpark.github.io`로 같다.
 - 마지막 정상 [배포 실행 51796834740](https://github.com/SaehwanPark/redline-fare/actions/runs/51796834740)의 아티팩트 `17853336822`는 1.67.1의 `48e15ef`에서 만든 `github-pages-1.zip`이다. 9,197,996바이트, SHA-256 `5da1f7b62f3bbc91921115999a267f2e7190be042490705f49baecb8405f6334`로 확인했다. `artifact.tar`를 푼 84개 파일 중 첫 HTML과 실제 루트 응답의 SHA-256은 `1309148b0b246e6bc08e34f953251be5ab76cb30e662c970836793af7bed53de`다. 그 다음 `5c55bef`는 패키지 파일이 없어 설치 준비에서 중단됐다. #203에서 패키지 파일을 복구했다.
 - 공개 배포 파일은 `artifacts/drive/61a/live`에 보관했다. [게임 원본 1.67.1](haruna-candidate.md)의 ZIP 해시는 `a3f438440999b5d55eca0d558d3ba39338020955cab715c6182837cd97a6bbaf`다. 1.0.0 원본은 `c4db9c26d2edc636d4782a07457f6469ad0b5f932ca48a0012b410f88b81b014`다. 직전 1.82.0 QA ZIP은 86개 파일, 9,337,333바이트, SHA-256 `35270cb260369844e974682f429f851f8cf8b0b04f1b39e35c85f35f6aa4b79f`이고 `artifacts/drive/61a/previous`에 풀었다.
+- 1.67.1 원본과 공개 파일의 84개 중 83개는 바이트가 같다. `ASSETS_LICENSE.md` 3행의 목록 생성 명령에서 npm이 pnpm으로 바뀌었다. 복구 기준은 실제로 제공한 Pages 아티팩트다.
+
+### 조사 범위와 다시 찾는 방법
+
+`6e9c96a`의 추적 파일 2,806개를 `git ls-tree -r --name-only -z`로 열거했다. 519개 경로에서 관련 단어 또는 약어를 찾았다. 공개 1.67.1과 개발 1.82.0에서는 각각 14개 파일이 조회됐다. 숨김 경로 14개와 생성 원본, 단독 SVG와 묶인 스크립트, 압축 계측 JSON의 본문, 배포 압축 안의 경로도 조사했다. 텍스트는 유니코드 NFKC와 대소문자 무시, 공백·마침표·밑줄·하이픈·붙여쓰기와 두 한글 음역을 포함한다. 바이너리 사진과 영상은 경로와 출처만 분류했다. 과거 촬영물을 새 로고로 덧칠하지 않는다.
+
+- [사용처 목록](data/drive/61a/inventory.json.gz)에서 `entries`는 파일 → 분류 → [전체 출현 수, 앞 30개 행 번호]다. 0은 파일명이다. `packages`는 배포본별 경로 → [크기, SHA-256, 같은 분류]다. 압축을 풀어 `expression`으로 전체 행을 다시 찾을 수 있다. `product`, `tool`, `storage`는 61B, `presentation`과 `manual`의 현행 지침은 61C, `link`의 현행 URL은 61C~D에서 바꾼다. `history`, `copyright`, `rpm`은 기록·저작권·엔진의 용법을 보존한다.
+- `region`이 가리키는 도심 참조 중 공용 차량 설명의 “any Philly surface”는 새 범위에 맞춘다. `inspect`의 RF는 게임에서 직접 그리는 [교통 차량 번호판](../src/renderer/traffic-plates.ts)을 확인한다. 대소문자가 같은 압축 바이트의 일부를 바꾸지 않는다. [출발선 표지](../src/renderer/circuit-signs.ts)와 [역사 코스의 채색 표지](../src/renderer/circuit-enamel.ts)에서 쓰인 이름은 회전수 용어에 해당하지 않는다.
+- 패키지명과 설명은 `package.json`에 있고 pnpm 잠금 파일의 루트 가져오기는 상대 경로다. 숨김 경로에서 두 작업 지침에는 이전 이름이 있다. 두 수동 워크플로에는 이전 이름이나 절대 배포 경로가 없다. MCP의 장면 값 `philly`는 지도 선택에 필요하고 서버·클라이언트의 제품 이름은 교체한다.
