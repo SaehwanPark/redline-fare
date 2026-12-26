@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.84.1] - 2026-12-26
+
+- Add release checks for restored careers, mixed races, mountain passes and all 90 trophies. Verify personal replays and night driving performance on both Chrome renderers.
+
 ## [1.84.0] - 2026-12-26
 
 - Introduce 운전하자운전 and Drive, Let's Drive! across the game, loading screen, circuit signs, share card, credits and manuals. Show garage and earnings on the city menu.
