@@ -13,7 +13,7 @@ export function CameraSettings({
 }) {
   const fovLabel = en ? 'Cockpit field of view' : '운전석 시야각';
   return (
-    <>
+    <div class="camera-settings">
       <fieldset>
         <legend>{en ? 'Driving camera' : '주행 시점'}</legend>
         <div class="menu-options is-compact">
@@ -38,7 +38,7 @@ export function CameraSettings({
       </p>
       <fieldset>
         <legend>{en ? 'Chase distance' : '추적 거리'}</legend>
-        <div class="menu-options is-compact">
+        <div class="menu-options is-compact chase-distances">
           {(['near', 'far'] as const).map((distance) => (
             <label key={distance}>
               <input
@@ -82,6 +82,6 @@ export function CameraSettings({
         />
         {en ? 'Show on-screen instruments' : '화면 하단 계기 표시'} <kbd aria-hidden="true">I</kbd>
       </label>
-    </>
+    </div>
   );
 }

@@ -1,0 +1,123 @@
+{
+  "id": "nsx",
+  "backend": "WebGPU",
+  "trace": "1a739ee567afe2f8cfa66a1b8086b9d71ac6972cf8d8b47a93eb151e7ab5a324",
+  "shifts": [
+    404,
+    726
+  ],
+  "rows": [
+    {
+      "min": 560,
+      "max": 879,
+      "top": 438,
+      "bottom": 726,
+      "span": 320,
+      "percent": 22.22222222222222,
+      "area": 74525,
+      "center": 0,
+      "road": 787,
+      "gap": 60,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        0,
+        1.48,
+        6.25
+      ],
+      "degrees": 55,
+      "kmh": 0,
+      "speed": 0,
+      "tick": 0,
+      "gear": 1,
+      "braking": false,
+      "name": "nsx-0",
+      "image": "733e27dbe0028853f4ea230855f4d70bb22bbdb66670b3712f39804040e0fb80",
+      "mask": "d73a48f6f3cf947aac3ec69dbc67cebd3e03f189bd77880c5e72d9c487a4f608"
+    },
+    {
+      "min": 580,
+      "max": 859,
+      "top": 428,
+      "bottom": 690,
+      "span": 280,
+      "percent": 19.444444444444443,
+      "area": 58602,
+      "center": 216,
+      "road": 787,
+      "gap": 96,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        -0.00009035115345983778,
+        1.5346226723106124,
+        6.236812747362775
+      ],
+      "degrees": 61.63915847216435,
+      "kmh": 100,
+      "speed": 99.58737708246522,
+      "tick": 600,
+      "gear": 2,
+      "braking": false,
+      "name": "nsx-100",
+      "image": "bec2c90fbd25383d8bcc745126acd799b4e9e438bc3f79446a496b65966bacb9",
+      "mask": "7b0815e827837107b0655348542fde3fece1fff9ced1c13e4e11c8978cdbbce1"
+    },
+    {
+      "min": 589,
+      "max": 850,
+      "top": 427,
+      "bottom": 670,
+      "span": 262,
+      "percent": 18.194444444444443,
+      "area": 51050,
+      "center": 281,
+      "road": 787,
+      "gap": 116,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        0.000007144339725598474,
+        1.5369511862659961,
+        6.236239335624983
+      ],
+      "degrees": 64.97527390673054,
+      "kmh": 150,
+      "speed": 149.62910860095812,
+      "tick": 1144,
+      "gear": 3,
+      "braking": false,
+      "name": "nsx-150",
+      "image": "e9df24a4436d0d6e07555e88fe40cbb045b2e05cd4d42acdf4a8e52b028194ee",
+      "mask": "f37347e83d1edeb2dfc22ab192cbe49a3fc1abcb338e04eec4b8bbd886adb33f"
+    },
+    {
+      "min": 576,
+      "max": 863,
+      "top": 437,
+      "bottom": 685,
+      "span": 288,
+      "percent": 20,
+      "area": 58131,
+      "center": 0,
+      "road": 787,
+      "gap": 101,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        -0.00016595549606952725,
+        1.5485649307846518,
+        6.233365593982816
+      ],
+      "degrees": 60.332080907849964,
+      "kmh": -80,
+      "speed": 79.98121361774948,
+      "tick": 1440,
+      "gear": 3,
+      "braking": true,
+      "name": "nsx--80",
+      "image": "77acdecca086b6964dcbca7aad06a68f1ccbeac34333424077b2f37298d8efa5",
+      "mask": "ca711e189aef69ea44d863b82357d8298e5f959df15d42c9768d467ab384bf0a"
+    }
+  ]
+}

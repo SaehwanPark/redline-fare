@@ -57,41 +57,16 @@ await chromeBuild(async (browser, url, gl) => {
     assert(await choice('far').isChecked());
     await capture('restored');
 
-    const panes = page.locator('.settings-content');
-    const fits: string[] = [];
-    for (const [id, layout] of [
-      [
-        'parallel',
-        '.test{display:grid;grid-template-columns:3fr 2fr;column-gap:14px}.test fieldset:nth-of-type(2){grid-row:1;grid-column:2}.test>*:not(fieldset){grid-column:1/-1}.menu-card .test .scheme-help{min-height:auto;margin:6px 0 10px}',
-      ],
-      [
-        'rows',
-        '.test legend{float:left;width:172px;line-height:44px;margin:0}.menu-card .test .scheme-help{min-height:auto;margin:5px 0 10px}.test fieldset:last-of-type{margin-bottom:6px}',
-      ],
-    ] as const) {
-      const style = await page.addStyleTag({
-        content:
-          layout +
-          '.test fieldset:nth-of-type(2) .menu-options{grid-template-columns:repeat(2,minmax(0,1fr))}',
-      });
-      await panes.evaluate((el) => el.classList.add('test'));
-      const size = await page.locator('.settings-menu').evaluate((el) => {
-        el.scrollTop = 0;
-        const footer = el.querySelector('footer')!.getBoundingClientRect();
-        return [
-          el.scrollHeight,
-          el.clientHeight,
-          footer.bottom,
-          el.getBoundingClientRect().bottom,
-        ] as const;
-      });
-      console.log(name, id, size);
-      if (size[0] <= size[1] && size[2] <= size[3]) fits.push(id);
-      await capture(id);
-      await style.evaluate((el) => el.remove());
-      await panes.evaluate((el) => el.classList.remove('test'));
-    }
-    assert(fits.length > 0);
+    const fit = await page.locator('.settings-menu').evaluate((el) => {
+      const footer = el.querySelector('footer')!.getBoundingClientRect();
+      return [
+        el.scrollHeight,
+        el.clientHeight,
+        footer.bottom,
+        el.getBoundingClientRect().bottom,
+      ] as const;
+    });
+    assert(fit[0] <= fit[1] && fit[2] <= fit[3]);
     await page.evaluate((k) => {
       const put = Storage.prototype.setItem;
       Storage.prototype.setItem = function (key, value) {
@@ -102,6 +77,8 @@ await chromeBuild(async (browser, url, gl) => {
     await click('near');
     assert(await choice('near').isChecked());
     assert.deepEqual(await saved(), far);
+    const denied = await page.locator('.settings-menu footer [role=status]').innerText();
+    assert.match(denied, gl ? /Session only/ : /이번|임시|저장 불가/);
     await open();
     assert(await choice('far').isChecked());
     await page.locator('.reset-settings').click();
@@ -133,8 +110,11 @@ await chromeBuild(async (browser, url, gl) => {
     assert.deepEqual(errors, []);
     writeFileSync(
       join(to, name + '.json'),
-      JSON.stringify({ name, labels, far, hidden, reset: await saved(), shots, errors }, null, 2) +
-        '\n',
+      JSON.stringify(
+        { name, labels, fit, denied, far, hidden, reset: await saved(), shots, errors },
+        null,
+        2,
+      ) + '\n',
     );
     console.log(name, 'restore, blocked, reset, I + V, session', labels);
   } catch (e) {

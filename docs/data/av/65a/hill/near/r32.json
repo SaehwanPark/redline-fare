@@ -1,0 +1,100 @@
+{
+  "id": "r32",
+  "backend": "WebGPU",
+  "trace": "63e452abf53ec3e522c8d4aeb5d5900e491a4fecc5bb3f710cbadd2896a6b266",
+  "shifts": [
+    13
+  ],
+  "rows": [
+    {
+      "min": 598,
+      "max": 841,
+      "top": 580,
+      "bottom": 844,
+      "span": 244,
+      "percent": 16.944444444444443,
+      "area": 53453,
+      "center": 0,
+      "road": 900,
+      "gap": 55,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        0.0001344590377840252,
+        2.3542967559458976,
+        7.1838600899798895
+      ],
+      "degrees": 64,
+      "kmh": 108,
+      "speed": 107.50222587233272,
+      "tick": 60,
+      "gear": 2,
+      "braking": false,
+      "leadRow": 466.30634011952475,
+      "grade": 0.043953363670519385,
+      "name": "r32-60",
+      "image": "3626aef940ab2ada173fc992671778166fcdbd3309cf2e0173ee7fe7962cc9e3",
+      "mask": "e1bc1cc5791c565ab1a2a6a2ab009a49f9f15c1780b3f8837038042446844aa6"
+    },
+    {
+      "min": 594,
+      "max": 845,
+      "top": 605,
+      "bottom": 846,
+      "span": 252,
+      "percent": 17.5,
+      "area": 50749,
+      "center": 0,
+      "road": 900,
+      "gap": 53,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        -0.000016261340403661187,
+        1.7598950488284018,
+        7.272370840515427
+      ],
+      "degrees": 64,
+      "kmh": 108,
+      "speed": 107.84805224936699,
+      "tick": 444,
+      "gear": 2,
+      "braking": false,
+      "leadRow": 523.3153841106487,
+      "grade": 0.002759854539932771,
+      "name": "r32-444",
+      "image": "fe76eb4a9c2cd559d6bb18d70e60c544f35469e3f7bdad8a5f9d76d649563401",
+      "mask": "1d012c2d3b0125c7f167cc57d3138c37fbf9bb2d209c8d53e3ad858a4f5c3ba5"
+    },
+    {
+      "min": 601,
+      "max": 838,
+      "top": 596,
+      "bottom": 851,
+      "span": 238,
+      "percent": 16.52777777777778,
+      "area": 50512,
+      "center": 0,
+      "road": 900,
+      "gap": 48,
+      "tail": 0,
+      "wingGap": null,
+      "eye": [
+        -0.00009534796753336099,
+        2.3293940748806774,
+        7.387776655644612
+      ],
+      "degrees": 64,
+      "kmh": 108,
+      "speed": 108.0760305553686,
+      "tick": 762,
+      "gear": 2,
+      "braking": false,
+      "leadRow": 486.8181443905654,
+      "grade": -0.04086680401654369,
+      "name": "r32-762",
+      "image": "68ebd726cc55feedb71bbbd8182e55c4c0dbf4e27b96643c72296c5fd47de854",
+      "mask": "b197ffe697f5f502171c91d5fc84c1aeec2563044d013065b267d1e92a66ff08"
+    }
+  ]
+}

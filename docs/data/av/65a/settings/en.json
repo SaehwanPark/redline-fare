@@ -1,0 +1,36 @@
+{
+  "name": "en",
+  "labels": [
+    "Near",
+    "Far"
+  ],
+  "fit": [
+    441,
+    441,
+    454.65625,
+    471.65625
+  ],
+  "denied": "Session only · Storage unavailable",
+  "far": {
+    "farChase": true,
+    "hideMeter": true,
+    "mode": "cockpit",
+    "fov": 72
+  },
+  "hidden": {
+    "farChase": true,
+    "hideMeter": true,
+    "mode": "chase",
+    "fov": 64
+  },
+  "reset": {
+    "mode": "chase",
+    "fov": 64
+  },
+  "shots": {
+    "en-restored.jpg": "6f76cbe3cf227c377a33307f1ba6fff32c51be0141de5f30a951e28979e8035f",
+    "en-far.jpg": "efc5e60e47202e9b8635c4c86dc10834f0119ce21e9ecc9cefa073a4e1601c99",
+    "en-near.jpg": "a9dffbaa6e0dd1acf1fc74231e565b167a5d2f0323f567c6ce21ae2333e6267c"
+  },
+  "errors": []
+}

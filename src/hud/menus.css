@@ -210,6 +210,24 @@
   min-height: 2.8em;
   font-size: 14px;
 }
+.camera-settings .chase-distances {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.menu-card .camera-settings .scheme-help {
+  min-height: auto;
+  margin: 5px 0 10px;
+}
+.menu-card .camera-settings fieldset:last-of-type {
+  margin-bottom: 6px;
+}
+@media (min-width: 680px) {
+  .menu-card .camera-settings legend {
+    float: left;
+    width: 172px;
+    line-height: 44px;
+    margin: 0;
+  }
+}
 .menu-slider {
   display: grid;
   gap: 12px;
