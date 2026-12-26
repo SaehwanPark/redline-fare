@@ -4,7 +4,7 @@
 
 필라델피아에서는 승객을 태우고 차고를 채우세요. 뉘르부르크링에서는 기록에 도전하거나 최대 8대로 레이스를 펼칠 수 있습니다. 하루나산에서는 오르막과 내리막의 헤어핀을 공략하고 상대를 추월해 보세요. **운전 연습**에서 가속과 제동부터 익혀도 좋습니다.
 
-**[이전 사용자 안내](docs/drive-rename.md)** · 기존 즐겨찾기를 [새 주소](https://saehwanpark.github.io/drive-lets-drive/)로 바꾸세요. 같은 Chrome 프로필로 열면 이전 기록과 설정을 읽어 옵니다. 브라우저 데이터를 지우기 전에 **백업**에서 진행과 트로피를 파일로 받아 두세요.
+**[이전 사용자 안내](docs/drive-pages.md)** · 기존 즐겨찾기를 [새 주소](https://saehwanpark.github.io/drive-lets-drive/)로 바꾸세요. 같은 Chrome 프로필로 열면 이전 기록과 설정을 읽어 옵니다. 브라우저 데이터를 지우기 전에 **백업**에서 진행과 트로피를 파일로 받아 두세요.
 
 **[데스크톱 Chrome에서 플레이](https://saehwanpark.github.io/drive-lets-drive/)** · [하루나산 주행](docs/haruna.md#주행-방법) · [서킷 조작과 첫 바퀴](docs/circuit-driving.md) · [첫 운행과 저장](#첫-운행과-저장)
 

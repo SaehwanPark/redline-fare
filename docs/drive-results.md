@@ -187,3 +187,7 @@
 ## 61C · #223 · 1.84.0
 
 [제품 표기와 전환 사전 검사](drive-rename.md) · 1.83.0 대비 `b622caf`, 시드 71·20261219. Chrome 159 양쪽의 한영·3해상도·주야간 48장면에서 차체·메뉴 겹침 0, 입력 18건, 대기 12장·결과 24장의 안내와 접근성 이름, 백업 오류·크레딧과 저작권 원문, 로컬 두 경로에서 루트와 88개 파일·고스트·연습 직접 링크를 확인했다. `artifacts/drive/61c`와 [비교 자료](data/drive/61c), `node --import tsx dev/drive/deployment.ts`로 대조한다.
+
+## 61D · #224 · docs
+
+[공개 주소와 복구](drive-pages.md) · `c729ffc` 1.84.0, [단일 수동 배포](https://github.com/SaehwanPark/drive-lets-drive/actions/runs/51905203747). 저장소 ID와 `main`·태그·릴리스·247개 번호, 새 복제와 기존 원격 두 곳, 옛 Pages 404와 새 200, 동일 origin과 ZIP 88파일을 확인했다. 시드 71, Chrome 159 두 렌더러·두 언어, 첫 방문과 1.82.0 저장에서 네 메뉴·직접 링크·고스트·복구를 확인했다. `pnpm run check:pages`와 `dev/drive/deployment.ts`, `artifacts/drive/61d`와 [대조표](data/drive/61d)에서 재검사한다.
