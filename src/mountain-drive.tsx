@@ -157,7 +157,7 @@ export async function driveMountain(
         </aside>
         {courseMap.enabled && !paused && (
           <RouteMap
-            hood={renderer.hoodView}
+            hood={renderer.closeView}
             loc={clock.loc}
             car={v}
             section={run.section}

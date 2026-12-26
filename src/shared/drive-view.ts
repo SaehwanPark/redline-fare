@@ -25,3 +25,5 @@ export function readView(value: unknown): ViewPreferences {
     fov: typeof fov === 'number' ? clampFov(fov) : cockpitFov.default,
   };
 }
+
+export type ViewCommand = 'cycle' | 'wider' | 'narrower' | 'reset';

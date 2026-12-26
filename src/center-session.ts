@@ -1,3 +1,6 @@
+import { changeView, restoreView } from './drive-camera';
+import { dismissView } from './hud/view-notice';
+import type { ViewCommand } from './shared/drive-view';
 import { ProceduralAudioEngine } from './audio';
 import type { HeadlessSimulation } from './core';
 import { InputAdapter, type InputAdapterCallbacks } from './input/input-adapter';
@@ -8,6 +11,8 @@ import type { RawInputFrame } from './shared/types';
 import type { DriveTrophy } from './drive-trophy';
 
 export interface SessionHooks {
+  initialHood?: boolean;
+  onViewChange?(): void;
   challenge?: DriveTrophy;
   sim: HeadlessSimulation;
   renderer: RendererController;
@@ -27,6 +32,7 @@ export interface SessionHooks {
 
 export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   const { sim, renderer } = hooks;
+  restoreView(renderer, settings.language, hooks.initialHood);
   const scene =
     hooks.competitionVolume !== undefined ? 'contest' : sim.layout.circuit ? 'circuit' : 'city';
   const audio = new ProceduralAudioEngine(sim.getPreset().track?.model, scene);
@@ -54,7 +60,13 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   function toggleMute() {
     audio.setMuted(!audio.isMuted());
   }
+  function camera(command: ViewCommand) {
+    if (paused || hooks.blocked() || renderer.spectator) return;
+    changeView(renderer, settings.language, command);
+    if (command === 'cycle') hooks.onViewChange?.();
+  }
   const input = new InputAdapter(renderer.getDomElement(), {
+    onView: camera,
     onToggleAudioMute: toggleMute,
     ...hooks.controls,
     onReset: restart,
@@ -77,6 +89,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   function toggle() {
     if (hooks.blocked() || (!paused && hooks.canPause?.() === false)) return;
     paused = !paused;
+    dismissView();
     audio.setPaused(paused);
     input.suspend();
     if (!paused) {
@@ -158,6 +171,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   if (hooks.challenge) hooks.challenge.refresh = resize;
   request = requestAnimationFrame(frame);
   function dispose() {
+    dismissView();
     cancelAnimationFrame(request);
     if (hooks.challenge) {
       hooks.challenge.capture();
@@ -173,6 +187,7 @@ export function runCenter(settings: DriverSettings, hooks: SessionHooks) {
   }
   return {
     restart,
+    toggleView: () => camera('cycle'),
     toggle,
     resume: () => {
       if (paused) toggle();

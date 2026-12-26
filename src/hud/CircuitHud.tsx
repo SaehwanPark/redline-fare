@@ -1,3 +1,5 @@
+import type { DriveView } from '../shared/drive-view';
+import { viewLabel } from './view-notice';
 import { CornerAdvice } from './CornerAdvice';
 import { DriveMeter } from './DriveMeter';
 import { penaltyText } from './penalty';
@@ -35,6 +37,7 @@ interface Props {
   retryGhost: () => void;
   ghostUnsaved: boolean;
   toggleGhost: () => void;
+  view: DriveView;
   toggleView: () => void;
   toggleGuide: () => void;
   toggleMute: () => void;
@@ -70,6 +73,7 @@ export function CircuitHud({
   retryGhost,
   ghostUnsaved,
   toggleGhost,
+  view,
   toggleView,
   toggleGuide,
   toggleMute,
@@ -266,9 +270,10 @@ export function CircuitHud({
           <button
             class="ct-view"
             onClick={toggleView}
-            aria-pressed={setup.hood}
+            data-view={view}
+            aria-pressed={view !== 'chase'}
             aria-keyshortcuts="V"
-            title={t('보닛 시점', 'Hood camera')}
+            title={t('시점 변경 · ', 'Change view · ') + viewLabel(view, en)}
           >
             <svg aria-hidden="true" viewBox="0 0 20 16" width="16" height="14">
               <path

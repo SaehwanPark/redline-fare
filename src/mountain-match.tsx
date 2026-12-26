@@ -130,7 +130,7 @@ export async function driveBattle(
         <div class="mp-hud" data-legend={!!v.track}>
           {courseMap.enabled && !paused && (
             <RouteMap
-              hood={renderer.hoodView}
+              hood={renderer.closeView}
               loc={car.loc}
               car={v}
               section={route}

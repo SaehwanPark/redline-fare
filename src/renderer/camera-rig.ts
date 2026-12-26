@@ -66,6 +66,7 @@ export class ChaseCameraRig {
     this.clearance?.reset();
     this.shakePhase = 0;
     this.camera.up.set(0, 1, 0);
+    this.camera.near = 0.2;
     this.camera.fov = this.motion?.matches ? 64 : chaseProfile.lowFov;
     this.camera.updateProjectionMatrix();
     this.lastTarget.copy(snapshot.position);
@@ -103,6 +104,7 @@ export class ChaseCameraRig {
     slope = 0,
     hood = false,
     noseM?: number,
+    interiorFov?: number,
   ): void {
     if (!this.initialized) {
       this.resetToSnapshot(snapshot);
@@ -200,6 +202,15 @@ export class ChaseCameraRig {
     );
     // Keep the chase damper warm when switching views. A chassis-mounted
     // camera uses the interpolated pose, including the actual grade and bank.
+    if (interiorFov !== undefined) {
+      this.hood.reset();
+      if (this.camera.fov !== interiorFov || this.camera.near !== 0.075) {
+        this.camera.near = 0.075;
+        this.camera.fov = interiorFov;
+        this.camera.updateProjectionMatrix();
+      }
+      return;
+    }
     if (hood) {
       this.hood.update(this.camera, snapshot, interpPos, interpQuat, dt, reduced, noseM);
     } else {
@@ -216,7 +227,11 @@ export class ChaseCameraRig {
     const targetFov = reduced
       ? 64
       : lerp(chaseProfile.lowFov, chaseProfile.highFov, speedT + 0.2 * speedT * (1 - speedT));
-    if (Math.abs(this.camera.fov - targetFov) > 0.05) {
+    if (this.camera.near !== 0.2) {
+      this.camera.near = 0.2;
+      this.camera.fov = targetFov;
+      this.camera.updateProjectionMatrix();
+    } else if (Math.abs(this.camera.fov - targetFov) > 0.05) {
       this.camera.fov = expDamp(this.camera.fov, targetFov, 6.5, dt);
       this.camera.updateProjectionMatrix();
     }

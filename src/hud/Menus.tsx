@@ -11,6 +11,8 @@ import {
 } from '../shared/driver-settings';
 import type { HudSnapshot } from '../shared/types';
 import type { HudActions } from './App';
+import { CameraSettings } from './CameraSettings';
+import { cockpitFov } from '../shared/drive-view';
 import { HudDialog } from './HudDialog';
 import { Icon } from './Icons';
 import './menus.css';
@@ -320,10 +322,11 @@ const PANES = {
   Assists: AssistSettings,
   Audio: AudioSettings,
 };
-const TABS = ['Display', 'Controls', 'Assists', 'Audio'] as const;
+const TABS = ['Display', 'Camera', 'Controls', 'Assists', 'Audio'] as const;
 const { graphics, guide, scheme, keyboard, mouse, freelook, muted, mix } = DEFAULT_SETTINGS;
 const RESET_LABEL = {
   Display: 'Reset display',
+  Camera: 'Reset camera',
   Controls: 'Reset controls',
   Assists: 'Reset assists',
   Audio: 'Reset audio',
@@ -337,8 +340,8 @@ const RESET = {
 
 export function SettingsMenu({ snapshot, actions }: MenuProps) {
   const t = useText();
-  const [tab, setTab] = useState<keyof typeof PANES>('Display');
-  const Pane = PANES[tab];
+  const [tab, setTab] = useState<(typeof TABS)[number]>('Display');
+  const Pane = tab === 'Camera' ? null : PANES[tab];
   return (
     <HudDialog titleId="settings-title" onDismiss={actions.onClosePanel}>
       <section
@@ -377,13 +380,25 @@ export function SettingsMenu({ snapshot, actions }: MenuProps) {
           ))}
         </nav>
         <div class="settings-content">
-          <Pane value={snapshot.settings} change={actions.onChangeSettings} />
+          {Pane ? (
+            <Pane value={snapshot.settings} change={actions.onChangeSettings} />
+          ) : (
+            <CameraSettings
+              view={snapshot.view}
+              change={actions.onChangeView}
+              en={snapshot.settings.language === 'en'}
+            />
+          )}
         </div>
         <footer>
           <button
             type="button"
             class="reset-settings"
-            onClick={() => actions.onChangeSettings(RESET[tab])}
+            onClick={() =>
+              tab === 'Camera'
+                ? actions.onChangeView({ mode: 'chase', fov: cockpitFov.default })
+                : actions.onChangeSettings(RESET[tab])
+            }
           >
             {t(RESET_LABEL[tab])}
           </button>

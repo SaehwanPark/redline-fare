@@ -1,5 +1,11 @@
 import type { ComponentChildren } from 'preact';
 import type { HudSnapshot, VehicleSnapshot } from '../shared/types';
+import {
+  displayedSpeed,
+  displayedGear,
+  displayedRpm,
+  gearSymbols,
+} from '../shared/instrument-values';
 import { textFor } from './messages';
 import type { Language } from '../shared/driver-settings';
 import './instruments.css';
@@ -18,10 +24,10 @@ interface Props {
 export function DriveMeter({ source: v, language, kind, warning, model, children }: Props) {
   const t = textFor(language);
   const motor = v.track?.cylinders === 0 ? v.track.electric : undefined;
-  const rpm = Math.round(motor?.motorRpm ?? v.engineRpm);
+  const rpm = displayedRpm(v);
   const percent = Math.max(0, Math.min(100, (rpm / Math.max(1, v.maxRpm)) * 100));
-  const gear = v.gear < 0 ? 'R' : !v.gear ? 'N' : motor ? 'D' : String(v.gear);
-  const speed = Math.round(Math.abs(v.speedKmh));
+  const gear = gearSymbols[displayedGear(v.gear, !!motor)];
+  const speed = displayedSpeed(v.speedKmh);
   const Value = kind === 'ct-speed' ? 'strong' : kind === 'hud-tacho' ? 'span' : 'b';
   return (
     <section

@@ -94,6 +94,8 @@ export const messages = {
   Countersteering: '자동 역조향',
   'Stability assist': '자세 안정화',
   Display: '화면',
+  Camera: '카메라',
+  'Reset camera': '카메라 초기화',
   Assists: '주행 보조',
   Audio: '소리',
   'Close settings': '설정 닫기',

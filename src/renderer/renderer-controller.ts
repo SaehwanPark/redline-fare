@@ -23,6 +23,7 @@ import type { RoadGraph } from '../shared/road-graph';
 import { TIME_STAGE_META } from '../shared/time-cycle';
 import type { RenderPerfStats, VehicleSnapshot } from '../shared/types';
 import type { WorldLayout } from '../shared/world-layout';
+import { DriverView } from './driver-view';
 import { ChaseCameraRig } from './camera-rig';
 import { CitySky } from './city-sky';
 import { CityOverlays } from './city-overlays';
@@ -54,6 +55,7 @@ export class RendererController {
   private readonly built: BuiltWhiteboxScene;
   private readonly cityOverlays: CityOverlays | null;
   private readonly cameraRig: ChaseCameraRig;
+  readonly view: DriverView;
   private readonly skidMarks: SkidMarkPool;
   private readonly drs: DrsController;
   private readonly perf: PerfStatsTracker;
@@ -90,6 +92,7 @@ export class RendererController {
     renderer: ActiveRenderer,
     built: BuiltWhiteboxScene,
     cityOverlays: CityOverlays | null,
+    preset: VehiclePreset,
     private readonly road?: TrackPosition,
     private readonly radius = 0.317,
   ) {
@@ -107,6 +110,7 @@ export class RendererController {
       (cityOverlays || road) && renderer.backendName !== 'WebGL2'
         ? new CitySky(built.scene, renderer, !!road)
         : null;
+    this.view = new DriverView(built, preset);
     const { skyline, vehicle } = built;
     const reflections = cityOverlays?.reflections;
     const sky = this.sky;
@@ -159,6 +163,7 @@ export class RendererController {
       renderer,
       built,
       cityOverlays,
+      initialPreset,
       layout.circuit
         ? new TrackPosition(
             layout.circuit,
@@ -202,7 +207,15 @@ export class RendererController {
     this.ghostCar ??= new GhostCar(this.built.vehicle, this.built.scene);
   }
   circuitTime: TimeOfDay = 'midday';
-  hoodView = false;
+  get hoodView() {
+    return this.view.mode === 'hood';
+  }
+  set hoodView(enabled: boolean) {
+    void this.view.select(enabled ? 'hood' : 'chase');
+  }
+  get closeView() {
+    return !this.watched && this.view.mode !== 'chase';
+  }
   private watched: RivalView | undefined;
   private readonly followPos = new THREE.Vector3();
   private readonly followQuat = new THREE.Quaternion();
@@ -227,6 +240,7 @@ export class RendererController {
   }
 
   applyPresetVisuals(preset: Readonly<VehiclePreset>): void {
+    this.view.changeCar(preset);
     this.built.vehicle.applyDimensions(preset);
     this.built.vehicle.bodyMat.color.setHex(preset.bodyColorHex);
     this.skidMarks.clear();
@@ -486,6 +500,7 @@ export class RendererController {
         Math.cos(yawOfQuat(this.interpQuat) - Math.atan2(-station.rz, station.rx));
     }
     // Camera follow
+    const cabin = this.view.display(!target && city?.titleTime === undefined);
     if (city?.titleTime !== undefined)
       this.cameraRig.titleView(this.interpPos, this.interpQuat, city.titleTime);
     else
@@ -497,7 +512,9 @@ export class RendererController {
         this.watched ? this.watched.loc.track.points[this.watched.loc.index]!.grade : grade,
         !target && this.hoodView,
         snapshot.track ? veh.footprint.y / 2 : undefined,
+        cabin ? this.view.fov : undefined,
       );
+    cabin?.update(this.cameraRig.camera, snapshot, focus, rotation, this.glow);
 
     if (this.rivalShadows) {
       this.rivalShadows.start();
@@ -578,6 +595,7 @@ export class RendererController {
     this.rivalShadows?.dispose();
     this.rivalWheels?.dispose();
     for (const rival of this.rivals) rival.dispose();
+    this.view.dispose();
     this.ghostCar?.dispose();
     this.skidMarks.dispose();
     this.cityOverlays?.dispose();

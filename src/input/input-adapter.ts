@@ -1,3 +1,4 @@
+import type { ViewCommand } from '../shared/drive-view';
 import { connectedPad } from './gamepad-menu';
 import { MouseSteering } from './mouse-steering';
 import { keyThrottle } from './key-throttle';
@@ -16,6 +17,7 @@ export interface InputAdapterCallbacks {
   onAcceptOrRequestCall?: () => void;
   onToggleNav3d?: () => void;
   onToggleGarage?: () => void;
+  onView?: (command: ViewCommand) => void;
   onCycleTimeOfDay?: () => void;
   onUserGesture?: () => void;
   onMenuKey?: (key: KeyboardEvent) => boolean;
@@ -47,6 +49,7 @@ export class InputAdapter {
   private trigger = 0;
   private lastGamepadConnected = false;
   private inCircuit = false;
+  private bumper = true;
   private ignoreHeldPad = false;
 
   constructor(element: HTMLElement, callbacks: InputAdapterCallbacks = {}) {
@@ -113,6 +116,7 @@ export class InputAdapter {
   /** Release the cursor for a modal without treating it as a lost lock. */
   suspend(): void {
     this.clearKeys();
+    this.bumper = true;
     if (this.inCircuit) this.resetForCircuit();
     if (document.pointerLockElement === this.element) {
       this.pointerLocked = false;
@@ -143,6 +147,9 @@ export class InputAdapter {
 
     // Optional Gamepad API polling (Xbox / PlayStation standard mapping)
     const pad = this.readActiveGamepad();
+    const bumper = !!pad?.buttons[4]?.pressed;
+    if (bumper && !this.bumper) this.callbacks.onView?.('cycle');
+    this.bumper = bumper;
     if (this.ignoreHeldPad && (!pad || !hasDrivingInput(pad))) this.ignoreHeldPad = false;
     if (pad !== null && !this.ignoreHeldPad) {
       const padSteer = applyDeadzone(-(pad.axes[0] ?? 0), 0.12);
@@ -321,6 +328,18 @@ export class InputAdapter {
         break;
       case 'KeyG':
         this.callbacks.onToggleGarage?.();
+        break;
+      case 'KeyV':
+        this.callbacks.onView?.('cycle');
+        break;
+      case 'BracketLeft':
+        this.callbacks.onView?.('narrower');
+        break;
+      case 'BracketRight':
+        this.callbacks.onView?.('wider');
+        break;
+      case 'Backslash':
+        this.callbacks.onView?.('reset');
         break;
       case 'KeyL':
         this.callbacks.onCycleTimeOfDay?.();

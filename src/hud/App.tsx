@@ -4,6 +4,7 @@ import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
 import { useText } from './messages';
 import type { DrivingMode, DrivetrainType, VehicleId } from '../shared/presets';
+import type { ViewPreferences } from '../shared/drive-view';
 import type { Trophy, TrophySelection } from '../shared/trophies';
 import { TrophyCase } from './TrophyCase';
 import type { ProgressionState } from '../shared/progression';
@@ -39,6 +40,7 @@ export interface HudActions {
     items?: readonly Trophy[],
   ): Promise<SaveIssue | 'trophies'>;
   onBackupTrophies(): { items: Trophy[]; damaged: number; unavailable: boolean };
+  onChangeView(changes: Partial<ViewPreferences>): void;
   onChangeSettings(changes: Partial<DriverSettings>): void;
   onClosePanel(): void;
   onSelectPreset(id: VehicleId): void;
