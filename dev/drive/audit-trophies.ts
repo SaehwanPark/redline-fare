@@ -72,3 +72,30 @@ for (const { tick, boxes, calls, obscured } of views) {
   for (const box of boxes.slice(1)) if (box) assert(!intersect(retry, box));
 }
 console.log('2 × 90 slots,', ticks, 'ticks, 8 events, two-tab merge, backup v2/v3, 12 retry views');
+
+const lineFrames = load('line-frames');
+assert.equal(lineFrames.length, 12);
+const trials = new Set<string>();
+for (const sample of lineFrames) {
+  const { round, show, save, finish, receipt, visible, writeTick, writeMs, frames } = sample;
+  assert.equal(finish, 27497);
+  assert.equal(receipt, save ? 'first' : null);
+  assert.equal(!!visible, show);
+  assert.equal(!!writeTick, save);
+  assert(writeMs >= 0 && frames[0][0] < finish && frames.at(-1)[0] > finish);
+  for (const [tick, dt, calls] of frames) assert(tick > 0 && dt > 0 && calls > 0 && calls <= 100);
+  trials.add([round, show, save].join('/'));
+}
+assert.equal(trials.size, 12);
+for (const backend of ['gl', 'gpu']) {
+  const { summary, samples } = load('finish-' + backend + '-60');
+  assert.equal(summary.crossing, 27497);
+  let longest = 0,
+    at = 0;
+  for (let i = 0; i < samples.length; i += 3)
+    if (samples[i] > longest) {
+      longest = samples[i];
+      at = samples[i + 1];
+    }
+  console.log(backend, 'longest frame', longest.toFixed(1), 'ms at', at);
+}

@@ -59,3 +59,9 @@ GP·북쪽·남쪽·다운힐·업힐 × 18대가 각각 한 칸이다. [무충�
 3. `node --import tsx dev/drive/trophy-restore.ts`는 첫 번째 단계의 WebGPU 완주 내역을 쓴다. Chrome 탭 두 개에서 같은 결과를 보내고 5초 빠른 기록과 10초 느린 기록을 동시에 추가한다. 백업 병합을 총 17칸에서 중단하고 재시도한다. 형식 2를 읽은 뒤 형식 3 다운로드, 로컬 한 칸 손상, 복원 후 원문과 90칸의 내역을 대조한다.
 4. `node --import tsx dev/drive/trophy-retry.ts`는 GP 결승 27,497틱에서 쓰기 거부, 재실패, 저장 허용, Enter 재시도와 재접속을 확인한다. 첫 800×500 추적 화면에서 버튼이 지도 하단에 겹쳐 버튼이 있을 때만 지도를 계기판 위에 둔다. `artifacts/drive/58b/retry`에서 12화면의 차량 마스크, 속도·도전 안내와 버튼 영역을 대조한다.
 5. [보관한 실측](data/drive/58b)에서 `node --import tsx dev/drive/audit-trophies.ts`로 날짜와 고유 획득, 완주 시간, 재시도와 복구를 확인한다. `REDLINE_VIEWS_DIR=artifacts/drive/58b/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=finish,race,mountain`은 심야 GP 솔로의 저장 전후, 8대 레이스와 산길 배틀 실측이다. `node --import tsx dev/drive/audit.ts docs/data/drive/58b finish race mountain`으로 프레임을 검산한다.
+
+#### 결승선의 긴 프레임
+
+Chrome 159.0.8154.113, WebGL2 심야 GP에서 트로피를 받은 27,497틱 이후 27,513틱에 50.0ms 한 프레임을 관측했다. [원본 60초](data/drive/58b/finish-gl-60.json.gz)의 p95 16.7ms·p99 16.8ms, 7,202틱과 획득 결과는 정상이다. WebGPU의 최장 간격은 16.8ms였다.
+
+`node --import tsx dev/drive/line-frames.ts`로 매번 빈 저장 공간에서 26,700틱까지 같은 입력을 재생한 뒤 실시간으로 결승을 통과했다. 트로피 저장과 개인 고스트 표시를 각각 켜고 끈 네 조합을 순서를 바꿔 세 번씩 실행했다. [추가 12회](data/drive/58b/line-frames.json.gz)에서 트로피 쓰기는 27,497~27,498틱, 최초 고스트 표시는 27,507~27,508틱이었다. 쓰기 호출은 최대 0.1ms, 결승 구간의 프레임 간격은 최대 16.8ms였다. 처음 측정한 긴 프레임의 원인은 확인되지 않았다.
