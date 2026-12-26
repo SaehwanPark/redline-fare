@@ -4,7 +4,9 @@ import { MapSwitch } from './hud/RouteMap';
 import { GuidePicker } from './hud/GuidePicker';
 import { render } from 'preact';
 import { parseTrack, reverseRoute, type Track } from './shared/circuit/track';
-import { mountainOrder, mountainPreset } from './shared/mountain-cars';
+import { MountainSelection } from './mountain-selection';
+import { carName } from './shared/fleet';
+import { mountainOrder } from './shared/mountain-cars';
 import type { DriverSettings } from './shared/driver-settings';
 import { drillLabel, drills, type MountainSetup } from './shared/mountain';
 import { RivalStore } from './mountain-rival-store';
@@ -18,11 +20,12 @@ import './hud/mountain.css';
 export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: DriverSettings) {
   const en = settings.language === 'en';
   const guidance = { guide: true, guideDetail: false };
+  const selection = new MountainSelection(() => localStorage);
   const setup: MountainSetup = {
     guidance,
     drill: null,
     uphill: false,
-    car: 'ff_compact',
+    car: selection.car,
     time: 'midday',
   };
   return new Promise<void>((resolve) => {
@@ -230,7 +233,7 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                         ? null
                         : {
                             leader: duel?.leader ?? 1,
-                            opponent: duel?.opponent ?? null,
+                            opponent: selection.opponent,
                             rule: rule === 'classic' ? 'classic' : 'breakaway',
                           };
                     if (rival && !archive) void prepareRival();
@@ -283,11 +286,12 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                   value={resume?.car ?? setup.car}
                   onChange={(e) => {
                     setup.car = mountainOrder[e.currentTarget.selectedIndex]!;
+                    selection.save(setup.car);
                     draw();
                   }}
                 >
                   {mountainOrder.map((id) => (
-                    <option value={id}>{mountainPreset(id).name}</option>
+                    <option value={id}>{carName(id)}</option>
                   ))}
                 </select>
               </label>
@@ -301,12 +305,13 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                       value={resume?.opponent ?? duel.opponent ?? 'same'}
                       onChange={(e) => {
                         duel.opponent = mountainOrder[e.currentTarget.selectedIndex - 1] ?? null;
+                        selection.save(setup.car, duel.opponent);
                         draw();
                       }}
                     >
                       <option value="same">{en ? 'Same car' : '동일 차량'}</option>
                       {mountainOrder.map((id) => (
-                        <option value={id}>{mountainPreset(id).name}</option>
+                        <option value={id}>{carName(id)}</option>
                       ))}
                     </select>
                   </label>
@@ -377,7 +382,7 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                               : ''}
                       </b>
                       <span>
-                        {mountainPreset(last.car).name} / {mountainPreset(last.opponent).name}
+                        {carName(last.car)} / {carName(last.opponent)}
                       </span>
                     </>
                   ) : (
@@ -395,6 +400,11 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                     </strong>
                   )}
                 </div>
+              )}
+              {selection.temporary && (
+                <span role="status">
+                  {en ? 'Vehicle selection not saved' : '차량 선택을 저장하지 못했습니다'}
+                </span>
               )}
               {failed && (
                 <p role="alert">

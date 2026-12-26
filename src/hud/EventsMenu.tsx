@@ -6,15 +6,13 @@ import {
   type Crown,
 } from '../shared/circuit/championship';
 import { rivals, type Rivals } from '../shared/circuit/rivals';
-import { models, type Model } from '../shared/circuit/grid';
+import { models } from '../shared/circuit/grid';
 import { courses } from '../shared/circuit/setup';
 import { battleRoutes } from '../shared/circuit/battle';
 import type { EventPage, SaveNotice } from '../shared/circuit/events';
-import { VEHICLE_PRESETS, isVehicleId } from '../shared/presets';
-import { legends } from '../shared/circuit/legends';
+import { carName as name } from '../shared/fleet';
 import index from '../data/generated/circuit-index.json';
 import { CourseMap, MapCredit } from './CircuitMenu';
-import { legendNames } from './LegendChallenge';
 import { focusPrimary } from './circuit-focus';
 import './events.css';
 
@@ -33,8 +31,6 @@ interface Props {
   retry: () => void;
   resetCrown: () => void;
 }
-const name = (id: Model) =>
-  isVehicleId(id) ? VEHICLE_PRESETS[id].name : legendNames[legends.indexOf(id)]!;
 const numbers = ['01', '02', '03', '04', '05'];
 const points = (score: number) => Number(score.toFixed(2));
 

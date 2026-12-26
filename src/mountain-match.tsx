@@ -111,6 +111,7 @@ export async function driveBattle(
         leave,
         menuLabel: en ? 'Mountain menu' : '산길 메뉴',
       },
+      car.spec.name,
       field.cars[1]!.spec.name,
     );
     return render(

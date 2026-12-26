@@ -1,6 +1,6 @@
 import { SeededRng } from '../math';
 import { VEHICLE_PRESET_ORDER, type VehicleId } from '../presets';
-import { legends, type Legend } from './legends';
+import { legends, type Legend } from '../fleet';
 import { standardLaps, lapLimit } from './race';
 import type { Difficulty } from './difficulty';
 import type { CourseId } from './setup';

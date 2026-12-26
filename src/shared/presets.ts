@@ -1,4 +1,4 @@
-import type { Legend } from './circuit/legends';
+import type { Legend } from './fleet';
 import type { DrivingMode, DrivetrainType, VehicleId, MountainSpec } from './types';
 
 export type { DrivingMode, DrivetrainType, VehicleId };

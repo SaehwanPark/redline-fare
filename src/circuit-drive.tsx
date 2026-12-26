@@ -1,3 +1,4 @@
+import { carId, carName } from './shared/fleet';
 import { alongside } from './shared/circuit/race';
 import { courseMap } from './course-map-store';
 import { RouteMap } from './hud/RouteMap';
@@ -107,7 +108,7 @@ export async function drive(
           71,
         )
       : null);
-  const names = game?.field.entries.map((e) => e.preset.name.split(' · ')[0]!) ?? [];
+  const names = game?.field.entries.map((e) => carName(carId(e.preset))) ?? [];
   let renderer: RendererController;
   try {
     renderer = await RendererController.create(canvas, layout, sim.getPreset());
@@ -229,7 +230,7 @@ export async function drive(
     };
     const panels =
       game instanceof Battle
-        ? battlePanels(game.judge, game.progress, game.route, actions, names[1]!)
+        ? battlePanels(game.judge, game.progress, game.route, actions, names[0]!, names[1]!)
         : game
           ? racePanels(
               game.board,

@@ -1,3 +1,5 @@
+import { selectedCar } from '../shared/circuit/setup';
+import { carName } from '../shared/fleet';
 import type { ComponentChildren } from 'preact';
 import { opponentModel } from '../data/duel';
 import { sessionSeed } from '../session-seed';
@@ -7,7 +9,7 @@ import { models, type Model } from '../shared/circuit/grid';
 import type { Setup } from '../shared/circuit/setup';
 import { isVehicleId, DRIVING_MODE_ORDER } from '../shared/presets';
 import { DEFAULT_UPGRADE_LOADOUT, UPGRADE_SLOTS, isUpgradeTier } from '../shared/upgrades';
-import { Showroom, modelName } from './CircuitCar';
+import { Showroom } from './CircuitCar';
 
 export function customCar(model: Model): Opponent {
   return { kind: 'open', model, parts: DEFAULT_UPGRADE_LOADOUT, mode: 'Sport' };
@@ -24,7 +26,7 @@ interface Props {
 
 export function BattlePair({ setup, contest, change, en, loading, children }: Props) {
   const t = (ko: string, eng: string) => (en ? eng : ko);
-  const own = setup.group === 'legends' ? setup.legend : setup.car;
+  const own = selectedCar(setup);
   const ai = opponentModel(setup.id, own, contest);
   const choice = contest.opponent;
   const mode = setup.group === 'legends' || choice?.kind === 'class' ? 'Sport' : setup.mode;
@@ -46,7 +48,7 @@ export function BattlePair({ setup, contest, change, en, loading, children }: Pr
               {slot ? aiMode : mode}
             </small>
             <Showroom model={model} />
-            <strong>{modelName(model)}</strong>
+            <strong>{carName(model)}</strong>
           </div>
         ))}
       </div>
@@ -62,7 +64,7 @@ export function BattlePair({ setup, contest, change, en, loading, children }: Pr
               >
                 {models.map((m) => (
                   <option key={m} value={m}>
-                    {modelName(m)}
+                    {carName(m)}
                   </option>
                 ))}
               </select>

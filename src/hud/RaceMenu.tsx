@@ -1,3 +1,4 @@
+import { carName } from '../shared/fleet';
 import { lineUp } from '../data/circuit-grid';
 import type { ComponentChildren } from 'preact';
 import {
@@ -13,7 +14,6 @@ import {
 import type { Setup } from '../shared/circuit/setup';
 import { standardLaps } from '../shared/circuit/race';
 import { levels } from '../shared/circuit/difficulty';
-import { modelName } from './CircuitCar';
 import { formatTime } from '../shared/circuit/timing';
 import { sessionSeed } from '../session-seed';
 import './race.css';
@@ -63,12 +63,12 @@ export function RaceLineup({
               >
                 {models.map((m) => (
                   <option key={m} value={m}>
-                    {modelName(m)}
+                    {carName(m)}
                   </option>
                 ))}
               </select>
             ) : (
-              <strong>{modelName(model)}</strong>
+              <strong>{carName(model)}</strong>
             )}
             {!open && <span>{formatTime(median)}</span>}
           </div>

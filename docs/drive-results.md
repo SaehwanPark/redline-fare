@@ -50,6 +50,15 @@
 - `pnpm run test:browser:license -- --full`과 `pnpm run test:browser:license-mouse`는 시험부터 첫 운송 정산까지 50ms 입력을 재생한다. `test:browser:first`는 첫 호출 기한보다 오래 기다린 뒤 출발한다. `pnpm run test:journeys`로 구매 전후 파일을 만든다. `test:browser:languages`, `test:browser:backups`, `test:browser:settings`, `test:browser:idle`은 언어, 저장과 복구, 설정, 동작 줄이기를 확인한다.
 - `node --import tsx dev/drive/title-views.ts`는 검사 전용 빌드에서 첫 화면 전용 카메라를 0초·21초에 고정하고 낮·심야를 지정한다. [두 언어와 세 크기의 메뉴 영역](data/drive/55a/title.json.gz), 원본과 차량 마스크는 `artifacts/drive/55a`에 남긴다. 실제 첫 화면은 퇴근길이다. `node --import tsx dev/drive/budget.ts --routes=title`에서 그 화면의 60초 동안 도심 물리 0틱을 확인한다. `node --import tsx dev/drive/audit.ts docs/data/drive/55a title`로 검산한다.
 
+<a id="fleet"></a>
+
+### 차량 이름과 1.74.0 기록 대조
+
+- [차량 이름과 ID](drive-fleet.md)에서 모델을 확인한다. 1.74.0(`6d90353`)의 별도 작업 폴더에서 `pnpm install --frozen-lockfile`로 의존성을 준비한다. 1.75.0 PR의 `dev/drive/compat-laps.ts`만 같은 상대 경로에 복사한다. 1.75.0 폴더 아래 `artifacts/drive/56a`의 절대 경로를 `OUT`에 지정한다.
+- 1.74.0에서 `node --import tsx dev/drive/compat-laps.ts "$OUT/reference"`, 1.75.0에서 `node --import tsx dev/drive/compat-laps.ts "$OUT/current" "$OUT/reference/comparison.json"`을 실행한다. 각 빌드의 시드 71, Sport, 순정 입력과 위치·속도를 120Hz마다 해시한다. 이름과 설명만 뺀 사양, 가격표·부품, 기록과 인코딩한 개인 고스트의 [해시와 판정 틱](data/drive/56a/comparison.json)을 대조한다. 두 `samples.json.gz`는 1,307,056바이트, SHA-256 `6e4adfb26a1d30e5e0bbc5d62414e38370f3bb0c9e2f9804ab58f189772f82da`였다.
+- 1.75.0에서 `pnpm run build` 후 `node --import tsx dev/drive/restore-cars.ts`로 1.74.0의 실제 기록과 고스트를 각각 localStorage와 IndexedDB에 넣는다. GP의 이전 설정과 하루나산의 새 선택 기억을 구분한다. [한국어 WebGPU와 영어 WebGL2](data/drive/56a/restore.json.gz)에서 조회한 기록과 차량, 개인 고스트, 영업 저장 격리를 확인한다. 산길은 상대를 고른 뒤 다시 접속해 같은 ID가 선택되는지도 확인한다.
+- `node --import tsx dev/competition/filter.ts`는 양쪽 언어와 렌더러에서 패드·키보드·마우스 전환, `node --import tsx dev/mountain/duel.ts`와 `--rival`은 배틀과 이어 달리기다. `node --import tsx dev/drive/fleet-views.ts`는 두 언어로 직접 편성한 두 쌍의 이름과 [48개 장면의 영역](data/drive/56a/views.json.gz), 기권 뒤 결과를 검사한다. 화면·마스크는 `artifacts/drive/56a`에 저장한다. `dev/drive/budget.ts --detail --drive --routes=race,mountain` 계측은 `node --import tsx dev/drive/audit.ts docs/data/drive/56a race mountain`으로 확인한다.
+
 ## 51A · #203 · 1.68.0
 
 57b5613에서 삭제 상태였던 package.json은 48e15ef의 원본을 복원했다. pnpm install --frozen-lockfile 후 `pnpm exec vitest run tests/battle* tests/circuit-decks* tests/mountain-{pass,rivals}*` 92건 통과. tests/battle-pass.test.ts의 무작위성 없는 120Hz 상태열은 실제 GP·하루나 양방향의 마지막 150m부터 140m를 사용한다. 두 역할에서 4m 초과 120틱 유지 후 250틱 단독 이탈 시 기존 6건 모두 인정이 사라졌다. 수정 뒤 48조건을 두 번씩 재생해 양측 거리·접촉·노면·결승·판정이 일치하고 540틱 후행 선착이 유지됐다. 접촉·이탈 중 시도와 단순 겹침은 교대, 완전 분리 후 재추월은 승리, 실격은 우선했다. 후속 대기는 tests/battle.test.ts에서 별도로 확인했다.
@@ -85,3 +94,7 @@
 ## 55A · #211 · 1.74.0
 
 1.73.0(e13b3b3) 대비 [시드 20261219의 첫 화면과 도심](#title) 18개 경로의 진입·복귀 및 시험 분기 일치. 48장면의 차량 겹침 0px. 키보드 4회 모두 시험 입력 267.5초 후 첫 호출과 정산 일치, 마우스 두 경로 100점씩·첫 운임 147달러, 구매 잔액 210달러. 계약 49건, Chrome 159 첫 화면 시드 71 각 60초에 물리 0틱, p95·p99 16.8ms, 최대 82콜, 초기 15.03MiB 통과.
+
+## 56A · #212 · 1.75.0
+
+1.74.0(6d90353)과 [기존 13대씩의 선택·기록](#fleet)을 비교했다. 18개 ID와 사양·도심 가격·부품 일치, 26회 1,057,630틱의 입력·궤적·기록·고스트 일치, 이전 기록 조회 52건·차량 전환 12건·표시 48장면·계약 107건 통과. Chrome 159 심야 8대 서킷과 산길 배틀 각 60초 p95 16.7~16.8ms, p99 16.8ms, 최대 77·74콜, 초기 15.03MiB.

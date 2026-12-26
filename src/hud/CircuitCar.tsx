@@ -1,13 +1,7 @@
 import type { Model } from '../shared/circuit/grid';
 import { legends } from '../shared/circuit/legends';
-import { isVehicleId, VEHICLE_PRESET_ORDER, VEHICLE_PRESETS } from '../shared/presets';
-import { legendNames } from './LegendChallenge';
-
-export function modelName(id: Model) {
-  return (isVehicleId(id) ? VEHICLE_PRESETS[id].name : legendNames[legends.indexOf(id)]!).split(
-    ' · ',
-  )[0]!;
-}
+import { isVehicleId, VEHICLE_PRESET_ORDER } from '../shared/presets';
+import { carName } from '../shared/fleet';
 
 export function Showroom({ model }: { model: Model }) {
   const road = isVehicleId(model);
@@ -17,7 +11,8 @@ export function Showroom({ model }: { model: Model }) {
   return (
     <div
       class={road ? 'ct-showroom' : 'ct-showroom ct-legend-car'}
-      aria-hidden="true"
+      role="img"
+      aria-label={carName(model)}
       style={{ backgroundPositionY: position * 100 + '%' }}
     />
   );
