@@ -500,7 +500,9 @@ export class RendererController {
         Math.cos(yawOfQuat(this.interpQuat) - Math.atan2(-station.rz, station.rx));
     }
     // Camera follow
-    const cabin = this.view.display(!target && city?.titleTime === undefined);
+    const driver = !target && city?.titleTime === undefined;
+    const rear = driver && this.view.rear;
+    const cabin = this.view.display(driver && !rear);
     if (city?.titleTime !== undefined)
       this.cameraRig.titleView(this.interpPos, this.interpQuat, city.titleTime);
     else
@@ -512,9 +514,10 @@ export class RendererController {
         this.watched ? this.watched.loc.track.points[this.watched.loc.index]!.grade : grade,
         !target && this.hoodView,
         snapshot.track ? veh.footprint.y / 2 : undefined,
-        cabin ? this.view.fov : undefined,
+        rear ? 62 : cabin ? this.view.fov : undefined,
       );
-    cabin?.update(this.cameraRig.camera, snapshot, focus, rotation, this.glow);
+    if (rear) this.view.lookBack(this.cameraRig.camera, focus, rotation);
+    else cabin?.update(this.cameraRig.camera, snapshot, focus, rotation, this.glow);
 
     if (this.rivalShadows) {
       this.rivalShadows.start();

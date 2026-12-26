@@ -396,7 +396,7 @@ export function SettingsMenu({ snapshot, actions }: MenuProps) {
             class="reset-settings"
             onClick={() =>
               tab === 'Camera'
-                ? actions.onChangeView({ mode: 'chase', fov: cockpitFov.default })
+                ? actions.onChangeView({ mode: 'chase', fov: cockpitFov.default, hideMeter: false })
                 : actions.onChangeSettings(RESET[tab])
             }
           >
