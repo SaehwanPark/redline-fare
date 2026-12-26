@@ -50,6 +50,8 @@ Phase 6~11의 [솔로 서킷](docs/circuit-driving.md)은 영업과 독립된 �
 
 [Phase 51~62 운전하자운전](docs/drive.md)은 [단계별 검증 기록](docs/drive-results.md)을 확인하고 순서대로 진행한다. 1.67.1과 직전 통과본을 구분한다.
 
+[1.78.0 혼합 편성](docs/drive-results.md#mixed)은 서킷 3개와 산길 양방향에서 18대를 확인한다. `python3 dev/drive/aggregate.py`로 솔로·배틀·레이스의 관문과 승패·순위·에너지를, `node --import tsx dev/competition/classes.ts --archive`로 동급 기준을 재검산한다.
+
 **사람 주행 평가는 비동기·선택 사항이다.** 직접 주행·외부 참가자·차종 비교·체감 평가는 Phase 진입, PR 병합, 배포의 선행 조건이 아니다. 자동 회귀로 주관적 결과를 대신 기록하지 않는다. itch.io 배포는 제품 성숙 후 별도 검토한다.
 
 ## SSOT 문서

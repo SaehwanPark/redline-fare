@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.78.0] - 2026-12-25
+
+- Race and battle across three circuits and both mountain directions with 18 selectable cars. Restore custom opponents separately from solo settings and match class grids to measured vehicle pace.
+
 ## [1.77.0] - 2026-12-25
 
 - Enable Legends time attacks, practice and round trips on Mount Haruna with direction-bound records and charge readouts.

@@ -85,6 +85,25 @@
 - `node --import tsx dev/drive/pass-views.ts --solo`는 Chrome의 게임 시드 71에서 같은 운전자(41001)로 [개인 최고 저장·재접속](data/drive/57b/solo.json.gz) 후 헤어핀 재생과 복귀를 확인한다. 10개 편도의 추적·보닛 화면과 다운힐 7,070m의 Proto 919 Evolution 24개 공통 화면은 같은 폴더에 남긴다. `--trip`은 [전동·하이브리드의 왕복](data/drive/57b/trips.json.gz)에서 업힐 250m 재시작 후 첫 구간을 다시 달린다. 두 방향 모두 유효해야 왕복 슬롯을 쓴다. 새로고침 후 첫 구간은 0초이며 이전 왕복 최고만 남는다.
 - `dev/drive/budget.ts --detail --drive --routes=legends`로 심야 다운힐 Proto 919 Evolution을 측정하고 `node --import tsx dev/drive/audit.ts docs/data/drive/57b legends`로 양쪽 렌더러를 대조한다.
 
+<a id="mixed"></a>
+
+### 18대 혼합 편성과 저장 복구
+
+- [동급 기준](data/drive/57c/classes.json.gz)은 `node --import tsx dev/competition/classes.ts --archive`로 대조한다. 측정 소스는 `53a7b41`이다. `REDLINE_VIEWS_DIR=artifacts/drive/57c/calibration`을 내보내고 `python3 dev/competition/matrix.py --solo`를 실행한 뒤 같은 JS 명령에서 `--archive`를 뺀다. 세 코스에서 순정 Sport, 난이도 4단계와 시드 71·607·9001을 사용한다. 실제 경주와 같은 사양별 코너링·제동 자료를 적용해 Legends의 중앙값을 갱신하고 스포츠 5대를 추가했다. 일반차 8대의 중앙값은 이전과 같다. `node scripts/competition-grids.mjs`는 [1.46.0의 468랩](competition-grids.md)과 두 기준표를 별도로 재검산한다. 현재 216개 조건 중 GP Rookie를 제외한 Volt ID-X와 Proto 919 Evolution의 22조건은 ±5% 안에 다른 차가 없어 같은 차종을 배정한다.
+- 위 환경 변수를 해제한 뒤 `python3 dev/drive/routes.py solo`를 실행하고 마지막 인자를 `same`, `mixed`, `grids`로 바꿔 반복한다. 시드 71의 120Hz 조작을 같은 조건에서 재생해 차량·관문·궤적·기록 또는 승패와 순위를 대조한다. 두 배틀은 전 구간 Classic의 선행·후행이다. 혼합은 스포츠 5대와 Legends 5대의 25쌍에서 플레이어 차량도 서로 바꾼다. `artifacts/drive/57c`에 원본 입력과 결과가 남는다. `python3 dev/drive/aggregate.py --save`는 원본 입력 해시를 확인한 뒤 [집계 자료](data/drive/57c/field.json.gz)를 갱신한다. `--save`를 빼면 보관한 결과를 재검산한다.
+- 솔로 90회의 관문 19,422개, 배틀 680회의 두 차량 관문 293,488개를 재생했다. 같은 차종에서는 180회 모두 교대했다. 혼합은 후행의 유효 추월 선착 108회와 교대 392회다. 집계 과정에서 산길 결승 뒤 첫 관문을 다시 세던 검증 코드의 종료 조건을 고쳐 양방향 36회를 다시 측정했다.
+- 자유 편성은 Pro, 정지 출발, 후미의 Skycrest GT-32와 [참가 순서](../dev/drive/mixed-fields.ts)대로 편성한 상대 1·3·5·7대다. 2·4·6대는 1랩, 8대는 5랩을 달린다. 6랩은 시작 전에 거절한다. 매 틱 잔량을 출력·회생·손실과 대조하고, 각 차량의 코스상 위치에서 출발·결승 시각을 별도로 계산해 순위를 확인한다. 60대가 156랩을 달렸다. 8대 경기의 마지막 선을 지날 때 각 차의 잔량은 다음과 같다.
+
+| 5랩 직후 (kWh) | Proto 919 Evolution | Apex One Hybrid | Volt ID-X |
+| --- | ---: | ---: | ---: |
+| GP | 5.9708 | 1.4937 | 139.2615 |
+| 북쪽 | 6.0000 | 0.7500 | 77.3664 |
+| 남쪽 | 6.0000 | 0.8988 | 140.6942 |
+
+- `node --import tsx dev/drive/mixed-views.ts`는 산길·서킷 배틀과 GP 8대의 선택·재접속·출발을 확인한다. [36개 출발 화면의 수치](data/drive/57c/views.json.gz)와 `artifacts/drive/57c/views`의 JPEG·차량 마스크를 대조한다. 배포 빌드에서 `node --import tsx dev/competition/filter.ts`로 한국어·영어와 키보드·마우스·패드 전환을 확인한다.
+- `f43f9ea`를 별도로 풀고 의존성을 설치한 뒤 해당 디렉터리에 이 버전의 `dev/drive/old-events.ts`만 같은 경로로 복사한다. 거기서 `node --import tsx dev/drive/old-events.ts old-events.json`으로 생성한 [1.77.0 표본](data/drive/57c/old-events.json)은 고정 입력으로 만든 저장 예제다. 현재 버전에서 `node --import tsx dev/drive/restore-events.ts`로 양쪽 Chrome의 챔피언십 2차전·첫 라이벌 승리와 다음 상대 해금·산길 1–0 재개, [실제 출전 차](data/drive/57c/restore.json)와 세 원본 문자열을 대조한다.
+- `routes=$(printf 'mix-%s\n' {gp,north,south}-{2,4,6,8} | paste -sd, -)`로 경로를 정한다. `REDLINE_VIEWS_DIR=artifacts/drive/57c/perf node --import tsx dev/drive/budget.ts --drive --detail --routes="$routes"`는 심야 1440×900, 지도·상세 안내와 음향을 켠 상태에서 각 60초를 측정한다. `node --import tsx dev/drive/audit.ts docs/data/drive/57c mix-{gp,north,south}-{2,4,6,8}`로 저장한 24개 표본을 대조한다. `--routes=duel-gp,duel-north,duel-south,duel-down,duel-up`은 Proto 919 Evolution 후행과 Skycrest GT-32 선행의 전 구간 Classic이다. `57c/duels` 하위 폴더에 저장하고 `audit.ts`에 `docs/data/drive/57c/duels duel-{gp,north,south,down,up}`을 전달한다.
+
 ## 51A · #203 · 1.68.0
 
 57b5613에서 삭제 상태였던 package.json은 48e15ef의 원본을 복원했다. pnpm install --frozen-lockfile 후 `pnpm exec vitest run tests/battle* tests/circuit-decks* tests/mountain-{pass,rivals}*` 92건 통과. tests/battle-pass.test.ts의 무작위성 없는 120Hz 상태열은 실제 GP·하루나 양방향의 마지막 150m부터 140m를 사용한다. 두 역할에서 4m 초과 120틱 유지 후 250틱 단독 이탈 시 기존 6건 모두 인정이 사라졌다. 수정 뒤 48조건을 두 번씩 재생해 양측 거리·접촉·노면·결승·판정이 일치하고 540틱 후행 선착이 유지됐다. 접촉·이탈 중 시도와 단순 겹침은 교대, 완전 분리 후 재추월은 승리, 실격은 우선했다. 후속 대기는 tests/battle.test.ts에서 별도로 확인했다.
@@ -132,3 +151,7 @@
 ## 57B · #214 · 1.77.0
 
 1.76.0(7dcd358) 대비 [양방향 Legends](#pass-legends) 시드 41001의 10회 432,113틱·관문 2,090건과 고스트 재생 일치. 헤어핀 여유 ≥1.497m, 3~4륜 접지. 복귀 호출 4,060회·연습 30회·왕복 3대와 재시작, Chrome 재접속 10회·차체 겹침 없는 주행 44장면·기존 26개 기록·계약 62건 통과. 심야 하행 60초씩 Chrome 159 두 경로 p95 16.7ms, p99 16.8ms, 최대 73콜, 번들 15.19MiB.
+
+## 57C · #215 · 1.78.0
+
+1.77.0(f43f9ea) 대비 [혼합 편성 검사](#mixed) 시드 71에서 솔로 90회, 동일 차종 배틀 180회·혼합 500회, 레이스 12회 총 41,261,782틱 재생 일치. 1.74.0의 26개 기록·고스트 및 1.77.0의 대회 3종 복원, 36장면 계기·안내와 차량 교차 0px. Chrome 159 심야 1440×900 두 렌더러 각 60초 34조건의 p95 16.7~16.8ms, p99 16.8ms, 레이스 최대 97콜·배틀 76콜. 전체 계약 546건과 경계 검사 통과, 초기 15.19MiB.
