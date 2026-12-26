@@ -25,3 +25,71 @@
 2. **전환과 정보 순서** — 같은 위치에서 상태 변화를 앞뒤로 대조할 수 있는지 확인한다. 다른 구도나 중간 생략 때문에 순서를 추측해야 하는 경우를 구분한다.
 
 [Cygames 게임 시스템](https://umamusume.jp/contents/game/system/)과 [FH6 PC 소개](https://forza.net/news/forza-horizon-6-pc-experience)의 실제 공개 화면을 사용한다. 스틸에서 시간이나 음향의 성질을 추정하지 않는다. 이번 비교 범위는 검증 자료가 전달하는 정보와 전환이다. 차량 조형, 음색, 전체 게임의 완성도와 구매자 선호는 별도다.
+
+## 1.84.1 고정 주행
+
+[로컬 뷰어](../dev/av/reader.html)에서 각 사건으로 이동하면 그 틱을 포함한 60fps 화면과 별도 WAV가 함께 이동한다. 해제한 저장소에서 파일을 바로 열 수 있다. 처음에는 무음이다. 화면 밖에 있는 버튼으로 게임음과 원본 파일을 선택한다. [대조표](data/av/63a/proof.json)에는 원본 JPEG 1,680장의 해시와 MP4·WAV·기록, 재실행 해시가 있다.
+
+| 장면과 시간대 | 무음·게임음·120 Hz 기록 | 보관한 물리 틱 | 확인 위치와 두 참조 번호 |
+| --- | --- | ---: | --- |
+| 도심 한낮 | [MP4](data/av/63a/city.mp4) · [WAV](data/av/63a/city.wav) · [기록](data/av/63a/city.json.gz) | 7741–8220 | 오른쪽 승객과 정렬 7972, 속도 0과 인계 8174 · U8 / F6 |
+| GP 심야 | [MP4](data/av/63a/gp.mp4) · [WAV](data/av/63a/gp.wav) · [기록](data/av/63a/gp.json.gz) | 2221–2700 | 앞차·제동등·도로 반사, 제동 입력 10% 초과 2430 · U7 / F4 |
+| 북쪽 한낮 | [MP4](data/av/63a/north.mp4) · [WAV](data/av/63a/north.wav) · [기록](data/av/63a/north.json.gz) | 6721–7200 | 숲 사이 24번 관문 6915, 오른쪽 출구와 제동 6986 · U0 / F3 |
+| 남쪽 노을 | [MP4](data/av/63a/south.mp4) · [WAV](data/av/63a/south.wav) · [기록](data/av/63a/south.json.gz) | 301–780 | 출발선 425, 왼쪽 상대와 선두 교체 525, 1위 표시 528 · U0 / F2 |
+| 다운힐 심야 | [MP4](data/av/63a/down.mp4) · [WAV](data/av/63a/down.wav) · [기록](data/av/63a/down.json.gz) | 421–900 | 앞섬 622, 분리 662, 추월 781, 표시 786 · U1 / F5 |
+| 업힐 아침 | [MP4](data/av/63a/up.mp4) · [WAV](data/av/63a/up.wav) · [기록](data/av/63a/up.json.gz) | 1921–2400 | 앞섬 2137, 분리 2175, 추월 2294, 표시 2298 · U0 / F9와 F2 |
+| 연습 한낮 | [MP4](data/av/63a/practice.mp4) · [WAV](data/av/63a/practice.wav) · [기록](data/av/63a/practice.json.gz) | 1–480 | 가속 61, 2단 387, 표시 390, 제동 397 · U8 / F6 |
+
+각 행의 기록은 출발부터 끝까지 포함한다. `rows`의 열은 틱, 위치 XYZ, 기어, km/h, RPM, 가속, 제동, 조향, 누적 충돌이다. 경기는 각 차량마다 XYZ, 진행 거리, 관문, 접촉 마스크가 이어진다. `camera`에는 마지막 틱, 수직 화각, 위치 XYZ와 회전 XYZW가 있다. 0부터 센 영상 프레임 i는 시작 경계 + 2i + 1~2틱, WAV는 채널별 800i~800i+799 표본이다. 계기 표시가 물리보다 늦은 경우 원본 표시를 유지했다.
+
+두 실행 모두 macOS arm64, Chrome 159.0.8154.113, WebGPU, 1440×900, DPR 1, 추적, 품질 설정이다. 촬영 전 구간은 50ms 간격으로, 촬영 중에는 60Hz로 화면을 갱신하고 물리는 계속 120Hz로 진행했다. 키 입력은 6틱씩 유지한다. 경기는 준비 신호가 끝난 뒤부터 틱을 센다. [기록기](../dev/duel/recorder.ts)는 실제 게임 믹서를 Chrome의 오프라인 오디오 시계로 실행해 압축기 뒤 두 채널을 분리한다. 스피커 출력 지연은 측정하지 않았다.
+
+- 도심은 [62A의 승차 입력과 보유 차량](data/drive/62a/inputs.json.gz)에서 911 Heritage를 썼다. 같은 차량의 연습은 중립 10구간, W 56구간, S 14구간이다. 공회전에서 가속으로 바뀐 뒤 감속한다.
+- GP는 [8대 편성](../dev/drive/mixed-fields.ts), 하루나산은 후행 Proto 919 Evolution과 선행 Civic Hatch다. [GP](data/av/63a/gp.f64.gz) · [다운힐](data/av/63a/down.f64.gz) · [업힐](data/av/63a/up.f64.gz)은 62A 입력의 앞부분이다. 62A 관문 순서와 시각을 대조했다.
+- [북쪽](data/av/63a/north.f64.gz)과 [남쪽](data/av/63a/south.f64.gz)은 Skycrest GT-32와 Civic Hatch의 2대 오픈 레이스다. 기본 추종으로는 남쪽 7200틱에 순위 변화가 없었다. 고출력 차의 단순 추월은 출발선 전 271틱에 이미 앞서서 제외했다. 같은 두 차에서 플레이어가 가속할 때 앞차를 따라 감속하지 않고 조향 목표만 옆으로 2.5m 옮긴 입력을 채택했다. 주행로·충돌체·상대·차량 위치는 손대지 않았다. 525틱의 진행 거리는 19.41m다. 입력 파일은 가속·제동·조향 순서의 little-endian Float64다.
+
+## 판정 절차와 화면 근거
+
+[원본 링크 배열](../dev/av/references.json)의 0부터 센 번호를 쓴다. [우마무스메 PC 공식 스틸](https://store.steampowered.com/app/3224770/)의 U0는 두 주자의 정면 접전, U1은 측면 질주다. 600×337, 하단 자막이 있다. [Cygames Game System](https://umamusume.jp/contents/game/system/)의 U7은 스킬 발동, U8은 외출로 500×889의 세로 UI다. 기기와 촬영 시각은 공개되지 않았다. [FH6 PC 공식 스틸](https://store.steampowered.com/app/2483190/)의 F2·F5는 도심 야간 두 대의 후방, F3은 숲, F4는 설벽 사이 세 대, F6은 벚꽃 옆 후면이다. 600×338, HUD가 없다. [Xbox Wire](https://news.xbox.com/en-us/2026/05/18/forza-horizon-6-japan-landmarks-launch-xbox/) F9는 1900×1080 하루나산 부감이라 길의 굴곡에만 사용하고 차체 분리는 F2를 함께 봤다. 외부 파일은 저장소와 게임에 넣지 않았다.
+
+[비교기](../dev/av/compare.ts)가 방법별 폴더에서 서로의 출력에 접근하지 않고 같은 영상을 읽는다. 후보 표시에서 이름과 관련 HUD를 가리고 원본 해시로 순서를 섞었다. X/Y는 상하 배치이며 두 번째에는 자리를 바꿨다. 표본과 각 JPEG의 SHA-256은 아래 기록에 있다. 이 비교는 영상 정보의 구성에 대한 AI 검토다. 차종 인식이나 독립 사람 평가를 수행하지 않았다.
+
+| 단계 | 처음 → 역순에 선택한 행 | 장점과 반례 |
+| --- | --- | --- |
+| [설계](data/av/63a/design.json) · [보류](data/av/63a/design-reserve.json) | 도심·GP·북쪽·남쪽·다운힐·연습 XXYYYY → YYXXXX, 업힐 X → Y | 한 장에서는 접전의 좌우 간격은 보이나 추월 방향이 모호하다. 5장 연속 표본은 앞차가 왼쪽으로 빠지는 과정과 계기 변화를 보존한다. |
+| [구현](data/av/63a/implementation.json) · [보류](data/av/63a/implementation-reserve.json) | XXYXYY → YYXYXX, 업힐 Y → X | 사건 기준은 도심의 0km/h, GP 제동등, 남쪽 나란한 순간과 산길의 추월 판정을 잡는다. 등간격 표본이 북쪽 코너의 전체 윤곽과 연습 속도 흐름에서 낫다. 사건 이동을 기본으로 하고 연속 원본을 연다. |
+| [수정·통합](data/av/63a/integration.json) · [보류](data/av/63a/integration-reserve.json) | 남쪽·다운힐·연습 XXY → YYX, 업힐 Y → X | 일정한 두 프레임 간격으로 전후를 보면 남쪽 113번과 연습 194번의 첫 표시를 건너뛴다. 판정과 실제 표시를 각각 찾아가는 안은 두 프레임 간격으로도 맞는 산길에서 동률이고 나머지 둘에서 앞선다. |
+
+**시선과 윤곽** — 세 회차에서 플레이어는 화면 가로 중앙의 아래쪽, 진행로는 그 위에 남는다. 남쪽 112번에 왼쪽 상대와 차 사이 도로가 보이고, 다운힐 100번에도 상대 지붕과 내 차 윙이 붙지 않는다. U0의 주자 분리, F2·F4의 차량 분리와 동등하다. U1에서 잘린 전방과 U7의 하단 스킬 띠에 비해 주체·진행로·계기가 동시에 읽히는 범위에서 우세다. 반례로 다운힐 119번의 왼쪽 차체 일부는 미니맵에 가려진다. 두 차의 앞뒤 관계와 주체 윤곽은 남는다. 실제 차체 재질과 배경의 세밀함은 이 판정에 넣지 않았다.
+
+**전환과 정보 순서** — U8의 상단 상태와 중앙 인물, U7의 인물과 하단 반응을 정보 순서의 기준으로 삼았다. 도심 115→216번에서 승객과 도착 표시가 보이고, GP 80→104번에는 앞차를 유지한 채 제동등과 바닥 반사가 변한다. 우리 화면은 상태 표시를 주체 밖에 유지하며 두 위치를 동시에 찾을 수 있다. 북쪽의 양쪽 경계와 굽은 뒤 출구가 계속 이어지고, 남쪽은 앞차·옆차·빈 길의 순서가 읽힌다. U0의 다음 상대, F3·F5·F6에서 주체와 진행 방향을 나눠 보는 정보 위계와 동등하다. 업힐은 186번 판정과 188번 표시가 구분된다. 스틸로 비교할 수 없는 상대 작품의 갱신 주기나 반응 속도에는 등급을 주지 않았다.
+
+## 재검사와 복구
+
+[원본 장부](data/av/63a/proof.json)의 동영상은 음향 트랙 없이 240프레임씩이고 WAV는 채널당 192,000표본씩이다. 두 세션의 위치 52,860대·틱, 시간 순서가 있는 상태 기록 523개(초깃값 포함), 카메라 1,680개가 일치했다. 재녹음한 총 2,688,000개 정수 표본 중 88개가 1단위 달랐다. 보관본은 파일 해시로 대조하고 재녹음만 1단위를 허용한다. 남쪽 게임음의 2단과 3단 작동 프레임은 각각 30, 192다.
+
+- 처음 촬영한 도심 7742틱과 GP 2222틱에서 장면 객체에 카메라가 없어 수집이 중단됐다. 실제 렌더에 쓰는 추적 리그의 카메라를 읽어 처음부터 재촬영했다. 연습에서는 동일한 값을 다시 선택해 세션이 교체되면서 두 번째 녹음 컨텍스트를 거부했다. 기본값 확인 후 출발과 연습 직행을 별도 실행했고 두 경로의 480틱이 일치했다. 첫 화면을 포함하는 기본 경로를 채택했다.
+- [오류 검사](../dev/av/faults.py)가 다른 ZIP·입력, 남쪽 525틱 위치와 순위 시각, 카메라 113번째 표본, 무음, 잘린 MP4를 거부한 뒤 정상 파일을 다시 읽었다. [Chrome 재생](../dev/av/reader.ts)에서 24개 이동 지점과 영상·음향 손상 후 독립 복구 두 건을 확인했다. 실제 재생 중에는 별도 미디어 시계가 있으므로 정확한 판정은 프레임·표본 인덱스로 한다.
+
+저장소 루트, Python 3, FFmpeg 9.0, Node 26.15.1, pnpm 12.30.1, Chrome 기본 경로에서 실행했다. 장부는 브라우저 없이 재확인할 수 있다.
+
+```sh
+python3 dev/av/baseline.py
+python3 -B dev/av/faults.py
+node --import tsx dev/av/reader.ts
+for stage in design implementation integration; do
+  node --import tsx dev/av/compare.ts "$stage"
+  node --import tsx dev/av/compare.ts "$stage" --holdout
+done
+```
+
+원본을 새로 만들 때는 게임 소스 `a6af6ff` 또는 빌드 입력이 같은 `8f83651`의 별도 체크아웃에서 `pnpm install --frozen-lockfile`, `pnpm run package:release`를 실행한 뒤 `python3 scripts/art-candidate.py <새 절대 경로>`로 해제한다. 다음 명령은 63A 검사 코드가 있는 체크아웃에서 실행한다. 원본과 새 결과 경로를 분리한다.
+
+```sh
+export DRIVE_CANDIDATE=/absolute/path/to/new-candidate
+node --import tsx dev/drive/candidate-inputs.ts
+node --import tsx dev/av/controls.ts
+DRIVE_VIEWS_DIR=artifacts/av/new-movie node --import tsx dev/av/capture.ts
+AV_STILLS=1 DRIVE_VIEWS_DIR=artifacts/av/new-repeat node --import tsx dev/av/capture.ts
+python3 dev/av/baseline.py --freeze artifacts/av/new-movie artifacts/av/new-repeat --out artifacts/av/new-archive
+```

@@ -10,11 +10,11 @@
 
 [1.84.1 감사](vehicle-av-audit.md) · [공통 Pass Gate](av-direction.md#criteria) · [차량과 Blender](av-production.md) · [38개 세부 계획](av-slices.md) · [판정 장부](av-results.md)
 
-포르자 호라이즌 6 구매층이 동급 이상으로 느낄 시청각 품질을 최우선으로 둔다. 62A를 기준으로 아래 순서대로 진행한다. 매 설계·구현·수정에서 서로 다른 가정의 두 안을 독립 제작해 비교하고, 우마무스메와 실제 화면을 대조해 우위를 확보한다. 사람에게 입력이나 결정을 요구하거나 기다리지 않는다. 최적화는 77에서만 수행한다. 아래는 미착수 계획이다.
+포르자 호라이즌 6 구매층이 동급 이상으로 느낄 시청각 품질을 최우선으로 둔다. 62A를 기준으로 아래 순서대로 진행한다. 매 설계·구현·수정에서 서로 다른 가정의 두 안을 독립 제작해 비교하고, 우마무스메와 실제 화면을 대조해 우위를 확보한다. 사람에게 입력이나 결정을 요구하거나 기다리지 않는다. 최적화는 77에서만 수행한다. 통과 기록은 [판정 장부](av-results.md)와 각 이슈에서 확인한다.
 
 | Phase | 선행 순서와 이슈 | 종합 Pass Gate |
 | --- | --- | --- |
-| [63 · 기준 장면과 판정 도구](av-slices.md#phase-63) | [63A #249](https://github.com/SaehwanPark/drive-lets-drive/issues/249) → [63B #250](https://github.com/SaehwanPark/drive-lets-drive/issues/250) | 1.84.1의 같은 입력에서 장면·음원·차량 정답을 분리하고 가짜 개선을 검출한다. |
+| [63 · 기준 장면과 판정 도구](av-slices.md#phase-63) | [✓ 63A #249](https://github.com/SaehwanPark/drive-lets-drive/issues/249) → [63B #250](https://github.com/SaehwanPark/drive-lets-drive/issues/250) | 1.84.1의 같은 입력에서 장면·음원·차량 정답을 분리하고 가짜 개선을 검출한다. |
 | [64 · Blender 원본과 게임 연결](av-slices.md#phase-64) | [64A #251](https://github.com/SaehwanPark/drive-lets-drive/issues/251) → [64B #252](https://github.com/SaehwanPark/drive-lets-drive/issues/252) | 깨끗한 환경에서 원본을 재출력하고 손상된 모델·재질·음원으로도 기존 차로 주행을 복구한다. |
 | [65 · 차량을 크게 보여 주는 카메라](av-slices.md#phase-65) | [65A #253](https://github.com/SaehwanPark/drive-lets-drive/issues/253) → [65B #254](https://github.com/SaehwanPark/drive-lets-drive/issues/254) | 현행과 후보를 같은 차로 비교해 고속 차폭이 커지고 오르막 출구·앞차·신호·정차선이 더 늦게 보이지 않는다. |
 | [66 · R32와 NSX의 독립 차체](av-slices.md#phase-66) | [66A #255](https://github.com/SaehwanPark/drive-lets-drive/issues/255) → [66B #256](https://github.com/SaehwanPark/drive-lets-drive/issues/256) → [66C #257](https://github.com/SaehwanPark/drive-lets-drive/issues/257) | 두 대 모두 차량 기준 V를 통과하고 Broad St Coupe와도 무채색·후면·측면에서 혼동되지 않는다. |

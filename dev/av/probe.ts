@@ -94,7 +94,10 @@ export function prepare({ id, keys, axes }: ReturnType<typeof controls>) {
     };
   } else if (session) {
     const step = session.step.bind(session);
-    if (game && 'countdown' in game) while (game.countdown) step(raw);
+    if (game && 'countdown' in game) {
+      for (let i = 0; i < 360; i++) step(raw);
+      if (game.countdown || game.ticks) throw Error('Wrong start');
+    }
     session.step = (input) => {
       if (game) {
         const i = game.ticks * 3;

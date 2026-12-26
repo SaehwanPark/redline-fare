@@ -22,9 +22,19 @@ const root = process.env.DRIVE_VIEWS_DIR ?? 'artifacts/av/boards';
 const stage = process.argv[2] ?? '';
 assert(stage === 'design' || stage === 'implementation' || stage === 'integration');
 const batch = clips.filter((c) =>
-  process.argv.includes('--holdout') ? c.id === 'up' : c.id !== 'up',
+  process.argv.includes('--holdout')
+    ? c.id === 'up'
+    : c.id !== 'up' && (stage !== 'integration' || ['south', 'down', 'practice'].includes(c.id)),
 );
+const latency: Partial<Record<Clip['id'], [number, number]>> = {
+  south: [525, 528],
+  down: [781, 786],
+  up: [2294, 2298],
+  practice: [387, 390],
+};
 const plans = {
+  indications: (f: number, g: number) => [f - 2, f, g, g + 1, g + 3],
+  neighbors: (f: number) => [f - 4, f - 2, f, f + 2, f + 4],
   representative: (f: number) => [f],
   sequence: () => [0, 59, 119, 179, 239],
   events: (f: number, g: number) => [
@@ -38,7 +48,7 @@ const plans = {
 };
 function render(c: Clip, method: keyof typeof plans) {
   const { id, start } = c;
-  const [first, last] = marks[id];
+  const [first, last] = stage === 'integration' ? (latency[id] ?? marks[id]) : marks[id];
   const indices = plans[method](
     Math.floor((first - start - 1) / 2),
     Math.floor((last - start - 1) / 2),
@@ -48,7 +58,13 @@ function render(c: Clip, method: keyof typeof plans) {
   const file = join(dir, id + '.jpg');
   const filters = [
     'select=' + indices.map((i) => 'eq(n\\,' + i + ')').join('+'),
-    'drawbox=0:0:345:175:#111722:t=fill',
+    ...(stage !== 'integration'
+      ? ['drawbox=0:0:345:175:#111722:t=fill']
+      : id === 'up' || id === 'down'
+        ? ['drawbox=28:70:285:31:#111722:t=fill']
+        : id === 'practice'
+          ? ['drawbox=0:0:345:88:#111722:t=fill']
+          : []),
     'drawbox=0:715:250:185:#111722:t=fill',
     'drawbox=680:578:80:90:#111722:t=fill',
     'scale=400:250:flags=lanczos',
@@ -72,9 +88,11 @@ function render(c: Clip, method: keyof typeof plans) {
   return { indices, hash: hash(bytes), src: 'data:image/jpeg;base64,' + bytes.toString('base64') };
 }
 const pair =
-  stage === 'design'
-    ? (['representative', 'sequence'] as const)
-    : (['events', 'interval'] as const);
+  stage === 'integration'
+    ? (['indications', 'neighbors'] as const)
+    : stage === 'design'
+      ? (['representative', 'sequence'] as const)
+      : (['events', 'interval'] as const);
 const candidates = pair.map((method) => batch.map((c) => render(c, method)));
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
