@@ -59,6 +59,14 @@
 - 1.75.0에서 `pnpm run build` 후 `node --import tsx dev/drive/restore-cars.ts`로 1.74.0의 실제 기록과 고스트를 각각 localStorage와 IndexedDB에 넣는다. GP의 이전 설정과 하루나산의 새 선택 기억을 구분한다. [한국어 WebGPU와 영어 WebGL2](data/drive/56a/restore.json.gz)에서 조회한 기록과 차량, 개인 고스트, 영업 저장 격리를 확인한다. 산길은 상대를 고른 뒤 다시 접속해 같은 ID가 선택되는지도 확인한다.
 - `node --import tsx dev/competition/filter.ts`는 양쪽 언어와 렌더러에서 패드·키보드·마우스 전환, `node --import tsx dev/mountain/duel.ts`와 `--rival`은 배틀과 이어 달리기다. `node --import tsx dev/drive/fleet-views.ts`는 두 언어로 직접 편성한 두 쌍의 이름과 [48개 장면의 영역](data/drive/56a/views.json.gz), 기권 뒤 결과를 검사한다. 화면·마스크는 `artifacts/drive/56a`에 저장한다. `dev/drive/budget.ts --detail --drive --routes=race,mountain` 계측은 `node --import tsx dev/drive/audit.ts docs/data/drive/56a race mountain`으로 확인한다.
 
+<a id="sports"></a>
+
+### 스포츠의 서킷 기록
+
+- `node --import tsx dev/drive/solo.ts`는 시드 71, 고정 Sport와 기본 보조로 출발한다. GP는 차마다 연속 5랩, 북쪽과 남쪽은 한 랩을 달린다. `artifacts/drive/57a`의 `<코스>-<차량>.f64.gz`는 120Hz의 가속·제동·조향 순서다. 동일 입력 재생에서 관문 틱, 위치·속도 해시, 구간·랩·개인 고스트를 대조한다. GP의 120km/h 이상 제동에서 속도가 30km/h 넘게 내려간 뒤 최저점보다 30km/h 빨라지는 첫 가속 틱까지 검사한다.
+- `node --import tsx dev/drive/sports.ts`는 Chrome에서 각 차의 개인 최고를 새로 저장한 다음 다시 접속해 재생한다. 첫 다섯 조합은 연습을 마친 뒤 원래 기록이 같은지도 본다. 15개 메뉴와 재생 화면, 전조등이 올라온 Nexis NA-1의 GP 1,100틱 공통 화면 24장 및 마스크는 같은 폴더에 저장한다. `node --import tsx dev/drive/audit-solo.ts`로 [헤드리스 관문과 제동](data/drive/57a/solo.json.gz) 및 [Chrome 첫 랩](data/drive/57a/laps.json)의 결승 틱과 시간을 대조한다.
+- `node --import tsx dev/drive/compat-laps.ts artifacts/drive/57a/regression docs/data/drive/56a/comparison.json`은 예전 26개 기록과 고스트를 재생성해 비교한다. `pnpm run circuit:cars -- --sports --check`는 같은 환경에서 5대의 메뉴 WebP를 대조한다. 첫 스포츠 선택 전에는 요청하지 않는다. `dev/drive/budget.ts --detail --drive --routes=sports`는 심야 GP 자유 주행에서 같은 사양 AI와 Skycrest GT-32를 출발시킨다. `node --import tsx dev/drive/audit.ts docs/data/drive/57a sports`로 60초씩의 간격과 호출을 다시 계산한다.
+
 ## 51A · #203 · 1.68.0
 
 57b5613에서 삭제 상태였던 package.json은 48e15ef의 원본을 복원했다. pnpm install --frozen-lockfile 후 `pnpm exec vitest run tests/battle* tests/circuit-decks* tests/mountain-{pass,rivals}*` 92건 통과. tests/battle-pass.test.ts의 무작위성 없는 120Hz 상태열은 실제 GP·하루나 양방향의 마지막 150m부터 140m를 사용한다. 두 역할에서 4m 초과 120틱 유지 후 250틱 단독 이탈 시 기존 6건 모두 인정이 사라졌다. 수정 뒤 48조건을 두 번씩 재생해 양측 거리·접촉·노면·결승·판정이 일치하고 540틱 후행 선착이 유지됐다. 접촉·이탈 중 시도와 단순 겹침은 교대, 완전 분리 후 재추월은 승리, 실격은 우선했다. 후속 대기는 tests/battle.test.ts에서 별도로 확인했다.

@@ -145,7 +145,7 @@ try {
         for (const night of [false, true]) {
           const page = await site.open(gl, gl, width);
           await page.keyboard.press('c');
-          await page.locator('select:has(option[value=gc8])').first().selectOption('gc8');
+          await page.locator('select:has(option[value=gc8])').first().selectOption('nsx');
           if (night)
             await page.locator('select:has(option[value=late_night])').selectOption('late_night');
           await page.locator('.ct-go').click();
@@ -162,17 +162,32 @@ try {
           const key = 'gp';
           if (!samples.has(key)) samples.set(key, pos);
           assert.equal(pos, samples.get(key));
-          if (gl !== night) await page.keyboard.press('v');
-          await page.waitForTimeout(240);
-          const stem = ['panel', gl ? 'gl' : 'gpu', night ? 'night' : 'day', width].join('-');
-          const data = await capture(page, '57a', stem, [
-            '.ct-clock',
-            '.drive-meter',
-            '.route-map',
-            '.corner-call',
-          ]);
-          const { pixels } = inspect(dir, stem);
-          for (const box of data.boxes) if (box) assert.equal(pixels(box).player, 0);
+          for (const hood of [false, true]) {
+            if (hood) await page.keyboard.press('v');
+            await page.waitForTimeout(240);
+            const stem = [
+              'panel',
+              hood ? 'hood' : 'chase',
+              gl ? 'gl' : 'gpu',
+              night ? 'night' : 'day',
+              width,
+            ].join('-');
+            const data = await capture(page, '57a', stem, [
+              '.ct-clock',
+              '.drive-meter',
+              '.route-map',
+              '.corner-call',
+            ]);
+            const { pixels } = inspect(dir, stem);
+            assert.equal(data.hood, hood);
+            for (const box of data.boxes)
+              if (box) {
+                assert.equal(pixels(box).player, 0);
+                for (const b of data.boxes)
+                  if (b && b !== box)
+                    assert(!intersect(box, b), stem + ' ' + box.query + ' ' + b.query);
+              }
+          }
           await page.close();
         }
   if (!quick) writeFileSync(dir + '/laps.json', JSON.stringify(rows));
