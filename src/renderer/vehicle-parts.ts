@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { CarId } from '../shared/fleet';
 import { readMedia, type VehicleMedia } from '../shared/vehicle-media';
 import type { BuiltVehicleMeshes } from './vehicle-rig';
 import type { ActiveRenderer } from './create-renderer';
@@ -6,14 +7,18 @@ import { decodeMaps, decodeModel, releaseModel, type SurfaceMaps } from './vehic
 
 // The legacy vehicle owns the contact solver, signal materials and view
 // switches. Attach only the replacement surfaces and wheel assemblies.
-export function parts(root: THREE.Group, vehicle: BuiltVehicleMeshes) {
+export function parts(
+  root: THREE.Group,
+  vehicle: BuiltVehicleMeshes,
+  expected: CarId = 'fr_coupe',
+) {
   function node(name: string) {
     const part = root.getObjectByName(name);
     if (!part) throw Error('Missing vehicle part ' + name);
     return part;
   }
   const coupe = node('Coupe');
-  if (coupe.userData.model !== 'fr_coupe') throw Error('Wrong vehicle');
+  if (coupe.userData.model !== expected) throw Error('Wrong vehicle');
   const body = node('Body');
   const plate = vehicle.plateMesh.clone();
   const bounds = new THREE.Box3().setFromObject(node('Registration'));
