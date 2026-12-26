@@ -4,7 +4,10 @@ import { gunzipSync } from 'node:zlib';
 import { evidence, controls } from './competition-evidence.mjs';
 import { models, tracks, laps, raceLog, seeds, oneMakeChecks } from './competition-results.mjs';
 
-const table = JSON.parse(readFileSync('src/data/generated/circuit-classes.json'));
+// Historical grids use the medians they actually raced with. Validate both
+// tables against their own solo laps, never against one another's inputs.
+const table = JSON.parse(readFileSync('docs/data/competition/1.46.0-classes.json'));
+const current = JSON.parse(readFileSync('src/data/generated/circuit-classes.json'));
 const levels = ['Rookie', 'Club', 'Pro', 'Expert'];
 const sizes = [2, 4, 6, 8];
 const same = (a, b) => assert.deepEqual(a, b);
@@ -31,21 +34,21 @@ function validateTimes(read, roster, values) {
     }
   return result;
 }
-function calibration() {
-  const rows = JSON.parse(gunzipSync(readFileSync('docs/data/competition/classes.json.gz')));
-  same(rows.length, 468);
+function calibration(path, roster, timesByCourse) {
+  const rows = JSON.parse(gunzipSync(readFileSync(path)));
+  same(rows.length, roster.length * tracks.length * levels.length * 3);
   const revisions = new Set(rows.map((r) => r.revision));
   assert.equal(revisions.size, 1);
   const byName = new Map(rows.map((r) => [[r.model, r.id, r.level, r.seed].join('-'), r]));
-  const computed = validateTimes((key) => byName.get(key), models, [71, 607, 9001]);
+  const computed = validateTimes((key) => byName.get(key), roster, [71, 607, 9001]);
   const options = [];
   for (const { id, model, times } of computed)
     for (const [i, level] of levels.entries()) {
-      const medians = table[id][level],
+      const medians = timesByCourse[id][level],
         target = times[i];
       same(medians[model], target);
       options.push(
-        models.filter(
+        roster.filter(
           (m) => m !== model && medians[m] >= target * 0.95 && medians[m] <= target * 1.05,
         ).length,
       );
@@ -184,7 +187,10 @@ function validateLimits(data) {
   same(expected.size, 0);
   console.log('mixed contacts', rows.length);
 }
-calibration();
+calibration('docs/data/competition/classes.json.gz', models, table);
+const fleet = Object.keys(current.gp.Pro);
+assert.equal(fleet.length, 18);
+calibration('docs/data/drive/57c/classes.json.gz', fleet, current);
 evidence('grids', (data) => {
   const tested = validateTimes((k) => data['levels/' + k], ['ff_compact', 'idr'], seeds);
   for (const { id, model, times } of tested)

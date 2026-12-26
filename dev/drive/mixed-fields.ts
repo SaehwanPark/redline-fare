@@ -36,12 +36,33 @@ export async function chooseGrid(page: Page, route: string) {
   assert.equal(await laps.count(), 5);
   await laps.nth(config.laps - 1).click();
 }
+export async function chooseDuel(page: Page, route: string) {
+  const id = route.slice('duel-'.length);
+  if (id === 'up' || id === 'down') {
+    if (id === 'up') await page.locator('.mp-tabs button').nth(1).click();
+    await page.locator('.mp-rule').selectOption('classic');
+    await page.locator('.mp-car').selectOption('evo');
+    await page.locator('.mp-opponent').selectOption('r32');
+  } else {
+    const i = courses.findIndex((c) => c.id === id);
+    assert(i >= 0);
+    await page.locator('.ct-battle').click();
+    await page.locator('.ct-routes button').nth(i).click();
+    await page.locator('.ct-setup select[title]').first().selectOption('evo');
+    await page.locator('.ct-format').selectOption('open');
+    await page.locator('.ct-opponent-car').selectOption('r32');
+    await page.locator('.ct-battle-route select').first().selectOption('3');
+  }
+}
 export async function checkField(page: Page, route: string) {
-  await page.locator('.ct-race-clock').waitFor();
-  const cars = await page.evaluate(() =>
-    window.driveRace.field.cars.map(
-      ({ spec }) => spec.track?.model ?? spec.mountain?.id ?? spec.id,
-    ),
+  const race = route.startsWith('mix-');
+  await page.locator(race ? '.ct-race-clock' : '.ct-duel-clock').waitFor();
+  const cars = await page.evaluate(
+    (race) =>
+      (race ? window.driveRace : window.driveBattle).field.cars.map(
+        ({ spec }) => spec.track?.model ?? spec.mountain?.id ?? spec.id,
+      ),
+    race,
   );
-  assert.deepEqual(cars, mixedField(route).roster);
+  assert.deepEqual(cars, race ? mixedField(route).roster : ['evo', 'r32']);
 }

@@ -14,6 +14,7 @@ import { carId, fleet } from '../src/shared/fleet';
 import { selectedCar } from '../src/shared/circuit/setup';
 import { DEFAULT_UPGRADE_LOADOUT } from '../src/shared/upgrades';
 import { classPool, lineUp } from '../src/data/circuit-grid';
+import { opponentModel } from '../src/data/duel';
 import { sharedLimit } from '../src/shared/circuit/grid';
 
 const records = new Map<string, string>();
@@ -105,5 +106,17 @@ it('keeps the five official rivals on the assigned car even when a donor chassis
     } finally {
       sim.dispose();
     }
+  }
+});
+
+it('uses the same stock car in both formats when the measured class has no other models', () => {
+  for (const model of ['idr', 'evo'] as const) {
+    const s = eventSetup('north', model);
+    expect(classPool(s.id, 'Pro', model)).toHaveLength(0);
+    expect(opponentModel(s.id, model, { ...battleChoice, opponent: { kind: 'class' } })).toBe(
+      model,
+    );
+    const rivals = lineUp(s, { ...raceChoice(s.id), format: 'class', count: 8 });
+    expect(rivals.every((c) => c.model === model)).toBe(true);
   }
 });

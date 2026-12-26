@@ -8,6 +8,8 @@
 | --- | --- |
 | ![상대 차량별 드롭다운과 난이도 및 출발 옵션](images/competition/grid-menu.png) | ![8대의 순위와 완주 시각](images/competition/grid-finish.png) |
 
+`node scripts/competition-grids.mjs`는 `7acdc4a`의 [당시 기준표](data/competition/1.46.0-classes.json)를 468랩과 대조하고 당시 경기의 편성을 확인한다. [1.78.0의 18대](drive-results.md#mixed)는 새로 측정한 648랩과 현행 기준표를 별도로 대조한다.
+
 ## 난이도와 편성
 
 [운전자 설정](../src/shared/circuit/difficulty.ts)은 [페달·조향과 추월 선택](../src/core/competition/driver.ts)에만 적용한다. Pro는 이전 원메이크의 계획을 유지했다. 공격 조건은 앞차보다 얼마나 빠르게 접근할 때 빈 차로를 확인할지 정한다. 직선 길이와 도로 폭, 앞차와의 거리도 충족해야 한다. 급한 코너일수록 목표 속도가 낮아진다.
