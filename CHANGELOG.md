@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.84.4] - 2026-12-26
+
+- Add reproducible Blender sources for a calibration coupe and a sloped road. Verify geometry, movement and texture recovery before packing.
+
 ## [1.84.3] - 2026-12-26
 
 - Separate anonymous vehicle media, normalize loudness, and lock responses before scoring. Verify the seven reference replays and reject swapped or amplified samples.
