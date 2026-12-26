@@ -1,0 +1,413 @@
+{
+  "backend": "WebGPU",
+  "rate": 48000,
+  "results": [
+    {
+      "file": "",
+      "issue": "ok",
+      "before": {
+        "drive": 0.13275128954394583,
+        "response": 0.09622001685899163
+      },
+      "after": {
+        "drive": 0.07629969506710395,
+        "response": 0.08173436217646074
+      },
+      "brake": 2.6,
+      "position": [
+        -228.33831787109375,
+        64.18777465820312,
+        216.01278686523438
+      ],
+      "speed": 41.301969010647056,
+      "gear": 1,
+      "tick": 268
+    },
+    {
+      "file": "coupe.glb",
+      "issue": "404",
+      "before": {
+        "drive": 0.1344444362651889,
+        "response": 0.10247604320587166
+      },
+      "after": {
+        "drive": 0.07834493136177625,
+        "response": 0.081340650772995
+      },
+      "brake": 2.6,
+      "position": [
+        -228.33831787109375,
+        64.18777465820312,
+        216.01278686523438
+      ],
+      "speed": 41.301969010647056,
+      "gear": 1,
+      "tick": 268
+    },
+    {
+      "file": "grain.ktx2",
+      "issue": "404",
+      "before": {
+        "drive": 0.1335011828771079,
+        "response": 0.09416159960565788
+      },
+      "after": {
+        "drive": 0.07910522666560396,
+        "response": 0.08613449591391896
+      },
+      "brake": 2.6,
+      "position": [
+        -228.33831787109375,
+        64.18777465820312,
+        216.01278686523438
+      ],
+      "speed": 41.301969010647056,
+      "gear": 1,
+      "tick": 268
+    },
+    {
+      "file": "finish.ktx2",
+      "issue": "404",
+      "before": {
+        "drive": 0.12739409253461706,
+        "response": 0.09409663379303305
+      },
+      "after": {
+        "drive": 0.08461085996109231,
+        "response": 0.0886325569057599
+      },
+      "brake": 2.6,
+      "position": [
+        -228.33831787109375,
+        64.18777465820312,
+        216.01278686523438
+      ],
+      "speed": 41.301969010647056,
+      "gear": 1,
+      "tick": 268
+    },
+    {
+      "file": "intake.ogg",
+      "issue": "404",
+      "before": {
+        "drive": 0.13253905051012227,
+        "response": 0
+      },
+      "after": {
+        "drive": 0.07931386757540146,
+        "response": 0.07667799947340873
+      },
+      "brake": 2.6,
+      "position": [
+        -228.33831787109375,
+        64.18777465820312,
+        216.01278686523438
+      ],
+      "speed": 41.301969010647056,
+      "gear": 1,
+      "tick": 268
+    },
+    {
+      "file": "*",
+      "issue": "404",
+      "before": {
+        "drive": 0.13226214201256783,
+        "response": 0
+      },
+      "after": {
+        "drive": 0.08504635985777996,
+        "response": 0.09158153137323859
+      },
+      "brake": 2.6,
+      "position": [
+        -228.33831787109375,
+        64.18777465820312,
+        216.01278686523438
+      ],
+      "speed": 41.301969010647056,
+      "gear": 1,
+      "tick": 268
+    },
+    {
+      "file": "coupe.glb",
+      "issue": "flip",
+      "before": {
+        "drive": 0.13969549857121533,
+        "response": 0.10244997170939545
+      },
+      "after": {
+        "drive": 0.07978850401268747,
+        "response": 0.08045817396897535
+      },
+      "brake": 2.6,
+      "position": [
+        -228.33831787109375,
+        64.18777465820312,
+        216.01278686523438
+      ],
+      "speed": 41.301969010647056,
+      "gear": 1,
+      "tick": 268
+    },
+    {
+      "file": "grain.ktx2",
+      "issue": "flip",
+      "before": {
+        "drive": 0.13275641906172791,
+        "response": 0.0948243529417965
+      },
+      "after": {
+        "drive": 0.08350735527581077,
+        "response": 0.08848204355312722
+      },
+      "brake": 2.6,
+      "position": [
+        -228.33831787109375,
+        64.18777465820312,
+        216.01278686523438
+      ],
+      "speed": 41.301969010647056,
+      "gear": 1,
+      "tick": 268
+    },
+    {
+      "file": "finish.ktx2",
+      "issue": "flip",
+      "before": {
+        "drive": 0.1293018943914835,
+        "response": 0.09132481029145727
+      },
+      "after": {
+        "drive": 0.08398923409050053,
+        "response": 0.08875966264610159
+      },
+      "brake": 2.6,
+      "position": [
+        -228.33831787109375,
+        64.18777465820312,
+        216.01278686523438
+      ],
+      "speed": 41.301969010647056,
+      "gear": 1,
+      "tick": 268
+    },
+    {
+      "file": "intake.ogg",
+      "issue": "flip",
+      "before": {
+        "drive": 0.13117601030265694,
+        "response": 0
+      },
+      "after": {
+        "drive": 0.08208503552470937,
+        "response": 0.08019490758373547
+      },
+      "brake": 2.6,
+      "position": [
+        -228.33831787109375,
+        64.18777465820312,
+        216.01278686523438
+      ],
+      "speed": 41.301969010647056,
+      "gear": 1,
+      "tick": 268
+    },
+    {
+      "file": "*",
+      "issue": "flip",
+      "before": {
+        "drive": 0.1303611092620128,
+        "response": 0
+      },
+      "after": {
+        "drive": 0.08170490459172801,
+        "response": 0.0861885564006968
+      },
+      "brake": 2.6,
+      "position": [
+        -228.33831787109375,
+        64.18777465820312,
+        216.01278686523438
+      ],
+      "speed": 41.301969010647056,
+      "gear": 1,
+      "tick": 268
+    }
+  ],
+  "lifetime": [
+    {
+      "disposed": 103,
+      "leased": 7,
+      "maps": 2,
+      "offsets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "disposed": 103,
+      "leased": 7,
+      "maps": 2,
+      "offsets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "disposed": 103,
+      "leased": 7,
+      "maps": 2,
+      "offsets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "disposed": 103,
+      "leased": 7,
+      "maps": 2,
+      "offsets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "disposed": 103,
+      "leased": 7,
+      "maps": 2,
+      "offsets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "disposed": 103,
+      "leased": 7,
+      "maps": 2,
+      "offsets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "disposed": 103,
+      "leased": 7,
+      "maps": 2,
+      "offsets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "disposed": 103,
+      "leased": 7,
+      "maps": 2,
+      "offsets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "disposed": 103,
+      "leased": 7,
+      "maps": 2,
+      "offsets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "disposed": 103,
+      "leased": 7,
+      "maps": 2,
+      "offsets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "disposed": 103,
+      "leased": 7,
+      "maps": 2,
+      "offsets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "disposed": 103,
+      "leased": 7,
+      "maps": 2,
+      "offsets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "disposed": 103,
+      "leased": 7,
+      "maps": 2,
+      "offsets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "ghostLength": 4.565999984741211,
+  "faults": [
+    "404 coupe.glb",
+    "404 grain.ktx2",
+    "404 finish.ktx2",
+    "404 intake.ogg",
+    "404 intake.ogg",
+    "404 coupe.glb",
+    "404 grain.ktx2",
+    "404 finish.ktx2",
+    "flip coupe.glb",
+    "flip grain.ktx2",
+    "flip finish.ktx2",
+    "flip intake.ogg",
+    "flip intake.ogg",
+    "flip coupe.glb",
+    "flip grain.ktx2",
+    "flip finish.ktx2",
+    "delay intake.ogg",
+    "delay coupe.glb",
+    "delay grain.ktx2",
+    "delay finish.ktx2",
+    "delay intake.ogg",
+    "delay coupe.glb",
+    "delay grain.ktx2",
+    "delay finish.ktx2",
+    "delay intake.ogg",
+    "delay coupe.glb",
+    "delay grain.ktx2",
+    "delay finish.ktx2"
+  ]
+}

@@ -1,6 +1,6 @@
 import { chromium, type Page } from 'playwright';
 import { createServer } from 'vite';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { graphicsError } from '../../browser/graphics-errors';
@@ -60,12 +60,29 @@ const file = (policy: string, stage: string) => join(root, policy + '-' + stage 
 try {
   let reference: number[][] | undefined;
   if (hear) {
+    const frames = JSON.parse(readFileSync(join(root, 'gp.json'), 'utf8')) as number[][];
+    await visit(false, async (page) => {
+      const { tape } = await page.evaluate(
+        async (src): ReturnType<typeof sound> => (await import(src)).sound('base', true),
+        '/dev/av/load/sound.ts',
+      );
+      writeFileSync(join(root, 'direct.json'), JSON.stringify(tape));
+      console.log('Direct mount end', tape.at(-1));
+    });
     for (const kind of ['base', 'edge', 'response'] as const)
       await visit(false, async (page) => {
         const { tape, pcm } = await page.evaluate(
           async ({ src, kind }): ReturnType<typeof sound> => (await import(src)).sound(kind),
           { src: '/dev/av/load/sound.ts', kind },
         );
+        assert.equal(tape.length * 2, frames.length);
+        for (const [i, frame] of tape.entries()) {
+          const row = frames[2 * i + 1]!;
+          assert.deepEqual(
+            [frame[0], frame[2], frame[3], frame[5]],
+            [row[0], row[5], row[4], row[6]],
+          );
+        }
         reference ??= tape;
         assert.deepEqual(tape, reference);
         writeFileSync(join(root, kind + '.f32'), Buffer.from(pcm, 'base64'));

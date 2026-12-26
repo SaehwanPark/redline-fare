@@ -1,3 +1,4 @@
+import { mountainPreset } from '../../../src/shared/mountain-cars';
 import { DriveSound } from '../../../src/audio/drive-sound';
 import { Induction } from '../../../src/audio/induction';
 import { HeadlessSimulation } from '../../../src/core/simulation';
@@ -6,14 +7,16 @@ import { readMedia, mediaFor } from '../../../src/shared/vehicle-media';
 import { makeInput } from '../../headless/scenarios';
 import { until } from './check';
 
-export async function sound(kind: 'edge' | 'response' | 'base') {
+export async function sound(kind: 'edge' | 'response' | 'base', direct = false) {
   const layout = circuitLayout(parseTrack(await (await fetch('circuits/gp.json')).json(), 'gp'), 0);
   const sim = await HeadlessSimulation.create({
     layout,
-    presetId: 'fr_coupe',
+    presetId: direct ? 'fr_coupe' : 'ff_compact',
     seed: 71,
     drivingMode: 'Sport',
   });
+  if (!direct) sim.loadPreset(mountainPreset('ff_compact'), true);
+  sim.loadPreset(mountainPreset('fr_coupe'), true);
   const ctx = new OfflineAudioContext(1, 268 * 400, 48000);
   const output = ctx.createGain();
   output.connect(ctx.destination);

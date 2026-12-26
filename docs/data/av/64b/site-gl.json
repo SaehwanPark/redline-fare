@@ -1,0 +1,82 @@
+{
+  "backend": "gl",
+  "base": "/drive-lets-drive/",
+  "version": "159.0.8154.113",
+  "speed": 50,
+  "resumed": 50,
+  "returned": 50,
+  "before": "5c1e0face3bb6d45179c5a7859a8b7378f6c0c2690f3c3c4ce5ca93a65c4ca94",
+  "after": "4e0f82e54836ae67f1fdc66b401aac7436572c64c2effc1be2ed42b2dbe5e4ae",
+  "retry": {
+    "textures": 2,
+    "impulse": 1,
+    "terminated": 1
+  },
+  "direct": {
+    "textures": 2,
+    "impulse": 1,
+    "terminated": 1
+  },
+  "missing": [
+    "/drive-lets-drive/av/pilot/coupe.glb",
+    "/drive-lets-drive/av/pilot/intake.ogg"
+  ],
+  "paths": [
+    {
+      "name": "assets/vehicle-parts-OYg3WnJw.js",
+      "sha256": "49f4fbc844d2f170639bd6ad8cc132e45d5cf668f9bd3d6bf649a82e3a588ffe"
+    },
+    {
+      "name": "av/pilot/intake.ogg",
+      "sha256": "ae7671237d1796b54f494184abd7e07003c04bad760cab9583dc4afdce88dd58"
+    },
+    {
+      "name": "av/pilot/coupe.glb",
+      "sha256": "62e16c0efd63a09151005f2726265684995803f8ac95a8a4476843d8654d7295"
+    },
+    {
+      "name": "av/pilot/grain.ktx2",
+      "sha256": "ceb1df1c64743d52115b13316257ff43a315f95c9c599a02c6b12cd70e944436"
+    },
+    {
+      "name": "av/pilot/finish.ktx2",
+      "sha256": "69b80c047e1fa0da39e8a3d27986c685334e21b1faa5a3f7647eff87aaff3903"
+    },
+    {
+      "name": "assets/basis_transcoder-o4Hde_L7.js",
+      "sha256": "8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1"
+    },
+    {
+      "name": "assets/basis_transcoder-VXdx5NbI.wasm",
+      "sha256": "6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a"
+    },
+    {
+      "name": "assets/vehicle-parts-OYg3WnJw.js",
+      "sha256": "49f4fbc844d2f170639bd6ad8cc132e45d5cf668f9bd3d6bf649a82e3a588ffe"
+    },
+    {
+      "name": "av/pilot/coupe.glb",
+      "sha256": "62e16c0efd63a09151005f2726265684995803f8ac95a8a4476843d8654d7295"
+    },
+    {
+      "name": "av/pilot/grain.ktx2",
+      "sha256": "ceb1df1c64743d52115b13316257ff43a315f95c9c599a02c6b12cd70e944436"
+    },
+    {
+      "name": "av/pilot/finish.ktx2",
+      "sha256": "69b80c047e1fa0da39e8a3d27986c685334e21b1faa5a3f7647eff87aaff3903"
+    },
+    {
+      "name": "av/pilot/intake.ogg",
+      "sha256": "ae7671237d1796b54f494184abd7e07003c04bad760cab9583dc4afdce88dd58"
+    },
+    {
+      "name": "assets/basis_transcoder-o4Hde_L7.js",
+      "sha256": "8478b5b6d6b74e7d3082b89f6417321d8d1dc0307f2b30d4484bb11b441696a1"
+    },
+    {
+      "name": "assets/basis_transcoder-VXdx5NbI.wasm",
+      "sha256": "6cf17dc889352c42e9acf8897107978d127005fe3386c36a0e3845e27967630a"
+    }
+  ]
+}
