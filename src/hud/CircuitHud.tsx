@@ -115,6 +115,7 @@ export function CircuitHud({
   const mode = v.drivingMode;
   const source = ghostChoice(setup);
   const vehicle = carName(selectedCar(setup));
+  const cameraLabel = t('시점 변경 · ', 'Change view · ') + viewLabel(view, en);
   const ghostLabel =
     source === 'ai'
       ? t('게임 AI', 'Game AI')
@@ -273,7 +274,8 @@ export function CircuitHud({
             data-view={view}
             aria-pressed={view !== 'chase'}
             aria-keyshortcuts="V"
-            title={t('시점 변경 · ', 'Change view · ') + viewLabel(view, en)}
+            aria-label={cameraLabel}
+            title={cameraLabel}
           >
             <svg aria-hidden="true" viewBox="0 0 20 16" width="16" height="14">
               <path
