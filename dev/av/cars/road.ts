@@ -177,6 +177,13 @@ export async function road(
   const grid = vehicle.circuitShadow!.grid;
   const sample = grid.distance;
   return {
+    chase(ticks: number, braking: number) {
+      vehicle.bodyMat.color.setHex(0x858585);
+      for (let i = 0; i < 96; i++) r.renderFrame(v, 1, 0.05, 50, 1, empty, empty, 0);
+      drive(ticks);
+      if (braking) drive(braking, true);
+      return { ...photo(), status: detail() };
+    },
     async stage(plan: boolean) {
       grid.distance = plan ? tangent(vehicle.blobShadow) : sample;
       const status = await shot('launch');
