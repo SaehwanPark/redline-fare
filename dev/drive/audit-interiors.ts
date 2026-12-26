@@ -5,6 +5,7 @@ import { fleet, isSport, type CarId } from '../../src/shared/fleet';
 import { cameraViews } from '../../src/shared/drive-view';
 import type { capture } from './lab';
 import type { measure } from './cabin-tests';
+import { intersect } from './regions';
 type Sample = Awaited<ReturnType<typeof capture>>;
 type Frame = Awaited<ReturnType<typeof measure>>;
 
@@ -149,7 +150,8 @@ const toggles = load<
     meter: boolean;
     guide: boolean;
     sample: Sample;
-    check: { saved: boolean; height: number; pin: unknown };
+    stem: string;
+    check: { saved: boolean; height: number; pin: NonNullable<Sample['boxes'][number]> | null };
     hidden: number;
   }[]
 >('toggles');
@@ -161,6 +163,13 @@ for (const city of [false, true])
         (s) => s.city === city && s.meter === meter && s.guide === guide,
       );
       assert.equal(filtered.length, 12);
+      for (const engine of ['gpu', 'gl'])
+        for (const width of [800, 1440, 1920])
+          for (const time of ['day', 'night']) {
+            const row = filtered.find((v) => v.stem.includes(`-${engine}-${width}-${time}-`))!;
+            assert.equal(row.sample.backend, engine === 'gpu' ? 'WebGPU' : 'WebGPU→WebGL2');
+            assert.equal(row.sample.width, width);
+          }
       for (const { sample: s, check, hidden } of filtered) {
         assert.equal(s.view, 'cockpit');
         assert.equal(!!check.pin, city);
@@ -168,8 +177,32 @@ for (const city of [false, true])
         assert.equal(s.boxes[0]!.right > s.boxes[0]!.left, meter);
         assert.equal(!!s.boxes[1], guide);
         assert.equal(hidden, 0);
+        assert(meter ? check.height < s.height : Math.abs(check.height - s.height) < 1);
+        const pin = check.pin;
+        if (pin) {
+          assert(
+            pin.left >= 0 && pin.right <= s.width && pin.top >= 0 && pin.bottom <= check.height,
+          );
+          for (const b of s.boxes) if (b && b.right > b.left) assert(!intersect(pin, b));
+        }
         assert(s.calls <= 100);
       }
+    }
+// Match the capture configuration before auditing the timing series with audit.ts.
+for (const rear of [false, true])
+  for (const route of rear
+    ? ['city', 'race', 'mountain']
+    : ['city', 'practice', 'mix-south-8', 'duel-down'])
+    for (const engine of ['gpu', 'gl']) {
+      const { summary: s } = load<{ summary: Record<string, unknown> }>(
+        (rear ? 'rear-time/' : '') + route + '-' + engine + '-60',
+      );
+      assert.equal(s.route, route);
+      assert.equal(s.backend, engine === 'gpu' ? 'WebGPU' : 'WebGPU→WebGL2');
+      assert.deepEqual(
+        [s.cockpit, s.map, s.drive, s.rear, s.meter, s.mirror],
+        [true, true, true, rear, rear, false],
+      );
     }
 // The rejected extra pass is deliberately outside the shipping budget.
 // Recompute its cost from native draw calls. Use audit.ts on shipped views.

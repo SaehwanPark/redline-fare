@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.82.0] - 2026-12-25
+
+- Fit five cockpit styles to 18 cars, show the correct electric or hybrid gear, hold Z or L3 for the rear view, and toggle the instrument strip independently with I.
+
 ## [1.81.0] - 2026-12-25
 
 - Add a remembered chase, hood and cockpit view cycle across modes with adjustable vertical field of view, animated steering and illuminated gauges.

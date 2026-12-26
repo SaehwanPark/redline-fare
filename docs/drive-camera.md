@@ -59,6 +59,8 @@ node --import tsx dev/drive/cabin-memory.ts
 node --import tsx dev/drive/cabin-controls.ts
 node --import tsx dev/drive/rear.ts
 REDLINE_VIEWS_DIR=artifacts/drive/60b node --import tsx dev/drive/view-controls.ts --rear
+REDLINE_VIEWS_DIR=artifacts/drive/60b/rear-time/perf node --import tsx dev/drive/budget.ts --detail --drive --rear --routes=city,race,mountain
+REDLINE_VIEWS_DIR=artifacts/drive/60b/perf node --import tsx dev/drive/budget.ts --detail --drive --cockpit --no-meter --routes=city,practice,mix-south-8,duel-down
 node --import tsx dev/drive/audit-interiors.ts
 node --import tsx dev/drive/audit.ts docs/data/drive/60b/rear-time city race mountain
 node --import tsx dev/drive/audit.ts docs/data/drive/60b city practice mix-south-8 duel-down
@@ -67,9 +69,10 @@ node --import tsx dev/drive/audit.ts docs/data/drive/60b city practice mix-south
 - GP 시드 71의 각 차량을 2,020틱까지 주행한 뒤 같은 위치에서 낮과 심야를 비교한다. 좁은 V4 모델은 첫 1440×900 측정에서 오른쪽 앞바퀴 덮개가 중앙을 2,286픽셀 가렸다. 덮개와 앞쪽을 연결하고 경사를 바로잡아 같은 입력으로 재검사했다.
 - 실내 교체는 18대 순환과 차고용 8대 외형·실내 교체를 분리한다. 두 경로를 각각 다섯 번 반복해 직전 실내 형상 3개, 재질 2개와 텍스처 1개의 해제 이벤트, GPU 제출 뒤 살아 있는 자원 수와 버퍼·텍스처 바이트를 대조한다.
 - 도심은 정차 표본을 첫 승차 지점 18m 앞에 한 번 배치한다. 승차 카드와 표식 가림을 확인하기 위한 장면이다. 혼합 레이스는 GP 선두의 Skycrest GT-32, 산길은 다운힐 선행의 Proto 919 Evolution으로 뒤차의 차체 상대 좌표와 실제 화면상 픽셀을 비교한다. 주행 방향이나 차량 위치를 조작하지 않는다.
-- `artifacts/drive/60b`에 화면, 표식·계기 영역과 마스크를 기록한다. 마지막 세 명령은 [저장소에 남긴 수치](data/drive/60b)를 재검사한다. `dev/drive/budget.ts`에 `--detail --drive --routes=city,race,mountain`과 `--rear`를 붙여 후방을 측정한다. 미러 실험의 원본은 커밋 `10f9842`에서 `--rear`를 `--mirror`로 바꿔 실행한다. 각각 별도 폴더를 `REDLINE_VIEWS_DIR`에 지정한다.
+- `artifacts/drive/60b`에 화면, 표식·계기 영역과 마스크를 기록한다. 마지막 세 명령은 [저장소에 남긴 수치](data/drive/60b)를 재검사한다. 전방은 하단 계기를 끄고 도심 첫 호출, 자유 연습, 남쪽 8대 혼합 레이스와 하루나산 다운힐 배틀을 심야에 측정한다. 후방은 하단 계기를 켜고 도심, GP 8대, 산길에서 측정한다. 미러 실험의 원본은 커밋 `10f9842`에서 `--rear`를 `--mirror`로 바꿔 실행한다. 각각 별도 폴더를 `REDLINE_VIEWS_DIR`에 지정한다.
 
 ### 측정 결과
 
 - 처음 216장면의 최대치는 59콜이었다. 가속·제동·회전·접촉·복구 때의 420장면에서는 도심 심야 추적 시점이 87콜로 가장 높았다. 실내 18대와 차고 8대의 교체 260회에서 자원 수는 두 번째 순환 이후 각각 형상 60개와 57개, 텍스처 28개를 유지했다.
 - 8대 GP의 240틱과 산길의 552틱에서 뒤차까지의 종방향 간격은 각각 13.16m와 12.05m였다. 후방 72장면에서 뒤차는 최소 4,221픽셀 보였고 자기 차의 마스크는 0픽셀이었다. 실시간 후방 6조건의 p95와 p99 최대치는 모두 16.8ms였다. 도심과 GP는 최대 72콜, 산길은 51콜이었다.
+- 하단 계기를 끈 전방 8조건 28,808프레임에서 p95는 16.7~16.8ms, p99는 16.8ms였다. 최대 콜은 도심 77, 자유 연습 17, 남쪽 서킷 8대 82, 산길 63이었다. 1.81.0의 일반차 8대 GP와 이번 남쪽 혼합 레이스는 코스와 차종이 다르다.
