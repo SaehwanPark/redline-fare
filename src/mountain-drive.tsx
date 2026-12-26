@@ -201,6 +201,19 @@ export async function driveMountain(
                       </p>
                     </>
                   )}
+                  {v.track?.electric && (
+                    <p>
+                      {en ? 'Charge' : '남은 전력'}{' '}
+                      <b>{v.track.electric.energyKWh.toFixed(2)} kWh</b>
+                    </p>
+                  )}
+                  {turn && v.track?.electric && (
+                    <span>
+                      {en
+                        ? 'Uphill starts with the standard charge.'
+                        : '업힐은 해당 차량의 기본 충전량으로 시작합니다.'}
+                    </span>
+                  )}
                   {invalid && (
                     <strong>
                       {en

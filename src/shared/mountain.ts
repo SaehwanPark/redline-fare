@@ -1,3 +1,5 @@
+import { LEGEND_PHYSICS_VERSION, LEGEND_SETUP_VERSION } from './circuit/challenge';
+import { isLegend } from './fleet';
 import type { GuideOptions } from './circuit/guide';
 import { STOCK_ASSISTS, type DriverSettings } from './driver-settings';
 import { PHYSICS_VERSION } from './circuit/timing';
@@ -50,7 +52,8 @@ export function mountainSection(track: Track, drill: Drill | null) {
   }
 }
 export function mountainKey(track: Track, car: MountainCar, settings: DriverSettings) {
-  const spec = mountainPreset(car).mountain;
+  const fixed = isLegend(car);
+  const spec = fixed ? undefined : mountainPreset(car).mountain;
   return [
     'redline-fare',
     'mountain',
@@ -59,10 +62,10 @@ export function mountainKey(track: Track, car: MountainCar, settings: DriverSett
     track.direction,
     'full',
     car,
-    'stock',
-    spec?.version ?? 1,
+    fixed ? 'legends' : 'stock',
+    fixed ? LEGEND_SETUP_VERSION : (spec?.version ?? 1),
     'Sport',
-    spec?.physics ?? PHYSICS_VERSION,
+    fixed ? LEGEND_PHYSICS_VERSION : (spec?.physics ?? PHYSICS_VERSION),
     STOCK_ASSISTS.response,
     STOCK_ASSISTS.countersteer,
     STOCK_ASSISTS.stability,

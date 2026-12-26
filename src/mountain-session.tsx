@@ -5,7 +5,7 @@ import { GuidePicker } from './hud/GuidePicker';
 import { render } from 'preact';
 import { parseTrack, reverseRoute, type Track } from './shared/circuit/track';
 import { MountainSelection } from './mountain-selection';
-import { carName } from './shared/fleet';
+import { carName, fleet, isLegend } from './shared/fleet';
 import { mountainOrder } from './shared/mountain-cars';
 import type { DriverSettings } from './shared/driver-settings';
 import { drillLabel, drills, type MountainSetup } from './shared/mountain';
@@ -163,6 +163,8 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
       const last = rival ? archive?.last : null;
       const resume = last?.result === null ? last : null;
       const fixed = roundTrip || rival;
+      const cars = duel ? mountainOrder : fleet;
+      const soloOnly = isLegend(setup.car);
       render(
         <main class="mp-screen hud-interactive">
           <section class={duel ? 'mp-menu mp-pair' : 'mp-menu'}>
@@ -242,11 +244,15 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                 >
                   <option value="solo">{en ? 'Solo' : '솔로'}</option>
                   <option value="trip">{en ? 'Solo · Round trip' : '솔로 · 왕복'}</option>
-                  <option value="classic">Classic · {en ? 'Pass to win' : '추월 승부'}</option>
-                  <option value="breakaway">
+                  <option value="classic" disabled={soloOnly}>
+                    Classic · {en ? 'Pass to win' : '추월 승부'}
+                  </option>
+                  <option value="breakaway" disabled={soloOnly}>
                     Breakaway · {en ? 'Pass or lead by 3 s' : '추월 또는 3초 격차'}
                   </option>
-                  <option value="rival">{en ? 'Rival series' : '라이벌 종합전'}</option>
+                  <option value="rival" disabled={soloOnly}>
+                    {en ? 'Rival series' : '라이벌 종합전'}
+                  </option>
                 </select>
               </label>
               {!fixed && (
@@ -285,12 +291,12 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
                   disabled={!!resume}
                   value={resume?.car ?? setup.car}
                   onChange={(e) => {
-                    setup.car = mountainOrder[e.currentTarget.selectedIndex]!;
+                    setup.car = cars[e.currentTarget.selectedIndex]!;
                     selection.save(setup.car);
                     draw();
                   }}
                 >
-                  {mountainOrder.map((id) => (
+                  {cars.map((id) => (
                     <option value={id}>{carName(id)}</option>
                   ))}
                 </select>

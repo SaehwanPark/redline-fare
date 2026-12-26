@@ -22,7 +22,13 @@ export function mountainDash(
           <p class="mp-tip">{tip}</p>
         ) : (
           <small>
-            {v.drivetrain} · {v.drivingMode}
+            {v.track?.electric ? (
+              <span class="mp-energy">{v.track.electric.energyKWh.toFixed(2)} kWh</span>
+            ) : (
+              <>
+                {v.drivetrain} · {v.drivingMode}
+              </>
+            )}
           </small>
         )}
       </DriveMeter>
