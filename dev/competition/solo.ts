@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { readTrack } from '../legends/run';
 import { sourceRevision } from '../headless/revision';
-import { isVehicleId, VEHICLE_PRESET_ORDER } from '../../src/shared/presets';
-import { legends } from '../../src/shared/circuit/legends';
+import { isCar, carGroup } from '../../src/shared/fleet';
 import { parseSetup, courses, circuitPreset } from '../../src/shared/circuit/setup';
 import { levels, styles } from '../../src/shared/circuit/difficulty';
 import { stationBefore } from '../../src/core/competition/field';
@@ -11,12 +10,13 @@ import { runRace } from './race-run';
 
 const [model, course] = process.argv.slice(2);
 const id = courses.find((c) => c.id === course)!.id;
-assert([...VEHICLE_PRESET_ORDER, ...legends].some((m) => m === model));
+assert(isCar(model));
 const setup = parseSetup({
   id,
   car: model,
   legend: model,
-  group: isVehicleId(model) ? 'road' : 'legends',
+  group: carGroup(model),
+  sport: model,
 });
 const preset = circuitPreset(setup);
 const track = readTrack(id);
@@ -32,7 +32,7 @@ for (const level of levels) {
   entries[0]!.style = styles[level];
   const laps = [];
   for (const seed of seeds) {
-    const spec = { track, entries, laps: 1, seed };
+    const spec = { track, entries, laps: 1, seed, useCarProfile: true };
     const { controls, report } = await runRace(spec);
     if (!trial) assert.deepEqual((await runRace(spec, controls)).report, report);
     const ticks = report.finish[0]! - report.lines[0]![0]!;

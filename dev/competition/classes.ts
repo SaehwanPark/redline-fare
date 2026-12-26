@@ -2,20 +2,19 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { levels } from '../../src/shared/circuit/difficulty';
-import { legends } from '../../src/shared/circuit/legends';
-import { VEHICLE_PRESET_ORDER } from '../../src/shared/presets';
+import { fleet } from '../../src/shared/fleet';
 import { courses } from '../../src/shared/circuit/setup';
 
 const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/competition/31/calibration';
 const destination = 'src/data/generated/circuit-classes.json';
-const archive = 'docs/data/competition/classes.json.gz';
+const archive = 'docs/data/drive/57c/classes.json.gz';
 const source = new Set<string>();
 const reports = [];
 const rows: Record<string, Record<string, Record<string, number>>> = {};
 for (const { id } of courses) {
   const course = (rows[id] = {} as Record<string, Record<string, number>>);
   for (const level of levels) course[level] = {};
-  for (const model of [...VEHICLE_PRESET_ORDER, ...legends]) {
+  for (const model of fleet) {
     let previous = Infinity;
     for (const level of levels) {
       const values = [];
@@ -47,7 +46,7 @@ assert.equal(source.size, 1);
 console.log('Independent laps', reports.length, ...source);
 const formatted = JSON.stringify(rows) + '\n';
 if (process.argv.includes('--write')) {
-  mkdirSync('docs/data/competition', { recursive: true });
+  mkdirSync('docs/data/drive/57c', { recursive: true });
   writeFileSync(destination, formatted);
   writeFileSync(archive, gzipSync(JSON.stringify(reports), { level: 9 }));
 } else assert.equal(readFileSync(destination, 'utf8'), formatted);
