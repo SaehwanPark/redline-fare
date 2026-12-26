@@ -1,4 +1,5 @@
 import { chooseGrid, chooseDuel, checkField } from './mixed-fields';
+import { mirrorProbe } from './mirror-probe';
 import { passProbe } from './pass-probe';
 import { courseProbe } from './map-circuit-probe';
 import { clickDrive } from '../browser/start-shift';
@@ -10,7 +11,8 @@ import { lab } from './lab';
 
 const args = process.argv.slice(2);
 const drive = args.includes('--drive');
-const cockpit = args.includes('--cockpit');
+const mirror = args.includes('--mirror');
+const cockpit = mirror || args.includes('--cockpit');
 const only = args
   .find((arg) => arg.startsWith('--routes='))
   ?.slice(9)
@@ -19,6 +21,7 @@ const seconds = args.includes('--quick') ? 5 : 60;
 const dir = process.env.REDLINE_VIEWS_DIR ?? 'artifacts/drive/budget';
 mkdirSync(dir, { recursive: true });
 const site = await lab([
+  ...(mirror ? [mirrorProbe] : []),
   ...(only?.includes('sports') || only?.includes('finish') ? [courseProbe] : []),
   ...(only?.includes('legends') ? [passProbe] : []),
 ]);
@@ -241,6 +244,7 @@ try {
       const summary = {
         route,
         cockpit,
+        mirror,
         map: !args.includes('--no-map'),
         drive,
         backend,
@@ -258,7 +262,8 @@ try {
         gzipSync(JSON.stringify({ summary, samples })),
       );
       assert(backend.endsWith(gl ? 'WebGL2' : 'WebGPU'));
-      assert(summary.p95 <= 17 && summary.p99 <= 33.4 && peak > 0 && peak <= 100);
+      if (mirror) assert(peak > 0 && cockpit);
+      else assert(summary.p95 <= 17 && summary.p99 <= 33.4 && peak > 0 && peak <= 100);
     }
 } finally {
   await site.close();
