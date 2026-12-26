@@ -24,7 +24,7 @@ await arenaTest(
     const model = en ? [10, 11, 12][i]! : [0, 2, 7][i]!;
     await select('.ct-crown-car', model);
     assert.equal(await page.inputValue('.ct-crown-car'), models[model]);
-    assert.equal(await page.locator('.ct-crown-car option').count(), 13);
+    assert.equal(await page.locator('.ct-crown-car option').count(), models.length);
     await fits('.ct-menu');
     await shot('series');
     await nav.launch();

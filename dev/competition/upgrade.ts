@@ -1,3 +1,4 @@
+import { fleet } from '../../src/shared/fleet';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -92,7 +93,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await page.unrouteAll({ behavior: 'wait' });
     const proof = await uncachedNavigations(page, url);
     await open();
-    assert.equal(await vehicle.locator('option').count(), 13);
+    assert.equal(await vehicle.locator('option').count(), fleet.length);
     assert.equal(await vehicle.inputValue(), fixed.car);
     for (let round = 0; round < 2; round++) {
       await page.click('.ct-roster button:nth-child(2)');

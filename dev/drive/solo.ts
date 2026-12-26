@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { HeadlessSimulation } from '../../src/core/simulation';
 import { CircuitDriver } from '../../src/core/competition/driver';
-import { carId, sports, isSport, isLegend, type CarId } from '../../src/shared/fleet';
+import { carId, sports, fleet, carGroup, type CarId } from '../../src/shared/fleet';
 import {
   courses,
   circuitPreset,
@@ -21,28 +21,42 @@ import {
   type GhostLap,
 } from '../../src/shared/circuit/ghost';
 import { LapClock } from '../../src/shared/circuit/timing';
-import { circuitLayout, parseTrack } from '../../src/shared/circuit/track';
+import { mountainKey } from '../../src/shared/mountain';
+import { circuitLayout, parseTrack, reverseRoute } from '../../src/shared/circuit/track';
 import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
 import { boundRecord, parseLap, storedLap } from '../../src/circuit-store';
 
 const seed = 71;
-const dir = 'artifacts/drive/57a';
+const routes = [...courses.map((c) => c.id), 'down', 'up'] as const;
+type Route = CourseId | 'up' | 'down';
+const wanted = process.argv.find((arg) => arg.startsWith('--route='))?.slice(8);
+const full = routes.find((id) => id === wanted);
+if (wanted && !full) throw Error('Unknown route ' + wanted);
+const dir =
+  process.env.REDLINE_VIEWS_DIR ?? (full ? 'artifacts/drive/57c/solo' : 'artifacts/drive/57a');
 mkdirSync(dir, { recursive: true });
 function hash(data: Uint8Array | Float64Array) {
   return createHash('sha256').update(data).digest('hex');
 }
-async function trial(id: CourseId, car: CarId, laps: number, tape: Float64Array, play: boolean) {
-  const track = parseTrack(JSON.parse(readFileSync('public/circuits/' + id + '.json', 'utf8')), id);
+async function trial(id: Route, car: CarId, laps: number, tape: Float64Array, play: boolean) {
+  const name = id === 'up' || id === 'down' ? 'haruna' : id;
+  const road = parseTrack(
+    JSON.parse(readFileSync('public/circuits/' + name + '.json', 'utf8')),
+    name,
+  );
+  const track = id === 'up' ? reverseRoute(road) : road;
   const setup = parseSetup({
     id,
-    group: isSport(car) ? 'sports' : isLegend(car) ? 'legends' : 'road',
+    group: carGroup(car),
     car,
     sport: car,
     legend: car,
   });
-  const start = circuitStart(setup, track);
+  const start = track.closed ? circuitStart(setup, track) : 10;
   const spec = circuitPreset(setup);
-  const key = recordKey(setup, track.version, DEFAULT_SETTINGS);
+  const key = track.closed
+    ? recordKey(setup, track.version, DEFAULT_SETTINGS)
+    : mountainKey(track, car, DEFAULT_SETTINGS);
   const sim = await HeadlessSimulation.create({
     layout: circuitLayout(track, start),
     seed,
@@ -114,20 +128,27 @@ async function trial(id: CourseId, car: CarId, laps: number, tape: Float64Array,
         );
       if (clock.lap !== lap) {
         if (lap) {
-          assert.equal(gate, track.gates.length);
+          assert.equal(gate, track.gates.length - (track.closed ? 0 : 1));
           times.push(clock.last);
         }
         gates.push(state.tick);
         gate = 1;
       }
       const next = track.gates[gate];
-      if (clock.lap && next !== undefined && clock.loc.s >= track.points[next]!.s) {
+      if (
+        !clock.finished &&
+        clock.lap &&
+        next !== undefined &&
+        clock.loc.s >= track.points[next]!.s
+      ) {
         gates.push(state.tick);
         gate++;
       }
       ghost = recorder.tick(state, clock) ?? ghost;
     }
     assert.equal(clock.valid, laps);
+    assert.equal(gates.length, track.gates.length * laps + Number(track.closed));
+    assert(gates.every((t, i) => t > (gates[i - 1] ?? 0)));
     assert(ghost && clock.best);
     const record = storedLap(key, clock.best);
     assert.deepEqual(parseLap(key, track.length, record), clock.best);
@@ -167,9 +188,9 @@ async function trial(id: CourseId, car: CarId, laps: number, tape: Float64Array,
 }
 
 const rows = [];
-for (const { id } of courses)
-  for (const car of sports) {
-    const laps = id === 'gp' ? 5 : 1;
+for (const id of full ? [full] : courses.map((c) => c.id))
+  for (const car of full ? fleet : sports) {
+    const laps = !full && id === 'gp' ? 5 : 1;
     const tape = new Float64Array(160000 * 3);
     const row = await trial(id, car, laps, tape, false);
     const input = tape.slice(0, row.ticks * 3);
@@ -194,4 +215,4 @@ for (const { id } of courses)
       );
     rows.push(row);
   }
-writeFileSync(dir + '/solo.json.gz', gzipSync(JSON.stringify(rows)));
+writeFileSync(dir + '/' + (full ?? 'solo') + '.json.gz', gzipSync(JSON.stringify(rows)));
