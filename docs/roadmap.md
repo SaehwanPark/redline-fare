@@ -19,7 +19,7 @@
 | [53](drive.md#phase-53) | 전방 시야와 계기판 | [✓ 53A #207](https://github.com/SaehwanPark/redline-fare/issues/207) · [✓ 53B #208](https://github.com/SaehwanPark/redline-fare/issues/208) |
 | [54](drive.md#phase-54) | 산길과 서킷 미니맵 | [✓ 54A #209](https://github.com/SaehwanPark/redline-fare/issues/209) · [✓ 54B #210](https://github.com/SaehwanPark/redline-fare/issues/210) |
 | [55](drive.md#phase-55) | 세 주행과 운전 연습 | [✓ 55A #211](https://github.com/SaehwanPark/redline-fare/issues/211) |
-| [56](drive.md#phase-56) | 공용 차량 목록과 가명 | [56A #212](https://github.com/SaehwanPark/redline-fare/issues/212) |
+| [56](drive.md#phase-56) | 공용 차량 목록과 가명 | [✓ 56A #212](https://github.com/SaehwanPark/redline-fare/issues/212) |
 | [57](drive.md#phase-57) | 서킷·산길 차량 통합 | [57A #213](https://github.com/SaehwanPark/redline-fare/issues/213) · [57B #214](https://github.com/SaehwanPark/redline-fare/issues/214) · [57C #215](https://github.com/SaehwanPark/redline-fare/issues/215) |
 | [58](drive.md#phase-58) | 무충돌 완주 판정 | [58A #216](https://github.com/SaehwanPark/redline-fare/issues/216) · [58B #217](https://github.com/SaehwanPark/redline-fare/issues/217) |
 | [59](drive.md#phase-59) | 트로피 진열장 | [59A #218](https://github.com/SaehwanPark/redline-fare/issues/218) |

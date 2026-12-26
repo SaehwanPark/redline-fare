@@ -1,0 +1,293 @@
+{
+  "seed": 71,
+  "economy": "b07d72e7c212bc2a3c38cfa7dc34e3b81219f16ce8ff6f78d0cd4ff29c2d1d97",
+  "parts": "a617145eac36665d1f71f97442077d4aa43d7ac2abba2e3fc9d954e28815e49d",
+  "rows": [
+    {
+      "id": "gp",
+      "car": "ff_compact",
+      "key": "redline-fare:lap:gp:1:3:ff_compact:Sport:0:0:0:0:100:100:100:keyboard:100:75",
+      "physics": "6b35ac760d7e8b21c67c244a1a19a1497ca7e0fa7b486fcae485a40aca45c1d4",
+      "path": "3b5724367a32d470200724eeb17996541124b83a093df84a632853c05b9f0ef5",
+      "ticks": 27497,
+      "time": 221.7741957479079,
+      "record": "4d1c0925962f12d88043f33366854bdffb2ef4551107543f79367a1e47cc3c84",
+      "ghost": "1ed94bfd809b0d5de083599492b356304f4faf8558a3d0bd3f980f301101933a"
+    },
+    {
+      "id": "gp",
+      "car": "ff_exec",
+      "key": "redline-fare:lap:gp:1:3:ff_exec:Sport:0:0:0:0:100:100:100:keyboard:100:75",
+      "physics": "38d8f34a914e0916b701e782c231d1d9abe4e7642b9383739de00f97cae3bac5",
+      "path": "38c6c936d620584877a474daf9752629f95e2fafe33bff564a9cf23d49f4e3ef",
+      "ticks": 27733,
+      "time": 223.70793432095405,
+      "record": "4f5169ec7601b40ac09491bbef5ab5d51e0b5ca055a6519dbb1ed0c75aaa2277",
+      "ghost": "fefbc872e2da9e86fc2d3b6f8c31fc3d724d8da61755104fb1d3802f7845b051"
+    },
+    {
+      "id": "gp",
+      "car": "fr_coupe",
+      "key": "redline-fare:lap:gp:1:3:fr_coupe:Sport:0:0:0:0:100:100:100:keyboard:100:75",
+      "physics": "0aecc0aa54e52c49765c55649f14db8b1da44f2adad2cf261e4e472f279f0d63",
+      "path": "dc248307d111c571b72879f987154805c63bf1c1447abda3a082555e792d6973",
+      "ticks": 26295,
+      "time": 212.65954878255909,
+      "record": "fa654eb00883f52b86e241618b4908bf4842080dc9d2d819a3d9383fcffccf6f",
+      "ghost": "207e9ebff931fb1925f0164882200444939b74688d695030ae5c2b5a45747310"
+    },
+    {
+      "id": "gp",
+      "car": "fr_grand",
+      "key": "redline-fare:lap:gp:1:3:fr_grand:Sport:0:0:0:0:100:100:100:keyboard:100:75",
+      "physics": "862e755a42beb78ac7b5107554f4d42d8adc1f25d969e1bfa12918eb6df39f7d",
+      "path": "ababceafd8613f9aef93ca92fe9411b4bd2c0a397ace5a3bc35313926ddde942",
+      "ticks": 25982,
+      "time": 210.208471357844,
+      "record": "f768d134868700bbd5aeb5a4790e2cedd2aff4568bd2ebbd015bb4734d8db080",
+      "ghost": "4dbbf0c90e0a7266d58cd7bc588b9c17a0bde261ac388a76f7e2633d786ea36f"
+    },
+    {
+      "id": "gp",
+      "car": "awd_hatch",
+      "key": "redline-fare:lap:gp:1:3:awd_hatch:Sport:0:0:0:0:100:100:100:keyboard:100:75",
+      "physics": "ba18522a47cb0358617d11eba39163f535cc55793891d3f5fa03cbc0384aed9b",
+      "path": "b6118c18e247d9e215ed74e7ff01475c45fae7c579b48cfc455897ced5a207ae",
+      "ticks": 26270,
+      "time": 212.9931022960488,
+      "record": "74c565526ec73a6c6813b1e99aadd9de9e018ca535d1e84ac75cdca80a550ebd",
+      "ghost": "a4e995a2f54e21613cddadb8996c755004b4f247670e23ef67dec4660594f344"
+    },
+    {
+      "id": "gp",
+      "car": "awd_rally",
+      "key": "redline-fare:lap:gp:1:3:awd_rally:Sport:0:0:0:0:100:100:100:keyboard:100:75",
+      "physics": "7bdfd660a155b5c514aff0efbbaee6638da2470faa7fe7d7fcf3272fd56c7015",
+      "path": "3f779943ec56726afcd0fbc122e1a320326165049da253069d4c51ab46d9ab00",
+      "ticks": 25312,
+      "time": 205.55291309173384,
+      "record": "29c86d7fe192536e5fa43fb0a05e7905d45ac52b9be23cf2c31f98fd7063a5ad",
+      "ghost": "462023ef3cf92a9cf858fb60ac68462b62a6cbb39181fc55d15e2de8e3dd6ffb"
+    },
+    {
+      "id": "gp",
+      "car": "rr_targa",
+      "key": "redline-fare:lap:gp:1:3:rr_targa:Sport:0:0:0:0:100:100:100:keyboard:100:75",
+      "physics": "f198880e5e5de8ddfef6d6020b5fc48c51f58afa6c4e743d9b1dec1feaa385e2",
+      "path": "9971ad091635ee529ae2591da3b3d604b683f3592ab2db21445234d9285ad95b",
+      "ticks": 25866,
+      "time": 209.59110459837578,
+      "record": "0a469cfac9ac86b55c46caa130ce457c5c2e0c1ab7fb97d9b86a1e8c80f04002",
+      "ghost": "534f73eec6785411e209ba3cd133f015175dc2f4be3896a9a88b6a02b223c4f9"
+    },
+    {
+      "id": "gp",
+      "car": "rr_classic",
+      "key": "redline-fare:lap:gp:1:3:rr_classic:Sport:0:0:0:0:100:100:100:keyboard:100:75",
+      "physics": "5ec855f8b2c54f66db3c78826e0be56f6963a96ff31101ba9e976e91b52bcaa6",
+      "path": "1467049f28adfd929c6aa4ebcbffd51f84b84f27e7de252d4c755b82f95128ee",
+      "ticks": 25501,
+      "time": 206.69359026392416,
+      "record": "8dd258c8e3cd46c36532186aea4f05804b0a7050fef1efdc31126255274687fe",
+      "ghost": "8b56a86524293bd593fb5db1aa662123fbdd5834d075e496b743cef08d493616"
+    },
+    {
+      "id": "gp",
+      "car": "gt2",
+      "key": "redline-fare:lap:gp:1:4:legends:gt2:1:Sport:keyboard:100:75",
+      "physics": "6efd1f1d5759a1990d79d9127b0f044b57674337179d8e54ca7160ea6ab0a4ce",
+      "path": "f466c33d654332e812e47286e937e3e3636aee3ed12b15349f52abdbf2d6cb89",
+      "ticks": 21302,
+      "time": 155.47714759468073,
+      "record": "93adbc7c58921dc4b79678277d76ce5d4cef9bfe70a4d90203bf42049ee73a99",
+      "ghost": "1d93c3210777b89fb255f18da0d8f6e78070f27428ad25da8e261e86c0b79d1e"
+    },
+    {
+      "id": "gp",
+      "car": "gt3",
+      "key": "redline-fare:lap:gp:1:4:legends:gt3:1:Sport:keyboard:100:75",
+      "physics": "bd2372324b60902828688bb2e1310b60fb8ef6eb0c7ac0e82863494df6342eff",
+      "path": "d261917359f90ced03ddc9db180d752903816efc4ca897e44ed962efce373358",
+      "ticks": 21462,
+      "time": 156.51635282848778,
+      "record": "c56c1b4d82d82af9ff0ddb10a5aee8a24e470530815ab2549af3de3e0653fe9f",
+      "ghost": "2400e042da1b7ac7375bd4bcb3dbd17df470613131d38c14955acc12b5a80502"
+    },
+    {
+      "id": "gp",
+      "car": "idr",
+      "key": "redline-fare:lap:gp:1:4:legends:idr:1:Sport:keyboard:100:75",
+      "physics": "a2bb09a4d50faa7b97da40ae6c8058f889644da7cc7ebd1264fc271aa02da60f",
+      "path": "d53b053e0e735a8f34912f7af67432e2a6854db40763f80e3db5adba24455da0",
+      "ticks": 19476,
+      "time": 141.9080791367182,
+      "record": "fc3aadd42f98d8a7511d75fa3176cfdc5a5102018e38834e4492cb77547be564",
+      "ghost": "df20991b072377336d716925d8eb268a2f7a47a8c42bb757c32adc1c2ba6bac9"
+    },
+    {
+      "id": "gp",
+      "car": "one",
+      "key": "redline-fare:lap:gp:1:4:legends:one:1:Sport:keyboard:100:75",
+      "physics": "9658aecc1c518e121abfc7bf6a88be39ef809476759248ba84758208656ad0a1",
+      "path": "fc2713079f61ed6f8ee5e52b105b99a3755513dc26639c9e79e08982c6a8b943",
+      "ticks": 20828,
+      "time": 151.63884466619007,
+      "record": "649d423eea5368479c9da368709e4108f5850dec622f80a1205c66471f48ab36",
+      "ghost": "27cd32274c733f109813eab4765cc1b8393132cbeb37fc9982b2cd9eb6a661b2"
+    },
+    {
+      "id": "gp",
+      "car": "evo",
+      "key": "redline-fare:lap:gp:1:4:legends:evo:1:Sport:keyboard:100:75",
+      "physics": "8fbd922e527a3a3ca1593e926bab592317251c882f020a796c0c84771e2dc227",
+      "path": "4115a05b564db5106b8a1ecb719abda76a063b5a2b963c86ca7cfd8137fb60e8",
+      "ticks": 18205,
+      "time": 132.1055394906944,
+      "record": "94673579065fef3bc81035f291f282935caef73ecfd35cb8ac44e1d35e005829",
+      "ghost": "9cb7c1653c777fd86d3162202eaae7450216cb2ff2db6f4c760a839cccd9183d"
+    },
+    {
+      "id": "haruna",
+      "car": "ff_compact",
+      "key": "redline-fare:mountain:haruna:1:forward:full:ff_compact:stock:1:Sport:3:100:100:100:keyboard:100:75",
+      "physics": "6b35ac760d7e8b21c67c244a1a19a1497ca7e0fa7b486fcae485a40aca45c1d4",
+      "path": "5183a72734413fd9a2e4adcbb5795d1f451583b8c39cd111e00f30ce39e43a99",
+      "ticks": 60181,
+      "time": 492.7790120686403,
+      "record": "09b1585a3bb92f091b0666716e891d6cefbeeea352430be2864d28e982d08115",
+      "ghost": "6826157880d9e8b7161e7bf75116a09b27abe247281fb03987a74b7701c7abf4"
+    },
+    {
+      "id": "haruna",
+      "car": "ff_exec",
+      "key": "redline-fare:mountain:haruna:1:forward:full:ff_exec:stock:1:Sport:3:100:100:100:keyboard:100:75",
+      "physics": "38d8f34a914e0916b701e782c231d1d9abe4e7642b9383739de00f97cae3bac5",
+      "path": "6f8615a3cc3b9ed3f50ea1636e04f77d0a48e02799c07ab353edac04038104ea",
+      "ticks": 60079,
+      "time": 491.89477113129794,
+      "record": "ab4240612d20e83ff0da4448ff0b73189e8e48fccdd29ef42284e61b3d90770c",
+      "ghost": "8aaa6e75a9f09c04b52ca84956ed32d087906c22440f47fc059ca19a7dbd98f8"
+    },
+    {
+      "id": "haruna",
+      "car": "fr_coupe",
+      "key": "redline-fare:mountain:haruna:1:forward:full:fr_coupe:stock:1:Sport:3:100:100:100:keyboard:100:75",
+      "physics": "0aecc0aa54e52c49765c55649f14db8b1da44f2adad2cf261e4e472f279f0d63",
+      "path": "7a0176b30c3ab8963e894aa31ae9a344e27739f948307ee5a3cd667f5f83e663",
+      "ticks": 57421,
+      "time": 470.8206614432131,
+      "record": "f0075901d1d3acbbefd1626e29c20994b45776fe19efd8855fbf0b7a74cb877e",
+      "ghost": "673721c6ccb84acc3cd81aafc8a0028d46624ddb34a51aff0b744ce8de890e96"
+    },
+    {
+      "id": "haruna",
+      "car": "fr_grand",
+      "key": "redline-fare:mountain:haruna:1:forward:full:fr_grand:stock:1:Sport:3:100:100:100:keyboard:100:75",
+      "physics": "862e755a42beb78ac7b5107554f4d42d8adc1f25d969e1bfa12918eb6df39f7d",
+      "path": "db3b1239ceb659f867d4254700895dd3981d81eb7cae4dd654e71c2080e1c25f",
+      "ticks": 56291,
+      "time": 461.60736528631656,
+      "record": "9006c537fbf8e4b874bb41e4c6b69e1fcc7893a42f6f9a2aec2643220dfea0bf",
+      "ghost": "19815c2a6809f1b01fa53da683898a48c520d9d7bc9f0db37e60da472ab34da4"
+    },
+    {
+      "id": "haruna",
+      "car": "awd_hatch",
+      "key": "redline-fare:mountain:haruna:1:forward:full:awd_hatch:stock:1:Sport:3:100:100:100:keyboard:100:75",
+      "physics": "ba18522a47cb0358617d11eba39163f535cc55793891d3f5fa03cbc0384aed9b",
+      "path": "9b88b05a8d18661ed56d495b515ca53e8f5bc462ce433d1b197606024c67dbb5",
+      "ticks": 56639,
+      "time": 464.93797339404136,
+      "record": "1f2f55db3068dcbf75ce080e5d5f4fe3ae948d0adf605eda009111954fb57e3f",
+      "ghost": "e1ce24e675f7be76653039115bae9812626c979ef03e5fedd59e6684e6da8353"
+    },
+    {
+      "id": "haruna",
+      "car": "awd_rally",
+      "key": "redline-fare:mountain:haruna:1:forward:full:awd_rally:stock:1:Sport:3:100:100:100:keyboard:100:75",
+      "physics": "7bdfd660a155b5c514aff0efbbaee6638da2470faa7fe7d7fcf3272fd56c7015",
+      "path": "6a5a97bf839eaed810277b412619bc4ead5a5f1e1ec004d9b9d721c5a23876ad",
+      "ticks": 54194,
+      "time": 445.2416940780294,
+      "record": "3f25fb37ab38b7582915167a170b443a1f09b821cdef31392e3a89553175294d",
+      "ghost": "a5b9bed02f5a09dd3ade51d1d391a7cd5194fdf2aaa9404b1fe063dbe9522903"
+    },
+    {
+      "id": "haruna",
+      "car": "rr_targa",
+      "key": "redline-fare:mountain:haruna:1:forward:full:rr_targa:stock:1:Sport:3:100:100:100:keyboard:100:75",
+      "physics": "f198880e5e5de8ddfef6d6020b5fc48c51f58afa6c4e743d9b1dec1feaa385e2",
+      "path": "a00feb258d78ff3376444313e3d4eef5d396be71ea800ea28338f121ec6f4c90",
+      "ticks": 56492,
+      "time": 463.68092093721253,
+      "record": "461d420afb6e785c10432c4e595c9f065d477e8c58641f0922e0fbe6b7397877",
+      "ghost": "b311e0e2d57f19989277b8734d30d83c464ac20f2070f4343014334c9e34dcd1"
+    },
+    {
+      "id": "haruna",
+      "car": "rr_classic",
+      "key": "redline-fare:mountain:haruna:1:forward:full:rr_classic:stock:1:Sport:3:100:100:100:keyboard:100:75",
+      "physics": "5ec855f8b2c54f66db3c78826e0be56f6963a96ff31101ba9e976e91b52bcaa6",
+      "path": "35e579f642b069db92eb73984610abc24adb378c1be0b714c098eabf415b3bbe",
+      "ticks": 55638,
+      "time": 456.76375416595914,
+      "record": "7aacbc3c36636bf5257c587bf06eebc9b0cd97aa986efde93795f6d80d522226",
+      "ghost": "ea7ee70f06e5280fc3baed3c08bcdc6997bdfbe56c1cb9940594a576b30fbc4d"
+    },
+    {
+      "id": "haruna",
+      "car": "gc8",
+      "key": "redline-fare:mountain:haruna:1:forward:full:gc8:stock:1:Sport:5:100:100:100:keyboard:100:75",
+      "physics": "50f0dc5fb8b041311b393aed81b5902ae71c993664a5139f2d04a5f2283be267",
+      "path": "07cdf839c6e1ea83a2dc6c31867e1561f11968315df1640a6ccf542540a2096d",
+      "ticks": 56081,
+      "time": 460.45347278364125,
+      "record": "5792b6f4153de8ccdd1248743284c7a41f74183842955ccad2a1062ed7c9f8ca",
+      "ghost": "038409f78c89a9ecc075cce92cc260fda4dd691f42387b89268662472d8dc035"
+    },
+    {
+      "id": "haruna",
+      "car": "evo6",
+      "key": "redline-fare:mountain:haruna:1:forward:full:evo6:stock:1:Sport:5:100:100:100:keyboard:100:75",
+      "physics": "203ef497cd6ad3a266e4ef7b194ab7ed774803126d8035de9ff137ef87f5346b",
+      "path": "c5d5904037de244bfba920e5187cfc2394ec08d50f4bc209b93de9d9a60922d7",
+      "ticks": 55733,
+      "time": 457.467157166415,
+      "record": "6f4a9b8e284fb565f06122c201c61094b21dc01c668083f8aca50902d450d679",
+      "ghost": "7db77766b8580c804fa29b992bbdd272b452e59006bb4c5889d6dadc9bf9f781"
+    },
+    {
+      "id": "haruna",
+      "car": "r32",
+      "key": "redline-fare:mountain:haruna:1:forward:full:r32:stock:1:Sport:5:100:100:100:keyboard:100:75",
+      "physics": "9b72b190f5dc295b98a381d20b23b0eaa4b566a6c9b03cba9f220ea6814d83e1",
+      "path": "e55c9eebf0bc13575a2311287f3e78706488f8b2835f6ff8f178187ce72c669c",
+      "ticks": 57379,
+      "time": 470.7591812426042,
+      "record": "7911efbcf8091c7d8e34d1bf96b2a7be3ef814b3927c72984e8c3c176677461a",
+      "ghost": "b136ad5f54b8867e2088994605a6a832e7d499f6126d5d86eeb8b07d80323056"
+    },
+    {
+      "id": "haruna",
+      "car": "ae86",
+      "key": "redline-fare:mountain:haruna:1:forward:full:ae86:stock:1:Sport:5:100:100:100:keyboard:100:75",
+      "physics": "6e316ea40e33471b9d0ee8c3e5d71309cddb0545598078756553399a31e1ccef",
+      "path": "ae195a7c91b54d3629997b4567a6a6197bcdc5c1c3fcd8347bcce67f289d08f3",
+      "ticks": 60804,
+      "time": 498.20439134948526,
+      "record": "9087194164cfd703fa954db622cc34545aa1e4ee2f058264d6a80c0569a3eed2",
+      "ghost": "b52d12d13dace36bfae1ed61995d4089cda56f71e4e3d146b1b18070b9e4f4fc"
+    },
+    {
+      "id": "haruna",
+      "car": "nsx",
+      "key": "redline-fare:mountain:haruna:1:forward:full:nsx:stock:1:Sport:5:100:100:100:keyboard:100:75",
+      "physics": "5343910cd4980e29d372091945d3db6ba1bf8b38a48dce4f54c4b00825688121",
+      "path": "46f128b8b2a8fe8a2e7097ab52f4bb297273ac1ad5055f929147b694a91d6ce2",
+      "ticks": 58969,
+      "time": 483.87694882521265,
+      "record": "4f48eed52e6b4803b97b5b8aa61d4d296a9782235e268495b8e46a68b3f64888",
+      "ghost": "dcaec7dc2f5c1a190a13d4deb2bad05bdef7d7780a69849fdcf09afa6acae4e2"
+    }
+  ]
+}
