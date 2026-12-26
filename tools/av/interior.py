@@ -51,13 +51,14 @@ def cabin(spec, body, m, panel, revision=None, spokes=(0.09, pi - 0.09, pi * 1.5
         m['seal'],
         trim,
       )
-    rail(
-      'Overhead' + tag,
-      [(x - s * 0.185, 0.145, -0.25), (x - s * 0.154, 0.156, 0.29), (x - s * 0.126, 0.084, 0.73)],
-      0.039,
-      m['liner'],
-      trim,
-    )
+    if not getattr(pillar, 'continuous', False):
+      rail(
+        'Overhead' + tag,
+        [(x - s * 0.185, 0.145, -0.25), (x - s * 0.154, 0.156, 0.29), (x - s * 0.126, 0.084, 0.73)],
+        0.039,
+        m['liner'],
+        trim,
+      )
     block('Card' + tag, (x, -0.485, -0.04), (0.09, 0.39, 1.49), m['seat'], trim, 0.029)
     block('Rest' + tag, (x - s * 0.065, -0.53, 0.04), (0.09, 0.073, 0.655), m['cloth'], trim, 0.029)
     block('Buckle' + tag, (x - s * 0.046, -0.415, -0.27), (0.037, 0.042, 0.134), m['dark'], trim, 0.014)
@@ -86,7 +87,10 @@ def cabin(spec, body, m, panel, revision=None, spokes=(0.09, pi - 0.09, pi * 1.5
     block(
       'Restraint' + tag, (x, -0.048, 0.357), (0.272, 0.22, 0.124), m['cloth'], group, 0.045, (-0.083, 0, 0)
     )
-  block('Lining', (center, 0.185, 0.18), (half * 1.62, 0.071, 0.921), m['liner'], trim, 0.021)
+  if spec['id'] == 'nsx':
+    block('Lining', (center, 0.15, 0.038), (half * 1.49, 0.013, 0.579), m['liner'], trim, 0.005)
+  else:
+    block('Lining', (center, 0.185, 0.18), (half * 1.62, 0.071, 0.921), m['liner'], trim, 0.021)
   block('Tunnel', (center, -0.758, -0.22), (0.284, 0.205, 1.085), m['seat'], group, 0.037)
   rail('Shifter', [(center, -0.67, -0.28), (center, -0.56, -0.305)], 0.011, m['rim'], group)
   block('Knob', (center, -0.549, -0.311), (0.054, 0.074, 0.056), m['seat'], group, 0.024)
@@ -165,19 +169,20 @@ def cabin(spec, body, m, panel, revision=None, spokes=(0.09, pi - 0.09, pi * 1.5
           trim,
           steps=20,
         )
-      rail(
-        'PillarTop' + str(n),
-        [
-          (x - s * 0.125, 0.153, 0.244),
-          (x - s * 0.17, 0.141, -0.165),
-          (x - s * 0.19, 0.119, -0.256),
-          (x - s * 0.105, 0.003, -0.498),
-        ],
-        0.044,
-        m['liner'],
-        trim,
-        steps=20,
-      )
+      if not getattr(pillar, 'continuous', False):
+        rail(
+          'PillarTop' + str(n),
+          [
+            (x - s * 0.125, 0.153, 0.244),
+            (x - s * 0.17, 0.141, -0.165),
+            (x - s * 0.19, 0.119, -0.256),
+            (x - s * 0.105, 0.003, -0.498),
+          ],
+          0.044,
+          m['liner'],
+          trim,
+          steps=20,
+        )
       block(
         'Corner' + str(n), (x - s * 0.048, -0.388, -0.787), (0.188, 0.12, 0.563), m['seat'], trim, 0.045
       )

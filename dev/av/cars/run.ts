@@ -5,10 +5,11 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { hash } from '../../mountain/site';
+import { sweep } from './lift';
 import { boards } from '../boards';
 import type { studio, View } from './studio';
 import type { road } from './road';
-import { isCar } from '../../../src/shared/fleet';
+import { isCar, type CarId } from '../../../src/shared/fleet';
 
 const [id, stage, ...options] = process.argv.slice(2);
 const base = process.env.DRIVE_VIEWS_DIR;
@@ -18,8 +19,10 @@ const choices = options.filter((item) => !item.startsWith('--'));
 const dir = join(base, stage);
 const files = new Map<string, Buffer>();
 for (const name of choices)
-  if (!['legacy', 'live', 'coupe'].includes(name))
+  if (!['legacy', 'live', 'coupe', 'skycrest', 'trueno'].includes(name))
     files.set('/study/' + name + '.glb', readFileSync(join(dir, name, id + '.glb')));
+if (choices.includes('skycrest'))
+  files.set('/study/skycrest.glb', readFileSync('public/av/cars/r32.glb'));
 if (choices.includes('live'))
   files.set('/study/live.glb', readFileSync('public/av/cars/' + id + '.glb'));
 if (choices.includes('coupe'))
@@ -65,8 +68,9 @@ try {
       base.href = '/';
       document.head.append(base);
     });
-    const file = name === 'legacy' ? '' : '/study/' + name + '.glb';
-    const car = name === 'coupe' ? 'fr_coupe' : id;
+    const file = name === 'legacy' || name === 'trueno' ? '' : '/study/' + name + '.glb';
+    const car: CarId =
+      name === 'coupe' ? 'fr_coupe' : name === 'skycrest' ? 'r32' : name === 'trueno' ? 'ae86' : id;
     const lab: JSHandle<Awaited<ReturnType<typeof studio>>> = await page.evaluateHandle(
       async ({ car, file, gl, src }): ReturnType<typeof studio> =>
         (await import(src)).studio(car, file, gl),
@@ -86,6 +90,25 @@ try {
       const data = Buffer.from(await lab.evaluate((l, v) => l.draw(v), view), 'base64');
       writeFileSync(join(dst, view + '.jpg'), data);
       photos[view] = hash(data);
+    }
+    const actuation = ['actuator', 'pivot'].includes(stage) ? sweep(name) : undefined;
+    if (car === 'nsx' && file && (actuation || stage === 'final')) {
+      for (const [label, view, sample] of [
+        ['rise', 'nose', 13],
+        ['return', 'front', 26],
+        ['open', 'nose', 211],
+        ['dawn', 'front', 511],
+      ] as const) {
+        const lift = actuation?.[sample]?.lift ?? (sample === 211 ? 1 : 0.5);
+        if (!actuation && label !== 'open' && label !== 'return') continue;
+        const photo = await lab.evaluate(
+          (l, { view, lift }) => l.draw(view, undefined, false, false, lift),
+          { view, lift },
+        );
+        const bytes = Buffer.from(photo, 'base64');
+        writeFileSync(join(dst, label + '.jpg'), bytes);
+        photos[label] = hash(bytes);
+      }
     }
     await lab.evaluate((l) => l.dispose());
     const game: JSHandle<Awaited<ReturnType<typeof road>>> = await page.evaluateHandle(
@@ -109,10 +132,10 @@ try {
       const bytes = await page.screenshot({ path: join(dst, label + '.jpg'), quality: 96 });
       photos[label] = hash(bytes);
       rows.push({ label, ...data });
-      assert.equal(data.body, name !== 'legacy');
+      assert.equal(data.body, !!file);
     }
     const { trace, shifts, backend } = await game.evaluate((g) => g.finish());
-    if (name !== 'coupe') {
+    if (car === id) {
       if (recorded) assert.deepEqual(trace, recorded);
       recorded = trace;
     }
@@ -123,6 +146,7 @@ try {
       gzipSync(
         JSON.stringify({
           photos,
+          actuation,
           rows,
           trace,
           shifts,
@@ -139,9 +163,11 @@ try {
   await server.close();
 }
 if (choices.length === 2) {
-  const labels = options.includes('--interior')
-    ? ['driver', 'wide', 'cockpit', 'steer']
-    : ['front', 'side', 'back', 'brake', 'road', 'stop'];
+  const labels = ['actuator', 'pivot'].includes(stage)
+    ? ['nose', 'rise', 'return', 'open', 'dawn']
+    : options.includes('--interior')
+      ? ['driver', 'wide', 'cockpit', 'steer']
+      : ['front', 'side', 'back', 'brake', 'road', 'stop'];
   await boards(
     join(dir, gl ? 'comparison-gl' : 'comparison'),
     labels.map((v, i) => ({
