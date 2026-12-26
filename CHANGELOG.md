@@ -3,6 +3,10 @@
 All notable changes to **Drive, Let's Drive!** (`drive-lets-drive`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.85.0] - 2026-12-26
+
+- Load the Broad St Coupe’s authored body, wheels, brake lights and intake response. Keep driving with the built-in model and engine if a file is missing or damaged. Restart to retry.
+
 ## [1.84.4] - 2026-12-26
 
 - Add reproducible Blender sources for a calibration coupe and a sloped road. Verify geometry, movement and texture recovery before packing.

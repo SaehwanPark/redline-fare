@@ -445,6 +445,7 @@ async function bootstrap(): Promise<void> {
       whiteboxSim?.reset();
     }
     renderer?.resetVisuals(getSim().getSnapshot());
+    audio.retryVehicle();
     alpha = 1;
     redraw();
   }

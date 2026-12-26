@@ -1,8 +1,11 @@
+import { detachMaps, intake, inventory } from './vehicle-assets.mjs';
 // Authoring inputs follow the public/ layout under assets/normalized/.
 // Named nodes (wheel pivots) and materials (paint, lights) survive packing.
 import {
   read,
   KHR_DF_MODEL_ETC1S,
+  KHR_DF_TRANSFER_LINEAR,
+  KHR_DF_TRANSFER_SRGB,
   KHR_SUPERCOMPRESSION_BASISLZ,
 } from 'three/addons/libs/ktx-parse.module.js';
 import { execFileSync } from 'node:child_process';
@@ -17,7 +20,7 @@ const stage = check ? 'dist' : 'public';
 const folder = join(root, stage);
 const counts = { models: 0, textures: 0, opus: 0 };
 
-function validate(file, kind) {
+function validate(file, kind, asset) {
   const bytes = readFileSync(file);
   if (kind === '.glb') {
     const header = bytes.toString('ascii', 0, 4);
@@ -32,6 +35,8 @@ function validate(file, kind) {
     if (
       image.supercompressionScheme !== KHR_SUPERCOMPRESSION_BASISLZ ||
       image.dataFormatDescriptor[0]?.colorModel !== KHR_DF_MODEL_ETC1S ||
+      image.dataFormatDescriptor[0]?.transferFunction !==
+        (asset.colorSpace === 'linear' ? KHR_DF_TRANSFER_LINEAR : KHR_DF_TRANSFER_SRGB) ||
       image.levels.length < 2
     )
       throw Error('Expected KTX2 BasisLZ with mipmaps: ' + file);
@@ -46,6 +51,10 @@ function validate(file, kind) {
 if (!check) {
   for (const asset of entries.values()) {
     const kind = extname(asset.path);
+    if (asset.path === 'public/av/pilot/intake.ogg') {
+      mkdirSync(dirname(join(root, asset.path)), { recursive: true });
+      intake(join(root, asset.path));
+    }
     if (!['.glb', '.ktx2'].includes(kind)) continue;
     const file = resolve(root, asset.path);
     if (!file.startsWith(folder + sep)) throw Error('Expected a path under public/: ' + asset.path);
@@ -60,20 +69,34 @@ if (!check) {
     try {
       const output = join(temp, 'packed' + kind);
       if (kind === '.glb')
-        execFileSync('gltfpack', ['-i', input, '-o', output, '-cc', '-kn', '-km', '-ke'], {
-          stdio: 'inherit',
-        });
+        execFileSync(
+          'gltfpack',
+          [
+            '-i',
+            asset.path === 'public/av/pilot/coupe.glb' ? detachMaps(input, temp) : input,
+            '-o',
+            output,
+            '-cc',
+            '-kn',
+            '-km',
+            '-ke',
+            '-noq',
+          ],
+          {
+            stdio: 'inherit',
+          },
+        );
       else {
         if (!['linear', 'srgb'].includes(asset.colorSpace))
           throw Error('Set colorSpace on ' + asset.path);
         const flags = asset.colorSpace === 'linear' ? ['-linear'] : [];
         execFileSync(
-          'basisu',
+          'basisu-' + process.platform + '-' + process.arch,
           ['-ktx2', '-mipmap', '-q', '180', ...flags, '-file', input, '-output_file', output],
           { stdio: 'inherit' },
         );
       }
-      validate(output, kind);
+      validate(output, kind, asset);
       renameSync(output, file);
     } finally {
       rmSync(temp, { recursive: true, force: true });
@@ -84,8 +107,9 @@ for (const asset of entries.values()) {
   if (!asset.path.startsWith('public/')) continue;
   const file = join(folder, asset.path.slice('public/'.length));
   const kind = extname(file);
-  if (check || !['.glb', '.ktx2'].includes(kind)) validate(file, kind);
+  if (check || !['.glb', '.ktx2'].includes(kind)) validate(file, kind, asset);
 }
+inventory(root, stage, check);
 for (const name of readdirSync(folder, { recursive: true })) {
   const path = 'public/' + name.split(sep).join('/');
   if (

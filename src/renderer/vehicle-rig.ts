@@ -258,6 +258,8 @@ export function buildVehicleMeshes(
     wing,
     vents,
     bodyMat,
+    glassMat,
+    plateMesh,
     headMat,
     brakeMat,
     reverseMat,

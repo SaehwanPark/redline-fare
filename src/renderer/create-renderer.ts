@@ -1,3 +1,4 @@
+import type { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import * as THREE from 'three';
 import type { GraphicsPreset } from '../shared/driver-settings';
 import { WebGPURenderer, PMREMGenerator } from 'three/webgpu';
@@ -8,6 +9,7 @@ export interface ActiveRenderer {
   render(scene: THREE.Scene, camera: THREE.PerspectiveCamera): void;
   setSize(width: number, height: number, viewHeight?: number): void;
   setPixelRatio(ratio: number): void;
+  detectTextures(loader: KTX2Loader): void;
   filterEnvironment(source: THREE.Texture): THREE.RenderTarget;
   afterSubmission?(): Promise<void> | undefined;
   getDrawCalls(): number;
@@ -71,6 +73,9 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
 
     return {
       domElement: gpuRenderer.domElement,
+      detectTextures(loader) {
+        loader.detectSupport(gpuRenderer);
+      },
       filterEnvironment(source) {
         const generator = new PMREMGenerator(gpuRenderer);
         try {
@@ -113,6 +118,9 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
 
     return {
       domElement: glRenderer.domElement,
+      detectTextures(loader) {
+        loader.detectSupport(glRenderer);
+      },
       filterEnvironment(source) {
         const generator = new THREE.PMREMGenerator(glRenderer);
         try {

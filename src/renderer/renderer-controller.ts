@@ -1,3 +1,6 @@
+import { carId } from '../shared/fleet';
+import { MediaSlot, mediaFor } from '../shared/vehicle-media';
+import type { VehicleParts } from './vehicle-parts';
 import { OpponentWheels } from './opponent-wheels';
 import { OpponentShadows } from './opponent-shadows';
 import { type CircuitOpponent, createOpponent, type RivalView } from './circuit-opponent';
@@ -50,6 +53,12 @@ export interface CityRenderInput {
  * Never imports physics, audio, hud, or core.
  */
 export class RendererController {
+  private readonly media = new MediaSlot<VehicleParts>(() => {
+    if (!this.ghostCar) return;
+    const updated = new GhostCar(this.built.vehicle, this.built.scene);
+    this.ghostCar.dispose();
+    this.ghostCar = updated;
+  });
   private readonly container: HTMLElement;
   private readonly renderer: ActiveRenderer;
   private readonly built: BuiltWhiteboxScene;
@@ -140,6 +149,17 @@ export class RendererController {
     }
 
     window.addEventListener('resize', this.handleResize);
+    this.loadVehicle(preset);
+  }
+
+  private loadVehicle(preset: Readonly<VehiclePreset>) {
+    const media = mediaFor(carId(preset));
+    if (!media) return;
+    void this.media.replace(async (signal) => {
+      const { prepareVehicle } = await import('./vehicle-parts');
+      signal.throwIfAborted();
+      return prepareVehicle(media, this.built.vehicle, this.renderer, signal);
+    });
   }
 
   static async create(
@@ -240,13 +260,16 @@ export class RendererController {
   }
 
   applyPresetVisuals(preset: Readonly<VehiclePreset>): void {
+    this.media.clear();
     this.view.changeCar(preset);
     this.built.vehicle.applyDimensions(preset);
     this.built.vehicle.bodyMat.color.setHex(preset.bodyColorHex);
+    this.loadVehicle(preset);
     this.skidMarks.clear();
   }
 
   resetVisuals(snapshot: Readonly<VehicleSnapshot>): void {
+    this.media.retry();
     this.watched = undefined;
     this.skidMarks.clear();
     if (this.road) {
@@ -345,6 +368,7 @@ export class RendererController {
     // The street is flat at the parked spawn. There is no wheel sample
     // until the first physics step, which the title intentionally defers.
     veh.positionWheels(snapshot.wheels, !!city && snapshot.tick === 0);
+    this.media.current?.animate();
 
     // Phase 0 test box sync
     this.built.testBoxMesh.position.set(
@@ -598,6 +622,7 @@ export class RendererController {
     this.rivalShadows?.dispose();
     this.rivalWheels?.dispose();
     for (const rival of this.rivals) rival.dispose();
+    this.media.dispose();
     this.view.dispose();
     this.ghostCar?.dispose();
     this.skidMarks.dispose();

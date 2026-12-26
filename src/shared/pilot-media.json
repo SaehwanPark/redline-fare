@@ -1,0 +1,22 @@
+{
+  "shell": {
+    "path": "av/pilot/coupe.glb",
+    "bytes": 602880,
+    "sha256": "62e16c0efd63a09151005f2726265684995803f8ac95a8a4476843d8654d7295"
+  },
+  "grain": {
+    "path": "av/pilot/grain.ktx2",
+    "bytes": 167391,
+    "sha256": "ceb1df1c64743d52115b13316257ff43a315f95c9c599a02c6b12cd70e944436"
+  },
+  "finish": {
+    "path": "av/pilot/finish.ktx2",
+    "bytes": 163957,
+    "sha256": "69b80c047e1fa0da39e8a3d27986c685334e21b1faa5a3f7647eff87aaff3903"
+  },
+  "induction": {
+    "path": "av/pilot/intake.ogg",
+    "bytes": 3046,
+    "sha256": "ae7671237d1796b54f494184abd7e07003c04bad760cab9583dc4afdce88dd58"
+  }
+}
