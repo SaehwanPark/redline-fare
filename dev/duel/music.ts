@@ -147,7 +147,8 @@ export async function toCity(page: Page) {
   await waitFor(page, '.ct-menu');
   const choice = await page.locator('.ct-music-level').inputValue();
   await click(page, '.ct-back');
-  await waitFor(page, '.title-drive');
+  await waitFor(page, '.title-city,.title-drive');
+  if (await page.locator('.title-city').count()) await click(page, '.title-city');
   await rest(page, 4);
   await page.keyboard.press('Enter');
   await rest(page, 10);

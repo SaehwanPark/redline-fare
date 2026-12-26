@@ -146,8 +146,11 @@ export async function openCenter(
       onExportReplay: () => JSON.stringify(sim.captureReplay()),
     });
   }
-  return () => {
-    tuning?.dispose();
-    session.dispose();
+  return {
+    toggle: session.toggle,
+    dispose() {
+      tuning?.dispose();
+      session.dispose();
+    },
   };
 }

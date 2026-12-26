@@ -48,7 +48,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await useEnglish(page);
     await useLicense(page);
     await page.goto(url);
-    await button('Start shift').waitFor();
+    await button('City driving').waitFor();
     const reduced = await observe(page);
     const still = await page.screenshot({ path: prefix + '-title.png' });
     await page.setViewportSize({ width: 1280, height: 720 });

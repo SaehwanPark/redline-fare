@@ -1,3 +1,4 @@
+import { clickDrive } from './start-shift';
 import { graphicsError } from './graphics-errors';
 import { steady } from '../art/steady';
 import { inspectDrs } from '../art/drs';
@@ -119,7 +120,7 @@ async function captureView(
         (art && checkDrs && dpr === 1 ? '&coverage' : '') +
         (art && requested.includes('--mesh') ? '&mesh' : ''),
     );
-    await page.locator('.title-drive').evaluate((button: HTMLButtonElement) => button.click());
+    await clickDrive(page);
     await page.locator('.hud-speed').waitFor({ state: 'attached' });
     await page.evaluate(() => document.fonts.ready);
     for (let i = 0; i < view.frame - 1; i += 15) {

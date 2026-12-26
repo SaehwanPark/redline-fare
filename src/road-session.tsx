@@ -243,5 +243,5 @@ export async function openRoad(
     },
   });
   draw(false);
-  return session.dispose;
+  return session;
 }

@@ -60,10 +60,10 @@ await chromeBuild(async (browser, url, fallback) => {
       await play(['']);
       assert.equal(await page.locator('.hud-call-card').count(), 0);
       await page.screenshot({ path: path + '-title.png' });
-      await press('.title-links button:nth-child(2)');
+      await press('.title-links button:first-child');
       await wait('#settings-title');
       await page.keyboard.press('p');
-      await press('.title-links button:nth-child(3)');
+      await press('.title-links button:nth-child(2)');
       await wait('#backup-title');
       await page.keyboard.press('p');
       await press('.title-center');
@@ -77,6 +77,8 @@ await chromeBuild(async (browser, url, fallback) => {
       if (proof) await page.waitForLoadState('networkidle');
       await page.goto(url + '?seed=20261219');
       await wait('[data-license=learner]');
+      await page.keyboard.press('Enter');
+      await wait('.title-drive');
       await page.keyboard.press('Enter');
       await wait('[data-section=launch]');
       if (!full) {
@@ -100,6 +102,7 @@ await chromeBuild(async (browser, url, fallback) => {
       } else {
         await page.goto(url + '?seed=20261219');
         await wait('[data-license=skills]');
+        await press('.title-city');
         await press('.title-drive');
       }
       await wait('[data-road=offered]');

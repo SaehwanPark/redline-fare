@@ -56,6 +56,7 @@ async function firstCall(browser: Browser, url: string, fallback: boolean) {
     await useEnglish(page);
     await useLicense(page);
     await page.goto(url + '?seed=20261219');
+    await page.locator('.title-city').click();
     const start = page.getByRole('button', { name: 'Start shift' });
     await start.waitFor();
     await page.evaluate(() => document.fonts.ready);
@@ -71,7 +72,7 @@ async function firstCall(browser: Browser, url: string, fallback: boolean) {
     ] as const) {
       await page.setViewportSize({ width, height });
       await checkLayout(page, ['.title-content h1', '.title-menu', '.title-bottom']);
-      const wrapped = await start.evaluate((button) => {
+      const wrapped = await start.locator('span').evaluate((button) => {
         const title = document.createRange();
         for (const child of Array.from(button.childNodes))
           if (child.nodeType === Node.TEXT_NODE && child.textContent?.trim()) {
@@ -112,7 +113,7 @@ async function firstCall(browser: Browser, url: string, fallback: boolean) {
     );
     assert.equal(tracks, 0, 'Title started music');
     assert.equal(await page.locator('.hud-call-card').count(), 0);
-    if (fallback) await page.keyboard.press('Enter');
+    if (fallback) await start.press('Enter');
     else await start.click();
     const card = page.getByRole('region', { name: 'Ride request' });
     await card.waitFor();
@@ -154,7 +155,7 @@ async function firstCall(browser: Browser, url: string, fallback: boolean) {
     assert(tracks > 0, 'Audio missing during drive');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
-    await start.waitFor();
+    await page.locator('.title-city').waitFor();
     await page.waitForTimeout(900);
     const still = await page.screenshot();
     await page.waitForTimeout(750);

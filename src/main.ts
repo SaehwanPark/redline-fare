@@ -511,7 +511,7 @@ async function bootstrap(): Promise<void> {
       } else if (event.code === 'Escape') selectTitle('city');
       else if (event.code === 'KeyH') void visitSchool('mountain');
       else if (event.code === 'KeyC') void visitSchool('circuit');
-      else if (event.code === 'KeyF') {
+      else if (event.code === 'KeyF' && licensed()) {
         startShift();
         acceptOrRequestCall();
       } else if (event.code === 'Enter' && !(event.target instanceof HTMLButtonElement)) {

@@ -1,3 +1,4 @@
+import { clickDrive } from '../browser/start-shift';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -63,7 +64,7 @@ async function replay(page: Page, test: (typeof cases)[number], api: string) {
   await page.addInitScript(installClock, 1000 / 60);
   const stop = await observe(page, url, true);
   await page.goto(url + '?seed=' + seed);
-  await page.locator('.title-drive').evaluate((button: HTMLButtonElement) => button.click());
+  await clickDrive(page);
   await page.locator('.hud-speed').waitFor({ state: 'attached' });
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate((data) => window.zipReplay.load(data), tape.toString('base64'));

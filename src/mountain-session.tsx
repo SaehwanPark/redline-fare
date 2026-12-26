@@ -1,3 +1,4 @@
+import { moveInMenu, watchPad } from './input/gamepad-menu';
 import { courseMap } from './course-map-store';
 import { MapSwitch } from './hud/RouteMap';
 import { GuidePicker } from './hud/GuidePicker';
@@ -31,8 +32,16 @@ export function visitMountain(canvas: HTMLElement, hud: HTMLElement, settings: D
       rival = false,
       archive: RivalStore | undefined,
       failed = false;
+    const unwatch = watchPad((pressed) => {
+      if (loading) return;
+      const root = hud.querySelector('.mp-menu');
+      if (!root) return;
+      if (pressed & (1 << 9)) start();
+      else moveInMenu(root, pressed, close, start);
+    });
     function close() {
       if (loading) return;
+      unwatch();
       window.removeEventListener('keydown', key);
       render(null, hud);
       resolve();

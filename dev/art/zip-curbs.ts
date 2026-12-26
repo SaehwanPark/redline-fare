@@ -1,3 +1,4 @@
+import { clickDrive } from '../browser/start-shift';
 import { graphicsError } from '../browser/graphics-errors';
 // Sample a stationary car on the approach to every pickup using the
 // original release. Compare this to the driving tests separately.
@@ -174,7 +175,7 @@ async function record(page: Page, url: string, backend: string, target: Target) 
   const stop = await observe(page, url, true);
   await page.goto(url);
   if (board) await page.evaluate(installCurbClock);
-  await page.locator('.title-drive').evaluate((e: HTMLButtonElement) => e.click());
+  await clickDrive(page);
   await page.locator('.hud-speed').waitFor({ state: 'attached' });
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => window.replayKeys(['']));

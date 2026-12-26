@@ -42,6 +42,14 @@
 - `node --import tsx dev/drive/map-grid.ts`는 8대 레이스 후미 출발과 경기 60틱에 연출한 코너 진입을 비교한다. 상세 안내, 32m/s, 양옆 2.45m에 상대 둘과 전방 다섯 대, 출발 문구와 무전이 동시에 보이는 조건이다. Chrome 두 경로의 주야간과 세 해상도에서 차체 마스크와 안내 영역, 지도 번호별 글자·배경 픽셀을 확인한다. [영역과 번호](data/drive/54b/grid.json.gz), 원본 화면은 `artifacts/drive/54b`에 보관한다.
 - `REDLINE_VIEWS_DIR=artifacts/drive/54b/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=race`로 심야 8대 경기를 측정한다. 저장 경로를 `54b/off/perf`로 바꾸고 `--no-map`으로 반복한다. `node --import tsx dev/drive/audit.ts docs/data/drive/54b race`와 같은 명령의 `54b/off`로 두 결과를 검산한다.
 
+<a id="title"></a>
+
+### 첫 화면과 도심 복귀
+
+- `pnpm run build` 후 `node --import tsx dev/drive/title.ts`로 시드 20261219에서 [면허 3단계와 키보드·마우스·가상 표준 패드](data/drive/55a/entries.json.gz)를 각각 확인한다. 네 메뉴, 연습 출발, 설정·백업·제작 정보, 차고 복귀와 초점, 다음 시험이나 첫 호출을 대조한다. 발급 표본에는 500달러를 넣고 ff_exec(180달러)와 서스펜션(110달러)을 구입해 잔액과 부품을 비교한다.
+- `pnpm run test:browser:license -- --full`과 `pnpm run test:browser:license-mouse`는 시험부터 첫 운송 정산까지 50ms 입력을 재생한다. `test:browser:first`는 첫 호출 기한보다 오래 기다린 뒤 출발한다. `pnpm run test:journeys`로 구매 전후 파일을 만든다. `test:browser:languages`, `test:browser:backups`, `test:browser:settings`, `test:browser:idle`은 언어, 저장과 복구, 설정, 동작 줄이기를 확인한다.
+- `node --import tsx dev/drive/title-views.ts`는 검사 전용 빌드에서 첫 화면 전용 카메라를 0초·21초에 고정하고 낮·심야를 지정한다. [두 언어와 세 크기의 메뉴 영역](data/drive/55a/title.json.gz), 원본과 차량 마스크는 `artifacts/drive/55a`에 남긴다. 실제 첫 화면은 퇴근길이다. `node --import tsx dev/drive/budget.ts --routes=title`에서 그 화면의 60초 동안 도심 물리 0틱을 확인한다. `node --import tsx dev/drive/audit.ts docs/data/drive/55a title`로 검산한다.
+
 ## 51A · #203 · 1.68.0
 
 57b5613에서 삭제 상태였던 package.json은 48e15ef의 원본을 복원했다. pnpm install --frozen-lockfile 후 `pnpm exec vitest run tests/battle* tests/circuit-decks* tests/mountain-{pass,rivals}*` 92건 통과. tests/battle-pass.test.ts의 무작위성 없는 120Hz 상태열은 실제 GP·하루나 양방향의 마지막 150m부터 140m를 사용한다. 두 역할에서 4m 초과 120틱 유지 후 250틱 단독 이탈 시 기존 6건 모두 인정이 사라졌다. 수정 뒤 48조건을 두 번씩 재생해 양측 거리·접촉·노면·결승·판정이 일치하고 540틱 후행 선착이 유지됐다. 접촉·이탈 중 시도와 단순 겹침은 교대, 완전 분리 후 재추월은 승리, 실격은 우선했다. 후속 대기는 tests/battle.test.ts에서 별도로 확인했다.

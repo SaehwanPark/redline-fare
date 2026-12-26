@@ -1,3 +1,4 @@
+import { clickDrive } from '../browser/start-shift';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -94,7 +95,7 @@ async function run(page: Page, fallback: boolean) {
   );
   const detach = await observe(page, origin, true);
   await page.goto(origin);
-  await page.locator('.title-drive').evaluate((el: HTMLButtonElement) => el.click());
+  await clickDrive(page);
   await page.locator('.hud-speed').waitFor({ state: 'attached' });
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => window.replayKeys(['']));

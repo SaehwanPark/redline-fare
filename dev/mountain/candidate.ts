@@ -1,3 +1,4 @@
+import { openCity } from '../browser/start-shift';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,7 +23,7 @@ const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
 
 async function city(page: Page) {
   await page.reload();
-  await page.locator('.title-drive').waitFor();
+  await openCity(page);
   await page.locator('.title-drive').press('Enter');
   await page.locator('.hud-speed').waitFor();
   await page.keyboard.down('w');

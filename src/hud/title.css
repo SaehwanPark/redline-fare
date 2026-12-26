@@ -224,3 +224,10 @@
     align-items: safe center;
   }
 }
+.title-screen [data-pad]:focus,
+.hud-modal-backdrop [data-pad]:focus,
+.mp-menu [data-pad]:focus,
+.dc-panel [data-pad]:focus {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}

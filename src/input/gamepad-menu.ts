@@ -52,7 +52,9 @@ export function watchPad(action: (pressed: number) => void) {
 
 type Field = HTMLButtonElement | HTMLSelectElement | HTMLInputElement;
 const group = (el: Field) =>
-  el.closest('.ct-music,.ct-choice,.ct-disciplines,.ct-roster,.ct-routes,.ct-driver-options') ?? el;
+  el.closest(
+    '.title-links,.language-picker,.ct-music,.ct-choice,.ct-disciplines,.ct-roster,.ct-routes,.ct-driver-options',
+  ) ?? el;
 
 // Group radio-style buttons into one row. A stick edge makes a single change
 // so a held direction never races through a vehicle or upgrade selection.
@@ -62,7 +64,7 @@ export function moveInMenu(root: Element, pressed: number, back: () => void, pri
     return;
   }
   const fields = Array.from(
-    root.querySelectorAll<Field>('button:enabled,select:enabled,input:enabled'),
+    root.querySelectorAll<Field>('button:enabled,select:enabled,input:enabled:not([hidden])'),
   );
   const active = fields.find((f) => f === document.activeElement);
   if (pressed & 1) {
@@ -84,6 +86,12 @@ export function moveInMenu(root: Element, pressed: number, back: () => void, pri
   const dy = pressed & 0x1000 ? -1 : pressed & 0x2000 ? 1 : 0;
   let target: Field | undefined;
   if (active && dx) {
+    if (active instanceof HTMLInputElement && active.type === 'range') {
+      if (dx > 0) active.stepUp();
+      else active.stepDown();
+      active.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
     if (active instanceof HTMLSelectElement) {
       shift(active, dx);
       return;

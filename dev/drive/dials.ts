@@ -1,3 +1,4 @@
+import { clickDrive } from '../browser/start-shift';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { lab, capture } from './lab';
@@ -36,7 +37,7 @@ try {
         if (scene === 'city') {
           await useLicense(page);
           await page.goto(url + '?seed=71');
-          await page.locator('.title-drive').click();
+          await clickDrive(page);
           await page.waitForFunction(() => !!window.driveCity);
           await page.evaluate((t) => window.driveCity!.time(t), t);
         } else if (scene === 'practice') {

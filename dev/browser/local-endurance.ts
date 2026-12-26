@@ -45,6 +45,7 @@ async function replay(
       notify('Reload OK');
       return;
     }
+    document.querySelector<HTMLButtonElement>('.title-city')?.click();
     document.querySelector<HTMLButtonElement>('.title-drive')!.click();
     const start = performance.now();
     let index = 0;

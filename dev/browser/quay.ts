@@ -1,3 +1,4 @@
+import { clickDrive } from './start-shift';
 import { checkChrome } from './quality-run';
 import { SETTINGS_KEY } from '../../src/settings-store';
 import { DEFAULT_SETTINGS } from '../../src/shared/driver-settings';
@@ -33,7 +34,7 @@ await checkChrome('quay', async (page, url, backend, path) => {
     if (process.argv.includes('--clubs') && !['lamps', 'club'].includes(scene.id)) continue;
     if (process.argv.includes('--arch') && !scene.id.startsWith('arch')) continue;
     await page.goto(url + '?site=' + scene.id);
-    await page.locator('.title-drive').evaluate((el: HTMLButtonElement) => el.click());
+    await clickDrive(page);
     await page.locator('.hud-speed').waitFor();
     await page.evaluate(() => document.fonts.ready);
     if (reference) {

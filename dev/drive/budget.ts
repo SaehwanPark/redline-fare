@@ -1,3 +1,4 @@
+import { clickDrive } from '../browser/start-shift';
 import assert from 'node:assert/strict';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -33,10 +34,16 @@ try {
         continue;
       const mountain = route === 'mountain';
       const page = await site.open(gl, gl, 1440, { waitForFinish: true, muted: false });
-      if (route === 'city') {
+      const title = route === 'title';
+      if (title) {
+        await page.goto(page.url() + '?seed=71');
+        await page.waitForFunction(
+          () => !!window.driveHooks && !!document.querySelector('.title-city'),
+        );
+      } else if (route === 'city') {
         await useLicense(page);
         await page.goto(page.url() + '?seed=71');
-        await page.locator('.title-drive').click();
+        await clickDrive(page);
         await page.waitForFunction(() => !!window.driveCity);
         await page.evaluate(() => window.driveCity!.time('late_night'));
       } else if (route === 'practice') {
@@ -66,7 +73,7 @@ try {
         assert.equal(await page.locator('.route-map').count(), Number(!args.includes('--no-map')));
       await page.keyboard.press('Shift');
       const { samples, backend, elapsed, ticks } = await page.evaluate(
-        async ({ seconds, drive }) => {
+        async ({ seconds, drive, title }) => {
           const game = !document.querySelector('.ct-race-clock,.ct-duel-clock')
             ? null
             : document.querySelector('.ct-race-clock')
@@ -100,6 +107,7 @@ try {
             }
           }
           const warm = clock.ticks + 360;
+          const readyAt = performance.now() + 3000;
           const c = window.drawCount;
           const raw = new Float64Array((seconds + 5) * 500 * 3);
           let n = 0,
@@ -115,7 +123,11 @@ try {
                   reject(Error('Incomplete warmup at ' + clock.ticks));
                   return;
                 }
-                if (!start && (!game || drive || renderer.spectator) && clock.ticks >= warm) {
+                if (
+                  !start &&
+                  (!game || drive || renderer.spectator) &&
+                  (title ? t >= readyAt : clock.ticks >= warm)
+                ) {
                   start = last = t;
                   begin = clock.ticks;
                 } else if (start) {
@@ -132,7 +144,10 @@ try {
                   raw[n++] = clock.ticks;
                   raw[n++] = Math.max(c.webgpu + c.webgl2, renderer.stats.drawCalls);
                   last = t;
-                  if (t - start >= seconds * 1000 && clock.ticks - begin >= seconds * 120) {
+                  if (
+                    t - start >= seconds * 1000 &&
+                    (title || clock.ticks - begin >= seconds * 120)
+                  ) {
                     resolve();
                     return;
                   }
@@ -150,8 +165,12 @@ try {
             ticks: clock.ticks - begin,
           };
         },
-        { seconds, drive },
+        { seconds, drive, title },
       );
+      if (title) {
+        assert.equal(ticks, 0);
+        assert.equal(await page.locator('.title-city').count(), 1);
+      }
       await page.close();
       const intervals = samples.filter((_, i) => i % 3 === 0).sort((a, b) => a - b);
       const at = (p: number) => +intervals[Math.ceil(intervals.length * p) - 1]!.toFixed(3);

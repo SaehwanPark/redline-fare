@@ -14,7 +14,8 @@ export function TitleScreen({
   actions: HudActions;
 }) {
   const { panel, titleEntry, license } = snapshot;
-  const menu = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLElement>(null);
+  const lastPanel = useRef(panel);
   const city = titleEntry === 'drive' || titleEntry === 'garage';
   const t = useText();
   const pad = !!connectedPad();
@@ -28,10 +29,12 @@ export function TitleScreen({
         : t('Start skills test');
   useLayoutEffect(() => {
     const root = menu.current;
+    const prior = lastPanel.current;
+    lastPanel.current = panel;
     if (!root || panel) return;
     // The controller recreates the title after a drive. A modal, on the
     // other hand, can restore its own opener while the title stays mounted.
-    if (!root.contains(document.activeElement) || (city && titleEntry === 'garage'))
+    if (!prior || prior === 'garage' || !root.contains(document.activeElement))
       root.querySelector<HTMLButtonElement>('.title-' + titleEntry)?.focus({ preventScroll: true });
     return watchPad((pressed) => {
       if (pressed & 4) actions.onCircuit();
@@ -59,7 +62,12 @@ export function TitleScreen({
                 {t('Driver license')} · {stage}
                 {license !== 'issued' && ' · ' + (license === 'learner' ? '1 / 2' : '2 / 2')}
               </div>
-              <button class="title-drive" onClick={actions.onStart} aria-keyshortcuts="Enter">
+              <button
+                class="title-drive"
+                aria-label={next}
+                onClick={actions.onStart}
+                aria-keyshortcuts="Enter"
+              >
                 <RouteIcon name="drive" />
                 <span>
                   {next}
@@ -67,7 +75,12 @@ export function TitleScreen({
                 </span>
                 <kbd aria-hidden="true">{pad ? 'A' : 'Enter'}</kbd>
               </button>
-              <button class="title-garage" onClick={actions.onToggleGarage} aria-keyshortcuts="G">
+              <button
+                class="title-garage"
+                aria-label={t('Garage')}
+                onClick={actions.onToggleGarage}
+                aria-keyshortcuts="G"
+              >
                 <RouteIcon name="garage" />
                 <span>
                   {t('Garage')}
@@ -82,7 +95,12 @@ export function TitleScreen({
             </div>
           ) : (
             <div key="routes" class="title-routes">
-              <button class="title-city" aria-keyshortcuts="Enter" onClick={actions.onCityMenu}>
+              <button
+                class="title-city"
+                aria-label={t('City driving')}
+                aria-keyshortcuts="Enter"
+                onClick={actions.onCityMenu}
+              >
                 <RouteIcon name="city" />
                 <span>
                   {t('City driving')}
