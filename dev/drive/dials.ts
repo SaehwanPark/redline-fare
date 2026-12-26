@@ -20,7 +20,8 @@ const site = await lab([
 ]);
 const rows = [];
 const frames = [];
-const folder = 'artifacts/drive/53a';
+const subdir = process.argv.find((v) => v.startsWith('--folder='))?.slice(9) ?? '53a';
+const folder = 'artifacts/drive/' + subdir;
 mkdirSync(folder, { recursive: true });
 try {
   for (const gl of [false, true]) {
@@ -125,7 +126,7 @@ try {
             rows.push({ name, t, width, hood, ...metric, ...bounds });
             if (speed !== 400) continue;
             const file = [name, t, width].join('-');
-            const data = await capture(page, '53a', file, [
+            const data = await capture(page, subdir, file, [
               '.meter-digits',
               '.hud-gear',
               '.meter-power',

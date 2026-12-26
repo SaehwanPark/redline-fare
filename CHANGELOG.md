@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.73.0] - 2026-12-25
+
+- Show a continuous forward-up circuit map, numbered rivals, ghost and section markers, and left/right race spotter messages.
+
 ## [1.72.0] - 2026-12-25
 
 - Show a direction-up mountain map with a speed-sensitive route window, segment gates, live opponents and a saved K toggle.

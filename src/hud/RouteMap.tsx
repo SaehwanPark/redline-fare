@@ -1,3 +1,6 @@
+import type { GhostPlayback } from '../shared/circuit/ghost';
+import { MapMarkers, type MapCar } from '../shared/circuit/map-markers';
+import { drawMarkers } from './draw-markers';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import type { TrackPosition } from '../shared/circuit/track';
 import { CourseWindow } from '../shared/circuit/course-window';
@@ -32,17 +35,13 @@ export function MapSwitch({
   );
 }
 
-interface Marker {
-  readonly loc: Readonly<TrackPosition>;
-  readonly state: { readonly position: Readonly<Vec3> };
-  readonly withdrawn?: boolean;
-}
 interface RouteProps {
   hood: boolean;
   loc: Readonly<TrackPosition>;
   car: { readonly position: Readonly<Vec3>; readonly speedMs: number };
-  section: { from: number; to: number };
-  field?: readonly Marker[];
+  section: { from: number; to: number } | null;
+  field?: readonly MapCar[] | undefined;
+  ghost?: GhostPlayback | null;
   en: boolean;
 }
 
@@ -85,7 +84,12 @@ function flag(ctx: CanvasRenderingContext2D, m: CourseWindow, finish: boolean) {
   }
   ctx.restore();
 }
-function drawRoute(ctx: CanvasRenderingContext2D, m: CourseWindow, props: RouteProps) {
+function drawRoute(
+  ctx: CanvasRenderingContext2D,
+  m: CourseWindow,
+  props: RouteProps,
+  marks: MapMarkers | null,
+) {
   const { car, field } = props;
   ctx.setTransform(2, 0, 0, 2, 0, 0);
   ctx.clearRect(0, 0, 210, 148);
@@ -94,13 +98,17 @@ function drawRoute(ctx: CanvasRenderingContext2D, m: CourseWindow, props: RouteP
   road(ctx, m, 0, m.count - 1, '#011322', 10);
   road(ctx, m, 0, m.split, '#768da2', 5);
   road(ctx, m, m.split, m.count - 1, '#97ffed', 6);
-  flag(ctx, m, false);
+  if (!m.track.closed || (props.section && props.section.to - props.section.from < m.track.length))
+    flag(ctx, m, false);
   flag(ctx, m, true);
   const p = car.position;
   m.project(p.x, p.z);
   const x = m.px,
     y = m.py;
-  if (field)
+  if (marks) {
+    marks.update(m, p, field, props.ghost);
+    drawMarkers(ctx, marks);
+  } else if (field)
     for (let i = 1; i < field.length; i++) {
       const rival = field[i]!;
       if (rival.withdrawn) continue;
@@ -159,15 +167,20 @@ export function RouteMap(props: RouteProps) {
   const { loc, en } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const m = useMemo(() => new CourseWindow(loc.track), [loc.track]);
-  m.update(loc, props.car.speedMs, props.section.from, props.section.to);
+  const track = loc.track;
+  const marks = useMemo(() => (track.closed ? new MapMarkers(track) : null), [track]);
+  m.update(loc, props.car.speedMs, props.section?.from ?? 0, props.section?.to ?? track.length);
+  const next = track.closed
+    ? (track.landmarks.find(([, i]) => track.points[i]!.s > loc.s) ?? track.landmarks[0])
+    : null;
   // The caller unmounts the canvas entirely when disabled. Draw on the
   // same HUD update as the timer, including the first frame after a reset.
   useLayoutEffect(() => {
     const ctx = canvas.current?.getContext('2d');
-    if (ctx) drawRoute(ctx, m, props);
+    if (ctx) drawRoute(ctx, m, props, marks);
   });
   return (
-    <div class="route-map" data-hood={props.hood}>
+    <div class={track.closed ? 'route-map ct-mini' : 'route-map'} data-hood={props.hood}>
       <canvas
         width="420"
         height="296"
@@ -175,6 +188,17 @@ export function RouteMap(props: RouteProps) {
         aria-label={en ? 'Course map, forward up' : '진행 방향이 위인 코스 지도'}
         role="img"
       />
+      {next && (
+        <div class="route-landmark">
+          <div>
+            {next[0]} {Math.round((track.length + track.points[next[1]]!.s - loc.s) % track.length)}{' '}
+            m
+          </div>
+          <div>
+            {(loc.s / 1000).toFixed(2)} / {(track.length / 1000).toFixed(3)} km
+          </div>
+        </div>
+      )}
       <div class="route-scale">
         <kbd>K</kbd>
         {en ? 'Map' : '지도'}

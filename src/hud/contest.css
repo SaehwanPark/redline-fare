@@ -259,3 +259,16 @@
   margin-top: 0.3em;
   color: white;
 }
+.ct-radio {
+  position: absolute;
+  top: calc(100% + 0.45em);
+  left: 0;
+  border-radius: 0.46em;
+  background: #0b1a2ced;
+  border-left: 3px solid #ffc461;
+  display: block;
+  padding: 0.52em 0.8em;
+  color: #ffdf99;
+  font-size: 0.94em;
+  white-space: nowrap;
+}

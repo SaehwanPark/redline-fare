@@ -56,11 +56,14 @@ try {
           await page.locator('.ct-battle').click();
           await page.locator('.ct-battle-route select').first().selectOption('3');
         }
+        if (args.includes('--no-map')) await page.locator('.map-switch input').uncheck();
         if (args.includes('--detail')) await page.locator('.guide-mode').selectOption('detail');
         await page.locator('select:has(option[value=late_night])').selectOption('late_night');
         await page.locator(mountain ? '.mp-go' : '.ct-go').click();
         await page.locator(route === 'race' ? '.ct-race-clock' : '.ct-duel-clock').waitFor();
       }
+      if (['race', 'mountain', 'gp'].includes(route))
+        assert.equal(await page.locator('.route-map').count(), Number(!args.includes('--no-map')));
       await page.keyboard.press('Shift');
       const { samples, backend, elapsed, ticks } = await page.evaluate(
         async ({ seconds, drive }) => {
@@ -155,6 +158,7 @@ try {
       const peak = Math.max(...samples.filter((_, i) => i % 3 === 2));
       const summary = {
         route,
+        map: !args.includes('--no-map'),
         drive,
         backend,
         elapsed,

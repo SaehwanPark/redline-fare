@@ -1,3 +1,4 @@
+import { courseMap } from './course-map-store';
 import { render } from 'preact';
 import { CompetitionLobby } from './competition-session';
 import { drive } from './circuit-drive';
@@ -104,7 +105,10 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       )
         return;
       if (e.code === 'Escape') back();
-      else if (
+      else if (!lobby && courseMap.shortcut(e)) {
+        e.preventDefault();
+        menu();
+      } else if (
         e.target instanceof HTMLSelectElement &&
         !(e.code === 'KeyN' && e.target.matches('.guide-mode'))
       )
@@ -165,6 +169,7 @@ export function visitCircuit(canvas: HTMLElement, hud: HTMLElement, settings: Dr
       const show = (seconds: number) =>
         render(
           <CircuitMenu
+            refresh={menu}
             contest={contest}
             music={music}
             setMusic={(value) => {

@@ -34,6 +34,14 @@
 - `node --import tsx dev/drive/pass-map.ts`는 800×500·1440×900·1920×1080의 낮과 심야, 추적과 보닛을 분산한다. Classic 시드 71의 초기 후행 배치와 주행 시작 후 32m/s로 배치한 헤어핀(하행 2225·상행 914, 상대는 5단면 앞)을 쓴다. 시점과 조명은 검사에서 지정한다. 접촉 추월 상태열을 주입한 다음 실제 교대 150틱을 진행해 다음 배치를 확인한다. 지도를 끄고 40회 갱신한 뒤 그리기 횟수, 재접속 뒤 설정과 기존 도심 설정 원문을 대조한다.
 - 같은 Chrome에서 별도 검증 시드 41001의 AI 입력으로 양방향 2,940m 주행 후 복구, 3종 연습의 출발과 결승, 왕복의 다운힐 완주와 자동 제동 후 업힐 첫 표시를 확인한다. [거리·방향과 지도 안 차량 픽셀](data/drive/54a/maps.json.gz), 화면과 마스크는 각각 저장소와 `artifacts/drive/54a`에 있다. `node --import tsx dev/mountain/duel.ts`와 `--rival`은 배포용 빌드에서 메뉴와 실제 조작을 재검사한다. `node --import tsx dev/drive/budget.ts --detail --drive --routes=mountain`으로 측정하고 `node --import tsx dev/drive/audit.ts docs/data/drive/54a mountain`으로 검산한다.
 
+<a id="circuit-map"></a>
+
+### 서킷 지도와 근접 차량 안내
+
+- `node --import tsx dev/drive/map-laps.ts`는 GP·북쪽·남쪽에서 순정 FF, 시드 71로 각각 유효 2랩을 두 번 주행한다. 지도 켜기와 끄기의 120Hz 조작·위치·속도 해시, 랩과 섹터 시간, 최고 기록 원문, 고스트 바이트 해시가 같아야 한다. 출발선 양쪽에서 투영 방향과 경로를 확인하고 Arena·Karussell·Müllenbach 연습의 출발·결승 표식과 재시작 위치를 대조한다. [주행과 저장 표본](data/drive/54b/laps.json.gz)
+- `node --import tsx dev/drive/map-grid.ts`는 8대 레이스 후미 출발과 경기 60틱에 연출한 코너 진입을 비교한다. 상세 안내, 32m/s, 양옆 2.45m에 상대 둘과 전방 다섯 대, 출발 문구와 무전이 동시에 보이는 조건이다. Chrome 두 경로의 주야간과 세 해상도에서 차체 마스크와 안내 영역, 지도 번호별 글자·배경 픽셀을 확인한다. [영역과 번호](data/drive/54b/grid.json.gz), 원본 화면은 `artifacts/drive/54b`에 보관한다.
+- `REDLINE_VIEWS_DIR=artifacts/drive/54b/perf node --import tsx dev/drive/budget.ts --detail --drive --routes=race`로 심야 8대 경기를 측정한다. 저장 경로를 `54b/off/perf`로 바꾸고 `--no-map`으로 반복한다. `node --import tsx dev/drive/audit.ts docs/data/drive/54b race`와 같은 명령의 `54b/off`로 두 결과를 검산한다.
+
 ## 51A · #203 · 1.68.0
 
 57b5613에서 삭제 상태였던 package.json은 48e15ef의 원본을 복원했다. pnpm install --frozen-lockfile 후 `pnpm exec vitest run tests/battle* tests/circuit-decks* tests/mountain-{pass,rivals}*` 92건 통과. tests/battle-pass.test.ts의 무작위성 없는 120Hz 상태열은 실제 GP·하루나 양방향의 마지막 150m부터 140m를 사용한다. 두 역할에서 4m 초과 120틱 유지 후 250틱 단독 이탈 시 기존 6건 모두 인정이 사라졌다. 수정 뒤 48조건을 두 번씩 재생해 양측 거리·접촉·노면·결승·판정이 일치하고 540틱 후행 선착이 유지됐다. 접촉·이탈 중 시도와 단순 겹침은 교대, 완전 분리 후 재추월은 승리, 실격은 우선했다. 후속 대기는 tests/battle.test.ts에서 별도로 확인했다.
@@ -61,3 +69,7 @@
 ## 54A · #209 · 1.72.0
 
 1.71.0(898d416) 대비 [시드 71·41001 지도 검사](#pass-map)에서 하행·상행 6,470단면의 방향과 3종 연습 12회, 교대·복구·왕복 10건의 첫 갱신이 일치했다. 보닛 시점에서 위치 보정 뒤 48장면의 차량 겹침 0px, 끄기 후 갱신당 그리기 0회, 도심 내비게이션 설정 유지. 계약 37건, Chrome 159 심야 산길 1440×900 각 60초에서 p95 16.7~16.8ms, p99 16.8ms, 최대 74콜, 초기 15.02MiB 통과.
+
+## 54B · #210 · 1.73.0
+
+1.72.0(abaa920)에서 확장한 [세 코스 지도 검사](#circuit-map)에서 각 2랩씩 322,823틱의 입력·위치·시간·저장과 고스트가 표시 전후 일치했다. 세 구간 재시작, 고스트 2,711회 표시, 72장면의 상대 번호 504개와 차량 겹침 0px, 계약 109건 통과. Chrome 159 심야 8대 레이스 1440×900 각 60초에서 켜기 p95 16.7ms, 끄기 16.7~16.8ms, 양쪽 p99 16.8ms, 최대 77콜. 초기 15.02MiB.

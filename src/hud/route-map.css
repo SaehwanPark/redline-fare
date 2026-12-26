@@ -60,3 +60,30 @@
 .route-map[data-hood='true'] {
   bottom: 26vh;
 }
+
+.route-landmark {
+  padding: 0.18em 0.7em 0.35em;
+  font-size: 0.93em;
+  line-height: 1.28;
+}
+.route-landmark div:first-child {
+  color: #fff;
+  font-weight: 800;
+}
+@media (max-height: 620px) {
+  .ct-mini[data-hood='true'] canvas {
+    height: 18.8vh;
+    object-fit: contain;
+  }
+  .ct-mini .route-landmark {
+    font-size: 10px;
+  }
+  .ct-mini .route-scale {
+    padding-block: 0.22em;
+  }
+}
+/* The top of an adjacent car's front wing enters the bottom corner of
+   a wide bonnet view before the player's own hood does. */
+.ct-live:has(.ct-radio) .ct-mini[data-hood='true'] {
+  bottom: 31vh;
+}

@@ -45,11 +45,13 @@ export class CourseWindow {
   // Interpolate the authoritative course distance, never the closest road
   // in plan view. Adjacent hairpins can be vertically separated by metres.
   private sample(s: number, origin = false) {
-    const p = this.track.points,
-      i = this.floor(s),
+    const { points: p, length, closed } = this.track;
+    const lap = closed ? Math.floor(s / length) : 0,
+      local = s - lap * length;
+    const i = this.floor(local),
       a = p[i]!,
-      b = p[i + 1] ?? a;
-    const f = a === b ? 0 : (s - a.s) / (b.s - a.s);
+      b = p[i + 1] ?? (closed ? p[0]! : a);
+    const f = a === b ? 0 : (local - a.s) / ((i + 1 === p.length ? length : b.s) - a.s);
     const x = a.x + f * (b.x - a.x),
       z = a.z + f * (b.z - a.z);
     if (origin) {
@@ -62,7 +64,7 @@ export class CourseWindow {
       this.rz = rz / len;
     }
     this.project(x, z);
-    return i;
+    return i + lap * p.length;
   }
 
   project(x: number, z: number) {
@@ -71,7 +73,14 @@ export class CourseWindow {
     this.px = this.cx + (this.rx * dx + this.rz * dz) * this.scale;
     this.py = this.cy + (this.rx * dz - this.rz * dx) * this.scale;
   }
+  // Keep signed distances in one continuous interval around the driver.
+  // A gate behind the line is near a car in the final metres of a lap.
+  nearest(s: number) {
+    const { length, closed } = this.track;
+    return closed ? s - length * Math.round((s - this.here) / length) : s;
+  }
   at(s: number) {
+    s = this.nearest(s);
     if (s < this.from || s > this.to) return false;
     this.sample(s);
     return true;
@@ -85,10 +94,14 @@ export class CourseWindow {
     const p = this.track.points;
     let i = this.sample(from) + 1;
     if (this.count === 0) this.append(from);
-    while (i < p.length && p[i]!.s < to) {
-      const point = p[i++]!;
+    while (this.track.closed || i < p.length) {
+      const lap = Math.floor(i / p.length),
+        point = p[i - lap * p.length]!;
+      const s = lap * this.track.length + point.s;
+      if (s >= to) break;
       this.project(point.x, point.z);
-      this.append(point.s);
+      this.append(s);
+      i++;
     }
     if (to > from) {
       this.sample(to);
@@ -96,11 +109,17 @@ export class CourseWindow {
     }
   }
   update(loc: Readonly<TrackPosition>, speed: number, start: number, finish: number) {
-    const points = this.track.points;
-    const s = (this.here = Math.max(points[0]!.s, Math.min(loc.s, points[points.length - 1]!.s)));
+    const { points, closed } = this.track;
+    const s = (this.here = closed
+      ? loc.s
+      : Math.max(points[0]!.s, Math.min(loc.s, points[points.length - 1]!.s)));
     this.ahead = forwardRange(speed);
-    this.from = Math.max(points[0]!.s, s - this.ahead * 0.3);
-    this.to = Math.min(points[points.length - 1]!.s, s + this.ahead);
+    this.from = s - this.ahead * 0.3;
+    this.to = s + this.ahead;
+    if (!closed) {
+      this.from = Math.max(points[0]!.s, this.from);
+      this.to = Math.min(points[points.length - 1]!.s, this.to);
+    }
     this.start = start;
     this.finish = finish;
     this.cx = this.cy = this.count = 0;
