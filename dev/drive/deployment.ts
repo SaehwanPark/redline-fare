@@ -181,6 +181,8 @@ async function check(url: string, gl: boolean, en: boolean, width: number) {
     const hero = page.locator('.credit-hero');
     await hero.waitFor();
     assert((await hero.innerText()).includes(label(en)));
+    const build = await hero.locator('small').innerText();
+    assert.match(build, /^v\d+\.\d+\.\d+$/);
     assert.equal(await hero.locator('img').getAttribute('src'), './' + logo);
     assert.equal(
       await hero.locator('a').getAttribute('href'),
@@ -273,8 +275,17 @@ async function check(url: string, gl: boolean, en: boolean, width: number) {
     assert.equal(state.language, language);
     assert((gl ? state.draws.webgl2 : state.draws.webgpu) > 0);
     assert.deepEqual(errors, []);
-    rows.push({ prefix, initial, seen: [...seen], ghost, brand, draws: state.draws, errors });
-    console.log(prefix, seen.size, ghost);
+    rows.push({
+      prefix,
+      build,
+      initial,
+      seen: [...seen],
+      ghost,
+      brand,
+      draws: state.draws,
+      errors,
+    });
+    console.log(prefix, build, seen.size, ghost);
   } catch (error) {
     console.error(prefix, errors, (await page.locator('body').innerText()).slice(0, 650));
     await screen('failure');

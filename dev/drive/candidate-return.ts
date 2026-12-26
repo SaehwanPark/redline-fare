@@ -37,7 +37,30 @@ export async function gallery(
         t.firstSeconds === item.end.seconds &&
         t.bestSeconds === item.end.seconds,
     );
-    slots.push({ detail, t });
+    // The text changes before Chrome decodes the selected car's sprite.
+    const image = await page.locator('.tc-car .ct-showroom').evaluate(async (el) => {
+      const style = getComputedStyle(el);
+      const url = /^url\("(.+)"\)$/.exec(style.backgroundImage)?.[1];
+      if (!url) throw Error('Missing vehicle artwork');
+      const sprite = new Image();
+      sprite.src = url;
+      await sprite.decode();
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) throw Error('Empty vehicle preview');
+      return {
+        path: new URL(url).pathname,
+        top: style.backgroundPositionY,
+        size: [sprite.naturalWidth, sprite.naturalHeight],
+        label: el.getAttribute('aria-label'),
+      };
+    });
+    assert.deepEqual(image, {
+      path: item === race ? '/circuits/sports.webp' : '/circuits/legends.webp',
+      top: item === race ? '50%' : '100%',
+      size: [720, 1600],
+      label: item === race ? 'Skycrest GT-32' : 'Proto 919 Evolution',
+    });
+    slots.push({ detail, t, image });
   }
   await shot('case');
   await page.keyboard.press('Escape');
