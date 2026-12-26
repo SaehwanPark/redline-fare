@@ -24,6 +24,7 @@ export class Cockpit {
   readonly dials;
   readonly wheel;
   readonly shell;
+  private authoredWheel?: T.Object3D;
   private readonly pitch = new T.Euler(0, 0, 0, 'YXZ');
   private readonly look = new T.Quaternion();
   private readonly upholstery = new T.MeshBasicMaterial({
@@ -42,6 +43,24 @@ export class Cockpit {
     this.group.add(this.shell, this.wheel, this.dials.mesh);
     this.group.visible = false;
   }
+  // A single assembly moves between the exterior and driver at the
+  // authored eye. The live dials remain attached across either transition.
+  useModel(cabin: T.Object3D, wheel: T.Object3D) {
+    this.group.add(cabin);
+    this.shell.visible = this.wheel.visible = false;
+    this.authoredWheel = wheel;
+    const dialMount = cabin.getObjectByName('DialMount');
+    if (dialMount) {
+      this.dials.mesh.position.copy(dialMount.position);
+      this.dials.mesh.scale.setScalar(0.84);
+    }
+  }
+  useStock() {
+    delete this.authoredWheel;
+    this.dials.mesh.position.set(0, -0.292, -0.566);
+    this.dials.mesh.scale.setScalar(1);
+    this.shell.visible = this.wheel.visible = true;
+  }
   update(
     camera: T.PerspectiveCamera,
     v: Readonly<VehicleSnapshot>,
@@ -58,7 +77,7 @@ export class Cockpit {
     this.look.setFromEuler(this.pitch.set(-0.123 + v.freelookPitch, v.freelookYaw, 0));
     camera.quaternion.multiplyQuaternions(q, this.look);
     camera.up.set(0, 1, 0).applyQuaternion(q);
-    this.wheel.rotation.z = v.steeringAngleRad * ratio;
+    (this.authoredWheel ?? this.wheel).rotation.z = v.steeringAngleRad * ratio;
     this.upholstery.color.setRGB(1 - 0.79 * night, 1 - 0.75 * night, 1 - 0.67 * night);
     this.dials.update(v, night);
   }

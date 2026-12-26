@@ -1,4 +1,5 @@
 """Build or reopen an individual Blender master, with no startup files."""
+
 import json
 from pathlib import Path
 from importlib import import_module
@@ -49,8 +50,10 @@ def emit(source, output, spec):
   require(objects['Coupe']['model'] == name, 'wrong car')
   require(dist(point(objects['Body']), (0, 0, 0)) < 1e-6, 'body origin')
   for obj in bpy.context.scene.objects:
-    require(obj.matrix_world.determinant() > 0 and dist(obj.matrix_world.to_scale(), (1, 1, 1)) < 1e-5,
-            'transform ' + obj.name)
+    require(
+      obj.matrix_world.determinant() > 0 and dist(obj.matrix_world.to_scale(), (1, 1, 1)) < 1e-5,
+      'transform ' + obj.name,
+    )
     if obj.type == 'MESH':
       require(obj.data.uv_layers.active and len(obj.data.polygons), 'UV ' + obj.name)
   for w in spec['wheels']:
@@ -67,10 +70,19 @@ def emit(source, output, spec):
   output.mkdir(parents=True, exist_ok=True)
   path = output / (name + '.glb')
   result = bpy.ops.export_scene.gltf(
-    filepath=str(path), export_yup=True, export_format='GLB', export_texcoords=True,
-    export_normals=True, export_materials='EXPORT', export_extras=True,
-    export_cameras=False, export_lights=False, export_animations=False,
-    export_skins=False, export_image_format='NONE', export_apply=False,
+    filepath=str(path),
+    export_yup=True,
+    export_format='GLB',
+    export_texcoords=True,
+    export_normals=True,
+    export_materials='EXPORT',
+    export_extras=True,
+    export_cameras=False,
+    export_lights=False,
+    export_animations=False,
+    export_skins=False,
+    export_image_format='NONE',
+    export_apply=False,
   )
   require('FINISHED' in result and path.is_file(), 'export')
 

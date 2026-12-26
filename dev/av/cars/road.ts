@@ -130,6 +130,11 @@ export async function road(id: CarId, file: string, live = false, at = 0, night 
       wheels,
       body: !!body,
       inside: !!r.view.cabin?.group.visible,
+      modelSeat: !!r.view.cabin?.group.getObjectByName('Cabin'),
+      wheelTurn: r.view.cabin?.group.getObjectByName('Handwheel')?.rotation.z,
+      expectTurn: r.view.cabin && v.steeringAngleRad * r.view.cabin.layout.ratio,
+      dialSpeed: r.view.cabin?.dials.speed,
+      seat: r.view.cabin?.layout.x,
     };
   }
   async function shot(label: string) {
@@ -140,7 +145,12 @@ export async function road(id: CarId, file: string, live = false, at = 0, night 
       r.launch.skip();
     }
     if (label === 'road') drive(342);
+    if (label === 'driver' || label === 'wide') {
+      await r.view.select('cockpit', label === 'wide' ? 78 : 64);
+      frame();
+    }
     if (label === 'stop') {
+      await r.view.select('chase', 64);
       r.circuitTime = 'late_night';
       // Settle the lighting while stopped at one physical point.
       for (let i = 0; i < 96; i++) r.renderFrame(v, 1, 0.05, 50, 1, empty, empty, 0);

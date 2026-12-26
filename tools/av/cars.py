@@ -1,5 +1,6 @@
 """python3 tools/av/cars.py ID [variant ...] with DRIVE_VIEWS_DIR set for studies.
 Without a variant the tracked .blend is reopened twice and checked against the game."""
+
 import hashlib
 import json
 import os
@@ -12,8 +13,19 @@ from tempfile import TemporaryDirectory
 
 def run(action, folder, dest):
   blender = os.environ.get('BLENDER_BIN', 'blender')
-  cmd = [blender, '-b', '--factory-startup', '--python-exit-code', '1',
-         '-P', 'tools/av/garage.py', '--', action, str(folder), str(dest)]
+  cmd = [
+    blender,
+    '-b',
+    '--factory-startup',
+    '--python-exit-code',
+    '1',
+    '-P',
+    'tools/av/garage.py',
+    '--',
+    action,
+    str(folder),
+    str(dest),
+  ]
   result = sp.run(cmd, env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'}, capture_output=True)
   if result.returncode:
     raise RuntimeError((result.stdout + result.stderr).decode()[-2100:])
@@ -42,7 +54,9 @@ def main(car, variants):
         print(variant, digest(folder / (car + '.glb')), flush=True)
     else:
       source = Path('assets/source/cars') / car
-      if json.loads((guide / 'contract.json').read_bytes()) != json.loads((source / 'contract.json').read_bytes()):
+      if json.loads((guide / 'contract.json').read_bytes()) != json.loads(
+        (source / 'contract.json').read_bytes()
+      ):
         raise ValueError('game guide changed')
       dest = Path('assets/normalized/av/cars')
       run('export', source, guide)

@@ -35,7 +35,7 @@ def matrix(node):
 
 
 class Model:
-  def __init__(self, path):
+  def __init__(self, path, external_maps=False):
     data = path.read_bytes()
     self.hash = digest(data)
     magic, version, size, n, kind = unpack_from('<4sIII4s', data, 0)
@@ -64,6 +64,11 @@ class Model:
     for node in self.doc['nodes']:
       if 'mesh' in node:
         self.read_mesh(node)
+    if external_maps:
+      require(not self.doc.get('images') and not self.doc.get('textures'), 'unexpected embedded map')
+      require(any(m.get('name') == 'Ground' for m in self.doc['materials']), 'no mapped surface')
+      self.report['images'] = {}
+      return
     images = {}
     for image in self.doc['images']:
       require('bufferView' in image and image['mimeType'] == 'image/png', 'image dependency')

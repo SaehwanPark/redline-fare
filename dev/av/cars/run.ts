@@ -60,6 +60,11 @@ try {
     if (gl)
       await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
     await page.goto(server.resolvedUrls!.local[0]! + 'dev/av/chase/index.html');
+    await page.evaluate(() => {
+      const base = document.createElement('base');
+      base.href = '/';
+      document.head.append(base);
+    });
     const file = name === 'legacy' ? '' : '/study/' + name + '.glb';
     const car = name === 'coupe' ? 'fr_coupe' : id;
     const lab: JSHandle<Awaited<ReturnType<typeof studio>>> = await page.evaluateHandle(
@@ -89,7 +94,17 @@ try {
       { car, file, live: name === 'live' || name === 'coupe', src: '/dev/av/cars/road.ts' },
     );
     const rows = [];
-    for (const label of ['launch', 'grid', 'road', 'stop', 'hood', 'cockpit', 'steer']) {
+    for (const label of [
+      'launch',
+      'grid',
+      'road',
+      'driver',
+      'wide',
+      'stop',
+      'hood',
+      'cockpit',
+      'steer',
+    ]) {
       const data = await game.evaluate((g, x) => g.shot(x), label);
       const bytes = await page.screenshot({ path: join(dst, label + '.jpg'), quality: 96 });
       photos[label] = hash(bytes);
@@ -125,7 +140,7 @@ try {
 }
 if (choices.length === 2) {
   const labels = options.includes('--interior')
-    ? ['cockpit', 'steer', 'hood', 'launch']
+    ? ['driver', 'wide', 'cockpit', 'steer']
     : ['front', 'side', 'back', 'brake', 'road', 'stop'];
   await boards(
     join(dir, gl ? 'comparison-gl' : 'comparison'),
