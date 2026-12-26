@@ -9,7 +9,8 @@ import { fleet } from '../../src/shared/fleet';
 const dir = 'artifacts/drive/60b';
 mkdirSync(dir, { recursive: true });
 const quick = process.argv.includes('--quick');
-const folder = '60b/' + (quick ? 'preview' : 'fleet');
+const bounds = process.argv.includes('--bounds');
+const folder = '60b/' + (quick ? 'preview' : bounds ? 'limits' : 'fleet');
 const rows = [];
 const site = await lab([courseProbe]);
 try {
@@ -39,11 +40,13 @@ try {
         });
         assert.equal(state.tick, 2020);
         console.log(car, gl ? 'gl' : 'gpu', Math.round(state.speed), state.gear, state.cylinders);
-        for (const width of quick ? [1440] : [800, 1440, 1920])
+        for (const width of quick ? [1440] : bounds ? [1920] : [800, 1440, 1920])
           for (const night of [false, true]) {
-            await positionCabin(page, width, night);
+            const fov = bounds ? (night ? 78 : 54) : 64;
+            await positionCabin(page, width, night, 'cockpit', fov);
             const stem = [car, gl ? 'gl' : 'gpu', width, night ? 'night' : 'day'].join('-');
             const sample = await measure(page, folder, stem);
+            assert.equal(sample.reading.fov, fov);
             const c = sample.reading.cabin!;
             assert.equal(c.layout.id, car);
             assert.equal(c.layout.electric, car === 'idr');
@@ -58,7 +61,7 @@ try {
       }
     }
   }
-  writeFileSync(dir + (quick ? '/preview' : '/fleet') + '.json.gz', gzipSync(JSON.stringify(rows)));
+  writeFileSync('artifacts/drive/' + folder + '.json.gz', gzipSync(JSON.stringify(rows)));
   console.log('Cabins', rows.length);
 } finally {
   await site.close();

@@ -10,7 +10,8 @@ import type { RawInputFrame } from '../../src/shared/types';
 
 const quick = process.argv.includes('--quick');
 const steps = ['run', 'brake', 'turn', 'impact', 'reset'] as const;
-const folder = '60a/' + (quick ? 'pilot' : 'views');
+const phase = process.argv.includes('--fleet') ? '60b' : '60a';
+const folder = phase + '/' + (quick ? 'pilot' : 'views');
 const dir = 'artifacts/drive/' + folder;
 mkdirSync(dir, { recursive: true });
 const rows: object[] = [];
@@ -165,7 +166,7 @@ try {
       }
   }
   writeFileSync(
-    'artifacts/drive/60a/' + (quick ? 'pilot' : 'views') + '.json.gz',
+    'artifacts/drive/' + phase + '/' + (quick ? 'pilot' : 'views') + '.json.gz',
     gzipSync(JSON.stringify(rows)),
   );
   console.log('Camera frames', rows.length);

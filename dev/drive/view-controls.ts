@@ -115,6 +115,7 @@ await chromeBuild(async (browser, url, gl) => {
     await page.locator('.settings-menu footer button:last-child').click();
     assert.deepEqual(await saved(), { mode: 'cockpit', fov: 65 });
     assert.equal(await resource(), 0);
+    const glances: string[] = [];
     for (const mode of ['city', 'mountain', 'circuit']) {
       await page.reload();
       await wait('.title-pass');
@@ -136,6 +137,28 @@ await chromeBuild(async (browser, url, gl) => {
         path: dir + '/controls-' + mode + '-' + suffix + '.jpg',
         quality: 95,
       });
+      if (process.argv.includes('--rear')) {
+        const rear = page.locator('.rear-notice');
+        await page.keyboard.down('z');
+        await rear.waitFor();
+        await pad.hold(10, 1);
+        await page.keyboard.up('z');
+        await rear.waitFor();
+        await pad.hold(10, 0);
+        await rear.waitFor({ state: 'detached' });
+        await pad.hold(10, 1);
+        await rear.waitFor();
+        await pad.hold(10, 0);
+        await rear.waitFor({ state: 'detached' });
+        await press('i');
+        await page.locator('.meter-digits').waitFor({ state: 'hidden' });
+        assert.equal(await page.locator('.drive-meter .meter-status').count(), 1);
+        assert.deepEqual(await saved(), { mode: 'cockpit', fov: 65, hideMeter: true });
+        await press('i');
+        await wait('.meter-digits');
+        glances.push(mode);
+        assert.deepEqual(await saved(), { mode: 'cockpit', fov: 65 });
+      }
       assert.equal(
         await page.evaluate((key) => localStorage.getItem(key), baseline.key),
         JSON.stringify(baseline.record),
@@ -168,7 +191,7 @@ await chromeBuild(async (browser, url, gl) => {
       JSON.stringify(baseline.record),
     );
     assert.deepEqual(errors, []);
-    rows.push({ suffix, speeds, lap: baseline.record.time, view: await saved() });
+    rows.push({ suffix, speeds, lap: baseline.record.time, view: await saved(), glances });
     console.log(suffix, speeds[0], speeds.at(-1), '30 switches, 3 reopens, failed write OK');
   } finally {
     await page.close();
