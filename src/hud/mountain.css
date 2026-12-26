@@ -114,11 +114,6 @@
   left: 3vw;
   top: 4vh;
 }
-.mp-speed {
-  bottom: 5vh;
-  right: 3vw;
-  text-align: right;
-}
 .mp-hud b {
   font-size: clamp(24px, 4vh, 38px);
   line-height: 1.12;

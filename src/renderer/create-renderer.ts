@@ -6,13 +6,37 @@ export interface ActiveRenderer {
   readonly domElement: HTMLCanvasElement;
   readonly backendName: string;
   render(scene: THREE.Scene, camera: THREE.PerspectiveCamera): void;
-  setSize(width: number, height: number): void;
+  setSize(width: number, height: number, viewHeight?: number): void;
   setPixelRatio(ratio: number): void;
   filterEnvironment(source: THREE.Texture): THREE.RenderTarget;
   afterSubmission?(): Promise<void> | undefined;
   getDrawCalls(): number;
   getTriangles(): number;
   dispose(): void;
+}
+
+// Pixel ratio changes reset the viewport in both renderers. Preserve the
+// full backing buffer for captures and DRS while reserving the lower strip.
+function viewport(renderer: WebGPURenderer | THREE.WebGLRenderer, topOrigin: boolean) {
+  let width = 0,
+    height = 0,
+    road = 0;
+  function apply() {
+    if (road && road < height) renderer.setViewport(0, topOrigin ? 0 : height - road, width, road);
+  }
+  return {
+    setSize(w: number, h: number, viewHeight = h) {
+      width = w;
+      height = h;
+      road = viewHeight;
+      renderer.setSize(w, h, true);
+      apply();
+    },
+    setPixelRatio(ratio: number) {
+      renderer.setPixelRatio(ratio);
+      apply();
+    },
+  };
 }
 
 /**
@@ -62,12 +86,7 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
       render(scene, camera) {
         gpuRenderer.render(scene, camera);
       },
-      setSize(w, h) {
-        gpuRenderer.setSize(w, h, true);
-      },
-      setPixelRatio(ratio) {
-        gpuRenderer.setPixelRatio(ratio);
-      },
+      ...viewport(gpuRenderer, true),
       getDrawCalls() {
         return gpuRenderer.info.render.drawCalls;
       },
@@ -106,12 +125,7 @@ export async function createActiveRenderer(container: HTMLElement): Promise<Acti
       render(scene, camera) {
         glRenderer.render(scene, camera);
       },
-      setSize(w, h) {
-        glRenderer.setSize(w, h, true);
-      },
-      setPixelRatio(ratio) {
-        glRenderer.setPixelRatio(ratio);
-      },
+      ...viewport(glRenderer, false),
       getDrawCalls() {
         return glRenderer.info.render.calls;
       },

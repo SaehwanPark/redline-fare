@@ -1,3 +1,4 @@
+import { DriveMeter } from './DriveMeter';
 import { penaltyText } from './penalty';
 import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
@@ -164,16 +165,13 @@ function ActiveMenu({
 
 function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
   const t = useText();
-  const rpmPct = Math.min(
-    100,
-    Math.max(0, (snapshot.engineRpm / Math.max(snapshot.maxRpm, 1)) * 100),
-  );
-  const redline = rpmPct > 84;
-  const gearLabel = snapshot.gear === -1 ? 'R' : snapshot.gear === 0 ? 'N' : String(snapshot.gear);
-  const speed = Math.round(snapshot.speedKmh);
-
   return (
-    <section class="hud-tacho" aria-label={`${snapshot.presetName} ${t('instruments')}`}>
+    <DriveMeter
+      kind="hud-tacho"
+      model={snapshot.presetName}
+      language={snapshot.settings.language}
+      source={snapshot}
+    >
       {snapshot.penalty && (
         <div class="hud-status-row">
           <b class="is-red">{penaltyText(snapshot, snapshot.settings.language === 'en', true)}</b>
@@ -185,34 +183,9 @@ function Speedometer({ snapshot }: { snapshot: Readonly<HudSnapshot> }) {
         {snapshot.handbrakeActive && <b class="is-red">{t('Handbrake')}</b>}
         <TireStatus cue={snapshot.tireCue} language={snapshot.settings.language} />
       </div>
-      <div
-        class="hud-speed-row"
-        role="img"
-        aria-label={`${speed} km/h · ${t('Gear')} ${gearLabel}`}
-      >
-        <span class="hud-speed">{speed}</span>
-        <div class="hud-unit">
-          <span class="hud-gear">{gearLabel}</span>
-          km/h
-        </div>
-      </div>
-      <div
-        class="hud-rpm-track"
-        role="progressbar"
-        aria-label={t('Engine speed')}
-        aria-valuenow={Math.round(rpmPct)}
-      >
-        <div
-          class={`hud-rpm-fill ${redline ? 'is-redline' : ''}`}
-          style={{ width: `${rpmPct.toFixed(1)}%` }}
-        />
-      </div>
-      <div class="hud-rpm-meta">
-        <span>
-          {snapshot.drivetrain} · {t(snapshot.drivingMode)}
-        </span>
-        <span>{Math.round(snapshot.engineRpm)} RPM</span>
-      </div>
-    </section>
+      <small>
+        {snapshot.drivetrain} · {t(snapshot.drivingMode)}
+      </small>
+    </DriveMeter>
   );
 }

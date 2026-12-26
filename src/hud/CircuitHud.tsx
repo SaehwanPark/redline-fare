@@ -1,3 +1,4 @@
+import { DriveMeter } from './DriveMeter';
 import { penaltyText } from './penalty';
 import type { ContestPanels } from './BattleHud';
 import { focusPrimary } from './circuit-focus';
@@ -372,20 +373,13 @@ export function CircuitHud({
             </div>
           </div>
         )}
-        <div class="ct-hud ct-speed">
-          <TireStatus language={settings.language} cue={v.tireCue} />
-          <small>
-            {v.drivetrain} · {mode}
-          </small>
-          <div>
-            <i>{v.gear === -1 ? 'R' : v.gear || 'N'}</i> <strong>{Math.round(v.speedKmh)}</strong>{' '}
-            km/h
-          </div>
-          <div class="ct-revs">
-            <div style={{ width: Math.min(100, (v.engineRpm / v.maxRpm) * 100) + '%' }} />
-          </div>
-        </div>
       </div>
+      <DriveMeter kind="ct-speed" language={settings.language} source={v}>
+        <TireStatus language={settings.language} cue={v.tireCue} />
+        <small>
+          {v.drivetrain} · {mode}
+        </small>
+      </DriveMeter>
       {hint ? (
         <div class="ct-hint">
           {contest

@@ -362,8 +362,7 @@
 }
 .ct-best,
 .ct-buttons,
-.ct-sectors,
-.ct-speed > div {
+.ct-sectors {
   display: flex;
   align-items: center;
   gap: 0.5em;
@@ -425,7 +424,12 @@
   margin-top: 4px;
 }
 .ct-hint {
-  bottom: var(--pad);
+  bottom: calc(var(--meter-height) + var(--pad));
+  right: var(--pad);
+  left: auto;
+  transform: none;
+  max-width: 28vw;
+  white-space: normal;
 }
 .ct-mini {
   bottom: var(--pad);
@@ -433,12 +437,9 @@
 .ct-instruments {
   position: absolute;
   right: var(--pad);
-  bottom: var(--pad);
+  bottom: calc(var(--meter-height) + var(--pad));
   display: grid;
   gap: 0.5em;
-}
-.ct-instruments .ct-speed {
-  position: static;
 }
 .ct-mini {
   left: var(--pad);
@@ -451,35 +452,6 @@
 .ct-mini b {
   display: block;
   font-size: 0.9em;
-}
-.ct-speed {
-  right: var(--pad);
-  min-width: 12em;
-  text-align: right;
-}
-.ct-speed strong {
-  font-size: 3.5em;
-  font-style: italic;
-  letter-spacing: -0.06em;
-  line-height: 1.15;
-}
-.ct-speed i {
-  font-size: 1.6em;
-  color: var(--gold);
-  border: 2px solid #ffffff70;
-  border-radius: 6px;
-  padding: 0 0.26em;
-}
-.ct-revs {
-  margin-top: 0.5em;
-  height: 6px;
-  background: #5e6a7b;
-  border-radius: 2px;
-  overflow: hidden;
-}
-.ct-revs div {
-  height: 100%;
-  background: linear-gradient(90deg, var(--aqua), var(--gold) 75%, #ff614b);
 }
 .ct-stop {
   position: absolute;
@@ -527,9 +499,6 @@
   }
   .ct-mini svg {
     height: 5em;
-  }
-  .ct-speed strong {
-    font-size: 2.8em;
   }
   .ct-hint {
     font-size: 12px;

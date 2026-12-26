@@ -1,3 +1,4 @@
+import { DriveMeter } from './DriveMeter';
 import type { CornerGuide } from '../shared/circuit/guide';
 import type { VehicleSnapshot } from '../shared/types';
 
@@ -20,16 +21,12 @@ export function mountainDash(
           </b>
         </aside>
       )}
-      <aside class="mp-speed">
-        {v.penalty && <strong>{en ? 'Power limited' : '출력 제한'}</strong>}
-        <b>
-          {Math.round(v.speedKmh)} <small>km/h</small>
-        </b>
-        <progress max={v.maxRpm} value={v.engineRpm} />
-        <span>
-          {v.gear < 0 ? 'R' : v.gear || 'N'} · {Math.round(v.engineRpm)} rpm
-        </span>
-      </aside>
+      <DriveMeter kind="mp-speed" language={en ? 'en' : 'ko'} source={v}>
+        {v.penalty && <div class="is-red">{en ? 'Power limited' : '출력 제한'}</div>}
+        <small>
+          {v.drivetrain} · {v.drivingMode}
+        </small>
+      </DriveMeter>
     </>
   );
 }

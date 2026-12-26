@@ -3,6 +3,10 @@
 All notable changes to **Redline Fare** (`redline-fare`) are documented in this file.
 Versioning follows `a.b.c`: `c++` per completed vertical slice, `b++` (`c=0`) for user-facing behavior milestones, `a++` for major releases.
 
+## [1.70.0] - 2026-12-25
+
+- Center a larger speed display with gear and engine or motor RPM below the driving view in every mode. Keep controls and instrument labels legible in both languages.
+
 ## [1.69.1] - 2026-12-25
 
 - Show the driver's place at the line, let spectators skip to the results, and save championship points only after the field settles.

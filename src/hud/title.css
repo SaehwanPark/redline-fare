@@ -18,10 +18,14 @@
     linear-gradient(0deg, rgba(7, 12, 24, 0.86), transparent 25%);
 }
 .title-content {
-  width: min(39vw, 69vh, 650px);
+  --title-width: min(39vw, 69vh, 650px);
+  width: max-content;
+  max-width: 88vw;
+  min-width: var(--title-width);
   margin-bottom: 3vh;
 }
 .title-content h1 {
+  width: var(--title-width);
   margin: 0 0 clamp(24px, 7vh, 80px);
   line-height: 0;
 }
@@ -155,7 +159,7 @@
 }
 @media (max-width: 800px) {
   .title-drive {
-    width: 100%;
+    width: var(--title-width);
     padding: 0 14px;
   }
   .title-drive kbd {
@@ -165,7 +169,7 @@
     display: none;
   }
   .title-content {
-    width: min(54vw, 65vh);
+    --title-width: min(54vw, 65vh);
   }
 }
 
@@ -197,6 +201,8 @@
 }
 .title-secondary {
   display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: center;
   white-space: nowrap;

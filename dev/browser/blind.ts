@@ -27,7 +27,7 @@ async function prepare(id: VehicleId) {
   };
   const style = doc.createElement('style');
   style.textContent =
-    '.hud-top-right,.hud-diagnostics,.hud-ride-hint,.hud-rpm-meta span:first-child,.lil-gui {display:none!important}';
+    '.hud-top-right,.hud-diagnostics,.hud-ride-hint,.meter-status small,.lil-gui {display:none!important}';
   doc.head.append(style);
   (await wait('[aria-label="Garage"], [aria-label="차고"]')).click();
   await wait('.hud-vehicle-card');

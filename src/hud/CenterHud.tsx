@@ -1,3 +1,4 @@
+import { DriveMeter } from './DriveMeter';
 import { SteeringGauge } from './SteeringGauge';
 import { TireStatus } from './TireStatus';
 import { ExamNotice } from './ExamNotice';
@@ -163,7 +164,12 @@ export function CenterHud({
             frontWheelRad={v.wheels[0].steerAngleRad}
           />
         )}
-        <div class="dc-card dc-speed">
+        <DriveMeter
+          kind="dc-speed"
+          source={v}
+          language={settings.language}
+          warning={!free && v.speedKmh > test.limit}
+        >
           <div class="dc-tires">
             <TireStatus cue={v.tireCue} language={settings.language} />
           </div>
@@ -177,14 +183,12 @@ export function CenterHud({
               ][en]
             }
           </small>
-          <b class={!free && v.speedKmh > test.limit ? 'dc-warn' : ''}>{Math.round(v.speedKmh)}</b>{' '}
-          km/h{' '}
           {!free && (
             <span>
               {t('제한', 'Limit')} {test.limit}
             </span>
           )}
-        </div>
+        </DriveMeter>
       </footer>
       {modal && (
         <div class="dc-back">
