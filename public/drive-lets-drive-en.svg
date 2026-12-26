@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 464 224" role="img" aria-label="Drive, Let's Drive!" fill-rule="evenodd">
+  <defs>
+    <g id="drive">
+      <path d="M0 0H43Q68 0 68 25V75Q68 100 43 100H0ZM24 21V79H37Q44 79 44 71V29Q44 21 37 21Z"/>
+      <path d="M77 0H123Q145 0 145 22V45Q145 58 133 63L150 100H123L109 67H101V100H77ZM101 21V46H115Q121 46 121 40V27Q121 21 115 21Z"/>
+      <path d="M156 0H180V100H156ZM186 0H212L223 66 234 0H260L238 100H208ZM266 0H325V21H290V39H320V60H290V79H325V100H266Z"/>
+    </g>
+  </defs>
+  <g transform="translate(42 4) skewX(-10)">
+    <g fill="#fff9e9">
+      <use href="#drive" transform="scale(.875 .98)"/>
+      <path d="M292 73H318V96L302 111H289L299 96H292Z"/>
+    </g>
+    <path fill="#ffce36" d="M320 0H354L391 49 354 98H320L357 49Z"/>
+    <path fill="#8ef5de" d="M367 0H387L424 49 387 98H367L404 49Z"/>
+    <g fill="#ffce36" transform="translate(0 119) scale(.663 1)">
+      <path d="M0 0H24V78H57V100H0ZM63 0H122V21H87V39H117V60H87V79H122V100H63ZM128 0H192V22H172V100H148V22H128ZM198 0H220V20L207 36H196L202 20H198Z"/>
+      <path d="M227 79H259Q267 79 267 72V70Q267 65 261 63L242 56Q225 50 225 32V23Q225 0 250 0H287V21H256Q249 21 249 27V29Q249 34 256 37L274 44Q291 50 291 67V77Q291 100 266 100H227Z"/>
+      <use href="#drive" x="307" transform="translate(47) scale(.88 1)"/>
+      <path d="M615 0H640L637 68H618ZM615 77H640V100H615Z"/>
+    </g>
+  </g>
+</svg>

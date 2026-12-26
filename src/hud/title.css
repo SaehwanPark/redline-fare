@@ -162,6 +162,24 @@
   justify-content: space-between;
   align-items: center;
 }
+.title-help {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-weight: 700;
+  font-size: clamp(13px, 1.22vw, 18px);
+  color: #e6f1ff;
+  text-shadow: 0 1px 4px #040e1d;
+}
+.title-help kbd {
+  font: inherit;
+  border: 1px solid #e6f1ffa3;
+  border-radius: 4px;
+  padding: 0.1em 0.47em;
+}
+.title-help kbd + kbd {
+  margin-left: 0.7em;
+}
 .title-car,
 .title-location {
   display: flex;

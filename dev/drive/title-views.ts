@@ -26,7 +26,11 @@ const site = await lab([
     },
   },
 ]);
-const folder = process.argv.includes('--trophies') ? '59a/title' : '55a';
+const folder = process.argv.includes('--brand')
+  ? '61c/title'
+  : process.argv.includes('--trophies')
+    ? '59a/title'
+    : '55a';
 const dir = 'artifacts/drive/' + folder;
 const rows = [];
 try {
@@ -48,6 +52,9 @@ try {
           }, light);
           for (const city of [false, true]) {
             if (city) await page.locator('.title-city').click();
+            await page
+              .locator('.title-content h1 img')
+              .evaluate((el) => (el as HTMLImageElement).decode());
             const stem = [
               gl ? 'gl' : 'gpu',
               width,
@@ -72,6 +79,11 @@ try {
               '.title-bottom',
               '.title-trophies',
             ]);
+            const brand = en ? "Drive, Let's Drive!" : '운전하자운전';
+            assert.equal(await page.title(), brand);
+            assert.equal(await page.locator('.title-content h1 img').getAttribute('alt'), brand);
+            assert.equal(await page.locator('.title-car').count(), Number(city));
+            assert.equal(await page.locator('.title-location').count(), Number(city));
             const { pixels } = inspect(dir, stem);
             const total = pixels();
             assert(total.player > 1000 && data.tick === 0, stem);

@@ -107,7 +107,7 @@ await chromeBuild(async (browser, url, fallback) => {
     const changed = JSON.parse(data);
     changed.progress.wallet += 1;
     const invalid = [
-      ['{', 'valid Redline Fare'],
+      ['{', "valid Drive, Let's Drive!"],
       [JSON.stringify(changed), 'changed since'],
       [JSON.stringify({ ...changed, version: 99 }), 'different version'],
       [
@@ -115,7 +115,7 @@ await chromeBuild(async (browser, url, fallback) => {
           ...progress,
           ownedVehicleIds: [...progress.ownedVehicleIds, 'rr_classic'],
         }),
-        'valid Redline Fare',
+        "valid Drive, Let's Drive!",
       ],
       [' '.repeat(MAX_BACKUP_BYTES + 1), 'too large'],
     ] as const;
@@ -139,6 +139,7 @@ await chromeBuild(async (browser, url, fallback) => {
     assert.deepEqual(JSON.parse((await read())!), JSON.parse(before));
     assert.equal(await read(PREVIOUS_SAVE_KEY), after);
     await page.keyboard.press('Escape');
+    await page.locator('.title-city').click();
     await page.locator('.title-car').filter({ hasText: 'Civic' }).waitFor();
     await page.keyboard.press('f');
     await page.getByText(/Pick up ·/).waitFor();
@@ -158,6 +159,7 @@ await chromeBuild(async (browser, url, fallback) => {
     await button('Resume').click();
     await button('Accept (F)').waitFor();
     await reload();
+    await page.locator('.title-city').click();
     await page.locator('.title-car').filter({ hasText: '911 Heritage' }).waitFor();
     await open();
     assert.equal(await download(), data);

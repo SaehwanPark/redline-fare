@@ -10,18 +10,19 @@ import './drive.css';
 export function setDocumentLanguage(language: Language) {
   const t = textFor(language);
   document.documentElement.lang = language;
-  document.title = 'Redline Fare · ' + t('Drive Philadelphia');
-  document
-    .querySelector('meta[name="description"]')
-    ?.setAttribute(
-      'content',
-      t(
-        'Drive the streets of Philadelphia, meet riders and build your garage in a browser driving game.',
-      ),
-    );
+  document.title = t("Drive, Let's Drive!");
+  const description = t(
+    'Drive passengers in Philadelphia, race the Nürburgring, battle on Mount Haruna or practice at your own pace in this browser game.',
+  );
+  const meta = (selector: string, value: string) =>
+    document.querySelector('meta[' + selector + ']')?.setAttribute('content', value);
+  meta('name="description"', description);
+  meta('name="application-name"', document.title);
+  meta('property="og:title"', document.title);
+  meta('property="og:description"', description);
+  meta('property="og:locale"', language === 'ko' ? 'ko_KR' : 'en_US');
+  meta('property="og:locale:alternate"', language === 'ko' ? 'en_US' : 'ko_KR');
   document.getElementById('canvas-root')?.setAttribute('aria-label', t('3D driving viewport'));
-  const loading = document.querySelector('#loading span');
-  if (loading) loading.textContent = t('Loading Philadelphia…');
 }
 
 /** Manages the decoupled Preact DOM HUD overlay outside the WebGPU/WebGL2 render resolution. */

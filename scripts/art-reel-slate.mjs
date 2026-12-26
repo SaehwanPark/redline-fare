@@ -125,7 +125,7 @@ export async function slate(browser, id, takes, versions = ['1.26.0', '1.39.0'])
   });
   const uri = (type, path) => 'data:' + type + ';base64,' + readFileSync(path).toString('base64');
   await page.evaluate(install, {
-    logo: uri('image/svg+xml', 'public/redline-fare.svg'),
+    logo: uri('image/svg+xml', 'docs/data/drive/61a/redline-fare.svg'),
     font: uri('font/woff2', 'public/fonts/figtree-latin-wght-normal.woff2'),
   });
   const scene = scenes[id],

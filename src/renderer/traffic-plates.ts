@@ -4,8 +4,8 @@ import { MAX_NPC_SLOTS } from '../shared/phase2-types';
 // A single red-channel atlas, 64x20 per slot. Each 3x5 glyph has a
 // two-texel stroke. Leave room at both ends for the painted bands.
 const glyphs: Record<string, number[]> = {
-  R: [6, 5, 6, 5, 5],
-  F: [7, 4, 6, 4, 4],
+  D: [6, 5, 5, 5, 6],
+  L: [4, 4, 4, 4, 7],
   0: [7, 5, 5, 5, 7],
   1: [2, 6, 2, 2, 7],
   2: [7, 1, 7, 4, 7],
@@ -21,7 +21,7 @@ const glyphs: Record<string, number[]> = {
 export function fleetPlates() {
   const data = new Uint8Array(64 * 20 * MAX_NPC_SLOTS);
   for (let id = 0; id < MAX_NPC_SLOTS; id++) {
-    const label = 'RF ' + (1047 + id * 127);
+    const label = 'DL ' + (1047 + id * 127);
     for (let j = 0; j < label.length; j++) {
       const glyph = glyphs[label[j]!];
       if (!glyph) continue;

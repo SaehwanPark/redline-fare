@@ -2,6 +2,7 @@ import { productId } from '../shared/storage-keys';
 import { useText } from './messages';
 import { useEffect, useState } from 'preact/hooks';
 import { assets, software } from '../../assets-manifest.json';
+import { Wordmark } from './Wordmark';
 import { HudDialog } from './HudDialog';
 import { Icon } from './Icons';
 import './credits.css';
@@ -40,9 +41,9 @@ function Overview({ open }: { open: OpenNotice }) {
   return (
     <>
       <article class="credit-hero">
-        <img src="./redline-fare.svg" alt="" width="148" height="74" />
+        <Wordmark small />
         <h3>
-          {project.name} <small>v{__DRIVE_VERSION__}</small>
+          {t("Drive, Let's Drive!")} <small>v{__DRIVE_VERSION__}</small>
         </h3>
         <p>{project.author}</p>
         <div class="credit-links">

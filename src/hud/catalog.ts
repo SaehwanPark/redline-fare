@@ -11,7 +11,7 @@ export const catalog = {
   'Turbo AWD rocket with razor-sharp corner launch.': '코너 탈출 가속이 빠른 터보 사륜구동차',
   'Classic rear-engine balance with lift-off rotation.':
     '가속 페달을 놓으면 차가 더 꺾이는 후방 엔진 스포츠카',
-  'Heritage RR icon — apex predator of Redline Fare.':
+  'Rear-engine classic built for precise cornering.':
     '정교한 코너 공략을 위한 최상급 후방 엔진 후륜구동차',
   'Stock Comfort': '순정 컴포트',
   'Baseline body roll & travel': '기본 차체 기울기와 작동 거리',

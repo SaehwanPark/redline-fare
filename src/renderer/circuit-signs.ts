@@ -69,7 +69,7 @@ export function signage(
   g.font = historic ? 'bold 92px Georgia' : 'italic 900 94px Arial';
   g.textAlign = 'center';
   g.fillStyle = paper;
-  g.fillText(historic ? 'START    ◆    ZIEL' : 'REDLINE   FARE', 512, 98);
+  g.fillText(historic ? 'START    ◆    ZIEL' : "DRIVE, LET'S DRIVE!", 512, 98, 811);
   const start = track.points[0]!,
     bottom = historic ? 5.94 : 6.32;
   label(offset(start, -8, bottom, -0.75), offset(start, 8, bottom, -0.75), 1.95, 0, 0, 1024, 128);

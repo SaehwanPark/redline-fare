@@ -8,12 +8,13 @@ import type { Language } from '../shared/driver-settings';
 export const messages = {
   ...catalog,
 
-  'Drive Philadelphia': '필라델피아를 달리세요',
-  'Drive the streets of Philadelphia, meet riders and build your garage in a browser driving game.':
-    '필라델피아 거리를 달리고 승객을 만나며 차고를 채우는 브라우저 드라이빙 게임입니다.',
+  "Drive, Let's Drive!": '운전하자운전',
+  'Navigate': '이동',
+  Select: '선택',
+  'Drive passengers in Philadelphia, race the Nürburgring, battle on Mount Haruna or practice at your own pace in this browser game.':
+    '필라델피아에서 승객을 태우고, 뉘르부르크링에서 레이스를 펼치고, 하루나산에서 배틀에 도전하세요. 브라우저에서 자유롭게 운전 연습도 할 수 있습니다.',
   '3D driving viewport': '3D 주행 화면',
   'Auto-zoom minimap': '자동 확대·축소 미니맵',
-  'Loading Philadelphia…': '필라델피아를 불러오는 중…',
   Language: '언어',
   'Main menu': '메인 메뉴',
   Drive: '가속',
@@ -238,9 +239,10 @@ export const messages = {
   'Backup file': '백업 파일',
   'Legacy file': '이전 형식 파일',
   'Previous save': '이전 저장 기록',
-  'Choose a valid Redline Fare JSON backup.': '올바른 Redline Fare JSON 백업 파일을 선택하세요.',
-  'This backup needs a different version of Redline Fare.':
-    '이 백업에는 다른 버전의 Redline Fare가 필요합니다.',
+  "Choose a valid Drive, Let's Drive! JSON backup.":
+    '올바른 운전하자운전 JSON 백업 파일을 선택하세요.',
+  "This backup needs a different version of Drive, Let's Drive!":
+    '이 백업에는 다른 버전의 운전하자운전이 필요합니다.',
   'That file is too large. Backups can be up to 6 MiB.':
     '파일이 너무 큽니다. 최대 6MiB까지 불러올 수 있습니다.',
   'This file has changed since it was downloaded. Choose another copy.':
